@@ -1,5 +1,7 @@
 # Unreleased
 
+- Tool labors: each dwarf gets at most one of mining, woodcutting and hunting. DF treats them as exclusive: a dwarf holding two does neither, and the game stops posting dig jobs. Nobles now come last for these jobs instead of never (the bookkeeper, manager, broker and chief medical dwarf last of all). At a 7-dwarf embark every dwarf is a noble: Laudedmetal sat 5 months with nothing dug, and after migrants came its 3 civilians held all three labors and still did nothing.
+
 - Nobles: a bookkeeper, manager or broker laid up wounded for 3 game days hands the post to someone fit (they can be appointed again once healed). Polishring's bookkeeper lay in a hospital bed while the stock records went unkept. `dfai-toollabor` no longer makes nobles miners, woodcutters or hunters.
 - Execution pit never shuts dwarves in: before the pen is capped, the loose items in it are forbidden, so no hauler goes down for them. Every capping step waits while one of ours is anywhere below. If one is found shut in later, the miners' stair and the shaft stair are opened again. At Polishring haulers went down for the stone dug out of the pen and were capped in: 11 trapped, 4 died of thirst, 4 from falls down the drop.
 - Army: weapon slots in uniforms are left blank for the game to fill. df-ai no longer hand-picks a weapon for each soldier; it only drops one that is gone or in someone else's hands. Picking and swapping kept some 260 gear-hauling jobs queued.

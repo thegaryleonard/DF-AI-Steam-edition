@@ -34,9 +34,21 @@ local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
 local function adult_civilian(u)
     return dfhack.units.isCitizen(u) and not dfhack.units.isChild(u) and not dfhack.units.isBaby(u)
         and dfhack.units.isSane(u) and u.military.squad_id == -1 and u.mood == -1
-        -- nobles have their own work (the bookkeeper was made a miner, and
-        -- df-ai never appoints a miner bookkeeper)
-        and #(dfhack.units.getNoblePositions(u) or {}) == 0
+end
+
+-- nobles have their own work (the bookkeeper was made a miner, and df-ai
+-- never appoints a miner bookkeeper), so they come last, the busy posts
+-- after the rest. But last, not never: at a 7-dwarf embark df-ai makes
+-- every dwarf a noble, and Laudedmetal sat 5 months with 1054 tiles marked,
+-- 3 picks, nothing dug and all 7 idle, because no one was allowed to mine.
+local BUSY_POSTS = {BOOKKEEPER = true, MANAGER = true, BROKER = true, CHIEF_MEDICAL_DWARF = true}
+local function noble_tier(u)
+    local tier = 0
+    for _, np in ipairs(dfhack.units.getNoblePositions(u) or {}) do
+        local code = np.position and np.position.code or ''
+        tier = math.max(tier, BUSY_POSTS[code] and 2 or 1)
+    end
+    return tier
 end
 
 -- tools of a kind that aren't training weapons, with where they are
@@ -148,6 +160,12 @@ function step(s)
     local cits = dfhack.units.getCitizens(true)
     local pop = #cits
     local report = {}
+    -- mining, woodcutting and hunting are exclusive in DF: a dwarf with two
+    -- of them does neither, and the game posts no new Dig jobs at all.
+    -- Laudedmetal's only 3 non-noble dwarves each got MINE and CUTWOOD (one
+    -- HUNT too), and 27 Dig and 3 FellTree jobs sat untaken. One tool labor
+    -- per dwarf, handed out in LABORS order.
+    local taken = {}
     for _, d in ipairs(LABORS) do
         -- autolabor must leave this labor to us
         if not s.disabled or not s.disabled[d.name] then
@@ -176,16 +194,17 @@ function step(s)
         -- keep the ones who have it, then the most skilled
         local cand = {}
         for _, u in ipairs(cits) do
-            if adult_civilian(u) then
-                cand[#cand + 1] = {u = u, has = u.status.labors[d.labor], sk = skill_of(u, d.skill)}
+            if adult_civilian(u) and not taken[u.id] then
+                cand[#cand + 1] = {u = u, tier = noble_tier(u), has = u.status.labors[d.labor], sk = skill_of(u, d.skill)}
             end
         end
         table.sort(cand, function(a, b)
+            if a.tier ~= b.tier then return a.tier < b.tier end
             if a.has ~= b.has then return a.has end
             return a.sk > b.sk
         end)
         local on = {}
-        for i = 1, math.min(target, #cand) do on[cand[i].u.id] = true end
+        for i = 1, math.min(target, #cand) do on[cand[i].u.id] = true taken[cand[i].u.id] = true end
         local count, moved = 0, 0
         for _, u in ipairs(cits) do
             local should = on[u.id] == true
