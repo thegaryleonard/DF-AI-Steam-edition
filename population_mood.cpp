@@ -64,6 +64,8 @@
 REQUIRE_GLOBAL(standing_orders_auto_collect_webs);
 REQUIRE_GLOBAL(world);
 REQUIRE_GLOBAL(plotinfo);
+REQUIRE_GLOBAL(cur_year);
+REQUIRE_GLOBAL(cur_year_tick);
 
 // Job::isSuitableItem checks material flags (silk/plant/yarn) against the job
 // item's own (blank) material and fails every cloth; isSuitableMaterial does
@@ -282,6 +284,9 @@ static bool mood_urgent(df::unit *u, int32_t thirst)
     return left > 0 && left < margin;
 }
 
+// unit id -> abs tick its mood was first seen with no workshop claimed
+static std::map<int32_t, int32_t> mood_unclaimed_since;
+
 void Population::update_moods(color_ostream & out)
 {
     for (auto u : world->units.active)
@@ -318,6 +323,48 @@ void Population::update_moods(color_ostream & out)
                 {
                     have = true;
                     break;
+                }
+            }
+            // A mood only claims a workshop nobody is working in. Edem
+            // "Lettercradled" (possessed weaver) never claimed the fort's only
+            // loom while repeat WeaveCloth orders kept a weaver at it, and
+            // went melancholy with every item still missing. After ~2 game
+            // hours unclaimed, clear the ordinary jobs out of the reachable
+            // workshops of that kind so the mood can take one.
+            if (have)
+            {
+                int32_t now = *cur_year * 403200 + *cur_year_tick;
+                auto seen = mood_unclaimed_since.find(u->id);
+                if (seen == mood_unclaimed_since.end())
+                {
+                    mood_unclaimed_since[u->id] = now;
+                }
+                else if (now - seen->second > 2400)
+                {
+                    int32_t cleared = 0;
+                    for (auto b : world->buildings.other[buildings_other_id::WORKSHOP_ANY])
+                    {
+                        auto ws = virtual_cast<df::building_workshopst>(b);
+                        if (!ws || ws->type != need_ws || ws->getBuildStage() < ws->getMaxBuildStage() ||
+                            !Maps::canWalkBetween(u->pos, df::coord(ws->centerx, ws->centery, ws->z)))
+                        {
+                            continue;
+                        }
+                        std::vector<df::job *> jobs(ws->jobs.begin(), ws->jobs.end());
+                        for (auto wj : jobs)
+                        {
+                            if (wj && ENUM_ATTR(job_type, type, wj->job_type) != job_type_class::StrangeMood &&
+                                Job::removeJob(wj))
+                            {
+                                cleared++;
+                            }
+                        }
+                    }
+                    if (cleared)
+                    {
+                        ai.debug(out, stl_sprintf("[MOOD] %s had not claimed a %s for %d ticks: cleared %d job(s) out of the busy workshop(s)", AI::describe_unit(u).c_str(), enum_item_key(need_ws).c_str(), now - seen->second, cleared));
+                    }
+                    seen->second = now;
                 }
             }
             // already being dug or built for this mood (or anything else)?
