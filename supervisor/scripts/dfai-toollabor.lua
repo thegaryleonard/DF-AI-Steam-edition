@@ -155,6 +155,68 @@ local function skill_of(u, sk)
     return dfhack.units.getNominalSkill(u, sk, true)
 end
 
+-- a tool of this skill in the unit's hands
+local function holds_tool(u, skill)
+    for _, inv in ipairs(u.inventory) do
+        local it = inv.item
+        if df.item_weaponst:is_instance(it) and it.subtype.skill_melee == skill then return true end
+    end
+    return false
+end
+
+-- Hand a tool to a dwarf who has had the labor a full game day without
+-- fetching one while a free one lies where they can walk. Laudedmetal's two
+-- new miners stood idle 20 days beside 9 open Dig jobs with two free picks
+-- on the floor (one under the wagon, one on a stair); handed a pick, one dug
+-- within seconds. The usual fetch still comes first: this only fires after
+-- the wait, and only with a free, reachable tool.
+local function hand_tools(s, d, on)
+    if not d.skill then return 0 end
+    s.toolwait = s.toolwait or {}
+    local now = df.global.world.frame_counter
+    local assigned = squad_assigned()
+    local handed = 0
+    for id in pairs(on) do
+        local key = d.name .. ':' .. id
+        local u = df.unit.find(id)
+        if not u or holds_tool(u, d.skill) or u.job.current_job then
+            if u and holds_tool(u, d.skill) then s.toolwait[key] = nil end
+        elseif not s.toolwait[key] then
+            s.toolwait[key] = now
+        elseif now - s.toolwait[key] >= 1200 then
+            local best, bestd
+            for _, w in ipairs(df.global.world.items.other.WEAPON) do
+                local f = w.flags
+                if w.subtype.skill_melee == d.skill and not w.subtype.flags.TRAINING and f.on_ground
+                    and not (f.forbid or f.in_job or f.owned or f.trader or f.removed or f.garbage_collect or f.melt)
+                    and not assigned[w.id] then
+                    local p = xyz2pos(dfhack.items.getPosition(w))
+                    if p and dfhack.maps.canWalkBetween(u.pos, p) then
+                        local dist = math.abs(p.x - u.pos.x) + math.abs(p.y - u.pos.y) + 3 * math.abs(p.z - u.pos.z)
+                        if not bestd or dist < bestd then best, bestd = w, dist end
+                    end
+                end
+            end
+            if best then
+                local part = -1
+                for i, bp in ipairs(u.body.body_plan.body_parts) do
+                    if bp.flags.GRASP then part = i break end
+                end
+                if part >= 0 and dfhack.items.moveToInventory(best, u, df.inv_item_role_type.Weapon, part) then
+                    handed = handed + 1
+                    s.toolwait[key] = nil
+                end
+            end
+        end
+    end
+    -- forget dwarves no longer given this labor
+    for key in pairs(s.toolwait) do
+        local name, id = key:match('^(%w+):(%d+)$')
+        if name == d.name and not on[tonumber(id)] then s.toolwait[key] = nil end
+    end
+    return handed
+end
+
 function step(s)
     s = s or load()
     local cits = dfhack.units.getCitizens(true)
@@ -215,6 +277,12 @@ function step(s)
             if should then count = count + 1 end
         end
         pcall(sync_detail, d.labor, on)
+        local okh, handed = pcall(hand_tools, s, d, on)
+        if okh and handed > 0 then
+            report[#report + 1] = ('%d %s handed to idle workers'):format(handed, d.name == 'MINE' and 'picks' or 'axes')
+        elseif not okh then
+            report[#report + 1] = 'hand_tools error: ' .. tostring(handed)
+        end
         report[#report + 1] = ('%s %d (tools %s, wanted %d)'):format(d.name, count, d.skill and tostring(have_tools) or '-', want)
     end
     if unbinned > 0 then report[#report + 1] = ('%d tools taken out of bins'):format(unbinned) unbinned = 0 end
