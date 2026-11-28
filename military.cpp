@@ -388,8 +388,11 @@ bool AI::tag_enemies(color_ostream & out)
             else if (hostile_flier_over_fort(*this, u))
             {
                 // every crossbow squad (military_random_squad_attack_unit),
-                // civilians indoors while it lasts
-                pop.flier_threat_at = abs_tick();
+                // civilians indoors while it lasts -- unless it's an ordinary
+                // animal (an agitated bird): the swap that stopped snake
+                // lockdowns at Laudedmetal came back up to one for a bird
+                if (Units::isGreatDanger(u) || Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN))
+                    pop.flier_threat_at = abs_tick();
                 found = pop.military_random_squad_attack_unit(out, u, "hostile flier over the fort") || found;
             }
             else if (close_threat(*this, u))
