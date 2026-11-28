@@ -148,6 +148,15 @@ local function sync_detail(labor, on)
         for _, a in ipairs(wd.assigned_units) do if a == id then found = true break end end
         if not found then wd.assigned_units:insert('#', id) end
     end
+    -- assigned_units MUST stay sorted: DF finds members by binary search when
+    -- it recomputes labors from the work details, and strips the labor from
+    -- every member it can't find. Appending left Laudedmetal's Miners list
+    -- out of order: all 8 miners lost MINE minutes after each step, and 140
+    -- dig jobs sat untaken while they hauled and planted.
+    local ids = {}
+    for _, a in ipairs(wd.assigned_units) do ids[#ids + 1] = a end
+    table.sort(ids)
+    for i, a in ipairs(ids) do wd.assigned_units[i - 1] = a end
 end
 
 local function skill_of(u, sk)
@@ -219,6 +228,16 @@ end
 
 function step(s)
     s = s or load()
+    -- a holiday owns everyone's labors while it lasts (dfai-holiday strips
+    -- them and takes back any handed out); don't fight it
+    local okh, hol = pcall(function() return reqscript('dfai-holiday').report() end)
+    if okh and hol and hol.active then
+        if s.last ~= 'standing down: the fort is on holiday' then
+            s.last = 'standing down: the fort is on holiday'
+            save(s)
+        end
+        return s.last
+    end
     local cits = dfhack.units.getCitizens(true)
     local pop = #cits
     local report = {}
