@@ -1,5 +1,7 @@
 # Unreleased
 
+- Civilian alert: an ordinary animal near the fort (not a great danger, can't learn) now gets one squad sent after it, and civilians keep working. Only sieges, great beasts, demons, night creatures, fliers and thinking creatures lock everyone into the Safety burrow. At Laudedmetal (year 314) agitated skinks, adders, rattlesnakes and jumping spiders kept the fort locked down most of the summer: 20 of 47 dwarves idle beside 140 dig jobs, 160 dead with no memorial slab, 26 ghosts, 44 unhappy.
+
 - Tool labors: each dwarf gets at most one of mining, woodcutting and hunting. DF treats them as exclusive: a dwarf holding two does neither, and the game stops posting dig jobs. Nobles now come last for these jobs instead of never (the bookkeeper, manager, broker and chief medical dwarf last of all). At a 7-dwarf embark every dwarf is a noble: Laudedmetal sat 5 months with nothing dug, and after migrants came its 3 civilians held all three labors and still did nothing. A miner or woodcutter who goes a game day without fetching a tool, while a free one lies on the floor within reach, is handed the nearest one. Two of Laudedmetal's miners stood idle 20 days beside open dig jobs and two free picks; handed one, a miner dug within seconds.
 
 - Nobles: a bookkeeper, manager or broker laid up wounded for 3 game days hands the post to someone fit (they can be appointed again once healed). Polishring's bookkeeper lay in a hospital bed while the stock records went unkept. `dfai-toollabor` no longer makes nobles miners, woodcutters or hunters.

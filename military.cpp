@@ -397,6 +397,19 @@ bool AI::tag_enemies(color_ostream & out)
                 df::coord p = Units::getPosition(u);
                 auto c = citizen_near(*this, p, 15, 3);
                 std::string why = in_fort_dug(p) ? "dangerous creature inside the fort" : "dangerous creature close to " + AI::describe_unit(c);
+                // An ordinary animal (no CAN_LEARN, not a great danger) gets a
+                // squad, not a lockdown. Laudedmetal (314) spent most of the
+                // summer under civilian alerts chained from agitated skinks,
+                // adders, rattlesnakes and jumping spiders: 20 of 47 idle
+                // beside 140 dig jobs, 160 dead without a slab, 44 unhappy.
+                if (!Units::isGreatDanger(u) && !Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN))
+                {
+                    if (pop.wildlife_threat_at < 0 || abs_tick() - pop.wildlife_threat_at > 1200)
+                        debug(out, "[MILITARY] " + why + ": " + AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d: a squad goes, civilians keep working", p.x, p.y, p.z));
+                    pop.wildlife_threat_at = abs_tick();
+                    found = pop.military_random_squad_attack_unit(out, u, why) || found;
+                    continue;
+                }
                 if (pop.close_threat_at < 0 || abs_tick() - pop.close_threat_at > 1200)
                     debug(out, "[MILITARY] " + why + ": " + AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d: every squad at home, civilians to safety", p.x, p.y, p.z));
                 pop.close_threat_at = abs_tick();
