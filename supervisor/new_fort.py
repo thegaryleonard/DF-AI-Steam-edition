@@ -173,6 +173,17 @@ def new_world():
     status("world generation settings open")
     # the basic settings screen: its main button is "Create world" (a returning
     # player may first be asked whether to use the last settings)
+    # world size (supervisor.json "world_size", default pocket: a 17x17
+    # world generates in minutes, keeps the game fast, and its few sites sit
+    # close together, so caravans and migrants arrive)
+    sizes = ["pocket", "smaller", "small", "medium", "large"]
+    want = str(CFG.get("world_size", "pocket")).lower()
+    if want in sizes:
+        out = lua("local v=dfhack.gui.getViewscreenByType(df.viewscreen_new_regionst,0) "
+                  f"if v then v.simple_world_size={sizes.index(want)} print('SIZE '..v.simple_world_size) else print('NOSCREEN') end")
+        time.sleep(2)
+        shown = [l for l in dump().splitlines() if "size" in l.lower()]
+        log(f"new fort: world size set to {want}: {out} {shown[:2]}")
     for t in ["Create world", "Create new world", "Generate world"]:
         if click(t, must=False):
             break
