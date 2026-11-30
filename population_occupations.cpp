@@ -197,6 +197,10 @@ public:
                 }
             }
         }
+        // civilians first; with none free (a full militia puts nearly the
+        // whole fort in squads: 3,351 "could not find unit for occupation
+        // DOCTOR" at Polishring), soldiers too
+        for (int pass = 0; pass < 2 && !chosen; pass++)
         for (auto u : world->units.active)
         {
             if (chosen && occupation == occupation_type::DOCTOR)
@@ -208,7 +212,7 @@ public:
                 continue;
             }
 
-            if (u->military.squad_id != -1 || u->mood != mood_type::None)
+            if ((pass == 0 && u->military.squad_id != -1) || u->mood != mood_type::None)
             {
                 continue;
             }
@@ -861,6 +865,20 @@ void Population::update_locations(color_ostream & out)
         {
             events.queue_exclusive(std::make_unique<AssignOccupationExclusive>(ai, loc->id, occupation_type::DOCTOR));
         }
+    }
+
+    // A doctor's post doesn't switch on the medical labors: Tomemoral's
+    // doctors hauled bins while 20 diagnosis jobs waited and the wounded,
+    // never diagnosed, were never treated. Every doctor gets them.
+    for (auto o : world->occupations.all)
+    {
+        if (!o || o->type != occupation_type::DOCTOR || o->unit_id == -1)
+            continue;
+        auto u = df::unit::find(o->unit_id);
+        if (!u || Units::isDead(u))
+            continue;
+        for (auto l : {unit_labor::DIAGNOSE, unit_labor::SURGERY, unit_labor::BONE_SETTING, unit_labor::SUTURING, unit_labor::DRESSING_WOUNDS})
+            u->status.labors[l] = true;
     }
 
     if (room *temple = ai.find_room(room_type::location, [](room *r) -> bool { return r->location_type == location_type::temple && r->dfbuilding(); }))

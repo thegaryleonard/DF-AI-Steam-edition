@@ -1,5 +1,11 @@
 # Unreleased
 
+- Hospital water service (`dfai-hospital-water`), once a game day:
+  - It finds the fort's lasting water: wells over water that isn't the cistern, and Water Source zones. With none, it puts a Water Source zone on the nearest reachable natural water outside the caverns and asks `dfai-wellshaft` for a well.
+  - When no hospital is within 40 tiles' walk of lasting water, or there are more wounded than beds there, it orders a hospital beside the water from `dfai-build`, at the front of its queue.
+  - Each hospital stores 5 buckets of its own, and more buckets are made while free ones run short of the wounded.
+  - Thirsty patients are reported.
+- Doctors: anyone holding a hospital's Doctor post gets the medical labors (diagnosis, surgery, bone setting, suturing, dressing). The post doesn't switch them on, so at Tomemoral the doctors hauled bins while 20 diagnoses waited and no wounded dwarf was treated. With no civilian free, a soldier can be made a doctor, because a full militia had left 3,351 doctor posts unfilled.
 - New worlds are pocket-sized by default (supervisor.json `world_size`: pocket, smaller, small, medium or large). A 17x17 world generates in about a minute, keeps the game fast, and its few sites are close together, so caravans and migrants arrive.
 - Tool labors stand down during a holiday (dfai-holiday owns every labor then; the two were taking MINE from each other every game day). Work detail member lists are kept sorted, as DF expects.
 - Civilian alert: an ordinary animal near the fort (not a great danger, can't learn) now gets one squad sent after it, and civilians keep working. The same goes for an ordinary animal flying over the fort (an agitated giant eagle locked it down again right after the first fix). Only sieges, great beasts, demons, night creatures and thinking creatures lock everyone into the Safety burrow. At Laudedmetal (year 314) agitated skinks, adders, rattlesnakes and jumping spiders kept the fort locked down most of the summer: 20 of 47 dwarves idle beside 140 dig jobs, 160 dead with no memorial slab, 26 ghosts, 44 unhappy.
