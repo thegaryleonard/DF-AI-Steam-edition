@@ -10,6 +10,7 @@ Usage: python dfai_poi.py [<save dir>]   (default: newest save with a plan)
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 def _df_dir():
@@ -37,12 +38,30 @@ FURNACE_NAMES = {"Smelter": "The Smelter", "MagmaSmelter": "The Magma Smelter", 
                  "WoodFurnace": "The Wood Furnace", "Kiln": "The Kiln"}
 
 
+def settled(d):
+    """A save folder DF has finished writing. Never read inside one DF is
+    writing ('autosave 1_tmp', 'current', anything touched in the last 2
+    minutes): on Windows an open file blocks DF's final rename of the folder,
+    and every later save then copies from a broken folder (2026-12-01: 8 hours
+    of 9-file saves after the 00:30 save stuck as 'autosave 1_tmp')."""
+    if not d.is_dir() or d.name.endswith("_tmp") or d.name == "current":
+        return False
+    try:
+        if any(Path(d.parent, x).is_dir() for x in os.listdir(d.parent) if x.endswith("_tmp")):
+            return False            # a save is under way somewhere
+        return time.time() - d.stat().st_mtime > 120
+    except OSError:
+        return False
+
+
 def newest_plan():
     best = None
     for root in SAVE_DIRS:
         if not root.is_dir():
             continue
         for d in root.iterdir():
+            if not settled(d):
+                continue
             f = d / "df-ai-plan.dat"
             if f.is_file() and (best is None or f.stat().st_mtime > best.stat().st_mtime):
                 best = f

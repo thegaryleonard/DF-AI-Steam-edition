@@ -363,7 +363,14 @@ ROOM_WORDS = {"stockpile": "storeroom", "nobleroom": "noble room", "cemetery": "
 
 
 def plan_rooms():
+    # only settled saves: a file held open inside the folder DF is saving
+    # blocks its final rename (see dfai_poi.settled)
     files = glob.glob(os.path.expandvars(r"%APPDATA%\Bay 12 Games\Dwarf Fortress\save\*\df-ai-plan.dat"))
+    try:
+        import dfai_poi
+        files = [f for f in files if dfai_poi.settled(Path(f).parent)]
+    except Exception:
+        files = []
     if not files:
         return [], None
     f = max(files, key=os.path.getmtime)

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Saves: the supervisor, the Overseer's Desk and the room tour no longer read inside a save folder DF may be writing. That means any `*_tmp` folder, `current`, or anything touched in the last 2 minutes. A file held open there can block DF's final rename of the folder. The 3-hourly backup also waits 3 minutes after a quicksave.
+- Save check: 3 minutes after each quicksave, the supervisor checks that the save finished and is whole, and pings on Discord if it isn't. On 2026-12-01 a save stuck as `autosave 1_tmp`, and every save for 8 hours copied from it and came out 9 files of 54.
 - Hospital water service (`dfai-hospital-water`), once a game day:
   - It finds the fort's lasting water: wells over water that isn't the cistern, and Water Source zones. With none, it puts a Water Source zone on the nearest reachable natural water outside the caverns and asks `dfai-wellshaft` for a well.
   - When no hospital is within 40 tiles' walk of lasting water, or there are more wounded than beds there, it orders a hospital beside the water from `dfai-build`, at the front of its queue.

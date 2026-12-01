@@ -373,6 +373,42 @@ class Supervisor:
         if not ok:
             raise SystemExit(3)
 
+    def check_save(self):
+        """A finished save is a whole folder. 2026-12-01: the 00:30 save stuck as
+        'autosave 1_tmp' (a reader held a file open during DF's rename) and
+        every save for 8 hours copied from it and came out 9 files of 54."""
+        root = Path(CFG["save_dir"])
+        try:
+            dirs = [d for d in root.iterdir() if d.is_dir() and d.name != "current"]
+            stuck = [d.name for d in dirs if d.name.endswith("_tmp") and time.time() - d.stat().st_mtime > 150]
+            saves = [d for d in dirs if (d / "df-ai-plan.dat").exists() or d.name.startswith("autosave")]
+            newest = max(saves, key=lambda d: d.stat().st_mtime, default=None)
+            count = sum(1 for f in newest.iterdir() if f.is_file()) if newest else 0
+        except OSError as e:
+            log(f"save check failed: {e}")
+            return
+        site = None
+        try:
+            site = json.loads((newest / "df-ai-plan.dat").read_text(encoding="utf-8")).get("site_id")
+        except (OSError, ValueError, AttributeError):
+            pass
+        if site != getattr(self, "good_save_site", None):
+            self.good_save_site, self.good_save_files = site, 0     # a new fort: new baseline
+        good = getattr(self, "good_save_files", 0)
+        short = good and count < good * 0.8
+        if stuck or short:
+            msg = (f"The last save looks broken: " + (f"{', '.join(stuck)} never finished; " if stuck else "")
+                   + f"'{newest.name if newest else '?'}' holds {count} files (a whole save had {good}). "
+                   "Saves copy from the one before, so they'll stay broken until it's fixed.")
+            log("SAVE CHECK: " + msg)
+            if not getattr(self, "save_alarmed", False):
+                self.save_alarmed = True
+                notify(msg, ping=True)
+        else:
+            self.save_alarmed = False
+            self.good_save_files = max(count, int(good * 0.9))
+            log(f"save check: {newest.name if newest else '?'} whole ({count} files)")
+
     def backup(self, st):
         save = st.get("save")
         src = Path(CFG["save_dir"]) / str(save)
@@ -580,10 +616,15 @@ class Supervisor:
 
         if now - self.last_quicksave > CFG["quicksave_every_s"] and not st.get("paused"):
             self.last_quicksave = now
+            self.save_checked = False
             out = (dfhack("quicksave", timeout=120) or "").strip()
             log(f"quicksave: {out[:100]}")
+        elif not getattr(self, "save_checked", True) and now - self.last_quicksave > 180:
+            self.save_checked = True
+            self.check_save()
 
-        if now - self.last_backup > CFG["backup_every_s"]:
+        # never copy a save while DF may be writing one (it holds the folders open)
+        if now - self.last_backup > CFG["backup_every_s"] and now - self.last_quicksave > 180:
             try:
                 self.backup(st)
             except OSError as e:
