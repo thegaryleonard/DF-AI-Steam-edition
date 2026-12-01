@@ -372,7 +372,88 @@ void Population::update_moods(color_ostream & out)
             {
                 have = true;
             }
+            // Stranded: the dwarf stands in a pocket cut off from most of the
+            // fort. Mûthkat "Boatsskins" (fey weaponsmith) and three others
+            // were stuck at z62 below a broken stair, the fort's forges out of
+            // reach; a forge placed beside him could never be built (its
+            // blocks lay in the fort) and every item rescue below waits for a
+            // claimed workshop, so he sat at thirst 67000. Placing more
+            // workshops there is useless; at the rescue line put him beside an
+            // idle finished workshop of the kind in the main fort instead.
+            bool stranded = false;
             if (!have)
+            {
+                int32_t reach = 0, total = 0;
+                for (auto c : world->units.active)
+                {
+                    if (c == u || !Units::isCitizen(c) || !Units::isAlive(c))
+                    {
+                        continue;
+                    }
+                    total++;
+                    if (Maps::canWalkBetween(u->pos, c->pos))
+                    {
+                        reach++;
+                    }
+                }
+                stranded = total >= 4 && reach * 2 < total;
+            }
+            if (stranded)
+            {
+                if (mood_urgent(u, MOOD_RESCUE_THIRST))
+                {
+                    // a citizen of the main fort to test reachability against
+                    df::unit *anchor = nullptr;
+                    for (auto c : world->units.active)
+                    {
+                        if (c != u && Units::isCitizen(c) && Units::isAlive(c) && !Maps::canWalkBetween(u->pos, c->pos))
+                        {
+                            anchor = c;
+                            break;
+                        }
+                    }
+                    df::coord dest;
+                    size_t best_jobs = std::numeric_limits<size_t>::max();
+                    for (auto b : world->buildings.other[buildings_other_id::WORKSHOP_ANY])
+                    {
+                        auto ws = virtual_cast<df::building_workshopst>(b);
+                        if (!anchor || !ws || ws->type != need_ws || ws->getBuildStage() < ws->getMaxBuildStage() ||
+                            ws->jobs.size() >= best_jobs)
+                        {
+                            continue;
+                        }
+                        for (int32_t x = ws->x1; x <= ws->x2; x++)
+                        {
+                            bool found = false;
+                            for (int32_t y = ws->y1; y <= ws->y2; y++)
+                            {
+                                df::coord t(x, y, ws->z);
+                                if (Maps::canWalkBetween(anchor->pos, t))
+                                {
+                                    dest = t;
+                                    best_jobs = ws->jobs.size();
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if (found)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    if (dest.isValid() && Units::teleport(u, dest))
+                    {
+                        ai.debug(out, stl_sprintf("[MOOD] CHEAT: %s is cut off from the fort with no reachable %s (thirst %d): moved to (%d, %d, %d)", AI::describe_unit(u).c_str(), enum_item_key(need_ws).c_str(), u->counters2.thirst_timer, dest.x, dest.y, dest.z));
+                        continue;
+                    }
+                }
+                if (mood_warned.insert(AI::describe_unit(u) + "|stranded").second)
+                {
+                    ai.debug(out, "[MOOD] " + AI::describe_unit(u) + " is cut off from the fort and has no reachable " + enum_item_key(need_ws) + "; not placing one in the pocket");
+                }
+            }
+            else if (!have)
             {
                 if (df::building *bld = place_workshop_near(u->pos, need_ws))
                 {
