@@ -110,7 +110,16 @@ local function water_points(g, reserve)
         end
     end
     for _, z in ipairs(df.global.world.buildings.other.ANY_ZONE) do
-        if z.type == df.civzone_type.WaterSource and not frozen_at(z.x1, z.y1, z.z) then
+        -- only a zone with liquid water in it (a dry one at Wetpage counted
+        -- as the fort's winter water)
+        local wet = false
+        if z.type == df.civzone_type.WaterSource then
+            for x = z.x1, z.x2 do for y = z.y1, z.y2 do for _, zz in ipairs({z.z, z.z - 1}) do
+                local f = dfhack.maps.getTileFlags(x, y, zz)
+                if f and f.flow_size > 0 and not f.liquid_type then wet = true end
+            end end end
+        end
+        if wet and not frozen_at(z.x1, z.y1, z.z) then
             local p = stand(z.x1, z.y1, z.z, g) or stand(z.x1, z.y1, z.z + 1, g)
             if p then out[#out + 1] = {x = z.x1, y = z.y1, z = z.z, p = p, what = 'water source', surface = dfhack.maps.getTileFlags(z.x1, z.y1, z.z).outside} end
         end
