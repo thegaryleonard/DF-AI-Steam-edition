@@ -1,5 +1,5 @@
 {
- "generated_from": "ad6e8cd 2026-12-03 Deep fort over a cavern lake, started early with its hospital first when the fort's water freezes; drop the bucket reserve",
+ "generated_from": "d5ed9ec 2026-12-03 Desk: Systems audit page (every module, original vs new, live state and settings)",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -2791,8 +2791,14 @@
    "has_status": false,
    "started_on_load": false,
    "commits": {
-    "count": 0,
-    "recent": []
+    "count": 1,
+    "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     }
+    ]
    }
   },
   {
@@ -3270,8 +3276,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 2,
+    "count": 3,
     "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     },
      {
       "id": "ad6e8cd",
       "date": "2026-12-03",
@@ -3841,8 +3852,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 4,
+    "count": 5,
     "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     },
      {
       "id": "ad6e8cd",
       "date": "2026-12-03",
@@ -5962,8 +5978,13 @@
    "detail": "Usage: python -u overseer.py        -> http://localhost:8767/\n\nLocal only by default: binds 127.0.0.1 and is NOT behind lan_proxy (that\nmirror forwards every GET), so nobody else on the network can run the fort.\n\"desk_lan_clients\" in supervisor.json (a list of IP addresses) opens it to\nexactly those machines: it then listens on the LAN, and every request from any\nother address gets 403. Pair it with a firewall rule for the same addresses. Commands are a fixed\nallow-list run through DFHack (game-state changes inside the scripts already wait\nfor a game tick); nothing here builds a command from what the page sends.",
    "lines": 976,
    "commits": {
-    "count": 38,
+    "count": 39,
     "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     },
      {
       "id": "490dd81",
       "date": "2026-12-01",
@@ -5998,11 +6019,6 @@
       "id": "5857007",
       "date": "2026-10-31",
       "what": "Desk: blueprint previews drawn from the file (thumbnail per blueprint; click for a big view with layer toggles, level tabs, legend and hover names). /bppreview.json reads only files on quickfort's list, inside the blueprints folder"
-     },
-     {
-      "id": "268758e",
-      "date": "2026-10-31",
-      "what": "Overseer's Desk redesign: sidebar app with header stats, KPI tiles + sparklines, 6 trend charts (6h/24h/7d), order cards with status badges and toasts, in-page confirm dialogs; old card stack kept at /classic"
      }
     ]
    }
@@ -6059,8 +6075,14 @@
    "detail": "For each module: what it does, whether it is original df-ai (jj's 2012 Ruby\nAI as ported to C++ by Ben Lubar; the last upstream commit is BASE) or new\nwork from this port, how much of an original file has changed since, the\ncommits that changed it, and its tunable constants. Live values (each\nscript's status line, saved state and whether its loop is running; the\ndf-ai and supervisor settings) are added by overseer.py at request time.\n\nRun from the repo root after changing modules:  python supervisor/tools/audit_catalog.py",
    "lines": 246,
    "commits": {
-    "count": 0,
-    "recent": []
+    "count": 1,
+    "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     }
+    ]
    }
   },
   {
@@ -6179,8 +6201,13 @@
    "detail": "",
    "lines": 1518,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     },
      {
       "id": "5233641",
       "date": "2026-11-12",
@@ -6260,10 +6287,15 @@
    "area": "Supervisor",
    "what": "deploy.sh: put supervisor/scripts/*.lua into the running game safely. bash supervisor/deploy.sh dfai-pit dfai-mist     (named scripts) bash supervisor/deploy.sh                         (every script that differs)",
    "detail": "For each one: copy, check it parses inside DFHack, and if onMapLoad.init\nstarts it, run \"<script> start\" again so the loop runs the NEW code (an old\nloop keeps its old functions after a rewrite: that's how the mist planner\ncrashed on stale state). Never runs anything else.\nGame on another machine: supervisor/remote_host.txt (gitignored) holds\n\"<ssh host> <repo path there>\", e.g. \"gamepc C:/Users/you/dfai-stream/df-ai\".\nThen the files go over by scp and this script runs there (Git Bash).",
-   "lines": 50,
+   "lines": 55,
    "commits": {
-    "count": 3,
+    "count": 4,
     "recent": [
+     {
+      "id": "d5ed9ec",
+      "date": "2026-12-03",
+      "what": "Desk: Systems audit page (every module, original vs new, live state and settings)"
+     },
      {
       "id": "5dc0af4",
       "date": "2026-11-12",

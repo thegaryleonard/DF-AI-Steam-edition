@@ -15,7 +15,8 @@ if [ -z "${DFAI_ON_HOST:-}" ] && [ -s "$HERE/remote_host.txt" ]; then
   read -r RH RREPO < "$HERE/remote_host.txt"
   # the Desk's Systems audit catalog, rebuilt from git so it never goes stale
   for PY in python3 python "C:/Users/dad/AppData/Local/Python/pythoncore-3.15-64/python.exe"; do
-    if "$PY" -c "" 2>/dev/null; then "$PY" "$HERE/tools/audit_catalog.py" >/dev/null 2>&1 && scp -q "$HERE/audit_catalog.json" "$RH:$RREPO/supervisor/"; break; fi
+    # (a native Windows python can't open /c/... paths: hand it C:/...)
+    if "$PY" -c "" 2>/dev/null; then "$PY" "$(cd "$HERE" && pwd -W)/tools/audit_catalog.py" >/dev/null 2>&1 && scp -q "$HERE/audit_catalog.json" "$RH:$RREPO/supervisor/"; break; fi
   done
   scp -q "$HERE"/scripts/*.lua "$RH:$RREPO/supervisor/scripts/" && scp -q "$HERE/deploy.sh" "$HERE/onMapLoad.init.installed" "$RH:$RREPO/supervisor/" || { echo "deploy: copy to $RH failed"; exit 1; }
   exec ssh -o BatchMode=yes "$RH" "set DFAI_ON_HOST=1&& \"C:\\Program Files\\Git\\bin\\bash.exe\" \"$RREPO/supervisor/deploy.sh\" $*"
