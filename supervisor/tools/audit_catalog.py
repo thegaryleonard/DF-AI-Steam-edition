@@ -86,6 +86,43 @@ CPP = {
 }
 
 
+# Does Dwarf Fortress v50+ (Steam) or DFHack 53.17 now cover what an ORIGINAL
+# df-ai module does? (reviewed 2026-12-03 against the game PC's DFHack tool
+# list and settings, and the DF wiki). verdict: keep | conflict | covered | handed-off
+COVER = {
+    **{k: ("keep", "Infrastructure of the plugin itself; nothing to replace.") for k in
+       ("ai", "df-ai", "config", "debug", "log", "event_manager", "exclusive_callback", "dfhack_shared")},
+    "pause": ("covered", "Partly covered: DF's settings can stop announcements from pausing, DFHack spectate has auto-unpause and hide-tutorials is on. Cheap safety net; fine to keep."),
+    "camera": ("handed-off", "Already off (df-ai.json camera=false). DFHack spectate and the port's camera scripts do this; the code is dead weight."),
+    "embark": ("handed-off", "Replaced by the port's new_fort.py. DFHack has no automatic embark."),
+    **{k: ("keep", "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand.") for k in
+       ("plan", "plan_find", "plan_persist", "plan_priorities", "plan_setup", "plan_setup_blueprint", "plan_task",
+        "blueprint", "blueprint_furniture", "blueprint_merge", "blueprint_room", "blueprint_template", "room", "room_describe", "apply", "variable_string")},
+    "plan_construct": ("covered", "Partly covered: DFHack buildingplan (on) places furniture before the items exist and chooses materials; df-ai waits for finished items itself. Optional simplification."),
+    "plan_assign": ("covered", "Partly covered: since v50 dwarves claim free bedrooms themselves (DF wiki, Bedroom), and DFHack preserve-rooms (on) ties noble rooms to the role. df-ai's handing out of bedrooms is redundant; its zones (hospitals, pastures, tombs) are still needed."),
+    "plan_cistern": ("keep", "No DF or DFHack equivalent (the port rewrote most of it)."),
+    "plan_smooth": ("keep", "No DF or DFHack automation for smoothing and engraving."),
+    "population": ("conflict", "Mixed. Census, locations and caged prisoners: still needed. Labors: already handed to the game's work details. Its job unsuspender (update_jobs) unsuspends EVERY suspended job each pass, undoing DFHack suspendmanager (on), which suspends walls that would trap builders, and buildingplan's jobs waiting for materials."),
+    "population_death": ("conflict", "Partly covered: DF buries the dead in tomb zones itself, DFHack burial/preserve-tombs help, and DFHack autoslab (on) engraves slabs for ghosts while df-ai also queues them."),
+    "population_justice": ("keep", "Off. DF still needs a player to convict; nothing replaces it."),
+    "population_military": ("keep", "DF doesn't draft, schedule or order squads on its own. Its generic any-material uniforms are already the v50 way (soldiers pick the best item themselves). The item-by-item weapon handout (arm_soldiers, the 'dropped weapon' log spam) is the port's own addition and is the redundant part. DFHack autotraining (off) only covers the martial-training need."),
+    "military": ("keep", "Choosing targets and when to fight: nothing in DF or DFHack does this."),
+    "population_nobles": ("keep", "DF only elects the mayor; every other post must be appointed by the player. Noble rooms could move to DFHack preserve-rooms."),
+    "population_occupations": ("keep", "DF doesn't staff taverns, temples, libraries or hospitals by itself."),
+    "population_pets": ("conflict", "Overlaps: DFHack autobutcher (on, 4 females/2 males per age group) culls livestock while df-ai also marks animals for slaughter; autonestbox and nestboxes (on) do the egg-layers; logistics autoretrain can keep part-trained young. Pasture placement is still needed."),
+    "stocks": ("covered", "Partly covered: DFHack's orders library (basic, furnace, military, smelting) keeps stocks with DF's own conditional work orders and no AI loop. df-ai's targets scale with the population; keep for now."),
+    **{k: ("covered", "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks).") for k in
+       ("stocks_detect", "stocks_find", "stocks_manager", "stocks_queue", "stocks_update")},
+    "stocks_equipment": ("conflict", "Clothing is done three times: DFHack tailor (on), DFHack autoclothing (on) and df-ai's clothes orders. Weapons and armor: DFHack orders library/military and the port's dfai-armory."),
+    "stocks_farm": ("conflict", "Two conflicts: DFHack autofarm (on, 50 of each crop) and df-ai both set the crop on every farm plot (last writer wins); DFHack autochop (on, 160-200 logs) and df-ai's cuttrees both mark trees. Seeds: seedwatch (on)."),
+    "stocks_forge": ("covered", "Partly covered: DFHack orders library/military and library/smelting; the port's dfai-armory too."),
+    "stocks_trade": ("covered", "Partly covered: DFHack logistics autotrade marks goods for the depot; DF still needs someone to make the deal."),
+    "trade": ("keep", "DF has no automatic trading; df-ai makes the deals (direct_trade)."),
+    "trade_helpers": ("keep", "Part of df-ai's trading."),
+    "trade_manager": ("keep", "DF has no automatic trading; df-ai makes the deals (direct_trade)."),
+}
+
+
 def cpp_modules():
     out = {}
     files = sorted(p.name for p in ROOT.iterdir() if p.suffix in (".cpp", ".h") and not p.name.startswith("df-ai-git"))
@@ -104,6 +141,8 @@ def cpp_modules():
     for stem, m in out.items():
         area, what = CPP.get(stem, ("Other", ""))
         m["area"], m["what"] = area, what
+        if stem in COVER:
+            m["coverage"] = {"verdict": COVER[stem][0], "note": COVER[stem][1]}
         if m["orig_lines"] == 0:
             m["origin"] = "new"
         else:

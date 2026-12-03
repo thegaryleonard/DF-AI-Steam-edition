@@ -192,6 +192,8 @@ tr.d td { background: var(--bg2); }
 .au-kv .k { font-family: var(--mono); color: var(--gold2); } .au-kv .v { font-family: var(--mono); color: var(--text); word-break: break-word; }
 .au-kv .n { grid-column: 2; color: var(--dim); font-size: 11.5px; margin-top: -2px; }
 .au-c { font-size: 12.5px; color: var(--muted); margin: 2px 0; } .au-c code { color: var(--dim); }
+.au-v { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; white-space: nowrap; background: var(--panel2); }
+.au-v.keep { color: var(--muted); } .au-v.conflict { color: #fff; background: var(--red); } .au-v.covered { color: var(--bg); background: var(--gold); } .au-v.handed-off { color: var(--bg); background: var(--teal); }
 @media (max-width: 900px) { .au-det { grid-template-columns: 1fr; } }
 #bigchart th, #bigchart td { text-align: right; padding: 5px 8px; border-bottom: 1px solid #2f2a23; white-space: nowrap; }
 #bigchart th:first-child, #bigchart td:first-child { text-align: left; }
@@ -457,6 +459,7 @@ tr.d td { background: var(--bg2); }
         <input type="search" id="au-q" placeholder="Search modules, functions, settings, state&hellip;">
         <select id="au-origin"><option value="">Any origin</option><option value="original">Original df-ai (unchanged)</option><option value="changed">Original, changed in the port</option><option value="new">New in the port</option></select>
         <select id="au-kind"><option value="">Every kind</option></select>
+        <select id="au-cover"><option value="">Any coverage</option><option value="conflict">Overlaps: conflicts</option><option value="covered">Partly covered by DF/DFHack</option><option value="handed-off">Already handed off</option><option value="keep">Still needed</option></select>
         <label class="note"><input type="checkbox" id="au-prob"> Only ones to look at</label>
       </div>
       <div id="au-body"><div class="empty">Reading every module&hellip;</div></div>
@@ -608,6 +611,8 @@ function auLive(m) {
   const loop = l.key ? `<span class="au-dot ${l.running ? 'on' : (m.started_on_load ? 'off' : '')}"></span>${l.running ? 'running' : (m.started_on_load ? 'NOT running' : 'on demand')}` : '<span class="au-dot"></span>helper / command';
   return loop + (st ? ` &middot; ${esc(String(st).slice(0, 180))}` : '');
 }
+const AU_VERDICT = {keep: 'Still needed', conflict: 'Overlaps: conflicts', covered: 'Partly covered', 'handed-off': 'Already handed off'};
+function auVerdict(m) { const v = m.coverage && m.coverage.verdict; return v ? `<span class="au-v ${v}">${AU_VERDICT[v] || v}</span>` : ''; }
 function auKV(o, notes) {
   const ks = Object.keys(o || {});
   if (!ks.length) return '<span class="note">none</span>';
@@ -623,6 +628,7 @@ function auDetail(m) {
     `${m.lines} lines now; ${m.orig_lines} in the original. Since the original: +${m.added} / -${m.removed} lines (about ${m.changed_pct}% of today's code is from the port).`;
   else origin += `${m.lines} lines.`;
   left += `<h4>Origin</h4><div class="au-c">${origin}</div>`;
+  if (m.coverage) left += `<h4>Does DF or DFHack cover it now?</h4><div class="au-c">${auVerdict(m)} ${esc(m.coverage.note)}</div>`;
   if (m.files) left += `<div class="au-c">Files: <code>${m.files.map(esc).join(', ')}</code></div>`;
   let right = '';
   if (m.constants && m.constants.length) {
@@ -642,7 +648,7 @@ function auDetail(m) {
 }
 function auDraw() {
   if (!AUDIT) return;
-  const q = $('au-q').value.trim().toLowerCase(), fo = $('au-origin').value, fk = $('au-kind').value, prob = $('au-prob').checked;
+  const q = $('au-q').value.trim().toLowerCase(), fo = $('au-origin').value, fk = $('au-kind').value, prob = $('au-prob').checked, fc = $('au-cover').value;
   const mods = AUDIT.modules.filter(m => {
     const [cls] = auOrigin(m);
     if (fo === 'original' && cls !== 'original') return false;
@@ -650,6 +656,7 @@ function auDraw() {
     if (fo === 'new' && cls !== 'new') return false;
     if (fk && m.kind !== fk) return false;
     if (prob && !auProblem(m)) return false;
+    if (fc && !(m.coverage && m.coverage.verdict === fc)) return false;
     if (q && !JSON.stringify(m).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -659,7 +666,7 @@ function auDraw() {
   let html = names.map(a => `<div class="panel" style="margin-bottom:14px"><div class="hd"><h3>${esc(a)}</h3><span class="sub">${areas[a].length} module${areas[a].length === 1 ? '' : 's'}</span></div><div class="bd">
     <table class="au"><tr><th>Module</th><th>Kind</th><th>Origin</th><th>Function</th><th>Live</th></tr>${areas[a].map(m => {
       const [cls, label] = auOrigin(m), i = AUDIT.modules.indexOf(m);
-      return `<tr class="m" data-i="${i}"><td class="nm">${esc(m.name)}</td><td>${esc(m.kind)}</td><td><span class="au-b ${cls}">${label}</span></td><td>${esc((m.what || '').slice(0, 220))}</td><td class="lv">${auLive(m)}</td></tr>`;
+      return `<tr class="m" data-i="${i}"><td class="nm">${esc(m.name)}</td><td>${esc(m.kind)}</td><td><span class="au-b ${cls}">${label}</span>${m.coverage && m.coverage.verdict !== 'keep' ? '<br>' + auVerdict(m) : ''}</td><td>${esc((m.what || '').slice(0, 220))}</td><td class="lv">${auLive(m)}</td></tr>`;
     }).join('')}</table></div></div>`).join('');
   if (!fk || fk === 'Settings') {
     const L = AUDIT.live || {};
@@ -697,7 +704,7 @@ async function loadAudit() {
   $('au-kind').innerHTML = '<option value="">Every kind</option>' + kinds.map(k => `<option>${esc(k)}</option>`).join('') + '<option>Settings</option>';
   auDraw();
 }
-['au-q', 'au-origin', 'au-kind', 'au-prob'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', auDraw); });
+['au-q', 'au-origin', 'au-kind', 'au-prob', 'au-cover'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', auDraw); });
 document.getElementById('au-refresh') && (document.getElementById('au-refresh').onclick = loadAudit);
 
 /* ---------- command groups ---------- */

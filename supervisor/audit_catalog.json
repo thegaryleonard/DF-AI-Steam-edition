@@ -1,5 +1,5 @@
 {
- "generated_from": "d5ed9ec 2026-12-03 Desk: Systems audit page (every module, original vs new, live state and settings)",
+ "generated_from": "fe421cf 2026-12-03 deploy.sh: rebuild the audit catalog with a native path",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -16,6 +16,10 @@
    "orig_lines": 505,
    "area": "Core",
    "what": "The AI object: owns every module below, runs them each game tick in turn, and the status/report text.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 16,
    "commits": {
@@ -81,6 +85,10 @@
    "orig_lines": 294,
    "area": "Plan",
    "what": "Helpers that apply a function to every tile of a room.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 1,
    "commits": {
@@ -107,6 +115,10 @@
    "orig_lines": 418,
    "area": "Plan",
    "what": "Reads the room blueprints (dfhack-config/df-ai-blueprints).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 5,
    "commits": {
@@ -137,6 +149,10 @@
    "orig_lines": 113,
    "area": "Plan",
    "what": "Blueprint furniture entries.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -156,6 +172,10 @@
    "orig_lines": 793,
    "area": "Plan",
    "what": "Merges blueprint room templates.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -181,6 +201,10 @@
    "orig_lines": 358,
    "area": "Plan",
    "what": "Blueprint room entries.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -206,6 +230,10 @@
    "orig_lines": 351,
    "area": "Plan",
    "what": "Blueprint template files.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -226,6 +254,10 @@
    "orig_lines": 402,
    "area": "Stream",
    "what": "Moves the game's view to follow interesting dwarves and events.",
+   "coverage": {
+    "verdict": "handed-off",
+    "note": "Already off (df-ai.json camera=false). DFHack spectate and the port's camera scripts do this; the code is dead weight."
+   },
    "origin": "original, changed",
    "changed_pct": 13,
    "commits": {
@@ -262,6 +294,10 @@
    "orig_lines": 270,
    "area": "Core",
    "what": "df-ai.json settings: logging, camera, labor management, nobles, justice, trade, embark options.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 26,
    "commits": {
@@ -302,6 +338,10 @@
    "orig_lines": 108,
    "area": "Core",
    "what": "Debug categories and log helpers.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 15,
    "commits": {
@@ -327,6 +367,10 @@
    "orig_lines": 375,
    "area": "Core",
    "what": "The DFHack plugin entry point: the `ai` console commands, enable/disable, and the Lua functions the scripts call (planned_room_at, planned_wells, set_guard_posts, set_defense_box, set_defense_gate, set_keep_open).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 49,
    "commits": {
@@ -407,6 +451,10 @@
    "orig_lines": 36,
    "area": "Core",
    "what": "Shared DFHack includes and small helpers.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 38,
    "commits": {
@@ -438,6 +486,10 @@
    "orig_lines": 910,
    "area": "Embark",
    "what": "Starting a new fort from the game's own screens (in the port the supervisor's new_fort.py does most of this).",
+   "coverage": {
+    "verdict": "handed-off",
+    "note": "Replaced by the port's new_fort.py. DFHack has no automatic embark."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 76,
    "commits": {
@@ -479,6 +531,10 @@
    "orig_lines": 769,
    "area": "Core",
    "what": "Schedules df-ai's work: per-tick callbacks and exclusive actions (one at a time).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 3,
    "commits": {
@@ -510,6 +566,10 @@
    "orig_lines": 396,
    "area": "Core",
    "what": "Exclusive actions: a job that must run alone (assigning nobles, squads, occupations).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 36,
    "commits": {
@@ -535,6 +595,10 @@
    "orig_lines": 382,
    "area": "Core",
    "what": "df-ai.log writing and the in-game announcements df-ai reads.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Infrastructure of the plugin itself; nothing to replace."
+   },
    "origin": "original, changed",
    "changed_pct": 18,
    "commits": {
@@ -565,6 +629,10 @@
    "orig_lines": 184,
    "area": "Military",
    "what": "Choosing enemies: invaders, marauders, great beasts, fliers, wildlife; who attacks what and when the squads hold.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Choosing targets and when to fight: nothing in DF or DFHack does this."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 78,
    "commits": {
@@ -645,6 +713,10 @@
    "orig_lines": 309,
    "area": "Core",
    "what": "Dismisses the game's pause popups so the fort keeps running unattended.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: DF's settings can stop announcements from pausing, DFHack spectate has auto-unpause and hide-tutorials is on. Cheap safety net; fine to keep."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 17,
    "commits": {
@@ -681,6 +753,10 @@
    "orig_lines": 1873,
    "area": "Plan",
    "what": "The fort plan: every room and corridor, their states, and digging them in order.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 21,
    "commits": {
@@ -761,6 +837,10 @@
    "orig_lines": 581,
    "area": "Plan",
    "what": "Hands rooms to dwarves (bedrooms, offices, tombs) and zones (pastures, hospitals).",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: since v50 dwarves claim free bedrooms themselves (DF wiki, Bedroom), and DFHack preserve-rooms (on) ties noble rooms to the role. df-ai's handing out of bedrooms is redundant; its zones (hospitals, pastures, tombs) are still needed."
+   },
    "origin": "original, changed",
    "changed_pct": 28,
    "commits": {
@@ -806,6 +886,10 @@
    "orig_lines": 603,
    "area": "Plan",
    "what": "Water: the cistern, its reserve, aqueducts from rivers and lakes, wells.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "No DF or DFHack equivalent (the port rewrote most of it)."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 67,
    "commits": {
@@ -881,6 +965,10 @@
    "orig_lines": 2069,
    "area": "Plan",
    "what": "Builds furniture and constructions in finished rooms (doors, beds, wells, floodgates, bridges).",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: DFHack buildingplan (on) places furniture before the items exist and chooses materials; df-ai waits for finished items itself. Optional simplification."
+   },
    "origin": "original, changed",
    "changed_pct": 11,
    "commits": {
@@ -956,6 +1044,10 @@
    "orig_lines": 392,
    "area": "Plan",
    "what": "Finds rooms of a kind and free spots in the plan.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -975,6 +1067,10 @@
    "orig_lines": 779,
    "area": "Plan",
    "what": "Saves and loads the plan (df-ai-plan.dat in the save).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 7,
    "commits": {
@@ -1021,6 +1117,10 @@
    "orig_lines": 1365,
    "area": "Plan",
    "what": "The order rooms are dug and furnished in.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 4,
    "commits": {
@@ -1052,6 +1152,10 @@
    "orig_lines": 463,
    "area": "Plan",
    "what": "Lays out a new fort's plan on the map.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 7,
    "commits": {
@@ -1102,6 +1206,10 @@
    "orig_lines": 1229,
    "area": "Plan",
    "what": "Fits the blueprint rooms to the map at embark (with the half-size fallback).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 7,
    "commits": {
@@ -1142,6 +1250,10 @@
    "orig_lines": 178,
    "area": "Plan",
    "what": "Smoothing and engraving designations.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "No DF or DFHack automation for smoothing and engraving."
+   },
    "origin": "original, changed",
    "changed_pct": 31,
    "commits": {
@@ -1187,6 +1299,10 @@
    "orig_lines": 737,
    "area": "Plan",
    "what": "The dig/build task queue, with stall detection (rooms no miner can reach are set aside).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 36,
    "commits": {
@@ -1327,6 +1443,10 @@
    "orig_lines": 1972,
    "area": "Population",
    "what": "Citizens: the census, labors, jobs left suspended, caged prisoners, locations (taverns, temples, libraries, hospitals).",
+   "coverage": {
+    "verdict": "conflict",
+    "note": "Mixed. Census, locations and caged prisoners: still needed. Labors: already handed to the game's work details. Its job unsuspender (update_jobs) unsuspends EVERY suspended job each pass, undoing DFHack suspendmanager (on), which suspends walls that would trap builders, and buildingplan's jobs waiting for materials."
+   },
    "origin": "original, changed",
    "changed_pct": 22,
    "commits": {
@@ -1407,6 +1527,10 @@
    "orig_lines": 111,
    "area": "Population",
    "what": "The dead: burials, ghosts, memorials.",
+   "coverage": {
+    "verdict": "conflict",
+    "note": "Partly covered: DF buries the dead in tomb zones itself, DFHack burial/preserve-tombs help, and DFHack autoslab (on) engraves slabs for ghosts while df-ai also queues them."
+   },
    "origin": "original, changed",
    "changed_pct": 46,
    "commits": {
@@ -1457,6 +1581,10 @@
    "orig_lines": 302,
    "area": "Population",
    "what": "Crimes and justice (off by default in the port).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Off. DF still needs a player to convict; nothing replaces it."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 70,
    "commits": {
@@ -1526,6 +1654,10 @@
    "orig_lines": 1301,
    "area": "Military",
    "what": "Squads: drafting, the full-militia rule, training rotation, uniforms, battle stations, the siege muster and hold-the-gate doctrine.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "DF doesn't draft, schedule or order squads on its own. Its generic any-material uniforms are already the v50 way (soldiers pick the best item themselves). The item-by-item weapon handout (arm_soldiers, the 'dropped weapon' log spam) is the port's own addition and is the redundant part. DFHack autotraining (off) only covers the martial-training need."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 70,
    "commits": {
@@ -1685,6 +1817,10 @@
    "orig_lines": 282,
    "area": "Population",
    "what": "Nobles and administrators: appointments (the chief medical dwarf from the best medics), noble rooms.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "DF only elects the mayor; every other post must be appointed by the player. Noble rooms could move to DFHack preserve-rooms."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 69,
    "commits": {
@@ -1740,6 +1876,10 @@
    "orig_lines": 464,
    "area": "Population",
    "what": "Occupations: tavern keepers, performers, scholars, doctors (with their medical labors).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "DF doesn't staff taverns, temples, libraries or hospitals by itself."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 70,
    "commits": {
@@ -1820,6 +1960,10 @@
    "orig_lines": 338,
    "area": "Population",
    "what": "Animals: pets, butchering, pastures and grazing rebalance.",
+   "coverage": {
+    "verdict": "conflict",
+    "note": "Overlaps: DFHack autobutcher (on, 4 females/2 males per age group) culls livestock while df-ai also marks animals for slaughter; autonestbox and nestboxes (on) do the egg-layers; logistics autoretrain can keep part-trained young. Pasture placement is still needed."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 48,
    "commits": {
@@ -1881,6 +2025,10 @@
    "orig_lines": 807,
    "area": "Plan",
    "what": "Room and furniture objects.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original, changed",
    "changed_pct": 12,
    "commits": {
@@ -1936,6 +2084,10 @@
    "orig_lines": 369,
    "area": "Plan",
    "what": "Plain-language descriptions of rooms (in logs and the Desk).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 2,
    "commits": {
@@ -1967,6 +2119,10 @@
    "orig_lines": 1155,
    "area": "Stocks",
    "what": "Stock targets: how much of each item the fort keeps (10 of each common item).",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: DFHack's orders library (basic, furnace, military, smelting) keeps stocks with DF's own conditional work orders and no AI loop. df-ai's targets scale with the population; keep for now."
+   },
    "origin": "original, changed",
    "changed_pct": 7,
    "commits": {
@@ -2037,6 +2193,10 @@
    "orig_lines": 214,
    "area": "Stocks",
    "what": "Counting what the fort has.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
+   },
    "origin": "original, changed",
    "changed_pct": 13,
    "commits": {
@@ -2072,6 +2232,10 @@
    "orig_lines": 467,
    "area": "Stocks",
    "what": "Weapons and armor for the squads.",
+   "coverage": {
+    "verdict": "conflict",
+    "note": "Clothing is done three times: DFHack tailor (on), DFHack autoclothing (on) and df-ai's clothes orders. Weapons and armor: DFHack orders library/military and the port's dfai-armory."
+   },
    "origin": "original, changed",
    "changed_pct": 18,
    "commits": {
@@ -2122,6 +2286,10 @@
    "orig_lines": 292,
    "area": "Stocks",
    "what": "Farm plots and crops.",
+   "coverage": {
+    "verdict": "conflict",
+    "note": "Two conflicts: DFHack autofarm (on, 50 of each crop) and df-ai both set the crop on every farm plot (last writer wins); DFHack autochop (on, 160-200 logs) and df-ai's cuttrees both mark trees. Seeds: seedwatch (on)."
+   },
    "origin": "original",
    "changed_pct": 3,
    "commits": {
@@ -2152,6 +2320,10 @@
    "orig_lines": 1085,
    "area": "Stocks",
    "what": "Finding items and materials for orders.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
+   },
    "origin": "original",
    "changed_pct": 2,
    "commits": {
@@ -2187,6 +2359,10 @@
    "orig_lines": 633,
    "area": "Stocks",
    "what": "Smelting and forging.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: DFHack orders library/military and library/smelting; the port's dfai-armory too."
+   },
    "origin": "original, changed",
    "changed_pct": 4,
    "commits": {
@@ -2227,6 +2403,10 @@
    "orig_lines": 260,
    "area": "Stocks",
    "what": "Manager work orders.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 34,
    "commits": {
@@ -2262,6 +2442,10 @@
    "orig_lines": 1197,
    "area": "Stocks",
    "what": "Queues the orders that bring stocks up to target.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
+   },
    "origin": "original, changed",
    "changed_pct": 18,
    "commits": {
@@ -2322,6 +2506,10 @@
    "orig_lines": 182,
    "area": "Stocks",
    "what": "What to sell and buy.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered: DFHack logistics autotrade marks goods for the depot; DF still needs someone to make the deal."
+   },
    "origin": "original, changed",
    "changed_pct": 16,
    "commits": {
@@ -2347,6 +2535,10 @@
    "orig_lines": 539,
    "area": "Stocks",
    "what": "The periodic stock check.",
+   "coverage": {
+    "verdict": "covered",
+    "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
+   },
    "origin": "original, changed",
    "changed_pct": 25,
    "commits": {
@@ -2427,6 +2619,10 @@
    "orig_lines": 32,
    "area": "Trade",
    "what": "Trading with caravans.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "DF has no automatic trading; df-ai makes the deals (direct_trade)."
+   },
    "origin": "original, changed",
    "changed_pct": 11,
    "commits": {
@@ -2457,6 +2653,10 @@
    "orig_lines": 850,
    "area": "Trade",
    "what": "Trade screen helpers.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Part of df-ai's trading."
+   },
    "origin": "original, changed",
    "changed_pct": 6,
    "commits": {
@@ -2502,6 +2702,10 @@
    "orig_lines": 744,
    "area": "Trade",
    "what": "Runs a trade at the depot (rewritten as direct data changes in the port).",
+   "coverage": {
+    "verdict": "keep",
+    "note": "DF has no automatic trading; df-ai makes the deals (direct_trade)."
+   },
    "origin": "original, heavily changed",
    "changed_pct": 68,
    "commits": {
@@ -2583,6 +2787,10 @@
    "orig_lines": 154,
    "area": "Plan",
    "what": "Text templates used in blueprints.",
+   "coverage": {
+    "verdict": "keep",
+    "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
+   },
    "origin": "original",
    "changed_pct": 0,
    "commits": {
@@ -6073,7 +6281,7 @@
    "area": "Tools",
    "what": "Build supervisor/audit_catalog.json: every system behind the stream fort, for the Overseer's Desk \"Audit\" page.",
    "detail": "For each module: what it does, whether it is original df-ai (jj's 2012 Ruby\nAI as ported to C++ by Ben Lubar; the last upstream commit is BASE) or new\nwork from this port, how much of an original file has changed since, the\ncommits that changed it, and its tunable constants. Live values (each\nscript's status line, saved state and whether its loop is running; the\ndf-ai and supervisor settings) are added by overseer.py at request time.\n\nRun from the repo root after changing modules:  python supervisor/tools/audit_catalog.py",
-   "lines": 246,
+   "lines": 285,
    "commits": {
     "count": 1,
     "recent": [
@@ -6199,7 +6407,7 @@
    "area": "Supervisor",
    "what": "A Desk / stream page.",
    "detail": "",
-   "lines": 1518,
+   "lines": 1525,
    "commits": {
     "count": 6,
     "recent": [
@@ -6289,8 +6497,13 @@
    "detail": "For each one: copy, check it parses inside DFHack, and if onMapLoad.init\nstarts it, run \"<script> start\" again so the loop runs the NEW code (an old\nloop keeps its old functions after a rewrite: that's how the mist planner\ncrashed on stale state). Never runs anything else.\nGame on another machine: supervisor/remote_host.txt (gitignored) holds\n\"<ssh host> <repo path there>\", e.g. \"gamepc C:/Users/you/dfai-stream/df-ai\".\nThen the files go over by scp and this script runs there (Git Bash).",
    "lines": 55,
    "commits": {
-    "count": 4,
+    "count": 5,
     "recent": [
+     {
+      "id": "fe421cf",
+      "date": "2026-12-03",
+      "what": "deploy.sh: rebuild the audit catalog with a native path"
+     },
      {
       "id": "d5ed9ec",
       "date": "2026-12-03",
