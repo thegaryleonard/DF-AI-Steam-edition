@@ -58,6 +58,17 @@ local function tick()
                 P.set_defense_box(-1, -1, -1, -1, -1)
             end
         end
+        -- the squads muster and hold just inside the gate in a siege
+        state.gate = nil
+        if P.set_defense_gate then
+            local okg, gx, gy, gz = pcall(function() return reqscript('dfai-walls').inside_gate() end)
+            if okg and gx then
+                P.set_defense_gate(gx, gy, gz)
+                state.gate = {gx, gy, gz}
+            else
+                P.set_defense_gate(-1, -1, -1)
+            end
+        end
         local n = P.set_guard_posts(table.concat(parts, ';'))
         state.posts = list
         if n < 0 then state.last = 'df-ai is not running'
@@ -74,6 +85,7 @@ end
 
 function status()
     return 'guard: ' .. state.last .. (state.box and ('; squads hold inside the wall (%d,%d..%d,%d) in a siege'):format(state.box.x1, state.box.y1, state.box.x2, state.box.y2) or '')
+        .. (state.gate and (', mustering just inside the gate at %d,%d,%d'):format(state.gate[1], state.gate[2], state.gate[3]) or '')
 end
 
 if dfhack_flags.module then return end

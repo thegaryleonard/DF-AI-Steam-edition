@@ -1018,10 +1018,25 @@ void Population::arm_soldiers(color_ostream & out)
 // bare-handed while 60 weapons sat in the stockpiles), equipment is
 // re-assigned, and squads with no one to kill yet muster at the fort entrance.
 // When the map has been quiet for a while, everyone goes back to training.
-// our "muster at the gate" orders: a plain move order to the fort entrance
+// where the squads muster: just inside the curtain wall's gate when there is
+// one (they hold it), else the fort entrance
+df::coord Population::muster_point()
+{
+    if (defense_gate.isValid())
+        return defense_gate;
+    if (ai.plan.entrance())
+        return ai.plan.entrance()->pos();
+    return df::coord();
+}
+
+// our "muster" orders: a plain move order to the gate or the fort entrance
 static bool is_muster(AI & ai, df::squad_order_movest *mv)
 {
-    return mv && ai.plan.entrance() && mv->pos == ai.plan.entrance()->pos();
+    if (!mv)
+        return false;
+    if (ai.pop.defense_gate.isValid() && mv->pos == ai.pop.defense_gate)
+        return true;
+    return ai.plan.entrance() && mv->pos == ai.plan.entrance()->pos();
 }
 
 static int32_t routine_named(const char *name)
@@ -1098,6 +1113,48 @@ bool Population::outside_defenses(df::unit *u)
     if (std::abs(p.z - defense_min.z) > 8)
         return false;
     return p.x <= defense_min.x || p.x >= defense_max.x || p.y <= defense_min.y || p.y >= defense_max.y;
+}
+
+bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
+{
+    static int32_t at_tick = -1, at_year = -1, c_soldiers = 0, c_invaders = 0;
+    static int last_stance = -1;
+    if (*cur_year_tick != at_tick || *cur_year != at_year)
+    {
+        at_tick = *cur_year_tick;
+        at_year = *cur_year;
+        c_soldiers = c_invaders = 0;
+        auto fe = plotinfo->main.fortress_entity;
+        for (auto sqid : fe ? fe->squads : std::vector<int32_t>())
+        {
+            auto sq = df::squad::find(sqid);
+            if (!sq || sq->assigned_army_controller_id != -1 || !squad_armed(sq))
+                continue;
+            for (auto pos : sq->positions)
+            {
+                if (!pos || pos->occupant == -1)
+                    continue;
+                auto hf = df::historical_figure::find(pos->occupant);
+                auto m = hf ? df::unit::find(hf->unit_id) : nullptr;
+                if (m && Units::isActive(m) && !Units::isDead(m) && !m->flags1.bits.on_ground)
+                    c_soldiers++;
+            }
+        }
+        for (auto u : world->units.active)
+        {
+            if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) &&
+                !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u))
+                c_invaders++;
+        }
+        int stance = c_invaders == 0 ? -1 : (c_soldiers >= 2 * c_invaders ? 1 : 0);
+        if (stance != last_stance && stance >= 0)
+            ai.debug(Core::getInstance().getConsole(), stl_sprintf("[MILITARY] %d soldiers against %d invaders: %s", int(c_soldiers), int(c_invaders),
+                stance ? "clearly outnumbered, the squads go out after them" : "holding the gate inside the wall; nobody charges out"));
+        last_stance = stance;
+    }
+    soldiers = c_soldiers;
+    invaders = c_invaders;
+    return c_invaders > 0 && c_soldiers >= 2 * c_invaders;
 }
 
 bool Population::military_target_reachable(df::unit *u)
@@ -1258,12 +1315,17 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
                 else if (auto mv = strict_virtual_cast<df::squad_order_movest>(sq->orders[i]))
                     if (is_muster(ai, mv)) { muster = mv; muster_i = i; }
             }
-            if (!has_kill && !muster && ai.plan.entrance())
+            if (muster && !has_kill && muster->pos != muster_point())
+            {
+                vector_erase_at(sq->orders, muster_i); // the gate moved: muster anew
+                muster = nullptr;
+            }
+            if (!has_kill && !muster && muster_point().isValid())
             {
                 auto mv = df::allocate<df::squad_order_movest>();
                 mv->year = *cur_year;
                 mv->year_tick = *cur_year_tick;
-                mv->pos = ai.plan.entrance()->pos();
+                mv->pos = muster_point();
                 mv->point_id = -1;
                 sq->orders.push_back(mv);
             }
@@ -1891,7 +1953,10 @@ void Population::update_military(color_ostream & out)
                     {
                         if (pos.position->responsibilities[entity_position_responsibility::ACCOUNTING] ||
                             pos.position->responsibilities[entity_position_responsibility::MANAGE_PRODUCTION] ||
-                            pos.position->responsibilities[entity_position_responsibility::TRADE])
+                            pos.position->responsibilities[entity_position_responsibility::TRADE] ||
+                            // the chief medical dwarf treats the wounded, and
+                            // stays out of the draft pool (CHIEF_MEDICAL_DWARF above)
+                            pos.position->responsibilities[entity_position_responsibility::HEALTH_MANAGEMENT])
                         {
                             std::vector<df::unit *> dismiss;
                             dismiss.push_back(u);

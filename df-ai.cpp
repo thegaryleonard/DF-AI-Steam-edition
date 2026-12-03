@@ -57,6 +57,31 @@ static std::string planned_room_at(int x1, int y1, int x2, int y2, int z)
     return "";
 }
 
+// df-ai's planned well spots, "x,y,z,built;..." (built = 1 when the well
+// building stands): dfai-hospital-water pours the winter reserve into the
+// cistern through one of these holes
+static std::string planned_wells()
+{
+    if (!dwarfAI)
+        return "";
+    std::string out;
+    for (auto r : dwarfAI->plan.all_rooms())
+    {
+        if (!r || r->abandoned)
+            continue;
+        for (auto f : r->layout)
+        {
+            if (!f || f->type != layout_type::well)
+                continue;
+            df::coord t = r->min + f->pos;
+            if (!out.empty())
+                out += ";";
+            out += stl_sprintf("%d,%d,%d,%d", t.x, t.y, t.z, f->bld_id != -1 ? 1 : 0);
+        }
+    }
+    return out;
+}
+
 // "x,y,z;x,y,z;..." from dfai-guard: where squads stand guard in the months
 // they don't train. Returns how many posts were taken.
 static int set_guard_posts(std::string list)
@@ -92,6 +117,16 @@ static bool set_defense_box(int x1, int y1, int x2, int y2, int z)
     return true;
 }
 
+// the tile just inside the curtain wall's gate, from dfai-guard: the squads
+// muster and hold there in a siege (x < 0 clears it: muster at the entrance)
+static bool set_defense_gate(int x, int y, int z)
+{
+    if (!dwarfAI)
+        return false;
+    dwarfAI->pop.defense_gate = x < 0 ? df::coord() : df::coord(x, y, z);
+    return true;
+}
+
 // "x,y,z;x,y,z;..." from a helper (dfai-wellshaft): tiles df-ai must not
 // floor, wall or stair over, because the helper is digging them open on
 // purpose. Each owner's list replaces its previous one; "" clears it.
@@ -119,7 +154,9 @@ static int set_keep_open(std::string owner, std::string list)
 DFHACK_PLUGIN_LUA_FUNCTIONS {
     DFHACK_LUA_FUNCTION(set_keep_open),
     DFHACK_LUA_FUNCTION(planned_room_at),
+    DFHACK_LUA_FUNCTION(planned_wells),
     DFHACK_LUA_FUNCTION(set_defense_box),
+    DFHACK_LUA_FUNCTION(set_defense_gate),
     DFHACK_LUA_FUNCTION(set_guard_posts),
     DFHACK_LUA_END
 };

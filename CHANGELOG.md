@@ -1,5 +1,24 @@
 # Unreleased
 
+- Sieges, hold the gate:
+  - The squads now muster just inside the curtain wall's gate (`dfai-guard` sends the spot), not at the fort entrance.
+  - They fight invaders who come inside the wall. They go out past the wall only when they clearly outnumber the invaders (2 to 1 armed, standing soldiers against invaders on the map). Each change of stance is logged.
+  - Wetpage's army of 105 chased a siege back and forth through the gate, and 23 came back.
+- Curtain wall:
+  - A finished wall is checked every day and rebuilt where a section is missing. `dfai-stranded` takes sections down under stranded dwarves, and those gaps used to stay open for good.
+  - Wall build jobs now go first.
+  - A trap on the wall line is taken down so the wall can go in.
+  - Walls built one level down and the gate's fortification posts now count as standing; 8 of Wetpage's 11 "gaps" were these.
+  - New `dfai-walls gaps` lists every missing segment and why.
+- Winter water (`dfai-hospital-water`):
+  - Where the surface water freezes (region temperature under 60, or ice seen), df-ai's underground cistern is filled by bucket before winter. Filling goes through a Pond zone over a well hole: off at 3/7 deep, back on under 2/7.
+  - Wells over the cistern then count as hospital water.
+  - Ice seen is written to `dfhack-config/dfai-freeze.json`.
+  - New Lua function `planned_wells()`.
+- Site picking (`new_fort.py`) refuses sites whose water freezes in winter: region temperature under `min_site_temperature` (default 60), raised to 5 above any fort that saw its water freeze. When every site freezes, it takes the best one anyway.
+- Chief medical dwarf:
+  - The post goes to the best medic in the fort, soldiers, nobles and the wounded included, and that dwarf leaves their squad.
+  - Under the full militia it had stayed empty, with 1,274 "no candidates" in a day while 71 of 76 were wounded.
 - Saves: the supervisor, the Overseer's Desk and the room tour no longer read inside a save folder DF may be writing. That means any `*_tmp` folder, `current`, or anything touched in the last 2 minutes. A file held open there can block DF's final rename of the folder. The 3-hourly backup also waits 3 minutes after a quicksave.
 - Save check: 3 minutes after each quicksave, the supervisor checks that the save finished and is whole, and pings on Discord if it isn't. On 2026-12-01 a save stuck as `autosave 1_tmp`, and every save for 8 hours copied from it and came out 9 files of 54.
 - Hospital water service (`dfai-hospital-water`), once a game day:

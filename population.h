@@ -113,7 +113,15 @@ public:
     // the curtain wall's ring (set by dfai-guard from dfai-walls): squads
     // don't chase invaders out past it; the bunkers and turrets shoot them
     df::coord defense_min, defense_max;
+    // a walkable tile just inside the curtain wall's gate (dfai-guard): the
+    // squads muster and hold there in a siege
+    df::coord defense_gate;
+    df::coord muster_point();
     bool outside_defenses(df::unit *u);
+    // the squads at home clearly outnumber the invaders on the map (2 to 1):
+    // only then do they go out past the wall (Wetpage: 105 soldiers fought a
+    // siege in the open and 23 came back)
+    bool army_outnumbers(int32_t & soldiers, int32_t & invaders);
     bool military_target_reachable(df::unit *u);
     bool military_target_shootable(df::unit *u);
     int32_t invaders_far = 0; // invaders seen far from the fort this pass (military.cpp)

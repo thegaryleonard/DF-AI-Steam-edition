@@ -115,6 +115,19 @@ public:
         }
 
         bool bookkeeper = responsibility == entity_position_responsibility::ACCOUNTING;
+        // Chief medical dwarf: whoever is best at medicine, soldiers, nobles
+        // and the wounded included (Wetpage under the full militia: 1,274
+        // "no candidates" in a day while 71 of 76 were wounded and 19 had
+        // medical skills). A soldier who gets it leaves his squad
+        // (update_military dismisses the holder).
+        bool medic = responsibility == entity_position_responsibility::HEALTH_MANAGEMENT;
+        auto med_skill = [](df::unit *u) -> int32_t
+        {
+            int32_t s = 0;
+            for (auto sk : {job_skill::DIAGNOSE, job_skill::SURGERY, job_skill::SET_BONE, job_skill::SUTURE, job_skill::DRESS_WOUNDS})
+                s += Units::getEffectiveSkill(u, sk) * (sk == job_skill::DIAGNOSE ? 2 : 1);
+            return s;
+        };
 
         std::vector<df::unit *> candidates;
         for (auto u : world->units.active)
@@ -135,7 +148,12 @@ public:
             }
 
             std::vector<Units::NoblePosition> positions;
-            if (u->mood == mood_type::None && u->military.squad_id == -1 && !Units::getNoblePositions(&positions, u))
+            if (medic)
+            {
+                if (u->mood == mood_type::None)
+                    candidates.push_back(u);
+            }
+            else if (u->mood == mood_type::None && u->military.squad_id == -1 && !Units::getNoblePositions(&positions, u))
             {
                 candidates.push_back(u);
             }
@@ -145,6 +163,24 @@ public:
             ai.debug(out, "Cannot assign noble position for " + enum_item_key(responsibility) + ": no candidates");
             return;
         }
+        if (medic)
+        {
+            // the back of the list is chosen first: best medic last; among
+            // equals, a civilian with no other post before a soldier or noble
+            auto busy = [](df::unit *u) -> int
+            {
+                std::vector<Units::NoblePosition> positions;
+                return (u->military.squad_id != -1 ? 1 : 0) + (Units::getNoblePositions(&positions, u) ? 2 : 0);
+            };
+            std::sort(candidates.begin(), candidates.end(), [&](df::unit *a, df::unit *b) -> bool
+            {
+                int32_t ma = med_skill(a), mb = med_skill(b);
+                if (ma != mb)
+                    return ma < mb;
+                return busy(a) > busy(b);
+            });
+        }
+        else
         std::sort(candidates.begin(), candidates.end(), [this](df::unit *a, df::unit *b) -> bool
         {
             return ai.pop.unit_totalxp(a) > ai.pop.unit_totalxp(b);

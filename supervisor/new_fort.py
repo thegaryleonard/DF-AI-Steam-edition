@@ -342,6 +342,24 @@ end print('NOWORLD')""")
     time.sleep(5)
 
 
+def min_site_temperature():
+    """Below this region temperature the surface water freezes in winter and
+    patients in bed die of thirst (Wetpage, temperature 41: 4 dead, all in
+    midwinter, no well possible). The default comes from supervisor.json
+    `min_site_temperature` (60); every fort that saw its water freeze
+    (dfai-hospital-water writes dfhack-config/dfai-freeze.json) raises it to
+    5 above that fort's temperature."""
+    t = int(CFG.get("min_site_temperature", 60))
+    try:
+        seen = json.loads((Path(CFG["df_dir"]) / "dfhack-config" / "dfai-freeze.json").read_text(encoding="utf-8"))
+        froze = [int(v) for v in (seen.get("froze") or {}).values()]
+        if froze:
+            t = max(t, max(froze) + 5)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return t
+
+
 def find_sites(near):
     """Pick embark tiles (user: "you can be in a savage area it just means big
     animals but you want good weather usually and trees and a river/stream is
@@ -396,6 +414,7 @@ v.find_param[{opt}.AquiferLight]=0 v.find_param[{opt}.AquiferHeavy]=0 print('OK'
     else:
         wh = lua("local wd=df.global.world.world_data print(wd.world_width, wd.world_height)").split()
         cx, cy = (int(wh[0]) // 2, int(wh[1]) // 2) if len(wh) == 2 else (64, 64)
+    warm = min_site_temperature()
     out = lua(f"""local wd=df.global.world.world_data
 local river={{}}
 for _,rv in ipairs(wd.rivers) do for i=0,#rv.path.x-1 do river[rv.path.x[i]*1000+rv.path.y[i]]=true end end
@@ -412,15 +431,25 @@ for x=2,wd.world_width-3 do for y=2,wd.world_height-3 do
     -- farm ponds ("No water source"): a river or brook ranks above any dry site
     if river[x*1000+y] or r.flags.has_river or r.flags.is_brook then s=s+200 end
     s=s-math.sqrt((x-{cx})^2+(y-{cy})^2)*0.5
+    -- water that freezes in winter: patients die of thirst (refused below,
+    -- unless every site freezes)
+    if r.temperature<{warm} then s=s-100000 end
     o[#o+1]={{x,y,math.floor(s)}}
   end
 end end
 table.sort(o,function(a,b) return a[3]>b[3] end)
 local t={{}} for i=1,math.min(30,#o) do t[#t+1]=o[i][1]..','..o[i][2]..','..o[i][3] end print(#o, table.concat(t,' '))""")
     parts = out.split()
-    sites = [tuple(map(int, p.split(",")[:2])) for p in parts[1:] if p.count(",") == 2]
+    scored = [tuple(map(int, p.split(","))) for p in parts[1:] if p.count(",") == 2]
+    warm_sites = [(x, y) for x, y, s in scored if s > -50000]
     log(f"new fort: site finder matched {parts[0] if parts else 0} tiles; best: {' '.join(parts[1:6])}")
-    return sites
+    if warm_sites:
+        if len(warm_sites) < len(scored):
+            log(f"new fort: {len(scored) - len(warm_sites)} sites refused: water freezes there in winter (region temperature under {warm})")
+        return warm_sites
+    log(f"new fort: every site here freezes in winter (region temperature under {warm}); taking the best anyway: "
+        "dfai-hospital-water fills an underground reserve before winter")
+    return [(x, y) for x, y, s in scored]
 
 
 # --- placing the embark ------------------------------------------------------

@@ -40,7 +40,9 @@ local function ground(x, y, z)
                 local below = S.attrs(x, y, z + dz - 1)
                 if (sh == A.RAMP or (below and below.shape ~= A.EMPTY)) and S.walkable(x, y, z + dz) then return z + dz, a end
             end
-            if dz == 0 and sh == A.WALL and a.material ~= df.tiletype_material.TREE then rock = true end
+            -- a wall or fortification already standing on the line counts too
+            -- (the gate posts are fortifications: they read as gaps before)
+            if dz == 0 and (sh == A.WALL or sh == A.FORTIFICATION) and a.material ~= df.tiletype_material.TREE then rock = true end
         end
     end
     -- no surface within three levels: a mountain face is already a wall
@@ -165,7 +167,55 @@ end
 
 local function is_wall_now(x, y, g)
     local a = S.attrs(x, y, g)
-    return a and (a.shape == df.tiletype_shape.WALL or a.shape == df.tiletype_shape.FORTIFICATION)
+    if a and (a.shape == df.tiletype_shape.WALL or a.shape == df.tiletype_shape.FORTIFICATION) then return true end
+    -- a wall built one level down: its top is the floor ground() finds (the
+    -- yard steps down there); 8 of Wetpage's 11 "gaps" were these
+    local b = S.attrs(x, y, g - 1)
+    return a and a.shape == df.tiletype_shape.FLOOR and a.material == df.tiletype_material.CONSTRUCTION
+        and b and b.material == df.tiletype_material.CONSTRUCTION
+        and (b.shape == df.tiletype_shape.WALL or b.shape == df.tiletype_shape.FORTIFICATION)
+end
+
+-- a constructed wall or fortification already standing on the line, a level
+-- or two off the gate's level (where the yard steps down, the wall went in
+-- on the low ground and its top reads as floor or open space)
+local function standing_wall(x, y, z)
+    for dz = -1, 0 do
+        local a = S.attrs(x, y, z + dz)
+        if a and a.material == df.tiletype_material.CONSTRUCTION
+            and (a.shape == df.tiletype_shape.WALL or a.shape == df.tiletype_shape.FORTIFICATION) then return true end
+    end
+    return false
+end
+
+-- a trap on the wall line (a cage trap at Wetpage) keeps a gap open for
+-- good: take it down so the wall goes in (a full cage stays caged)
+local function clear_trap(x, y, z)
+    local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+    if b and b:getType() == df.building_type.Trap and #b.jobs == 0 then
+        pcall(dfhack.buildings.deconstruct, b)
+        return true
+    end
+end
+
+-- walls before anything else: the wall's own build jobs go first
+local function hurry(x, y, z)
+    local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+    if b and b:getType() == df.building_type.Construction then
+        for _, j in ipairs(b.jobs) do j.flags.do_now = true end
+    end
+end
+
+-- the walkable tile just inside the gate (the squads muster and hold there)
+function inside_gate()
+    local s = load()
+    if not s.gate or not s.side then return nil end
+    local i = ({W = {1, 0}, E = {-1, 0}, N = {0, 1}, S = {0, -1}})[s.side]
+    for _, k in ipairs({2, 3, 1, 4}) do
+        local x, y = s.gate[1] + i[1] * k, s.gate[2] + i[2] * k
+        local g = ground(x, y, s.z)
+        if g and S.walkable(x, y, g) then return x, y, g end
+    end
 end
 
 -- one pass: place up to 'budget' segments, fell trees in the way; returns
@@ -185,7 +235,7 @@ local function work(s, budget)
         if kind ~= 'gate' then
             total = total + 1
             local g, why = ground(x, y, s.z)
-            if why == 'rock' or (g and is_wall_now(x, y, g)) then
+            if why == 'rock' or (g and is_wall_now(x, y, g)) or (not g and standing_wall(x, y, s.z)) then
                 done = done + 1
             elseif not g then
                 local a = S.attrs(x, y, s.z)
@@ -201,11 +251,16 @@ local function work(s, budget)
                 else
                     holes = holes + 1   -- cliff or water: nothing to stand a wall on
                 end
+            elseif clear_trap(x, y, g) then
+                -- the wall goes in once the trap is down
             elseif carve_stockpile(x, y, g) and placed < budget and S.reachable_beside(x, y, g) then
                 local sub = kind == 'post' and df.construction_type.Fortification or df.construction_type.Wall
                 if pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = sub, pos = xyz2pos(x, y, g)}) then
                     placed = placed + 1
                 end
+                hurry(x, y, g)
+            else
+                hurry(x, y, g)
             end
         end
     end
@@ -228,11 +283,29 @@ local function tick()
             for k, v in pairs(p) do s[k] = v end
             pcall(function() reqscript('dfai-projects').add('walls', 'The Curtain Wall', p.box.x1, p.box.y1, p.z - 1, p.box.x2, p.box.y2, p.z + 1, true) end)
         end
-        if s.finished then s.last = ('walls: standing, %d segments, gate on the %s side'):format(#s.ring - 3, s.side) return end
+        -- a finished ring is still checked every day: dfai-stranded takes a
+        -- section down under a dwarf stuck on top (14 at Wetpage), and the
+        -- wall used to stay open there for good (11 gaps in a big siege)
+        if s.finished then
+            local open = gaps()
+            if #open == 0 then
+                s.last = ('walls: standing, %d segments, gate on the %s side'):format(#s.ring - 3, s.side)
+                return
+            end
+            local real = 0
+            for _, t in ipairs(open) do if not t[4]:find('^no ground') then real = real + 1 end end
+            if real == 0 then
+                s.last = ('walls: standing, %d segments, gate on the %s side'):format(#s.ring - 3, s.side)
+                return
+            end
+            s.finished = false
+            dfhack.gui.showAnnouncement(('%d curtain wall segment%s down: rebuilding before anything else.'):format(real, real == 1 and ' is' or 's are'), COLOR_YELLOW, false)
+        end
         S.builders(true, KEY)
         if not (pcall(function() return reqscript('dfai-yardwatch').holding() end) and reqscript('dfai-yardwatch').holding()) then dfhack.run_command_silent('unsuspend') end   -- not while the yard watch holds outdoor work
         local done, total, gaps, holes = work(s, 30)
         s.last = ('walls: %d of %d segments up%s, gate on the %s side'):format(done, total, gaps > 0 and (', ' .. gaps .. ' waiting on trees to be felled') or '', s.side)
+        if done < total - holes then s.last = s.last .. ' (wall jobs first)' end
         if done + holes >= total then
             s.finished = true
             S.builders(false, KEY)
@@ -246,6 +319,38 @@ end
 
 function status() return load().last or 'walls: idle' end
 
+-- every segment that isn't up yet, and why: {x, y, z, why}
+function gaps()
+    local s = load()
+    local out = {}
+    if not s.ring then return out end
+    for _, t in ipairs(s.ring) do
+        local x, y, kind = t[1], t[2], t[3]
+        if kind ~= 'gate' then
+            local g, why = ground(x, y, s.z)
+            if why == 'rock' or (g and is_wall_now(x, y, g)) or (not g and standing_wall(x, y, s.z)) then
+                -- up
+            elseif not g then
+                local a = S.attrs(x, y, s.z)
+                out[#out + 1] = {x, y, s.z, (a and a.material == df.tiletype_material.TREE) and 'tree' or 'no ground (cliff or water)'}
+            else
+                local b = dfhack.buildings.findAtTile(xyz2pos(x, y, g))
+                local w
+                if b and b:getType() == df.building_type.Construction then
+                    w = 'placed, not built yet'
+                    for _, j in ipairs(b.jobs) do
+                        w = w .. (dfhack.job.getWorker(j) and ', being built' or (j.flags.suspend and ', job suspended' or ', job waiting'))
+                    end
+                elseif b then w = 'blocked by ' .. df.building_type[b:getType()]
+                elseif not S.reachable_beside(x, y, g) then w = 'nobody can stand beside it'
+                else w = 'not placed yet' end
+                out[#out + 1] = {x, y, g, w}
+            end
+        end
+    end
+    return out
+end
+
 if dfhack_flags.module then return end
 local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
@@ -254,6 +359,8 @@ if cmd == 'start' then
 elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', tick)
     print('walls: queued')
+elseif cmd == 'gaps' then
+    for _, t in ipairs(gaps()) do print(('%d,%d,%d  %s'):format(t[1], t[2], t[3], t[4])) end
 elseif cmd == 'find' then
     local p, why = plan_ring()
     if not p then print('no ring: ' .. tostring(why)) return end

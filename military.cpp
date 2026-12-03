@@ -45,9 +45,9 @@ static bool army_mustered(AI & ai)
         return cached;
     at_tick = *cur_year_tick;
     cached = false;
-    if (!ai.plan.entrance())
+    df::coord e = ai.pop.muster_point();
+    if (!e.isValid())
         return false;
-    df::coord e = ai.plan.entrance()->pos();
     int32_t total = 0, there = 0;
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
@@ -95,9 +95,12 @@ static bool dwarves_dying()
     return cached;
 }
 
-static bool invader_close(AI & ai, df::unit *u)
+// charge: the muster rule (40% at the gate, or dwarves dying) only counts
+// when the squads clearly outnumber the invaders; otherwise only invaders
+// that come close are fought
+static bool invader_close(AI & ai, df::unit *u, bool charge)
 {
-    if (army_mustered(ai) || dwarves_dying())
+    if (charge && (army_mustered(ai) || dwarves_dying()))
         return true;
     df::coord p = Units::getPosition(u);
     if (ai.plan.entrance())
@@ -422,25 +425,31 @@ bool AI::tag_enemies(color_ostream & out)
             {
                 found = pop.military_random_squad_attack_unit(out, u, "undead") || found;
             }
-            else if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && pop.outside_defenses(u))
+            else if (u->flags1.bits.active_invader || u->flags1.bits.marauder)
             {
-                // out past the curtain wall: the squads hold inside it (they
-                // used to charge out after every siege; 111 of 149 goblin
-                // kills at Channelevened were outside the wall). The bunkers'
-                // and gate turrets' bolt throwers deal with them out there.
-                pop.invaders_far++;
-                found = pop.military_cancel_attack_order(out, u, "invader outside the curtain wall: holding inside it") || found;
-            }
-            else if (u->flags1.bits.active_invader)
-            {
-                if (invader_close(*this, u))
-                    found = pop.military_all_squads_attack_unit(out, u, "active invader (murder ball)") || found;
-                else
+                // Siege doctrine: hold the gate. Out past the curtain wall
+                // the squads only go when they clearly outnumber the invaders
+                // (2 to 1); otherwise they stand just inside the gate and
+                // fight whatever comes through, and the bolt throwers shoot
+                // the rest. 111 of 149 goblin kills at Channelevened were
+                // outside the wall; at Wetpage 105 soldiers chased a siege
+                // back and forth through the gate and 23 came back.
+                int32_t soldiers = 0, invaders = 0;
+                bool charge = pop.army_outnumbers(soldiers, invaders);
+                if (pop.outside_defenses(u) && !charge)
+                {
                     pop.invaders_far++;
-            }
-            else if (u->flags1.bits.marauder)
-            {
-                found = pop.military_all_squads_attack_unit(out, u, "marauder (murder ball)") || found;
+                    found = pop.military_cancel_attack_order(out, u, stl_sprintf("invader outside the curtain wall: holding the gate (%d soldiers, %d invaders)", int(soldiers), int(invaders))) || found;
+                }
+                else if (invader_close(*this, u, charge) || (pop.defense_min.isValid() && !pop.outside_defenses(u)))
+                {
+                    found = pop.military_all_squads_attack_unit(out, u, u->flags1.bits.marauder ? "marauder (murder ball)" : "active invader (murder ball)") || found;
+                }
+                else
+                {
+                    pop.invaders_far++;
+                    found = pop.military_cancel_attack_order(out, u, "invader still far off: holding at the muster point") || found;
+                }
             }
             else if (u->flags2.bits.underworld)
             {
