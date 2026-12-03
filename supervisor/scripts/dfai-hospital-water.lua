@@ -19,12 +19,10 @@
 --   3. buckets: every hospital keeps BUCKETS_PER of its own, and the fort
 --      makes more (wood) when free buckets run short of the wounded.
 --   4. thirsty patients are reported (thirst 40000+; 75000 kills).
---   5. winter reserve: where the surface water freezes (a cold region, or
---      ice seen on the fort's water), df-ai's underground cistern is filled
---      by bucket through one of its well holes (a Pond zone, switched off
---      at 3/7 and on again under 2/7) while there is liquid water to carry,
---      and its wells count as water for the hospitals. Underground water
---      doesn't freeze. Wetpage (temperature 41): 4 patients died of thirst,
+--   5. winter: where the surface water freezes (a cold region, or ice seen
+--      on the fort's water), wells over df-ai's cistern count as hospital
+--      water, and dfai-deepfort starts early: a hospital over a cavern lake
+--      (underground water doesn't freeze). Wetpage (temperature 41): 4 patients died of thirst,
 --      all in midwinter, with no well possible. Ice seen is written to
 --      dfhack-config/dfai-freeze.json, which new_fort.py's site picking reads.
 --   dfai-hospital-water start | now | status
@@ -231,44 +229,15 @@ local function pond_at(x, y, z)
     end
 end
 
--- fill df-ai's underground cistern before winter: a Pond zone over one of
--- its open well holes (the last one; df-ai builds wells over the others
--- once there's water under them)
-local function winter_reserve(s, g)
-    local okp, ai = pcall(require, 'plugins.df-ai')
-    if not okp or not ai.planned_wells then return 'winter reserve: needs the newer df-ai plugin' end
-    local wells = {}
-    for x, y, z in (ai.planned_wells() or ''):gmatch('(%d+),(%d+),(%d+),%d') do
-        wells[#wells + 1] = {x = tonumber(x), y = tonumber(y), z = tonumber(z)}
+-- the bucket-filled winter reserve was dropped (user: "cistern by bucket
+-- will take way too long"): a pond zone left from it is removed. Winter water
+-- comes from the deep fort's hospital over a cavern lake (dfai-deepfort).
+local function drop_bucket_reserve(s)
+    if s.reserve_dropped then return end
+    for _, b in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
+        if b.type == df.civzone_type.Pond and b.name == 'Winter Water Reserve' then pcall(dfhack.buildings.deconstruct, b) end
     end
-    if #wells == 0 then return 'winter reserve: no underground cistern planned yet' end
-    local depth = 0
-    for _, w in ipairs(wells) do w.depth = water_below(w.x, w.y, w.z) depth = math.max(depth, w.depth) end
-    local hole
-    for i = #wells, 1, -1 do
-        local w = wells[i]
-        local a = attrs(w.x, w.y, w.z)
-        if a and a.shape == Sh.EMPTY and stand(w.x, w.y, w.z, g) then hole = w break end
-    end
-    if not hole then return ('winter reserve: cistern %d/7 deep; no open well hole a dwarf can reach to pour into'):format(depth) end
-    local zone = pond_at(hole.x, hole.y, hole.z)
-    if not zone and depth < RESERVE_FULL then
-        local dir = dfhack.getDFPath() .. '/dfhack-config/blueprints/dfai-gen'
-        dfhack.filesystem.mkdir_recursive(dir)
-        local f = io.open(dir .. '/winterpond.csv', 'w')
-        f:write('#zone label(reserve)\np{name="Winter Water Reserve"}\n')
-        f:close()
-        dfhack.run_command_silent('quickfort', 'run', 'dfai-gen/winterpond.csv', '-c', ('%d,%d,%d'):format(hole.x, hole.y, hole.z))
-        zone = pond_at(hole.x, hole.y, hole.z)
-        if zone then dfhack.gui.showAnnouncement('Dwarves will carry water down to the underground cistern for the winter.', COLOR_LIGHTCYAN, false) end
-    end
-    local state = 'not filling'
-    if zone then
-        if depth >= RESERVE_FULL then zone.spec_sub_flag.active = false
-        elseif depth < RESERVE_LOW then zone.spec_sub_flag.active = true end
-        state = zone.spec_sub_flag.active and 'filling by bucket' or 'full enough, pond off'
-    end
-    return ('winter reserve: cistern %d/7 deep under the well (%d,%d,%d), %s'):format(depth, hole.x, hole.y, hole.z, state)
+    s.reserve_dropped = true
 end
 
 local function step(s)
@@ -278,6 +247,8 @@ local function step(s)
     watch_ice(s)
     local cold = freezes(s)
     local waters = water_points(g, cold)
+    s.lasting = 0
+    for _, w in ipairs(waters) do if w.what ~= 'reserve well' then s.lasting = s.lasting + 1 end end
     local hosps = hospitals()
     local wounded, thirsty = 0, {}
     for _, u in ipairs(cits) do
@@ -399,9 +370,10 @@ local function step(s)
     table.insert(report, 1, ('%d hospital%s, %d beside lasting water (%d beds there); %d lasting water point%s; %d wounded down, %d thirsty%s; %d free buckets (want %d)%s')
         :format(#hosps, #hosps == 1 and '' or 's', served, beds, #waters, #waters == 1 and '' or 's', wounded, #thirsty,
             #names > 0 and (': ' .. table.concat(names, ', ')) or '', free, want, made > 0 and ('; ordered ' .. made .. ' buckets') or ''))
+    pcall(drop_bucket_reserve, s)
     if cold then
-        local ok, r = pcall(winter_reserve, s, g)
-        report[#report + 1] = ok and r or ('winter reserve error: ' .. tostring(r))
+        local okd, d = pcall(function() return reqscript('dfai-deepfort').status() end)
+        report[#report + 1] = 'water freezes here; ' .. (okd and d or 'deep fort: ?')
     end
     if s.note then report[#report + 1] = s.note end
     return table.concat(report, '; ')

@@ -27,7 +27,9 @@ local KEY = 'dfai-deepfort'
 local DEEP_POP = 60
 local ABOVE = 3          -- levels of rock between the halls and the cavern roof
 local CORRIDOR = 24      -- tiles; rooms go on both sides
-local ROOMS = {'dining', 'dormitory', 'dormitory', 'hospital', 'stockpile-f'}
+-- the hospital first: the wounded are why it's down there
+local ROOMS = {'hospital', 'dining', 'dormitory', 'dormitory', 'stockpile-f'}
+local LAKE = 40         -- water tiles (4/7 deep or more) that make a cavern a lake
 
 local function load() return dfhack.persistent.getSiteData(KEY, {}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -95,10 +97,15 @@ local function lowest_home()
     return lo
 end
 
--- the level scan: from under the lowest bedroom down, the first level with
--- a big cavern; one level per tick
+-- the level scan: from under the lowest bedroom down, the first cavern that
+-- holds a lake (a dry cavern is no use to the wounded: Wetpage's first cavern
+-- was dry and its only unfrozen water was the third cavern's lake, 150
+-- levels down). With no lake anywhere, the first cavern. One level per tick.
+local DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 local scanning = false
+lake_found = false
 local function scan_levels(done)
+    lake_found = false
     local cit = dfhack.units.getCitizens(true)[1]
     local home = lowest_home()
     if not cit or not home then done(nil, 'no citizens or beds yet') return end
@@ -109,16 +116,36 @@ local function scan_levels(done)
         if z < home then blocks[z] = blocks[z] or {} table.insert(blocks[z], b) end
     end
     local z = home - 1
+    local band, first   -- the cavern being scanned (top level, water seen)
     local function level()
-        if z < 1 then done(nil, 'no cavern under the fort') return end
-        local cav = 0
-        for _, b in ipairs(blocks[z] or {}) do
-            for x = 0, 15 do for y = 0, 15 do
-                local d = b.designation[x][y]
-                if (d.feature_local or d.feature_global) and df.tiletype.attrs[b.tiletype[x][y]].shape ~= Sh.WALL then cav = cav + 1 end
-            end end
+        local cav, wet = 0, 0
+        if z >= 1 then
+            for _, b in ipairs(blocks[z] or {}) do
+                for x = 0, 15 do for y = 0, 15 do
+                    local d = b.designation[x][y]
+                    if (d.feature_local or d.feature_global) and df.tiletype.attrs[b.tiletype[x][y]].shape ~= Sh.WALL then
+                        cav = cav + 1
+                        if d.flow_size >= 4 and not d.liquid_type then wet = wet + 1 end
+                    end
+                end end
+            end
         end
+        local pick
         if cav >= 200 then
+            band = band or {top = z, water = 0}
+            band.water = band.water + wet
+            if band.water >= LAKE then pick = band.top end
+        elseif band then
+            first = first or band.top
+            band = nil
+        end
+        if not pick and z < 1 then
+            pick = first or (band and band.top)
+            if not pick then done(nil, 'no cavern under the fort') return end
+        end
+        if pick then
+            z = pick
+            if band and band.water >= LAKE then lake_found = true end
             local tz = z + 1 + ABOVE
             -- the main stair (fort-walkable, not a cavern) on that level
             local stairs = {}
@@ -148,10 +175,14 @@ local function scan_levels(done)
                 if top then break end
             end
             if not top then done(nil, 'no fort level above the cavern to dig down from') return end
-            -- candidates a few per tick (each checks a column of 30+ levels)
+            -- candidates a few per tick (each checks a column of 30+ levels):
+            -- straight under a floor tile, or up to 6 tiles off it through
+            -- rock, reached by a short tunnel (Wetpage: every column under
+            -- the cavern floor the fort stood on ran into cavern rock; a
+            -- clean one was 2 tiles away)
             local i = 1
             local function try()
-                for _ = 1, 25 do
+                for _ = 1, 3 do
                     local t = top.tiles[i]
                     if not t then done(nil, ('no solid rock to sink a stair from level %d to %d'):format(top.z, tz)) return end
                     i = i + 1
@@ -159,6 +190,21 @@ local function scan_levels(done)
                         and column_ok(t.x, t.y, tz, top.z - 1) then
                         done({z = tz, cavern = z, stairs = {{x = t.x, y = t.y}}, sink = {x = t.x, y = t.y, top = top.z}})
                         return
+                    end
+                    for _, d in ipairs(DIRS) do
+                        local path = {}
+                        for k = 1, 6 do
+                            local x, y = t.x + d[1] * k, t.y + d[2] * k
+                            local a = attrs(x, y, top.z)
+                            local f = dfhack.maps.getTileFlags(x, y, top.z)
+                            if not a or a.shape ~= Sh.WALL or a.material == df.tiletype_material.CONSTRUCTION
+                                or not f or f.flow_size > 0 or in_room(x, y, top.z) then break end
+                            if column_ok(x, y, tz, top.z - 1) then
+                                done({z = tz, cavern = z, stairs = {{x = x, y = y}}, sink = {x = x, y = y, top = top.z, path = path, rock = true}})
+                                return
+                            end
+                            path[#path + 1] = {x, y}
+                        end
                     end
                 end
                 dfhack.timeout(1, 'ticks', try)
@@ -173,7 +219,6 @@ local function scan_levels(done)
 end
 
 -- the corridor: straight off a stair tile, the longest run of sealed rock
-local DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 local function plan_corridor(site)
     local best
     for _, st in ipairs(site.stairs) do
@@ -211,30 +256,89 @@ local function designate(c)
             if f.dig == df.tile_dig_designation.No then
                 f.dig = df.tile_dig_designation.Default
                 dfhack.maps.getTileBlock(p[1], p[2], c.z).flags.designated = true
+                set_priority(p[1], p[2], c.z)
             end
         end
     end
 end
 
+-- the fort has no water that lasts (dfai-hospital-water counts it): the deep
+-- fort, with its hospital over a cavern lake, can't wait for DEEP_POP
+local function thirsty_fort()
+    local h = dfhack.persistent.getSiteData('dfai-hospital-water', {})
+    return h.froze or h.lasting == 0
+end
+
+-- dig priority 1 (as quickfort sets it) when the fort has no water that
+-- lasts: the stair to the lake is 100 levels at Wetpage, and at the default
+-- priority the few healthy miners always found a nearer dig job first
+local urgent = false
+local function set_priority(x, y, z)
+    if not urgent then return end
+    local b = dfhack.maps.getTileBlock(x, y, z)
+    if not b then return end
+    local ev
+    for _, v in ipairs(b.block_events) do
+        if v:getType() == df.block_square_event_type.designation_priority then ev = v break end
+    end
+    if not ev then
+        b.block_events:insert('#', {new = df.block_square_event_designation_priorityst})
+        ev = b.block_events[#b.block_events - 1]
+    end
+    ev.priority[x % 16][y % 16] = 1000
+end
+-- dig jobs already made from our marks go first too
+local function hurry_jobs(tiles)
+    if not urgent then return end
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if tiles[j.pos.x * 1000000 + j.pos.y * 1000 + j.pos.z] then j.flags.do_now = true end
+        l = l.next
+    end
+end
+
 local function step(s)
+    urgent = thirsty_fort()
     local pop = #dfhack.units.getCitizens(true)
-    if not s.site then
-        if pop < DEEP_POP then s.last = ('waits for %d citizens (%d now)'):format(DEEP_POP, pop) return end
-        local now = df.global.cur_year * 403200 + df.global.cur_year_tick
-        if s.looked and now - s.looked < 33600 then return end   -- once a game month
-        s.looked = now
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    -- a deep fort planned over a dry cavern: look again for one over a lake
+    -- (once a game month); the new one replaces it if a lake is found
+    local relook = s.site and not s.site.lake and s.site.phase ~= 'rooms' and (not s.lake_looked or now - s.lake_looked >= 33600)
+    if not s.site or relook then
+        if not s.site and pop < DEEP_POP and not thirsty_fort() then s.last = ('waits for %d citizens (%d now)'):format(DEEP_POP, pop) return end
+        if relook then s.lake_looked = now
+        else
+            if s.looked and now - s.looked < 33600 then return end   -- once a game month
+            s.looked = now
+        end
         if scanning then return end
         scanning = true
-        s.last = 'looking for the first cavern under the fort'
+        if not s.site then s.last = 'looking for a cavern lake under the fort' end
         scan_levels(function(site, why)
             scanning = false
             local s2 = load()
-            if not site or why then s2.last = 'no deep fort yet: ' .. tostring(why) save(s2) return end
+            s2.relook = nil
+            if not site or why then if not s2.site then s2.last = 'no deep fort yet: ' .. tostring(why) else s2.relook = tostring(why) end save(s2) return end
+            if s2.site and (not lake_found or site.cavern == s2.site.cavern) then s2.relook = ('no lake below (best cavern %d, lake %s)'):format(site.cavern, tostring(lake_found)) save(s2) return end
             local c = plan_corridor(site)
-            if not c then s2.last = ('no deep fort yet: no sealed rock off the stair at level %d'):format(site.z) save(s2) return end
-            s2.site = {z = site.z, cavern = site.cavern, corridor = c, sink = site.sink, phase = site.sink and 'stair' or 'dig'}
-            s2.last = ('a deep fort is planned at level %d, %d levels above the cavern at %d'):format(site.z, ABOVE, site.cavern)
-            dfhack.gui.showAnnouncement(('The miners will dig a deep fort at level %d, near the cavern lake.'):format(site.z), COLOR_LIGHTCYAN, true)
+            if not c then if not s2.site then s2.last = ('no deep fort yet: no sealed rock off the stair at level %d'):format(site.z) else s2.relook = 'no corridor at level ' .. site.z end save(s2) return end
+            local old = s2.site
+            s2.site = {z = site.z, cavern = site.cavern, corridor = c, sink = site.sink, phase = site.sink and 'stair' or 'dig', lake = lake_found}
+            s2.last = ('a deep fort is planned at level %d, %d levels above the cavern%s at %d'):format(site.z, ABOVE, lake_found and ' lake' or '', site.cavern)
+            if old then
+                s2.last = s2.last .. (' (moved down from level %d: that cavern is dry)'):format(old.z)
+                -- the old stair's dig orders that weren't dug yet are cancelled
+                local k = old.sink
+                if k then
+                    for zz = k.top, old.z, -1 do
+                        local a = attrs(k.x, k.y, zz)
+                        local f = dfhack.maps.getTileFlags(k.x, k.y, zz)
+                        if a and a.shape == Sh.WALL and f and f.dig ~= df.tile_dig_designation.No then f.dig = df.tile_dig_designation.No end
+                    end
+                end
+            end
+            dfhack.gui.showAnnouncement(('The miners will dig a deep fort at level %d, %s.'):format(site.z, lake_found and 'over the cavern lake, with the hospital first' or 'by the first cavern'), COLOR_LIGHTCYAN, true)
             pcall(function() reqscript('dfai-projects').add('deepfort', 'The Deep Fort', c.x, c.y, c.z, c.x + c.dx * c.n, c.y + c.dy * c.n, c.z, true) end)
             save(s2)
         end)
@@ -248,24 +352,44 @@ local function step(s)
         local k = site.sink
         local DD, CT = df.tile_dig_designation, df.construction_type
         local left = 0
+        local ours = {}
+        for z = k.top, c.z, -1 do ours[k.x * 1000000 + k.y * 1000 + z] = true end
+        -- the tunnel from the fort's floor to the stair's column
+        for _, p in ipairs(k.path or {}) do
+            local a = attrs(p[1], p[2], k.top)
+            if a and a.shape == Sh.WALL then
+                left = left + 1
+                local f = dfhack.maps.getTileFlags(p[1], p[2], k.top)
+                if f.dig == DD.No then f.dig = DD.Default dfhack.maps.getTileBlock(p[1], p[2], k.top).flags.designated = true set_priority(p[1], p[2], k.top) end
+                ours[p[1] * 1000000 + p[2] * 1000 + k.top] = true
+            end
+        end
         for z = k.top, c.z, -1 do
             local a = attrs(k.x, k.y, z)
             local want = (z == k.top and Sh.STAIR_DOWN) or (z == c.z and Sh.STAIR_UP) or Sh.STAIR_UPDOWN
+            -- (dug from the top down: a level is only reached from the one above)
             if a and a.shape ~= want then
                 left = left + 1
-                if z == k.top then
+                set_priority(k.x, k.y, z)   -- marks from before it got urgent too
+                if z == k.top and k.rock and a.shape == Sh.WALL then
+                    local f = dfhack.maps.getTileFlags(k.x, k.y, z)
+                    if f.dig ~= DD.DownStair then f.dig = DD.DownStair dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true set_priority(k.x, k.y, z) end
+                elseif z == k.top then
                     if not dfhack.buildings.findAtTile(xyz2pos(k.x, k.y, z)) then
                         pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = CT.DownStair, pos = xyz2pos(k.x, k.y, z)})
                     end
                 elseif a.shape == Sh.WALL then
                     local f = dfhack.maps.getTileFlags(k.x, k.y, z)
                     local how = (z == c.z) and DD.UpStair or DD.UpDownStair
-                    if f.dig ~= how then f.dig = how dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true end
+                    if f.dig ~= how then f.dig = how dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true set_priority(k.x, k.y, z) end
                 end
             end
         end
+        hurry_jobs(ours)
         if left > 0 then
-            s.last = ('digging the stair down to the deep fort: %d of %d levels to go'):format(left, k.top - c.z + 1)
+            if urgent then pcall(dfhack.run_command_silent, 'dfai-toollabor', 'want', 'MINE', '12') end
+            s.last = ('digging the stair down to the deep fort%s: %d of %d to go (level %d, over the cavern%s at %d)'):format(
+                k.path and #k.path > 0 and (' (and a ' .. #k.path .. '-tile tunnel to it)') or '', left, k.top - c.z + 1 + #(k.path or {}), c.z, site.lake and ' lake' or '', site.cavern)
             return
         end
         site.phase = 'dig'
@@ -302,7 +426,7 @@ end
 
 function status()
     local s = load()
-    return 'deep fort: ' .. (s.last or 'idle') .. (s.find and ('; dry run: ' .. s.find) or '')
+    return 'deep fort: ' .. (s.last or 'idle') .. (s.relook and ('; looking for a lake: ' .. s.relook) or '') .. (s.find and ('; dry run: ' .. s.find) or '')
 end
 
 if dfhack_flags.module then return end

@@ -10,11 +10,12 @@
   - A trap on the wall line is taken down so the wall can go in.
   - Walls built one level down and the gate's fortification posts now count as standing; 8 of Wetpage's 11 "gaps" were these.
   - New `dfai-walls gaps` lists every missing segment and why.
-- Winter water (`dfai-hospital-water`):
-  - Where the surface water freezes (region temperature under 60, or ice seen), df-ai's underground cistern is filled by bucket before winter. Filling goes through a Pond zone over a well hole: off at 3/7 deep, back on under 2/7.
-  - Wells over the cistern then count as hospital water.
-  - Ice seen is written to `dfhack-config/dfai-freeze.json`.
-  - New Lua function `planned_wells()`.
+- Winter water: the hospital goes over a cavern lake.
+  - `dfai-deepfort` now aims for the first cavern that holds a lake, not the first cavern; Wetpage's first was dry and its only unfrozen water was 150 levels down. A deep fort already planned over a dry cavern is moved down once a month if a lake is found, and the old stair's unstarted digging is cancelled.
+  - When the fort has no lasting water or its water freezes, the deep fort starts at once whatever the population, builds its hospital first, digs at priority 1 with its jobs set to "do now", and asks for 12 miners.
+  - The stair may start up to 6 tiles off the fort's floor, reached by a short tunnel: at Wetpage every column under the cavern floor ran into cavern rock, and a clean one was 2 tiles away.
+  - Water Source zones count only with liquid water in them, and wells over the cistern count as hospital water where the water freezes.
+  - The bucket-filled cistern reserve was dropped as too slow.
 - Site picking (`new_fort.py`) refuses sites whose water freezes in winter: region temperature under `min_site_temperature` (default 60), raised to 5 above any fort that saw its water freeze. When every site freezes, it takes the best one anyway.
 - Chief medical dwarf:
   - The post goes to the best medic in the fort, soldiers, nobles and the wounded included, and that dwarf leaves their squad.
