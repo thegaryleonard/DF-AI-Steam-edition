@@ -34,7 +34,6 @@ local KEY = 'dfai-hospital-water'
 local REACH = 40
 local BUCKETS_PER = 5
 local FREEZE_BELOW = 60      -- region temperature; new_fort.py's default too
-local RESERVE_FULL, RESERVE_LOW = 3, 2   -- water depth (of 7) under the well hole
 
 local function load() return dfhack.persistent.getSiteData(KEY, {ordered = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end

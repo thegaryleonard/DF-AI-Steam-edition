@@ -1,5 +1,11 @@
 # Unreleased
 
+- Overseer's Desk: a new Systems audit page.
+  - It lists every module behind the fort: the C++ plugin files, the Lua scripts and the supervisor's Python.
+  - For each one it shows what it does and whether it is original df-ai (unchanged, changed or heavily changed, measured against Ben Lubar's last upstream commit) or new in the port. It also shows the commits that changed it and its tunable constants.
+  - Live values: whether each script's loop is running, its status line, its saved state, and the df-ai and supervisor settings in force (secrets hidden).
+  - A filter shows only the modules to look at.
+  - The catalog is built by `supervisor/tools/audit_catalog.py`, run on every `deploy.sh`. Live values come from the read-only `dfai-audit` script.
 - Sieges, hold the gate:
   - The squads now muster just inside the curtain wall's gate (`dfai-guard` sends the spot), not at the fort entrance.
   - They fight invaders who come inside the wall. They go out past the wall only when they clearly outnumber the invaders (2 to 1 armed, standing soldiers against invaders on the map). Each change of stance is logged.

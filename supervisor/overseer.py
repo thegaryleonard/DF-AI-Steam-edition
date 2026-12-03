@@ -403,6 +403,57 @@ def dig_order():
         return []
 
 
+# ---- the Audit page: every module behind the fort, and its live values ----
+# (user: "a detailed overview of all systems and variables ... label the module
+# and its function and if its new or based on the initial df-ai build")
+audit_cache = {"at": 0, "data": None}
+SECRET = re.compile(r"pass|token|secret|key|webhook|mention|discord|stream|auth", re.I)
+
+
+def redact(d):
+    out = {}
+    for k, v in d.items():
+        if SECRET.search(k) and v not in ("", None, [], {}):
+            out[k] = "(set, hidden)"
+        elif isinstance(v, (str, int, float, bool)) or v is None:
+            out[k] = v
+        elif isinstance(v, list) and len(json.dumps(v)) < 300:
+            out[k] = v
+        else:
+            out[k] = f"({type(v).__name__}, {len(v) if hasattr(v, '__len__') else '?'} entries)"
+    return out
+
+
+def audit_state():
+    if audit_cache["data"] and time.time() - audit_cache["at"] < 30:
+        return audit_cache["data"]
+    try:
+        cat = json.loads(Path(__file__).with_name("audit_catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        cat = {"modules": [], "error": f"no catalog: {e}"}
+    live = {}
+    out = sup.dfhack("dfai-audit", timeout=30) or ""
+    try:
+        live = json.loads(out[out.index("{"):])
+    except ValueError:
+        live = {"error": "the game didn't answer: " + out.strip()[:200]}
+    scripts = live.get("scripts") or {}
+    if isinstance(scripts, list):
+        scripts = {}
+    for m in cat.get("modules", []):
+        if m.get("kind") == "Lua script":
+            m["live"] = scripts.get(m["name"])
+    try:   # df-ai.json carries // comment lines
+        dfai_cfg = json.loads(re.sub(r"^\s*//.*$", "", df_path("df-ai.json").read_text(encoding="utf-8"), flags=re.M))
+    except (OSError, ValueError) as e:
+        dfai_cfg = {"error": str(e)}
+    cat["live"] = {"plugin": live.get("plugin"), "at": live.get("at"), "error": live.get("error"),
+                   "dfai_config": dfai_cfg, "supervisor_config": redact(sup.CFG),
+                   "scripts_on_disk": len(scripts)}
+    audit_cache.update(at=time.time(), data=cat)
+    return cat
+
+
 # ---- a status line on every card (user: "send a raid now: 1 raid out currently") ----
 card_cache = {"at": 0, "data": {}}
 
@@ -621,6 +672,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps(ascii_state()).encode())
         elif path == "/cardstatus.json":
             self.send(json.dumps(card_status(), ensure_ascii=False).encode())
+        elif path == "/audit.json":
+            self.send(json.dumps(audit_state(), ensure_ascii=False).encode())
         elif path == "/plan.json":
             rooms, at = plan_rooms()
             self.send(json.dumps({"rooms": rooms, "order": dig_order(),

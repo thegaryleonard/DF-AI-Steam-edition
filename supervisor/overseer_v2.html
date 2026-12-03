@@ -163,6 +163,36 @@ label.fld { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5
 #bigchart .chart { cursor: default; border: 0; background: none; padding: 0; }
 #bigchart .plot { height: min(60vh, 560px); }
 #bigchart table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+/* systems audit */
+.au-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.au-chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.au-chip b { color: var(--text); }
+.au-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.au-tools input[type=search] { flex: 1; min-width: 220px; background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; }
+.au-tools select { background: var(--bg2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; }
+table.au { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.au th { text-align: left; color: var(--dim); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.au td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.au tr.m { cursor: pointer; }
+table.au tr.m:hover td { background: var(--panel2); }
+table.au td.nm { font-family: var(--mono); white-space: nowrap; color: var(--gold2); }
+table.au td.lv { color: var(--muted); max-width: 360px; }
+.au-b { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; white-space: nowrap; border: 1px solid; }
+.au-b.original { color: var(--green); border-color: var(--green); }
+.au-b.changed { color: var(--gold); border-color: var(--gold); }
+.au-b.heavy { color: var(--copper); border-color: var(--copper); }
+.au-b.new { color: var(--blue); border-color: var(--blue); }
+.au-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--dim); }
+.au-dot.on { background: var(--green); } .au-dot.off { background: var(--red); }
+tr.d td { background: var(--bg2); }
+.au-det { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 6px 2px 10px; }
+.au-det h4 { margin: 4px 0 6px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.au-det pre { white-space: pre-wrap; margin: 0; font-family: var(--sans); color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.au-kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12.5px; }
+.au-kv .k { font-family: var(--mono); color: var(--gold2); } .au-kv .v { font-family: var(--mono); color: var(--text); word-break: break-word; }
+.au-kv .n { grid-column: 2; color: var(--dim); font-size: 11.5px; margin-top: -2px; }
+.au-c { font-size: 12.5px; color: var(--muted); margin: 2px 0; } .au-c code { color: var(--dim); }
+@media (max-width: 900px) { .au-det { grid-template-columns: 1fr; } }
 #bigchart th, #bigchart td { text-align: right; padding: 5px 8px; border-bottom: 1px solid #2f2a23; white-space: nowrap; }
 #bigchart th:first-child, #bigchart td:first-child { text-align: left; }
 #bigchart th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
@@ -419,6 +449,18 @@ label.fld { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5
     </section>
 
     <!-- the fort's future -->
+    <section class="page" id="p-audit">
+      <div class="ph"><div><h1>Systems audit</h1><p id="au-note">Every module behind the fort: what it does, whether it comes from the original df-ai or is new in this port, and its live values. Click a row for the details.</p></div>
+        <div><button class="btn" id="au-refresh">Refresh</button></div></div>
+      <div class="au-sum" id="au-sum"></div>
+      <div class="au-tools">
+        <input type="search" id="au-q" placeholder="Search modules, functions, settings, state&hellip;">
+        <select id="au-origin"><option value="">Any origin</option><option value="original">Original df-ai (unchanged)</option><option value="changed">Original, changed in the port</option><option value="new">New in the port</option></select>
+        <select id="au-kind"><option value="">Every kind</option></select>
+        <label class="note"><input type="checkbox" id="au-prob"> Only ones to look at</label>
+      </div>
+      <div id="au-body"><div class="empty">Reading every module&hellip;</div></div>
+    </section>
     <section class="page" id="p-future">
       <div class="ph"><div><h1 style="color:#ff9c86">The Fort's Future</h1><p>Every fort ends. Retire <b id="ffort">this one</b> while it stands (it stays in the world's history, and the Herald remembers it), then start again. You will be asked to type the fort's name to confirm.</p></div></div>
       <div class="panel future"><div class="bd">
@@ -508,6 +550,7 @@ function buildNav(groups) {
     {sec: 'Plans'}, {id: 'priorities', label: 'Priorities', ic: '&#8645;'}, {id: 'calendar', label: 'Fort calendar', ic: '&#9783;'},
     {id: 'build', label: 'Build a room', ic: '&#8962;'}, {id: 'dig', label: 'Construction order', ic: '&#9935;', cnt: 'nav-dig'},
     {id: 'blueprints', label: 'Blueprints', ic: '&#9638;'}, {id: 'tour', label: 'Tour stops', ic: '&#9654;', cnt: 'nav-tour'},
+    {sec: 'Audit'}, {id: 'audit', label: 'Systems audit', ic: '&#9776;'},
     {sec: 'Endings'}, {id: 'future', label: "The Fort's Future", ic: '&#9888;', danger: true},
   ];
   $('nav').innerHTML = PAGES.map(p => p.sec ? `<div class="sec">${p.sec}</div>` :
@@ -534,7 +577,128 @@ function route() {
     lg.removeAttribute('src');
   }
   if (id === 'overview') drawCharts();
+  if (id === 'audit' && !AUDIT) loadAudit();
 }
+
+/* ---------- systems audit ---------- */
+let AUDIT = null;
+const AU_ORDER = ['Core', 'Plan', 'Population', 'Military', 'Stocks', 'Trade', 'Embark', 'Stream', 'Fort brain', 'Water & health', 'Building',
+  'Workforce', 'Food & stocks', 'Diplomacy', 'Desk & stream', 'Supervisor', 'Tools', 'Other'];
+function auOrigin(m) {
+  const o = m.origin || '';
+  if (o === 'new') return ['new', 'New in the port'];
+  if (o === 'original') return ['original', 'Original df-ai'];
+  if (o.includes('heavily')) return ['heavy', 'Original, heavily changed'];
+  return ['changed', 'Original, changed'];
+}
+// a module worth a look: a script loop started on map load that isn't running, or a status that errors
+function auProblem(m) {
+  const l = m.live;
+  if (!l) return '';
+  if (m.started_on_load && l.key && !l.running) return 'started on map load, but its loop is not running';
+  if (String(l.status || '').startsWith('status error')) return l.status;
+  if (/^error/i.test(String((l.state || {}).last || ''))) return (l.state || {}).last;
+  return '';
+}
+function auLive(m) {
+  const l = m.live;
+  if (m.kind !== 'Lua script') return m.kind === 'C++ plugin' ? `<span class="au-dot ${AUDIT.live.plugin && AUDIT.live.plugin.enabled ? 'on' : 'off'}"></span>in the df-ai plugin` : '';
+  if (!l) return '<span class="note">not installed on the game PC</span>';
+  const st = l.status || (l.state && l.state.last) || '';
+  const loop = l.key ? `<span class="au-dot ${l.running ? 'on' : (m.started_on_load ? 'off' : '')}"></span>${l.running ? 'running' : (m.started_on_load ? 'NOT running' : 'on demand')}` : '<span class="au-dot"></span>helper / command';
+  return loop + (st ? ` &middot; ${esc(String(st).slice(0, 180))}` : '');
+}
+function auKV(o, notes) {
+  const ks = Object.keys(o || {});
+  if (!ks.length) return '<span class="note">none</span>';
+  return `<div class="au-kv">${ks.map(k => { const v = o[k]; const s = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
+    return `<span class="k">${esc(k)}</span><span class="v">${esc(s)}</span>${notes && notes[k] ? `<span class="n">${esc(notes[k])}</span>` : ''}`; }).join('')}</div>`;
+}
+function auDetail(m) {
+  const [cls, label] = auOrigin(m);
+  let left = `<h4>What it does</h4><pre>${esc(m.what || '')}${m.detail ? '\n\n' + esc(m.detail) : ''}</pre>`;
+  if (m.usage) left += `<h4>Commands</h4><pre>${esc(m.usage)}</pre>`;
+  let origin = `<span class="au-b ${cls}">${label}</span> `;
+  if (m.kind === 'C++ plugin') origin += m.origin === 'new' ? `${m.lines} lines, all new.` :
+    `${m.lines} lines now; ${m.orig_lines} in the original. Since the original: +${m.added} / -${m.removed} lines (about ${m.changed_pct}% of today's code is from the port).`;
+  else origin += `${m.lines} lines.`;
+  left += `<h4>Origin</h4><div class="au-c">${origin}</div>`;
+  if (m.files) left += `<div class="au-c">Files: <code>${m.files.map(esc).join(', ')}</code></div>`;
+  let right = '';
+  if (m.constants && m.constants.length) {
+    const o = {}, n = {};
+    m.constants.forEach(c => { o[c.name] = c.value; if (c.note) n[c.name] = c.note; });
+    right += `<h4>Tunables (in the code)</h4>${auKV(o, n)}`;
+  }
+  if (m.live) {
+    const p = auProblem(m);
+    right += `<h4>Live</h4><div class="au-c">${auLive(m)}</div>${p ? `<div class="au-c" style="color:var(--red)">${esc(p)}</div>` : ''}`;
+    if (m.live.key) right += `<div class="au-c">Saved state key: <code>${esc(m.live.key)}</code>${m.started_on_load ? ' &middot; started on every map load' : ''}</div>`;
+    if (m.live.state) right += `<h4>Saved state (variables)</h4>${auKV(m.live.state)}`;
+  }
+  const c = m.commits || {};
+  right += `<h4>Changes in the port (${c.count || 0} commits)</h4>` + ((c.recent || []).map(r => `<div class="au-c"><code>${esc(r.date)} ${esc(r.id)}</code> ${esc(r.what)}</div>`).join('') || '<div class="au-c">none since the original</div>');
+  return `<div class="au-det"><div>${left}</div><div>${right}</div></div>`;
+}
+function auDraw() {
+  if (!AUDIT) return;
+  const q = $('au-q').value.trim().toLowerCase(), fo = $('au-origin').value, fk = $('au-kind').value, prob = $('au-prob').checked;
+  const mods = AUDIT.modules.filter(m => {
+    const [cls] = auOrigin(m);
+    if (fo === 'original' && cls !== 'original') return false;
+    if (fo === 'changed' && cls !== 'changed' && cls !== 'heavy') return false;
+    if (fo === 'new' && cls !== 'new') return false;
+    if (fk && m.kind !== fk) return false;
+    if (prob && !auProblem(m)) return false;
+    if (q && !JSON.stringify(m).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const areas = {};
+  mods.forEach(m => (areas[m.area || 'Other'] = areas[m.area || 'Other'] || []).push(m));
+  const names = Object.keys(areas).sort((a, b) => (AU_ORDER.indexOf(a) + 99) % 99 - (AU_ORDER.indexOf(b) + 99) % 99 || a.localeCompare(b));
+  let html = names.map(a => `<div class="panel" style="margin-bottom:14px"><div class="hd"><h3>${esc(a)}</h3><span class="sub">${areas[a].length} module${areas[a].length === 1 ? '' : 's'}</span></div><div class="bd">
+    <table class="au"><tr><th>Module</th><th>Kind</th><th>Origin</th><th>Function</th><th>Live</th></tr>${areas[a].map(m => {
+      const [cls, label] = auOrigin(m), i = AUDIT.modules.indexOf(m);
+      return `<tr class="m" data-i="${i}"><td class="nm">${esc(m.name)}</td><td>${esc(m.kind)}</td><td><span class="au-b ${cls}">${label}</span></td><td>${esc((m.what || '').slice(0, 220))}</td><td class="lv">${auLive(m)}</td></tr>`;
+    }).join('')}</table></div></div>`).join('');
+  if (!fk || fk === 'Settings') {
+    const L = AUDIT.live || {};
+    html += `<div class="panel" style="margin-bottom:14px"><div class="hd"><h3>Settings in force</h3><span class="sub">live from the game PC</span></div><div class="bd"><div class="au-det">
+      <div><h4>df-ai plugin (dfhack-config/df-ai.json) &middot; original df-ai settings, extended in the port</h4>${auKV(L.dfai_config)}</div>
+      <div><h4>Supervisor (supervisor.json over its defaults) &middot; new; secrets hidden</h4>${auKV(L.supervisor_config)}</div></div></div></div>`;
+  }
+  $('au-body').innerHTML = html || '<div class="empty">Nothing matches.</div>';
+  document.querySelectorAll('#au-body tr.m').forEach(tr => tr.onclick = () => {
+    const nx = tr.nextElementSibling;
+    if (nx && nx.classList.contains('d')) { nx.remove(); return; }
+    const d = document.createElement('tr'); d.className = 'd';
+    d.innerHTML = `<td colspan="5">${auDetail(AUDIT.modules[+tr.dataset.i])}</td>`;
+    tr.after(d);
+  });
+}
+async function loadAudit() {
+  $('au-body').innerHTML = '<div class="empty">Reading every module&hellip;</div>';
+  try { AUDIT = await get('/audit.json'); } catch (e) { $('au-body').innerHTML = `<div class="empty">The audit didn't load: ${esc(String(e))}</div>`; return; }
+  const ms = AUDIT.modules, cnt = f => ms.filter(f).length;
+  const lua = ms.filter(m => m.kind === 'Lua script'), loops = lua.filter(m => m.live && m.live.key);
+  const L = AUDIT.live || {};
+  $('au-note').textContent = AUDIT.origin_note || '';
+  $('au-sum').innerHTML = [
+    `<b>${ms.length}</b> modules`,
+    `<b>${cnt(m => auOrigin(m)[0] === 'original')}</b> original df-ai, unchanged`,
+    `<b>${cnt(m => ['changed', 'heavy'].includes(auOrigin(m)[0]))}</b> original, changed`,
+    `<b>${cnt(m => m.origin === 'new')}</b> new`,
+    `<b>${loops.filter(m => m.live.running).length}</b> of ${loops.length} script loops running`,
+    `<b>${cnt(m => auProblem(m))}</b> to look at`,
+    `df-ai plugin <b>${L.plugin ? (L.plugin.enabled ? 'on' : 'OFF') : '?'}</b>`,
+    `catalog from <b>${esc((AUDIT.generated_from || '').slice(0, 60))}</b>`,
+  ].map(s => `<span class="au-chip">${s}</span>`).join('') + (L.error ? `<span class="au-chip" style="color:var(--red)">${esc(L.error)}</span>` : '');
+  const kinds = [...new Set(ms.map(m => m.kind))];
+  $('au-kind').innerHTML = '<option value="">Every kind</option>' + kinds.map(k => `<option>${esc(k)}</option>`).join('') + '<option>Settings</option>';
+  auDraw();
+}
+['au-q', 'au-origin', 'au-kind', 'au-prob'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', auDraw); });
+document.getElementById('au-refresh') && (document.getElementById('au-refresh').onclick = loadAudit);
 
 /* ---------- command groups ---------- */
 async function loadCommands() {

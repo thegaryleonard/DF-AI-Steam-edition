@@ -1,4 +1,6 @@
--- dfai-deepfort: a second, deeper fort just above the first cavern.
+-- dfai-deepfort: a second, deeper fort just above the first cavern that
+-- holds a lake, with its hospital first (where the fort's water freezes or
+-- it has none that lasts, it starts at once, at top dig priority).
 --
 -- User (2026-11-23): "build another deeper backup fort down at the caverns
 -- level so they are closer to water and have places to go". The cavern lake
