@@ -264,6 +264,121 @@ def py_modules():
     return out
 
 
+# ---- the flow chart: how the modules connect (read from the code) ----
+# edge kinds: calls (runs another script or command), uses (a shared Lua
+# library), reads (another script's saved state), api (the df-ai plugin's Lua
+# functions), tool (a DFHack tool), starts (map load), touches (a game
+# resource the module changes: where two systems can fight).
+RESOURCES = {
+    "res:labors": ("Labors & work details", [r"status\.labors\s*\[", r"labors\.[A-Z_]+\s*=", r"'autolabor'", r"autolabor ", r"work_details", r"labor_info"]),
+    "res:squads": ("Squads & orders", [r"squad->orders|sq\.orders:insert|squad_order_[a-z]+st", r"military\.squad_id\s*=", r"MilitarySetupExclusive", r"routine_named|cur_routine_idx\s*="]),
+    "res:orders": ("Work orders", [r"'workorder'", r"manager_order", r"queue_need|queue_use|ManagerOrder"]),
+    "res:zones": ("Zones & locations", [r"civzone", r"assign_unit_to_zone", r"location_id\s*=", r"#zone", r"zone_settings"]),
+    "res:digging": ("Dig designations", [r"\.dig\s*=", r"bits\.dig\s*=", r"tile_dig_designation", r"designate\("]),
+    "res:buildings": ("Buildings & constructions", [r"constructBuilding", r"deconstruct", r"constructWithItems", r"allocInstance", r"designateRemove"]),
+    "res:burrows": ("Burrows & alerts", [r"burrow", r"civ_alert", r"alerts\."]),
+    "res:animals": ("Animals & pastures", [r"slaughter", r"assign_unit_to_zone|pasture", r"training_assign"]),
+    "res:jobs": ("Jobs (suspend / priority)", [r"removeJob", r"do_now\s*=", r"suspend\s*=", r"'unsuspend'"]),
+    "res:stockpiles": ("Stockpiles", [r"stockpile_settings|'stockpiles'|stockpile\b.*settings"]),
+    "res:nobles": ("Nobles & occupations", [r"assignments_by_type|entity_links\.push|occupations\.all|AssignOccupation|AssignNobles"]),
+    "res:camera": ("Camera & view", [r"'spectate'|revealInDwarfmodeMap|recenterViewscreen|window_[xyz]\s*=|camera\.|follow_unit\s*="]),
+}
+TOOLS = ("quickfort", "workorder", "autolabor", "burial", "stockpiles", "unsuspend", "spectate", "build-now", "lever", "plug",
+         "suspendmanager", "autochop", "autobutcher", "tailor", "autoslab", "autofarm", "autoclothing", "autotraining", "labormanager",
+         "burrow", "ban-cooking", "orders", "hide-tutorials", "makeown", "prioritize")
+
+
+def graph(mods):
+    names = {m["name"] for m in mods}
+    lua = {m["name"] for m in mods if m["kind"] == "Lua script"}
+    keys = {}   # saved-state key -> script
+    nodes, edges = {}, set()
+    for m in mods:
+        nodes[m["name"]] = {"id": m["name"], "kind": m["kind"], "area": m.get("area", "Other"), "origin": m.get("origin", "new")}
+        if m.get("key"):
+            keys[m["key"]] = m["name"]
+
+    def add(a, b, kind, label=""):
+        if a != b:
+            edges.add((a, b, kind, label))
+
+    def tool(t):
+        nodes.setdefault("tool:" + t, {"id": "tool:" + t, "label": t, "kind": "DFHack tool", "area": "DFHack tools", "origin": "dfhack"})
+        return "tool:" + t
+
+    for rid, (label, _) in RESOURCES.items():
+        nodes[rid] = {"id": rid, "label": label, "kind": "Game resource", "area": "Game", "origin": "game"}
+    nodes["start:mapload"] = {"id": "start:mapload", "label": "Map load (onMapLoad.init)", "kind": "Trigger", "area": "Triggers", "origin": "new"}
+    nodes["plugin:df-ai"] = {"id": "plugin:df-ai", "label": "df-ai plugin (Lua API)", "kind": "C++ plugin", "area": "Core", "origin": "new"}
+
+    def scan_text(name, text, kind):
+        if kind == "Lua script":
+            for t in re.findall(r"reqscript\('(dfai-[\w-]+)'\)", text):
+                if t in lua:
+                    add(name, t, "uses")
+            for t in re.findall(r"run_command(?:_silent)?\('(dfai-[\w-]+)'", text):
+                if t in lua:
+                    add(name, t, "calls")
+            for k in re.findall(r"getSiteData\('([\w-]+)'", text):
+                owner = keys.get(k)
+                if owner and owner != name:
+                    add(name, owner, "reads", k)
+            for f in re.findall(r"\b(?:P|ai|DFAI|AI)\.(set_[a-z_]+|planned_[a-z_]+)\b", text):
+                add(name, "plugin:df-ai", "api", f)
+            for t in re.findall(r"run_command(?:_silent)?\('([a-z][\w/-]*)'", text):
+                if t in ("enable", "disable"):
+                    continue
+                if t in TOOLS:
+                    add(name, tool(t), "tool")
+            for t in re.findall(r"run_command(?:_silent)?\('(?:enable|disable)',\s*'([\w-]+)'", text):
+                add(name, tool(t), "tool", "on/off")
+        elif kind == "C++ plugin":
+            for t in re.findall(r'runCommand\([^,]+,\s*(?:std::string\()?\s*(?:stl_sprintf\()?"(?:enable |disable )?([a-z][\w/-]*)', text):
+                if t in TOOLS:
+                    add(name, tool(t), "tool")
+            for t in re.findall(r'"(suspendmanager|autochop|autobutcher|tailor|autoslab|autofarm|autoclothing)"', text):
+                add(name, tool(t), "tool", "on/off")
+        else:
+            for t in set(re.findall(r'["\'](dfai-[\w-]+)', text)):
+                if t in lua:
+                    add(name, t, "calls")
+        # only game code changes the game (not the supervisor, pages or tools)
+        if kind in ("Lua script", "C++ plugin"):
+            for rid, (_, pats) in RESOURCES.items():
+                if any(re.search(p, text) for p in pats):
+                    add(name, rid, "touches")
+
+    for m in mods:
+        try:
+            if m["kind"] == "C++ plugin":
+                text = "\n".join((ROOT / f).read_text(encoding="utf-8", errors="replace") for f in m["files"])
+            elif m["kind"] == "Lua script":
+                text = (ROOT / "supervisor" / "scripts" / (m["name"] + ".lua")).read_text(encoding="utf-8", errors="replace")
+            else:
+                text = (ROOT / "supervisor" / m["name"]).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        # comments say what other code does; only code counts
+        if m["kind"] == "Lua script":
+            text = re.sub(r"--[^\n]*", "", text)
+        elif m["kind"] == "C++ plugin":
+            text = re.sub(r"//[^\n]*", "", text)
+        elif m["name"].endswith(".py"):
+            text = re.sub(r"#[^\n]*", "", text)
+        scan_text(m["name"], text, m["kind"])
+    # the Lua API's C++ side lives in df-ai.cpp; the plugin's own modules hang off ai
+    add("plugin:df-ai", "df-ai", "uses", "Lua API")
+    init = ROOT / "supervisor" / "onMapLoad.init.installed"
+    if init.exists():
+        for l in init.read_text(encoding="utf-8", errors="replace").splitlines():
+            w = l.split()
+            if len(w) >= 2 and w[0] in lua:
+                add("start:mapload", w[0], "starts", w[1])
+    used = {e[0] for e in edges} | {e[1] for e in edges}
+    return {"nodes": [n for k, n in nodes.items() if k in used or k in names],
+            "edges": [{"from": a, "to": b, "kind": k, "label": l} for a, b, k, l in sorted(edges)]}
+
+
 def main():
     head = git("log", "-1", "--format=%h %ad %s", "--date=short").strip()
     base = git("log", "-1", "--format=%h %ad %an: %s", "--date=short", BASE).strip()
@@ -273,6 +388,7 @@ def main():
                         " (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port."),
         "modules": cpp_modules() + lua_modules() + py_modules(),
     }
+    cat["graph"] = graph(cat["modules"])
     OUT.write_text(json.dumps(cat, indent=1, ensure_ascii=False), encoding="utf-8")
     n = {}
     for m in cat["modules"]:

@@ -192,6 +192,29 @@ tr.d td { background: var(--bg2); }
 .au-kv .k { font-family: var(--mono); color: var(--gold2); } .au-kv .v { font-family: var(--mono); color: var(--text); word-break: break-word; }
 .au-kv .n { grid-column: 2; color: var(--dim); font-size: 11.5px; margin-top: -2px; }
 .au-c { font-size: 12.5px; color: var(--muted); margin: 2px 0; } .au-c code { color: var(--dim); }
+.au-views { display: flex; gap: 6px; margin: 0 0 12px; }
+.au-views button { background: var(--panel2); color: var(--muted); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.au-views button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+#au-flow .fl-wrap { overflow-x: auto; }
+#au-flow svg { width: 100%; min-width: 1100px; height: auto; display: block; }
+@media (max-width: 900px) { .fl-focus { grid-template-columns: 1fr; } }
+#au-flow .g-box { cursor: pointer; }
+#au-flow .g-box rect { rx: 8; stroke-width: 1.5; }
+#au-flow .g-box:hover rect { stroke: var(--gold2); }
+#au-flow text { font-family: var(--sans); fill: var(--text); pointer-events: none; }
+#au-flow .colhd { fill: var(--dim); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+#au-flow path.e { fill: none; opacity: .55; }
+#au-flow path.e.dim { opacity: .07; }
+.fl-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+.fl-legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+.fl-focus { display: grid; grid-template-columns: 1fr minmax(180px, .7fr) 1fr; gap: 14px; align-items: start; }
+.fl-col h4 { margin: 0 0 6px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.fl-item { display: block; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--dim); border-radius: 6px; padding: 5px 8px; margin: 0 0 5px; color: var(--text); font-size: 12.5px; cursor: pointer; }
+.fl-item small { color: var(--muted); display: block; }
+.fl-mid { background: var(--panel2); border: 2px solid var(--gold); border-radius: 10px; padding: 12px; text-align: center; }
+.fl-mid b { font-family: var(--mono); color: var(--gold2); display: block; margin-bottom: 4px; }
+.fl-share { margin-top: 14px; }
+.fl-share .au-c b { color: var(--gold2); }
 .au-v { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; white-space: nowrap; background: var(--panel2); }
 .au-v.keep { color: var(--muted); } .au-v.conflict { color: #fff; background: var(--red); } .au-v.covered { color: var(--bg); background: var(--gold); } .au-v.handed-off { color: var(--bg); background: var(--teal); }
 @media (max-width: 900px) { .au-det { grid-template-columns: 1fr; } }
@@ -455,6 +478,8 @@ tr.d td { background: var(--bg2); }
       <div class="ph"><div><h1>Systems audit</h1><p id="au-note">Every module behind the fort: what it does, whether it comes from the original df-ai or is new in this port, and its live values. Click a row for the details.</p></div>
         <div><button class="btn" id="au-refresh">Refresh</button></div></div>
       <div class="au-sum" id="au-sum"></div>
+      <div class="au-views"><button id="au-v-list" class="on">Modules</button><button id="au-v-flow">Flow chart</button></div>
+      <div id="au-flow" style="display:none"></div>
       <div class="au-tools">
         <input type="search" id="au-q" placeholder="Search modules, functions, settings, state&hellip;">
         <select id="au-origin"><option value="">Any origin</option><option value="original">Original df-ai (unchanged)</option><option value="changed">Original, changed in the port</option><option value="new">New in the port</option></select>
@@ -583,6 +608,123 @@ function route() {
   if (id === 'audit' && !AUDIT) loadAudit();
 }
 
+/* ---------- systems audit: flow chart ---------- */
+const FL_KIND = {calls: ['#e0a84a', 'runs it'], uses: ['#6fa8dc', 'uses its functions'], reads: ['#a98bd6', "reads its saved state"],
+  api: ['#5fb8a8', 'calls the plugin'], tool: ['#8bbf6a', 'drives a DFHack tool'], starts: ['#7a6f5d', 'starts it on map load'], touches: ['#d4573f', 'changes this game resource']};
+let FL_VIEW = 'list', FL_FOCUS = null;
+function flGroup(n) {
+  if (n.kind === 'Game resource') return 'res:' + n.id;
+  if (n.kind === 'DFHack tool') return 'DFHack tools';
+  if (n.kind === 'Trigger') return 'Map load';
+  if (n.kind === 'C++ plugin') return 'Plugin · ' + n.area;
+  if (n.kind === 'Lua script') return 'Scripts · ' + n.area;
+  return 'Supervisor & pages';
+}
+function flCol(g) {
+  if (g === 'Map load' || g === 'Supervisor & pages') return 0;
+  if (g.startsWith('Scripts')) return 1;
+  if (g.startsWith('Plugin')) return 2;
+  if (g === 'DFHack tools') return 3;
+  return 4;
+}
+function flNodes() { const m = {}; (AUDIT.graph.nodes || []).forEach(n => m[n.id] = n); return m; }
+function flLabel(n) { return n.label || n.id; }
+function flOverview() {
+  const G = AUDIT.graph, N = flNodes(), groups = {};
+  G.nodes.forEach(n => { const g = flGroup(n); (groups[g] = groups[g] || {id: g, n: 0, col: flCol(g), label: g.startsWith('res:') ? flLabel(n) : g}).n++; });
+  const agg = {};
+  G.edges.forEach(e => {
+    const a = N[e.from], b = N[e.to]; if (!a || !b) return;
+    const ga = flGroup(a), gb = flGroup(b); if (ga === gb) return;
+    const k = ga + '|' + gb; (agg[k] = agg[k] || {a: ga, b: gb, n: 0, kinds: {}}).n++; agg[k].kinds[e.kind] = (agg[k].kinds[e.kind] || 0) + 1;
+  });
+  // a resource box counts the systems that change it
+  Object.values(groups).forEach(g => { if (g.id.startsWith('res:')) g.n = G.edges.filter(e => 'res:' + e.to === g.id).length; });
+  const cols = [[], [], [], [], []];
+  Object.values(groups).forEach(g => cols[g.col].push(g));
+  cols.forEach(c => c.sort((x, y) => y.n - x.n || x.label.localeCompare(y.label)));
+  const W = 1180, colX = [10, 250, 500, 760, 960], colW = [200, 210, 210, 160, 210], BH = 34, GAP = 9, TOP = 30;
+  const H = TOP + Math.max(...cols.map(c => c.length)) * (BH + GAP) + 10;
+  cols.forEach((c, i) => c.forEach((g, j) => { g.x = colX[i]; g.w = colW[i]; g.y = TOP + j * (BH + GAP); }));
+  const heads = ['Supervisor & triggers', 'Lua scripts (new)', 'df-ai plugin (C++)', 'DFHack tools', 'Game resources'];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">` + heads.map((h, i) => `<text class="colhd" x="${colX[i]}" y="16">${h}</text>`).join('');
+  const maxn = Math.max(1, ...Object.values(agg).map(a => a.n));
+  const paths = Object.values(agg).map(a => {
+    const A = groups[a.a], B = groups[a.b], k = Object.entries(a.kinds).sort((x, y) => y[1] - x[1])[0][0];
+    const fwd = B.x >= A.x;
+    const x1 = fwd ? A.x + A.w : A.x, x2 = fwd ? B.x : B.x + B.w, y1 = A.y + BH / 2, y2 = B.y + BH / 2;
+    const same = A.col === B.col, dx = same ? 60 : (x2 - x1) / 2;
+    const d = same ? `M${A.x + A.w},${y1} C${A.x + A.w + dx},${y1} ${B.x + B.w + dx},${y2} ${B.x + B.w},${y2}` : `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+    return `<path class="e" data-a="${esc(a.a)}" data-b="${esc(a.b)}" d="${d}" stroke="${FL_KIND[k][0]}" stroke-width="${1 + 7 * a.n / maxn}"><title>${esc(A.label)} → ${esc(B.label)}: ${Object.entries(a.kinds).map(([k, v]) => v + ' ' + FL_KIND[k][1]).join(', ')}</title></path>`;
+  }).join('');
+  const boxes = Object.values(groups).map(g => {
+    const col = g.col === 4 ? '#d4573f' : g.col === 3 ? '#8bbf6a' : g.col === 2 ? '#e0a84a' : g.col === 1 ? '#6fa8dc' : '#a89b84';
+    return `<g class="g-box" data-g="${esc(g.id)}"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${BH}" fill="#2a251f" stroke="${col}"></rect>` +
+      `<text x="${g.x + 10}" y="${g.y + 21}" font-size="12.5">${esc(g.label.replace(/^(Scripts|Plugin) · /, ''))}</text><text x="${g.x + g.w - 8}" y="${g.y + 21}" font-size="11" text-anchor="end" style="fill:#7a6f5d">${g.n}</text></g>`;
+  }).join('');
+  svg += paths + boxes + '</svg>';
+  return {svg, groups};
+}
+function flLegend() { return `<div class="fl-legend">${Object.entries(FL_KIND).map(([k, v]) => `<span><i style="background:${v[0]}"></i>${v[1]}</span>`).join('')}</div>`; }
+function flDrawOverview(sel) {
+  const {svg, groups} = flOverview();
+  const N = flNodes();
+  let list = '';
+  if (sel && groups[sel]) {
+    const mem = AUDIT.graph.nodes.filter(n => flGroup(n) === sel).sort((a, b) => flLabel(a).localeCompare(flLabel(b)));
+    list = `<div class="panel" style="margin-top:12px"><div class="hd"><h3>${esc(groups[sel].label)}</h3><span class="sub">click one for its connections</span></div><div class="bd">` +
+      mem.map(n => `<button class="fl-item" data-n="${esc(n.id)}" style="display:inline-block;width:auto;margin-right:6px">${esc(flLabel(n))}</button>`).join('') + '</div></div>';
+  }
+  $('au-flow').innerHTML = `<div class="panel"><div class="hd"><h3>How the systems connect</h3><span class="sub">read from the code &middot; click a box for its modules &middot; hover a line for what flows</span></div><div class="bd">${flLegend()}<div class="fl-wrap">${svg}</div></div></div>${list}`;
+  const svgEl = $('au-flow').querySelector('svg');
+  svgEl.querySelectorAll('.g-box').forEach(b => {
+    b.onclick = () => flDrawOverview(b.dataset.g);
+    b.onmouseenter = () => svgEl.querySelectorAll('path.e').forEach(p => p.classList.toggle('dim', p.dataset.a !== b.dataset.g && p.dataset.b !== b.dataset.g));
+    b.onmouseleave = () => svgEl.querySelectorAll('path.e').forEach(p => p.classList.remove('dim'));
+  });
+  if (sel) svgEl.querySelectorAll('path.e').forEach(p => p.classList.toggle('dim', p.dataset.a !== sel && p.dataset.b !== sel));
+  $('au-flow').querySelectorAll('.fl-item').forEach(b => b.onclick = () => flDrawFocus(b.dataset.n));
+}
+function flItem(id, sub, kind) {
+  const N = flNodes(), n = N[id] || {id};
+  return `<button class="fl-item" data-n="${esc(id)}" style="border-left-color:${FL_KIND[kind] ? FL_KIND[kind][0] : '#7a6f5d'}">${esc(flLabel(n))}<small>${esc(sub)}</small></button>`;
+}
+function flDrawFocus(id) {
+  FL_FOCUS = id;
+  const N = flNodes(), n = N[id]; if (!n) return;
+  const E = AUDIT.graph.edges, ins = E.filter(e => e.to === id), outs = E.filter(e => e.from === id);
+  const m = AUDIT.modules.find(x => x.name === id);
+  const what = m ? m.what : n.kind === 'Game resource' ? 'A part of the game several systems change.' : n.kind === 'DFHack tool' ? 'A DFHack tool the fort drives.' : '';
+  const dsc = e => FL_KIND[e.kind][1] + (e.label ? ' (' + e.label + ')' : '');
+  const inDesc = e => ({calls: 'runs it', uses: 'uses its functions', reads: 'reads its saved state', api: 'calls it', tool: 'drives it', starts: 'starts it', touches: 'changes it'})[e.kind] + (e.label ? ' (' + e.label + ')' : '');
+  let share = '';
+  const res = outs.filter(e => e.kind === 'touches');
+  if (res.length) share = `<div class="panel fl-share"><div class="hd"><h3>Shares game resources with</h3><span class="sub">where two systems could pull against each other</span></div><div class="bd">` +
+    res.map(r => { const others = E.filter(e => e.to === r.to && e.from !== id).map(e => e.from).sort();
+      return `<div class="au-c"><b>${esc(flLabel(N[r.to]))}</b>: ${others.length ? others.map(o => `<a href="#" class="fl-link" data-n="${esc(o)}">${esc(o)}</a>`).join(', ') : 'nothing else'}</div>`; }).join('') + '</div></div>';
+  $('au-flow').innerHTML = `<div class="toolbar" style="margin:0 0 10px"><button class="btn" id="fl-back">&larr; Overview</button></div>${flLegend()}
+    <div class="fl-focus">
+      <div class="fl-col"><h4>Comes from (${ins.length})</h4>${ins.map(e => flItem(e.from, inDesc(e), e.kind)).join('') || '<div class="note">nothing calls it directly</div>'}</div>
+      <div class="fl-mid"><b>${esc(flLabel(n))}</b><div class="au-c">${esc(n.kind)}${m ? ' &middot; ' + esc(auOrigin(m)[1]) : ''}</div><div class="au-c" style="margin-top:6px">${esc((what || '').slice(0, 300))}</div>
+        ${m && m.live ? `<div class="au-c" style="margin-top:6px">${auLive(m)}</div>` : ''}</div>
+      <div class="fl-col"><h4>Goes to (${outs.length})</h4>${outs.map(e => flItem(e.to, dsc(e), e.kind)).join('') || '<div class="note">nothing</div>'}</div>
+    </div>${share}`;
+  $('fl-back').onclick = () => flDrawOverview(null);
+  $('au-flow').querySelectorAll('.fl-item').forEach(b => b.onclick = () => flDrawFocus(b.dataset.n));
+  $('au-flow').querySelectorAll('.fl-link').forEach(a => a.onclick = ev => { ev.preventDefault(); flDrawFocus(a.dataset.n); });
+}
+function flSetView(v) {
+  FL_VIEW = v;
+  $('au-v-list').classList.toggle('on', v === 'list'); $('au-v-flow').classList.toggle('on', v === 'flow');
+  $('au-flow').style.display = v === 'flow' ? '' : 'none';
+  ['au-body'].forEach(i => $(i).style.display = v === 'flow' ? 'none' : '');
+  document.querySelector('.au-tools').style.display = v === 'flow' ? 'none' : '';
+  if (v === 'flow' && AUDIT && AUDIT.graph) FL_FOCUS ? flDrawFocus(FL_FOCUS) : flDrawOverview(null);
+  else if (v === 'flow') $('au-flow').innerHTML = '<div class="empty">The flow chart needs a newer catalog (run deploy.sh).</div>';
+}
+document.getElementById('au-v-list') && (document.getElementById('au-v-list').onclick = () => flSetView('list'));
+document.getElementById('au-v-flow') && (document.getElementById('au-v-flow').onclick = () => flSetView('flow'));
+
 /* ---------- systems audit ---------- */
 let AUDIT = null;
 const AU_ORDER = ['Core', 'Plan', 'Population', 'Military', 'Stocks', 'Trade', 'Embark', 'Stream', 'Fort brain', 'Water & health', 'Building',
@@ -643,6 +785,7 @@ function auDetail(m) {
     if (m.live.state) right += `<h4>Saved state (variables)</h4>${auKV(m.live.state)}`;
   }
   const c = m.commits || {};
+  if (AUDIT.graph && AUDIT.graph.nodes.some(n => n.id === m.name)) right += `<div class="au-c" style="margin:8px 0"><a href="#" onclick="event.preventDefault(); flSetView('flow'); flDrawFocus('${esc(m.name)}')">&#9776; Show its connections in the flow chart</a></div>`;
   right += `<h4>Changes in the port (${c.count || 0} commits)</h4>` + ((c.recent || []).map(r => `<div class="au-c"><code>${esc(r.date)} ${esc(r.id)}</code> ${esc(r.what)}</div>`).join('') || '<div class="au-c">none since the original</div>');
   return `<div class="au-det"><div>${left}</div><div>${right}</div></div>`;
 }

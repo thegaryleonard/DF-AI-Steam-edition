@@ -1,5 +1,8 @@
 # Unreleased
 
+- Desk, Systems audit: a flow chart of how the systems connect, read from the code on every deploy.
+  - It covers: which script runs or uses which, whose saved state it reads, the plugin calls, the DFHack tools it drives, and the game resources it changes.
+  - Click a group for its modules, or a module for its inputs, its outputs and the systems it shares game resources with.
 - Ghosts:
   - Engraved memorial slabs no longer pile up once the cemeteries are full; at Wetpage 126 waited while 27 ghosts walked.
   - `dfai-ghost-watch` now sets them in memorial halls (a new `dfai-build` room kind, `memorial`), ghosts' slabs first, up to 20 a day. With slabs waiting and no spot free it orders a hall and puts it at the front of the queue.

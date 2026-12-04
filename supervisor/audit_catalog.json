@@ -1,5 +1,5 @@
 {
- "generated_from": "da02c6c 2026-12-03 Merge branch 'night-herald-library' into test-build-wd4062",
+ "generated_from": "c77d8e5 2026-12-03 Ghosts: engraved slabs go into memorial halls when the cemeteries are full; dfai-build rotates orders with no site instead of blocking the queue",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -372,7 +372,7 @@
     "df-ai.cpp"
    ],
    "lines": 576,
-   "added": 279,
+   "added": 288,
    "removed": 87,
    "orig_lines": 375,
    "area": "Core",
@@ -382,10 +382,15 @@
     "note": "Infrastructure of the plugin itself; nothing to replace."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 48,
+   "changed_pct": 50,
    "commits": {
-    "count": 18,
+    "count": 19,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -440,11 +445,6 @@
       "id": "cddd612",
       "date": "2026-10-30",
       "what": "Water from the caverns (user): no surface water -> 'ai cavern' plans the next cavern outpost now; a breach into a cavern with water gets a locked-on-danger door (water gate) instead of the seal wall. Mist generator sited by footstep counts (dfai-traffic heat map): its statue room, now with doors on all four sides, goes on the busiest outdoor path"
-     },
-     {
-      "id": "d8cb0c8",
-      "date": "2026-10-28",
-      "what": "Atom smasher fixes: DF 53 makes no dump jobs for a dump zone over open space (1220 items waited), so a hatch goes over the chute: refuse is dumped on it, the hatch opens to drop it onto the bridge. 'ai trigger' works bridges and hatches; trigger 0 raises a drawbridge and 1 lowers it (tested; the first smash had it backwards and left the bridge up)"
      }
     ]
    }
@@ -646,8 +646,13 @@
    "origin": "original, heavily changed",
    "changed_pct": 78,
    "commits": {
-    "count": 20,
+    "count": 21,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -702,11 +707,6 @@
       "id": "844924d",
       "date": "2026-10-30",
       "what": "military: agitated creatures over the fort's yard (any height: fliers) get a squad and aren't dropped as ordinary wildlife (user: an agitated quetzalcoatlus circling 25 levels up was picking off surface workers)"
-     },
-     {
-      "id": "e1140ff",
-      "date": "2026-10-29",
-      "what": "Military: wildlife is only hunted near home (inside the fort or within 25 tiles/6 levels of the gate) - user: 'stay at home orders but people are deployed' (squads chased platybelodons across the surface); a squad that's mostly hungry or thirsty drops ordinary targets so it can eat (great dangers, invaders, marauders, undead still held)"
      }
     ]
    }
@@ -1453,7 +1453,7 @@
     "population.h"
    ],
    "lines": 2485,
-   "added": 538,
+   "added": 546,
    "removed": 33,
    "orig_lines": 1972,
    "area": "Population",
@@ -1465,8 +1465,13 @@
    "origin": "original, changed",
    "changed_pct": 22,
    "commits": {
-    "count": 34,
+    "count": 35,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "195323f",
       "date": "2026-12-03",
@@ -1521,11 +1526,6 @@
       "id": "a0a4242",
       "date": "2026-11-02",
       "what": "Build sites: forbidden leftovers on planned building tiles (most of the blockers: blocks, stone, buckets, bones from removed workshops) are unforbidden so haulers clear them"
-     },
-     {
-      "id": "556b6b1",
-      "date": "2026-11-02",
-      "what": "Cloth, build sites, food: depot/merchant goods and chest contents are not stock (122 of 150 cloth were); rope/bags only in a cloth the fort has (leather bags otherwise); df-ai weaves its thread (webs/fibre when none); clothless one-time rope/bag/clothing orders dropped daily; loose items on planned building sites dumped (invaders' metal gear melted) daily; drink/meal targets 3/2 a head on citizens + last 3 months' growth, more fishers/farmers/cooks/brewers while short; unknown order material category no longer throws (crashed DF 3x)"
      }
     ]
    }
@@ -1674,8 +1674,8 @@
     "population_military.cpp"
    ],
    "lines": 2832,
-   "added": 1982,
-   "removed": 472,
+   "added": 2004,
+   "removed": 473,
    "orig_lines": 1301,
    "area": "Military",
    "what": "Squads: drafting, the full-militia rule, training rotation, uniforms, battle stations, the siege muster and hold-the-gate doctrine.",
@@ -1684,10 +1684,15 @@
     "note": "DF doesn't draft, schedule or order squads on its own. Its generic any-material uniforms are already the v50 way (soldiers pick the best item themselves). The item-by-item weapon handout (arm_soldiers, the 'dropped weapon' log spam) is the port's own addition and is the redundant part. DFHack autotraining (off) only covers the martial-training need."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 70,
+   "changed_pct": 71,
    "commits": {
-    "count": 36,
+    "count": 37,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "195323f",
       "date": "2026-12-03",
@@ -1742,11 +1747,6 @@
       "id": "061a53f",
       "date": "2026-11-09",
       "what": "Army: every home squad on dangerous creatures in the fort or by a dwarf (cave spider), crossbow squads keep fliers, civilian alert for both; yard watch holds jobs near threats below and in the caverns; watchdog says why dwarves died of thirst; build against DFHack 53.17-r1"
-     },
-     {
-      "id": "e90075a",
-      "date": "2026-11-08",
-      "what": "Retire the watch post (roof collapses); all crossbow squads on fliers; gate turret stair to the real top; desk LAN allow-list; watchdog ignores conditional orders"
      }
     ]
    }
@@ -1837,7 +1837,7 @@
     "population_nobles.cpp"
    ],
    "lines": 650,
-   "added": 446,
+   "added": 453,
    "removed": 85,
    "orig_lines": 282,
    "area": "Population",
@@ -1847,10 +1847,15 @@
     "note": "DF only elects the mayor; every other post must be appointed by the player. Noble rooms could move to DFHack preserve-rooms."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 69,
+   "changed_pct": 70,
    "commits": {
-    "count": 7,
+    "count": 8,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -1896,7 +1901,7 @@
     "population_occupations.cpp"
    ],
    "lines": 906,
-   "added": 631,
+   "added": 632,
    "removed": 190,
    "orig_lines": 464,
    "area": "Population",
@@ -1908,8 +1913,13 @@
    "origin": "original, heavily changed",
    "changed_pct": 70,
    "commits": {
-    "count": 13,
+    "count": 14,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "877e7c2",
       "date": "2026-11-30",
@@ -1964,11 +1974,6 @@
       "id": "0cd1ebe",
       "date": "2026-10-22",
       "what": "v53 port: fix crash risks found in review; docs and Windows CI"
-     },
-     {
-      "id": "68dc917",
-      "date": "2026-10-22",
-      "what": "v53 port: rewrite UI-driven actions as direct DFHack data changes"
      }
     ]
    }
@@ -3102,7 +3107,7 @@
    "what": "Dig and furnish a new room of any kind df-ai builds, on the Overseer's order. Finds solid, dry rock beside a corridor near rooms of the same kind, digs the room behind a doorway, then furnishes and zones it with a generated quickfort blueprint (dfhack-config/blueprints/dfai-gen/). The furniture comes from the fort's stock; df-ai makes more when it runs short.",
    "detail": "",
    "usage": "",
-   "lines": 626,
+   "lines": 666,
    "constants": [
     {
      "name": "BP",
@@ -3114,8 +3119,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 10,
+    "count": 11,
     "recent": [
+     {
+      "id": "c77d8e5",
+      "date": "2026-12-03",
+      "what": "Ghosts: engraved slabs go into memorial halls when the cemeteries are full; dfai-build rotates orders with no site instead of blocking the queue"
+     },
      {
       "id": "18a61bf",
       "date": "2026-11-23",
@@ -3150,11 +3160,6 @@
       "id": "a122ed9",
       "date": "2026-10-30",
       "what": "Bolt-thrower bunkers (dfai-bunker): 7x5 walled, roofed bunker outside the gate facing the nearest map edge - fortification firing slit, bolt thrower, metal-bolt-only ammo pile, door at the back; siege workshop + parts ordered first; engine set to fire at enemies (never practice). Big projects (bunkers, walls, mist) on the priority list. Marksdwarves: metal bolts for combat, bone/wood bolts for training (user)"
-     },
-     {
-      "id": "341a4ed",
-      "date": "2026-10-29",
-      "what": "Music hall (user: '20x20 room with a stockpile for the instruments, no containers ... part of the tavern zone'): dfai-build kind 'music' digs a 20x20 hall beside the public tavern, places an instruments-only pile with no bins/barrels/wheelbarrows, zones it and joins the zone to the public tavern (quickfort's own location-attach steps, on the game tick). dfai-instruments orders one per fort once a public tavern exists; it's on the desk build menu too"
      }
     ]
    }
@@ -3524,8 +3529,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 4,
+    "count": 5,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "0eb98c0",
       "date": "2026-12-03",
@@ -3873,9 +3883,9 @@
    "origin": "new",
    "area": "Fort brain",
    "what": "The fort's restless dead, and the memorial slabs that put them to rest (user: \"a 'ghost watch' card on the overseer desk that has a ghost and slab status tracker watcher thing\").",
-   "detail": "Every game day, for each ghost on the map and EVERY fort dwarf who has\ndied without a memorial slab set (buried or not: user, \"you can make slabs\nfor everyone before they are buried just to be safe\") it follows the slab:\nnone -> on order -> being carved -> engraved, waiting to be set -> set\nand the body: in a coffin, unburied, or lost. It fixes the gaps it safely\ncan: a missing EngraveSlab order is queued for that dwarf (the order df-ai\nmakes at a death can be lost or cancelled), blank slabs are ordered when the\nengravers have none, and unzoned coffins get tomb zones (DFHack burial).\ndf-ai itself sets the engraved slabs (stocks update_slabs).",
+   "detail": "Every game day, for each ghost on the map and EVERY fort dwarf who has\ndied without a memorial slab set (buried or not: user, \"you can make slabs\nfor everyone before they are buried just to be safe\") it follows the slab:\nnone -> on order -> being carved -> engraved, waiting to be set -> set\nand the body: in a coffin, unburied, or lost. It fixes the gaps it safely\ncan: a missing EngraveSlab order is queued for that dwarf (the order df-ai\nmakes at a death can be lost or cancelled), blank slabs are ordered when the\nengravers have none, and unzoned coffins get tomb zones (DFHack burial).\ndf-ai itself sets the engraved slabs on free cemetery floor (stocks\nupdate_slabs); once the cemeteries are full this script sets them in\nmemorial halls, and orders another hall when no spot is free.",
    "usage": "dfai-ghost-watch start | now | status | json",
-   "lines": 253,
+   "lines": 308,
    "constants": [
     {
      "name": "QUEUE_PER_DAY",
@@ -3886,14 +3896,24 @@
      "name": "ENGRAVER_CAP",
      "value": "6",
      "note": "most engravers asked of autolabor while slabs wait"
+    },
+    {
+     "name": "SET_PER_DAY",
+     "value": "20",
+     "note": ""
     }
    ],
    "key": "dfai-ghost-watch",
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "c77d8e5",
+      "date": "2026-12-03",
+      "what": "Ghosts: engraved slabs go into memorial halls when the cemeteries are full; dfai-build rotates orders with no site instead of blocking the queue"
+     },
      {
       "id": "9e43332",
       "date": "2026-11-24",
@@ -4105,8 +4125,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 6,
+    "count": 7,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "0eb98c0",
       "date": "2026-12-03",
@@ -5456,8 +5481,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -5789,8 +5819,13 @@
    "detail": "df-ai's plan (df-ai-plan.dat in the loaded save) knows places that have no DF\nzone or location: the fort entrance, the execution pit (or an old fort's pitting tower), the\ncistern, catacombs, jail, farms, workshops and furnaces. This writes them to\n<DF>/dfhack-config/dfai-poi.json, which dfai-room-tour.lua reads.\n\nUsage: python dfai_poi.py [<save dir>]   (default: newest save with a plan)",
    "lines": 172,
    "commits": {
-    "count": 6,
+    "count": 7,
     "recent": [
+     {
+      "id": "7e1a976",
+      "date": "2026-12-03",
+      "what": "Review fixes: stance hysteresis, inside-wall test, gate muster only vs invaders, weapon drop rule, doctor-only soldier fallback, chief medical not a commander, hospital/deepfort/walls/poi guards"
+     },
      {
       "id": "490dd81",
       "date": "2026-12-01",
@@ -6336,7 +6371,7 @@
    "area": "Tools",
    "what": "Build supervisor/audit_catalog.json: every system behind the stream fort, for the Overseer's Desk \"Audit\" page.",
    "detail": "For each module: what it does, whether it is original df-ai (jj's 2012 Ruby\nAI as ported to C++ by Ben Lubar; the last upstream commit is BASE) or new\nwork from this port, how much of an original file has changed since, the\ncommits that changed it, and its tunable constants. Live values (each\nscript's status line, saved state and whether its loop is running; the\ndf-ai and supervisor settings) are added by overseer.py at request time.\n\nRun from the repo root after changing modules:  python supervisor/tools/audit_catalog.py",
-   "lines": 285,
+   "lines": 401,
    "commits": {
     "count": 3,
     "recent": [
@@ -6472,7 +6507,7 @@
    "area": "Supervisor",
    "what": "A Desk / stream page.",
    "detail": "",
-   "lines": 1525,
+   "lines": 1664,
    "commits": {
     "count": 7,
     "recent": [
@@ -6732,5 +6767,3389 @@
     ]
    }
   }
- ]
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "ai",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "apply",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "blueprint",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "blueprint_furniture",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "blueprint_merge",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "blueprint_room",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "blueprint_template",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "camera",
+    "kind": "C++ plugin",
+    "area": "Stream",
+    "origin": "original, changed"
+   },
+   {
+    "id": "config",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "debug",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "df-ai",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "dfhack_shared",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "embark",
+    "kind": "C++ plugin",
+    "area": "Embark",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "event_manager",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "exclusive_callback",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "log",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, changed"
+   },
+   {
+    "id": "military",
+    "kind": "C++ plugin",
+    "area": "Military",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "pause",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "plan",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_assign",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_cistern",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "plan_construct",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_find",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "plan_persist",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_priorities",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "plan_setup",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_setup_blueprint",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_smooth",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_task",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "plan_zones",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "new"
+   },
+   {
+    "id": "population",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, changed"
+   },
+   {
+    "id": "population_death",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "population_justice",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "population_labors",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "new"
+   },
+   {
+    "id": "population_military",
+    "kind": "C++ plugin",
+    "area": "Military",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "population_mood",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "new"
+   },
+   {
+    "id": "population_nobles",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "population_occupations",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "population_pets",
+    "kind": "C++ plugin",
+    "area": "Population",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "room",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original, changed"
+   },
+   {
+    "id": "room_describe",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "stocks",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_detect",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_equipment",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_farm",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original"
+   },
+   {
+    "id": "stocks_find",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original"
+   },
+   {
+    "id": "stocks_forge",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_manager",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "stocks_queue",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_trade",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "stocks_update",
+    "kind": "C++ plugin",
+    "area": "Stocks",
+    "origin": "original, changed"
+   },
+   {
+    "id": "trade",
+    "kind": "C++ plugin",
+    "area": "Trade",
+    "origin": "original, changed"
+   },
+   {
+    "id": "trade_helpers",
+    "kind": "C++ plugin",
+    "area": "Trade",
+    "origin": "original, changed"
+   },
+   {
+    "id": "trade_manager",
+    "kind": "C++ plugin",
+    "area": "Trade",
+    "origin": "original, heavily changed"
+   },
+   {
+    "id": "variable_string",
+    "kind": "C++ plugin",
+    "area": "Plan",
+    "origin": "original"
+   },
+   {
+    "id": "dfai-archer-posts",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-armory",
+    "kind": "Lua script",
+    "area": "Other",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-art",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-ascii",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-assess",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-audit",
+    "kind": "Lua script",
+    "area": "Other",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-battle-report",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-build",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-bunker",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-camera-lock",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-catacomb",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-cavern-ore",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-cavern-seal",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-charge",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-dedupe-jobs",
+    "kind": "Lua script",
+    "area": "Workforce",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-deep-dig",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-deepfort",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-diplomacy",
+    "kind": "Lua script",
+    "area": "Diplomacy",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-dnn-focus",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-find-site",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-fix-sitedata",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-floodguard",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-foreign-office",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-fort-health",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-fps",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-gateturret",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-ghost-watch",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-guard",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-helpers",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-holiday",
+    "kind": "Lua script",
+    "area": "Workforce",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-hospital-water",
+    "kind": "Lua script",
+    "area": "Water & health",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-hover-follow",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-instruments",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-metrics",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-mist-surface",
+    "kind": "Lua script",
+    "area": "Water & health",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-mist",
+    "kind": "Lua script",
+    "area": "Water & health",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-ore-scrub",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-history",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-politics",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-rumors",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-state",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-stocks",
+    "kind": "Lua script",
+    "area": "Food & stocks",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overlay-world",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-overseer-status",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-pit",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-plan",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-portrait-builder",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-portrait",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-priorities",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-projects",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-recap",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-room-tour",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-screen",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-site-reset",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-spectate-keeper",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-stranded",
+    "kind": "Lua script",
+    "area": "Workforce",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-surface",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-tantrum-guard",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-tavern-check",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-toollabor",
+    "kind": "Lua script",
+    "area": "Workforce",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-traffic",
+    "kind": "Lua script",
+    "area": "Desk & stream",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-turretwatch",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-verify",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-walls",
+    "kind": "Lua script",
+    "area": "Building",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-war-office",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-watchdog",
+    "kind": "Lua script",
+    "area": "Fort brain",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-watchpost",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-wellshaft",
+    "kind": "Lua script",
+    "area": "Water & health",
+    "origin": "new"
+   },
+   {
+    "id": "dfai-yardwatch",
+    "kind": "Lua script",
+    "area": "Military",
+    "origin": "new"
+   },
+   {
+    "id": "dfai_poi.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "dfai_supervisor.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "dnn.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "gamefeed.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "herald_lore.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "herald_trade.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "herald_works.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "lan_proxy.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "new_fort.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "new_world_now.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "obs_keeper.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "overlay.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "overseer.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "portraits.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "twitch_chat_log.py",
+    "kind": "Python (supervisor)",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "tools/audit_catalog.py",
+    "kind": "Python (supervisor)",
+    "area": "Tools",
+    "origin": "new"
+   },
+   {
+    "id": "tools/make_portable.py",
+    "kind": "Python (supervisor)",
+    "area": "Tools",
+    "origin": "new"
+   },
+   {
+    "id": "overlay.html",
+    "kind": "Web page",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "overseer.html",
+    "kind": "Web page",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "overseer_v2.html",
+    "kind": "Web page",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "build-local.sh",
+    "kind": "Shell script",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "deploy.sh",
+    "kind": "Shell script",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "swap-plugin.sh",
+    "kind": "Shell script",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "restart-gamefeed.ps1",
+    "kind": "PowerShell",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "restart-overlay.ps1",
+    "kind": "PowerShell",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "restart-overseer.ps1",
+    "kind": "PowerShell",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "restart-supervisor.ps1",
+    "kind": "PowerShell",
+    "area": "Supervisor",
+    "origin": "new"
+   },
+   {
+    "id": "res:labors",
+    "label": "Labors & work details",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:squads",
+    "label": "Squads & orders",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:orders",
+    "label": "Work orders",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:zones",
+    "label": "Zones & locations",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:digging",
+    "label": "Dig designations",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:buildings",
+    "label": "Buildings & constructions",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:burrows",
+    "label": "Burrows & alerts",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:animals",
+    "label": "Animals & pastures",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:jobs",
+    "label": "Jobs (suspend / priority)",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:stockpiles",
+    "label": "Stockpiles",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:nobles",
+    "label": "Nobles & occupations",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "res:camera",
+    "label": "Camera & view",
+    "kind": "Game resource",
+    "area": "Game",
+    "origin": "game"
+   },
+   {
+    "id": "start:mapload",
+    "label": "Map load (onMapLoad.init)",
+    "kind": "Trigger",
+    "area": "Triggers",
+    "origin": "new"
+   },
+   {
+    "id": "plugin:df-ai",
+    "label": "df-ai plugin (Lua API)",
+    "kind": "C++ plugin",
+    "area": "Core",
+    "origin": "new"
+   },
+   {
+    "id": "tool:autolabor",
+    "label": "autolabor",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autotraining",
+    "label": "autotraining",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:suspendmanager",
+    "label": "suspendmanager",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autochop",
+    "label": "autochop",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autobutcher",
+    "label": "autobutcher",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:tailor",
+    "label": "tailor",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autoslab",
+    "label": "autoslab",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autofarm",
+    "label": "autofarm",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:autoclothing",
+    "label": "autoclothing",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:orders",
+    "label": "orders",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:labormanager",
+    "label": "labormanager",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:burrow",
+    "label": "burrow",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:ban-cooking",
+    "label": "ban-cooking",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:workorder",
+    "label": "workorder",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:stockpiles",
+    "label": "stockpiles",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:build-now",
+    "label": "build-now",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:spectate",
+    "label": "spectate",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:quickfort",
+    "label": "quickfort",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:burial",
+    "label": "burial",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:lever",
+    "label": "lever",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:plug",
+    "label": "plug",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   },
+   {
+    "id": "tool:unsuspend",
+    "label": "unsuspend",
+    "kind": "DFHack tool",
+    "area": "DFHack tools",
+    "origin": "dfhack"
+   }
+  ],
+  "edges": [
+   {
+    "from": "ai",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "tool:autobutcher",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:autochop",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:autoclothing",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:autofarm",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "tool:autoslab",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:autotraining",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "ai",
+    "to": "tool:suspendmanager",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "ai",
+    "to": "tool:tailor",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "blueprint",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "blueprint_furniture",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "blueprint_merge",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "camera",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-archer-posts",
+    "to": "res:burrows",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-archer-posts",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-armory",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-armory",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-ascii",
+    "to": "dfai-fps",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-assess",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-build",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "res:stockpiles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-build",
+    "to": "tool:stockpiles",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "res:stockpiles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "tool:build-now",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "tool:stockpiles",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-bunker",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-camera-lock",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-camera-lock",
+    "to": "tool:spectate",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "dfai-plan",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "tool:burial",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-catacomb",
+    "to": "tool:quickfort",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-cavern-ore",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-cavern-ore",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-cavern-seal",
+    "to": "dfai-cavern-ore",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-cavern-seal",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-cavern-seal",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-charge",
+    "to": "dfai-armory",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-charge",
+    "to": "res:burrows",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-charge",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-dedupe-jobs",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-deep-dig",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-deep-dig",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-deep-dig",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "dfai-hospital-water",
+    "kind": "reads",
+    "label": "dfai-hospital-water"
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "dfai-wellshaft",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-deepfort",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-dnn-focus",
+    "to": "dfai-camera-lock",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-floodguard",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-floodguard",
+    "to": "tool:lever",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-foreign-office",
+    "to": "res:nobles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "tool:quickfort",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-fort-health",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "dfai-walls",
+    "kind": "reads",
+    "label": "dfai-walls"
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-gateturret",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "dfai-build",
+    "kind": "reads",
+    "label": "dfai-build"
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-ghost-watch",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-guard",
+    "to": "dfai-walls",
+    "kind": "reads",
+    "label": "dfai-walls"
+   },
+   {
+    "from": "dfai-guard",
+    "to": "dfai-walls",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-guard",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "set_defense_box"
+   },
+   {
+    "from": "dfai-guard",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "set_defense_gate"
+   },
+   {
+    "from": "dfai-guard",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "set_guard_posts"
+   },
+   {
+    "from": "dfai-helpers",
+    "to": "tool:plug",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-holiday",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-holiday",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "dfai-build",
+    "kind": "reads",
+    "label": "dfai-build"
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "dfai-deepfort",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "dfai-wellshaft",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "tool:quickfort",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-hospital-water",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-instruments",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-instruments",
+    "to": "dfai-build",
+    "kind": "reads",
+    "label": "dfai-build"
+   },
+   {
+    "from": "dfai-instruments",
+    "to": "dfai-holiday",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-instruments",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-instruments",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "dfai-mist-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "dfai-yardwatch",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "tool:quickfort",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist",
+    "to": "tool:unsuspend",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "dfai-mist",
+    "kind": "reads",
+    "label": "dfai-mist"
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "dfai-walls",
+    "kind": "reads",
+    "label": "dfai-walls"
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-mist-surface",
+    "to": "tool:quickfort",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-ore-scrub",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-ore-scrub",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-ore-scrub",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-overlay-politics",
+    "to": "res:burrows",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-overlay-politics",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-overseer-status",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-pit",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-pit",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-pit",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-pit",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-pit",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-plan",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-recap",
+    "to": "dfai-war-office",
+    "kind": "reads",
+    "label": "dfai-war-office"
+   },
+   {
+    "from": "dfai-room-tour",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-room-tour",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-room-tour",
+    "to": "tool:spectate",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "dfai-spectate-keeper",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-spectate-keeper",
+    "to": "tool:spectate",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-spectate-keeper",
+    "to": "tool:spectate",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "dfai-stranded",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-surface",
+    "to": "dfai-bunker",
+    "kind": "reads",
+    "label": "dfai-bunker"
+   },
+   {
+    "from": "dfai-surface",
+    "to": "dfai-mist",
+    "kind": "reads",
+    "label": "dfai-mist"
+   },
+   {
+    "from": "dfai-surface",
+    "to": "dfai-walls",
+    "kind": "reads",
+    "label": "dfai-walls"
+   },
+   {
+    "from": "dfai-surface",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-surface",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-surface",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-toollabor",
+    "to": "dfai-holiday",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-toollabor",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-toollabor",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-toollabor",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "dfai-yardwatch",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-walls",
+    "to": "tool:unsuspend",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-war-office",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-war-office",
+    "to": "tool:spectate",
+    "kind": "tool",
+    "label": "on/off"
+   },
+   {
+    "from": "dfai-watchdog",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchdog",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "dfai-walls",
+    "kind": "reads",
+    "label": "dfai-walls"
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-watchpost",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "dfai-plan",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "dfai-projects",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "dfai-toollabor",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "planned_room_at"
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "plugin:df-ai",
+    "kind": "api",
+    "label": "set_keep_open"
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai-wellshaft",
+    "to": "tool:workorder",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "dfai-yardwatch",
+    "to": "dfai-surface",
+    "kind": "uses",
+    "label": ""
+   },
+   {
+    "from": "dfai-yardwatch",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "dfai_supervisor.py",
+    "to": "dfai-diplomacy",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dfai_supervisor.py",
+    "to": "dfai-screen",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "dnn.py",
+    "to": "dfai-dnn-focus",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "event_manager",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "log",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "log",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "military",
+    "to": "res:burrows",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "military",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "new_fort.py",
+    "to": "dfai-fps",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "new_fort.py",
+    "to": "dfai-hospital-water",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "new_fort.py",
+    "to": "dfai-room-tour",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "new_fort.py",
+    "to": "dfai-screen",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "new_fort.py",
+    "to": "dfai-spectate-keeper",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-instruments",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-history",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-politics",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-rumors",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-state",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-stocks",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-overlay-world",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overlay.py",
+    "to": "dfai-recap",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-archer-posts",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-ascii",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-audit",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-build",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-camera-lock",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-catacomb",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-cavern-ore",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-deep-dig",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-foreign-office",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-fort-health",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-fps",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-ghost-watch",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-holiday",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-metrics",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-mist",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-ore-scrub",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-overseer-status",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-pit",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-priorities",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-projects",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-room-tour",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-verify",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-war-office",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "overseer.py",
+    "to": "dfai-watchdog",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "pause",
+    "to": "res:camera",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan",
+    "to": "res:stockpiles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_assign",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_assign",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_assign",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_cistern",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_cistern",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_cistern",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_construct",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_construct",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_construct",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_construct",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_construct",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_persist",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_persist",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_priorities",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_priorities",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_setup",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_setup_blueprint",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_smooth",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_task",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_task",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_zones",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_zones",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_zones",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_zones",
+    "to": "res:stockpiles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plan_zones",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "plugin:df-ai",
+    "to": "df-ai",
+    "kind": "uses",
+    "label": "Lua API"
+   },
+   {
+    "from": "population",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "res:nobles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "tool:labormanager",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "population",
+    "to": "tool:orders",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "population_death",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_justice",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_justice",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_labors",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_labors",
+    "to": "tool:autolabor",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "res:burrows",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "res:nobles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_military",
+    "to": "tool:burrow",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "population_mood",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_mood",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_mood",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_mood",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_mood",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_nobles",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_nobles",
+    "to": "res:nobles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_nobles",
+    "to": "res:squads",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:labors",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:nobles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:stockpiles",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_occupations",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_pets",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_pets",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_pets",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "population_pets",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "portraits.py",
+    "to": "dfai-portrait",
+    "kind": "calls",
+    "label": ""
+   },
+   {
+    "from": "room",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "room",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "room_describe",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "room_describe",
+    "to": "res:zones",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-archer-posts",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-armory",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-ascii",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-battle-report",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-build",
+    "kind": "starts",
+    "label": "resume"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-bunker",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-camera-lock",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-catacomb",
+    "kind": "starts",
+    "label": "resume"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-cavern-ore",
+    "kind": "starts",
+    "label": "resume"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-cavern-seal",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-deep-dig",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-deepfort",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-floodguard",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-foreign-office",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-fort-health",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-fps",
+    "kind": "starts",
+    "label": "apply"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-fps",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-gateturret",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-ghost-watch",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-guard",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-holiday",
+    "kind": "starts",
+    "label": "resume"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-hospital-water",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-instruments",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-mist",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-ore-scrub",
+    "kind": "starts",
+    "label": "resume"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-pit",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-room-tour",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-spectate-keeper",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-stranded",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-tantrum-guard",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-toollabor",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-traffic",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-turretwatch",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-verify",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-walls",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-war-office",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-watchdog",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-wellshaft",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "start:mapload",
+    "to": "dfai-yardwatch",
+    "kind": "starts",
+    "label": "start"
+   },
+   {
+    "from": "stocks",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks",
+    "to": "tool:ban-cooking",
+    "kind": "tool",
+    "label": ""
+   },
+   {
+    "from": "stocks_equipment",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_farm",
+    "to": "res:digging",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_forge",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_manager",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_queue",
+    "to": "res:animals",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_queue",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_update",
+    "to": "res:buildings",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_update",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "stocks_update",
+    "to": "res:orders",
+    "kind": "touches",
+    "label": ""
+   },
+   {
+    "from": "trade_manager",
+    "to": "res:jobs",
+    "kind": "touches",
+    "label": ""
+   }
+  ]
+ }
 }
