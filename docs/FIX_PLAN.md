@@ -92,6 +92,16 @@ probe that shows it, and what "fixed" looks like.
    Also run 4: Tun Cattenuleng (Papermaker) died SCARE (a ghost) at 164
    tick 326104, 35,38,172; 41 ghosts, 321 unburied, 0 empty coffins
    (dfai-fort-health). Pop 18 -> 16 since run 3.
+   Run 6 (165-12, winter): pop 13 -> 9. Udil Loloksholid (the new
+   hammerer, wounded) died THIRST at 83,61,167, beside the dry reserve well
+   (81,58,167, cistern empty to z164) and dry pond zone 6868. The fort's
+   only wet water is WaterSource 6442, a 1-tile surface pond at 58,4,173,
+   reachable (group 1): GiveWater buckets were seen carrying water from it
+   to beds at 31,17-19,171 (~30 tiles), slowly; 4 Give water cancels were
+   "Interrupted by an agitated giant cardinal". Udil Godenibesh reached
+   thirst 72005 and got up to drink himself. Also: Dumat killed by an
+   agitated giant cardinal (3 still on the map edge), Sodel by a goblin;
+   0 armed soldiers left.
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -127,6 +137,17 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Laid-up nobles re-appointed in the same tick (run 6, C++ BUILT, NOT
+  SWAPPED; system conflict).** update_nobles' "laid up for 3 days: the post
+  goes to someone fit" released the broker/manager, then AssignNobles
+  ("Appointing X as position broker") picked the SAME bedridden dwarf, every
+  3 days: 68 "laid up" lines in 165 (14 in month 11). Fix
+  (population_nobles.cpp `laid_up()`): neither seat filler takes a dwarf
+  lying down with wounds (chief medical dwarf excepted). Swap with efca410 +
+  a3564cc at the next window. Probe: `findstr /r /c:"^00YYY-.*laid up for 3
+  days" df-ai.log` per month falls to ~0 re-appoints, i.e. no "Appointing"
+  of the same name right after its "laid up" line.
+
 - **Hammerer killed a citizen (run 5, C++ BUILT, NOT SWAPPED).** Cilob
   Catchtorch (Scholar) struck down 165-04-15 by Sodel Torchbrim with an
   iron maul: df-ai appointed Sodel hammerer 165-03-08 (`WANT_POS(EXECUTIONS)`
@@ -137,6 +158,9 @@ probe that shows it, and what "fixed" looks like.
   hammerer" in df-ai.log). Swap together with efca410 at the next window
   (03:25 Dec 4, no invaders). Probe after swap: that log line once, the
   HAMMERER seat's histfig -1, no new "as position hammerer" lines.
+  Run 6: the OLD plugin appointed Udil Loloksholid hammerer (165-11-03,
+  after Sodel was killed by a goblin 165-10) and Meng Arekducim (165-11-24,
+  after Udil died of thirst): Meng is hammerer now, until the swap.
   Other 165 deaths seen in the same pass: Erush (child, struck down by an
   agitated stray giant bushtit 165-01-25); Lorbam (Scholar, bled, shot by
   the goblin crossbowman Zolak Monsterlegends at 69,43,168 on 165-03-08,
@@ -180,6 +204,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Conflicts found
 
+- population_nobles.cpp laid-up release vs AssignNobles/FillSeats re-appoint
+  (broker, manager posts): 68 release+re-appoint pairs in year 165 -> ?
+  (run 6, not swapped yet).
 - (writer A vs writer B, resource, churn per day before -> after, fix commit)
 - DF's own LoadCageTrap posting vs no empty cage (0 free of 199; 58 of 134
   cage traps sprung, cages full of caged goblins): dwarves took and

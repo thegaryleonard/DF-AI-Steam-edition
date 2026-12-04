@@ -64,6 +64,16 @@ int32_t Population::unit_totalxp(const df::unit *u)
     return t;
 }
 
+// Laid up: lying down with wounds. update_nobles takes the bookkeeper's,
+// manager's and broker's posts from a dwarf laid up for 3 days; the seat
+// fillers must not hand the post straight back to a dwarf who is still down
+// (Wetpage 165: "laid up: the post goes to someone fit" then "Appointing" the
+// same dwarf in the same tick, every 3 days, for the broker and the manager).
+static bool laid_up(df::unit *u)
+{
+    return u->flags1.bits.on_ground && !u->body.wounds.empty();
+}
+
 static bool position_allows_unit(df::entity_position *position, df::unit *u)
 {
     if (position->flags.is_set(entity_position_flags::GENDER_MALE) && !Units::isMale(u))
@@ -162,7 +172,7 @@ public:
                 if (u->mood == mood_type::None && !leader)
                     candidates.push_back(u);
             }
-            else if (u->mood == mood_type::None && u->military.squad_id == -1 && !Units::getNoblePositions(&positions, u))
+            else if (u->mood == mood_type::None && u->military.squad_id == -1 && !laid_up(u) && !Units::getNoblePositions(&positions, u))
             {
                 candidates.push_back(u);
             }
@@ -497,7 +507,7 @@ public:
             {
                 if (!Units::isCitizen(u) || Units::isChild(u) || Units::isBaby(u) || !Units::isAlive(u) || !Units::isSane(u))
                     continue;
-                if (!df::historical_figure::find(u->hist_figure_id) || u->mood != mood_type::None)
+                if (!df::historical_figure::find(u->hist_figure_id) || u->mood != mood_type::None || laid_up(u))
                     continue;
                 std::vector<Units::NoblePosition> held;
                 if (Units::getNoblePositions(&held, u))
@@ -565,7 +575,7 @@ void Population::update_nobles(color_ostream & out)
                 auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
                 if (!u || Units::isDead(u))
                     continue;
-                bool down = u->flags1.bits.on_ground && !u->body.wounds.empty();
+                bool down = laid_up(u);
                 if (!down)
                 {
                     down_since.erase(u->id);
