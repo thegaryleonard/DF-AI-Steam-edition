@@ -51,6 +51,10 @@ local K = {
     -- containers ... make that part of the tavern zone and lets see what happens"
     music     = {label = 'Music hall (part of the public tavern)', L = 20, S = 20, pile = 'g', instruments = true, attach = 'public tavern',
                  help = 'a 20x20 hall beside the public tavern with an instruments-only stockpile, zoned into the tavern'},
+    -- slabs are set by dfai-ghost-watch, one per spot (spots() below): the
+    -- engraved slab of a named dwarf can't come from a blueprint
+    memorial  = {label = 'Memorial hall', L = 9, S = 5, near = {df.civzone_type.Tomb},
+                 help = 'a hall for 16 memorial slabs (set by the ghost watch), for when the cemeteries are full'},
     jail      = {label = 'Jail cell', L = 3, S = 3, furn = function(u, v) if u == 1 and v == 1 then return 'v' end end,
                  zone = 'j', near = {df.civzone_type.Dungeon}, help = 'a cell with a chain'},
 }
@@ -172,6 +176,29 @@ end
 local function is_soil(x, y, z)
     local a = attrs(x, y, z)
     return a and a.material == df.tiletype_material.SOIL
+end
+-- the memorial halls' slab spots (as a catacomb's coffins: the back wall
+-- and the door wall, not the doorway): {x, y, z}
+function memorial_spots()
+    local out = {}
+    for _, r in ipairs(load().built or {}) do
+        if r.kind == 'memorial' and r.box and r.d then
+            local x1, y1, x2, y2 = table.unpack(r.box)
+            for x = x1, x2 do for y = y1, y2 do
+                local u, v = uv(r, x, y)
+                local L, S = (r.d[2] ~= 0) and (x2 - x1 + 1) or (y2 - y1 + 1), (r.d[2] ~= 0) and (y2 - y1 + 1) or (x2 - x1 + 1)
+                if catacomb(u, v, L, S) then out[#out + 1] = {x, y, r.z} end
+            end end
+        end
+    end
+    return out
+end
+-- a hall of that kind on order or being dug
+function pending(kname)
+    local s = load()
+    if s.current and s.current.kind == kname then return true end
+    for _, q in ipairs(s.queue or {}) do if tostring(q):match('^([^@]+)') == kname then return true end end
+    return false
 end
 local ok_plugin, DFAI = pcall(require, 'plugins.df-ai')
 -- a df-ai planned room (dug or not) on this ground, or nil
@@ -485,9 +512,21 @@ local function step(s)
     if not w then
         -- a search that found nothing waits a while before the next (each
         -- costs the game a few seconds)
-        if s.retry_at and df.global.world.frame_counter < s.retry_at then return end
+        s.retry_at = nil   -- (the old whole-queue wait: per-job now, below)
+        -- a job whose site search failed lately goes to the back, so one
+        -- room with no site doesn't hold up every order behind it (a
+        -- hospital by a frozen pool held a memorial hall, a music hall and
+        -- two workshops for days at Wetpage)
+        local now = df.global.world.frame_counter
+        s.failed = s.failed or {}
+        local function failed_lately(q) local f = s.failed[tostring(q)] return f and now >= f and now - f < 12000 end
+        for _ = 1, #s.queue do
+            if not failed_lately(s.queue[1]) then break end
+            table.insert(s.queue, table.remove(s.queue, 1))
+        end
         local job = s.queue[1]
         if not job then return end
+        if failed_lately(job) then return end   -- every order failed lately: wait
         -- "kind@x,y,z": built around that spot only (dfai-deepfort)
         local at
         local kname, ax, ay, az = tostring(job):match('^([^@]+)@(%-?%d+),(%-?%d+),(%-?%d+)$')
@@ -518,7 +557,8 @@ local function step(s)
         if not w then
             -- keep the order (a failed search used to drop it silently: three
             -- pastures ordered, none built) and try again in about 10 game days
-            s.retry_at = df.global.world.frame_counter + 12000
+            s.failed[tostring(job)] = df.global.world.frame_counter
+            if #s.queue > 1 then table.insert(s.queue, table.remove(s.queue, 1)) end
             s.last = ('no site yet for a %s (it is still on order; trying again in a while)'):format(kind.label:lower())
             return
         end
@@ -559,7 +599,7 @@ local function step(s)
             if not w.zoned then qf({zone = 'm'}, w, 'zone') w.zoned = true return end   -- a plain meeting zone first
             if not attach_to_tavern(w) then s.last = 'could not join the new hall to the public tavern' end
         end
-        table.insert(s.built, {kind = w.kind, box = w.box, z = w.z})
+        table.insert(s.built, {kind = w.kind, box = w.box, z = w.z, d = w.d, door = w.door})
         s.current = nil
         project('done', w.key)
         s.last = ('a new %s is ready at level %d'):format(kind.label:lower(), w.z)

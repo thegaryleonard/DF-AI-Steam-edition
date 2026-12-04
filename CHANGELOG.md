@@ -1,5 +1,9 @@
 # Unreleased
 
+- Ghosts:
+  - Engraved memorial slabs no longer pile up once the cemeteries are full; at Wetpage 126 waited while 27 ghosts walked.
+  - `dfai-ghost-watch` now sets them in memorial halls (a new `dfai-build` room kind, `memorial`), ghosts' slabs first, up to 20 a day. With slabs waiting and no spot free it orders a hall and puts it at the front of the queue.
+- `dfai-build`: an order with no site goes to the back of the queue and is retried after about 10 game days. It no longer holds every order behind it; a hospital by a frozen pool had blocked a memorial hall, a music hall and two workshops.
 - Review fixes (night of 2026-12-03):
   - Siege stance has hysteresis: the squads charge at 2:1 and fall back under 1.5:1, so wounded soldiers dropping out don't flip it back and forth.
   - "Inside the wall" is an explicit box test; invaders in the caverns or far below no longer count as inside.

@@ -10,7 +10,9 @@
 -- can: a missing EngraveSlab order is queued for that dwarf (the order df-ai
 -- makes at a death can be lost or cancelled), blank slabs are ordered when the
 -- engravers have none, and unzoned coffins get tomb zones (DFHack burial).
--- df-ai itself sets the engraved slabs (stocks update_slabs).
+-- df-ai itself sets the engraved slabs on free cemetery floor (stocks
+-- update_slabs); once the cemeteries are full this script sets them in
+-- memorial halls, and orders another hall when no spot is free.
 --   dfai-ghost-watch start | now | status | json
 --@module = true
 
@@ -127,6 +129,55 @@ function engravers(waiting)
     dfhack.persistent.saveSiteData(KEY .. '-labor', st)
 end
 
+-- Engraved slabs nobody sets: df-ai sets them only on free cemetery floor,
+-- and once its cemeteries were full (Wetpage: 216 set, 126 engraved and
+-- left in the stockpiles, 27 ghosts walking) nothing did. They go into
+-- memorial halls (dfai-build 'memorial'): ghosts' first, up to SET_PER_DAY a
+-- day. With slabs waiting and no spot free, one more hall is ordered.
+local SET_PER_DAY = 20
+local function set_slabs(ghost_hf)
+    local okb, B = pcall(reqscript, 'dfai-build')
+    if not okb or not B.memorial_spots then return 0, 0, 'no room builder' end
+    local free = {}
+    for _, it in ipairs(df.global.world.items.other.SLAB) do
+        local f = it.flags
+        if it.engraving_type == df.slab_engraving_type.Memorial and it.topic ~= -1
+            and not (f.in_building or f.in_job or f.forbid or f.dump or f.garbage_collect or f.construction or f.trader or f.removed) then
+            free[#free + 1] = it
+        end
+    end
+    table.sort(free, function(a, b) return (ghost_hf[a.topic] and 1 or 0) > (ghost_hf[b.topic] and 1 or 0) end)
+    local spots = {}
+    for _, p in ipairs(B.memorial_spots()) do
+        local a = df.tiletype.attrs[dfhack.maps.getTileType(p[1], p[2], p[3]) or 0]
+        if a and a.shape == df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p[1], p[2], p[3])) then spots[#spots + 1] = p end
+    end
+    local set = 0
+    for i, it in ipairs(free) do
+        if i > SET_PER_DAY or #spots == 0 then break end
+        local p = table.remove(spots, 1)
+        local ok = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Slab, pos = xyz2pos(p[1], p[2], p[3]), items = {it}})
+        if ok then set = set + 1 end
+    end
+    local left = #free - set
+    local ordered = ''
+    if left > 0 and #spots == 0 and not B.pending('memorial') then
+        dfhack.run_command_silent('dfai-build', 'new', 'memorial', '1')
+        -- ghosts can't wait behind music halls: to the front of the queue
+        pcall(function()
+            local b = dfhack.persistent.getSiteData('dfai-build', {})
+            local q = b.queue or {}
+            for i = #q, 2, -1 do
+                if tostring(q[i]) == 'memorial' then table.insert(q, 1, table.remove(q, i)) break end
+            end
+            dfhack.persistent.saveSiteData('dfai-build', b)
+        end)
+        dfhack.gui.showAnnouncement(('%d memorial slabs have nowhere to go: a memorial hall will be dug.'):format(left), COLOR_LIGHTCYAN, false)
+        ordered = '; ordered a memorial hall'
+    end
+    return set, left, ordered
+end
+
 local function step()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
     local I = index()
@@ -216,6 +267,10 @@ local function step()
     for _, r in ipairs(rows) do if r.ghost then ghost_hf[r.hf] = true end end
     local waiting = prioritise_slabs(ghost_hf)
     engravers(waiting)
+    local okset, nset, nleft, sord = pcall(set_slabs, ghost_hf)
+    local setnote = okset and ((nset > 0 and ('; set %d slab%s in a memorial hall'):format(nset, nset > 1 and 's' or '') or '')
+        .. (nleft > 0 and ('; %d engraved slab%s waiting for a spot'):format(nleft, nleft > 1 and 's' or '') or '') .. (sord or ''))
+        or ('; slab setting error: ' .. tostring(nset))
     -- coffins that nobody can be buried in (no tomb zone)
     pcall(dfhack.run_command_silent, 'burial')
     local ghosts = 0
@@ -230,7 +285,7 @@ local function step()
             parts[#parts + 1] = ('%s%s: slab %s, body %s'):format(r.name, r.ghost and (' (' .. r.kind:gsub('(%l)(%u)', '%1 %2'):lower() .. ')') or '', r.slab, r.body)
         end
         G.last = ('%d ghost%s walking; %d dead without a memorial slab set yet; %d blank slabs; %d slab job%s waiting for an engraver%s. %s'):format(ghosts, ghosts == 1 and '' or 's', #rows - ghosts, I.blank, waiting, waiting == 1 and '' or 's',
-            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or ''),
+            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or '') .. setnote,
             table.concat(parts, '; '))
     end
 end
