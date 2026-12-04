@@ -1,5 +1,7 @@
 # Unreleased
 
+- Digging: in small forts, where every miner also farms and hauls, dig jobs could sit for good while other work always came first. Dig jobs left unworked for a game day now get pushed to the front, up to half the miners at a time, so farming and drink keep going too.
+
 - Cage traps: when there is no empty cage to reload a sprung trap, the reload jobs wait instead of being taken and cancelled over and over ("Needs empty cage"), which kept dwarves, miners included, from other work.
 
 - Sieges: forts with a curtain wall build a drawbridge across the gate and raise it when invaders outnumber the armed soldiers 1.5 to 1, after calling everyone in; it opens again when the odds even out, the invaders leave, or dwarves are stuck outside with no enemy near.

@@ -82,22 +82,13 @@ probe that shows it, and what "fixed" looks like.
    Wetpage falls if possible; if it falls first, make sure the plugin and
    scripts on the game PC are current before the new embark finishes (the
    new fort uses whatever is installed).
-0b. **Nobody digs (fort-wide stall, found run 3).** Wetpage 163-164: 173
-   Dig jobs posted, 0 worked in every snapshot over ~10 real minutes, while
-   2-4 of the 12 miners (all in the Miners work detail, all holding picks,
-   all jobs reachable per canWalkBetween, no civilian alert, no burrows,
-   holiday off) stood with no job. Every job tile has dig=0 (re-setting it
-   on one tile: DF cleared it again within 10 s, still nobody came). Blocks
-   the memorial hall (0 of 45 dug: 36 ghosts, up from 27; Tirist Vúshlogem
-   died SCARE at 163 tick 344520), the deep fort corridor (17/24) and
-   everything else. Part of it was the cage-trap loop below (the idle
-   miners were the top "Load cage trap" cancellers), but with that held,
-   digging still stayed at 0. Next probes: an idle miner's
-   `unit.job`/`social_activities`/`counters.job_counter` over time; whether
-   dfai-cavern-ore's unworked-job removal (line ~117) or dfai-toollabor
-   pick hand-outs churn; designation priority vs job posting; compare a
-   fresh hand-designated tile next to a miner. Fixed: dig jobs worked again
-   (memorial hall tiles dug > 0).
+0b. (moved to Waiting to verify: dig stall, run 4)
+0c. **Thirst death with "Give water: No water source".** Olon Nônubiden
+   (Planter) died of THIRST at 164 tick 227277, at 58,50,168; the last 3000
+   reports hold 15 "Give water: No water source" cancels. Ties to items 2/3
+   (hospital water). Probe: what is at 58,50,168 (hospital bed?), which
+   water a bucket can reach from it, free buckets. Fixed: no "No water
+   source" Give water cancels and no thirst deaths.
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -133,6 +124,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Dig stall (was Open 0b), run 4.** Cause: plain dig jobs starve in a
+  small fort (17 citizens, every miner also farms and hauls; ~40 job types
+  are do_now via `prioritize`, plus our scripts). Probes: fresh
+  re-designated jobs beside an idle miner sat 90 s unworked; designation
+  priority 1 on already-posted jobs: no change; do_now on the same jobs:
+  dug within 15 s (6 of 6 tiles). Fix: `dfai-digboost` (onMapLoad) gives
+  do_now to dig jobs unworked for a game day, up to half the miners at
+  once (min 1), keeping dfai-cavern-ore's beast distance; ordered digs
+  first (dfai-build now stamps priority 2000 on its rooms' jobs, hall door
+  31,10,172), then nearest the fort; hidden tiles never; a boost nobody
+  takes in 2 days is undone. Live: 17 jobs boosted, workers seen on them,
+  then the Harvest Fest holiday (26 days) took every labor (MINE 0), so
+  digging is paused by design. Probe after the holiday: `dfai-digboost
+  status`, `dfai-build status` (memorial hall 0 of 45). Done when the hall
+  is dug.
+
 - **Memorial halls (ghosts).** A hall was being dug at level 172; once dug,
   dfai-ghost-watch sets up to 20 slabs a day. Before: 27 ghosts, 126 engraved
   slabs unset. Probe: `dfai-ghost-watch status`. Done when slabs set > 0 and
@@ -158,3 +165,13 @@ probe that shows it, and what "fixed" looks like.
   `dfai-cagetraps` (onMapLoad) holds unworked reload jobs beyond the free
   empty cages. After: 6 / 7566 ticks (0.8 per 1000), 56 jobs held. Still
   needs cages freed (item 4: pit the captives) or made (df-ai MakeCage).
+- Candidate (run 4, not fixed): MINE labor went 12 -> 3 citizens within
+  ~10 minutes. DF's "Miners" work detail had 12 members (mode 3) while
+  dfai-toollabor sets MINE once a game day to its share (3 of 17). Find
+  who puts the 12 back (work detail membership vs toollabor's want list),
+  count flips per day, give MINE one owner.
+- Candidate (run 4): dfai-holiday vs urgent digs. A calendar holiday
+  (Harvest Fest, 26 days) strips every labor incl. MINE while ghosts (41)
+  are killing dwarves and the memorial hall waits 0 of 45. The holiday
+  already keeps a crew for strange moods; a ghost-memorial crew (or putting
+  the holiday off while ghosts walk) would be the same pattern.

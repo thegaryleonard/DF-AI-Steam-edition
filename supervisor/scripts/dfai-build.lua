@@ -112,11 +112,11 @@ end
 -- designate a tile for digging with a priority (quickfort's own designation of
 -- the doorway didn't stick: the corridor walls are smoothed, and something
 -- clears it); the room behind it stays hidden until the doorway is open
-local function designate(x, y, z, prio)
+local function designate(x, y, z, prio, keep_flag)
     local f = dfhack.maps.getTileFlags(x, y, z)
     local b = dfhack.maps.getTileBlock(x, y, z)
     if not f or not b then return end
-    f.dig = df.tile_dig_designation.Default
+    if not keep_flag then f.dig = df.tile_dig_designation.Default end
     local ev
     for _, v in ipairs(b.block_events) do
         if v:getType() == df.block_square_event_type.designation_priority then ev = v break end
@@ -126,7 +126,7 @@ local function designate(x, y, z, prio)
         ev = b.block_events[#b.block_events - 1]
     end
     ev.priority[x % 16][y % 16] = prio or 2000
-    b.flags.designated = true
+    if not keep_flag then b.flags.designated = true end
 end
 -- (a designated tile becomes a Dig job and its flag clears: only re-mark
 -- tiles with neither, or every check piles up another job)
@@ -140,8 +140,13 @@ local function keep_digging(w)
         l = l.next
     end
     local function want(x, y)
-        if not is_floor(x, y, w.z) and not jobs[x * 10000 + y] and dfhack.maps.getTileFlags(x, y, w.z).dig == df.tile_dig_designation.No then
+        if is_floor(x, y, w.z) then return end
+        if not jobs[x * 10000 + y] and dfhack.maps.getTileFlags(x, y, w.z).dig == df.tile_dig_designation.No then
             designate(x, y, w.z, 2000)
+        elseif jobs[x * 10000 + y] then
+            -- already a job (quickfort's mark): stamp the priority only, so
+            -- dfai-digboost knows this dig was ordered and takes it first
+            designate(x, y, w.z, 2000, true)
         end
     end
     want(w.door[1], w.door[2])
