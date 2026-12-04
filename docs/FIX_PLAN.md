@@ -172,6 +172,19 @@ probe that shows it, and what "fixed" looks like.
    who queues the bronze weapon orders (dfai-armory vs Stocks) and gate
    them on free bars >= the job's need x amount. Probe: the same gamelog
    cancel counts per 5000 lines.
+   Run 15: (b) DONE, waiting to verify: the 7 bronze orders were
+   dfai-armory's (5 spears, 2 battle axes for the woodcutters). Its bar count
+   took the Fishery vent's built-in floor bars and a bar on an unreachable
+   level as the 2 "free" bronze bars, and never subtracted bars already
+   promised to open orders. Now: only bars in the forge's walkable group,
+   minus every open metal order; unstarted weapon orders on an
+   over-promised metal move to another metal of their kind (7 moved:
+   3 copper, 4 silver, gamelog baseline line 17317466, 9 bronze cancels in
+   the last 3000 lines before). Still open: (a) the mood's leftover orders:
+   Make raw green glass order 1253 (no sand in the fort; Libash's glass was
+   cheated 173-09-23) cancelled 104 times per 5000 lines; mood code should
+   cheat raw glass at once when no sand-bearing item exists (skill rule)
+   and close its own orders once the item is attached or the mood ends.
 12. **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
    Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
@@ -197,18 +210,8 @@ probe that shows it, and what "fixed" looks like.
   complete stayed 8, clock running).
   Probe at the next mood: no "cleared planned building sites" followed by
   "[MOOD] released" for the same job item; the "left N" line if it fires.
-
-- **Corpse dumping vs mood release (run 12, C++ built, NOT swapped).**
-  Stocks::update_corpses re-dumped a rhesus macaque skeleton (item type
-  CORPSE) that Id's possessed potter needed ("[bone] [body_part]"); the
-  mood pass released it again: 79 release / 147 dump lines in 170-11..12,
-  thirst 33033 before the mood pass carried it in by hand. The old guard
-  skipped only CORPSEPIECE. SWAPPED run 14 (12:45, same dll). Fix (stocks_update.cpp): while a mood waits on
-  a body part, keep every undumped corpse or part whose corpse_flags are
-  bone/shell/horn/pearl/tooth/skull. Checked on live data: the skeleton has
-  corpse_flags.bone = true. Swap at the next window (after 12:39 Dec 4).
-  Probe after swap, at the next bone mood: no alternating "stocks: dump" /
-  "[MOOD] released" lines for the same item.
+  Run 15: Libash's mood (173-09-22..) logged no "cleared planned building
+  sites" line at all, so the case did not come up; still waiting.
 
 - **Old fort's holiday leaking into a new embark (was Open 0c, run 11).**
   After Chantedink's embark the room tour sat in holiday party mode on the
@@ -251,6 +254,13 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Corpse dumping vs mood release (run 12, swapped run 14): during Libash's
+  bone mood (173-09-22..10-01) df-ai.log has 0 "stocks: dump" lines (Id's
+  mood before the fix: 147 dumps / 79 releases in 40 days). 23 "[MOOD]
+  released ... [bone] [body_part]" lines remained, 1-2 items per pass, with
+  no dumper of ours logging: likely new corpses forbidden by DF's standing
+  orders (not proven). Libash was also a squad member (drafted 173-02-12)
+  while moody; not a problem seen yet.
 - Petty crimes never tried (run 8, owner's swap 06:37): Chantedink logged 3
   "[Crime] New crime discovered" (all production-order violations,
   171-08-10, 171-11-24, 172-08-08) and 0 "[Crime] Convicting" lines; the

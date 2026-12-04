@@ -48,11 +48,52 @@ local function civ_has(id)
         if d and d.id == id then return true end
     end
 end
+-- walkable group of a metalsmith's forge (first tile of it that has one)
+local function forge_group()
+    for _, b in ipairs(df.global.world.buildings.other.WORKSHOP_ANY) do
+        if b.type == df.workshop_type.MetalsmithsForge then
+            for x = b.x1, b.x2 do
+                for y = b.y1, b.y2 do
+                    local g = dfhack.maps.getWalkableGroup(xyz2pos(x, y, b.z))
+                    if g and g ~= 0 then return g end
+                end
+            end
+        end
+    end
+end
+-- bars a smith can actually fetch, by metal, plus bars already held by a job
+-- of a work order (commit_orders subtracts that order's whole amount_left,
+-- so leaving them out counted them twice and flipped orders between metals).
+-- Chantedink: the only 2 "free"
+-- bronze bars were the Fishery vent's floor bars (built in) and one on a
+-- level nobody could reach, so 5 bronze spears and 2 axes were ordered and
+-- cancelled ~190 times per 5000 gamelog lines ("Needs 1 bronze bars").
 local function bars()
     local n = {}
+    local fg = forge_group()
     for _, i in ipairs(df.global.world.items.other.BAR) do
-        if not i.flags.forbid and not i.flags.in_job and not i.flags.trader and i.mat_type == 0 then
+        local f = i.flags
+        local ordered_job = false
+        if f.in_job then
+            local r = dfhack.items.getSpecificRef(i, df.specific_ref_type.JOB)
+            local j = r and r.data.job
+            ordered_job = j and j.order_id ~= -1 and j.mat_type == 0 and j.mat_index == i.mat_index or false
+        end
+        if ordered_job and i.mat_type == 0 then
             local m = df.inorganic_raw.find(i.mat_index)
+            if m then n[m.id] = (n[m.id] or 0) + i.stack_size end
+        elseif i.mat_type == 0 and not (f.forbid or f.in_job or f.trader or f.in_building or f.construction or f.dump or
+                f.melt or f.hidden or f.owned or f.foreign or f.removed or f.garbage_collect) then
+            local ok = true
+            if f.in_inventory then
+                local c = dfhack.items.getContainer(i)
+                ok = not dfhack.items.getHolderUnit(i) and not (c and (c.flags.forbid or c.flags.in_job or c.flags.trader or dfhack.items.getHolderUnit(c)))
+            end
+            if ok and fg then
+                local g = dfhack.maps.getWalkableGroup(xyz2pos(dfhack.items.getPosition(i)))
+                ok = g == fg
+            end
+            local m = ok and df.inorganic_raw.find(i.mat_index)
             if m then n[m.id] = (n[m.id] or 0) + i.stack_size end
         end
     end
@@ -179,6 +220,70 @@ local function best_metal(b, metals, need)
 end
 local function bars_per(d) return math.max(1, d.material_size // 3) end
 
+-- jobs that turn bars into goods (orders with a metal material)
+local USES_BARS = {}
+for _, k in ipairs({'MakeWeapon', 'MakeArmor', 'MakeHelm', 'MakeShield', 'MakeGloves', 'MakePants', 'MakeShoes',
+        'MakeAmmo', 'MakeTrapComponent', 'MakeChain', 'MakeTool', 'MakeCrafts', 'MakeBarrel', 'MakeBucket',
+        'MakeCage', 'MakeFlask', 'MakeGoblet', 'MakeAnvil', 'ForgeAnvil', 'ConstructBlocks', 'MakePipeSection',
+        'MakeWindow', 'MakeTable', 'MakeChair', 'MakeDoor', 'MakeArmorStand', 'MakeWeaponRack', 'MakeCabinet',
+        'MakeChest', 'MakeCoffin', 'MakeStatue', 'MakeTotem', 'MakeGrate', 'MakeFloodgate', 'MakeHatchCover',
+        'MakeSplint', 'MakeCrutch', 'StudWith'}) do
+    local v = df.job_type[k]
+    if v then USES_BARS[v] = true end
+end
+local function metal_of(mo)
+    if mo.mat_type ~= 0 or mo.mat_index < 0 or not USES_BARS[mo.job_type] then return end
+    local m = df.inorganic_raw.find(mo.mat_index)
+    if m and m.material.flags.IS_METAL then return m.id end
+end
+local function order_bars(mo)
+    if mo.job_type == df.job_type.MakeWeapon then
+        local d = df.itemdef_weaponst.find(mo.item_subtype)
+        if d then return bars_per(d) * mo.amount_left end
+    end
+    return mo.amount_left
+end
+-- bars already promised to open orders (ours, df-ai's, anyone's) are not
+-- free: the old count let every daily pass order against the same 2 bars
+local function commit_orders(b)
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        local m = mo.amount_left > 0 and metal_of(mo)
+        if m then b[m] = (b[m] or 0) - order_bars(mo) end
+    end
+end
+-- weapon kinds this script orders, and the metals each may be made of
+local KIND_METALS = {}
+for _, k in ipairs(MELEE) do KIND_METALS[k.id] = k.metals end
+for _, k in ipairs(FALLBACK) do KIND_METALS[k.id] = k.metals end
+KIND_METALS.ITEM_WEAPON_PICK = TOOL_METALS
+KIND_METALS.ITEM_WEAPON_AXE_BATTLE = TOOL_METALS
+-- an unstarted weapon order whose metal is over-promised moves to another
+-- metal of its kind that has the bars (the order is changed, never erased);
+-- with none, it waits for smelting
+local function retarget(b, dry)
+    local moved, waiting = 0, 0
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        local m = mo.job_type == df.job_type.MakeWeapon and mo.amount_left > 0 and mo.amount_left == mo.amount_total and metal_of(mo)
+        local d = m and df.itemdef_weaponst.find(mo.item_subtype)
+        local metals = d and KIND_METALS[d.id]
+        if metals and (b[m] or 0) < 0 then
+            local need = order_bars(mo)
+            local to = best_metal(b, metals, need)
+            local mi = to and dfhack.matinfo.find('INORGANIC:' .. to)
+            if mi and to ~= m then
+                if dry then print(('would move order %d (%d %s) from %s to %s'):format(mo.id, mo.amount_left, d.id, m, to))
+                else mo.mat_index = mi.index end
+                b[m] = b[m] + need
+                b[to] = b[to] - need
+                moved = moved + 1
+            else
+                waiting = waiting + 1
+            end
+        end
+    end
+    return moved, waiting
+end
+
 -- short of bars: melt loose enemy metal weapons (invaders' drops), at most
 -- 20 a day; df-ai's MeltMetalObject orders then have something to melt
 local function melt_goblinite()
@@ -207,7 +312,16 @@ local function step(dry, pretend)
     if dry then place = function(id, metal, n) print(('would order %d %s in %s'):format(n, id, metal or 'wood')) end end
     local m_free, r_free, picks, axes = free_weapons()
     local b = bars()
+    commit_orders(b)
+    if dry then
+        local t = {}
+        for m, v in pairs(b) do t[#t + 1] = m .. '=' .. v end
+        print('bars net of open orders: ' .. table.concat(t, ' '))
+    end
     local notes = {}
+    local moved, waiting = retarget(b, dry)
+    if moved > 0 then notes[#notes + 1] = ('%d weapon order(s) moved to a metal with bars'):format(moved) end
+    if waiting > 0 then notes[#notes + 1] = ('%d weapon order(s) wait for bars'):format(waiting) end
     -- melee: the unarmed plus spares for the next recruits (1 per 8 soldiers, min 2)
     local spares = math.max(2, soldiers // 8)
     local ordered = on_order(function(d) return d.skill_ranged == df.job_skill.NONE and not is_tool(d) end)
