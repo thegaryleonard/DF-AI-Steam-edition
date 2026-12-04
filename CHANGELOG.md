@@ -1,6 +1,6 @@
 # Unreleased
-- Items lying on a planned building site are no longer sent to the dump while a strange mood needs them (a weaponsmith's mood waited 10 days on a boulder that was dumped and released every day).
 
+- Items lying on a planned building site are no longer sent to the dump while a strange mood needs them (a weaponsmith's mood waited 10 days on a boulder that was dumped and released every day).
 - A dwarf in a strange mood who needs bones no longer has a skeleton sent to the dump over and over while waiting for it.
 - Holidays: a holiday saved by an earlier fort no longer carries into a new embark (no stuck party-mode camera, no restoring another fort's labors).
 - Tool labors: a dwarf already carrying a pick or an axe now keeps mining or woodcutting, even a noble. Dwarves who lost the labor kept their tools, so the dwarves given the job had nothing to work with: a new fort sat with 66 untouched dig jobs and two trees on its trade depot site, and its first caravan left without trading.
