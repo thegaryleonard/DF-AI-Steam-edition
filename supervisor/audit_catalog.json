@@ -1,5 +1,5 @@
 {
- "generated_from": "1b72589 2026-12-03 Systems audit: does DF v50+/DFHack 53 now cover each original df-ai module (keep / conflict / partly covered / handed off)",
+ "generated_from": "195323f 2026-12-03 Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -11,7 +11,7 @@
     "ai.h"
    ],
    "lines": 488,
-   "added": 77,
+   "added": 91,
    "removed": 108,
    "orig_lines": 505,
    "area": "Core",
@@ -21,10 +21,15 @@
     "note": "Infrastructure of the plugin itself; nothing to replace."
    },
    "origin": "original, changed",
-   "changed_pct": 16,
+   "changed_pct": 19,
    "commits": {
-    "count": 9,
+    "count": 10,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "689202b",
       "date": "2026-11-20",
@@ -289,7 +294,7 @@
     "config.h"
    ],
    "lines": 249,
-   "added": 61,
+   "added": 71,
    "removed": 92,
    "orig_lines": 270,
    "area": "Core",
@@ -299,10 +304,15 @@
     "note": "Infrastructure of the plugin itself; nothing to replace."
    },
    "origin": "original, changed",
-   "changed_pct": 24,
+   "changed_pct": 29,
    "commits": {
-    "count": 4,
+    "count": 5,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "689202b",
       "date": "2026-11-20",
@@ -1438,7 +1448,7 @@
     "population.h"
    ],
    "lines": 2477,
-   "added": 533,
+   "added": 538,
    "removed": 33,
    "orig_lines": 1972,
    "area": "Population",
@@ -1450,8 +1460,13 @@
    "origin": "original, changed",
    "changed_pct": 22,
    "commits": {
-    "count": 33,
+    "count": 34,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -1506,11 +1521,6 @@
       "id": "556b6b1",
       "date": "2026-11-02",
       "what": "Cloth, build sites, food: depot/merchant goods and chest contents are not stock (122 of 150 cloth were); rope/bags only in a cloth the fort has (leather bags otherwise); df-ai weaves its thread (webs/fibre when none); clothless one-time rope/bag/clothing orders dropped daily; loose items on planned building sites dumped (invaders' metal gear melted) daily; drink/meal targets 3/2 a head on citizens + last 3 months' growth, more fishers/farmers/cooks/brewers while short; unknown order material category no longer throws (crashed DF 3x)"
-     },
-     {
-      "id": "bdc13ce",
-      "date": "2026-11-02",
-      "what": "Army: unarmed squads shelter instead of fighting (off duty into the Safety burrow, no kill/muster orders from df-ai or dfai-charge until half the squad has a weapon); dfai-armory forges spears and war hammers (user), counts binned weapons, plans for spares, up to 25/day, melts invaders' metal weapons when bars run out, 'plan N' dry run; df-ai issues binned weapons, skips too-big weapons, drops lost uniform weapons, buys melee weapons from caravans first while soldiers lack them"
      }
     ]
    }
@@ -1522,8 +1532,8 @@
     "population_death.cpp"
    ],
    "lines": 185,
-   "added": 85,
-   "removed": 12,
+   "added": 87,
+   "removed": 13,
    "orig_lines": 111,
    "area": "Population",
    "what": "The dead: burials, ghosts, memorials.",
@@ -1531,11 +1541,16 @@
     "verdict": "handed-off",
     "note": "Ghosts' memorial slabs are now DFHack autoslab's (dfhack_handoff); df-ai still makes sure a cemetery is dug and tombs exist."
    },
-   "origin": "original, changed",
-   "changed_pct": 46,
+   "origin": "original, heavily changed",
+   "changed_pct": 47,
    "commits": {
-    "count": 6,
+    "count": 7,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "9ca5b3a",
       "date": "2026-11-04",
@@ -1649,8 +1664,8 @@
     "population_military.cpp"
    ],
    "lines": 2811,
-   "added": 1968,
-   "removed": 473,
+   "added": 1982,
+   "removed": 472,
    "orig_lines": 1301,
    "area": "Military",
    "what": "Squads: drafting, the full-militia rule, training rotation, uniforms, battle stations, the siege muster and hold-the-gate doctrine.",
@@ -1659,10 +1674,15 @@
     "note": "DF doesn't draft, schedule or order squads on its own. Its generic any-material uniforms are already the v50 way (soldiers pick the best item themselves). The item-by-item weapon handout (arm_soldiers, the 'dropped weapon' log spam) is the port's own addition and is the redundant part. DFHack autotraining (off) only covers the martial-training need."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 70,
+   "changed_pct": 71,
    "commits": {
-    "count": 35,
+    "count": 36,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "867a61c",
       "date": "2026-12-03",
@@ -1717,11 +1737,6 @@
       "id": "e90075a",
       "date": "2026-11-08",
       "what": "Retire the watch post (roof collapses); all crossbow squads on fliers; gate turret stair to the real top; desk LAN allow-list; watchdog ignores conditional orders"
-     },
-     {
-      "id": "9c99f90",
-      "date": "2026-11-04",
-      "what": "Hold inside the curtain wall in sieges; army = best fighters (30%); rescue dwarves stranded on the wall top"
      }
     ]
    }
@@ -1955,7 +1970,7 @@
     "population_pets.cpp"
    ],
    "lines": 564,
-   "added": 271,
+   "added": 274,
    "removed": 48,
    "orig_lines": 338,
    "area": "Population",
@@ -1965,10 +1980,15 @@
     "note": "Herd sizes are now DFHack autobutcher's (4 females, 2 males per age group; dfhack_handoff). df-ai still places grazers in pastures, culls only when no pasture has grass, and slaughters half-trained wild animals."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 48,
+   "changed_pct": 49,
    "commits": {
-    "count": 8,
+    "count": 9,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "99bfbd1",
       "date": "2026-11-12",
@@ -2437,7 +2457,7 @@
     "stocks_queue.cpp"
    ],
    "lines": 1434,
-   "added": 260,
+   "added": 270,
    "removed": 33,
    "orig_lines": 1197,
    "area": "Stocks",
@@ -2447,10 +2467,15 @@
     "note": "Partly covered by DFHack's orders library and DF's conditional work orders (see stocks)."
    },
    "origin": "original, changed",
-   "changed_pct": 18,
+   "changed_pct": 19,
    "commits": {
-    "count": 8,
+    "count": 9,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "0fb58ff",
       "date": "2026-11-04",
@@ -6283,8 +6308,13 @@
    "detail": "For each module: what it does, whether it is original df-ai (jj's 2012 Ruby\nAI as ported to C++ by Ben Lubar; the last upstream commit is BASE) or new\nwork from this port, how much of an original file has changed since, the\ncommits that changed it, and its tunable constants. Live values (each\nscript's status line, saved state and whether its loop is running; the\ndf-ai and supervisor settings) are added by overseer.py at request time.\n\nRun from the repo root after changing modules:  python supervisor/tools/audit_catalog.py",
    "lines": 285,
    "commits": {
-    "count": 2,
+    "count": 3,
     "recent": [
+     {
+      "id": "195323f",
+      "date": "2026-12-03",
+      "what": "Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds"
+     },
      {
       "id": "1b72589",
       "date": "2026-12-03",
