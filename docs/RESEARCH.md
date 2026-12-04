@@ -23,6 +23,14 @@ facts.
   the bridge stops it working; lowering destroys what is under it.
   https://dwarffortresswiki.org/index.php/Bridge (v53.17 page) - basis of
   dfai-gate; not yet verified on our fort (bridge still being built).
+- 2026-12-04 Hammerer: the DF wiki (v53.17 page) says the hammerer acts
+  only on capital crimes, and advises not appointing one if you don't want
+  dwarves killed by justice. https://dwarffortresswiki.org/index.php/Hammerer
+  Checked on our fort: the "capital crimes only" part is WRONG for us -
+  Wetpage's hammerer killed a dwarf accused only of a production-order
+  (mandate) violation (df-ai.log: crime 165-04-12, death by the hammerer's
+  maul 165-04-15). We now follow the advice: no hammerer.
+
 - 2026-12-03 Daily sweep: no DFHack release after 53.17-r1; no open
   DFHack issue about drawbridges (only #5687 drawbridge-tiles tweak, closed).
 

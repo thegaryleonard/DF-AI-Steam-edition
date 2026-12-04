@@ -1,5 +1,7 @@
 # Unreleased
 
+- Justice: df-ai no longer appoints a hammerer, and releases one it finds. A hammerer it had appointed beat a dwarf to death for breaking a mayor's production mandate; without one, crimes end in jail or a beating instead.
+
 - Digging: in small forts, where every miner also farms and hauls, dig jobs could sit for good while other work always came first. Dig jobs left unworked for a game day now get pushed to the front, up to half the miners at a time, so farming and drink keep going too.
 
 - Cage traps: when there is no empty cage to reload a sprung trap, the reload jobs wait instead of being taken and cancelled over and over ("Needs empty cage"), which kept dwarves, miners included, from other work.

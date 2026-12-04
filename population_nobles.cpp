@@ -13,6 +13,8 @@
 #include "df/historical_entity.h"
 #include "df/historical_figure.h"
 #include "df/histfig_entity_link_positionst.h"
+#include "df/job.h"
+#include "df/job_type.h"
 #include "df/history_event_add_hf_entity_linkst.h"
 #include "df/plotinfo_positionst.h"
 #include "df/record_precision_level_type.h"
@@ -462,6 +464,8 @@ public:
                 continue;
             if (position->code == "SHERIFF" && captain && filled(captain))
                 continue; // the captain of the guard already does the sheriff's job
+            if (position->responsibilities[entity_position_responsibility::EXECUTIONS])
+                continue; // no hammerer (see update_nobles)
             bool can_appoint = false;
             for (auto by : position->appointed_by)
                 if (appointers.count(by))
@@ -608,6 +612,55 @@ void Population::update_nobles(color_ostream & out)
         }
     }
 
+    // No hammerer (owner's rule after Wetpage 165): df-ai used to appoint
+    // one as soon as a jail existed, and DF then punishes small crimes such
+    // as a mandate (production order) violation with hammer strikes - the
+    // hammerer Sodel beat the scholar Cilob to death with an iron maul four
+    // weeks after being appointed. Without a hammerer DF falls back to jail
+    // and beatings by the guard. Any holder of an EXECUTIONS post is
+    // released, unless they are in the middle of a punishment job.
+    {
+        auto fe = plotinfo->main.fortress_entity;
+        auto & list = fe->assignments_by_type[entity_position_responsibility::EXECUTIONS];
+        for (size_t i = 0; i < list.size(); i++)
+        {
+            auto asn = list[i];
+            auto hf = asn ? df::historical_figure::find(asn->histfig) : nullptr;
+            if (!hf)
+                continue;
+            auto u = df::unit::find(hf->unit_id);
+            if (u && u->job.current_job && (u->job.current_job->job_type == job_type::ExecuteCriminal || u->job.current_job->job_type == job_type::BeatCriminal))
+                continue; // let a punishment under way finish; next pass
+            for (size_t j = 0; j < hf->entity_links.size(); j++)
+            {
+                auto link = virtual_cast<df::histfig_entity_link_positionst>(hf->entity_links.at(j));
+                if (link && link->assignment_id == asn->id && link->entity_id == fe->id)
+                {
+                    vector_erase_at(hf->entity_links, j);
+                    // not freed: DFHack 53.14+ refuses to free pool-allocated game objects
+                    break;
+                }
+            }
+            asn->histfig2 = asn->histfig;
+            asn->histfig = -1;
+            auto position = binsearch_in_vector(fe->positions.own, asn->position_id);
+            FOR_ENUM_ITEMS(entity_position_responsibility, r)
+            {
+                if (r < 0 || !position || !position->responsibilities[r])
+                    continue;
+                auto & v = fe->assignments_by_type[r];
+                for (size_t k = 0; k < v.size(); k++)
+                    if (v[k] == asn)
+                    {
+                        vector_erase_at(v, k);
+                        break;
+                    }
+            }
+            ai.debug(out, "[NOBLES] " + (u ? AI::describe_unit(u) : std::string("?")) + " is no longer " + (position ? position->name[0] : std::string("hammerer")) + ": df-ai keeps no executioner (small crimes were punished by death)");
+            i--;
+        }
+    }
+
 #define WANT_POS(pos) \
     if (plotinfo->main.fortress_entity->assignments_by_type[entity_position_responsibility::pos].empty()) \
     { \
@@ -624,7 +677,7 @@ void Population::update_nobles(color_ostream & out)
     if (ai.find_room(room_type::jail, [](room *r) -> bool { return r->status == room_status::finished; }))
     {
         WANT_POS(LAW_ENFORCEMENT);
-        WANT_POS(EXECUTIONS);
+        // No WANT_POS(EXECUTIONS): see "No hammerer" below.
     }
 
     events.queue_exclusive(std::make_unique<FillSeatsExclusive>(ai));

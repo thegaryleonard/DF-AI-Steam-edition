@@ -127,6 +127,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Hammerer killed a citizen (run 5, C++ BUILT, NOT SWAPPED).** Cilob
+  Catchtorch (Scholar) struck down 165-04-15 by Sodel Torchbrim with an
+  iron maul: df-ai appointed Sodel hammerer 165-03-08 (`WANT_POS(EXECUTIONS)`
+  once a jail exists); Cilob was accused of a production-order (mandate)
+  violation 165-04-12. Fix (population_nobles.cpp): no WANT_POS(EXECUTIONS),
+  FillSeats skips EXECUTIONS seats, update_nobles releases any holder not
+  mid BeatCriminal/ExecuteCriminal job ("[NOBLES] ... is no longer
+  hammerer" in df-ai.log). Swap together with efca410 at the next window
+  (03:25 Dec 4, no invaders). Probe after swap: that log line once, the
+  HAMMERER seat's histfig -1, no new "as position hammerer" lines.
+  Other 165 deaths seen in the same pass: Erush (child, struck down by an
+  agitated stray giant bushtit 165-01-25); Lorbam (Scholar, bled, shot by
+  the goblin crossbowman Zolak Monsterlegends at 69,43,168 on 165-03-08,
+  inside the fort: a loose or escaped goblin? not yet looked at). Pop
+  16 -> 13 since run 4.
+
 - **Dig stall (was Open 0b), run 4.** Cause: plain dig jobs starve in a
   small fort (17 citizens, every miner also farms and hauls; ~40 job types
   are do_now via `prioritize`, plus our scripts). Probes: fresh
@@ -144,6 +160,8 @@ probe that shows it, and what "fixed" looks like.
   and dug (StoneFloor3) within a minute. Hall interior 0 of 45 (hidden
   until the door opened). Probe: `dfai-digboost status`, `dfai-build
   status` (memorial hall N of 45). Done when the hall is dug.
+  Run 5: hall 43 of 45 dug, 196 boosts since load (20 never taken),
+  ghosts 41 -> 34; 0 blank slabs, 122 engraved slabs waiting for a spot.
 
 - **Memorial halls (ghosts).** A hall was being dug at level 172; once dug,
   dfai-ghost-watch sets up to 20 slabs a day. Before: 27 ghosts, 126 engraved
