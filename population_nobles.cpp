@@ -150,7 +150,14 @@ public:
             std::vector<Units::NoblePosition> positions;
             if (medic)
             {
-                if (u->mood == mood_type::None)
+                // never a commander or a squad leader (they'd be dismissed
+                // from the army to take it)
+                bool leader = false;
+                if (Units::getNoblePositions(&positions, u))
+                    for (auto & np : positions)
+                        if (np.position && (np.position->responsibilities[entity_position_responsibility::MILITARY_STRATEGY] || np.position->squad_size > 0))
+                            leader = true;
+                if (u->mood == mood_type::None && !leader)
                     candidates.push_back(u);
             }
             else if (u->mood == mood_type::None && u->military.squad_id == -1 && !Units::getNoblePositions(&positions, u))

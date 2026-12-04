@@ -1,5 +1,5 @@
 {
- "generated_from": "195323f 2026-12-03 Modernize: hand unsuspending, tree felling, herd culling, clothing and slabs to DFHack's own tools (dfhack_handoff); stop dropping uniform weapons a fellow dwarf holds",
+ "generated_from": "da02c6c 2026-12-03 Merge branch 'night-herald-library' into test-build-wd4062",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -371,7 +371,7 @@
    "files": [
     "df-ai.cpp"
    ],
-   "lines": 567,
+   "lines": 576,
    "added": 279,
    "removed": 87,
    "orig_lines": 375,
@@ -382,7 +382,7 @@
     "note": "Infrastructure of the plugin itself; nothing to replace."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 49,
+   "changed_pct": 48,
    "commits": {
     "count": 18,
     "recent": [
@@ -757,8 +757,8 @@
     "plan.cpp",
     "plan.h"
    ],
-   "lines": 2310,
-   "added": 496,
+   "lines": 2315,
+   "added": 501,
    "removed": 59,
    "orig_lines": 1873,
    "area": "Plan",
@@ -768,10 +768,15 @@
     "note": "Nothing in DF or DFHack designs and digs a fort by itself. The nearest is quickfort with the Dreamfort blueprints, a fixed layout run by hand."
    },
    "origin": "original, changed",
-   "changed_pct": 21,
+   "changed_pct": 22,
    "commits": {
-    "count": 27,
+    "count": 28,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "99bfbd1",
       "date": "2026-11-12",
@@ -826,11 +831,6 @@
       "id": "f7f3ed3",
       "date": "2026-11-02",
       "what": "Cistern: reroute a stalled embark aqueduct to the nearest water (ai cistern, ai cistern-reroute); rooms can be abandoned. dfai-build: indoor pastures find soil beside the fort (tunnels up to 30, one level under the surface); holes in a new room count as dug"
-     },
-     {
-      "id": "4a069e2",
-      "date": "2026-11-02",
-      "what": "Food first: an unfed fort digs its food rooms (butcher, fishery, farmer's, mechanic's, kitchen, farms) ahead of the queue at dig priority 2; smoothing waits until the fort is fed; zone natural water as a bucket source when there is no well"
      }
     ]
    }
@@ -841,8 +841,8 @@
    "files": [
     "plan_assign.cpp"
    ],
-   "lines": 751,
-   "added": 213,
+   "lines": 760,
+   "added": 222,
    "removed": 43,
    "orig_lines": 581,
    "area": "Plan",
@@ -852,10 +852,15 @@
     "note": "Partly covered: since v50 dwarves claim free bedrooms themselves (DF wiki, Bedroom), and DFHack preserve-rooms (on) ties noble rooms to the role. df-ai's handing out of bedrooms is redundant; its zones (hospitals, pastures, tombs) are still needed."
    },
    "origin": "original, changed",
-   "changed_pct": 28,
+   "changed_pct": 29,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "99bfbd1",
       "date": "2026-11-12",
@@ -1447,7 +1452,7 @@
     "population.cpp",
     "population.h"
    ],
-   "lines": 2477,
+   "lines": 2485,
    "added": 538,
    "removed": 33,
    "orig_lines": 1972,
@@ -1590,9 +1595,9 @@
    "files": [
     "population_justice.cpp"
    ],
-   "lines": 697,
-   "added": 489,
-   "removed": 94,
+   "lines": 712,
+   "added": 507,
+   "removed": 97,
    "orig_lines": 302,
    "area": "Population",
    "what": "Crimes and justice (off by default in the port).",
@@ -1601,10 +1606,15 @@
     "note": "Off. DF still needs a player to convict; nothing replaces it."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 70,
+   "changed_pct": 71,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "1c0e2fc",
       "date": "2026-11-01",
@@ -1663,7 +1673,7 @@
    "files": [
     "population_military.cpp"
    ],
-   "lines": 2811,
+   "lines": 2832,
    "added": 1982,
    "removed": 472,
    "orig_lines": 1301,
@@ -1674,7 +1684,7 @@
     "note": "DF doesn't draft, schedule or order squads on its own. Its generic any-material uniforms are already the v50 way (soldiers pick the best item themselves). The item-by-item weapon handout (arm_soldiers, the 'dropped weapon' log spam) is the port's own addition and is the redundant part. DFHack autotraining (off) only covers the martial-training need."
    },
    "origin": "original, heavily changed",
-   "changed_pct": 71,
+   "changed_pct": 70,
    "commits": {
     "count": 36,
     "recent": [
@@ -1826,7 +1836,7 @@
    "files": [
     "population_nobles.cpp"
    ],
-   "lines": 643,
+   "lines": 650,
    "added": 446,
    "removed": 85,
    "orig_lines": 282,
@@ -1885,7 +1895,7 @@
    "files": [
     "population_occupations.cpp"
    ],
-   "lines": 905,
+   "lines": 906,
    "added": 631,
    "removed": 190,
    "orig_lines": 464,
@@ -1969,8 +1979,8 @@
    "files": [
     "population_pets.cpp"
    ],
-   "lines": 564,
-   "added": 274,
+   "lines": 573,
+   "added": 283,
    "removed": 48,
    "orig_lines": 338,
    "area": "Population",
@@ -1982,8 +1992,13 @@
    "origin": "original, heavily changed",
    "changed_pct": 49,
    "commits": {
-    "count": 9,
+    "count": 10,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "195323f",
       "date": "2026-12-03",
@@ -3480,9 +3495,9 @@
    "origin": "new",
    "area": "Building",
    "what": "A second, deeper fort just above the first cavern that holds a lake, with its hospital first (where the fort's water freezes or it has none that lasts, it starts at once, at top dig priority).",
-   "detail": "User (2026-11-23): \"build another deeper backup fort down at the caverns\nlevel so they are closer to water and have places to go\". The cavern lake\nis water that never runs dry, and the main fort's well can be 50 levels\nabove it; injured dwarves die for want of water carried to their beds.\n\nmain fort  ...\nmain stair  S\ndeep fort   S===========   a corridor off the main stair through solid\n|  |  |  |     rock, 3 levels above the cavern roof, with a\ndining dorms hospital food   (dfai-build rooms) and a well\n(rock x2)                  (dfai-wellshaft: a short shaft down into the\ncavern air  ~ ~ ~ ~        cavern air over the lake)\nlake        ~ ~ ~ ~\n\nOnce the fort has DEEP_POP citizens and its main stair reaches that level\n(df-ai's mine shaft usually does). The level is found by a scan that reads\none level per tick (no whole-map scan in one go). Nothing is dug next to a\ncavern: every corridor tile has rock all round, and dfai-build's rooms\nonly go into sealed rock.",
+   "detail": "User (2026-11-23): \"build another deeper backup fort down at the caverns\nlevel so they are closer to water and have places to go\". The cavern lake\nis water that never runs dry, and the main fort's well can be 50 levels\nabove it; injured dwarves die for want of water carried to their beds.\n\nmain fort  ...\nmain stair  S\ndeep fort   S===========   a corridor off the main stair through solid\n|  |  |  |     rock, 3 levels above the cavern roof, with a\ndining dorms hospital food   (dfai-build rooms) and a well\n(rock x2)                  (dfai-wellshaft: a short shaft down into the\ncavern air  ~ ~ ~ ~        cavern air over the lake)\nlake        ~ ~ ~ ~\n\nOnce the fort has DEEP_POP citizens and its main stair reaches that level\n(df-ai's mine shaft usually does). The level is found by a scan that reads\none level per tick (no whole-map scan in one go). Nothing is dug next to a\ncavern: every corridor tile has rock all round, and dfai-build's rooms\nonly go into sealed rock. (set_priority is declared before designate():\nit was a nil global there, and every pass errored before digging.)",
    "usage": "dfai-deepfort start | status | find (dry run) | now",
-   "lines": 454,
+   "lines": 463,
    "constants": [
     {
      "name": "DEEP_POP",
@@ -3509,8 +3524,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 3,
+    "count": 4,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "d5ed9ec",
       "date": "2026-12-03",
@@ -4061,9 +4081,9 @@
    "origin": "new",
    "area": "Water & health",
    "what": "Every hospital has water that lasts, close by.",
-   "detail": "User (2026-11-29): \"make some sort of water seeking hospital service?\ndudes are hurt and cant heal without it and its going to drag the fort\ndown always\". Patients in bed drink only what orderlies carry to them in\nbuckets, filled at a well or a Water Source zone. Boatsbrands' patients\nwent without 2,066 times (\"Give water: No water source\") while the\ncistern well was dry; Polishring's were 50 levels above their only lake.\n\nOnce a game day:\n1. lasting water: wells over water that isn't df-ai's cistern, and Water\nSource zones. With none, a Water Source zone goes on the nearest\nreachable natural water outside the caverns, and dfai-wellshaft is\nasked for a well (it digs down to a lake if it has to).\n2. each hospital is \"served\" when a dwarf can walk from it to lasting\nwater within REACH tiles. If none is, a new hospital is ordered from\ndfai-build right beside the nearest lasting water (once per water\npoint), so the wounded lie by the well.\n3. buckets: every hospital keeps BUCKETS_PER of its own, and the fort\nmakes more (wood) when free buckets run short of the wounded.\n4. thirsty patients are reported (thirst 40000+; 75000 kills).\n5. winter: where the surface water freezes (a cold region, or ice seen\non the fort's water), wells over df-ai's cistern count as hospital\nwater, and dfai-deepfort starts early: a hospital over a cavern lake\n(underground water doesn't freeze). Wetpage (temperature 41): 4 patients died of thirst,\nall in midwinter, with no well possible. Ice seen is written to\ndfhack-config/dfai-freeze.json, which new_fort.py's site picking reads.",
-   "usage": "dfai-hospital-water start | now | status",
-   "lines": 402,
+   "detail": "User (2026-11-29): \"make some sort of water seeking hospital service?\ndudes are hurt and cant heal without it and its going to drag the fort\ndown always\". Patients in bed drink only what orderlies carry to them in\nbuckets, filled at a well or a Water Source zone. Boatsbrands' patients\nwent without 2,066 times (\"Give water: No water source\") while the\ncistern well was dry; Polishring's were 50 levels above their only lake.\n\nOnce a game day:\n1. lasting water: wells over water that isn't df-ai's cistern, and Water\nSource zones. With none, a Water Source zone goes on the nearest\nreachable natural water outside the caverns, and dfai-wellshaft is\nasked for a well (it digs down to a lake if it has to).\n2. each hospital is \"served\" when a dwarf can walk from it to lasting\nwater within REACH tiles. If none is, a new hospital is ordered from\ndfai-build right beside the nearest lasting water (once per water\npoint), so the wounded lie by the well.\n3. buckets: every hospital keeps BUCKETS_PER of its own, and the fort\nmakes more (wood) when free buckets run short of the wounded.\n4. thirsty patients are reported (thirst 40000+; 75000 kills).\n5. winter: where the surface water freezes (a cold region, or ice seen\non the fort's water), wells over df-ai's cistern count as hospital\nwater, and dfai-deepfort starts early: a hospital over a cavern lake\n(underground water doesn't freeze). Wetpage (temperature 41): 4 patients died of thirst,\nall in midwinter, with no well possible. Ice seen is written to\ndfhack-config/dfai-freeze.json, which new_fort.py's site picking reads.\n6. steering: while a hospital beside lasting water has a free bed, the\nhospitals without lasting water are switched off (their zone's Active\nflag; zone, beds and location untouched), so the wounded are carried\nto the wet one (Wetpage: 4 hospitals, 3 of them dry). Never one with a\npatient in it. They are switched back on when their own water returns,\nwhen the wet beds are full, or when no wet hospital is left (a frozen\nlake): any hospital beats none. 'restore' switches them all back on.",
+   "usage": "dfai-hospital-water start | now | status | restore",
+   "lines": 520,
    "constants": [
     {
      "name": "REACH",
@@ -4085,8 +4105,13 @@
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 5,
+    "count": 6,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "d5ed9ec",
       "date": "2026-12-03",
@@ -4464,14 +4489,19 @@
    "what": "Print one JSON snapshot of the fort for the stream overlay. Read-only and cheap (no history scans); history/artifact data is cached separately by dfai-overlay-history.",
    "detail": "",
    "usage": "",
-   "lines": 279,
+   "lines": 406,
    "constants": [],
    "key": null,
    "has_status": false,
    "started_on_load": false,
    "commits": {
-    "count": 17,
+    "count": 18,
     "recent": [
+     {
+      "id": "b9c9070",
+      "date": "2026-12-03",
+      "what": "Herald: Health and Waterworks, Defence of the Realm and Public Works cards; the Overseer's Notebook"
+     },
      {
       "id": "9d83fa5",
       "date": "2026-11-03",
@@ -4506,11 +4536,6 @@
       "id": "2c15cc2",
       "date": "2026-10-24",
       "what": "Overlay: Late Edition scans past combat spam (was last 40 reports; a dog fight emptied the ticker)"
-     },
-     {
-      "id": "10bd804",
-      "date": "2026-10-24",
-      "what": "Room tour: threat camera (forgotten beasts, megabeasts, titans, demons, invaders jump the camera for 30 s when first uncovered, again every 3 min); guests no longer include wild cave creatures; temples show their religion and god, guildhalls their trade (banner + broadsheet card); one tick loop per start"
      }
     ]
    }
@@ -4628,16 +4653,21 @@
    "origin": "new",
    "area": "Building",
    "what": "The execution pit and the refuse chute, done properly, for any fort (user: \"a pit at the bottom of the pit where things that survive can run around. the refuse should still fall under a bridge tile that is up until cycled to destroy refuse, executions can just drop down and splat or survive or fly or whatever but they are still locked in\").",
-   "detail": "df-ai digs its pit as a 1x3 shaft: the hatch drop (P), the builders' stair\n(S, capped at the top) and the refuse chute (R) side by side, all landing on\none floor. This script finds that shaft by its zones (a dump zone two tiles\nfrom a hatch, the stair between) and rebuilds the bottom:\n\nthe pen     one level below the shaft floor, a 5x5 room under the drop:\nthe pit's floor is channelled, so whatever is thrown in lands\nin the pen. Its only way in was a spur stair for the miners,\nwhich gets capped with a constructed floor: nothing walks out,\nfliers only reach the sealed shaft\nthe crusher at the foot of the chute, a 2-tile drawbridge kept RAISED:\nrefuse lands on the floor under it; lowering it destroys\nwhatever is there, then it goes back up\nthe chute   dwarves won't dump into open space, so the chute gets a hatch:\nthey dump on it and it's opened to drop the load\nOur own dead are never crushed (they belong in coffins, or they come back).",
+   "detail": "df-ai digs its pit as a 1x3 shaft: the hatch drop (P), the builders' stair\n(S, capped at the top) and the refuse chute (R) side by side, all landing on\none floor. This script finds that shaft by its zones (a dump zone two tiles\nfrom a hatch, the stair between) and rebuilds the bottom:\n\nthe pen     one level below the shaft floor, a 5x5 room under the drop:\nthe pit's floor is channelled, so whatever is thrown in lands\nin the pen. Its only way in was a spur stair for the miners,\nwhich gets capped with a constructed floor: nothing walks out,\nfliers only reach the sealed shaft\nthe crusher at the foot of the chute, a 2-tile drawbridge kept RAISED:\nrefuse lands on the floor under it; lowering it destroys\nwhatever is there, then it goes back up\nthe chute   dwarves won't dump into open space, so the chute gets a hatch:\nthey dump on it and it's opened to drop the load\nOur own dead are never crushed (they belong in coffins, or they come back).\nA shaft reopened for a dwarf shut in below gets a CONSTRUCTED down stair\non the miners' spur; it can't be channelled when the pen is capped again,\nso 'cap' removes that construction instead (Wetpage: the pit stayed in\n'cap' with its zone off while ~90 goblins waited in cages).",
    "usage": "dfai-pit start | now | status",
-   "lines": 506,
+   "lines": 533,
    "constants": [],
    "key": "dfai-pit",
    "has_status": true,
    "started_on_load": true,
    "commits": {
-    "count": 7,
+    "count": 8,
     "recent": [
+     {
+      "id": "0eb98c0",
+      "date": "2026-12-03",
+      "what": "Pit unstuck (constructed spur stair is removed, not channelled), hospitals steer the wounded to lasting water, deepfort set_priority nil fix, indoor pasture ping-pong, quieter caged-prisoner log"
+     },
      {
       "id": "e76dc4c",
       "date": "2026-11-25",
@@ -5420,7 +5450,7 @@
    "what": "An exterior curtain wall round the fort's front yard, for any fort (user: big projects - \"exterior walls and things like that\"; \"be creative and dont make anything for one specific fort\").",
    "detail": "A square ring of constructed walls round the fort entrance, sized so it cuts\nthrough as little as possible (no buildings, no other projects, few trees).\nIt follows the ground: where the land steps up the wall is built on the\nhigher ground, where it drops the wall goes on the low ground; natural rock\nalready counts as wall. Trees on the line are felled first.\nThe gate: a 3-wide opening (wagons fit) on the side facing the nearest map\nedge, where invaders come from - so the bolt-thrower bunkers, which also\nface that edge, cover it. The gate's two posts are fortifications, so\nmarksdwarves inside can shoot through them.\nWaits on the Overseer's priority list (\"walls\"); placed a few dozen\nsegments at a time so the masons aren't swamped.",
    "usage": "dfai-walls start | status | find (dry run) | now",
-   "lines": 381,
+   "lines": 385,
    "constants": [],
    "key": "dfai-walls",
    "has_status": true,
@@ -5757,7 +5787,7 @@
    "area": "Supervisor",
    "what": "Points of interest for the stream's room tour, taken from df-ai's plan.",
    "detail": "df-ai's plan (df-ai-plan.dat in the loaded save) knows places that have no DF\nzone or location: the fort entrance, the execution pit (or an old fort's pitting tower), the\ncistern, catacombs, jail, farms, workshops and furnaces. This writes them to\n<DF>/dfhack-config/dfai-poi.json, which dfai-room-tour.lua reads.\n\nUsage: python dfai_poi.py [<save dir>]   (default: newest save with a plan)",
-   "lines": 169,
+   "lines": 172,
    "commits": {
     "count": 6,
     "recent": [
@@ -6154,11 +6184,16 @@
    "origin": "new",
    "area": "Supervisor",
    "what": "Stream overlay server for df-ai.",
-   "detail": "Serves a sidebar page for OBS (Browser Source -> http://localhost:8765/,\nsize 480x1080) plus the JSON it renders:\n  /state.json    live fort snapshot, refreshed every few seconds\n  /history.json  artifact stories, scanned once per world (cached)\n  /world.json    world map tiles + sites, read once per world (cached)\n  /stocks.json   resource levels for the agriculture report, every 30 s\n`python overlay.py --mock` serves mock/*.json instead of talking to the game.\nStdlib only. Run alongside dfai_supervisor.py:\n    python overlay.py",
-   "lines": 435,
+   "detail": "Serves a sidebar page for OBS (Browser Source -> http://localhost:8765/,\nsize 480x1080) plus the JSON it renders:\n  /state.json    live fort snapshot, refreshed every few seconds\n  /history.json  artifact stories, scanned once per world (cached)\n  /world.json    world map tiles + sites, read once per world (cached)\n  /stocks.json   resource levels for the agriculture report, every 30 s\n  /notebook.json the Overseer's tagged decisions from the end of df-ai.log\n`python overlay.py --mock` serves mock/*.json instead of talking to the game.\nStdlib only. Run alongside dfai_supervisor.py:\n    python overlay.py",
+   "lines": 476,
    "commits": {
-    "count": 18,
+    "count": 19,
     "recent": [
+     {
+      "id": "b9c9070",
+      "date": "2026-12-03",
+      "what": "Herald: Health and Waterworks, Defence of the Realm and Public Works cards; the Overseer's Notebook"
+     },
      {
       "id": "76e6069",
       "date": "2026-10-31",
@@ -6193,11 +6228,6 @@
       "id": "b2ca9cd",
       "date": "2026-10-25",
       "what": "Nest boxes in the indoor pasture (about 1 per 3 tame hens, 1-6, against the pen walls, counting unfinished boxes). Herald works desk: /works.json from df-ai's plan (Construction in Progress, the Overseer's List of next build steps, Ribbon Cut on newly finished rooms, Civic Works landmarks, Depth Gauge) plus herald_projects.json (From the Works Office: hand-kept project notes)"
-     },
-     {
-      "id": "cd1501f",
-      "date": "2026-10-25",
-      "what": "Herald: trade & diplomacy desk. /trade.json (herald_trade.py, from df-ai.log, gamelog and the manager log): Commerce report on the latest caravan deal, Broker's Ledger by year, Caravan Watch while merchants are at the depot, Diplomatic Pouch with the liaison's wishes; leads the fold every other issue"
      }
     ]
    }
@@ -6354,10 +6384,15 @@
    "area": "Supervisor",
    "what": "A Desk / stream page.",
    "detail": "",
-   "lines": 3156,
+   "lines": 3394,
    "commits": {
-    "count": 63,
+    "count": 64,
     "recent": [
+     {
+      "id": "b9c9070",
+      "date": "2026-12-03",
+      "what": "Herald: Health and Waterworks, Defence of the Realm and Public Works cards; the Overseer's Notebook"
+     },
      {
       "id": "76e6069",
       "date": "2026-10-31",
@@ -6382,11 +6417,6 @@
       "id": "e4b22bd",
       "date": "2026-10-28",
       "what": "The Instrument Collection (user: 'collect them all for something special'): dfai-instruments counts the world's instrument kinds owned, by the people who invented them (22 of 103, 14 peoples); daily: announces new kinds and full sets, the public tavern keeps the whole collection on show (desired_instruments = kinds owned), one DFHack 'instruments order' at a time makes the next of our own civ's kinds; the full world set starts 'The Grand Concert' 7-day holiday. Herald card with per-people progress"
-     },
-     {
-      "id": "85d3bd9",
-      "date": "2026-10-28",
-      "what": "Holiday: strange moods still get their items (user: 'the only holiday job thats worth working on a holiday is a strange mood missing item'): while a moody dwarf lacks an item, up to 3 dwarves per needed labor (from their pre-holiday labors) get just that labor back; back to the party once the mood has everything. Announced in game and on the Herald"
      }
     ]
    }

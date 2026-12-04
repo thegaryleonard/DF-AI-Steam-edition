@@ -272,9 +272,12 @@ end
 
 -- the fort has no water that lasts (dfai-hospital-water counts it): the deep
 -- fort, with its hospital over a cavern lake, can't wait for DEEP_POP
+-- (a cistern-fed or brand-new fort has lasting == 0 too: only a fort whose
+-- water freezes, or that searched and found no natural water, and is big
+-- enough to spare the miners)
 local function thirsty_fort()
     local h = dfhack.persistent.getSiteData('dfai-hospital-water', {})
-    return h.froze or h.lasting == 0
+    return (h.froze or (h.lasting == 0 and h.no_natural)) and #dfhack.units.getCitizens(true) >= 20
 end
 
 -- dig priority 1 (as quickfort sets it) when the fort has no water that

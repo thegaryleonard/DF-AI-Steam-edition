@@ -998,8 +998,10 @@ void Population::arm_soldiers(color_ostream & out)
                             if (!h)
                                 if (auto c = Items::getContainer(it))
                                     h = Items::getHolderUnit(c);
-                            if (!h || (!Units::isDead(h) && Units::isCitizen(h)))
-                                continue;
+                            if (h && !Units::isDead(h) && Units::isCitizen(h))
+                                continue; // DF's to sort out
+                            // unheld but unusable (destroyed, a training
+                            // weapon, not a weapon): dropped below
                         }
                         vector_erase_at(spec->assigned, i);
                         i--;
@@ -1037,7 +1039,11 @@ void Population::arm_soldiers(color_ostream & out)
 // one (they hold it), else the fort entrance
 df::coord Population::muster_point()
 {
-    if (defense_gate.isValid())
+    // the gate only against invaders on the surface; for a beast in the
+    // caverns the squads gather at the fort entrance as before
+    int32_t s = 0, i = 0;
+    army_outnumbers(s, i);
+    if (defense_gate.isValid() && i > 0)
         return defense_gate;
     if (ai.plan.entrance())
         return ai.plan.entrance()->pos();
@@ -1050,6 +1056,8 @@ static bool is_muster(AI & ai, df::squad_order_movest *mv)
     if (!mv)
         return false;
     if (ai.pop.defense_gate.isValid() && mv->pos == ai.pop.defense_gate)
+        return true;
+    if (std::find(ai.pop.old_gates.begin(), ai.pop.old_gates.end(), mv->pos) != ai.pop.old_gates.end())
         return true;
     return ai.plan.entrance() && mv->pos == ai.plan.entrance()->pos();
 }
@@ -1133,7 +1141,6 @@ bool Population::outside_defenses(df::unit *u)
 bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
 {
     static int32_t at_tick = -1, at_year = -1, c_soldiers = 0, c_invaders = 0;
-    static int last_stance = -1;
     if (*cur_year_tick != at_tick || *cur_year != at_year)
     {
         at_tick = *cur_year_tick;
@@ -1161,7 +1168,13 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
                 !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u))
                 c_invaders++;
         }
-        int stance = c_invaders == 0 ? -1 : (c_soldiers >= 2 * c_invaders ? 1 : 0);
+        if (c_invaders == 0)
+            charging = false;
+        else if (!charging && c_soldiers >= 2 * c_invaders)
+            charging = true;
+        else if (charging && 2 * c_soldiers < 3 * c_invaders)
+            charging = false;
+        int stance = c_invaders == 0 ? -1 : (charging ? 1 : 0);
         if (stance != last_stance && stance >= 0)
             ai.debug(Core::getInstance().getConsole(), stl_sprintf("[MILITARY] %d soldiers against %d invaders: %s", int(c_soldiers), int(c_invaders),
                 stance ? "clearly outnumbered, the squads go out after them" : "holding the gate inside the wall; nobody charges out"));
@@ -1169,7 +1182,15 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
     }
     soldiers = c_soldiers;
     invaders = c_invaders;
-    return c_invaders > 0 && c_soldiers >= 2 * c_invaders;
+    return c_invaders > 0 && charging;
+}
+
+bool Population::inside_defenses(df::unit *u)
+{
+    if (!defense_min.isValid() || !defense_max.isValid())
+        return false;
+    df::coord p = Units::getPosition(u);
+    return std::abs(p.z - defense_min.z) <= 8 && p.x > defense_min.x && p.x < defense_max.x && p.y > defense_min.y && p.y < defense_max.y;
 }
 
 bool Population::military_target_reachable(df::unit *u)

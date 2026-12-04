@@ -123,7 +123,16 @@ static bool set_defense_gate(int x, int y, int z)
 {
     if (!dwarfAI)
         return false;
-    dwarfAI->pop.defense_gate = x < 0 ? df::coord() : df::coord(x, y, z);
+    df::coord g = x < 0 ? df::coord() : df::coord(x, y, z);
+    auto & old = dwarfAI->pop.old_gates;
+    if (dwarfAI->pop.defense_gate.isValid() && !(dwarfAI->pop.defense_gate == g) &&
+        std::find(old.begin(), old.end(), dwarfAI->pop.defense_gate) == old.end())
+    {
+        old.push_back(dwarfAI->pop.defense_gate);
+        if (old.size() > 8)
+            old.erase(old.begin());
+    }
+    dwarfAI->pop.defense_gate = g;
     return true;
 }
 

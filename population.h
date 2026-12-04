@@ -122,6 +122,14 @@ public:
     // only then do they go out past the wall (Wetpage: 105 soldiers fought a
     // siege in the open and 23 came back)
     bool army_outnumbers(int32_t & soldiers, int32_t & invaders);
+    // the stance, with hysteresis: charge at 2:1, fall back under 1.5:1 (so a
+    // sortie taking a few wounded doesn't flip back and forth at the gate)
+    bool charging = false;
+    int last_stance = -1;
+    // gates squads mustered at before (a muster order to an old gate is still ours)
+    std::vector<df::coord> old_gates;
+    // inside the curtain wall's ring (not merely 'not outside it')
+    bool inside_defenses(df::unit *u);
     bool military_target_reachable(df::unit *u);
     bool military_target_shootable(df::unit *u);
     int32_t invaders_far = 0; // invaders seen far from the fort this pass (military.cpp)

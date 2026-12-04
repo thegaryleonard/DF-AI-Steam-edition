@@ -441,7 +441,7 @@ bool AI::tag_enemies(color_ostream & out)
                     pop.invaders_far++;
                     found = pop.military_cancel_attack_order(out, u, stl_sprintf("invader outside the curtain wall: holding the gate (%d soldiers, %d invaders)", int(soldiers), int(invaders))) || found;
                 }
-                else if (invader_close(*this, u, charge) || (pop.defense_min.isValid() && !pop.outside_defenses(u)))
+                else if (invader_close(*this, u, charge) || pop.inside_defenses(u))
                 {
                     found = pop.military_all_squads_attack_unit(out, u, u->flags1.bits.marauder ? "marauder (murder ball)" : "active invader (murder ball)") || found;
                 }

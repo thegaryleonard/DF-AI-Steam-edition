@@ -192,7 +192,9 @@ end
 -- good: take it down so the wall goes in (a full cage stays caged)
 local function clear_trap(x, y, z)
     local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
-    if b and b:getType() == df.building_type.Trap and #b.jobs == 0 then
+    -- (only traps: levers, pressure plates and track stops are someone's)
+    if b and b:getType() == df.building_type.Trap and #b.jobs == 0
+        and (b.trap_type == df.trap_type.CageTrap or b.trap_type == df.trap_type.StoneFallTrap or b.trap_type == df.trap_type.WeaponTrap) then
         pcall(dfhack.buildings.deconstruct, b)
         return true
     end
@@ -293,7 +295,9 @@ local function tick()
                 return
             end
             local real = 0
-            for _, t in ipairs(open) do if not t[4]:find('^no ground') then real = real + 1 end end
+            -- only gaps the builders can close (not 'blocked by', 'nobody can
+            -- stand beside it' or a tree): else it would never finish again
+            for _, t in ipairs(open) do if t[4]:find('^not placed') or t[4]:find('^placed') then real = real + 1 end end
             if real == 0 then
                 s.last = ('walls: standing, %d segments, gate on the %s side'):format(#s.ring - 3, s.side)
                 return

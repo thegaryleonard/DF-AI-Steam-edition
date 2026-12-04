@@ -1,5 +1,20 @@
 # Unreleased
 
+- Review fixes (night of 2026-12-03):
+  - Siege stance has hysteresis: the squads charge at 2:1 and fall back under 1.5:1, so wounded soldiers dropping out don't flip it back and forth.
+  - "Inside the wall" is an explicit box test; invaders in the caverns or far below no longer count as inside.
+  - Squads muster at the wall gate only while invaders are on the map; for a beast in the caverns they muster at the fort entrance. Muster orders to an earlier gate position are recognised and cleaned up.
+  - Uniform weapons: an unheld but unusable item (destroyed, a training weapon) is dropped again; only a weapon in a living citizen's hands is left to DF.
+  - Soldiers fill only Doctor posts when no civilian is free, not tavern or library jobs. The doctor labors apply only to this site's doctors.
+  - The chief medical post never goes to the militia commander or a squad leader.
+  - `dfai-hospital-water`:
+    - It no longer orders a second hospital while one is being dug.
+    - The natural-water search recovers after a reload, and a Water Source zone is never made twice on the same tile.
+  - `dfai-deepfort` starts early only for a fort of 20+ whose water freezes, or that searched and found no natural water, not every cistern-fed fort.
+  - `dfai-walls`:
+    - It takes down only cage, stone-fall and weapon traps on the wall line.
+    - A finished wall reopens only for gaps the builders can actually close.
+  - Save check: a stuck `_tmp` save folder older than 10 minutes no longer blanks the Desk's plan pages.
 - Execution pit unstuck: when `dfai-pit` reopens the miners' stair for a dwarf shut in below, it builds a constructed stair, which can't be channelled. Capping the pen again then retried "Dig channel" forever ("Inappropriate dig square" 700+ times at Wetpage), and the pit's zone stayed switched off. Nothing was pitted while ~90 goblins sat in cages. The cages they filled left 30 cage traps unloaded ("Load cage trap: Needs empty cage" ~7,000 times). The pit now removes that constructed stair and drops the impossible channel job, then caps the pen with a floor as before.
 - Caged prisoners: df-ai logs "marked ... for pitting" and "waiting for ... to be stripped" only when it changes, not every pass (12,000+ identical lines a year). The pitting line says so when the pit zone is switched off.
 - Hospitals steer the wounded to water: while a hospital beside lasting water has a free bed, `dfai-hospital-water` switches off the hospitals that have no lasting water (the zone's Active flag only; the zone, its beds and its location stay). The wounded are then carried to the wet one. A dry hospital with a patient in it stays open. The dry hospitals are switched back on when their own water returns, when the wet beds are full, or when no hospital has water left (a frozen lake), since any hospital beats none. Only zones the script switched off are switched back on. `dfai-hospital-water restore` switches them all back on.

@@ -200,7 +200,8 @@ public:
         // civilians first; with none free (a full militia puts nearly the
         // whole fort in squads: 3,351 "could not find unit for occupation
         // DOCTOR" at Polishring), soldiers too
-        for (int pass = 0; pass < 2 && !chosen; pass++)
+        // (soldiers only for a doctor's post: taverns and libraries wait)
+        for (int pass = 0; pass < (occupation == occupation_type::DOCTOR ? 2 : 1) && !chosen; pass++)
         for (auto u : world->units.active)
         {
             if (chosen && occupation == occupation_type::DOCTOR)
@@ -872,7 +873,7 @@ void Population::update_locations(color_ostream & out)
     // never diagnosed, were never treated. Every doctor gets them.
     for (auto o : world->occupations.all)
     {
-        if (!o || o->type != occupation_type::DOCTOR || o->unit_id == -1)
+        if (!o || o->type != occupation_type::DOCTOR || o->unit_id == -1 || o->site_id != plotinfo->site_id)
             continue;
         auto u = df::unit::find(o->unit_id);
         if (!u || Units::isDead(u))

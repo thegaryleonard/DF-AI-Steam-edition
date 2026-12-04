@@ -47,8 +47,11 @@ def settled(d):
     if not d.is_dir() or d.name.endswith("_tmp") or d.name == "current":
         return False
     try:
-        if any(Path(d.parent, x).is_dir() for x in os.listdir(d.parent) if x.endswith("_tmp")):
-            return False            # a save is under way somewhere
+        # a save under way somewhere (a _tmp folder younger than 10 minutes;
+        # an older one is a stuck save and mustn't empty the Desk for good)
+        if any(Path(d.parent, x).is_dir() and time.time() - Path(d.parent, x).stat().st_mtime < 600
+               for x in os.listdir(d.parent) if x.endswith("_tmp")):
+            return False
         return time.time() - d.stat().st_mtime > 120
     except OSError:
         return False

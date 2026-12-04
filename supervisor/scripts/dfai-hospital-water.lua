@@ -358,16 +358,22 @@ local function step(s)
 
     -- 1. no lasting water at all: a water source on natural water, and a well
     if #waters == 0 then
-        if not scan then
-            scan = true
+        -- (a scan cut short by a reload never calls back: expire the flag)
+        local now = df.global.world.frame_counter
+        if not scan or now - scan > 5000 or now < scan then
+            scan = now
             find_natural(g, function(w)
-                scan = false
+                scan = nil
                 local s2 = load()
+                s2.made = s2.made or {}
                 if w then
-                    make_water_source(w)
+                    local key = ('%d,%d,%d'):format(w.x, w.y, w.z)
+                    if not s2.made[key] then make_water_source(w) s2.made[key] = true end
                     s2.note = ('a Water Source zone at %d,%d level %d'):format(w.x, w.y, w.z)
+                    s2.no_natural = nil
                 else
                     s2.note = 'no natural water the fort can reach'
+                    s2.no_natural = true
                 end
                 save(s2)
             end)
@@ -415,6 +421,10 @@ local function step(s)
         end
     end)
     local building = false
+    pcall(function()
+        local b = dfhack.persistent.getSiteData('dfai-build', {})
+        if b.current and tostring(b.current.kind or b.current[1] or b.current):find('hospital') then building = true end
+    end)
     pcall(function()
         for _, q in ipairs(dfhack.persistent.getSiteData('dfai-build', {}).queue or {}) do
             if tostring(q):find('^hospital@') then building = true end
