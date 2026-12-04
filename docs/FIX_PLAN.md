@@ -89,6 +89,9 @@ probe that shows it, and what "fixed" looks like.
    (hospital water). Probe: what is at 58,50,168 (hospital bed?), which
    water a bucket can reach from it, free buckets. Fixed: no "No water
    source" Give water cancels and no thirst deaths.
+   Also run 4: Tun Cattenuleng (Papermaker) died SCARE (a ghost) at 164
+   tick 326104, 35,38,172; 41 ghosts, 321 unburied, 0 empty coffins
+   (dfai-fort-health). Pop 18 -> 16 since run 3.
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -136,9 +139,11 @@ probe that shows it, and what "fixed" looks like.
   31,10,172), then nearest the fort; hidden tiles never; a boost nobody
   takes in 2 days is undone. Live: 17 jobs boosted, workers seen on them,
   then the Harvest Fest holiday (26 days) took every labor (MINE 0), so
-  digging is paused by design. Probe after the holiday: `dfai-digboost
-  status`, `dfai-build status` (memorial hall 0 of 45). Done when the hall
-  is dug.
+  digging is paused by design. After the holiday: 28 jobs boosted and
+  taken; the hall's DOOR (31,10,172), unworked since run 3, was boosted
+  and dug (StoneFloor3) within a minute. Hall interior 0 of 45 (hidden
+  until the door opened). Probe: `dfai-digboost status`, `dfai-build
+  status` (memorial hall N of 45). Done when the hall is dug.
 
 - **Memorial halls (ghosts).** A hall was being dug at level 172; once dug,
   dfai-ghost-watch sets up to 20 slabs a day. Before: 27 ghosts, 126 engraved
