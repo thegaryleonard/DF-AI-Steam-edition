@@ -25,6 +25,7 @@ namespace df
     struct item;
     struct plant;
     struct stockpile_settings;
+    struct unit;
 }
 
 class AI;
@@ -145,6 +146,10 @@ public:
     df::building *getpasture(color_ostream & out, int32_t pet_id, bool keep_if_full = true);
     void freepasture(color_ostream & out, int32_t pet_id);
     bool pastures_ready(color_ostream & out);
+    // grass a pen zone can still feed and what one animal needs, by the same
+    // measure getpasture uses to move animals off a crowded pen
+    int32_t pasture_zone_free(df::building_civzonest *z);
+    int32_t pasture_grass_need(df::unit *u);
 
     void set_owner(color_ostream & out, room *r, int32_t uid);
 

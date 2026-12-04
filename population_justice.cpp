@@ -472,6 +472,12 @@ static void start_conviction(color_ostream & out, AI & ai, df::crime *crime, df:
     conviction_handle = events.onupdate_register_once("df-ai convict criminal", conviction_tick);
 }
 
+// what was last logged per caged prisoner (unit id -> items left; -1 =
+// marked for pitting): the same two lines for ~60 goblins every pass filled
+// df-ai.log with 12,000+ identical lines a year. Now a line only when it
+// changes.
+static std::map<int32_t, int32_t> caged_logged;
+
 void Population::update_caged(color_ostream & out)
 {
     int32_t count = 0;
@@ -555,8 +561,13 @@ void Population::update_caged(color_ostream & out)
                         room *r = ai.find_room(room_type::pitcage, [](room *r) -> bool { return r->dfbuilding(); });
                         if (r && AI::spiral_search(r->pos(), 1, 1, [cage](df::coord t) -> bool { return t == cage->pos; }).isValid())
                         {
-                            assign_unit_to_zone(u, virtual_cast<df::building_civzonest>(r->dfbuilding()));
-                            ai.debug(out, "pop: marked " + AI::describe_unit(u) + " for pitting");
+                            auto pit = virtual_cast<df::building_civzonest>(r->dfbuilding());
+                            assign_unit_to_zone(u, pit);
+                            if (caged_logged.count(u->id) == 0 || caged_logged.at(u->id) != -1)
+                            {
+                                caged_logged[u->id] = -1;
+                                ai.debug(out, "pop: marked " + AI::describe_unit(u) + " for pitting" + (pit && !pit->spec_sub_flag.bits.active ? " (the pit zone is switched off for now: see dfai-pit status)" : ""));
+                            }
                             // no "just in case" kill order any more: it parked a squad
                             // at the pit for as long as the cage waited to be hauled
                             // (days, with half of Topcloister in bed). The pen is cut
@@ -571,7 +582,11 @@ void Population::update_caged(color_ostream & out)
                     }
                     else
                     {
-                        ai.debug(out, stl_sprintf("pop: waiting for %s to be stripped for pitting (%zu items remain)", AI::describe_unit(u).c_str(), waiting_items));
+                        if (caged_logged.count(u->id) == 0 || caged_logged.at(u->id) != int32_t(waiting_items))
+                        {
+                            caged_logged[u->id] = int32_t(waiting_items);
+                            ai.debug(out, stl_sprintf("pop: waiting for %s to be stripped for pitting (%zu items remain)", AI::describe_unit(u).c_str(), waiting_items));
+                        }
                         military_cancel_attack_order(out, u, "caged, but not ready for pitting");
                     }
                 }

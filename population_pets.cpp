@@ -203,6 +203,15 @@ static void fill_indoor_pasture(AI & ai, Population & pop, color_ostream & out)
         bool grazer = c && c->flags.is_set(caste_raw_flags::GRAZER);
         if (grazer && grazers >= cap)
             continue;
+        // and only while the pen has grass to spare for it, by the measure
+        // getpasture (update_pets) uses to move grazers off a crowded pen:
+        // with the head count cap alone, Wetpage's pen (24 grazers, 857 of
+        // grass needed on 528 tiles) took 4 animals in every pass and
+        // update_pets moved 4 straight back out ("moved to a pasture with
+        // grass to spare", ~800 lines a month, a hauling job each time)
+        int32_t need = ai.plan.pasture_grass_need(u);
+        if (need > 0 && ai.plan.pasture_zone_free(zone) < need)
+            continue;
         r->users.erase(u->id);
         pop.assign_unit_to_zone(u, zone);
         if (grazer)

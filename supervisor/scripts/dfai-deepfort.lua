@@ -20,7 +20,8 @@
 -- (df-ai's mine shaft usually does). The level is found by a scan that reads
 -- one level per tick (no whole-map scan in one go). Nothing is dug next to a
 -- cavern: every corridor tile has rock all round, and dfai-build's rooms
--- only go into sealed rock.
+-- only go into sealed rock. (set_priority is declared before designate():
+-- it was a nil global there, and every pass errored before digging.)
 --   dfai-deepfort start | status | find (dry run) | now
 --@module = true
 
@@ -250,6 +251,11 @@ local function dug(c)
     return n
 end
 
+-- (defined further down, next to 'urgent'; declared here because designate
+-- calls it: as a later 'local function' it was a nil global here and every
+-- corridor mark errored with "attempt to call a nil value (global
+-- 'set_priority')", which stopped the deep fort's dig)
+local set_priority
 local function designate(c)
     for _, p in ipairs(corridor_tiles(c)) do
         local a = attrs(p[1], p[2], c.z)
@@ -275,7 +281,7 @@ end
 -- lasts: the stair to the lake is 100 levels at Wetpage, and at the default
 -- priority the few healthy miners always found a nearer dig job first
 local urgent = false
-local function set_priority(x, y, z)
+set_priority = function(x, y, z)
     if not urgent then return end
     local b = dfhack.maps.getTileBlock(x, y, z)
     if not b then return end

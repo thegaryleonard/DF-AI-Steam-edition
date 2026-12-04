@@ -20,6 +20,10 @@
 --   the chute   dwarves won't dump into open space, so the chute gets a hatch:
 --               they dump on it and it's opened to drop the load
 -- Our own dead are never crushed (they belong in coffins, or they come back).
+-- A shaft reopened for a dwarf shut in below gets a CONSTRUCTED down stair
+-- on the miners' spur; it can't be channelled when the pen is capped again,
+-- so 'cap' removes that construction instead (Wetpage: the pit stayed in
+-- 'cap' with its zone off while ~90 goblins waited in cages).
 --   dfai-pit start | now | status
 --@module = true
 
@@ -67,6 +71,19 @@ local function designate(x, y, z, d)
     end
 end
 local function built(b) return b and b:getBuildStage() >= b:getMaxBuildStage() end
+-- dig jobs at a tile that can never be done (a channel on a constructed
+-- stair): removed so they stop cancelling over and over
+local function drop_dig_jobs(x, y, z)
+    local found = {}
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and DIGJOB[j.job_type] and j.pos.x == x and j.pos.y == y and j.pos.z == z then found[#found + 1] = j end
+        l = l.next
+    end
+    for _, j in ipairs(found) do pcall(dfhack.job.removeJob, j) end
+    dig_jobs_tick = nil
+end
 local function trigger(id, state) return dfhack.run_command_silent('ai', 'trigger', tostring(id), state and '1' or '0') end
 local function hatch_at(x, y, z)
     for _, h in ipairs(df.global.world.buildings.other.HATCH) do
@@ -373,7 +390,17 @@ local function step(s)
         forbid_pen_items(sh)
         local u = ours_below(sh)
         if u then return 'waiting for ' .. dfhack.df2utf(dfhack.units.getReadableName(u)) .. ' to climb out of the pen' end
-        if shape(sx, sy, sh.zb) == Sh.STAIR_DOWN then
+        if shape(sx, sy, sh.zb) == Sh.STAIR_DOWN and is_construction(sx, sy, sh.zb) then
+            -- the stair put back for a dwarf shut in below is a construction:
+            -- a channel can't be dug in it ("Dig channel: Inappropriate dig
+            -- square" 700+ times at Wetpage, and the pit stayed shut while
+            -- 90 goblins sat caged). Take it out instead (it leaves
+            -- open space, which gets the floor cap below), and drop the
+            -- channel job that can never be done.
+            drop_dig_jobs(sx, sy, sh.zb)
+            if not removing(sx, sy, sh.zb) then dfhack.constructions.designateRemove(xyz2pos(sx, sy, sh.zb)) end
+            return 'taking out the constructed stair into the pen'
+        elseif shape(sx, sy, sh.zb) == Sh.STAIR_DOWN then
             designate(sx, sy, sh.zb, DIG.Channel)
             return 'closing the miners\' stair into the pen'
         elseif open(sx, sy, sh.zb) then

@@ -554,6 +554,15 @@ static int32_t zone_free(df::building_civzonest *z, int32_t except = -1)
     return area - zone_load(z, except);
 }
 
+int32_t Plan::pasture_zone_free(df::building_civzonest *z)
+{
+    return z ? zone_free(z) : -1;
+}
+int32_t Plan::pasture_grass_need(df::unit *u)
+{
+    return grass_need(u);
+}
+
 // keep_if_full: an animal already in an overgrazed or overcrowded pasture
 // stays there when no other has room (false: it is let go, and the caller
 // decides, e.g. to slaughter it)

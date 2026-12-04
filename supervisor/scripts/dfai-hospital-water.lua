@@ -25,7 +25,14 @@
 --      (underground water doesn't freeze). Wetpage (temperature 41): 4 patients died of thirst,
 --      all in midwinter, with no well possible. Ice seen is written to
 --      dfhack-config/dfai-freeze.json, which new_fort.py's site picking reads.
---   dfai-hospital-water start | now | status
+--   6. steering: while a hospital beside lasting water has a free bed, the
+--      hospitals without lasting water are switched off (their zone's Active
+--      flag; zone, beds and location untouched), so the wounded are carried
+--      to the wet one (Wetpage: 4 hospitals, 3 of them dry). Never one with a
+--      patient in it. They are switched back on when their own water returns,
+--      when the wet beds are full, or when no wet hospital is left (a frozen
+--      lake): any hospital beats none. 'restore' switches them all back on.
+--   dfai-hospital-water start | now | status | restore
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -239,6 +246,97 @@ local function drop_bucket_reserve(s)
     s.reserve_dropped = true
 end
 
+-- Steering (user: take the dry hospitals out of use while one beside
+-- lasting water has room). A hospital that isn't served (no lasting water
+-- within REACH) gets its zone switched off (spec_sub_flag.active = false:
+-- reversible, the zone, its beds and its location stay as they are) while a
+-- served hospital has a free bed, so the next wounded dwarf is carried to
+-- the wet one. Never one with a patient lying in it (they'd lose their
+-- doctor mid-treatment). Switched back on as soon as its own water is back,
+-- the wet beds are all taken, or no served hospital is left (a frozen lake):
+-- then any hospital beats none. Only zones this script switched off
+-- (s.parked) are ever switched back on. 'dfai-hospital-water restore'
+-- switches them all back on by hand.
+local function beds_in(zn)
+    local n = 0
+    for _, b in ipairs(df.global.world.buildings.other.BED) do
+        if b.z == zn.z and b.x1 >= zn.x1 and b.x1 <= zn.x2 and b.y1 >= zn.y1 and b.y1 <= zn.y2 then n = n + 1 end
+    end
+    return n
+end
+local function patients_in(zn, cits)
+    local n = 0
+    for _, u in ipairs(cits) do
+        if #u.body.wounds > 0 and u.flags1.on_ground and u.pos.z == zn.z
+            and u.pos.x >= zn.x1 and u.pos.x <= zn.x2 and u.pos.y >= zn.y1 and u.pos.y <= zn.y2 then n = n + 1 end
+    end
+    return n
+end
+local function unpark_all(s)
+    local n = 0
+    for id in pairs(s.parked or {}) do
+        local zn = df.building.find(tonumber(id))
+        if zn and df.building_civzonest:is_instance(zn) and not zn.spec_sub_flag.active then
+            zn.spec_sub_flag.active = true
+            n = n + 1
+        end
+    end
+    s.parked = {}
+    return n
+end
+local function steer_patients(s, hosps, cits)
+    s.parked = s.parked or {}
+    -- forget zones that are gone or were switched back on by someone else
+    for id in pairs(s.parked) do
+        local zn = df.building.find(tonumber(id))
+        if not zn or not df.building_civzonest:is_instance(zn) or zn.spec_sub_flag.active then s.parked[id] = nil end
+    end
+    local wet_beds, wet_free = 0, 0
+    for _, h in ipairs(hosps) do
+        if h.served then
+            local b = beds_in(h.zone)
+            wet_beds = wet_beds + b
+            wet_free = wet_free + math.max(0, b - patients_in(h.zone, cits))
+        end
+    end
+    if wet_free == 0 then
+        local n = unpark_all(s)
+        if n > 0 then
+            dfhack.gui.showAnnouncement('The beds beside lasting water are full or gone: every hospital takes patients again.', COLOR_LIGHTCYAN, false)
+            return ('no free bed beside lasting water: %d dry hospital%s back in use'):format(n, n == 1 and '' or 's')
+        end
+        return nil
+    end
+    local parked, back, busy = 0, 0, 0
+    for _, h in ipairs(hosps) do
+        local key = tostring(h.zone.id)
+        if h.served then
+            if s.parked[key] then
+                h.zone.spec_sub_flag.active = true      -- its water is back
+                s.parked[key] = nil
+                back = back + 1
+            end
+        elseif h.zone.spec_sub_flag.active then
+            if patients_in(h.zone, cits) > 0 then
+                busy = busy + 1
+            else
+                h.zone.spec_sub_flag.active = false
+                s.parked[key] = df.global.cur_year
+                parked = parked + 1
+            end
+        end
+    end
+    if parked > 0 then
+        dfhack.gui.showAnnouncement(('%d hospital%s without lasting water closed for now: the wounded go to the beds beside the water.'):format(parked, parked == 1 and '' or 's'), COLOR_LIGHTCYAN, false)
+    end
+    local n = 0
+    for _ in pairs(s.parked) do n = n + 1 end
+    if n == 0 and busy == 0 and back == 0 then return nil end
+    return ('%d dry hospital%s closed (%d free bed%s by water)%s%s'):format(n, n == 1 and '' or 's', wet_free, wet_free == 1 and '' or 's',
+        busy > 0 and ('; %d dry one%s kept open for the patients in it'):format(busy, busy == 1 and '' or 's') or '',
+        back > 0 and ('; %d reopened, its water is back'):format(back) or '')
+end
+
 local function step(s)
     local g = main_group()
     if not g then return 'no citizens' end
@@ -297,6 +395,11 @@ local function step(s)
         -- 3a. the hospital keeps buckets of its own
         if h.ab.contents.desired_buckets < BUCKETS_PER then h.ab.contents.desired_buckets = BUCKETS_PER end
     end
+    -- 2b. steer the wounded to the wet hospitals (see steer_patients)
+    local oks, note = pcall(steer_patients, s, hosps, cits)
+    if not oks then report[#report + 1] = 'steering: error: ' .. tostring(note)
+    elseif note then report[#report + 1] = note end
+
     -- a hospital on order goes straight after the room being dug now, ahead
     -- of music halls and workshops: the wounded can't wait
     pcall(function()
@@ -397,6 +500,11 @@ elseif cmd == 'now' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
     dfhack.timeout(1, 'ticks', tick)
     print('hospital water: checking on the next tick')
+elseif cmd == 'restore' then
+    local s = load()
+    local n = unpark_all(s)
+    save(s)
+    print(('hospital water: %d hospital zone%s switched back on'):format(n, n == 1 and '' or 's'))
 else
     print(status())
 end
