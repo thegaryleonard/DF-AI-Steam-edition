@@ -111,6 +111,22 @@ probe that shows it, and what "fixed" looks like.
    0 armed soldiers left.
    Not yet looked at (from run 5): Lorbam (Scholar) shot by a goblin
    crossbowman at 69,43,168, INSIDE the fort, 165-03-08 - loose goblin?
+0c. **Stream camera stuck after a new embark (owner saw it, 2026-12-04).**
+   About 25 minutes after Chantedink's embark the room tour sat in holiday
+   "party mode" on the Trade Depot (view 5,30,179, not switching), and
+   spectate stayed off because the keeper yields to party mode. No holiday
+   was running: dfai-holiday's saved data on the NEW site held Wetpage's
+   last holiday (title Harvest Fest, people 16; the new fort has 7
+   dwarves). A few minutes later the flag read false and the tour moved on
+   by itself. Suspected (unproven): saved script state from the old fort
+   leaks into the new one across an abandon/embark (the same save folder),
+   and dfai-holiday's `active` stayed true until its own loop cleared it.
+   Check every script's getSiteData across an embark (holiday, tour,
+   build, walls, guard, gate, ghost-watch, pit...). Fix: each script stamps
+   its saved state with the site id (and fort start tick) and resets it when
+   they don't match; the room tour drops party mode if dfai-holiday hasn't
+   confirmed a holiday on THIS site. Probe: after the next embark, the
+   tour's party_mode and every script's state in the first 10 minutes.
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
