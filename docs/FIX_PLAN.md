@@ -155,6 +155,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Planned-site clearing vs mood release (run 13, C++ built, NOT swapped).**
+  clear_build_sites (population.cpp, daily) dumped a boulder lying on a
+  planned building site that Endok's weaponsmith mood needed; the mood pass
+  released it again: 10 daily pairs "[REFUSE] cleared planned building
+  sites" -> "[MOOD] released ... BOULDER of rock" (171-11-28..12-12), thirst
+  40062 before the mood pass carried tetrahedrite in by hand (the same mood
+  also re-showed run 12's skeleton churn: ~2 dumps/day, old plugin). Fix:
+  shared `mood_open_job_items` / `mood_wants_item` (population.h, built on
+  the mood pass's own matcher); clear_build_sites skips such items and logs
+  "[REFUSE] left N item(s) on planned building sites: a strange mood needs
+  them". Swap together with run 12's fix at the next window (after 12:39).
+  Probe at the next mood: no "cleared planned building sites" followed by
+  "[MOOD] released" for the same job item; the "left N" line if it fires.
+
 - **Corpse dumping vs mood release (run 12, C++ built, NOT swapped).**
   Stocks::update_corpses re-dumped a rhesus macaque skeleton (item type
   CORPSE) that Id's possessed potter needed ("[bone] [body_part]"); the
@@ -220,6 +234,14 @@ probe that shows it, and what "fixed" looks like.
   thirst > 25000 or hunger > 50000. Live: it pardoned Udil at thirst 25108
   (he had not been caged yet), and he drank within ~4000 ticks (2295).
   Still to see: a caged prisoner who is fed normally stays jailed.
+  Run 13: FIX 1 LOOKS FAILED. The installed dll (md5 5c976d87..., owner's
+  06:37 swap; its pdb holds petty_crime) still logged "[Crime] Convicting
+  Ast ... of disorderly conduct" at 171-07-13 (the conviction itself failed:
+  "JUSTICE_CONVICT did not open the list of suspects"). Production-order
+  violations (3 since) were NOT taken to trial. The only call site is guarded
+  by petty_crime(crime->mode) and the accusation text comes from the same
+  mode, so this is unexplained: next run, check whether DF changes
+  crime->mode after discovery, or whether another build was loaded then.
 
 ## Done
 
@@ -260,6 +282,9 @@ probe that shows it, and what "fixed" looks like.
   (broker, manager posts): 68 release+re-appoint pairs in year 165 -> ?
   (run 6, not swapped yet).
 - (writer A vs writer B, resource, churn per day before -> after, fix commit)
+- population.cpp clear_build_sites (dump items on planned building sites)
+  vs population_mood release, a boulder a mood needed: 10 daily flips ->
+  ? (run 13, not swapped). Generic fix: every dumper asks mood_wants_item.
 - Stocks::update_corpses (dump) vs population_mood release, a skeleton a
   bone mood needs: ~2 flips per game day for 40 days -> ? (run 12, not
   swapped).

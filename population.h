@@ -11,6 +11,8 @@
 namespace df
 {
     struct abstract_building;
+    struct item;
+    struct job_item;
     struct building;
     struct building_civzonest;
     struct entity_position_assignment;
@@ -20,6 +22,16 @@ namespace df
 }
 
 class AI;
+
+// Items a strange mood still waits for. Every pass that marks items for the
+// dump (or otherwise takes them out of reach) asks this first, so it doesn't
+// undo the mood pass's release: clear_build_sites re-dumped a boulder Endok's
+// weaponsmith mood needed every game day while update_moods released it
+// again (10 flips, thirst 40062 before a hand carry).
+// mood_open_job_items lists the unfilled job items of every moody citizen's
+// current job; mood_wants_item tells whether an item would fill one of them.
+void mood_open_job_items(std::vector<df::job_item *> & out);
+bool mood_wants_item(const std::vector<df::job_item *> & open, df::item *item);
 
 class Population
 {

@@ -184,7 +184,9 @@ static void clear_build_sites(AI & ai, color_ostream & out)
     for (auto b : sites)
         by_z[b->z].push_back(b);
 
-    int32_t dumped = 0, melted = 0, unforbidden = 0;
+    int32_t dumped = 0, melted = 0, unforbidden = 0, kept = 0;
+    std::vector<df::job_item *> mood_open;
+    mood_open_job_items(mood_open);
     for (auto it : world->items.other[items_other_id::IN_PLAY])
     {
         auto & f = it->flags.bits;
@@ -206,6 +208,13 @@ static void clear_build_sites(AI & ai, color_ostream & out)
         }
         if (!on_site)
             continue;
+        // a strange mood needs it: the mood pass released it from the dump,
+        // and dumping it again every day kept it out of the mood's reach
+        if (mood_wants_item(mood_open, it))
+        {
+            kept++;
+            continue;
+        }
         if (auto body = virtual_cast<df::item_body_component>(it))
         {
             auto u = df::unit::find(body->unit_id);
@@ -248,6 +257,8 @@ static void clear_build_sites(AI & ai, color_ostream & out)
     }
     if (dumped || melted || unforbidden)
         ai.debug(out, stl_sprintf("[REFUSE] cleared planned building sites: %d items to the dump, %d invaders' metal items to melt, %d unforbidden for hauling", dumped, melted, unforbidden));
+    if (kept)
+        ai.debug(out, stl_sprintf("[REFUSE] left %d item(s) on planned building sites: a strange mood needs them", kept));
 }
 
 // One-time orders for rope, bags and clothes in a kind of cloth the fort

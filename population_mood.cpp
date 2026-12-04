@@ -117,6 +117,53 @@ static bool is_strange_mood(df::mood_type m)
         m == mood_type::Macabre || m == mood_type::Fell;
 }
 
+void mood_open_job_items(std::vector<df::job_item *> & open)
+{
+    open.clear();
+    for (auto u : world->units.active)
+    {
+        if (!is_strange_mood(u->mood))
+            continue;
+        auto job = u->job.current_job;
+        if (!job)
+            continue;
+        for (size_t idx = 0; idx < job->job_items.elements.size(); idx++)
+        {
+            auto ji = job->job_items.elements[idx];
+            if (!ji)
+                continue;
+            int32_t have = 0;
+            for (auto ref : job->items)
+            {
+                if (ref && ref->job_item_idx == int32_t(idx) && ref->item)
+                {
+                    df::item_type rt = ref->item->getType();
+                    have += (rt == item_type::CLOTH || rt == item_type::THREAD) ?
+                        ref->item->getTotalDimension() : ref->item->getStackSize();
+                }
+            }
+            if (have < ji->quantity)
+                open.push_back(ji);
+        }
+    }
+}
+
+bool mood_wants_item(const std::vector<df::job_item *> & open, df::item *item)
+{
+    if (open.empty() || !item)
+        return false;
+    df::item_type itype = item->getType();
+    for (auto ji : open)
+    {
+        if ((ji->item_type != item_type::NONE && itype != ji->item_type) ||
+            (ji->item_subtype != -1 && item->getSubtype() != ji->item_subtype))
+            continue;
+        if (mood_item_matches(ji, item))
+            return true;
+    }
+    return false;
+}
+
 static std::string describe_job_item(df::job_item *ji)
 {
     std::string s = ENUM_KEY_STR(item_type, ji->item_type);
