@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cage traps: when there is no empty cage to reload a sprung trap, the reload jobs wait instead of being taken and cancelled over and over ("Needs empty cage"), which kept dwarves, miners included, from other work.
+
 - Sieges: forts with a curtain wall build a drawbridge across the gate and raise it when invaders outnumber the armed soldiers 1.5 to 1, after calling everyone in; it opens again when the odds even out, the invaders leave, or dwarves are stuck outside with no enemy near.
 
 - Sieges: soldiers already fighting an invader are no longer called back when it steps outside the curtain wall (pulling them out mid-melee got them cut down from behind).

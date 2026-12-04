@@ -44,7 +44,8 @@ probe that shows it, and what "fixed" looks like.
       for any entrance the wall has.
       BUILT 2026-12-03 (run 2), with b's hysteresis/call-in: `dfai-gate`
       (onMapLoad) placed drawbridge 12500 across Wetpage's W gate
-      (18,45..47,175), ConstructBuilding job queued, not yet built.
+      (18,45..47,175); run 3: BUILT (stage 3/3, lowered, `dfai-gate`
+      status "open"), trigger/lever test still to do (see e).
       Decision table unit-tested live (13 cases). NEXT: once built, test
       the trigger directions on the EMPTY gateway (`ai trigger 12500 0`
       then 1, poll gate_flags.raised every 10 ticks, nobody within 3
@@ -81,6 +82,22 @@ probe that shows it, and what "fixed" looks like.
    Wetpage falls if possible; if it falls first, make sure the plugin and
    scripts on the game PC are current before the new embark finishes (the
    new fort uses whatever is installed).
+0b. **Nobody digs (fort-wide stall, found run 3).** Wetpage 163-164: 173
+   Dig jobs posted, 0 worked in every snapshot over ~10 real minutes, while
+   2-4 of the 12 miners (all in the Miners work detail, all holding picks,
+   all jobs reachable per canWalkBetween, no civilian alert, no burrows,
+   holiday off) stood with no job. Every job tile has dig=0 (re-setting it
+   on one tile: DF cleared it again within 10 s, still nobody came). Blocks
+   the memorial hall (0 of 45 dug: 36 ghosts, up from 27; Tirist Vúshlogem
+   died SCARE at 163 tick 344520), the deep fort corridor (17/24) and
+   everything else. Part of it was the cage-trap loop below (the idle
+   miners were the top "Load cage trap" cancellers), but with that held,
+   digging still stayed at 0. Next probes: an idle miner's
+   `unit.job`/`social_activities`/`counters.job_counter` over time; whether
+   dfai-cavern-ore's unworked-job removal (line ~117) or dfai-toollabor
+   pick hand-outs churn; designation priority vs job posting; compare a
+   fresh hand-designated tile next to a miner. Fixed: dig jobs worked again
+   (memorial hall tiles dug > 0).
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -119,7 +136,9 @@ probe that shows it, and what "fixed" looks like.
 - **Memorial halls (ghosts).** A hall was being dug at level 172; once dug,
   dfai-ghost-watch sets up to 20 slabs a day. Before: 27 ghosts, 126 engraved
   slabs unset. Probe: `dfai-ghost-watch status`. Done when slabs set > 0 and
-  ghosts falling.
+  ghosts falling. Run 3: 36 ghosts, 136 engraved slabs, hall 0 of 45 dug
+  (all 45 designated, hidden; the door tile's Dig job unworked): blocked
+  by Open 0b (nobody digs). One dwarf died SCARE (a ghost).
 - **Lake hospital (deep fort).** Corridor 15 of 24 dug, hospital next.
   Probe: `dfai-deepfort status`, `dfai-hospital-water status` (served
   hospitals, beds). Done when a hospital by lasting water has beds.
@@ -132,3 +151,10 @@ probe that shows it, and what "fixed" looks like.
 ## Conflicts found
 
 - (writer A vs writer B, resource, churn per day before -> after, fix commit)
+- DF's own LoadCageTrap posting vs no empty cage (0 free of 199; 58 of 134
+  cage traps sprung, cages full of caged goblins): dwarves took and
+  cancelled "Load cage trap: Needs empty cage" endlessly (~3000 in the
+  recent gamelog). Before: 76 cancels / 5489 ticks (13.8 per 1000). Fix:
+  `dfai-cagetraps` (onMapLoad) holds unworked reload jobs beyond the free
+  empty cages. After: 6 / 7566 ticks (0.8 per 1000), 56 jobs held. Still
+  needs cages freed (item 4: pit the captives) or made (df-ai MakeCage).
