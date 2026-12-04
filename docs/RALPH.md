@@ -26,17 +26,27 @@ starts with no memory except these files:
 1. **Health check (always, 5 minutes).** Is DF running, is a fort loaded,
    any new `crashlog*`, the supervisor log tail, the Desk (:8767) and the
    Herald (:8765) answering, citizens, invaders, thirst, deaths since the last
-   run (`supervisor/logs/history.json`). If the game crashed or the fort is
-   in trouble since the last run, that IS this run's item. If a change of the
-   previous run caused it, revert it (git revert, redeploy) first, then report.
+   run (`supervisor/logs/history.json`). If a change of the previous run
+   caused a crash or harm, revert it (git revert, redeploy) first, then
+   report. A crashed or stuck game is fixed first (nothing else can run).
+   Otherwise, **fort health is the indicator, not the target** (owner's
+   rule): deaths, thirst, a lost siege or a stalled project tell you which
+   of OUR systems to look at. Ask "which systems were acting on this, and
+   did they work against each other?" before patching the symptom.
 2. **Verify.** For every FIX_PLAN item under "Waiting to verify", re-run its
    probe. Confirmed -> move to Done with the number that moved. Failed ->
    back to Open with what was learned. Items waiting more than ~24 hours with
    nothing to show -> reopen.
 3. **Pick ONE item** from Open (top first, unless it's blocked on time or a
    C++ swap you may not do this run - then the next). If Open is empty, run
-   steps 1-2 of daily-review.md and add what you find, ranked by harm:
-   deaths/thirst/floods > dwarves tied up > stuck projects > noise.
+   steps 1-2 of daily-review.md and add what you find, ranked:
+   **system conflicts** (two of our systems undoing each other: order /
+   cancel churn, assign / unassign, labor on / off, dig mark / unmark, zones
+   moved back and forth) > systems silently not doing their job > fort harm
+   with no system cause found yet (deaths/thirst/floods > dwarves tied up >
+   stuck projects) > noise. A conflict outranks a fort problem even when the
+   fort problem looks worse: the conflict is usually its cause, and it will
+   hit every fort.
 3b. **Research (5-10 minutes, when it helps).** Before building a fix for
    anything that isn't plainly our own bug - a game mechanic, a DFHack tool,
    a crash, a v53 behaviour change - check whether it's known:

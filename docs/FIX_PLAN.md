@@ -1,10 +1,30 @@
 # Fix plan (the hourly loop's backlog, see docs/RALPH.md)
 
-Rank by harm. One item per run. Each item: what's wrong (with a number), the
+Rank: system conflicts first, then systems not doing their job, then fort
+harm with no system cause found yet (owner's rule: fort health is the
+system-health indicator; see docs/RALPH.md step 3). One item per run. Each item: what's wrong (with a number), the
 probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+00. **System conflicts (standing top item, owner's priority).** Our
+   systems pull the same levers: the Desk flow chart (Systems audit -> Flow
+   chart, data in `supervisor/audit_catalog.json` `graph`, "touches" edges)
+   shows ~14 systems changing labors, ~20 changing jobs, ~28 buildings, ~30
+   dig marks. Method, one conflict per run: (1) find churn in df-ai.log and
+   the scripts' logs - the same unit/job/tile/zone flipped by two writers
+   within minutes (kill order/cancel, labor on/off, squad assign/unassign,
+   dig mark/clear, pasture move/back, suspend/unsuspend); count it per day.
+   (2) Name both writers from the flow chart and the code. (3) Fix with one
+   owner per resource or an explicit hand-off (a shared claim/lock, or one
+   system asking the other), documented in both module headers. (4) Verify
+   the churn count drops. Known so far: the siege order churn (item 0,
+   "hold inside the wall" vs kill orders: 471 cancels of 1812), the dig mark
+   cleared within 30 s at the deep fort (dfai-cavern-ore / plan_task stall
+   clearing suspected), dfai-holiday clearing labors others set (orderlies,
+   156a08a). Candidates: dfai-toollabor vs dfai-holiday vs population_labors;
+   dfai-guard vs military.cpp; dfai-build vs plan_* for the same ground.
+   Keep a "Conflicts found" list at the bottom of this file.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** 70 soldiers
    vs 166 goblins (+trolls), days 03-13..03-17: 77 dwarves struck down/shot,
    pop 94 -> 19 (3 soldiers left); 102 goblins now caged. Deaths split
@@ -63,11 +83,7 @@ probe that shows it, and what "fixed" looks like.
    dfai-camera-lock (Desk audit: "2 to look at"). Probe: Desk Systems audit
    summary or each script's status. Fixed: running, or removed from
    onMapLoad if retired.
-6. **Shared-resource fights.** The Desk flow chart shows ~14 systems change
-   labors and ~20 change jobs. Pick the busiest pair that touch the same
-   units/jobs (e.g. dfai-toollabor vs dfai-holiday vs population_labors),
-   look for one undoing the other in df-ai.log. Fixed: one owner per
-   resource or an explicit hand-off, documented in the module header.
+6. (merged into item 00, system conflicts)
 7. **Old df-ai features DFHack now covers.** Owner suspects per-soldier
    weapon hand-outs and manual role-giving aren't needed in v53. Compare each
    original module with the DFHack built-ins (`dfhack-run ls`): autolabor,
@@ -94,3 +110,7 @@ probe that shows it, and what "fixed" looks like.
 
 - (the loop adds items here with the number that moved)
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
+
+## Conflicts found
+
+- (writer A vs writer B, resource, churn per day before -> after, fix commit)
