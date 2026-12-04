@@ -68,6 +68,13 @@ probe that shows it, and what "fixed" looks like.
       blocked, fix the turret height/placement or fortifications for
       every fort.
    d. Civilians shelter deeper than z173 in a siege (some died there).
+   e. **dfai-gate must use a lever, not `ai trigger`** (decided while
+      reviewing run 2): moving the bridge with no dwarf pulling anything is
+      a cheat, and RALPH.md's rules forbid cheats. Build a lever inside the
+      wall linked to the gate bridge (DFHack `lever` tool / df-ai's existing
+      lever code) and pull it with a real job, with the lever placed where a
+      dwarf can reach it during a siege. Keep `ai trigger` only as a
+      fallback if the lever job can't be worked, and log every use of it.
    **New fort when this one falls:** already automatic (supervisor
    `auto_new_fort` true on the game PC). The owner wants the new fort to
    start WITH these fixes: get part 1 swapped and a/b/c built before
