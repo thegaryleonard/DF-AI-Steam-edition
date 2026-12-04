@@ -16,10 +16,33 @@ probe that shows it, and what "fixed" looks like.
    military.cpp `soldier_engaged()` - never cancel a kill order on an
    invader a soldier stands within 3 tiles of. Swap it at the next window
    with no invaders on the map; probe: Cancelling-vs-Ordering counts per day
-   in the next siege. Part 2 NEEDS THE OWNER: 2.4:1 odds can't be held at an
-   open gate; options: raise a drawbridge/close the gate when invaders
-   outnumber 1.5:1 and fight only what breaks in, or bring civilians'
-   Safety burrow further in (civilians died at z173).
+   in the next siege. Part 2 - THE OWNER DECIDED (2026-12-03), build it next:
+   a. **Close the gate when badly outnumbered.** When invaders on the map
+      outnumber armed soldiers about 1.5:1, close the gate (raise the
+      drawbridge or lock the gate door) and fight only what gets in.
+      Generic for every fort's curtain wall (dfai-walls/dfai-guard gate),
+      for any entrance the wall has.
+   b. **"Don't go too far"** (owner's words): enemies can break gates at
+      some point, so closing is a delay, not a fortress. Soldiers stay
+      positioned inside the gate ready for a breach (a broken door,
+      building destroyers, diggers, fliers); reopen when the odds swing
+      back (stance hysteresis) or invaders leave; never seal for good or
+      shut dwarves out for long (call people in before closing, reopen
+      when it's safe); don't lean on the gate as the only defense.
+   c. **Archers on the above-ground turrets** (dfai-gateturret,
+      dfai-archer-posts, dfai-turretwatch): research and test whether
+      marksdwarves on the turrets can shoot over the curtain wall at
+      attackers outside. If yes, man them during a closed-gate siege with
+      the best marksdwarves and keep bolts stocked; if line of sight is
+      blocked, fix the turret height/placement or fortifications for
+      every fort.
+   d. Civilians shelter deeper than z173 in a siege (some died there).
+   **New fort when this one falls:** already automatic (supervisor
+   `auto_new_fort` true on the game PC). The owner wants the new fort to
+   start WITH these fixes: get part 1 swapped and a/b/c built before
+   Wetpage falls if possible; if it falls first, make sure the plugin and
+   scripts on the game PC are current before the new embark finishes (the
+   new fort uses whatever is installed).
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
