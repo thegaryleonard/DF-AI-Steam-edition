@@ -272,14 +272,30 @@ function step(s)
             have_tools = math.max(n, 1)
         end
         local target = math.min(want, have_tools)
-        -- keep the ones who have it, then the most skilled
+        -- whoever already carries this tool first, then the ones who have
+        -- the labor, then the most skilled. A dwarf who loses the labor
+        -- keeps carrying the pick or axe, and nobody can fetch it from him:
+        -- Chantedink's manager and messenger held 2 of its 3 picks, its
+        -- bookkeeper and chief medical dwarf both axes, while the three
+        -- dwarves given MINE/CUTWOOD here stood idle by 62 Dig and 2
+        -- FellTree jobs (one tree blocking the trade depot for 3 months).
+        -- Noble or not, the tool's holder keeps the labor; a dwarf carrying
+        -- the OTHER tool goes after everyone else.
         local cand = {}
         for _, u in ipairs(cits) do
             if adult_civilian(u) and not taken[u.id] then
-                cand[#cand + 1] = {u = u, tier = noble_tier(u), has = u.status.labors[d.labor], sk = skill_of(u, d.skill)}
+                local mine_tool = d.skill and holds_tool(u, d.skill) or false
+                local other = false
+                for _, o in ipairs(LABORS) do
+                    if o.skill and o.skill ~= d.skill and holds_tool(u, o.skill) then other = true end
+                end
+                cand[#cand + 1] = {u = u, tier = noble_tier(u), has = u.status.labors[d.labor], sk = skill_of(u, d.skill),
+                    holds = mine_tool, other = other}
             end
         end
         table.sort(cand, function(a, b)
+            if a.holds ~= b.holds then return a.holds end
+            if a.other ~= b.other then return b.other end
             if a.tier ~= b.tier then return a.tier < b.tier end
             if a.has ~= b.has then return a.has end
             return a.sk > b.sk

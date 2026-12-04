@@ -143,8 +143,28 @@ probe that shows it, and what "fixed" looks like.
    crashlogs with a dfhack-run in flight. Fixed: our callers check the
    screen is the fort map first.
 9. **Embark half-layout untested.** Next new fort only.
+10. **Fishery vent waits forever for a metal bar.** `[VENT] no free metal
+   bar for the floor bars over workshop (Fishery)` logged daily for 11
+   months at Chantedink (275 lines): no bars, nothing notices. Probe: count
+   of those lines, free METAL bars. Fixed: the vent gets covered another
+   way (grate/bars of any buildable material, or the smelter chain asked
+   for one bar), or the wait is reported once.
 
 ## Waiting to verify
+
+- **Trade depot before the first caravan (run 10, Chantedink).** The first
+  caravan (168-07) left untraded: "The merchants need a trade depot", df-ai
+  logged "Waiting for the traders ... to arrive at the depot" 139 times
+  with no depot at all. The depot (wanted 168-11) was stuck on two trees on
+  its site (plan task "interior tile ... is TreeTrunkPillar"); their
+  FellTree jobs were never worked because dfai-toollabor gave CUTWOOD (and
+  MINE) to dwarves without tools while nobles who had lost the labor kept
+  both axes and 2 of 3 picks (see Conflicts found). Fixed the toollabor
+  ranking; both trees felled within a minute. Probe: TRADE_DEPOT count, plan
+  task for room tradedepot. Done when the depot is built before the next
+  caravan (summer 169). Follow-ups for Open: the trade log line should say
+  "no depot" instead of waiting; a caravan on the map with no depot could
+  pull the depot ahead of the queue like [FOOD] does.
 
 - **Slab engrave/cut starvation (run 9).** dfai-ghost-watch marked every
   EngraveSlab job do_now with 0 blank slabs: 404 of the last 3000 gamelog
@@ -217,6 +237,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-toollabor ranking (nobles last) vs DF tool retention: nobles who lost
+  MINE/CUTWOOD kept carrying 2 of 3 picks and both axes; the dwarves given
+  the labors had no tool. Before: Dig 66 jobs / 0 worked, FellTree 2 / 0,
+  2 miners and both woodcutters idle. After (run 10, tool holders rank
+  first): Dig 3 worked (all 3 miners), both FellTree done in under 1 min.
 
 - dfai-ghost-watch's own EngraveSlab do_now vs its ConstructSlab order
   (input starvation): 404 "Needs unengraved slab" cancels per 3000 gamelog
