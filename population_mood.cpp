@@ -1834,6 +1834,42 @@ void Population::update_moods(color_ostream & out)
                         ai.debug(out, "[MOOD] " + who + " needs " + MaterialInfo(0, metal).toString() + " bars and no free ore or alloy ingredients yield it");
                 }
             }
+            if (!usable && ji->item_type == item_type::BAR && (ji->mat_type == 0 || ji->mat_type == -1))
+            {
+                // Smelting needs a smelter and fuel. Urdim "Helmslabors"' weaponsmith
+                // mood wanted 3 metal bars in a fort with 72 ore boulders and 196
+                // logs but no furnace of any kind: the ore order ("making coal
+                // instead") could never run and the mood starved toward the cheat.
+                // Place a smelter, and a wood furnace for charcoal when there is
+                // no magma smelter. Count unfinished furnaces too (one per kind).
+                bool have_smelter = false, have_wood = false, have_magma = false;
+                for (auto b : world->buildings.other[buildings_other_id::FURNACE_ANY])
+                {
+                    auto f = virtual_cast<df::building_furnacest>(b);
+                    if (!f)
+                        continue;
+                    if (f->type == furnace_type::Smelter)
+                        have_smelter = true;
+                    else if (f->type == furnace_type::MagmaSmelter)
+                        have_smelter = have_magma = true;
+                    else if (f->type == furnace_type::WoodFurnace)
+                        have_wood = true;
+                }
+                if (!have_smelter)
+                {
+                    if (df::building *bld = place_furnace_near(u->pos, furnace_type::Smelter))
+                        ai.debug(out, stl_sprintf("[MOOD] %s needs metal bars and the fort has no smelter; placed one at (%d, %d, %d)", who.c_str(), bld->centerx, bld->centery, bld->z));
+                    else if (mood_warned.insert(who + "|smelter").second)
+                        ai.debug(out, "[MOOD] " + who + " needs metal bars and the fort has no smelter, and there is no free floor or building material for one");
+                }
+                if (!have_wood && !have_magma)
+                {
+                    if (df::building *bld = place_furnace_near(u->pos, furnace_type::WoodFurnace))
+                        ai.debug(out, stl_sprintf("[MOOD] %s needs metal bars and the fort has no wood furnace for charcoal; placed one at (%d, %d, %d)", who.c_str(), bld->centerx, bld->centery, bld->z));
+                    else if (mood_warned.insert(who + "|woodfurnace").second)
+                        ai.debug(out, "[MOOD] " + who + " needs metal bars and the fort has no wood furnace, and there is no free floor or building material for one");
+                }
+            }
             if (!usable && ji->item_type == item_type::BAR && !(ji->mat_type == 0 && ji->mat_index >= 0) &&
                 mood_warned.insert(who + "|bar|" + std::to_string(idx)).second)
             {
