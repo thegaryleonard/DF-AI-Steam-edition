@@ -21,7 +21,10 @@ ARC = {"lastdead", "lastdead_prof", "lastdead_cause", "lastdead_ago", "moody", "
        "artifact_new_item", "artifact_maker", "artifact_offered_to", "masterwright_last", "masterwork_last", "newborn_parent", "bride",
        "meat", "fish", "eggs", "leather", "depth", "cavern_depth", "squads", "soldiers", "caravan_civ", "fort_days"}
 LORE |= ARC
-BASE |= LORE; IV |= LORE; BK |= LORE; RUMOR |= LORE; POL |= LORE; OG |= LORE
+# the desks (Health & Waterworks, the War Office, Public Works) and the Overseer's Notebook (desks.json)
+DESK = set("patient wounded_n thirsty_n invaders_n soldiers_n approach dry_n all_n army_n best_n sent_n squad who shop days post "
+           "group building job place n".split())
+BASE |= LORE; DESK |= BASE; IV |= LORE; BK |= LORE; RUMOR |= LORE; POL |= LORE; OG |= LORE
 # the topic-keyed Society Pages interview (library qa/qa_decks; filled by ivFacts() in overlay.html)
 QA = IV | set("a_prof a_prof_cap pop doing squad milskill trade_level skill_noun trade_title a_trade_title a_trade_title_cap deity2 kin2 child kids kids_cap "
               "drinks thread herd meals".split())
@@ -93,7 +96,7 @@ def check_panel(p, sid):
 
 
 for k, v in lib.items():
-    allowed = QA if k in ("qa", "qa_decks") else IV if k in ("thoughts", "questions", "answers", "decks", "idle_decks") else BK if k in ("kinds", "scenes") else RUMOR if k in ("rumors", "briefs", "depot_gossip", "pouch", "pouch_heads") else POL if k in ("order_ads", "recruit_ads", "vacancy_ads", "local", "military", "world", "columns") else OG if k in ("stories", "counters", "followups") else BASE
+    allowed = QA if k in ("qa", "qa_decks") else IV if k in ("thoughts", "questions", "answers", "decks", "idle_decks") else BK if k in ("kinds", "scenes") else RUMOR if k in ("rumors", "briefs", "depot_gossip", "pouch", "pouch_heads") else POL if k in ("order_ads", "recruit_ads", "vacancy_ads", "local", "military", "world", "columns") else OG if k in ("stories", "counters", "followups") else DESK if k in ("infirmary", "waroffice", "publicworks", "notebook") else BASE
     walk(v, k, allowed)
 for k in lib.get("followon", {}):
     if k not in ARCKEYS: problems.append(f"followon: unknown storyline {k}")

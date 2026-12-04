@@ -7,18 +7,19 @@ size 480x1080) plus the JSON it renders:
   /history.json  artifact stories, scanned once per world (cached)
   /world.json    world map tiles + sites, read once per world (cached)
   /stocks.json   resource levels for the agriculture report, every 30 s
+  /notebook.json the Overseer's tagged decisions from the end of df-ai.log
 `python overlay.py --mock` serves mock/*.json instead of talking to the game.
 Stdlib only. Run alongside dfai_supervisor.py:
     python overlay.py
 """
-import json, sys, threading, time
+import json, os, re, sys, threading, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
 import dfai_supervisor as sup
 import herald_lore   # world history learned from play: past forts, their fates, absurd records
 
-PORT = 8765
+PORT = int(os.environ.get("HERALD_PORT") or 8765)   # HERALD_PORT=8795 for a second (test) paper beside the live one
 STATE_EVERY_S = 4
 HERE = Path(__file__).parent
 LIB_DIR = HERE / "herald" / "library"
@@ -27,7 +28,7 @@ seen_lock = threading.Lock()
 MEMORY_FILE = HERE / "herald" / "memory.json"   # running stories: shortages, streaks, days-since counters, dwarf grievances
 trade_cache = {"at": 0, "data": {"ok": False}}
 works_cache = {"at": 0, "data": {"ok": False}}
-cache = {"state": {"ok": False}, "history": {"artifacts": []}, "world": {}, "stocks": {}, "rumors": {}, "politics": {}, "history_world": None, "instruments": {}}
+cache = {"state": {"ok": False}, "history": {"artifacts": []}, "world": {}, "stocks": {}, "rumors": {}, "politics": {}, "history_world": None, "instruments": {}, "notebook": {"ok": False, "lines": []}}
 STOCKS_EVERY_S = 30
 RUMORS_EVERY_S = 60   # news the fort has heard from diplomats, the liaison and caravans
 MOCK = "--mock" in sys.argv
@@ -248,6 +249,44 @@ print(require('json').encode({ok = true, map = out}))
 """
 
 
+# The Overseer's Notebook: df-ai's tagged decision lines ([MILITARY] stances, [MOOD] fixes, [STALL],
+# [WATER], [NOBLES], [Population] petitions...) from the end of df-ai.log. The log grows to hundreds of
+# MB, so only its last ~1.5 MB is read, at most once a minute (df-ai writes it in UTF-8).
+NOTEBOOK_TAGS = {"MILITARY", "MOOD", "STALL", "WATER", "NOBLES", "Population", "PASTURE", "REFUSE"}
+NOTE_RE = re.compile(r"^(\d+)-(\d+)-(\d+):(\d+) \[([A-Za-z]+)\] (.+)$")
+notebook_cache = {"at": 0, "data": {"ok": False, "lines": []}}
+
+
+def notebook(tail_bytes=1_500_000, keep=120):
+    if time.time() - notebook_cache["at"] < 60:
+        return notebook_cache["data"]
+    notebook_cache["at"] = time.time()
+    try:
+        path = Path(sup.CFG["df_dir"]) / "df-ai.log"
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - tail_bytes))
+            raw = f.read().decode("utf-8", "replace").splitlines()[1:]   # the first line is cut in half
+    except (OSError, KeyError, TypeError):
+        return notebook_cache["data"]
+    latest = {}   # one note per decision: the same line every few hours (the pasture shuffle) is kept once, at its newest
+    for i, l in enumerate(raw):
+        m = NOTE_RE.match(l.strip())
+        if not m or m.group(5) not in NOTEBOOK_TAGS:
+            continue
+        tag, text = m.group(5), m.group(6).strip()
+        latest[(tag, re.sub(r"\d+", "#", text))] = (i, {"y": int(m.group(1)), "m": int(m.group(2)), "d": int(m.group(3)), "t": int(m.group(4)), "tag": tag, "text": text})
+    per_tag, lines = {}, []
+    for i, e in sorted(latest.values(), key=lambda x: x[0], reverse=True):   # newest first, at most 20 a tag
+        per_tag[e["tag"]] = per_tag.get(e["tag"], 0) + 1
+        if per_tag[e["tag"]] <= 20:
+            lines.append(e)
+    lines.reverse()
+    data = {"ok": True, "lines": lines[-keep:]}
+    notebook_cache["data"] = data
+    return data
+
+
 def poller():
     last_stocks = last_rumors = 0
     while True:
@@ -320,6 +359,8 @@ class Handler(BaseHTTPRequestHandler):
             body, ctype = json.dumps(cache["instruments"], ensure_ascii=False).encode(), "application/json"
         elif self.path.startswith("/names.json"):
             body, ctype = json.dumps(cache.get("names") or {"ok": False}, ensure_ascii=False).encode(), "application/json"
+        elif self.path.startswith("/notebook.json"):
+            body, ctype = json.dumps(cache["notebook"] if MOCK else notebook(), ensure_ascii=False).encode(), "application/json"
         elif self.path.startswith("/rumors.json"):
             body, ctype = json.dumps(cache["rumors"]).encode(), "application/json"
         elif self.path.startswith("/world.json"):
@@ -419,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def load_mock():
     d = HERE / "mock"
-    for key, name in (("state", "state.json"), ("history", "history.json"), ("world", "world.json"), ("stocks", "stocks.json"), ("rumors", "rumors.json"), ("politics", "politics.json")):
+    for key, name in (("state", "state.json"), ("history", "history.json"), ("world", "world.json"), ("stocks", "stocks.json"), ("rumors", "rumors.json"), ("politics", "politics.json"), ("notebook", "notebook.json")):
         f = d / name
         if f.exists():
             cache[key] = json.loads(f.read_text(encoding="utf-8"))

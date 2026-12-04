@@ -1,592 +1,1685 @@
 {
-	"civ": {
-		"name": "The Chambers of Steel",
-		"race": "dwarven"
-	},
-	"civ_posts": [ {
-		"code": "DIPLOMAT",
-		"holder": {
-			"english": "Ilral Tombswar",
-			"here": false,
-			"id": 5998,
-			"name": "Ilral Rakustalnis",
-			"race": "dwarven"
-		},
-		"title": "diplomat"
-	}, {
-		"code": "OUTPOST_LIAISON",
-		"holder": {
-			"english": "Iden Graniteletters",
-			"here": false,
-			"id": 6161,
-			"name": "Iden Loloklolor",
-			"race": "dwarven"
-		},
-		"title": "outpost liaison"
-	}, {
-		"code": "GENERAL",
-		"holder": {
-			"english": "èrith Shoottomes",
-			"here": false,
-			"id": 5880,
-			"name": "èrith Keskalmelbil",
-			"race": "dwarven"
-		},
-		"title": "general"
-	}, {
-		"code": "MONARCH",
-		"holder": {
-			"english": "Oddom Gildtruss",
-			"here": false,
-			"id": 5652,
-			"name": "Oddom Oltartilesh",
-			"race": "dwarven"
-		},
-		"title": "monarch"
-	}, {
-		"code": "BARON",
-		"holder": {
-			"english": "Ingish Arrowbrown",
-			"here": false,
-			"id": 5850,
-			"name": "Ingish Febneb",
-			"race": "dwarven"
-		},
-		"title": "baron"
-	} ],
-	"crimes": [ {
-		"criminal": {
-			"english": "Ilral Bridgeleaders",
-			"here": false,
-			"id": 6400,
-			"name": "Ilral Sazirerar",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 117
-	}, {
-		"criminal": {
-			"english": "Eshtân Washedbolts",
-			"here": false,
-			"id": 5967,
-			"name": "Eshtân Stelidalåth",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 116
-	}, {
-		"criminal": {
-			"english": "Tirist Diamondflashes",
-			"here": false,
-			"id": 6385,
-			"name": "Tirist Dorenasiz",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 115
-	}, {
-		"criminal": {
-			"english": "Geshud Ectogolds",
-			"here": false,
-			"id": 6008,
-			"name": "Geshud Shuthrazlimul",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 115
-	}, {
-		"criminal": {
-			"english": "Adil Autumnalcity",
-			"here": false,
-			"id": 5991,
-			"name": "Adil Thatthilineth",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 114
-	}, {
-		"criminal": {
-			"english": "Eshtân Washedbolts",
-			"here": false,
-			"id": 5967,
-			"name": "Eshtân Stelidalåth",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 114
-	}, {
-		"criminal": {
-			"english": "Oddom Borewheels",
-			"here": false,
-			"id": 6242,
-			"name": "Oddom Atêkkol",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 114
-	}, {
-		"criminal": {
-			"english": "Domas Roarfurnace",
-			"here": false,
-			"id": 6044,
-			"name": "Domas Orrunsarvesh",
-			"race": "dwarven"
-		},
-		"discovered": true,
-		"kind": "ProductionOrderViolation",
-		"victim": {
-			"english": "Dumed Salvelabor",
-			"here": false,
-			"id": 5983,
-			"name": "Dumed Sibrekèrith",
-			"race": "dwarven"
-		},
-		"year": 113
-	} ],
-	"government": "The Hame of Veiling",
-	"local_posts": [ {
-		"code": "DUNGEON_MASTER",
-		"title": "dungeon master"
-	}, {
-		"code": "HAMMERER",
-		"title": "hammerer"
-	}, {
-		"code": "CHAMPION",
-		"title": "champion"
-	}, {
-		"code": "BOOKKEEPER",
-		"holder": {
-			"english": "Mebzuth Gorgedworked",
-			"here": true,
-			"id": 6584,
-			"name": "Mebzuth îgamducim",
-			"race": "dwarven"
-		},
-		"title": "bookkeeper"
-	}, {
-		"code": "BROKER",
-		"holder": {
-			"english": "Udib Clenchedmachine",
-			"here": true,
-			"id": 6585,
-			"name": "Udib Egaststâkud",
-			"race": "dwarven"
-		},
-		"title": "broker"
-	}, {
-		"code": "CHIEF_MEDICAL_DWARF",
-		"title": "chief medical dwarf"
-	}, {
-		"code": "MANAGER",
-		"holder": {
-			"english": "Minkot Hallskull",
-			"here": true,
-			"id": 6586,
-			"name": "Minkot îtonnekol",
-			"race": "dwarven"
-		},
-		"title": "manager"
-	}, {
-		"code": "MAYOR",
-		"title": "mayor"
-	}, {
-		"code": "EXPEDITION_LEADER",
-		"holder": {
-			"english": "Fath Daggertool",
-			"here": true,
-			"id": 6581,
-			"name": "Fath Uristlòr",
-			"race": "dwarven"
-		},
-		"title": "expedition leader"
-	}, {
-		"code": "CAPTAIN_OF_THE_GUARD",
-		"holder": {
-			"english": "Adil Earthentrumpet",
-			"here": true,
-			"id": 6583,
-			"name": "Adil Bersåkzul",
-			"race": "dwarven"
-		},
-		"squad": true,
-		"title": "captain of the guard"
-	}, {
-		"code": "SHERIFF",
-		"title": "sheriff"
-	}, {
-		"code": "MILITIA_COMMANDER",
-		"title": "militia commander"
-	} ],
-	"mandates": [],
-	"ok": true,
-	"orders": [ {
-		"frequency": "OneTime",
-		"job": "Milk Creature",
-		"left": 0,
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Armor Stand",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Bag",
-		"left": 4,
-		"total": 4
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 3,
-		"material": "rock",
-		"total": 3
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Cabinet",
-		"left": 6,
-		"material": "rock",
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Chest",
-		"left": 6,
-		"material": "rock",
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Charcoal",
-		"left": 18,
-		"total": 18
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Coffin",
-		"left": 6,
-		"material": "rock",
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 4,
-		"material": "rock",
-		"total": 4
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Door",
-		"left": 6,
-		"material": "rock",
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 25,
-		"material": "rock",
-		"total": 25
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Floodgate",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Goblet",
-		"left": 15,
-		"material": "rock",
-		"total": 15
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Hatch Cover",
-		"left": 3,
-		"material": "rock",
-		"total": 3
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Mechanisms",
-		"left": 6,
-		"material": "rock",
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Tool",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Quern",
-		"left": 4,
-		"material": "rock",
-		"total": 4
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Slab",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Table",
-		"left": 4,
-		"material": "rock",
-		"total": 4
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Toy",
-		"left": 3,
-		"material": "rock",
-		"total": 3
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Weapon Rack",
-		"left": 1,
-		"material": "rock",
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Forge Weapon",
-		"left": 2,
-		"total": 2
-	}, {
-		"frequency": "OneTime",
-		"job": "Prepare Meal",
-		"left": 2,
-		"material": "clear glass",
-		"total": 2
-	}, {
-		"frequency": "OneTime",
-		"job": "Make Ash",
-		"left": 8,
-		"total": 8
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Bed",
-		"left": 6,
-		"total": 6
-	}, {
-		"frequency": "OneTime",
-		"job": "Prepare a Raw Fish",
-		"left": 2,
-		"total": 2
-	}, {
-		"frequency": "OneTime",
-		"job": "Construct Blocks",
-		"left": 3,
-		"material": "rock",
-		"total": 3
-	}, {
-		"frequency": "OneTime",
-		"job": "MAKE_SLURRY_FROM_PLANT",
-		"left": 4,
-		"total": 4
-	}, {
-		"frequency": "OneTime",
-		"job": "Process Plants",
-		"left": 1,
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "BREW_DRINK_FROM_PLANT_GROWTH",
-		"left": 1,
-		"total": 1
-	}, {
-		"frequency": "OneTime",
-		"job": "Milk Creature",
-		"left": 1,
-		"total": 1
-	} ],
-	"petitions": 0,
-	"relations": [ {
-		"kind": "SiteGovernment",
-		"name": "The Naughty Seasons",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Way of Luxuries",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Minion of Folding",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Contingencies of Hobbling",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Humble Vale",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Deity of Flickering",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "Civilization",
-		"name": "The Destined Wickedness",
-		"race": "goblin",
-		"relation": "TotalWar"
-	}, {
-		"kind": "Civilization",
-		"name": "The Oily Boots",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "Civilization",
-		"name": "The Ruthlessness of Bridging",
-		"race": "goblin",
-		"relation": "Peace"
-	}, {
-		"kind": "Civilization",
-		"name": "The Crazed Hex",
-		"race": "goblin",
-		"relation": "Peace"
-	}, {
-		"kind": "Civilization",
-		"name": "The Breed Glaze of Yearlings",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "Civilization",
-		"name": "The Glorious Nations",
-		"race": "human",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The League of Distinguishing",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The High Cruelties",
-		"race": "goblin",
-		"relation": "Skirmishing"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Matched Sin",
-		"race": "goblin",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Spurting Fiend",
-		"race": "goblin",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Distant Letter",
-		"race": "dwarven",
-		"relation": "Peace"
-	}, {
-		"kind": "SiteGovernment",
-		"name": "The Corridor of Gems",
-		"race": "dwarven",
-		"relation": "Peace"
-	} ],
-	"squads": [ {
-		"members": [ {
-			"alive": true,
-			"english": "Adil Earthentrumpet",
-			"here": true,
-			"id": 6583,
-			"kills": 0,
-			"leader": true,
-			"name": "Adil Bersåkzul",
-			"profession": "captain of the guard",
-			"race": "dwarven"
-		} ],
-		"orders": [],
-		"routine": "Off duty",
-		"vacancies": 9
-	} ]
+ "civ": {
+  "name": "The City of Questing",
+  "race": "dwarven"
+ },
+ "civ_posts": [
+  {
+   "code": "DIPLOMAT",
+   "holder": {
+    "english": "Fikod Whisperedbridged",
+    "here": false,
+    "id": 1521,
+    "name": "Fikod Iklistsazir",
+    "race": "dwarven"
+   },
+   "title": "diplomat"
+  },
+  {
+   "code": "OUTPOST_LIAISON",
+   "holder": {
+    "english": "Etur Manormerchants",
+    "here": false,
+    "id": 1227,
+    "name": "Etur Dedukasmel",
+    "race": "dwarven"
+   },
+   "title": "outpost liaison"
+  },
+  {
+   "code": "GENERAL",
+   "holder": {
+    "english": "Minkot Fortressshoved",
+    "here": false,
+    "id": 1684,
+    "name": "Minkot Geshudtomus",
+    "race": "dwarven"
+   },
+   "title": "general"
+  },
+  {
+   "code": "MONARCH",
+   "holder": {
+    "english": "äs Ownedinks",
+    "here": false,
+    "id": 644,
+    "name": "äs Sanreblikot",
+    "race": "dwarven"
+   },
+   "title": "monarch"
+  },
+  {
+   "code": "BARON",
+   "holder": {
+    "english": "Lòr Organcobalt",
+    "here": false,
+    "id": 689,
+    "name": "Lòr Inashletmos",
+    "race": "dwarven"
+   },
+   "title": "baron"
+  },
+  {
+   "code": "BARON",
+   "holder": {
+    "english": "Domas Lordguilds",
+    "here": false,
+    "id": 1375,
+    "name": "Domas ïluldomas",
+    "race": "dwarven"
+   },
+   "title": "baron"
+  }
+ ],
+ "crimes": [
+  {
+   "criminal": {
+    "english": "Cog Torchyearlings",
+    "here": true,
+    "id": 3234,
+    "name": "Cog Litastbudam",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "BuildingDestruction",
+   "year": 162
+  },
+  {
+   "criminal": {
+    "english": "Deduk Tourgrowled",
+    "here": false,
+    "id": 3129,
+    "name": "Deduk Sigunûz",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "Vandalism",
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Medtob Oilearthen",
+    "here": true,
+    "id": 2234,
+    "name": "Medtob Uzolber",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "DisorderlyBehavior",
+   "victim": {
+    "english": "Ustuth Gearedstroke",
+    "here": true,
+    "id": 3237,
+    "name": "Ustuth Olonsat",
+    "race": "dwarven"
+   },
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Medtob Oilearthen",
+    "here": true,
+    "id": 2234,
+    "name": "Medtob Uzolber",
+    "race": "dwarven"
+   },
+   "kind": "Vandalism",
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Zulban Bronzerivers",
+    "here": true,
+    "id": 2942,
+    "name": "Zulban Kilrudigër",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "ProductionOrderViolation",
+   "victim": {
+    "english": "Cog Holyquakes",
+    "here": true,
+    "id": 1897,
+    "name": "Cog Kironùshrir",
+    "race": "dwarven"
+   },
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Medtob Oilearthen",
+    "here": true,
+    "id": 2234,
+    "name": "Medtob Uzolber",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "DisorderlyBehavior",
+   "victim": {
+    "english": "Kib Ringesteemed",
+    "here": true,
+    "id": 1930,
+    "name": "Kib Athelostath",
+    "race": "dwarven"
+   },
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Medtob Oilearthen",
+    "here": true,
+    "id": 2234,
+    "name": "Medtob Uzolber",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "DisorderlyBehavior",
+   "victim": {
+    "english": "Nil Romanceddikes",
+    "here": true,
+    "id": 1935,
+    "name": "Nil âbirimush",
+    "race": "dwarven"
+   },
+   "year": 161
+  },
+  {
+   "criminal": {
+    "english": "Medtob Oilearthen",
+    "here": true,
+    "id": 2234,
+    "name": "Medtob Uzolber",
+    "race": "dwarven"
+   },
+   "discovered": true,
+   "kind": "Vandalism",
+   "year": 161
+  }
+ ],
+ "government": "The Contained Chamber",
+ "local_posts": [
+  {
+   "code": "DUNGEON_MASTER",
+   "holder": {
+    "english": "Deduk Equalsabres",
+    "here": true,
+    "id": 3239,
+    "name": "Deduk Tinöthast",
+    "race": "dwarven"
+   },
+   "title": "dungeon master"
+  },
+  {
+   "code": "HAMMERER",
+   "holder": {
+    "english": "Mûthkat Routedrings",
+    "here": true,
+    "id": 1922,
+    "name": "Mûthkat Mözirathel",
+    "race": "dwarven"
+   },
+   "title": "hammerer"
+  },
+  {
+   "code": "CHAMPION",
+   "title": "champion"
+  },
+  {
+   "code": "BOOKKEEPER",
+   "holder": {
+    "english": "Cilob Catchtorch",
+    "here": true,
+    "id": 2920,
+    "name": "Cilob åkumlitast",
+    "race": "dwarven"
+   },
+   "title": "bookkeeper"
+  },
+  {
+   "code": "BROKER",
+   "holder": {
+    "english": "ùshrir Goldencruxes",
+    "here": true,
+    "id": 3433,
+    "name": "ùshrir Limulkifed",
+    "race": "dwarven"
+   },
+   "title": "broker"
+  },
+  {
+   "code": "CHIEF_MEDICAL_DWARF",
+   "holder": {
+    "english": "Tirist Fishroofs",
+    "here": true,
+    "id": 1864,
+    "name": "Tirist Tatloshcilob",
+    "race": "dwarven"
+   },
+   "title": "chief medical dwarf"
+  },
+  {
+   "code": "MANAGER",
+   "holder": {
+    "english": "èzum Townfords",
+    "here": true,
+    "id": 2982,
+    "name": "èzum Amostatul",
+    "race": "dwarven"
+   },
+   "title": "manager"
+  },
+  {
+   "code": "MAYOR",
+   "holder": {
+    "english": "Cog Holyquakes",
+    "here": true,
+    "id": 1897,
+    "name": "Cog Kironùshrir",
+    "race": "dwarven"
+   },
+   "title": "mayor"
+  },
+  {
+   "code": "EXPEDITION_LEADER",
+   "title": "expedition leader"
+  },
+  {
+   "code": "CAPTAIN_OF_THE_GUARD",
+   "holder": {
+    "english": "Deduk Boatlulled",
+    "here": true,
+    "id": 2943,
+    "name": "Deduk Koganìnal",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "captain of the guard"
+  },
+  {
+   "code": "SHERIFF",
+   "title": "sheriff"
+  },
+  {
+   "code": "MILITIA_COMMANDER",
+   "holder": {
+    "english": "Avuz Channeledweakness the Green Bravery of Cooperation",
+    "here": true,
+    "id": 2088,
+    "name": "Avuz Cattenothil Omerâtast Etnàr",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia commander"
+  },
+  {
+   "code": "MESSENGER",
+   "holder": {
+    "english": "Zuglar Craftsrains",
+    "here": true,
+    "id": 2661,
+    "name": "Zuglar Rigòthudar",
+    "race": "dwarven"
+   },
+   "title": "messenger"
+  },
+  {
+   "code": "MESSENGER",
+   "holder": {
+    "english": "Tirist Fishroofs",
+    "here": true,
+    "id": 1864,
+    "name": "Tirist Tatloshcilob",
+    "race": "dwarven"
+   },
+   "title": "messenger"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "Fath Factionworked",
+    "here": true,
+    "id": 2671,
+    "name": "Fath Uzlirducim",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "ùshrir Handlecrush",
+    "here": false,
+    "id": 3474,
+    "name": "ùshrir Erushôm",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "Deduk Tourgrowled",
+    "here": false,
+    "id": 3129,
+    "name": "Deduk Sigunûz",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "Udil Roperoasted",
+    "here": true,
+    "id": 3143,
+    "name": "Udil Godenibesh",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "Avuz Lockgorges",
+    "here": false,
+    "id": 3497,
+    "name": "Avuz Thakerib",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "holder": {
+    "english": "Monom Syruparches",
+    "here": true,
+    "id": 2069,
+    "name": "Monom Udibrovod",
+    "race": "dwarven"
+   },
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "squad": true,
+   "title": "militia captain"
+  },
+  {
+   "code": "MILITIA_CAPTAIN",
+   "squad": true,
+   "title": "militia captain"
+  }
+ ],
+ "mandates": [
+  {
+   "item": "GLOVES",
+   "left": 3,
+   "mode": "Make",
+   "noble": "Cog Kironùshrir \"Holyquakes\", mayor",
+   "total": 3
+  }
+ ],
+ "ok": true,
+ "orders": [
+  {
+   "frequency": "OneTime",
+   "job": "Process Plants",
+   "left": 0,
+   "total": 2
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Process Plants",
+   "left": 3,
+   "total": 10
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Weave Cloth",
+   "left": 3,
+   "total": 11
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Melt a Metal Object",
+   "left": 5,
+   "total": 30
+  },
+  {
+   "frequency": "OneTime",
+   "job": "MAKE_ENT13 INK3_BODY",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "MAKE_ENT13 INK3",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Process Plants",
+   "left": 5,
+   "total": 5
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Smelt Ore",
+   "left": 1,
+   "material": "native gold",
+   "total": 3
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Process Plants",
+   "left": 15,
+   "total": 15
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Dye Cloth",
+   "left": 3,
+   "total": 3
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Melt a Metal Object",
+   "left": 25,
+   "total": 25
+  },
+  {
+   "frequency": "OneTime",
+   "job": "BREW_DRINK_FROM_PLANT",
+   "left": 4,
+   "total": 21
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Weave Cloth",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Spin Thread",
+   "left": 11,
+   "total": 30
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Milk Creature",
+   "left": 21,
+   "total": 27
+  },
+  {
+   "frequency": "OneTime",
+   "job": "PROCESS_PLANT_TO_BAG",
+   "left": 3,
+   "total": 26
+  },
+  {
+   "frequency": "OneTime",
+   "job": "PROCESS_PLANT_TO_BAG",
+   "left": 5,
+   "total": 5
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Weave Cloth",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Cheese",
+   "left": 3,
+   "total": 10
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Spin Thread",
+   "left": 15,
+   "total": 15
+  },
+  {
+   "frequency": "OneTime",
+   "job": "BREW_DRINK_FROM_PLANT",
+   "left": 25,
+   "total": 25
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Ammo",
+   "left": 12,
+   "total": 27
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Ash",
+   "left": 5,
+   "total": 15
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Construct Bin",
+   "left": 1,
+   "total": 2
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Cage",
+   "left": 1,
+   "total": 2
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Construct Splint",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Milk Creature",
+   "left": 4,
+   "total": 5
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Mill Plants",
+   "left": 4,
+   "total": 17
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Bucket",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Barrel",
+   "left": 3,
+   "total": 3
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Mill Plants",
+   "left": 26,
+   "total": 26
+  },
+  {
+   "frequency": "OneTime",
+   "job": "MAKE_SOAP_FROM_TALLOW",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Ammo",
+   "left": 15,
+   "total": 15
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Construct Crutch",
+   "left": 4,
+   "total": 4
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Ash",
+   "left": 10,
+   "total": 10
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Totem",
+   "left": 4,
+   "total": 5
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Ammo",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Potash From Ash",
+   "left": 1,
+   "total": 4
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Construct Coffin",
+   "left": 2,
+   "material": "rock",
+   "total": 2
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Tool",
+   "left": 1,
+   "material": "rock",
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Shear Creature",
+   "left": 1,
+   "total": 1
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Totem",
+   "left": 5,
+   "total": 5
+  },
+  {
+   "frequency": "OneTime",
+   "job": "Make Lye",
+   "left": 2,
+   "total": 2
+  }
+ ],
+ "petitions": 0,
+ "relations": [
+  {
+   "kind": "SiteGovernment",
+   "name": "The Price of Clams",
+   "race": "dwarven",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Maroon Leopard",
+   "race": "dwarven",
+   "relation": "Peace"
+  },
+  {
+   "kind": "Civilization",
+   "name": "The Tender Seals",
+   "race": "elven",
+   "relation": "Peace"
+  },
+  {
+   "kind": "Civilization",
+   "name": "Fibis",
+   "race": "kobold",
+   "relation": "Peace"
+  },
+  {
+   "kind": "Civilization",
+   "name": "The Curse of Twinkling",
+   "race": "goblin",
+   "relation": "TotalWar"
+  },
+  {
+   "kind": "Civilization",
+   "name": "The Cradled Empires",
+   "race": "human",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Subordinate Business",
+   "race": "dwarven",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Seducer of Dimensions",
+   "race": "goblin",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Cradled Evil",
+   "race": "goblin",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Delightful Arch",
+   "race": "dwarven",
+   "relation": "Peace"
+  },
+  {
+   "kind": "SiteGovernment",
+   "name": "The Contained Chamber",
+   "race": "dwarven",
+   "relation": "Peace"
+  }
+ ],
+ "squads": [
+  {
+   "abroad": false,
+   "id": 21,
+   "members": [
+    {
+     "alive": true,
+     "english": "Deduk Boatlulled",
+     "here": true,
+     "id": 2943,
+     "kills": 3,
+     "leader": true,
+     "name": "Deduk Koganìnal",
+     "profession": "captain of the guard",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kogsak Paddleday the Random Daggers",
+     "here": true,
+     "id": 1867,
+     "kills": 53,
+     "name": "Kogsak Idenalod Serkiburist",
+     "profession": "Spearmaster",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tulon Metalwasp",
+     "here": true,
+     "id": 2333,
+     "kills": 5,
+     "name": "Tulon Keltathtak",
+     "profession": "Spearmaster",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kib Ringesteemed",
+     "here": true,
+     "id": 1930,
+     "kills": 9,
+     "name": "Kib Athelostath",
+     "profession": "Axedwarf",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Bëmbul Roomenjoyed",
+     "here": true,
+     "id": 1910,
+     "kills": 34,
+     "name": "Bëmbul Mosusnakas",
+     "profession": "Spearmaster",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Meng Churchworked the Speechless Style",
+     "here": true,
+     "id": 2310,
+     "kills": 18,
+     "name": "Meng Arekducim Mïshaktunur",
+     "profession": "Spearmaster",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Olon Mirrorfought the Cobalt Ink",
+     "here": true,
+     "id": 1962,
+     "kills": 31,
+     "name": "Olon ònulbardum Letmoslikot",
+     "profession": "Spearmaster",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Cog Holyquakes",
+     "here": true,
+     "id": 1897,
+     "kills": 11,
+     "name": "Cog Kironùshrir",
+     "profession": "mayor",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Zasit Scaldedglazes",
+     "here": true,
+     "id": 3135,
+     "kills": 5,
+     "name": "Zasit Cudïstfikod",
+     "profession": "Hammer Lord",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rakust Helmboulders",
+     "here": true,
+     "id": 1893,
+     "kills": 9,
+     "name": "Rakust Zonetur",
+     "profession": "Swordsdwarf",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 22,
+   "members": [
+    {
+     "alive": true,
+     "english": "Avuz Channeledweakness the Green Bravery of Cooperation",
+     "here": true,
+     "id": 2088,
+     "kills": 25,
+     "leader": true,
+     "name": "Avuz Cattenothil Omerâtast Etnàr",
+     "profession": "militia commander",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Udil Graniteclutch",
+     "here": true,
+     "id": 1886,
+     "kills": 7,
+     "name": "Udil Loloksholid",
+     "profession": "Administrator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Udib Templelashes",
+     "here": true,
+     "id": 1888,
+     "kills": 5,
+     "name": "Udib Mormeng",
+     "profession": "Administrator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Dumed Tomesmeetings",
+     "here": true,
+     "id": 2712,
+     "kills": 8,
+     "name": "Dumed Melbillar",
+     "profession": "Fishery Worker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tosid Daggertaught",
+     "here": true,
+     "id": 1981,
+     "kills": 5,
+     "name": "Tosid Uristamal",
+     "profession": "Miller",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Nil Romanceddikes",
+     "here": true,
+     "id": 1935,
+     "kills": 8,
+     "name": "Nil âbirimush",
+     "profession": "Bowyer",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "èrith Searropes",
+     "here": true,
+     "id": 2330,
+     "kills": 1,
+     "name": "èrith ûthirgoden",
+     "profession": "Scholar",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Stinthäd Hammerwinter",
+     "here": true,
+     "id": 1920,
+     "kills": 3,
+     "name": "Stinthäd Nilakath",
+     "profession": "Scholar",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kel Watergalley",
+     "here": true,
+     "id": 3434,
+     "kills": 0,
+     "name": "Kel Areldegël",
+     "profession": "Stoneworker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "åblel Founddoor",
+     "here": true,
+     "id": 2902,
+     "kills": 2,
+     "name": "åblel Atöltun",
+     "profession": "Planter",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 23,
+   "members": [
+    {
+     "alive": true,
+     "english": "Fath Factionworked",
+     "here": true,
+     "id": 2671,
+     "kills": 0,
+     "leader": true,
+     "name": "Fath Uzlirducim",
+     "profession": "militia captain",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Urist Cloutedwhipped",
+     "here": true,
+     "id": 1917,
+     "kills": 8,
+     "name": "Urist Zatambomrek",
+     "profession": "Woodcrafter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Mebzuth Ransackearthen",
+     "here": true,
+     "id": 3144,
+     "kills": 4,
+     "name": "Mebzuth Vudtharber",
+     "profession": "Siege Operator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Urdim Baldcrypt",
+     "here": true,
+     "id": 2407,
+     "kills": 3,
+     "name": "Urdim Rodermomuz",
+     "profession": "Planter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Dumed Clamtraded",
+     "here": true,
+     "id": 3440,
+     "kills": 2,
+     "name": "Dumed Odshithnish",
+     "profession": "Mason",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Mebzuth Gearthrower",
+     "here": true,
+     "id": 2078,
+     "kills": 3,
+     "name": "Mebzuth Olonarros",
+     "profession": "Weaver",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rimtar Catchnet",
+     "here": true,
+     "id": 3490,
+     "kills": 0,
+     "name": "Rimtar åkumkib",
+     "profession": "Siege Operator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ast Exitgates",
+     "here": true,
+     "id": 3536,
+     "kills": 0,
+     "name": "Ast Onrelinod",
+     "profession": "Trapper",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Bim Sackpillar",
+     "here": true,
+     "id": 3538,
+     "kills": 0,
+     "name": "Bim Fathobok",
+     "profession": "Leatherworker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Zefon Patternpulleys",
+     "here": true,
+     "id": 2764,
+     "kills": 6,
+     "name": "Zefon Lîlarbesmar",
+     "profession": "Poet",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 24,
+   "members": [
+    {
+     "english": "ùshrir Handlecrush",
+     "here": false,
+     "id": 3474,
+     "kills": 0,
+     "leader": true,
+     "name": "ùshrir Erushôm",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Onol Workedpets",
+     "here": true,
+     "id": 3450,
+     "kills": 0,
+     "name": "Onol Ducimbab",
+     "profession": "Wood Burner",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ustuth Copperhame",
+     "here": true,
+     "id": 3156,
+     "kills": 0,
+     "name": "Ustuth Gusilèzum",
+     "profession": "Bone Carver",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Edëm Woundriddles",
+     "here": true,
+     "id": 3540,
+     "kills": 0,
+     "name": "Edëm Oslannokgol",
+     "profession": "Hunter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rakust Siegegild",
+     "here": true,
+     "id": 1956,
+     "kills": 0,
+     "name": "Rakust Zokunoltar",
+     "profession": "Planter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Goden Shieldgrowl",
+     "here": true,
+     "id": 3137,
+     "kills": 0,
+     "name": "Goden Sodelûz",
+     "profession": "Wood Burner",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Doren Relicwing",
+     "here": true,
+     "id": 3498,
+     "kills": 0,
+     "name": "Doren Zanegfesh",
+     "profession": "Papermaker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Meng Tradetired",
+     "here": true,
+     "id": 3441,
+     "kills": 0,
+     "name": "Meng Nishkan",
+     "profession": "Soap Maker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rith Squareceiling",
+     "here": true,
+     "id": 2860,
+     "kills": 0,
+     "name": "Rith Vathsithïngiz",
+     "profession": "Engraver",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Led Voicelash",
+     "here": true,
+     "id": 3201,
+     "kills": 0,
+     "name": "Led Okolmeng",
+     "profession": "Tavern Keeper",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 25,
+   "members": [
+    {
+     "english": "Deduk Tourgrowled",
+     "here": false,
+     "id": 3129,
+     "kills": 0,
+     "leader": true,
+     "name": "Deduk Sigunûz",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Olon Punchpaddle",
+     "here": true,
+     "id": 3160,
+     "kills": 0,
+     "name": "Olon Nônubiden",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ducim Lanterntombs",
+     "here": true,
+     "id": 3430,
+     "kills": 0,
+     "name": "Ducim Udilrakust",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Urdim Minedesteems",
+     "here": true,
+     "id": 3432,
+     "kills": 0,
+     "name": "Urdim Avuzostath",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ilral Doortalons",
+     "here": true,
+     "id": 3435,
+     "kills": 0,
+     "name": "Ilral Tunkidet",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Doren Apexmountains",
+     "here": true,
+     "id": 3437,
+     "kills": 0,
+     "name": "Doren Lebesonol",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Lorbam Craftswhips",
+     "here": true,
+     "id": 3438,
+     "kills": 0,
+     "name": "Lorbam Rigòthbomrek",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Zulban Spiritbolted",
+     "here": true,
+     "id": 3439,
+     "kills": 0,
+     "name": "Zulban Ubalalåth",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Goden Calmrim",
+     "here": true,
+     "id": 3468,
+     "kills": 0,
+     "name": "Goden Betantirist",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rîsen Cobaltsavage",
+     "here": true,
+     "id": 3469,
+     "kills": 0,
+     "name": "Rîsen Letmosnoglesh",
+     "profession": "Recruit",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 26,
+   "members": [
+    {
+     "alive": true,
+     "english": "Udil Roperoasted",
+     "here": true,
+     "id": 3143,
+     "kills": 0,
+     "leader": true,
+     "name": "Udil Godenibesh",
+     "profession": "militia captain",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Limul Gorgecrafted",
+     "here": true,
+     "id": 3472,
+     "kills": 0,
+     "name": "Limul îgamrigòth",
+     "profession": "Bowyer",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Nomal Wheelvessel",
+     "here": true,
+     "id": 1959,
+     "kills": 0,
+     "name": "Nomal Koleral",
+     "profession": "Leatherworker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Atír Bitemachine",
+     "here": true,
+     "id": 3475,
+     "kills": 0,
+     "name": "Atír Nitigstâkud",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Dumed Keyfrills",
+     "here": true,
+     "id": 3476,
+     "kills": 0,
+     "name": "Dumed Edëmthîdas",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ilral Townpalm",
+     "here": true,
+     "id": 3477,
+     "kills": 0,
+     "name": "Ilral Amostkulin",
+     "profession": "Recruit",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tosid Boltwatched",
+     "here": true,
+     "id": 3489,
+     "kills": 1,
+     "name": "Tosid Alåthazin",
+     "profession": "Siege Operator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "èrith Mutedhandle",
+     "here": true,
+     "id": 3491,
+     "kills": 0,
+     "name": "èrith Rulerush",
+     "profession": "Cook",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Monom Rampartfords",
+     "here": true,
+     "id": 3492,
+     "kills": 0,
+     "name": "Monom Dîshmabatul",
+     "profession": "Woodcutter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Iden Castledrunken",
+     "here": true,
+     "id": 2268,
+     "kills": 0,
+     "name": "Iden Rimtarór",
+     "profession": "Farmer",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 0
+  },
+  {
+   "abroad": false,
+   "id": 27,
+   "members": [
+    {
+     "english": "Avuz Lockgorges",
+     "here": false,
+     "id": 3497,
+     "kills": 0,
+     "leader": true,
+     "name": "Avuz Thakerib",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Cog Torchyearlings",
+     "here": true,
+     "id": 3234,
+     "kills": 0,
+     "name": "Cog Litastbudam",
+     "profession": "Cook",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kadôl Stakequested",
+     "here": true,
+     "id": 3165,
+     "kills": 0,
+     "name": "Kadôl Atîsiseth",
+     "profession": "Planter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Alåth Twigwound",
+     "here": true,
+     "id": 3537,
+     "kills": 0,
+     "name": "Alåth Buzatoslan",
+     "profession": "Metalsmith",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Catten Sunkcrafts",
+     "here": true,
+     "id": 3496,
+     "kills": 0,
+     "name": "Catten Akmamrigòth",
+     "profession": "Leatherworker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "ònul Climaxbolts",
+     "here": true,
+     "id": 3539,
+     "kills": 0,
+     "name": "ònul Liralåth",
+     "profession": "Pump Operator",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tholtig Dashsmiths",
+     "here": true,
+     "id": 3238,
+     "kills": 0,
+     "name": "Tholtig Rutodeshtân",
+     "profession": "Planter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kikrost Paperravens",
+     "here": true,
+     "id": 3541,
+     "kills": 0,
+     "name": "Kikrost Monomtoltot",
+     "profession": "Poet",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kadol Circlefences",
+     "here": true,
+     "id": 3543,
+     "kills": 0,
+     "name": "Kadol Oshurustuth",
+     "profession": "Planter",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 1
+  },
+  {
+   "abroad": false,
+   "id": 28,
+   "members": [
+    {
+     "alive": true,
+     "english": "Monom Syruparches",
+     "here": true,
+     "id": 2069,
+     "kills": 0,
+     "leader": true,
+     "name": "Monom Udibrovod",
+     "profession": "militia captain",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Lorbam Rooftouches",
+     "here": true,
+     "id": 2892,
+     "kills": 6,
+     "name": "Lorbam Cilobtat",
+     "profession": "Tanner",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Moldath Rimfortunes",
+     "here": true,
+     "id": 2502,
+     "kills": 4,
+     "name": "Moldath Tiristakam",
+     "profession": "Tavern Keeper",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tun Channellost",
+     "here": true,
+     "id": 3494,
+     "kills": 0,
+     "name": "Tun Cattenuleng",
+     "profession": "Papermaker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Tulon Bootnuts",
+     "here": true,
+     "id": 3447,
+     "kills": 0,
+     "name": "Tulon Cogishlum",
+     "profession": "Stoneworker",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Rigòth Flashedclasp",
+     "here": true,
+     "id": 3470,
+     "kills": 0,
+     "name": "Rigòth Asizdodók",
+     "profession": "Spinner",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Obok Bankgold",
+     "here": true,
+     "id": 3200,
+     "kills": 0,
+     "name": "Obok Gériglimul",
+     "profession": "Siege Engineer",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Kivish Craftkeepers",
+     "here": true,
+     "id": 3235,
+     "kills": 0,
+     "name": "Kivish Rigòthzuden",
+     "profession": "Carpenter",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Ustuth Gearedstroke",
+     "here": true,
+     "id": 3237,
+     "kills": 0,
+     "name": "Ustuth Olonsat",
+     "profession": "Furnace Operator",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 1
+  },
+  {
+   "abroad": false,
+   "id": 29,
+   "members": [
+    {
+     "alive": true,
+     "english": "Kûbuk Rakedstake",
+     "here": true,
+     "id": 2901,
+     "kills": 4,
+     "name": "Kûbuk Borushatîs",
+     "profession": "Hammerdwarf",
+     "race": "dwarven"
+    },
+    {
+     "alive": true,
+     "english": "Zuglar Goldrift",
+     "here": true,
+     "id": 1872,
+     "kills": 9,
+     "name": "Zuglar Limulvukrig",
+     "profession": "Mace Lord",
+     "race": "dwarven"
+    }
+   ],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 8
+  },
+  {
+   "abroad": false,
+   "id": 30,
+   "members": [],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 10
+  },
+  {
+   "abroad": false,
+   "id": 31,
+   "members": [],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 10
+  },
+  {
+   "abroad": false,
+   "id": 32,
+   "members": [],
+   "orders": [],
+   "routine": "Staggered training",
+   "vacancies": 10
+  }
+ ]
 }
