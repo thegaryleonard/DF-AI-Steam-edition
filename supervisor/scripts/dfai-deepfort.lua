@@ -250,6 +250,25 @@ local function dug(c)
     return n
 end
 
+-- dig priority 1 (as quickfort sets it) when the fort has no water that
+-- lasts: the stair to the lake is 100 levels at Wetpage, and at the default
+-- priority the few healthy miners always found a nearer dig job first
+local urgent = false
+local function set_priority(x, y, z)
+    if not urgent then return end
+    local b = dfhack.maps.getTileBlock(x, y, z)
+    if not b then return end
+    local ev
+    for _, v in ipairs(b.block_events) do
+        if v:getType() == df.block_square_event_type.designation_priority then ev = v break end
+    end
+    if not ev then
+        b.block_events:insert('#', {new = df.block_square_event_designation_priorityst})
+        ev = b.block_events[#b.block_events - 1]
+    end
+    ev.priority[x % 16][y % 16] = 1000
+end
+
 local function designate(c)
     for _, p in ipairs(corridor_tiles(c)) do
         local a = attrs(p[1], p[2], c.z)
@@ -271,24 +290,6 @@ local function thirsty_fort()
     return h.froze or h.lasting == 0
 end
 
--- dig priority 1 (as quickfort sets it) when the fort has no water that
--- lasts: the stair to the lake is 100 levels at Wetpage, and at the default
--- priority the few healthy miners always found a nearer dig job first
-local urgent = false
-local function set_priority(x, y, z)
-    if not urgent then return end
-    local b = dfhack.maps.getTileBlock(x, y, z)
-    if not b then return end
-    local ev
-    for _, v in ipairs(b.block_events) do
-        if v:getType() == df.block_square_event_type.designation_priority then ev = v break end
-    end
-    if not ev then
-        b.block_events:insert('#', {new = df.block_square_event_designation_priorityst})
-        ev = b.block_events[#b.block_events - 1]
-    end
-    ev.priority[x % 16][y % 16] = 1000
-end
 -- dig jobs already made from our marks go first too
 local function hurry_jobs(tiles)
     if not urgent then return end
