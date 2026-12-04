@@ -377,27 +377,18 @@ void Stocks::update_ingots(color_ostream & out)
 // half day and the mood pass released them again, so none stayed fetchable.
 static bool mood_wants_body_part()
 {
-    for (auto u : world->units.active)
+    // Count by quantity (mood_open_job_items): Ablel's bone carver wanted
+    // "[bone] [body_part] x3", and once ONE bone was attached the old
+    // any-item-attached check switched this guard off, so the pass re-dumped
+    // 7-8 skeletons twice a game day and the mood pass released them again.
+    std::vector<df::job_item *> open;
+    mood_open_job_items(open);
+    for (auto ji : open)
     {
-        if (u->mood < mood_type::Fey || u->mood > mood_type::Fell)
+        if (ji->item_type != item_type::NONE && ji->item_type != item_type::CORPSEPIECE && ji->item_type != item_type::CORPSE)
             continue;
-        auto job = u->job.current_job;
-        if (!job)
-            continue;
-        for (size_t idx = 0; idx < job->job_items.elements.size(); idx++)
-        {
-            auto ji = job->job_items.elements[idx];
-            if (ji->item_type != item_type::NONE && ji->item_type != item_type::CORPSEPIECE && ji->item_type != item_type::CORPSE)
-                continue;
-            if (!ji->flags2.bits.body_part && !ji->flags2.bits.bone && !ji->flags2.bits.shell && !ji->flags2.bits.horn && !ji->flags2.bits.pearl && !ji->flags2.bits.ivory_tooth)
-                continue;
-            bool have = false;
-            for (auto ref : job->items)
-                if (ref && ref->job_item_idx == int32_t(idx))
-                    have = true;
-            if (!have)
-                return true;
-        }
+        if (ji->flags2.bits.body_part || ji->flags2.bits.bone || ji->flags2.bits.shell || ji->flags2.bits.horn || ji->flags2.bits.pearl || ji->flags2.bits.ivory_tooth)
+            return true;
     }
     return false;
 }

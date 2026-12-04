@@ -185,6 +185,18 @@ probe that shows it, and what "fixed" looks like.
    cheated 173-09-23) cancelled 104 times per 5000 lines; mood code should
    cheat raw glass at once when no sand-bearing item exists (skill rule)
    and close its own orders once the item is attached or the mood ends.
+   Run 16: (b) DONE (see Done). Gamelog 17317466..+11200 (174) top cancels:
+   Cut sardonyx (needs rough sardonyx) 179, Dye cloth amber 175, Plant seeds
+   cave wheat 172 (+ rock nuts 64, sweet pod 52, dimple cup 24, plump helmet
+   21), Make raw green glass 169 (Ingiz's mason mood 174-07 again waited a
+   day before the cheat, thirst 28085), Forge copper gauntlets "Needs N
+   copper bars" 95 (not dfai-armory's: it orders weapons; find the C++
+   armor queue - same over-promised-bars bug as 11b?). Next: the gauntlets
+   (system), then the mood glass orders (a).
+13. **Livestock starving (run 16).** Year 174 at Chantedink: a yak cow and
+   a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
+   assigned grazers per Pen zone (livestock.md), dfai-pastures status.
+   Fixed: no tame HUNGER deaths in a year.
 12. **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
    Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
@@ -195,6 +207,17 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Corpse dumping vs mood release, take 2 (run 16, C++ built, NOT
+  swapped).** Run 12's guard counted a job item as filled once ANY item was
+  attached: Ablel's bone carver ("[bone] [body_part] x3", 174-02-13..16)
+  got 1 bone, the guard switched off, and Stocks::update_corpses re-dumped
+  7-8 skeletons twice a game day while the mood pass released them (10
+  release passes, 1-8 items each, in 4 days). Fix: mood_wants_body_part
+  uses the quantity-aware mood_open_job_items (stocks_update.cpp). Swap at
+  the next window (after ~18:25 on 2026-12-04). Probe at the next bone
+  mood with quantity > 1: no "stocks: dump CORPSE" lines between its
+  "[MOOD] released" lines.
 
 - **Planned-site clearing vs mood release (run 13, C++ built, NOT swapped).**
   clear_build_sites (population.cpp, daily) dumped a boulder lying on a
@@ -254,7 +277,10 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
-- Corpse dumping vs mood release (run 12, swapped run 14): during Libash's
+- dfai-armory bronze weapon orders over-promised (run 15 -> run 16): gamelog
+  from the run-15 baseline (17317466) +11200 lines holds 0 "Forge bronze"
+  cancels (before: ~190 per 5000 lines). Only combat lines mention bronze.
+- (REOPENED run 16: quantity bug, see Waiting) Corpse dumping vs mood release (run 12, swapped run 14): during Libash's
   bone mood (173-09-22..10-01) df-ai.log has 0 "stocks: dump" lines (Id's
   mood before the fix: 147 dumps / 79 releases in 40 days). 23 "[MOOD]
   released ... [bone] [body_part]" lines remained, 1-2 items per pass, with
