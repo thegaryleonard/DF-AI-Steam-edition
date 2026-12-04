@@ -104,6 +104,20 @@ command_result AI::startup(color_ostream & out)
             debug(out, "disabled DFHack autotraining (df-ai manages squads itself)");
         }
     }
+    // Hand DFHack's own tools the jobs they do (audit, 2026-12-03): each was
+    // on alongside df-ai doing the same thing, and some undid each other
+    // (df-ai unsuspended every job suspendmanager had suspended to keep
+    // builders off unfinished walls). df-ai keeps the crops (it plans them
+    // round brewing and cloth), so autofarm goes off; tailor does clothes, so
+    // autoclothing goes off.
+    if (config.dfhack_handoff)
+    {
+        for (auto t : {"suspendmanager", "autochop", "autobutcher", "tailor", "autoslab"})
+            Core::getInstance().runCommand(out, std::string("enable ") + t);
+        for (auto t : {"autofarm", "autoclothing"})
+            Core::getInstance().runCommand(out, std::string("disable ") + t);
+        debug(out, "handed to DFHack: unsuspending (suspendmanager), tree felling (autochop), livestock culling (autobutcher), clothing (tailor), ghosts' slabs (autoslab)");
+    }
     if (res == CR_OK)
         res = pop.startup(out);
     if (res == CR_OK && config.manage_labors == "game")

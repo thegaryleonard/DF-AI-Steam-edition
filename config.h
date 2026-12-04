@@ -34,6 +34,10 @@ struct Config
     bool allow_pause;
     bool direct_trade;
     bool manage_justice;
+    // jobs DFHack 53 tools now do (suspendmanager, autochop, autobutcher,
+    // tailor, autoslab) are left to them: df-ai enables them and stops doing
+    // the same work itself, so the two don't undo each other
+    bool dfhack_handoff;
     bool random_embark;
     std::string random_embark_world;
     int32_t world_size;

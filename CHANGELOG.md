@@ -1,5 +1,13 @@
 # Unreleased
 
+- Modernized: jobs DFHack 53's own tools do are left to them (new df-ai.json setting `dfhack_handoff`, on by default). df-ai enables the tools and stops doing the same work, so the two no longer undo each other:
+  - Unsuspending jobs: DFHack suspendmanager. df-ai's original code unsuspended every suspended job each pass, undoing suspendmanager's holds on walls that would trap their builders and on jobs waiting for materials.
+  - Felling trees for wood: DFHack autochop (160-200 logs). df-ai still marks trees for a moody dwarf who needs logs.
+  - Herd sizes: DFHack autobutcher. df-ai still places grazers, culls when no pasture has grass, and slaughters half-trained wild animals.
+  - Clothing: DFHack tailor. df-ai's clothes orders and DFHack autoclothing are off.
+  - Ghosts' memorial slabs: DFHack autoslab.
+  - Crops stay with df-ai; DFHack autofarm is switched off.
+- Squad weapons: DF assigns uniform items itself since v50. df-ai now drops a weapon from a uniform only when it is gone, or held by the dead or an outsider, not when a fellow dwarf has it. That had made 300+ "dropped weapon" lines a day.
 - Overseer's Desk: a new Systems audit page.
   - It lists every module behind the fort: the C++ plugin files, the Lua scripts and the supervisor's Python.
   - For each one it shows what it does and whether it is original df-ai (unchanged, changed or heavily changed, measured against Ben Lubar's last upstream commit) or new in the port. It also shows the commits that changed it and its tunable constants.

@@ -440,6 +440,11 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
     case stock_item::clothes_legs:
     case stock_item::clothes_torso:
     {
+        if (config.dfhack_handoff)
+        {
+            reason << "left to DFHack tailor";
+            return;
+        }
         queue_need_clothes(out, what, reason);
         return;
     }
@@ -928,6 +933,11 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         if (amount > 30)
             amount = 30;
 
+        if (config.dfhack_handoff)
+        {
+            reason << "left to DFHack autochop";   // it keeps 160-200 logs
+            return;
+        }
         last_cutpos = cuttrees(out, amount / 6 + 1, reason);
 
         return;

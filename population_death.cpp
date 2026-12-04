@@ -96,7 +96,8 @@ void Population::update_deads(color_ostream & out)
     {
         if (u->flags3.bits.ghostly)
         {
-            ai.stocks.queue_slab(out, u->hist_figure_id);
+            if (!config.dfhack_handoff) // DFHack autoslab engraves them
+                ai.stocks.queue_slab(out, u->hist_figure_id);
         }
         else if (Units::isDead(u) && Units::isOwnGroup(u) && std::find_if(world->buildings.other[buildings_other_id::ZONE_TOMB].begin(), world->buildings.other[buildings_other_id::ZONE_TOMB].end(),
             [u](df::building *b) -> bool

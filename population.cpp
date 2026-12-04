@@ -723,6 +723,11 @@ void Population::update_citizenlist(color_ostream & out)
 
 void Population::update_jobs(color_ostream &)
 {
+    // DFHack suspendmanager does this with sense: it keeps suspended the
+    // jobs that would wall a builder in or are waiting on materials, which
+    // this blanket unsuspend kept undoing
+    if (config.dfhack_handoff)
+        return;
     for (auto j = world->jobs.list.next; j; j = j->next)
     {
         if (j->item->flags.bits.suspend && !j->item->flags.bits.repeat)

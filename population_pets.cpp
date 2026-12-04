@@ -302,7 +302,8 @@ void Population::update_pets(color_ostream & out)
                 u->profession != profession::TRAINED_WAR && // not trained
                 u->relationship_ids[unit_relationship_type::Pet] == -1) // not owned
             {
-                if (std::find_if(u->body.wounds.begin(), u->body.wounds.end(), [](df::unit_wound *w) -> bool { return std::find_if(w->parts.begin(), w->parts.end(), [](df::unit_wound_layerst *p) -> bool { return p->flags2.bits.gelded; }) != w->parts.end(); }) != u->body.wounds.end() || cst->sex == pronoun_type::it)
+                // (herd sizes are DFHack autobutcher's job when handed off)
+                if (!config.dfhack_handoff && (std::find_if(u->body.wounds.begin(), u->body.wounds.end(), [](df::unit_wound *w) -> bool { return std::find_if(w->parts.begin(), w->parts.end(), [](df::unit_wound_layerst *p) -> bool { return p->flags2.bits.gelded; }) != w->parts.end(); }) != u->body.wounds.end() || cst->sex == pronoun_type::it))
                 {
                     // animal can't reproduce, can't work, and will provide maximum butchering reward. kill it.
                     u->flags2.bits.slaughter = true;
@@ -452,6 +453,8 @@ void Population::update_pets(color_ostream & out)
 
     for (auto & cst : forSlaughter)
     {
+        if (config.dfhack_handoff)
+            break; // DFHack autobutcher keeps the herds (4 females, 2 males per age group)
         // we have reproductively viable animals, but there are more than 3 of
         // this sex (full-grown). kill the oldest ones for meat/leather/bones.
 

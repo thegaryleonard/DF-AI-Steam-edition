@@ -986,6 +986,21 @@ void Population::arm_soldiers(color_ostream & out)
                         df::item *it = df::item::find(id);
                         if (it && weapon_usable_by(it, soldier))
                             continue;
+                        // DF hands out and swaps uniform items itself since
+                        // v50. Only a weapon that is gone, or held by the
+                        // dead or by an outsider (a goblin's loot), is
+                        // dropped; one in a fellow dwarf's hands is DF's to
+                        // sort out (dropping those made 300+ log lines a day
+                        // and kept soldiers' weapons churning)
+                        if (it)
+                        {
+                            df::unit *h = Items::getHolderUnit(it);
+                            if (!h)
+                                if (auto c = Items::getContainer(it))
+                                    h = Items::getHolderUnit(c);
+                            if (!h || (!Units::isDead(h) && Units::isCitizen(h)))
+                                continue;
+                        }
                         vector_erase_at(spec->assigned, i);
                         i--;
                         erase_from_vector(pos->equipment.assigned_items, id);

@@ -1,5 +1,5 @@
 {
- "generated_from": "fe421cf 2026-12-03 deploy.sh: rebuild the audit catalog with a native path",
+ "generated_from": "1b72589 2026-12-03 Systems audit: does DF v50+/DFHack 53 now cover each original df-ai module (keep / conflict / partly covered / handed off)",
  "base": "a53ad0c 2022-10-10 Ben Lubar: update for r7",
  "origin_note": "Original = df-ai as it stood at the last upstream commit a53ad0c 2022-10-10 Ben Lubar: update for r7 (jj's 2012 AI, C++ port and upkeep by Ben Lubar). New = written for this DF 53 port.",
  "modules": [
@@ -10,7 +10,7 @@
     "ai.cpp",
     "ai.h"
    ],
-   "lines": 474,
+   "lines": 488,
    "added": 77,
    "removed": 108,
    "orig_lines": 505,
@@ -288,7 +288,7 @@
     "config.cpp",
     "config.h"
    ],
-   "lines": 239,
+   "lines": 249,
    "added": 61,
    "removed": 92,
    "orig_lines": 270,
@@ -299,7 +299,7 @@
     "note": "Infrastructure of the plugin itself; nothing to replace."
    },
    "origin": "original, changed",
-   "changed_pct": 26,
+   "changed_pct": 24,
    "commits": {
     "count": 4,
     "recent": [
@@ -1437,15 +1437,15 @@
     "population.cpp",
     "population.h"
    ],
-   "lines": 2472,
+   "lines": 2477,
    "added": 533,
    "removed": 33,
    "orig_lines": 1972,
    "area": "Population",
    "what": "Citizens: the census, labors, jobs left suspended, caged prisoners, locations (taverns, temples, libraries, hospitals).",
    "coverage": {
-    "verdict": "conflict",
-    "note": "Mixed. Census, locations and caged prisoners: still needed. Labors: already handed to the game's work details. Its job unsuspender (update_jobs) unsuspends EVERY suspended job each pass, undoing DFHack suspendmanager (on), which suspends walls that would trap builders, and buildingplan's jobs waiting for materials."
+    "verdict": "handed-off",
+    "note": "Census, locations and caged prisoners: still needed. Labors: handed to the game's work details. The job unsuspender (update_jobs), which undid DFHack suspendmanager's deliberate suspensions (walls that would trap builders, jobs waiting on materials), is now off: suspendmanager does it (dfhack_handoff)."
    },
    "origin": "original, changed",
    "changed_pct": 22,
@@ -1521,15 +1521,15 @@
    "files": [
     "population_death.cpp"
    ],
-   "lines": 184,
+   "lines": 185,
    "added": 85,
    "removed": 12,
    "orig_lines": 111,
    "area": "Population",
    "what": "The dead: burials, ghosts, memorials.",
    "coverage": {
-    "verdict": "conflict",
-    "note": "Partly covered: DF buries the dead in tomb zones itself, DFHack burial/preserve-tombs help, and DFHack autoslab (on) engraves slabs for ghosts while df-ai also queues them."
+    "verdict": "handed-off",
+    "note": "Ghosts' memorial slabs are now DFHack autoslab's (dfhack_handoff); df-ai still makes sure a cemetery is dug and tombs exist."
    },
    "origin": "original, changed",
    "changed_pct": 46,
@@ -1648,7 +1648,7 @@
    "files": [
     "population_military.cpp"
    ],
-   "lines": 2796,
+   "lines": 2811,
    "added": 1968,
    "removed": 473,
    "orig_lines": 1301,
@@ -1954,15 +1954,15 @@
    "files": [
     "population_pets.cpp"
    ],
-   "lines": 561,
+   "lines": 564,
    "added": 271,
    "removed": 48,
    "orig_lines": 338,
    "area": "Population",
    "what": "Animals: pets, butchering, pastures and grazing rebalance.",
    "coverage": {
-    "verdict": "conflict",
-    "note": "Overlaps: DFHack autobutcher (on, 4 females/2 males per age group) culls livestock while df-ai also marks animals for slaughter; autonestbox and nestboxes (on) do the egg-layers; logistics autoretrain can keep part-trained young. Pasture placement is still needed."
+    "verdict": "handed-off",
+    "note": "Herd sizes are now DFHack autobutcher's (4 females, 2 males per age group; dfhack_handoff). df-ai still places grazers in pastures, culls only when no pasture has grass, and slaughters half-trained wild animals."
    },
    "origin": "original, heavily changed",
    "changed_pct": 48,
@@ -2233,8 +2233,8 @@
    "area": "Stocks",
    "what": "Weapons and armor for the squads.",
    "coverage": {
-    "verdict": "conflict",
-    "note": "Clothing is done three times: DFHack tailor (on), DFHack autoclothing (on) and df-ai's clothes orders. Weapons and armor: DFHack orders library/military and the port's dfai-armory."
+    "verdict": "handed-off",
+    "note": "Clothing is now DFHack tailor's alone (df-ai's clothes orders and autoclothing are off; dfhack_handoff). Weapons and armor: still df-ai and the port's dfai-armory."
    },
    "origin": "original, changed",
    "changed_pct": 18,
@@ -2287,8 +2287,8 @@
    "area": "Stocks",
    "what": "Farm plots and crops.",
    "coverage": {
-    "verdict": "conflict",
-    "note": "Two conflicts: DFHack autofarm (on, 50 of each crop) and df-ai both set the crop on every farm plot (last writer wins); DFHack autochop (on, 160-200 logs) and df-ai's cuttrees both mark trees. Seeds: seedwatch (on)."
+    "verdict": "handed-off",
+    "note": "Crops stay df-ai's (it plans them round brewing and cloth); DFHack autofarm is switched off. Tree felling for wood is DFHack autochop's (160-200 logs; dfhack_handoff); df-ai still fells trees for a moody dwarf. Seeds: seedwatch."
    },
    "origin": "original",
    "changed_pct": 3,
@@ -2436,7 +2436,7 @@
    "files": [
     "stocks_queue.cpp"
    ],
-   "lines": 1424,
+   "lines": 1434,
    "added": 260,
    "removed": 33,
    "orig_lines": 1197,
@@ -6283,8 +6283,13 @@
    "detail": "For each module: what it does, whether it is original df-ai (jj's 2012 Ruby\nAI as ported to C++ by Ben Lubar; the last upstream commit is BASE) or new\nwork from this port, how much of an original file has changed since, the\ncommits that changed it, and its tunable constants. Live values (each\nscript's status line, saved state and whether its loop is running; the\ndf-ai and supervisor settings) are added by overseer.py at request time.\n\nRun from the repo root after changing modules:  python supervisor/tools/audit_catalog.py",
    "lines": 285,
    "commits": {
-    "count": 1,
+    "count": 2,
     "recent": [
+     {
+      "id": "1b72589",
+      "date": "2026-12-03",
+      "what": "Systems audit: does DF v50+/DFHack 53 now cover each original df-ai module (keep / conflict / partly covered / handed off)"
+     },
      {
       "id": "d5ed9ec",
       "date": "2026-12-03",
@@ -6409,8 +6414,13 @@
    "detail": "",
    "lines": 1525,
    "commits": {
-    "count": 6,
+    "count": 7,
     "recent": [
+     {
+      "id": "1b72589",
+      "date": "2026-12-03",
+      "what": "Systems audit: does DF v50+/DFHack 53 now cover each original df-ai module (keep / conflict / partly covered / handed off)"
+     },
      {
       "id": "d5ed9ec",
       "date": "2026-12-03",
@@ -6435,11 +6445,6 @@
       "id": "5857007",
       "date": "2026-10-31",
       "what": "Desk: blueprint previews drawn from the file (thumbnail per blueprint; click for a big view with layer toggles, level tabs, legend and hover names). /bppreview.json reads only files on quickfort's list, inside the blueprints folder"
-     },
-     {
-      "id": "268758e",
-      "date": "2026-10-31",
-      "what": "Overseer's Desk redesign: sidebar app with header stats, KPI tiles + sparklines, 6 trend charts (6h/24h/7d), order cards with status badges and toasts, in-page confirm dialogs; old card stack kept at /classic"
      }
     ]
    }
