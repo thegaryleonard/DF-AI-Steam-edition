@@ -146,6 +146,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Jailed for a petty crime, died of thirst (run 8).** Meng (bookkeeper)
+  was accused of a production order violation (mayor's mandate) 166-07-21,
+  df-ai convicted him through the Justice menu (manage_justice), with no
+  hammerer (run 5) the sentence was jail: "cancels Link a building to
+  trigger: In Custody", later "Drink: Caged", dead of thirst 166-11-28 in a
+  cage at 31,27,173. Udil (broker) was convicted the same way 167-01-09
+  (56 days). Fix 1 (C++, built, NOT swapped: next window after
+  2026-12-04 10:30): population_justice.cpp `petty_crime()` - order/mandate
+  violations, disorderly, vandalism, building destruction are never tried.
+  Probe after swap: no "[Crime] Convicting" line for those crime types;
+  `justice` list empty of them. Fix 2 (Lua, live): `dfai-prison-watch`
+  (onMapLoad) commutes a living citizen's remaining prison time once
+  thirst > 25000 or hunger > 50000. Live: it pardoned Udil at thirst 25108
+  (he had not been caged yet), and he drank within ~4000 ticks (2295).
+  Still to see: a caged prisoner who is fed normally stays jailed.
+
 - **Dig stall (was Open 0b), run 4.** Cause: plain dig jobs starve in a
   small fort (17 citizens, every miner also farms and hauls; ~40 job types
   are do_now via `prioritize`, plus our scripts). Probes: fresh
@@ -189,6 +205,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Conflicts found
 
+- population_nobles.cpp no-hammerer (run 5) vs population_justice.cpp
+  manage_justice convicting every crime: with no hammerer every sentence is
+  jail, and nobody in a small bedridden fort waters the prisoner. 1 death
+  (Meng, thirst, caged), 1 more convict (Udil) pardoned at thirst 25108.
+  Fix: petty crimes never tried (run 8, not swapped) + dfai-prison-watch.
 - population_nobles.cpp laid-up release vs AssignNobles/FillSeats re-appoint
   (broker, manager posts): 68 release+re-appoint pairs in year 165 -> ?
   (run 6, not swapped yet).

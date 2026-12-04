@@ -451,6 +451,32 @@ static void flush_conviction_log(color_ostream & out, AI & ai)
     conviction_log.clear();
 }
 
+// Petty crimes are never taken to trial (Ralph run 8). With no hammerer
+// (population_nobles.cpp no longer fills that seat) every sentence is jail
+// time, and a jailed dwarf drinks only what someone carries to him: in a
+// small or bedridden fort nobody does. Wetpage's bookkeeper was convicted of
+// ignoring the mayor's production mandate, caged, and died of thirst
+// (166-11-28). Mandate and order violations, disorderly conduct, vandalism
+// and tantrum damage cost the fort a worker for weeks and can kill him; an
+// untried crime costs nothing. Real harm (murder, theft, vampires, spies,
+// kidnapping, treason, bribery, embezzlement) is still tried.
+static bool petty_crime(df::crime_type mode)
+{
+    switch (mode)
+    {
+    case df::crime_type::ProductionOrderViolation:
+    case df::crime_type::ExportViolation:
+    case df::crime_type::JobOrderViolation:
+    case df::crime_type::ConspiracyToSlowLabor:
+    case df::crime_type::DisorderlyBehavior:
+    case df::crime_type::BuildingDestruction:
+    case df::crime_type::Vandalism:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static void start_conviction(color_ostream & out, AI & ai, df::crime *crime, df::unit *criminal, const std::string & accusation)
 {
     if (conviction_handle || conviction_failed.count(crime->id) || crime->site != plotinfo->site_id)
@@ -699,7 +725,7 @@ void Population::update_crimes(color_ostream & out)
             ai.debug(out, "[Crime] New crime discovered: " + AI::describe_unit(criminal) + " is accused of " + accusation + with_victim + ".");
         }
 
-        if (config.manage_justice && crime->flags.bits.needs_trial && criminal && !convicted)
+        if (config.manage_justice && crime->flags.bits.needs_trial && criminal && !convicted && !petty_crime(crime->mode))
         {
             start_conviction(out, ai, crime, criminal, accusation + with_victim);
         }

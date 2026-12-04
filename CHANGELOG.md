@@ -1,5 +1,6 @@
 # Unreleased
 
+- Justice: df-ai no longer takes petty crimes to trial (ignoring a noble's production mandate or a job order, disorderly conduct, vandalism, tantrum damage). With no hammerer every sentence is jail, and a jailed dwarf only drinks what others carry to him: Wetpage's bookkeeper was jailed for ignoring the mayor's mandate and died of thirst in his cage. Murder, theft and other real crimes are still tried. New safety net `dfai-prison-watch`: a citizen serving prison time who gets thirsty or hungry has the rest of the sentence commuted.
 - Gate: the curtain wall's drawbridge now gets a real lever a few tiles inside the gate, built and linked by the fort's mechanics, and a dwarf pulls it to shut or open the gate. The pull is held while anyone stands in the gateway. The old no-lever switch is kept only as a logged fallback for an outnumbered fort whose lever wasn't pulled in time.
 - Nobles: a bookkeeper, manager or broker laid up in bed for 3 days loses the post to someone fit, but the seat filler then handed it straight back to the same bedridden dwarf (68 times in one year at Wetpage). Dwarves who are down are no longer candidates for a post.
 
