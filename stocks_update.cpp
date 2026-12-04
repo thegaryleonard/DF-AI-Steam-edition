@@ -8,6 +8,7 @@
 #include "df/building_slabst.h"
 #include "df/building_stockpilest.h"
 #include "df/historical_figure.h"
+#include "df/item_body_component.h"
 #include "df/item_plant_growthst.h"
 #include "df/item_plantst.h"
 #include "df/item_slabst.h"
@@ -424,8 +425,22 @@ void Stocks::update_corpses(color_ostream & out)
     bool keep_parts = mood_wants_body_part();
     for (auto i : world->items.other[items_other_id::ANY_CORPSE])
     {
-        if (keep_parts && i->getType() == item_type::CORPSEPIECE && !i->flags.bits.dump)
-            continue;
+        // A whole skeleton is a CORPSE, not a CORPSEPIECE: Id's possessed
+        // potter wanted "[bone] [body_part]" while this pass re-dumped a
+        // rhesus macaque skeleton and the mood pass released it again, 79
+        // times in 40 days, until thirst 33033 forced a hand carry. Keep any
+        // corpse or part made of a hard material a mood can use.
+        if (keep_parts && !i->flags.bits.dump)
+        {
+            if (i->getType() == item_type::CORPSEPIECE)
+                continue;
+            if (auto bc = virtual_cast<df::item_body_component>(i))
+            {
+                auto & cf = bc->corpse_flags.bits;
+                if (cf.bone || cf.shell || cf.horn || cf.pearl || cf.tooth || cf.skull)
+                    continue;
+            }
+        }
         int16_t race = -1;
         int16_t caste = -1;
         df::historical_figure *hf = nullptr;

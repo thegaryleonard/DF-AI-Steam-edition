@@ -143,7 +143,10 @@ probe that shows it, and what "fixed" looks like.
    crashlogs with a dfhack-run in flight. Fixed: our callers check the
    screen is the fort map first.
 9. **Embark half-layout untested.** Next new fort only.
-10. **Fishery vent waits forever for a metal bar.** `[VENT] no free metal
+10. (run 12: the wait resolved itself at 171-01-27 once the smelter made
+   bronze: "[VENT] floor bars over the vent of workshop (Fishery)". 919
+   daily wait lines before that. Left: log the wait once, not daily; low.)
+   **Fishery vent waits forever for a metal bar.** `[VENT] no free metal
    bar for the floor bars over workshop (Fishery)` logged daily for 11
    months at Chantedink (275 lines; 600 by run 11, 170-02): no bars, nothing notices. Probe: count
    of those lines, free METAL bars. Fixed: the vent gets covered another
@@ -151,6 +154,18 @@ probe that shows it, and what "fixed" looks like.
    for one bar), or the wait is reported once.
 
 ## Waiting to verify
+
+- **Corpse dumping vs mood release (run 12, C++ built, NOT swapped).**
+  Stocks::update_corpses re-dumped a rhesus macaque skeleton (item type
+  CORPSE) that Id's possessed potter needed ("[bone] [body_part]"); the
+  mood pass released it again: 79 release / 147 dump lines in 170-11..12,
+  thirst 33033 before the mood pass carried it in by hand. The old guard
+  skipped only CORPSEPIECE. Fix (stocks_update.cpp): while a mood waits on
+  a body part, keep every undumped corpse or part whose corpse_flags are
+  bone/shell/horn/pearl/tooth/skull. Checked on live data: the skeleton has
+  corpse_flags.bone = true. Swap at the next window (after 12:39 Dec 4).
+  Probe after swap, at the next bone mood: no alternating "stocks: dump" /
+  "[MOOD] released" lines for the same item.
 
 - **Old fort's holiday leaking into a new embark (was Open 0c, run 11).**
   After Chantedink's embark the room tour sat in holiday party mode on the
@@ -168,7 +183,9 @@ probe that shows it, and what "fixed" looks like.
   other-site stamp -> inactive and cleared; unstamped with foreign units ->
   inactive; this fort's stamp -> active; real data restored. Probes: (1) the
   calendar's Spring Break (1 Hematite, 28 days) starts, is stamped
-  site 48, and the tour goes into party mode; (2) at the next embark, the
+  site 48, and the tour goes into party mode (run 12: Spring Break and
+  Harvest Fest 170 both ran at Chantedink, store stamped site 48 =
+  fortress_site 48, 43 dwarves came back; party camera not seen live); (2) at the next embark, the
   DFHack console/stdout for the "[holiday] site data id" line in the first
   minutes (proves or disproves the stale-id theory) and the tour's party
   mode staying off. Still open: other scripts' site data across an embark
@@ -243,6 +260,9 @@ probe that shows it, and what "fixed" looks like.
   (broker, manager posts): 68 release+re-appoint pairs in year 165 -> ?
   (run 6, not swapped yet).
 - (writer A vs writer B, resource, churn per day before -> after, fix commit)
+- Stocks::update_corpses (dump) vs population_mood release, a skeleton a
+  bone mood needs: ~2 flips per game day for 40 days -> ? (run 12, not
+  swapped).
 - DF's own LoadCageTrap posting vs no empty cage (0 free of 199; 58 of 134
   cage traps sprung, cages full of caged goblins): dwarves took and
   cancelled "Load cage trap: Needs empty cage" endlessly (~3000 in the

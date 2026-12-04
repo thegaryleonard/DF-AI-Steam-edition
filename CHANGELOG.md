@@ -1,5 +1,6 @@
 # Unreleased
 
+- A dwarf in a strange mood who needs bones no longer has a skeleton sent to the dump over and over while waiting for it.
 - Holidays: a holiday saved by an earlier fort no longer carries into a new embark (no stuck party-mode camera, no restoring another fort's labors).
 - Tool labors: a dwarf already carrying a pick or an axe now keeps mining or woodcutting, even a noble. Dwarves who lost the labor kept their tools, so the dwarves given the job had nothing to work with: a new fort sat with 66 untouched dig jobs and two trees on its trade depot site, and its first caravan left without trading.
 - Memorial slabs: the ghost watch no longer rushes slab-engraving jobs when there are no blank slabs to engrave. It used to mark all of them urgent, so the fort's few masons kept grabbing and dropping them ("Needs unengraved slab", hundreds of times) and never cut the blank slabs they needed. Engraving jobs beyond the blank slabs on hand now wait, and cutting blank slabs is rushed instead.
