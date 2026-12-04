@@ -42,6 +42,17 @@ probe that shows it, and what "fixed" looks like.
       drawbridge or lock the gate door) and fight only what gets in.
       Generic for every fort's curtain wall (dfai-walls/dfai-guard gate),
       for any entrance the wall has.
+      BUILT 2026-12-03 (run 2), with b's hysteresis/call-in: `dfai-gate`
+      (onMapLoad) placed drawbridge 12500 across Wetpage's W gate
+      (18,45..47,175), ConstructBuilding job queued, not yet built.
+      Decision table unit-tested live (13 cases). NEXT: once built, test
+      the trigger directions on the EMPTY gateway (`ai trigger 12500 0`
+      then 1, poll gate_flags.raised every 10 ticks, nobody within 3
+      tiles) - not yet done; then `canWalkBetween` outside->inside_gate is
+      false while raised (the wall still shows 108/109 segments: a gap
+      would defeat it). Real proof: next siege's `dfai-gate` log. Still to
+      do: a Desk status entry for the gate; mild cheat = no lever (ai
+      trigger), tell the owner.
    b. **"Don't go too far"** (owner's words): enemies can break gates at
       some point, so closing is a delay, not a fortress. Soldiers stay
       positioned inside the gate ready for a breach (a broken door,

@@ -17,5 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-03 Raising drawbridges: the raised wall is 1 z tall, 1 tile
+  thick along the chosen raise edge, invulnerable to building destroyers;
+  a lever signal acts after 100 ticks; a creature of size >= 1,200,000 on
+  the bridge stops it working; lowering destroys what is under it.
+  https://dwarffortresswiki.org/index.php/Bridge (v53.17 page) - basis of
+  dfai-gate; not yet verified on our fort (bridge still being built).
+- 2026-12-03 Daily sweep: no DFHack release after 53.17-r1; no open
+  DFHack issue about drawbridges (only #5687 drawbridge-tiles tweak, closed).
+
 - 2026-12-03 DFHack 53.17-r1 (2026-11-09) is the newest release; it's what
   we run. https://github.com/DFHack/dfhack/releases/tag/53.17-r1 - verified.
