@@ -1068,8 +1068,9 @@ local function holiday_on()
     local now = os.time()
     if not tour.hol_at or now - tour.hol_at >= 10 then
         tour.hol_at = now
-        local ok, d = pcall(dfhack.persistent.getSiteData, 'dfai-holiday', {})
-        tour.hol_on = ok and d and d.active and true or false
+        -- ask dfai-holiday: it drops a holiday saved by another fort (new embark)
+        local ok, on = pcall(function() return reqscript('dfai-holiday').is_active() end)
+        tour.hol_on = ok and on and true or false
     end
     return tour.hol_on
 end

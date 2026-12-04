@@ -36,3 +36,16 @@ facts.
 
 - 2026-12-03 DFHack 53.17-r1 (2026-11-09) is the newest release; it's what
   we run. https://github.com/DFHack/dfhack/releases/tag/53.17-r1 - verified.
+
+## 2026-12-04: DFHack site data and a new embark (run 11)
+
+- Claim: `dfhack.persistent.getSiteData/saveSiteData` key the store by
+  `World::GetCurrentSiteId()` = `plotinfo->site_id`, falling back to
+  `plotinfo->main.fortress_site` only when site_id < 0; DF assigns site_id
+  at the first save (on a reclaim it stays -1 until then). Source: DFHack
+  issue #5716 and PR #5923 (in 53.16-r2),
+  https://github.com/DFHack/dfhack/pull/5923; our tree
+  C:/dfbuild/dfhack-5317 library/modules/World.cpp GetCurrentSiteId.
+  Verified on our game: the code path yes; whether a fresh embark in the
+  same DF session keeps the LAST fort's site_id until the first save: NOT
+  yet (dfai-holiday now logs the mismatch at the next embark).

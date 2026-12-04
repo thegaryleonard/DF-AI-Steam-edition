@@ -24,7 +24,44 @@ local repeatUtil = require('repeat-util')
 local KEY = 'dfai-holiday'
 local NOTIFY = (os.getenv('LOCALAPPDATA') or '') .. '/hermes/cache/dfai_notify.txt'
 
-local function load() return dfhack.persistent.getSiteData(KEY, {}) end
+-- The fort this holiday belongs to. A new embark in the same DF session
+-- (abandon/retire, then embark) can hand this script the LAST fort's saved
+-- holiday: Chantedink's room tour sat in party mode on the old fort's
+-- Harvest Fest. Every saved holiday is stamped with the fort's site id
+-- (plotinfo.main.fortress_site, set at embark), and one from another fort,
+-- or an unstamped one whose dwarves are none of ours, is dropped unread:
+-- never restore another fort's labors onto this fort's units.
+local function fort_site()
+    local fs = df.global.plotinfo.main.fortress_site
+    if fs then return fs.id end
+    return dfhack.world.GetCurrentSiteId()
+end
+local function foreign(s)
+    if not s.active then return false end
+    if s.site ~= nil then return s.site ~= fort_site() end
+    local mine, theirs = 0, 0
+    for id in pairs(s.labors or {}) do
+        local u = df.unit.find(tonumber(id))
+        if u and dfhack.units.isCitizen(u) then mine = mine + 1 else theirs = theirs + 1 end
+    end
+    return theirs > 0 and mine == 0
+end
+local warned_site
+local function load()
+    local s = dfhack.persistent.getSiteData(KEY, {})
+    local sid, fid = df.global.plotinfo.site_id, fort_site()
+    if sid >= 0 and fid and sid ~= fid and warned_site ~= sid then
+        warned_site = sid
+        print(('[holiday] site data id %d is not this fort\'s site %d (stale plotinfo.site_id after an embark?)'):format(sid, fid))
+    end
+    if foreign(s) then
+        print(('[holiday] dropping a saved holiday (%s) from another fort (site %s, this fort %s)'):format(tostring(s.title), tostring(s.site), tostring(fid)))
+        local clean = {site = fid}
+        dfhack.persistent.saveSiteData(KEY, clean)
+        return clean
+    end
+    return s
+end
 local MONTHS = {'Granite', 'Slate', 'Felsite', 'Hematite', 'Malachite', 'Galena', 'Limestone', 'Sandstone', 'Timber', 'Moonstone', 'Opal', 'Obsidian'}
 local CAL_FILE = dfhack.getDFPath() .. '/dfhack-config/dfai-holidays.json'
 local DEFAULT_CAL = {calendar = {
@@ -134,6 +171,7 @@ local function begin(days, title)
     local s = load()
     if s.active then return 'already on holiday' end
     s.active, s.until_tick, s.days = true, now_abs() + days * 1200, days
+    s.site = fort_site()
     if not title then
         -- the desk's name for this one, used once
         local c = read_cal()
@@ -400,6 +438,9 @@ function status()
     end
     return 'at work' .. (s.last and (' (last holiday: %d dwarves came back)'):format(s.last.people or 0) or '') .. next_line
 end
+
+-- for other scripts (room tour, spectate keeper): a holiday on THIS fort?
+function is_active() return load().active and true or false end
 
 if dfhack_flags and dfhack_flags.module then return end
 

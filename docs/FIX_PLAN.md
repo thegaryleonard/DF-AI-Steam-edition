@@ -111,22 +111,6 @@ probe that shows it, and what "fixed" looks like.
    0 armed soldiers left.
    Not yet looked at (from run 5): Lorbam (Scholar) shot by a goblin
    crossbowman at 69,43,168, INSIDE the fort, 165-03-08 - loose goblin?
-0c. **Stream camera stuck after a new embark (owner saw it, 2026-12-04).**
-   About 25 minutes after Chantedink's embark the room tour sat in holiday
-   "party mode" on the Trade Depot (view 5,30,179, not switching), and
-   spectate stayed off because the keeper yields to party mode. No holiday
-   was running: dfai-holiday's saved data on the NEW site held Wetpage's
-   last holiday (title Harvest Fest, people 16; the new fort has 7
-   dwarves). A few minutes later the flag read false and the tour moved on
-   by itself. Suspected (unproven): saved script state from the old fort
-   leaks into the new one across an abandon/embark (the same save folder),
-   and dfai-holiday's `active` stayed true until its own loop cleared it.
-   Check every script's getSiteData across an embark (holiday, tour,
-   build, walls, guard, gate, ghost-watch, pit...). Fix: each script stamps
-   its saved state with the site id (and fort start tick) and resets it when
-   they don't match; the room tour drops party mode if dfai-holiday hasn't
-   confirmed a holiday on THIS site. Probe: after the next embark, the
-   tour's party_mode and every script's state in the first 10 minutes.
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -161,26 +145,35 @@ probe that shows it, and what "fixed" looks like.
 9. **Embark half-layout untested.** Next new fort only.
 10. **Fishery vent waits forever for a metal bar.** `[VENT] no free metal
    bar for the floor bars over workshop (Fishery)` logged daily for 11
-   months at Chantedink (275 lines): no bars, nothing notices. Probe: count
+   months at Chantedink (275 lines; 600 by run 11, 170-02): no bars, nothing notices. Probe: count
    of those lines, free METAL bars. Fixed: the vent gets covered another
    way (grate/bars of any buildable material, or the smelter chain asked
    for one bar), or the wait is reported once.
 
 ## Waiting to verify
 
-- **Trade depot before the first caravan (run 10, Chantedink).** The first
-  caravan (168-07) left untraded: "The merchants need a trade depot", df-ai
-  logged "Waiting for the traders ... to arrive at the depot" 139 times
-  with no depot at all. The depot (wanted 168-11) was stuck on two trees on
-  its site (plan task "interior tile ... is TreeTrunkPillar"); their
-  FellTree jobs were never worked because dfai-toollabor gave CUTWOOD (and
-  MINE) to dwarves without tools while nobles who had lost the labor kept
-  both axes and 2 of 3 picks (see Conflicts found). Fixed the toollabor
-  ranking; both trees felled within a minute. Probe: TRADE_DEPOT count, plan
-  task for room tradedepot. Done when the depot is built before the next
-  caravan (summer 169). Follow-ups for Open: the trade log line should say
-  "no depot" instead of waiting; a caravan on the map with no depot could
-  pull the depot ahead of the queue like [FOOD] does.
+- **Old fort's holiday leaking into a new embark (was Open 0c, run 11).**
+  After Chantedink's embark the room tour sat in holiday party mode on the
+  depot because dfai-holiday's saved data said a holiday was on (Wetpage's
+  Harvest Fest, 16 people; the new fort had 7). Likely mechanism (unproven,
+  see RESEARCH.md 2026-12-04): DFHack keys site data by
+  `plotinfo.site_id`, which DF only (re)assigns at the first save, so a new
+  embark in the same DF session may read and write the LAST fort's store
+  until then. Fix (Lua, live): dfai-holiday stamps a holiday with
+  `plotinfo.main.fortress_site.id` and drops (and clears) one from another
+  site, or an unstamped one whose dwarves are none of ours, without
+  restoring its labors; the room tour asks `dfai-holiday.is_active()`
+  instead of reading the store. It also prints "[holiday] site data id N is
+  not this fort's site M" when the two ids differ. Live test (run 11):
+  other-site stamp -> inactive and cleared; unstamped with foreign units ->
+  inactive; this fort's stamp -> active; real data restored. Probes: (1) the
+  calendar's Spring Break (1 Hematite, 28 days) starts, is stamped
+  site 48, and the tour goes into party mode; (2) at the next embark, the
+  DFHack console/stdout for the "[holiday] site data id" line in the first
+  minutes (proves or disproves the stale-id theory) and the tour's party
+  mode staying off. Still open: other scripts' site data across an embark
+  (tour, build, walls, guard, gate, ghost-watch, pit); if the stale id is
+  confirmed, fix it once for all of them.
 
 - **Slab engrave/cut starvation (run 9).** dfai-ghost-watch marked every
   EngraveSlab job do_now with 0 blank slabs: 404 of the last 3000 gamelog
@@ -211,39 +204,17 @@ probe that shows it, and what "fixed" looks like.
   (he had not been caged yet), and he drank within ~4000 ticks (2295).
   Still to see: a caged prisoner who is fed normally stays jailed.
 
-- **Dig stall (was Open 0b), run 4.** Cause: plain dig jobs starve in a
-  small fort (17 citizens, every miner also farms and hauls; ~40 job types
-  are do_now via `prioritize`, plus our scripts). Probes: fresh
-  re-designated jobs beside an idle miner sat 90 s unworked; designation
-  priority 1 on already-posted jobs: no change; do_now on the same jobs:
-  dug within 15 s (6 of 6 tiles). Fix: `dfai-digboost` (onMapLoad) gives
-  do_now to dig jobs unworked for a game day, up to half the miners at
-  once (min 1), keeping dfai-cavern-ore's beast distance; ordered digs
-  first (dfai-build now stamps priority 2000 on its rooms' jobs, hall door
-  31,10,172), then nearest the fort; hidden tiles never; a boost nobody
-  takes in 2 days is undone. Live: 17 jobs boosted, workers seen on them,
-  then the Harvest Fest holiday (26 days) took every labor (MINE 0), so
-  digging is paused by design. After the holiday: 28 jobs boosted and
-  taken; the hall's DOOR (31,10,172), unworked since run 3, was boosted
-  and dug (StoneFloor3) within a minute. Hall interior 0 of 45 (hidden
-  until the door opened). Probe: `dfai-digboost status`, `dfai-build
-  status` (memorial hall N of 45). Done when the hall is dug.
-  Run 5: hall 43 of 45 dug, 196 boosts since load (20 never taken),
-  ghosts 41 -> 34; 0 blank slabs, 122 engraved slabs waiting for a spot.
-
-- **Memorial halls (ghosts).** A hall was being dug at level 172; once dug,
-  dfai-ghost-watch sets up to 20 slabs a day. Before: 27 ghosts, 126 engraved
-  slabs unset. Probe: `dfai-ghost-watch status`. Done when slabs set > 0 and
-  ghosts falling. Run 3: 36 ghosts, 136 engraved slabs, hall 0 of 45 dug
-  (all 45 designated, hidden; the door tile's Dig job unworked): blocked
-  by Open 0b (nobody digs). One dwarf died SCARE (a ghost).
-- **Lake hospital (deep fort).** Corridor 15 of 24 dug, hospital next.
-  Probe: `dfai-deepfort status`, `dfai-hospital-water status` (served
-  hospitals, beds). Done when a hospital by lasting water has beds.
-
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Trade depot before the first caravan (run 10 -> run 11): depot 12986
+  built (stage 3/3) and the summer 169 caravan traded at 169-07-13 ("Traded
+  2 stacks worth 417 dorfbux for 13 stacks worth 375"), after the 168
+  caravan left with nothing.
+- Dig stall (run 4): Wetpage retired; dfai-digboost runs in Chantedink: 877
+  boosts since load, only 3 never taken, 3 miners working. Memorial hall
+  and lake hospital items closed with Wetpage (Chantedink: no ghosts, no
+  deep fort).
 - No hammerer (run 5, swapped run 7): after the swap "[NOBLES] Meng ... is
   no longer hammerer" logged once, HAMMERER seat histfig -1.
 - Laid-up nobles (run 6, swapped run 7): before, every "laid up" line was
