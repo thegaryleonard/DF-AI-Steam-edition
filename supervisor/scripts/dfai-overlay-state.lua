@@ -267,6 +267,133 @@ if out.ok then
       end
     end
   end
+  -- the Herald's desks (Health & Waterworks, the War Office, Public Works):
+  -- the project scripts' own site data parsed into numbers, plus counts over
+  -- the citizens and squads. No map scans; every piece is pcall'd on its own.
+  local function sd(k)
+    local okd, v = pcall(dfhack.persistent.getSiteData, k, {})
+    return (okd and type(v) == 'table') and v or {}
+  end
+  local function num(s, pat)
+    local v = type(s) == 'string' and s:match(pat) or nil
+    return v and tonumber(v) or nil
+  end
+  local function short(u)
+    return (dfhack.df2utf(dfhack.units.getReadableName(u)):gsub(',.*$', ''):gsub('%s*"[^"]*"', ''))
+  end
+  pcall(function()   -- the infirmary (dfai-hospital-water) and the wounded right now
+    local h = sd('dfai-hospital-water')
+    local l = type(h.last) == 'string' and not h.last:find('^error') and h.last or nil
+    local H = { froze = h.froze and true or false, lasting = tonumber(h.lasting) }
+    if l then
+      H.hospitals = num(l, '^(%d+) hospital')
+      H.served = num(l, '(%d+) beside lasting water')
+      H.beds = num(l, '%((%d+) beds there%)')
+      H.waters = num(l, '(%d+) lasting water point')
+    end
+    local wounded, thirsty, names = 0, 0, {}
+    for _, u in ipairs(citizens) do
+      if #u.body.wounds > 0 and u.flags1.on_ground then
+        wounded = wounded + 1
+        if (u.counters2.thirst_timer or 0) >= 40000 then
+          thirsty = thirsty + 1
+          if #names < 3 then names[#names + 1] = short(u) end
+        end
+      end
+    end
+    H.wounded, H.thirsty, H.thirsty_names = wounded, thirsty, names
+    out.health = H
+  end)
+  pcall(function()   -- the deep fort over the cavern lake (dfai-deepfort)
+    local d = sd('dfai-deepfort')
+    local site = type(d.site) == 'table' and d.site or nil
+    local l = type(d.last) == 'string' and d.last or ''
+    if not site and l == '' then return end
+    local D = {}
+    if site then
+      D.z, D.cavern, D.lake, D.phase = site.z, site.cavern, site.lake and true or false, site.phase
+      if type(site.corridor) == 'table' then D.corridor = site.corridor.n end
+    end
+    local a, b = l:match('(%d+) of (%d+) to go')
+    if a then D.stair_left, D.stair_total = tonumber(a), tonumber(b) end
+    a, b = l:match('corridor at level %-?%d+: (%d+) of (%d+)')
+    if a then D.dug, D.corridor = tonumber(a), tonumber(b) end
+    a, b = l:match('waits for (%d+) citizens %((%d+) now%)')
+    if a then D.waits, D.pop = tonumber(a), tonumber(b) end
+    if l:find('rooms and a well ordered') or l:find('^deep fort at level') then D.rooms = true end
+    if l:find('^looking for a cavern lake') then D.looking = true end
+    out.deepfort = D
+  end)
+  pcall(function()   -- public works: the curtain wall, the mist generator, the catacombs
+    local P = {}
+    local wl = sd('dfai-walls').last
+    if type(wl) == 'string' and not wl:find('error') then
+      local W = { side = wl:match('gate on the (%a+) side') }
+      local a, b = wl:match('(%d+) of (%d+) segments up')
+      if a then W.done, W.total = tonumber(a), tonumber(b) end
+      a = wl:match('standing, (%d+) segments')
+      if a then W.done, W.total, W.standing = tonumber(a), tonumber(a), true end
+      W.trees = num(wl, ', (%d+) waiting on trees')
+      if wl:find('wait for %d+ citizens') then W.waits = num(wl, 'wait for (%d+) citizens') end
+      if wl:find('on hold') then W.hold = true end
+      P.walls = W
+    end
+    local ml = sd('dfai-mist').last
+    if type(ml) == 'string' and not ml:find('error') then
+      local M = {}
+      if ml:find('running') then M.stage, M.water, M.clouds = 'running', num(ml, '(%d)/7'), num(ml, '(%d+) mist clouds')
+      elseif ml:find('priming') then M.stage, M.water = 'priming', num(ml, '(%d)/7')
+      elseif ml:find('windmills are still') then M.stage = 'becalmed'
+      elseif ml:find('not joined') then M.stage = 'broken'
+      elseif ml:find('machines %d+ left') then
+        M.stage, M.left, M.mills, M.mills_total = 'machines', num(ml, 'machines (%d+) left'), num(ml, 'windmills (%d+) of'), num(ml, 'windmills %d+ of (%d+)')
+      elseif ml:find('statues and the holes') then M.stage, M.left, M.statues = 'shaft', num(ml, ': (%d+) left'), num(ml, '%((%d+) of 4 statues')
+      elseif ml:find('digging the pump chamber') then M.stage, M.left = 'dig', num(ml, '(%d+) tiles left')
+      elseif ml:find('waits') or ml:find('on hold') then M.stage = 'waits' end
+      if M.stage then P.mist = M end
+    end
+    local c = sd('dfai-catacomb')
+    local tombs, free = 0, 0
+    for _, t in ipairs(df.global.world.buildings.other.ZONE_TOMB) do
+      tombs = tombs + 1
+      if t.assigned_unit_id == -1 then free = free + 1 end
+    end
+    local C = { tombs = tombs, free = free }
+    local cl = type(c.last) == 'string' and c.last or ''
+    local a, b = cl:match('digging the new catacomb wing: (%d+) of (%d+)')
+    if a then C.stage, C.done, C.total = 'dig', tonumber(a), tonumber(b) end
+    a = cl:match('furnishing the new catacomb wing: (%d+) of 18')
+    if a then C.stage, C.done, C.total = 'furnish', tonumber(a), 18 end
+    if cl:find('^new catacomb wing ready') then C.stage = 'ready' end
+    if type(c.census) == 'table' then C.unburied, C.reachable = tonumber(c.census.unburied), tonumber(c.census.reachable) end
+    P.catacomb = C
+    out.works = P
+  end)
+  pcall(function()   -- the war office: squads armed (dfai-armory's rule), invaders, guard posts
+    local okA, A = pcall(reqscript, 'dfai-armory')
+    local M = { squads = 0, soldiers = 0, armed = 0, invaders = 0 }
+    local ent = df.global.plotinfo.main.fortress_entity
+    for _, id in ipairs(ent and ent.squads or {}) do
+      local sq = df.squad.find(id)
+      if sq then
+        local okc, n, a = false, 0, 0
+        if okA and A.squad_arms then okc, n, a = pcall(A.squad_arms, sq) end
+        if okc and n > 0 then M.squads, M.soldiers, M.armed = M.squads + 1, M.soldiers + n, M.armed + a end
+      end
+    end
+    for _, u in ipairs(df.global.world.units.active) do
+      if dfhack.units.isInvader(u) and dfhack.units.isAlive(u) and not u.flags1.caged and not u.flags1.chained then
+        M.invaders = M.invaders + 1
+      end
+    end
+    local okg, g = pcall(reqscript, 'dfai-guard')
+    if okg and type(g.state) == 'table' then
+      M.posts = type(g.state.posts) == 'table' and #g.state.posts or 0
+      M.hold_inside = g.state.box ~= nil
+      M.muster = g.state.gate ~= nil
+    end
+    out.military = M
+  end)
 end
 -- the holiday (party mode): live numbers for the Herald's article and timer
 if out.ok then

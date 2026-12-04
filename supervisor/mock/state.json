@@ -1,1 +1,355 @@
-{"ok": true, "fort": {"name": "Searabbeys", "dwarvish": "Uthirkulet", "world": "The Enchanted Planes", "year": 104, "month": "Opal", "day": 12, "population": 43}, "weather": {"kind": "snow", "amount": 0.6, "season": "Early Winter"}, "dwarf": {"id": 1, "name": "Urvad Asiklist \"Cavewhispered\", broker", "profession": "broker", "age": 52, "born": 52, "stress": -12000, "job": "Trade at depot", "skills": [{"name": "Planter", "level": 8}, {"name": "Appraiser", "level": 5}, {"name": "Negotiator", "level": 4}, {"name": "Brewer", "level": 3}, {"name": "Judge of Intent", "level": 2}], "family": [{"relation": "DEITY", "name": "The Sweltering Spark", "alive": true}, {"relation": "LOVER", "name": "Edem Rightssabre", "alive": false}], "thoughts": [{"emotion": "GRIEF", "about": "Death", "strength": 0}, {"emotion": "SATISFACTION", "about": "SatisfiedAtWork", "strength": 0}]}, "events": [{"text": "Bomrek Enshalcatten, Miner has been found dead, dehydrated.", "year": 104}, {"text": "A diplomat has arrived from Mafol Deler.", "year": 104}, {"text": "You have struck hornblende!", "year": 104}]}
+{
+ "big": [],
+ "dwarf": {
+  "age": 63,
+  "born": 98,
+  "citizen": true,
+  "family": [
+   {
+    "alive": true,
+    "name": "Rîsen",
+    "relation": "DEITY"
+   },
+   {
+    "alive": true,
+    "name": "Ustuth Gearedstroke",
+    "relation": "SPOUSE"
+   }
+  ],
+  "hungry": false,
+  "id": 6894,
+  "job": "Store item in barrel",
+  "male": false,
+  "name": "Tholtig Rutodeshtân \"Dashsmiths\", Planter",
+  "needs": [
+   "AcquireObject",
+   "MartialTraining",
+   "Pray to Rîsen",
+   "CraftObject"
+  ],
+  "profession": "Planter",
+  "race": "dwarf",
+  "skills": [
+   {
+    "level": 3,
+    "name": "Wind Instrumentalist"
+   },
+   {
+    "level": 3,
+    "name": "Judge of Intent"
+   },
+   {
+    "level": 3,
+    "name": "Flatterer"
+   },
+   {
+    "level": 3,
+    "name": "Grower"
+   },
+   {
+    "level": 3,
+    "name": "Poet"
+   }
+  ],
+  "squad": "Squad 27",
+  "stress": 18260,
+  "thirsty": false,
+  "thoughts": [],
+  "tired": false,
+  "unconscious": false,
+  "wounds": 0
+ },
+ "events": [
+  {
+   "id": 95272,
+   "text": "Udib Mormeng has become a Administrator.",
+   "type": "CITIZEN_BECOMES_NONSOLDIER",
+   "year": 162
+  },
+  {
+   "id": 95228,
+   "text": "Udil Godenibesh has become a militia captain.",
+   "type": "CITIZEN_BECOMES_SOLDIER",
+   "year": 162
+  },
+  {
+   "id": 95168,
+   "text": "Zon Bimrithlut (engrave memorial) (1) has been completed.",
+   "type": "QUOTA_FILLED",
+   "year": 162
+  },
+  {
+   "id": 95130,
+   "text": "The dwarves suspended the construction of jet Armor Stand.",
+   "type": "CONSTRUCTION_SUSPENDED",
+   "year": 162
+  },
+  {
+   "id": 95128,
+   "text": "The dwarves suspended the construction of claystone Cabinet.",
+   "type": "CONSTRUCTION_SUSPENDED",
+   "year": 162
+  },
+  {
+   "id": 95115,
+   "text": "Zulban Kilrudigër (engrave memorial) (1) has been completed.",
+   "type": "QUOTA_FILLED",
+   "year": 162
+  },
+  {
+   "id": 95087,
+   "text": "Kogsak Idenalod Serkiburist has become a Spearmaster.",
+   "type": "CITIZEN_BECOMES_SOLDIER",
+   "year": 162
+  },
+  {
+   "id": 95086,
+   "text": "Rith Vathsithïngiz, Marksdwarf is stumbling around obliviously!",
+   "type": "STRESSED_CITIZEN",
+   "year": 162
+  }
+ ],
+ "followed": {
+  "age": 63,
+  "born": 98,
+  "citizen": true,
+  "family": [
+   {
+    "alive": true,
+    "name": "Rîsen",
+    "relation": "DEITY"
+   },
+   {
+    "alive": true,
+    "name": "Ustuth Gearedstroke",
+    "relation": "SPOUSE"
+   }
+  ],
+  "hungry": false,
+  "id": 6894,
+  "job": "Store item in barrel",
+  "male": false,
+  "name": "Tholtig Rutodeshtân \"Dashsmiths\", Planter",
+  "needs": [
+   "AcquireObject",
+   "MartialTraining",
+   "Pray to Rîsen",
+   "CraftObject"
+  ],
+  "profession": "Planter",
+  "race": "dwarf",
+  "skills": [
+   {
+    "level": 3,
+    "name": "Wind Instrumentalist"
+   },
+   {
+    "level": 3,
+    "name": "Judge of Intent"
+   },
+   {
+    "level": 3,
+    "name": "Flatterer"
+   },
+   {
+    "level": 3,
+    "name": "Grower"
+   },
+   {
+    "level": 3,
+    "name": "Poet"
+   }
+  ],
+  "squad": "Squad 27",
+  "stress": 18260,
+  "thirsty": false,
+  "thoughts": [],
+  "tired": false,
+  "unconscious": false,
+  "wounds": 0
+ },
+ "fort": {
+  "age_days": 918,
+  "day": 13,
+  "dwarvish": "Kathilmörul",
+  "month": "Malachite",
+  "name": "Wetpage",
+  "population": 97,
+  "tick": 149091,
+  "world": "The Absolute World",
+  "year": 162
+ },
+ "holiday": {
+  "active": false,
+  "last": {
+   "days": 28,
+   "drunk": 136,
+   "eaten": 39,
+   "ended": 65453369,
+   "nshows": 5,
+   "peak": 96,
+   "people": 100,
+   "shows": [
+    {
+     "by": "Urdim Rodermomuz",
+     "crowd": 2,
+     "kind": "a story"
+    },
+    {
+     "by": "ùshrir Limulkifed",
+     "crowd": 2,
+     "kind": "a story"
+    },
+    {
+     "by": "Kivish Sosadbomrek",
+     "crowd": 2,
+     "kind": "a poetry reading"
+    },
+    {
+     "by": "Urdim Rodermomuz",
+     "crowd": 4,
+     "kind": "a story"
+    },
+    {
+     "by": "Ilral Tunkidet",
+     "crowd": 4,
+     "kind": "a poetry reading"
+    }
+   ],
+   "started": 65419470,
+   "title": "Spring Break!",
+   "why": "28 days are up"
+  },
+  "now": 65467491,
+  "upcoming": [
+   {
+    "date": "1st Moonstone",
+    "days": 28,
+    "in_days": 128,
+    "name": "Harvest Fest!"
+   },
+   {
+    "date": "1st Hematite",
+    "days": 28,
+    "in_days": 296,
+    "name": "Spring Break!"
+   }
+  ]
+ },
+ "names": [
+  "Tirist Tatloshcilob",
+  "Kogsak Idenalod Serkiburist",
+  "Zuglar Limulvukrig",
+  "Udil Loloksholid",
+  "Udib Mormeng",
+  "Rakust Zonetur",
+  "Cog Kironùshrir",
+  "Bëmbul Mosusnakas",
+  "Urist Zatambomrek",
+  "Stinthäd Nilakath",
+  "Mûthkat Mözirathel",
+  "Kib Athelostath",
+  "Nil âbirimush",
+  "Rakust Zokunoltar",
+  "Nomal Koleral",
+  "Olon ònulbardum Letmoslikot",
+  "Tosid Uristamal",
+  "Mebzuth Olonarros",
+  "Avuz Cattenothil Omerâtast Etnàr",
+  "Medtob Uzolber",
+  "Iden Rimtarór",
+  "Meng Arekducim Mïshaktunur",
+  "èrith ûthirgoden",
+  "Tulon Keltathtak",
+  "Vabôk Thatthilvabôk",
+  "Urdim Rodermomuz",
+  "Moldath Tiristakam",
+  "Etur Ugosholtar",
+  "Zuglar Rigòthudar",
+  "Nomal Sarveshlål",
+  "Dumed Ilnish",
+  "Dumed Melbillar",
+  "Zefon Lîlarbesmar",
+  "Rith Vathsithïngiz",
+  "Lorbam Cilobtat",
+  "Kûbuk Borushatîs",
+  "åblel Atöltun",
+  "Cilob åkumlitast",
+  "Deduk Koganìnal",
+  "èzum Amostatul",
+  "Uzol Fikodkogan",
+  "Zasit Cudïstfikod",
+  "Goden Sodelûz",
+  "Mebzuth Vudtharber",
+  "Ustuth Gusilèzum",
+  "Olon Nônubiden",
+  "Kadôl Atîsiseth",
+  "Obok Gériglimul",
+  "Led Okolmeng",
+  "Cog Litastbudam",
+  "Kivish Rigòthzuden",
+  "Ustuth Olonsat",
+  "Tholtig Rutodeshtân",
+  "Deduk Tinöthast",
+  "Sodel Litastkâkdal",
+  "Ducim Udilrakust",
+  "Reg Agast",
+  "Urdim Avuzostath",
+  "ùshrir Limulkifed",
+  "Kel Areldegël"
+ ],
+ "ok": true,
+ "weather": {
+  "amount": 1.0,
+  "kind": "rain",
+  "season": "Midsummer"
+ },
+ "health": {
+  "froze": true,
+  "lasting": 1,
+  "hospitals": 4,
+  "served": 1,
+  "beds": 0,
+  "waters": 1,
+  "wounded": 9,
+  "thirsty": 0,
+  "thirsty_names": []
+ },
+ "deepfort": {
+  "z": 23,
+  "cavern": 19,
+  "lake": true,
+  "phase": "dig",
+  "corridor": 24
+ },
+ "works": {
+  "walls": {
+   "side": "W",
+   "done": 108,
+   "total": 109
+  },
+  "mist": {
+   "stage": "shaft",
+   "left": 4,
+   "statues": 4
+  },
+  "catacomb": {
+   "tombs": 128,
+   "free": 11,
+   "stage": "dig",
+   "done": 0,
+   "total": 45,
+   "unburied": 315,
+   "reachable": 313
+  }
+ },
+ "military": {
+  "squads": 9,
+  "soldiers": 77,
+  "armed": 77,
+  "invaders": 0,
+  "posts": 1,
+  "hold_inside": true,
+  "muster": true
+ }
+}

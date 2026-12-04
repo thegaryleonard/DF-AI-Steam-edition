@@ -1,0 +1,564 @@
+{
+ "infirmary": {
+  "thirsty": {
+   "heads": [
+    {
+     "id": "dk-inf-thirsty-h-01",
+     "text": "PATIENTS PARCHED: BUCKETS WANTED"
+    },
+    {
+     "id": "dk-inf-thirsty-h-02",
+     "text": "WATER, PLEASE, SAY THE WOUNDED"
+    },
+    {
+     "id": "dk-inf-thirsty-h-03",
+     "text": "THIRST ON THE WARD"
+    },
+    {
+     "id": "dk-inf-thirsty-h-04",
+     "text": "{patient} ASKS FOR A DRINK. AGAIN."
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-thirsty-b-01",
+     "text": "Any dwarf with two working hands and a bucket is asked to report to the wards. Beer does not count, whatever {citizen} says."
+    },
+    {
+     "id": "dk-inf-thirsty-b-02",
+     "text": "The orderlies are walking as fast as orderlies walk, which is not very."
+    },
+    {
+     "id": "dk-inf-thirsty-b-03",
+     "text": "The Herald reminds readers that a patient cannot fetch their own water. That is rather the point of being a patient."
+    }
+   ]
+  },
+  "frozen": {
+   "heads": [
+    {
+     "id": "dk-inf-frozen-h-01",
+     "text": "ICE ON THE WELL, BUCKETS ON THE MOVE"
+    },
+    {
+     "id": "dk-inf-frozen-h-02",
+     "text": "WINTER COMES FOR THE WATER SUPPLY"
+    },
+    {
+     "id": "dk-inf-frozen-h-03",
+     "text": "THE BIG FREEZE: WARDS ON RESERVE WATER"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-frozen-b-01",
+     "text": "Dwarves are reminded that ice is not a drink, however long you hold it."
+    },
+    {
+     "id": "dk-inf-frozen-b-02",
+     "text": "The Overseer saw this winter coming and dug for it. The Herald will say so only once."
+    },
+    {
+     "id": "dk-inf-frozen-b-03",
+     "text": "Skaters are asked to keep off the well. It is not that kind of fort."
+    }
+   ]
+  },
+  "unserved": {
+   "heads": [
+    {
+     "id": "dk-inf-unserved-h-01",
+     "text": "HOSPITALS FAR FROM WATER, SAY ORDERLIES"
+    },
+    {
+     "id": "dk-inf-unserved-h-02",
+     "text": "THE LONG WALK TO THE WELL"
+    },
+    {
+     "id": "dk-inf-unserved-h-03",
+     "text": "BEDS HERE, WATER THERE"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-unserved-b-01",
+     "text": "The orderlies have worn a groove in the corridor and would like it on record."
+    },
+    {
+     "id": "dk-inf-unserved-b-02",
+     "text": "The Overseer has been told. The Overseer is said to be looking at the map with a serious expression."
+    }
+   ]
+  },
+  "busy": {
+   "heads": [
+    {
+     "id": "dk-inf-busy-h-01",
+     "text": "{wounded_n} ABED AND COUNTING"
+    },
+    {
+     "id": "dk-inf-busy-h-02",
+     "text": "A FULL HOUSE AT THE HOSPITAL"
+    },
+    {
+     "id": "dk-inf-busy-h-03",
+     "text": "BANDAGES IN SHORT TEMPER"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-busy-b-01",
+     "text": "Visitors are asked not to bring rocks as get-well gifts. The patients have plenty of rocks."
+    },
+    {
+     "id": "dk-inf-busy-b-02",
+     "text": "The wards are busy, the splints are moving, and every patient has a story about how it was not their fault."
+    },
+    {
+     "id": "dk-inf-busy-b-03",
+     "text": "The chief complaint on the wards this week is the ceiling, which the patients have now studied in detail."
+    }
+   ]
+  },
+  "some": {
+   "heads": [
+    {
+     "id": "dk-inf-some-h-01",
+     "text": "A FEW LAID UP, MOST ON THE MEND"
+    },
+    {
+     "id": "dk-inf-some-h-02",
+     "text": "QUIET WEEK ON THE WARDS"
+    },
+    {
+     "id": "dk-inf-some-h-03",
+     "text": "THE INFIRMARY REPORTS"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-some-b-01",
+     "text": "The patients are comfortable, by dwarven standards, which is to say they are complaining."
+    },
+    {
+     "id": "dk-inf-some-b-02",
+     "text": "Get-well cards may be left at the door. Get-well ale may be left with {citizen}, who promises to pass it on."
+    }
+   ]
+  },
+  "quiet": {
+   "heads": [
+    {
+     "id": "dk-inf-quiet-h-01",
+     "text": "EMPTY BEDS AT THE HOSPITAL"
+    },
+    {
+     "id": "dk-inf-quiet-h-02",
+     "text": "NOBODY HURT, NOBODY THIRSTY"
+    },
+    {
+     "id": "dk-inf-quiet-h-03",
+     "text": "THE DOCTOR IS BORED"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-inf-quiet-b-01",
+     "text": "The orderlies have taken to polishing the buckets. The buckets have never looked better."
+    },
+    {
+     "id": "dk-inf-quiet-b-02",
+     "text": "Not one dwarf is laid up. The Herald knocks on the nearest stone wall."
+    }
+   ]
+  }
+ },
+ "waroffice": {
+  "sally": {
+   "heads": [
+    {
+     "id": "dk-war-sally-h-01",
+     "text": "THE SQUADS GO OUT"
+    },
+    {
+     "id": "dk-war-sally-h-02",
+     "text": "{invaders_n} AT THE DOOR; THE DOOR OPENS"
+    },
+    {
+     "id": "dk-war-sally-h-03",
+     "text": "MILITIA SALLIES FORTH"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-war-sally-b-01",
+     "text": "The Overseer counted heads, liked the sum, and opened the gate."
+    },
+    {
+     "id": "dk-war-sally-b-02",
+     "text": "Civilians are asked to stay in the burrow and not to cheer too loudly."
+    }
+   ]
+  },
+  "hold": {
+   "heads": [
+    {
+     "id": "dk-war-hold-h-01",
+     "text": "HOLD THE GATE"
+    },
+    {
+     "id": "dk-war-hold-h-02",
+     "text": "SQUADS STAND BEHIND THE WALL"
+    },
+    {
+     "id": "dk-war-hold-h-03",
+     "text": "NOBODY CHARGES OUT"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-war-hold-b-01",
+     "text": "The wall does the hard work today. The soldiers do the waiting, which they say is harder."
+    },
+    {
+     "id": "dk-war-hold-b-02",
+     "text": "The Overseer prefers a fight on the fort's own doorstep, where the fort's own crossbows can join in."
+    }
+   ]
+  },
+  "unarmed": {
+   "heads": [
+    {
+     "id": "dk-war-unarmed-h-01",
+     "text": "SOLDIERS SEEK SWORDS"
+    },
+    {
+     "id": "dk-war-unarmed-h-02",
+     "text": "AN ARMY OF FISTS"
+    },
+    {
+     "id": "dk-war-unarmed-h-03",
+     "text": "THE FORGE IS ASKED TO HURRY"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-war-unarmed-b-01",
+     "text": "The smiths have the order. Until then the unarmed are asked to look as fierce as they can."
+    },
+    {
+     "id": "dk-war-unarmed-b-02",
+     "text": "A soldier without a weapon is a wrestler with paperwork. The forge is on it."
+    }
+   ]
+  },
+  "quiet": {
+   "heads": [
+    {
+     "id": "dk-war-quiet-h-01",
+     "text": "ALL QUIET AT THE GATE"
+    },
+    {
+     "id": "dk-war-quiet-h-02",
+     "text": "THE WAR OFFICE REPORTS NOTHING, AT LENGTH"
+    },
+    {
+     "id": "dk-war-quiet-h-03",
+     "text": "THE WALL HOLDS, NOBODY TESTS IT"
+    },
+    {
+     "id": "dk-war-quiet-h-04",
+     "text": "SQUADS DRILL, HORIZON EMPTY"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-war-quiet-b-01",
+     "text": "The guards report one suspicious bird and a cloud that looked like a goblin. Both have left."
+    },
+    {
+     "id": "dk-war-quiet-b-02",
+     "text": "Peace is a fine thing. The squads train for the other thing anyway."
+    },
+    {
+     "id": "dk-war-quiet-b-03",
+     "text": "The War Office would like it known that quiet is the goal, and that it is very good at its job."
+    }
+   ]
+  }
+ },
+ "publicworks": {
+  "walls": {
+   "heads": [
+    {
+     "id": "dk-pw-walls-h-01",
+     "text": "THE CURTAIN WALL RISES"
+    },
+    {
+     "id": "dk-pw-walls-h-02",
+     "text": "MASONS RING THE FRONT YARD"
+    },
+    {
+     "id": "dk-pw-walls-h-03",
+     "text": "A WALL, STONE BY STONE"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-pw-walls-b-01",
+     "text": "The masons ask passers-by not to lean on the new work. It is still deciding whether to be a wall."
+    },
+    {
+     "id": "dk-pw-walls-b-02",
+     "text": "Goblins are advised that the gate is the only way in, and that it is watched."
+    }
+   ]
+  },
+  "deep": {
+   "heads": [
+    {
+     "id": "dk-pw-deep-h-01",
+     "text": "DOWN TO THE CAVERN LAKE"
+    },
+    {
+     "id": "dk-pw-deep-h-02",
+     "text": "A SECOND FORT, FURTHER DOWN"
+    },
+    {
+     "id": "dk-pw-deep-h-03",
+     "text": "THE DEEP FORT TAKES SHAPE"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-pw-deep-b-01",
+     "text": "Water down there never freezes and never runs dry. The miners say the same of their complaints."
+    },
+    {
+     "id": "dk-pw-deep-b-02",
+     "text": "The Overseer wants the wounded beside water that lasts, even if it means a very long staircase."
+    }
+   ]
+  },
+  "mist": {
+   "heads": [
+    {
+     "id": "dk-pw-mist-h-01",
+     "text": "WEATHER, MADE IN THE FORT"
+    },
+    {
+     "id": "dk-pw-mist-h-02",
+     "text": "THE MIST GENERATOR: AN UPDATE"
+    },
+    {
+     "id": "dk-pw-mist-h-03",
+     "text": "WINDMILLS, PUMPS AND A GOOD MOOD"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-pw-mist-b-01",
+     "text": "When it runs, a fine drizzle falls on the tavern and every dwarf who walks through it feels a little better. That is the plan."
+    },
+    {
+     "id": "dk-pw-mist-b-02",
+     "text": "The engineers insist this is a serious project. They are smiling as they say it."
+    }
+   ]
+  },
+  "catacomb": {
+   "heads": [
+    {
+     "id": "dk-pw-catacomb-h-01",
+     "text": "A NEW WING FOR THE DEAD"
+    },
+    {
+     "id": "dk-pw-catacomb-h-02",
+     "text": "TOMBS WANTED, TOMBS DUG"
+    },
+    {
+     "id": "dk-pw-catacomb-h-03",
+     "text": "THE CATACOMBS GROW"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-pw-catacomb-b-01",
+     "text": "The fort learned long ago what happens when the dead are left lying about. The masons are digging accordingly."
+    },
+    {
+     "id": "dk-pw-catacomb-b-02",
+     "text": "Eighteen coffins to a wing, an aisle down the middle, and nobody in a hurry to move in."
+    }
+   ]
+  },
+  "quiet": {
+   "heads": [
+    {
+     "id": "dk-pw-quiet-h-01",
+     "text": "THE WORKS OFFICE REPORTS"
+    },
+    {
+     "id": "dk-pw-quiet-h-02",
+     "text": "PUBLIC WORKS: WHERE THINGS STAND"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "dk-pw-quiet-b-01",
+     "text": "Every project the fort started is finished, which the works office finds suspicious."
+    },
+    {
+     "id": "dk-pw-quiet-b-02",
+     "text": "Pardon the dust. And the noise. And the occasional cave-in."
+    }
+   ]
+  }
+ },
+ "notebook": {
+  "mil_sally": [
+   {
+    "id": "dk-nb-mil_sally-01",
+    "text": "{soldiers_n} soldiers against {invaders_n} invaders. More than two to one: the squads went out after them. A fight is shorter when you start it."
+   },
+   {
+    "id": "dk-nb-mil_sally-02",
+    "text": "Counted {soldiers_n} of ours to {invaders_n} of theirs. That is the kind of sum I like. Gate open, squads out."
+   }
+  ],
+  "mil_hold": [
+   {
+    "id": "dk-nb-mil_hold-01",
+    "text": "{soldiers_n} soldiers against {invaders_n} invaders. Not two to one, so nobody charges out: the squads hold the gate and let the wall do its share."
+   },
+   {
+    "id": "dk-nb-mil_hold-02",
+    "text": "{invaders_n} invaders and only {soldiers_n} of ours. Held the gate inside the wall. Bravery is cheaper on your own doorstep."
+   }
+  ],
+  "mil_stations": [
+   {
+    "id": "dk-nb-mil_stations-01",
+    "text": "Battle stations: every squad into full uniform{approach}. Better dressed and bored than surprised in a nightshirt."
+   },
+   {
+    "id": "dk-nb-mil_stations-02",
+    "text": "Called every squad to the ready{approach}. If it comes to nothing, the soldiers got some fresh air."
+   }
+  ],
+  "mil_standdown": [
+   {
+    "id": "dk-nb-mil_standdown-01",
+    "text": "Stand down. The squads went back to their staggered training, so somebody is always sharp and somebody is always hauling."
+   },
+   {
+    "id": "dk-nb-mil_standdown-02",
+    "text": "Danger past; squads back on the training rota. The armour went back on its stands, more or less."
+   }
+  ],
+  "mil_alert": [
+   {
+    "id": "dk-nb-mil_alert-01",
+    "text": "Danger on the map: every civilian into the Safety burrow. I know the burrow's record. I have chosen optimism."
+   },
+   {
+    "id": "dk-nb-mil_alert-02",
+    "text": "Civilian alert. Into the Safety burrow, everyone, and take a mug."
+   }
+  ],
+  "mil_lifted": [
+   {
+    "id": "dk-nb-mil_lifted-01",
+    "text": "Alert lifted. The civilians came out of the burrow and went straight back to arguing about who left the door open."
+   },
+   {
+    "id": "dk-nb-mil_lifted-02",
+    "text": "All clear. Back to work; the work did not do itself while everyone hid."
+   }
+  ],
+  "mil_drink": [
+   {
+    "id": "dk-nb-mil_drink-01",
+    "text": "Lifted the civilian alert for a drink break: {dry_n} of {all_n} citizens were thirsty or hungry. A siege is bad; a fort dying of thirst in its own burrow is worse."
+   }
+  ],
+  "mil_trim": [
+   {
+    "id": "dk-nb-mil_trim-01",
+    "text": "The army had grown to {army_n}. Kept the {best_n} best fighters; sent {sent_n} of the least skilled back to their trades. Somebody has to brew."
+   }
+  ],
+  "mil_unarmed": [
+   {
+    "id": "dk-nb-mil_unarmed-01",
+    "text": "{squad} has no weapons, so it is off duty and sheltering with the civilians until the forge catches up. Fists are not a plan."
+   }
+  ],
+  "mil_rearmed": [
+   {
+    "id": "dk-nb-mil_rearmed-01",
+    "text": "{squad} is armed again and back on the roster. The forge has been thanked, briefly."
+   }
+  ],
+  "mood_workshop": [
+   {
+    "id": "dk-nb-mood_workshop-01",
+    "text": "{who} was taken by a mood and needed {shop}. Had one put up on the spot. One does not keep a fey dwarf waiting."
+   },
+   {
+    "id": "dk-nb-mood_workshop-02",
+    "text": "{who}, in the grip of a mood, wanted {shop}. Built one. Cheaper than the alternative."
+   }
+  ],
+  "mood_gems": [
+   {
+    "id": "dk-nb-mood_gems-01",
+    "text": "{who} is in a mood and wants rough gems. Every rough gem in the fort has been cut, naturally. Sent the miners to a gem vein."
+   },
+   {
+    "id": "dk-nb-mood_gems-02",
+    "text": "No rough gems left for {who}'s mood, as tradition demands. Miners dispatched to dig fresh ones."
+   }
+  ],
+  "mood_start": [
+   {
+    "id": "dk-nb-mood_start-01",
+    "text": "{who} had every item the mood called for and was still standing about. Nudged. The work has begun."
+   }
+  ],
+  "nobles_laidup": [
+   {
+    "id": "dk-nb-nobles_laidup-01",
+    "text": "{who} has been laid up for {days} days, so the post of {post} goes to someone who can stand. No offence meant; some taken."
+   }
+  ],
+  "pop_petition": [
+   {
+    "id": "dk-nb-pop_petition-01",
+    "text": "Turned down {group}, who asked for {building}. There is no room left for one, and I am not digging a new hall just to be liked."
+   },
+   {
+    "id": "dk-nb-pop_petition-02",
+    "text": "{group} petitioned for {building}. Declined: no space. They may petition again; the answer has been written in advance."
+   }
+  ],
+  "pop_occupation": [
+   {
+    "id": "dk-nb-pop_occupation-01",
+    "text": "Made {who} the new {job} at {place}. Somebody had to, and {who} was standing nearest."
+   }
+  ],
+  "refuse": [
+   {
+    "id": "dk-nb-refuse-01",
+    "text": "Marked {n} rotten items for the dump. Nobody else was going to."
+   }
+  ],
+  "pasture": [
+   {
+    "id": "dk-nb-pasture-01",
+    "text": "Moved {n} animals into the indoor pasture, where the grass grows under the hill and the ambushes do not."
+   }
+  ]
+ }
+}
