@@ -115,6 +115,8 @@ probe that shows it, and what "fixed" looks like.
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
    Fixed: fewer than ~10 a day and every squad member armed.
+   Run 14: 0 "dropped weapon" lines in Chantedink (170-01..172-10); Wetpage
+   only. Leave until it shows again.
 2. **Winter reserve cistern stays dry.** Pond zone at the hospital well
    (dfai-hospital-water reserve) cancels with "Fill pond: No water source"
    (10 in one month); water depth 0. Probe: `dfai-hospital-water status`,
@@ -131,6 +133,9 @@ probe that shows it, and what "fixed" looks like.
    dfai-camera-lock (Desk audit: "2 to look at"). Probe: Desk Systems audit
    summary or each script's status. Fixed: running, or removed from
    onMapLoad if retired.
+   Run 14: camera-lock status fine ("unlocked; yearly: autumn trees ...
+   (done this year)"); cavern-ore reports "off" (opt-in). Close next run
+   if the Desk audit no longer flags them.
 6. (merged into item 00, system conflicts)
 7. **Old df-ai features DFHack now covers.** Owner suspects per-soldier
    weapon hand-outs and manual role-giving aren't needed in v53. Compare each
@@ -152,6 +157,29 @@ probe that shows it, and what "fixed" looks like.
    of those lines, free METAL bars. Fixed: the vent gets covered another
    way (grate/bars of any buildable material, or the smelter chain asked
    for one bar), or the wait is reported once.
+11. **Manager orders cancel daily for missing input (run 14, Chantedink
+   172).** Last 5000 gamelog lines (172 summer..winter): "Forge bronze
+   battle axe/spear: Needs 3 bronze bars" 168, "Dye cloth: amber cloth"
+   83, "Tan a hide: unrotten tannable body part" 81, "Weave yarn into
+   cloth: yarn thread" 71, "Weave thread into silk" 50, "Plant seeds:
+   dimple cup spawn" 47, "Process plant to bag: empty bag" 35 - about one
+   cancel per order per game day in autumn (a dwarf walks to the workshop
+   each time). Live 172-10: 5+ bronze MakeWeapon orders (mat 0/6) of 1 each,
+   validated and active, with 2 free bronze bars; DyeCloth order 627 (old);
+   WeaveCloth order 1077 = the MOOD order for Amost's yarn, still open
+   after the mood finished (leftover, our system). Next: (a) mood orders
+   are cancelled/closed when the mood ends (population_mood.cpp); (b) find
+   who queues the bronze weapon orders (dfai-armory vs Stocks) and gate
+   them on free bars >= the job's need x amount. Probe: the same gamelog
+   cancel counts per 5000 lines.
+12. **Civilian alert vs hauling (run 14).** During the 172-06-02..04
+   civilian alert (Safety burrow), civilians cancelled "Store item in bin:
+   Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
+   cutter 710, a child 652, woodcutter 582, surgeon 389) plus "Forbidden
+   area" store/harvest/build cancels. Stopped when the alert lifted. Low
+   harm (log spam, wasted ticks); idea: during the alert, suspend
+   StoreItemInBin/StoreItemInStockpile jobs whose destination lies outside
+   the Safety burrow, release on lift.
 
 ## Waiting to verify
 
@@ -165,7 +193,8 @@ probe that shows it, and what "fixed" looks like.
   shared `mood_open_job_items` / `mood_wants_item` (population.h, built on
   the mood pass's own matcher); clear_build_sites skips such items and logs
   "[REFUSE] left N item(s) on planned building sites: a strange mood needs
-  them". Swap together with run 12's fix at the next window (after 12:39).
+  them". SWAPPED run 14 (2026-12-04 12:45, dll md5 a61dfa2c..., Planning
+  complete stayed 8, clock running).
   Probe at the next mood: no "cleared planned building sites" followed by
   "[MOOD] released" for the same job item; the "left N" line if it fires.
 
@@ -174,7 +203,7 @@ probe that shows it, and what "fixed" looks like.
   CORPSE) that Id's possessed potter needed ("[bone] [body_part]"); the
   mood pass released it again: 79 release / 147 dump lines in 170-11..12,
   thirst 33033 before the mood pass carried it in by hand. The old guard
-  skipped only CORPSEPIECE. Fix (stocks_update.cpp): while a mood waits on
+  skipped only CORPSEPIECE. SWAPPED run 14 (12:45, same dll). Fix (stocks_update.cpp): while a mood waits on
   a body part, keep every undumped corpse or part whose corpse_flags are
   bone/shell/horn/pearl/tooth/skull. Checked on live data: the skeleton has
   corpse_flags.bone = true. Swap at the next window (after 12:39 Dec 4).
@@ -219,33 +248,17 @@ probe that shows it, and what "fixed" looks like.
   slabs get engraved and set and ghosts fall (Wetpage has 2 citizens left,
   so this may only show in the next fort).
 
-- **Jailed for a petty crime, died of thirst (run 8).** Meng (bookkeeper)
-  was accused of a production order violation (mayor's mandate) 166-07-21,
-  df-ai convicted him through the Justice menu (manage_justice), with no
-  hammerer (run 5) the sentence was jail: "cancels Link a building to
-  trigger: In Custody", later "Drink: Caged", dead of thirst 166-11-28 in a
-  cage at 31,27,173. Udil (broker) was convicted the same way 167-01-09
-  (56 days). Fix 1 (C++, built, NOT swapped: next window after
-  2026-12-04 10:30): population_justice.cpp `petty_crime()` - order/mandate
-  violations, disorderly, vandalism, building destruction are never tried.
-  Probe after swap: no "[Crime] Convicting" line for those crime types;
-  `justice` list empty of them. Fix 2 (Lua, live): `dfai-prison-watch`
-  (onMapLoad) commutes a living citizen's remaining prison time once
-  thirst > 25000 or hunger > 50000. Live: it pardoned Udil at thirst 25108
-  (he had not been caged yet), and he drank within ~4000 ticks (2295).
-  Still to see: a caged prisoner who is fed normally stays jailed.
-  Run 13: FIX 1 LOOKS FAILED. The installed dll (md5 5c976d87..., owner's
-  06:37 swap; its pdb holds petty_crime) still logged "[Crime] Convicting
-  Ast ... of disorderly conduct" at 171-07-13 (the conviction itself failed:
-  "JUSTICE_CONVICT did not open the list of suspects"). Production-order
-  violations (3 since) were NOT taken to trial. The only call site is guarded
-  by petty_crime(crime->mode) and the accusation text comes from the same
-  mode, so this is unexplained: next run, check whether DF changes
-  crime->mode after discovery, or whether another build was loaded then.
-
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Petty crimes never tried (run 8, owner's swap 06:37): Chantedink logged 3
+  "[Crime] New crime discovered" (all production-order violations,
+  171-08-10, 171-11-24, 172-08-08) and 0 "[Crime] Convicting" lines; the
+  last Convicting line in the whole df-ai.log is line 281985 (an old fort's
+  year 174), before Chantedink's Planning complete (line 3121477). Run 13's
+  "still convicting" alarm came from grepping by year, which matched an
+  older fort's 171/172. Not yet seen: a disorderly-conduct case in this
+  fort. dfai-prison-watch stays (pardons at thirst > 25000).
 - Trade depot before the first caravan (run 10 -> run 11): depot 12986
   built (stage 3/3) and the summer 169 caravan traded at 169-07-13 ("Traded
   2 stacks worth 417 dorfbux for 13 stacks worth 375"), after the 168
