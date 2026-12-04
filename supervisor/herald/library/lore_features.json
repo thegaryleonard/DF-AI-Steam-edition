@@ -58,15 +58,18 @@
   },
   {
    "id": "lf-pv-015",
-   "text": "A militia of one is still a militia, if you do not count it."
+   "text": "A militia of one is still a militia, if you do not count it.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-pv-016",
-   "text": "The captain is never off duty in spirit, only in every other way."
+   "text": "The captain is never off duty in spirit, only in every other way.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-pv-017",
-   "text": "Nine empty places in a squad make very quiet drills."
+   "text": "Nine empty places in a squad make very quiet drills.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-pv-018",
@@ -454,7 +457,8 @@
   },
   {
    "id": "lf-al-012",
-   "text": "The militia remains off duty in {season}. The almanac forecasts no change, to two decimal places."
+   "text": "The militia remains off duty in {season}. The almanac forecasts no change, to two decimal places.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-al-013",
@@ -843,7 +847,8 @@
   },
   {
    "id": "lf-tv-033",
-   "text": "On this day, a militia was founded with one captain and nine empty places. It has been off duty ever since."
+   "text": "On this day, a militia was founded with one captain and nine empty places. It has been off duty ever since.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-tv-034",
@@ -1014,13 +1019,8 @@
   {
    "id": "lf-tl-004",
    "head": "TOP FIVE REASONS THE MILITIA IS OFF DUTY",
-   "items": [
-    "It is one dwarf",
-    "He is on break",
-    "Break is a lifestyle",
-    "Nine places, no takers",
-    "Nobody said 'on'"
-   ]
+   "items": ["It is one dwarf", "He is on break", "Break is a lifestyle", "Nine places, no takers", "Nobody said 'on'"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-tl-005",
@@ -1350,13 +1350,8 @@
   {
    "id": "lf-tl-034",
    "head": "TOP FIVE EXCUSES OF THE MILITIA CAPTAIN",
-   "items": [
-    "'Off duty.'",
-    "'Still off duty.'",
-    "'Short-staffed.'",
-    "'Very short-staffed.'",
-    "'Squad of one, sir.'"
-   ]
+   "items": ["'Off duty.'", "'Still off duty.'", "'Short-staffed.'", "'Very short-staffed.'", "'Squad of one, sir.'"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-tl-035",
@@ -1497,16 +1492,9 @@
   {
    "id": "lf-tl-046",
    "head": "TOP FIVE WAYS TO SCARE A {enemy_race}",
-   "items": [
-    "Walls",
-    "Traps",
-    "Bridges",
-    "Shouting",
-    "Not the militia (off duty)"
-   ],
-   "when": [
-    "at_war"
-   ]
+   "items": ["Walls", "Traps", "Bridges", "Shouting", "Not the militia (off duty)"],
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-tl-047",
@@ -1651,20 +1639,16 @@
   },
   {
    "id": "lf-pl-005",
-   "q": "Would you join the militia?",
-   "options": [
-    "Yes",
-    "No",
-    "Is it still one dwarf?",
-    "Only if it stays off duty"
-   ],
+   "q": "Would you sign up for the militia today?",
+   "options": ["Yes", "No", "Is it still one dwarf?", "Only if it stays off duty"],
    "pct": [
     6,
     41,
     25,
     28
    ],
-   "note": "The captain voted 'Yes' and has been waiting for company since."
+   "note": "The captain voted 'Yes' and has been waiting for company since.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-pl-006",
@@ -2025,19 +2009,15 @@
   {
    "id": "lf-pl-028",
    "q": "Best name for the militia captain's squad?",
-   "options": [
-    "The One",
-    "The Lonely",
-    "The Off Duty",
-    "The Nine Empties"
-   ],
+   "options": ["The One", "The Lonely", "The Off Duty", "The Nine Empties"],
    "pct": [
     21,
     24,
     37,
     18
    ],
-   "note": "The captain has not yet chosen; he is off duty."
+   "note": "The captain has not yet chosen; he is off duty.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-pl-029",
@@ -2752,7 +2732,8 @@
    "head": "'Off Duty' by a Militia Captain",
    "body": "A lonely book about command. The author describes drills with nine empty places in moving detail. I wept at the roll call chapter, which is one name long. Brief, brave and still not on duty.",
    "stars": 4,
-   "by": "Ingish Pagebeard"
+   "by": "Ingish Pagebeard",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-rv-016",
@@ -2835,7 +2816,8 @@
    "head": "'Off Duty Blues' by the Militia Captain",
    "body": "A solo performance by our captain, accompanied by nine empty chairs. Mournful, slow, with a long silence where the chorus should be sung by the rest of the squad. Musically thin; emotionally a siege.",
    "stars": 3,
-   "by": "Udib Lutecrusher"
+   "by": "Udib Lutecrusher",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-rv-026",
@@ -2961,7 +2943,8 @@
    "head": "'To Arms! (Arm, Singular)'",
    "body": "Rousing war verse urging the fort to arms. Unfortunately the fort's arms consist of one captain, off duty. The poem's call to battle was answered by a cat. Stirring, if under-attended.",
    "stars": 3,
-   "by": "Dastot Quillwhisker"
+   "by": "Dastot Quillwhisker",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-rv-041",
@@ -3456,7 +3439,8 @@
    "id": "lf-wn-045",
    "kick": "Rumours",
    "head": "MILITIA CAPTAIN SEEN ON DUTY, BRIEFLY",
-   "body": "Unconfirmed reports say the captain of a certain dwarven militia was seen in uniform, at attention, for nearly a minute. Witnesses add that he then looked around, saw nobody else, and went back off duty."
+   "body": "Unconfirmed reports say the captain of a certain dwarven militia was seen in uniform, at attention, for nearly a minute. Witnesses add that he then looked around, saw nobody else, and went back off duty.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-wn-046",
@@ -3534,7 +3518,8 @@
    "id": "lf-wn-057",
    "kick": "From Our Correspondent in {town}",
    "head": "TOWN GUARD ADMIRES OUR MILITIA'S 'EFFICIENCY'",
-   "body": "The captain of the guard in {town} has praised our militia for keeping costs so low. I did not tell him it is one dwarf. I did not tell him the dwarf is off duty. I let {town} have its admiration, and bought him a drink."
+   "body": "The captain of the guard in {town} has praised our militia for keeping costs so low. I did not tell him it is one dwarf. I did not tell him the dwarf is off duty. I let {town} have its admiration, and bought him a drink.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-wn-058",
@@ -3933,7 +3918,8 @@
   {
    "id": "lf-sp-004",
    "head": "MILITIA WINS SQUAD DRILL, UNOPPOSED",
-   "body": "Our militia has won the inter-squad drill competition for the fifth year running, being the only squad. The captain performed all ten positions himself, in sequence, and was awarded a medal by himself. He then went off duty to celebrate."
+   "body": "Our militia has won the inter-squad drill competition for the fifth year running, being the only squad. The captain performed all ten positions himself, in sequence, and was awarded a medal by himself. He then went off duty to celebrate.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-sp-005",
@@ -4091,9 +4077,8 @@
    "id": "lf-sp-030",
    "head": "CARAVAN GUARDS CHALLENGE OUR MILITIA",
    "body": "The caravan's guards challenged our militia to a friendly bout. The militia, being one captain, agreed to fight them in turn. He fought valiantly, lost seven times and won once against a guard who slipped on the mist ring. 'A win is a win,' he said.",
-   "when": [
-    "recent_caravan"
-   ]
+   "when": ["recent_caravan"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-sp-031",
@@ -4237,7 +4222,8 @@
   {
    "id": "lf-sp-054",
    "head": "GOBLIN-SPOTTING TOURNAMENT A SUCCESS",
-   "body": "Lookouts competed to spot the first goblin on the horizon. The winner spotted forty, approaching. The tournament was promptly converted into a defence drill. The militia was informed. The militia was off duty."
+   "body": "Lookouts competed to spot the first goblin on the horizon. The winner spotted forty, approaching. The tournament was promptly converted into a defence drill. The militia was informed. The militia was off duty.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-sp-055",
@@ -4364,7 +4350,8 @@
   },
   {
    "id": "lf-sc-011",
-   "text": "Captain: On Duty 0, Off Duty 365"
+   "text": "Captain: On Duty 0, Off Duty 365",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lf-sc-012",

@@ -22,9 +22,9 @@ LT = ["I can't help noticing that <fact>. I propose we <adv>. Somebody has to sa
       "My neighbour insists <joke>. I insist only that <fact>. Please settle this."]
 HW = ["WANTED: Willing hands. Because <fact>, the fort needs dwarves ready to <adv>. Apply to the Overseer.",
       "HELP WANTED: <fact>, so the fort needs hands. Pay: the usual. Perks: being right."]
-VQ = ["What do you make of the news that <fact>?", "How do you feel about <subj> these days?"]
+VQ = ["What do you make of the news that <fact>?", "<Fact>. How are you finding it?"]
 VA = [["I've noticed. Who hasn't?", "We should <adv>, if you ask me.", "I heard <joke>.", "I'm a miner. I only notice rocks."],
-      ["Honestly? <Fact>.", "Things could be worse. Things are usually worse.", "I'm told we should <adv>.", "My cat has opinions. I don't."]]
+      ["Honestly? I try not to think about <subj>.", "Things could be worse. Things are usually worse.", "I'm told we should <adv>.", "My cat has opinions. I don't."]]
 AL = ["Almanac wisdom: <adv>, for <fact>.", "Note for the record book: <fact>.", "The elders remark that <joke>.", "For the days when <fact>: <adv>, and keep a mug nearby."]
 NT = ["Bulletin: <fact>. Citizens will <adv>.", "Herald reminder: <fact>.", "Overseer's bulletin: please <adv>. Reason: <fact>.", "News from <subj>: <fact>."]
 GS = ["Talk of the tavern: <joke>.", "Gossip from <subj>: <joke>. Is anyone surprised?", "Heard by the well: <fact>, and, apparently, <joke>.", "They're saying <joke>. They're also saying we should <adv>."]

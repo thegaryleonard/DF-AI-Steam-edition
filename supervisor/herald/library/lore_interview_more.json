@@ -297,7 +297,8 @@
    },
    {
     "id": "la2-q-nokin-11",
-    "text": "Do you prefer working alone, like our militia?"
+    "text": "Do you prefer working alone, like our militia?",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-q-nokin-12",
@@ -466,7 +467,8 @@
    },
    {
     "id": "la2-a-job-mismatch-08",
-    "text": "I hold the {prof} title, like the militia holds nine seats: in name only. I'm a {level} {skill}."
+    "text": "I hold the {prof} title, like the militia holds nine seats: in name only. I'm a {level} {skill}.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-a-job-mismatch-09",
@@ -739,7 +741,8 @@
    },
    {
     "id": "la2-a-mood-content-03",
-    "text": "Steady. Like the militia: always off duty, but at least it's there."
+    "text": "Steady. Like the militia: always off duty, but at least it's there.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-a-mood-content-04",
@@ -747,7 +750,7 @@
    },
    {
     "id": "la2-a-mood-content-05",
-    "text": "All right. I've survived worse. I've read about worse, anyway, in the old Sentinel."
+    "text": "All right. I've survived worse. I've read about worse, anyway, in the old papers."
    },
    {
     "id": "la2-a-mood-content-06",
@@ -970,7 +973,8 @@
    },
    {
     "id": "la2-a-deity-10",
-    "text": "I follow {deity}. {deity} has nine empty seats in heaven, like our militia, and keeps them clean."
+    "text": "I follow {deity}. {deity} has nine empty seats in heaven, like our militia, and keeps them clean.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-a-deity-11",
@@ -1212,7 +1216,8 @@
    },
    {
     "id": "la2-a-nokin-16",
-    "text": "Alone. I'm a militia of one, emotionally speaking."
+    "text": "Alone. I'm a militia of one, emotionally speaking.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-a-nokin-17",
@@ -1256,7 +1261,8 @@
    },
    {
     "id": "la2-a-signoff-09",
-    "text": "The militia has nine empty seats and one tired captain. Go say hello."
+    "text": "The militia has nine empty seats and one tired captain. Go say hello.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-a-signoff-10",
@@ -1537,7 +1543,8 @@
   },
   {
    "id": "la2-deck-16",
-   "text": "The Herald visited {dwarf}, {age}, {prof}, at work on '{job}'. The militia captain was off duty, as usual."
+   "text": "The Herald visited {dwarf}, {age}, {prof}, at work on '{job}'. The militia captain was off duty, as usual.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "la2-deck-17",
@@ -2178,7 +2185,8 @@
    },
    {
     "id": "la2-followup-deck-14",
-    "text": "{nick} has asked the militia to look into {topic}. The militia, being one dwarf off duty, has not."
+    "text": "{nick} has asked the militia to look into {topic}. The militia, being one dwarf off duty, has not.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "la2-followup-deck-15",

@@ -1320,9 +1320,7 @@
    "panels": [
     {
      "bg": "workshop",
-     "props": [
-      "workshop"
-     ],
+     "props": ["workshop"],
      "cast": [
       {
        "who": "dwarf",
@@ -1340,9 +1338,7 @@
     },
     {
      "bg": "workshop",
-     "props": [
-      "workshop"
-     ],
+     "props": ["workshop"],
      "cast": [
       {
        "who": "dwarf",
@@ -1360,9 +1356,7 @@
     },
     {
      "bg": "workshop",
-     "props": [
-      "workshop"
-     ],
+     "props": ["workshop"],
      "cast": [
       {
        "who": "dwarf",
@@ -1380,9 +1374,7 @@
     },
     {
      "bg": "workshop",
-     "props": [
-      "workshop"
-     ],
+     "props": ["workshop"],
      "cast": [
       {
        "who": "dwarf",
@@ -1392,7 +1384,8 @@
       }
      ]
     }
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-asa-birthday",
@@ -2610,9 +2603,7 @@
    "panels": [
     {
      "bg": "hall",
-     "props": [
-      "sign"
-     ],
+     "props": ["sign"],
      "cast": [
       {
        "who": "dwarf",
@@ -2630,9 +2621,7 @@
     },
     {
      "bg": "hall",
-     "props": [
-      "sign"
-     ],
+     "props": ["sign"],
      "cast": [
       {
        "who": "dwarf",
@@ -2651,9 +2640,7 @@
     },
     {
      "bg": "hall",
-     "props": [
-      "sign"
-     ],
+     "props": ["sign"],
      "cast": [
       {
        "who": "dwarf",
@@ -2670,7 +2657,8 @@
      ],
      "sign": "OFF DUTY"
     }
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-cap-formation",
@@ -3278,7 +3266,8 @@
      ],
      "caption": "The Overseer has not replied."
     }
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-cap-total-war",
@@ -3333,9 +3322,8 @@
      ]
     }
    ],
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-cap-uniform",
@@ -3634,9 +3622,7 @@
    "panels": [
     {
      "bg": "hall",
-     "props": [
-      "crown"
-     ],
+     "props": ["crown"],
      "cast": [
       {
        "who": "dwarf",
@@ -3654,9 +3640,7 @@
     },
     {
      "bg": "hall",
-     "props": [
-      "crown"
-     ],
+     "props": ["crown"],
      "cast": [
       {
        "who": "dwarf",
@@ -3668,9 +3652,7 @@
     },
     {
      "bg": "hall",
-     "props": [
-      "sign"
-     ],
+     "props": ["sign"],
      "cast": [
       {
        "who": "dwarf",
@@ -3688,7 +3670,8 @@
      "sign": "OFF DUTY",
      "caption": "Retirement postponed indefinitely."
     }
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-sf-tour",
@@ -9296,9 +9279,7 @@
    "panels": [
     {
      "bg": "outside",
-     "props": [
-      "tree"
-     ],
+     "props": ["tree"],
      "cast": [
       {
        "who": "dwarf",
@@ -9316,9 +9297,7 @@
     },
     {
      "bg": "outside",
-     "props": [
-      "tree"
-     ],
+     "props": ["tree"],
      "cast": [
       {
        "who": "dwarf",
@@ -9336,9 +9315,7 @@
     },
     {
      "bg": "outside",
-     "props": [
-      "tree"
-     ],
+     "props": ["tree"],
      "cast": [
       {
        "who": "dwarf",
@@ -9354,7 +9331,8 @@
       }
      ]
     }
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-tt-hug",
@@ -10152,9 +10130,7 @@
    "id": "lc-g-militia-roster",
    "panel": {
     "bg": "hall",
-    "props": [
-     "sign"
-    ],
+    "props": ["sign"],
     "cast": [
      {
       "who": "dwarf",
@@ -10163,15 +10139,14 @@
      }
     ]
    },
-   "caption": "Militia roster: one captain, nine empty places. The empty places have never missed a drill."
+   "caption": "Militia roster: one captain, nine empty places. The empty places have never missed a drill.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-militia-offduty",
    "panel": {
     "bg": "bedroom",
-    "props": [
-     "bed"
-    ],
+    "props": ["bed"],
     "cast": [
      {
       "who": "dwarf",
@@ -10180,7 +10155,8 @@
      }
     ]
    },
-   "caption": "The militia's schedule reads \"Off duty\" in every month. The captain has framed it."
+   "caption": "The militia's schedule reads \"Off duty\" in every month. The captain has framed it.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-militia-portrait",
@@ -10218,9 +10194,7 @@
    "id": "lc-g-militia-at-war",
    "panel": {
     "bg": "outside",
-    "props": [
-     "door"
-    ],
+    "props": ["door"],
     "cast": [
      {
       "who": "dwarf",
@@ -10230,9 +10204,8 @@
     ]
    },
    "caption": "At war with {enemy}. Our militia, all one of it, is ready. Ish.",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-militia-enemy-scout",
@@ -10283,9 +10256,7 @@
    "id": "lc-g-militia-civ",
    "panel": {
     "bg": "hall",
-    "props": [
-     "crown"
-    ],
+    "props": ["crown"],
     "cast": [
      {
       "who": "noble",
@@ -10300,9 +10271,8 @@
     ]
    },
    "caption": "{civ} asks why the militia is still one dwarf. {past_fort} asked too, before it {past_fort_fate}.",
-   "when": [
-    "has_past_fort"
-   ]
+   "when": ["has_past_fort"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-militia-recruit-booth",
@@ -10325,9 +10295,7 @@
    "id": "lc-g-militia-squad-mail",
    "panel": {
     "bg": "bedroom",
-    "props": [
-     "table"
-    ],
+    "props": ["table"],
     "cast": [
      {
       "who": "dwarf",
@@ -10336,7 +10304,8 @@
      }
     ]
    },
-   "caption": "The captain writes letters to his nine empty squad positions. Squad member six is his favorite."
+   "caption": "The captain writes letters to his nine empty squad positions. Squad member six is his favorite.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-militia-beast-review",
@@ -11871,9 +11840,8 @@
     ]
    },
    "caption": "With only {pop} residents, the militia of one now makes up a worrying share of the population.",
-   "when": [
-    "pop_small"
-   ]
+   "when": ["pop_small"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lc-g-offices-vacant",

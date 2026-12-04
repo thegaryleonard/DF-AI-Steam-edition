@@ -1,0 +1,3847 @@
+{
+ "ads": [
+  {
+   "id": "so-ad-001",
+   "lines": [
+    ["bk", "Gatewright & Sons"],
+    ["eng", "HINGES THAT HOLD"],
+    [
+     "fine",
+     "Our gates swing both ways. Your army, under the new rules, swings one way only: back inside. Fitted while you wait inside."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-002",
+   "lines": [
+    ["big", "TWO TO ONE"],
+    ["eng", "THE ARITHMETIC OF COURAGE"],
+    [
+     "fine",
+     "Counting lessons for soldiers. Learn to count the enemy, then count yourselves, then stay put until the second number is twice the first."
+    ]
+   ],
+   "inv": true
+  },
+  {
+   "id": "so-ad-003",
+   "lines": [
+    ["bk", "Inside Voices Ltd."],
+    ["eng", "BATTLE CRIES FOR INDOOR USE"],
+    [
+     "fine",
+     "The army now fights inside the curtain wall. Our cries are pitched to carry across a courtyard and no further. Neighbours appreciate it."
+    ]
+   ],
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-ad-004",
+   "lines": [
+    ["bk", "Muster Mats"],
+    ["eng", "STAND HERE. KEEP STANDING."],
+    [
+     "fine",
+     "Padded floor squares for the spot just inside the gate where the squads now wait. Sieges can run long. Your knees should not have to."
+    ]
+   ],
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-ad-005",
+   "lines": [
+    ["big", "THE LONG STAIR"],
+    ["eng", "NOW BOOKING DESCENTS"],
+    [
+     "fine",
+     "Over a hundred levels to the lake. Bring a snack. Bring two. The Overseer recommends you go down once and simply stay."
+    ]
+   ],
+   "inv": true,
+   "when": ["deep"]
+  },
+  {
+   "id": "so-ad-006",
+   "lines": [
+    ["bk", "Stairwell Socks"],
+    ["eng", "FOR THE LONG WAY DOWN"],
+    [
+     "fine",
+     "Thick heels, reinforced toes, rated for a hundred levels of spiral. Sold in pairs. Miners' discount: the second sock."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-007",
+   "lines": [
+    ["bk", "Lakeview Hospital"],
+    ["eng", "WATER, AT LAST, NEXT TO THE BEDS"],
+    [
+     "fine",
+     "A ward beside a cavern lake that does not freeze. Patients may drink without a bucket chain, a walk, or a miracle. Opening as soon as the stair arrives."
+    ]
+   ],
+   "when": ["deep"]
+  },
+  {
+   "id": "so-ad-008",
+   "lines": [
+    ["bk", "The Five-Bucket Promise"],
+    ["eng", "EVERY HOSPITAL, FIVE BUCKETS"],
+    [
+     "fine",
+     "Our buckets stay in the ward. Do not borrow them for the brewery. Do not borrow them for anything. They are for water and the patients know it."
+    ]
+   ],
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-ad-009",
+   "lines": [
+    ["bk", "Thaw & Co."],
+    ["eng", "WE BREAK THE ICE"],
+    [
+     "fine",
+     "Frozen well? Frozen brook? Frozen conversation at dinner? We bring picks, patience, and a lake one hundred levels down as our backup plan."
+    ]
+   ],
+   "when": ["winter", "caverns"]
+  },
+  {
+   "id": "so-ad-010",
+   "lines": [
+    ["bk", "Down-From-There Ladders"],
+    ["eng", "STUCK ON THE WALL AGAIN?"],
+    [
+     "fine",
+     "Built the curtain wall from the wrong side? Our ladders reach most walls. For the rest, the management takes down a section and builds it back tomorrow."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-011",
+   "lines": [
+    ["bk", "Parapet Rope Supply"],
+    [
+     "eng",
+     "FOR THE DWARF WHO FINISHED THE WALL FIRST"
+    ],
+    [
+     "fine",
+     "Fifty feet of good rope, a hook, and a printed card that reads 'I am up here'. Wave it at the masons below."
+    ]
+   ],
+   "inv": true
+  },
+  {
+   "id": "so-ad-012",
+   "lines": [
+    ["bk", "The Hackwrights' Guild"],
+    ["eng", "TREES FELLED WHILE YOU SLEEP"],
+    [
+     "fine",
+     "Woodcutting by Guild contract. We keep between one hundred and sixty and two hundred logs in stock, and not one more, however nicely the carpenter asks."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-013",
+   "lines": [
+    ["bk", "Guild Tailoring"],
+    ["eng", "YOUR TROUSERS ARE OUR BUSINESS"],
+    [
+     "fine",
+     "Worn-out clothes noticed, measured and replaced by Guild contract. The Overseer no longer orders socks by the thousand. Please stop asking where the sock mountain went."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-014",
+   "lines": [
+    ["bk", "Guild Herd Management"],
+    ["eng", "THE RIGHT NUMBER OF GOATS"],
+    [
+     "fine",
+     "We count your animals so you don't have to, and we keep the count sensible. Names on a pet are respected. Names on a goat are noted."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-015",
+   "lines": [
+    ["bk", "Guild Memorial Slabs"],
+    ["eng", "REST IS A SERVICE"],
+    [
+     "fine",
+     "Every ghost gets a slab, engraved and placed by contract. Satisfaction guaranteed, or your haunting back."
+    ]
+   ],
+   "inv": true
+  },
+  {
+   "id": "so-ad-016",
+   "lines": [
+    ["bk", "Guild Suspension Office"],
+    ["eng", "SOME JOBS SHOULD WAIT"],
+    [
+     "fine",
+     "We pause wall jobs that would brick their builder in. The old management unpaused everything, every pass. We have kept the old management's notes. They are short."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-017",
+   "lines": [
+    ["bk", "Audit Ink Supply"],
+    ["eng", "RED INK, BY THE BARREL"],
+    [
+     "fine",
+     "Every department is being audited. Every auditor needs ink. Every department head needs a quiet room afterwards; ask about our quiet rooms."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-018",
+   "lines": [
+    ["big", "KEEP · CONFLICT · HANDED OFF"],
+    ["eng", "RUBBER STAMPS FOR THE AUDIT"],
+    [
+     "fine",
+     "The four verdicts, in four colours. 'Partly covered' sold separately, and only partly."
+    ]
+   ],
+   "inv": true
+  },
+  {
+   "id": "so-ad-019",
+   "lines": [
+    ["bk", "Empty Chair Assurance"],
+    ["eng", "WHEN THE BOOKKEEPER IS OUT"],
+    [
+     "fine",
+     "We cover the day nobody kept the books and the day nobody was chief medical dwarf. Claims processed as soon as somebody is in the chair."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-020",
+   "lines": [
+    ["bk", "Seat Warmers Guild"],
+    ["eng", "WE SIT SO OFFICES DON'T GO COLD"],
+    [
+     "fine",
+     "Temporary office holders, available by the day. We cannot do the job, but the chair will look occupied, which has fooled inspectors before."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-021",
+   "lines": [
+    ["bk", "The Doctor Is In"],
+    ["eng", "AND DOING DOCTOR THINGS"],
+    [
+     "fine",
+     "Hospital doctors now come with their medical labours switched on. No more bin hauling while the wounded wait. We had to put that in writing."
+    ]
+   ],
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-ad-022",
+   "lines": [
+    ["bk", "Pick Rescue Service"],
+    ["eng", "YOUR TOOLS ARE IN A BIN"],
+    [
+     "fine",
+     "Miners standing idle? Check the bins. Last time, sixteen of eighteen picks were in there, being stored beautifully and not digging anything."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-023",
+   "lines": [
+    ["bk", "Empty Barrel Amnesty"],
+    ["eng", "DROP OFF YOUR EMPTIES"],
+    [
+     "fine",
+     "Empty barrels by the still go in their own pile now. The drink underneath them would like to be found again."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-024",
+   "lines": [
+    ["bk", "Ninety Percent Beds"],
+    ["eng", "ALMOST ENOUGH, GUARANTEED"],
+    [
+     "fine",
+     "The Overseer counts housing as done at nine beds in ten. The tenth dwarf is welcome to the meeting hall bench, which is very popular."
+    ]
+   ],
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-ad-025",
+   "lines": [
+    ["bk", "Deep Camp Outfitters"],
+    ["eng", "EVERYTHING FOR LIFE BESIDE THE CAVERN"],
+    [
+     "fine",
+     "Lanterns, warm cloaks, and a polite note for the cavern wildlife explaining that the hospital is not a buffet."
+    ]
+   ],
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-ad-026",
+   "lines": [
+    ["bk", "Gatehouse Bells"],
+    [
+     "eng",
+     "RING ONCE FOR GOBLINS, TWICE FOR TWO TO ONE"
+    ],
+    [
+     "fine",
+     "One ring: muster inside the gate. Two rings: we now outnumber them, go out and say hello. No rings: carry on, it's a merchant."
+    ]
+   ],
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-ad-027",
+   "lines": [
+    ["bk", "Headcount Abacus Co."],
+    ["eng", "COUNT BEFORE YOU CHARGE"],
+    [
+     "fine",
+     "Beads for soldiers, beads for invaders. If your beads are not twice theirs, put the abacus down and stay where you are."
+    ]
+   ],
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-ad-028",
+   "lines": [
+    ["bk", "Hot Water Tea Room"],
+    ["eng", "WATER, BUT WARM"],
+    [
+     "fine",
+     "Winter froze the brook, so we melt snow in a kettle. It is not a solution. It is a cup of tea. Some days that is enough."
+    ]
+   ],
+   "when": ["snow"]
+  },
+  {
+   "id": "so-ad-029",
+   "lines": [
+    ["big", "TWELVE MINERS"],
+    ["eng", "WANTED FOR A VERY LONG STAIR"],
+    [
+     "fine",
+     "The Overseer has asked for a dozen picks at priority one. Report to the top step. You will be shown the next step. Then the next."
+    ]
+   ],
+   "inv": true,
+   "when": ["deep"]
+  },
+  {
+   "id": "so-ad-030",
+   "lines": [
+    ["bk", "The Parapet Club"],
+    ["eng", "MEMBERS: DWARVES WHO GOT STUCK UP THERE"],
+    [
+     "fine",
+     "Meetings held on top of the curtain wall, by necessity. New members join every time the masons finish a section from the inside."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-031",
+   "lines": [
+    ["bk", "Candidate Finders"],
+    ["eng", "WE FIND THE MEDIC IN THE SQUAD"],
+    [
+     "fine",
+     "The best doctor in the fort was holding a spear. We found them, took the spear, and gave them a ward. Soldiers, nobles and the wounded all considered."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-032",
+   "lines": [
+    ["bk", "Audit Tours"],
+    ["eng", "SEE EVERY DEPARTMENT, JUDGED"],
+    [
+     "fine",
+     "Walk the halls with the auditors as they decide which offices to keep, which to hand to the Guild, and which have been quietly arguing with each other for years."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-033",
+   "lines": [
+    ["bk", "Slab of the Month"],
+    ["eng", "FOR FORTS WITH GHOSTS"],
+    [
+     "fine",
+     "A fresh memorial every month, engraved in plain stone the masons have not yet built into a wall. We check first now."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-034",
+   "lines": [
+    ["bk", "Daily Wall Inspection"],
+    ["eng", "EVERY SECTION, EVERY DAY"],
+    [
+     "fine",
+     "The curtain wall is walked daily and rebuilt where a piece is missing. Sections taken down to free a stuck dwarf now come back. They used to stay gone for good."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-035",
+   "lines": [
+    ["bk", "Frostbite Blankets"],
+    ["eng", "WARM PATIENTS DRINK LESS SNOW"],
+    [
+     "fine",
+     "Heavy wool for the hospital in the cold months. Will not thaw the well. Will make the wait for the stair more bearable."
+    ]
+   ],
+   "when": ["winter", "deep"]
+  },
+  {
+   "id": "so-ad-036",
+   "lines": [
+    ["bk", "The Charge Postponement Bureau"],
+    ["eng", "NOT TODAY, BRAVE ONES"],
+    [
+     "fine",
+     "We file the paperwork that keeps the army inside until the numbers are right. Most popular form: 'Hold'. Second most popular: 'Still hold'."
+    ]
+   ],
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-ad-037",
+   "lines": [
+    ["bk", "Landing Snacks"],
+    ["eng", "A BISCUIT EVERY TEN LEVELS"],
+    [
+     "fine",
+     "Stalls on the long stair, one per ten landings. Miners eat on the way down. Haulers eat on the way up. Nobody eats at the bottom yet, because the bottom is still being dug."
+    ]
+   ],
+   "when": ["deep"]
+  },
+  {
+   "id": "so-ad-038",
+   "lines": [
+    ["bk", "One Tool Per Dwarf"],
+    ["eng", "PICK, AXE OR BOW: CHOOSE ONE"],
+    [
+     "fine",
+     "A dwarf holding two tool jobs does neither. The management has learned this the long way. Hand in your spare axe at the desk."
+    ]
+   ]
+  },
+  {
+   "id": "so-ad-039",
+   "lines": [
+    ["bk", "Cavern Lake Water"],
+    ["eng", "BOTTLED AT THE BOTTOM OF THE WORLD"],
+    [
+     "fine",
+     "Clear, cold, and unfrozen in every season. Shipping up the stair takes a while. Drink it there."
+    ]
+   ],
+   "inv": true,
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-ad-040",
+   "lines": [
+    ["bk", "Auditor Cushions"],
+    ["eng", "LONG MEETINGS, SOFT SEATS"],
+    [
+     "fine",
+     "As the audit reaches its second week, department heads are advised to bring their own cushion. The auditors already have theirs."
+    ]
+   ]
+  }
+ ],
+ "notices": [
+  {
+   "id": "so-nt-001",
+   "text": "The army musters inside the gate now. Inside. If you can see sky, you have gone too far."
+  },
+  {
+   "id": "so-nt-002",
+   "text": "Soldiers will not charge out of the gate unless they outnumber the enemy two to one. Please do not ask the goblins to come closer. They will.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-nt-003",
+   "text": "The gate is held, not opened. Merchants, please knock."
+  },
+  {
+   "id": "so-nt-004",
+   "text": "Counting the enemy before a sortie is now compulsory. Counting on fingers is permitted. Counting on someone else's fingers is encouraged.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-nt-005",
+   "text": "{soldiers} soldiers are on the rolls. The management asks that all of them remain on this side of the wall unless told otherwise.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-nt-006",
+   "text": "Will whoever is standing on top of the curtain wall please wave. The masons would like to know which section to take down."
+  },
+  {
+   "id": "so-nt-007",
+   "text": "Masons: build the wall from the outside in, or bring a ladder. Not both. Just one. Either."
+  },
+  {
+   "id": "so-nt-008",
+   "text": "The curtain wall is checked every day now. If a section is missing, it is rebuilt. If a dwarf is on top of it, the dwarf is rescued first."
+  },
+  {
+   "id": "so-nt-009",
+   "text": "A gap in the curtain wall was reported. It was a wall one level down. It was standing. We apologise to the wall."
+  },
+  {
+   "id": "so-nt-010",
+   "text": "The long stair to the lake is dug at priority one. Please do not queue other jobs in front of it. They will be moved.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-nt-011",
+   "text": "Water notice: when the well freezes, the hospital moves to where the water does not. Patients are asked to stay where they are until it arrives.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-nt-012",
+   "text": "Hospital buckets: five per ward, and they stay in the ward.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-nt-013",
+   "text": "Thirsty patients are now reported by name every day. The management reads the list. The management would prefer a shorter list.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-nt-014",
+   "text": "Twelve miners have been asked for. If you can lift a pick and are not already holding an axe, you are probably one of them.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-nt-015",
+   "text": "Notice from the Hackwrights' Guild: tree felling is ours now. Please stop climbing trees to help. Especially please stop climbing trees."
+  },
+  {
+   "id": "so-nt-016",
+   "text": "Notice from the Guild: the log pile will be kept between one hundred and sixty and two hundred. The carpenter's petition for 'more' has been filed under 'logs'."
+  },
+  {
+   "id": "so-nt-017",
+   "text": "Notice from the Guild: clothing is replaced as it wears out. Do not tear your trousers on purpose. We can tell."
+  },
+  {
+   "id": "so-nt-018",
+   "text": "Notice from the Guild: herd numbers are under contract. If your goat has gone missing, it was probably surplus. If your goat had a name, it was not."
+  },
+  {
+   "id": "so-nt-019",
+   "text": "Notice from the Guild: ghosts receive a memorial slab as standard. Ghosts with complaints should first check that they are not already memorialised."
+  },
+  {
+   "id": "so-nt-020",
+   "text": "The Overseer has handed some work to the Guild and kept the rest. Dwarves unsure which is which are asked to keep doing whatever they were doing."
+  },
+  {
+   "id": "so-nt-021",
+   "text": "The audit of every department continues. Department heads, please have your reasons ready. 'We always have' is not a reason."
+  },
+  {
+   "id": "so-nt-022",
+   "text": "Audit results are posted on the meeting hall door: keep, conflict, partly covered, handed off. If your department is not listed, you may be the conflict."
+  },
+  {
+   "id": "so-nt-023",
+   "text": "The chief medical dwarf's chair was empty for a day. It is no longer empty. Please be ill at the normal rate.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-nt-024",
+   "text": "The bookkeeper's chair was empty for a day. The stock records for that day read, in full, 'probably fine'."
+  },
+  {
+   "id": "so-nt-025",
+   "text": "Wounded office holders: after three days in bed, your post passes to someone who can stand. You may have it back when you can stand too."
+  },
+  {
+   "id": "so-nt-026",
+   "text": "Doctors are reminded that the Doctor post now includes doctoring. Bins will be hauled by others.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-nt-027",
+   "text": "Picks and axes are not to be stored in bins. They will be found and left on the floor where the bin is. Miners: look down."
+  },
+  {
+   "id": "so-nt-028",
+   "text": "One tool job per dwarf: mining, woodcutting or hunting. Pick one. The Overseer picked one for you if you didn't."
+  },
+  {
+   "id": "so-nt-029",
+   "text": "Empty barrels by the still now have their own pile. Please put them there and not on top of the beer.",
+   "when": ["has_tavern"]
+  },
+  {
+   "id": "so-nt-030",
+   "text": "Housing counts as finished at nine beds in ten. The tenth dwarf may still complain, in writing, from the meeting hall.",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-nt-031",
+   "text": "The deep hospital is built before anything else down there. Then the dining hall. Then everything else. Then, possibly, a rest.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-nt-032",
+   "text": "Reminder: an ordinary animal near the fort gets one squad. A siege gets the Safety burrow. A curious goose gets ignored."
+  },
+  {
+   "id": "so-nt-033",
+   "text": "The water in the Water Source zone must be liquid to count. Ice is not water for these purposes. Ice is ice.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-nt-034",
+   "text": "{fort} has {pop} citizens and one gate. The citizens are asked to remember which side of the gate they belong on."
+  },
+  {
+   "id": "so-nt-035",
+   "text": "Notice to haulers: do not go down into the execution pit for the stone. The pit is for invaders. The stone can stay there."
+  },
+  {
+   "id": "so-nt-036",
+   "text": "Ghosts are reminded that slabs need plain stone, and the masons have built most of it into walls. A boulder is being freed for you. Please be patient and translucent."
+  },
+  {
+   "id": "so-nt-037",
+   "text": "The management has asked for patience while it digs to the lake. The management has also asked for twelve miners, which would speed up the patience.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-nt-038",
+   "text": "Lost: the sense of urgency on the long stair, somewhere around level forty. If found, please carry it down.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-nt-039",
+   "text": "Sortie rules, in full: stay inside. Count. If there are twice as many of us, go. If not, stay inside and count again.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-nt-040",
+   "text": "Soldiers who chase invaders back and forth through the gate will be asked to stop. Asked firmly.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-nt-041",
+   "text": "Medical notice: the best medic in the fort will be made chief medical dwarf, even if they are a soldier, a noble, or lying in a bed. Get well and get to work."
+  },
+  {
+   "id": "so-nt-042",
+   "text": "Nobles will be the last to be handed a pick. They will, however, be handed one."
+  },
+  {
+   "id": "so-nt-043",
+   "text": "Bring your own cup to the lake. The hospital's buckets are spoken for.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-nt-044",
+   "text": "Haulers: when the stair reaches the lake, the first trip down is for beds. The second is for buckets. The third is for you.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-nt-045",
+   "text": "The Overseer is aware that the stair is long. The Overseer has been told several times. The stair remains long.",
+   "when": ["deep"]
+  }
+ ],
+ "classifieds": [
+  {
+   "id": "so-cl-001",
+   "tag": "For Sale",
+   "text": "One sortie plan, barely used. Involves the whole army charging out of the gate. Seller has learned better. Will not deliver."
+  },
+  {
+   "id": "so-cl-002",
+   "tag": "Wanted",
+   "text": "One person who can count soldiers and goblins at the same time and divide. Generous pay. Short, terrifying interview at the gate."
+  },
+  {
+   "id": "so-cl-003",
+   "tag": "Lost",
+   "text": "Brave notion of meeting the siege in the open field. Last seen heading out of the gate. Did not come back. Please do not go looking."
+  },
+  {
+   "id": "so-cl-004",
+   "tag": "Free to Good Home",
+   "text": "Spare spears, a great many of them. Previous owners will not need them. Ask at the barracks. Bring a cart and a moment of silence."
+  },
+  {
+   "id": "so-cl-005",
+   "tag": "Services",
+   "text": "Gate holding, by the hour or the siege. Experienced, patient, stays on the inside. References from everyone still alive."
+  },
+  {
+   "id": "so-cl-006",
+   "tag": "Wanted",
+   "text": "Ladder, long, for retrieval of {citizen} from the top of the curtain wall. Again."
+  },
+  {
+   "id": "so-cl-007",
+   "tag": "Found",
+   "text": "One dwarf, on top of the curtain wall, cold and mildly embarrassed. Claim at the section the masons took down to get them out."
+  },
+  {
+   "id": "so-cl-008",
+   "tag": "For Rent",
+   "text": "Room with a view: the top of the curtain wall. No stairs, no door, no way down. Previous tenants left via a gap made by the masons."
+  },
+  {
+   "id": "so-cl-009",
+   "tag": "Services",
+   "text": "Stair walking. I will carry your message to the bottom of the long stair and return with an answer in roughly a season.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-cl-010",
+   "tag": "Wanted",
+   "text": "Miners, twelve. Must enjoy stairs. Must enjoy the next stair. Must enjoy the stair after that.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-cl-011",
+   "tag": "For Sale",
+   "text": "Bucket, hospital-grade. Not actually for sale. Belongs to the ward. Put it back.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-cl-012",
+   "tag": "Wanted",
+   "text": "Anyone with liquid water. Not ice. Not snow. Water. The hospital is asking, and the hospital is very thirsty.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-cl-013",
+   "tag": "Services",
+   "text": "Snow melting by candle. Slow, honest work. Will not save the fort. Will make one cup of water by dinner.",
+   "when": ["snow"]
+  },
+  {
+   "id": "so-cl-014",
+   "tag": "Lost",
+   "text": "Axe. Taken from me by the Hackwrights' Guild, who say tree felling is theirs now. Please return the axe, if not the trees."
+  },
+  {
+   "id": "so-cl-015",
+   "tag": "For Sale",
+   "text": "Tailor's needle, gently retired. The Guild does clothing now. I do embroidery and quiet resentment."
+  },
+  {
+   "id": "so-cl-016",
+   "tag": "Wanted",
+   "text": "News of my goat. The Guild counted the herd and the herd is now one smaller. The goat was called Bramble. That should have counted."
+  },
+  {
+   "id": "so-cl-017",
+   "tag": "Personal",
+   "text": "To the Guild's woodcutters: you stop at two hundred logs. I stop at nothing. Let us talk about the dining hall tables."
+  },
+  {
+   "id": "so-cl-018",
+   "tag": "Services",
+   "text": "Help preparing for the audit. I will rehearse your excuses with you until they sound like reasons."
+  },
+  {
+   "id": "so-cl-019",
+   "tag": "For Sale",
+   "text": "Department, slightly overlapping with another department. Selling before the auditors notice. Quick sale wanted."
+  },
+  {
+   "id": "so-cl-020",
+   "tag": "Wanted",
+   "text": "Anybody who remembers what my department does. The auditors have asked and I want to give them a good answer."
+  },
+  {
+   "id": "so-cl-021",
+   "tag": "Found",
+   "text": "One stock ledger with an entire day missing. Reads, on that page, 'bookkeeper out'. Owner may collect it with a pen."
+  },
+  {
+   "id": "so-cl-022",
+   "tag": "Services",
+   "text": "Chief medical dwarf for a day. I can say 'how are we feeling' and look concerned. I cannot set bones. Hire me only in emergencies, which is the problem."
+  },
+  {
+   "id": "so-cl-023",
+   "tag": "Wanted",
+   "text": "Doctor who doctors. Previous doctor was very good at hauling bins.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-cl-024",
+   "tag": "Found",
+   "text": "Sixteen picks, in bins. Eighteen were missing. Two are still out there, possibly digging."
+  },
+  {
+   "id": "so-cl-025",
+   "tag": "For Sale",
+   "text": "Barrels, empty, many. They were on top of the beer. The beer is grateful to be rid of them."
+  },
+  {
+   "id": "so-cl-026",
+   "tag": "Wanted",
+   "text": "One bed. Housing is officially finished. I have checked and I am the tenth dwarf.",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-cl-027",
+   "tag": "Personal",
+   "text": "To the dwarf who brought a bucket of lake water all the way up the long stair: I owe you a drink. Not that one. A real one.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-cl-028",
+   "tag": "Services",
+   "text": "Gate watching in shifts. I count the goblins and shout the number. I am very loud and accurate to within a few goblins.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-cl-029",
+   "tag": "Lost",
+   "text": "My squad, during a sortie. Most of them. If you were in the field that night and came back, please come and see me."
+  },
+  {
+   "id": "so-cl-030",
+   "tag": "Wanted",
+   "text": "Brave dwarves who are also patient. The management says the bravest thing now is waiting inside the gate.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-cl-031",
+   "tag": "For Sale",
+   "text": "Lantern, cavern-rated. For the walk to the new hospital. The cavern is dark and the stair is long and the lantern is excellent.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-cl-032",
+   "tag": "Services",
+   "text": "Ghost slab engraving, plain stone, done fast. Waiting list shorter now the Guild has taken half of it."
+  },
+  {
+   "id": "so-cl-033",
+   "tag": "Personal",
+   "text": "To whoever keeps leaving their pick and their axe in the same pocket: choose one. A dwarf with two tools digs nothing."
+  },
+  {
+   "id": "so-cl-034",
+   "tag": "Wanted",
+   "text": "A hospital beside water. Any water. The management is digging toward one and would like to hear about any closer ones."
+  },
+  {
+   "id": "so-cl-035",
+   "tag": "Found",
+   "text": "One gap in the curtain wall that turned out to be a fortification post. It is fine. It was always fine. It was counted wrong."
+  },
+  {
+   "id": "so-cl-036",
+   "tag": "For Sale",
+   "text": "Map of the long stair. Very simple. It goes down.",
+   "when": ["deep"]
+  }
+ ],
+ "help_wanted": [
+  {
+   "id": "so-hw-001",
+   "text": "GATE COUNTER: Count the invaders, count the soldiers, divide. Report the answer before anyone opens the gate. Pay: everyone's continued existence."
+  },
+  {
+   "id": "so-hw-002",
+   "text": "SORTIE OFFICER: Decide when the army may go out. The answer is almost always 'not yet'. Must be comfortable disappointing heroes.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-hw-003",
+   "text": "MUSTER MARSHAL: Line the squads up just inside the curtain wall. Keep them there. Smile at them so they don't feel left out.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-hw-004",
+   "text": "WALL RESCUER: Climb, coax and occasionally dismantle. The masons keep finishing the wall with somebody still on top. Rope provided."
+  },
+  {
+   "id": "so-hw-005",
+   "text": "CURTAIN WALL INSPECTOR: Walk the wall daily. Note any gap. Then check it is really a gap and not a wall one level down."
+  },
+  {
+   "id": "so-hw-006",
+   "text": "STAIR MINER, PRIORITY ONE: Dig down. Then dig down again. Twelve positions open, one direction available."
+  },
+  {
+   "id": "so-hw-007",
+   "text": "LANDING SWEEPER: Keep the long stair clear of rubble and dropped biscuits. Each landing is a level. There are a great many levels.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-hw-008",
+   "text": "HOSPITAL WATER CARRIER: Five buckets, one ward, many thirsty patients. Walk fast. The lake is coming but it is not here yet.",
+   "when": ["has_hospital", "caverns"]
+  },
+  {
+   "id": "so-hw-009",
+   "text": "LAKESIDE WARD NURSE: Work beside the only water in the fort that never freezes. Quiet, cool, deep underground. Commute: considerable.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-hw-010",
+   "text": "ICE BREAKER: Winter shift. Apply pick to well. Report results to the hospital, which will want to know immediately.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-hw-011",
+   "text": "GUILD LIAISON: Speak to the Hackwrights' Guild on the fort's behalf about trees, goats, socks and slabs. Must be able to say 'it's their job now' calmly."
+  },
+  {
+   "id": "so-hw-012",
+   "text": "FORMER WOODCUTTER: Wanted for nothing in particular. The Guild has the trees. Your skills are valued. Your axe is in a bin."
+  },
+  {
+   "id": "so-hw-013",
+   "text": "SOCK RECOVERY: Find out where the old management's clothing orders went. Expected answer: everywhere. Bring a large sack."
+  },
+  {
+   "id": "so-hw-014",
+   "text": "HERD CLERK'S ASSISTANT: Help the Guild count animals. Do not name them while counting. It confuses the count and upsets you later."
+  },
+  {
+   "id": "so-hw-015",
+   "text": "AUDITOR: Visit every department. Ask what it does. Ask whether anyone else already does it. Write down both answers, especially the second."
+  },
+  {
+   "id": "so-hw-016",
+   "text": "AUDITOR'S RUNNER: Carry verdicts from the auditors to the departments. Run back faster than you ran there."
+  },
+  {
+   "id": "so-hw-017",
+   "text": "DEPARTMENT DEFENDER: Explain to the auditors why your department must be kept. Previous applicants said 'tradition'. Do better."
+  },
+  {
+   "id": "so-hw-018",
+   "text": "BOOKKEEPER, STAND-IN: The chair was empty for a day once. Never again. Sit in it whenever the bookkeeper is out. Count anything."
+  },
+  {
+   "id": "so-hw-019",
+   "text": "CHIEF MEDICAL DWARF: The best medic in the fort, wherever they are hiding. Soldiers included. If you were holding a spear, put it down and come along."
+  },
+  {
+   "id": "so-hw-020",
+   "text": "DOCTOR (ACTUAL): Diagnose, set bones, suture, dress wounds. Do not haul bins. We have said this to the last three doctors.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-hw-021",
+   "text": "PICK FINDER: Go through every bin in the fort and take out the picks and axes. Leave them on the floor. Show the miners where the floor is."
+  },
+  {
+   "id": "so-hw-022",
+   "text": "BARREL STACKER, EMPTIES ONLY: The empties go in their own pile by the still. The full ones go somewhere the dwarves can reach them.",
+   "when": ["has_tavern"]
+  },
+  {
+   "id": "so-hw-023",
+   "text": "BED MAKER: Housing is done at nine beds in ten, which means somebody is always the tenth. Make beds until nobody is.",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-hw-024",
+   "text": "SLAB MASON: Ghosts waiting. Plain stone scarce. The ghost watch will free a boulder for you; please do not build it into a wall."
+  },
+  {
+   "id": "so-hw-025",
+   "text": "PIT WARDEN: Keep haulers out of the execution pit. Count everyone in, count everyone out, and do not let the cap go on while anyone is below."
+  },
+  {
+   "id": "so-hw-026",
+   "text": "NOBLE, WILLING TO DIG: A seven-dwarf fort once sat five months with nothing dug because every dwarf was a noble. Nobles may now be asked to mine. Last, but asked."
+  },
+  {
+   "id": "so-hw-027",
+   "text": "GATE GREETER: Say hello to merchants and goodbye to goblins, from behind the gate, in both cases."
+  },
+  {
+   "id": "so-hw-028",
+   "text": "DEEP CAMP COOK: Feed the miners at the bottom of the long stair. Ingredients arrive slowly and out of breath.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-hw-029",
+   "text": "STRANDED-DWARF SPOTTER: Look up at the walls once an hour. If anyone is looking down, report it."
+  },
+  {
+   "id": "so-hw-030",
+   "text": "WAR ARITHMETIC TUTOR: Teach the militia to multiply by two. Pupils keen but distractible. Materials: beads, goblins.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-hw-031",
+   "text": "FROZEN-WELL CORRESPONDENT: Tell the hospital every morning whether the well is water or ice. Brief reports welcome. 'Ice' is a complete report.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-hw-032",
+   "text": "GUILD COMPLAINTS CLERK: Receive complaints about the Guild. Forward them to the Guild. The Guild will thank you and carry on exactly as before."
+  },
+  {
+   "id": "so-hw-033",
+   "text": "ASSISTANT TO THE OVERSEER'S AUDIT: Hold the ledger, nod at the right times, and do not ask why the Overseer is auditing the Overseer."
+  },
+  {
+   "id": "so-hw-034",
+   "text": "SECOND OPINION: The fort's first opinion was 'charge'. Applicants with a different opinion are especially welcome."
+  }
+ ],
+ "editorials": [
+  {
+   "id": "so-ed-001",
+   "kick": "Military Affairs",
+   "head": "HOLD THE GATE",
+   "body": "At Wetpage there was a night when the whole army went out through the gate after a siege, came back in, went out again, and kept doing it until there were very few left to do it. The Overseer's new rule is short: the squads wait inside the curtain wall, and they go out only when they outnumber the enemy two to one. This paper has rarely agreed with a rule so completely. A gate is a door. Doors are for closing."
+  },
+  {
+   "id": "so-ed-002",
+   "kick": "Military Affairs",
+   "head": "THE BRAVEST THING IS WAITING",
+   "body": "Every soldier wants to charge. That is what makes them soldiers. But courage that empties a barracks in one night is not courage, it is arithmetic done badly. We ask the squads to take pride in the new posture: standing just inside the gate, weapons up, counting. When the count is right, go. Until then, the wall is doing most of the work, and it does not mind.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-ed-003",
+   "kick": "Military Affairs",
+   "head": "TWO TO ONE IS NOT COWARDICE",
+   "body": "Some in the tavern call the new two-to-one rule timid. We call it the reason there is still a tavern. Invaders who come inside the wall are met. Invaders who stay outside it can admire the wall. When we have twice their number standing and armed, we will go and introduce ourselves. That is a policy. The other thing was a stampede.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-ed-004",
+   "kick": "Health",
+   "head": "WATER FOR THE WOUNDED",
+   "body": "At Wetpage the winter froze the only water, and patients died of thirst in their beds, a short walk from a frozen well and a long walk from anything else. The Overseer's answer is a stair down to a cavern lake that does not freeze, and a hospital built beside it before anything else. It is a very long stair. It is the right stair. We would only add that the wounded should not have to wait for winter to end to be given a drink."
+  },
+  {
+   "id": "so-ed-005",
+   "kick": "Health",
+   "head": "FIVE BUCKETS AND A PROMISE",
+   "body": "Each hospital now keeps five buckets of its own, and makes more when the wounded outnumber them. It is a small thing. The difference between a bucket in the ward and a bucket in the brewery is, it turns out, the difference between a patient and a funeral. We thank the management for the buckets and ask the brewers, politely, to leave them alone.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-ed-006",
+   "kick": "Public Works",
+   "head": "WHY ARE DWARVES ON THE WALL?",
+   "body": "Three times this season a mason has finished a stretch of curtain wall and found a fellow dwarf standing on top of it, with no stair and no way down. The fix is to take a section down, let them off, and build it back. For a while the building-back part was forgotten, and the wall had holes in it for good. It is now checked daily. We suggest, gently, that masons also check which side of the wall they are on."
+  },
+  {
+   "id": "so-ed-007",
+   "kick": "Public Works",
+   "head": "THE WALL WAS FINE",
+   "body": "An inspection found eleven gaps in the curtain wall. Eight of them were not gaps at all: they were walls built a level lower, or the gate's own fortifications, counted as holes by a ledger that did not know better. The ledger has been corrected. We mention this because the Herald, too, has occasionally reported a crisis that turned out to be a wall one level down."
+  },
+  {
+   "id": "so-ed-008",
+   "kick": "The Management",
+   "head": "THE OVERSEER HIRES A GUILD",
+   "body": "The Overseer has handed tree felling, herd culling, clothing and memorial slabs to the Hackwrights' Guild, an outfit of tidy specialists who do one thing each and do it the same way every time. The old arrangement had the management and the Guild doing the same jobs and undoing each other's work. Now the Guild does them and the management does other things. Whether it finds other things to do is the next interesting question."
+  },
+  {
+   "id": "so-ed-009",
+   "kick": "The Management",
+   "head": "AN AUDIT OF EVERYTHING",
+   "body": "The Overseer has ordered an audit of every department in the fort: what it does, whether anyone else already does it, and whether the two have been quietly fighting. Each department will be marked keep, conflict, partly covered or handed off. We support the audit wholeheartedly, and we would like it noted that the Herald is a department, and that we are very, very useful."
+  },
+  {
+   "id": "so-ed-010",
+   "kick": "The Management",
+   "head": "EMPTY CHAIRS",
+   "body": "For one whole day this fort had no bookkeeper and no chief medical dwarf. The books were not kept. The wounded were not assigned. In the medical case the chair stayed empty while seventy-odd dwarves lay wounded, because every candidate was in a squad. The post now goes to the best medic wherever they are, spear or no spear. It should never have needed saying."
+  },
+  {
+   "id": "so-ed-011",
+   "kick": "Health",
+   "head": "A DOCTOR SHOULD DOCTOR",
+   "body": "At one of the Overseer's earlier postings, the hospital's doctors spent their shifts hauling bins while twenty diagnoses waited. They held the Doctor post. Nobody had switched on the doctoring. That has now been fixed: whoever holds the post gets the medical labours with it. We print this as a reminder that a title is not a job until someone hands over the job."
+  },
+  {
+   "id": "so-ed-012",
+   "kick": "Opinion",
+   "head": "THE STAIR IS LONG BECAUSE THE LAKE IS DEEP",
+   "body": "Complaints about the length of the new stair have reached this office. We have investigated. The stair is long because the first cavern was dry and the lake is far below it. The Overseer did not choose the depth of the lake. The Overseer chose to go and get it. We think that is the correct direction of travel, which is down.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-ed-013",
+   "kick": "Opinion",
+   "head": "IN DEFENCE OF THE GUILD",
+   "body": "Readers have written in to mourn the axe, the needle and the herd book, all now in Guild hands. We understand. But the Guild keeps the log pile between one hundred and sixty and two hundred, which is more than the fort ever managed by enthusiasm, and nobody has had to climb a tree since. We will miss the old ways. We will not miss the tree rescues."
+  },
+  {
+   "id": "so-ed-014",
+   "kick": "Opinion",
+   "head": "WHAT THE AUDIT WILL FIND",
+   "body": "We predict the auditors will find three departments doing the same job, one department doing no job, and one department doing a job nobody asked for with great dedication. We further predict that every department head will be very surprised. We will print the results either way."
+  },
+  {
+   "id": "so-ed-015",
+   "kick": "Military Affairs",
+   "head": "TO THE SQUADS, FROM THE GATE",
+   "body": "You have been asked to stand still while invaders shout at you through the gate. It is hard. It feels like losing. It is not losing. The ones who went out before you were brave and they are remembered, and the reason you are asked to wait is so that you are also remembered, by people who can still see you.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-ed-016",
+   "kick": "Public Works",
+   "head": "A PRIORITY ONE STAIR",
+   "body": "When the fort's water freezes, the deep hall starts at once, whatever the population, hospital first, with its digging at priority one and a call for a dozen miners. This paper usually complains that the Overseer's priorities are odd. This time we have read them carefully, and they are: water, beds, patients. We have no notes."
+  },
+  {
+   "id": "so-ed-017",
+   "kick": "Opinion",
+   "head": "WINTER IS A WATER PROBLEM",
+   "body": "Dwarves think of winter as a snow problem, a cold problem, a goblins-arriving-anyway problem. This year it was a water problem. A fort is only as wet as its least frozen source. The Overseer now refuses to settle where the water freezes, when there is any choice at all. The next fort, we trust, will be founded somewhere with a sensible relationship to ice.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-ed-018",
+   "kick": "Opinion",
+   "head": "ONE TOOL PER DWARF",
+   "body": "A dwarf assigned to mine, cut wood and hunt does none of the three; the game of jobs simply gives up. The Overseer has now ruled one tool job per dwarf. We find this a fine principle for life in general. One job. Do it. Then have a drink."
+  },
+  {
+   "id": "so-ed-019",
+   "kick": "Opinion",
+   "head": "THE MANAGEMENT LEARNS",
+   "body": "It is fashionable in the tavern to say the Overseer never learns. The record says otherwise. Charge out: stopped. Doctors hauling bins: stopped. Picks in bins: stopped. Haulers trapped in the execution pit: stopped. It is a slow kind of learning, paid for at a high price, and we would like the price lowered. But it is learning."
+  },
+  {
+   "id": "so-ed-020",
+   "kick": "Matters of Faith",
+   "head": "PRAYERS FOR THE NIGHT AT THE GATE",
+   "body": "The temples will hold a vigil for those who went out through the gate and did not come back. Priests of every god are welcome. Soldiers are especially welcome, and may leave their weapons at the door, which is, we note, inside the wall.",
+   "when": ["has_temple"]
+  },
+  {
+   "id": "so-ed-021",
+   "kick": "Business",
+   "head": "THE GUILD'S BOOKS",
+   "body": "The Hackwrights' Guild works by contract and keeps excellent books, which our own bookkeeper finds both admirable and threatening. We have asked the Guild for its fees. The Guild says it has none, and that it simply does the work. Our business desk has never heard anything so suspicious in its life."
+  },
+  {
+   "id": "so-ed-022",
+   "kick": "Opinion",
+   "head": "ABOUT THE CURTAIN WALL",
+   "body": "A wall around the fort is a fine thing. A wall around the fort with a dwarf standing on top of it, unable to get down, is a fine thing with a problem. A wall with a gap where the dwarf was rescued is a problem with a fine thing nearby. We are glad the wall is now rebuilt every day. We would be gladder if nobody needed rescuing from it."
+  },
+  {
+   "id": "so-ed-023",
+   "kick": "Health",
+   "head": "THIRST IS NOT A WOUND",
+   "body": "No dwarf should die of thirst in a hospital bed. The Overseer now finds the fort's lasting water once a day, builds a hospital beside it if none is near, stocks it with buckets, and names any patient who goes thirsty. We will be reading those names. We hope there are none to read.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-ed-024",
+   "kick": "Opinion",
+   "head": "THE MANAGEMENT REORGANISES ITSELF",
+   "body": "Every few seasons the Overseer reorganises. This time it handed work away rather than taking more on, which is new. We take it as a sign of maturity, or exhaustion, or both. Either way the tree-climbing has stopped and the socks are fewer, and we call that progress."
+  }
+ ],
+ "letters": [
+  {
+   "id": "so-lt-001",
+   "body": "I was told to stand inside the gate and wait. I stood. I waited. The goblins went home. Is that winning? Nobody will tell me. I think it is winning.",
+   "by": "{citizen}",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-lt-002",
+   "body": "My cousin went out through the gate on the bad night and did not come back. I am glad of the new rule. I would have been gladder of it a season ago.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-003",
+   "body": "Who decided two to one? Why not three to one? I would feel much better at three to one. I would feel best at 'they have left'.",
+   "by": "{citizen}",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-lt-004",
+   "body": "I have been on top of the curtain wall since Tuesday. Someone has thrown me a sandwich. I would prefer a ladder. Thank you for the sandwich.",
+   "by": "{citizen}, On The Wall"
+  },
+  {
+   "id": "so-lt-005",
+   "body": "In reply to the dwarf on the wall: the masons say they will take your section down tomorrow. They also say please stop waving, it is distracting.",
+   "by": "{citizen2}"
+  },
+  {
+   "id": "so-lt-006",
+   "body": "I walked the long stair to the lake today, as far as it goes. It goes a long way. It does not yet go to the lake. I have walked back up. I would like to lie down for a season.",
+   "by": "{citizen}",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-lt-007",
+   "body": "Why must the hospital move to the water? Could the water not move to the hospital? I have asked the Overseer and the answer was a stair.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-008",
+   "body": "I lay in the hospital this winter and watched the bucket for three days. It did not fill. I am well now. I would like to thank the bucket for trying.",
+   "by": "{citizen}",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-lt-009",
+   "body": "The Hackwrights' Guild has taken my axe away and given the trees to their woodcutters. I want it noted that I was very good at trees. The trees may disagree.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-010",
+   "body": "Since the Guild took over clothing I have had one new shirt, exactly when my old one wore through. It is unsettling. Nobody ever did anything exactly when it was needed before.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-011",
+   "body": "The Guild culled our herd. They were very polite about it and left the named ones alone. I have started naming all of them, just in case. We now have a goat called Second Thoughts.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-012",
+   "body": "I am a ghost and I would like to say that the Guild's slab service is excellent. I am resting now. This is my last letter. Possibly.",
+   "by": "A Former Resident"
+  },
+  {
+   "id": "so-lt-013",
+   "body": "The auditors asked me what my department does. I said 'it is very important'. They asked what it does again. I am preparing a longer answer.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-014",
+   "body": "The audit has marked my department 'partly covered'. I do not know which part. I am going to work very hard on both parts until somebody tells me.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-015",
+   "body": "For the record, I was the one who noticed the bookkeeper's chair was empty. I did not sit in it. I just noticed. I would like credit for noticing.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-016",
+   "body": "I was made chief medical dwarf in the middle of a spear drill. I was handed a ward and a bone saw and told 'you were the best'. I would like to have been asked. I would also like a better bone saw.",
+   "by": "{citizen}",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-lt-017",
+   "body": "Sir, I found sixteen picks in a bin. I have been a miner here three seasons and I never thought to look in the bins. I have so many questions about the bins.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-018",
+   "body": "The new rule says one tool job each. I chose mining. I miss hunting. I miss woodcutting. I am, however, actually mining now, which I wasn't before, when I had all three.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-019",
+   "body": "I would like to propose a stair-side tavern at level fifty, for morale. The stair is long and morale is short.",
+   "by": "{citizen}",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-lt-020",
+   "body": "Who keeps building walls with dwarves on top of them? I am not angry. I would just like to meet them and offer a short talk on sides.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-021",
+   "body": "The gate was held this siege and we lost nobody. I want to say that clearly, in print, so it is written down somewhere next to the other night.",
+   "by": "{citizen}",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-lt-022",
+   "body": "I am a soldier. I am bored inside the gate. I am also alive inside the gate. I have done the sum and I am staying inside the gate.",
+   "by": "{citizen}",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-lt-023",
+   "body": "Is it true the Overseer audited the Overseer? Did the Overseer pass? I am asking for the whole tavern.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-024",
+   "body": "Dear Herald, the empty barrels have their own pile now and I found the ale under them. Four barrels of it. It had been there all along. Tell nobody, I am still drinking it.",
+   "by": "{citizen}",
+   "when": ["has_tavern"]
+  },
+  {
+   "id": "so-lt-025",
+   "body": "Every day the wall is walked and every gap filled. I walked it myself to see. I found a cat on top. The masons say the cat is not their department.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-026",
+   "body": "Sir, the water froze and we waited, and the stair went down, and the hospital went down after it. I am writing this from beside the lake. It is very quiet here. The water is wonderful.",
+   "by": "{citizen}",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-lt-027",
+   "body": "Since the Guild started felling trees I have not seen a single dwarf stuck in one. I had grown used to it. Life is less dramatic now. I am adjusting.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-028",
+   "body": "I was a noble and I was handed a pick. I would like it known that I dug a corridor. It is a short corridor. It is the best corridor.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "so-lt-029",
+   "body": "When the cold comes next year, will the Overseer remember the water? I hope so. I am leaving a bucket by the Overseer's door just in case.",
+   "by": "{citizen}",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-lt-030",
+   "body": "To the twelve miners on the long stair: the fort is grateful, the hospital is grateful, and I am very grateful because my knee hurts and I would like a drink.",
+   "by": "{citizen}",
+   "when": ["deep"]
+  }
+ ],
+ "columns": [
+  {
+   "id": "so-co-001",
+   "kick": "The Hammer's View",
+   "head": "THE ARITHMETIC OF THE GATE",
+   "body": "I am an old soldier and I distrust any rule with a number in it. This one I like. Two to one is not a guess; it is the line between a fight and a funeral. The night Wetpage chased the siege through the gate we had the numbers at the start and not at the end. A wall gives you time to count. Count.",
+   "by": "A Veteran"
+  },
+  {
+   "id": "so-co-002",
+   "kick": "From the Benches",
+   "head": "ON MUSTERING INSIDE",
+   "body": "For years the squads gathered at the fort entrance, which is a fine place to gather if you want to be the first thing the goblins see. They now gather just inside the curtain wall's gate. The difference is a wall. Walls are underrated by soldiers and overrated by masons. Somewhere in the middle is safety.",
+   "by": "A Retired Sergeant",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-co-003",
+   "kick": "The Bookkeeper's Corner",
+   "head": "A DAY WITHOUT BOOKS",
+   "body": "For one day this fort had no bookkeeper. I have reconstructed the records for that day from memory, rumour and an old receipt. The fort owned, as best I can tell, 'several of everything'. I propose that the post never again sits empty, and that a wounded bookkeeper hand over the ledger after three days in bed, as the new rule says, rather than doing the books by candlelight with a fever.",
+   "by": "The Bookkeeper"
+  },
+  {
+   "id": "so-co-004",
+   "kick": "The Long View",
+   "head": "THE GUILD AND THE OVERSEER",
+   "body": "There is a kind of manager who does everything and a kind who knows what to hand over. For most of its career the Overseer was the first kind. Now trees, herds, socks and slabs go to the Hackwrights' Guild. I welcome the change. I only ask that someone tell the Guild that a dwarf's favourite goat is not surplus, whatever the ledger says.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "so-co-005",
+   "kick": "Politics",
+   "head": "THE AUDIT AND {civ}",
+   "body": "If {civ} could see this fort today they would see every department being asked what it is for. I suspect most capitals have never done this. I suspect most capitals would not survive it. We will, because the answer here is usually 'digging'.",
+   "by": "Our Political Correspondent"
+  },
+  {
+   "id": "so-co-006",
+   "kick": "Politics",
+   "head": "WHO SITS IN THE EMPTY CHAIR",
+   "body": "The chief medical dwarf's post went unfilled for a whole day because every good medic was in a squad and the rules would not take them out. The post now goes to the best medic, wherever they stand. A post that cannot be filled is not a post; it is a sign on a door. I am glad we took the sign down and put a dwarf there.",
+   "by": "From the Council Benches"
+  },
+  {
+   "id": "so-co-007",
+   "kick": "The Hammer's View",
+   "head": "AGAINST THE GLORIOUS CHARGE",
+   "body": "Every song we sing is about a charge. None of them is about counting first. I propose a new song, slower, in which the dwarves wait behind the gate until the numbers are right and then go out and win easily. It will not be popular. It will be sung by a great many more dwarves.",
+   "by": "A Veteran"
+  },
+  {
+   "id": "so-co-008",
+   "kick": "Public Works",
+   "head": "THE WALL THAT KEEPS ITS PROMISES",
+   "body": "A curtain wall is a promise that the inside stays inside. When a section is taken down to rescue a stranded dwarf, the promise has a hole in it. I am pleased to report that the wall is now checked every day and mended where it is missing. A promise, mended daily, is still a promise.",
+   "by": "The Master Mason"
+  },
+  {
+   "id": "so-co-009",
+   "kick": "Health",
+   "head": "THE CASE FOR THE LAKE",
+   "body": "Doctors cannot heal a dwarf who is dying of thirst; they can only watch, and at Wetpage we watched. The lake below us does not freeze. A hospital beside it is not a luxury, it is the hospital we should have built first. I will walk down every one of those stairs to work there, and I will complain about every one of them.",
+   "by": "A Physician"
+  },
+  {
+   "id": "so-co-010",
+   "kick": "The Long View",
+   "head": "FORTS I HAVE SEEN",
+   "body": "I have lived under the Overseer at more than one fort. I remember the doctors hauling bins, the haulers trapped in the execution pit, the ghosts with no slabs because every plain stone had gone into a wall. Each one became a rule. The rules are written in loss. Read them carefully; they are the most expensive thing we own.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "so-co-011",
+   "kick": "From the Benches",
+   "head": "WHAT THE GUILD DOES NOT DO",
+   "body": "The Guild fells trees, culls herds, makes clothes and engraves slabs. The Guild does not farm; the Overseer kept the crops. The Guild does not decide when to charge; the Overseer kept the gate. I find it reassuring that some things are still done by the management. I find it worrying which things.",
+   "by": "A Farmer"
+  },
+  {
+   "id": "so-co-012",
+   "kick": "The Bookkeeper's Corner",
+   "head": "PICKS, BINS AND THE LEDGER",
+   "body": "I keep the ledger, and the ledger said we had eighteen picks. The miners said they had none. Both were right: sixteen were in bins. A tool in a bin is in the ledger and nowhere else. The Overseer now takes them out and leaves them on the floor, where a miner might trip over one, which is the point.",
+   "by": "The Bookkeeper"
+  },
+  {
+   "id": "so-co-013",
+   "kick": "Politics",
+   "head": "{enemy} AND THE CLOSED GATE",
+   "body": "{enemy} have learned that our gate stays shut. They shout. They wait. They leave. I do not know what they tell their own councils about us, but I hope it is boring, because boring forts are the ones nobody besieges twice.",
+   "by": "Our Political Correspondent",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-co-014",
+   "kick": "The Hammer's View",
+   "head": "A SQUAD THAT COMES HOME",
+   "body": "Measure a squad by how many come home. By that measure the best squad in this fort is the one that stood inside the gate all last siege and got bored. I would give that squad a medal for boredom if we had one. I am having one made.",
+   "by": "A Veteran",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-co-015",
+   "kick": "Public Works",
+   "head": "ON STAIRS, LONG ONES",
+   "body": "A stair of a hundred levels is not built; it is endured. The miners do one step, then the next, and the fort above forgets them until a bucket of lake water arrives at the top. When it does, I propose we ring a bell. Several bells.",
+   "by": "The Master Mason",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-co-016",
+   "kick": "Politics",
+   "head": "{monarch} SHOULD AUDIT TOO",
+   "body": "If our little fort can audit every department, so can the capital. I would like {monarch} to ask the same four questions of the royal household: what do you do, does anyone else do it, do you fight about it, and could the Guild do it instead? I expect a short reply.",
+   "by": "From the Council Benches"
+  },
+  {
+   "id": "so-co-017",
+   "kick": "The Long View",
+   "head": "THE NIGHT AT THE GATE",
+   "body": "I will not write much about Wetpage. Many went out. Few came back. The Overseer has changed its rule, and the squads now hold the gate. If you knew any of them, raise a mug. If you are in a squad now, stay behind the wall until you are told, and then come home.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "so-co-018",
+   "kick": "From the Benches",
+   "head": "THE TENTH BED",
+   "body": "Housing is counted done at nine beds in ten, because a growing fort is always a few beds short and everything after housing waited on it forever. I understand the logic. I am also the tenth dwarf. I sleep on the bench I write this column from.",
+   "by": "A Bench Sitter",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-co-019",
+   "kick": "Health",
+   "head": "THIRST IN NUMBERS",
+   "body": "The hospital now reports every thirsty patient by name, every day. I sat with the list this morning. A list is not water. But a list read by the Overseer is the first step toward water, and the stair is the second step, and the lake is the last one.",
+   "by": "A Physician",
+   "when": ["has_hospital", "deep"]
+  },
+  {
+   "id": "so-co-020",
+   "kick": "Politics",
+   "head": "WHAT {liaison} WILL THINK",
+   "body": "When {liaison} next visits, they will find a fort halfway through an audit, with a stair to the bottom of the world and an army that stays indoors. I expect a recommendation of import agreements. I always expect a recommendation of import agreements.",
+   "by": "Our Political Correspondent",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-co-021",
+   "kick": "The Long View",
+   "head": "THE OVERSEER'S LEDGER OF LESSONS",
+   "body": "I keep a private list of every rule the Overseer has made after a disaster. Count first. Water before winter. Doctors doctor. Picks out of bins. Look up before you close the wall. It is a short list for so many funerals. I add to it with a heavy pen, and I read it aloud to new migrants, who find it less cheerful than the welcome sign.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "so-co-022",
+   "kick": "From the Benches",
+   "head": "ON BEING HANDED OFF",
+   "body": "My old job is now the Guild's. I am told this is progress, and I believe it; the Guild is tidier than I ever was. But a dwarf without a job is a dwarf with opinions, and I have a great many. I will be on this bench, sharing them, until the Overseer finds me something to dig.",
+   "by": "A Former Woodcutter"
+  },
+  {
+   "id": "so-co-023",
+   "kick": "The Bookkeeper's Corner",
+   "head": "WHAT AN AUDIT IS FOR",
+   "body": "Some departments fear the audit. They should not. An audit only asks what is already true: who does what, and whether two of us are doing it at once. The answers are in the ledger. I would know. I have been waiting years for someone to ask.",
+   "by": "The Bookkeeper"
+  },
+  {
+   "id": "so-co-024",
+   "kick": "Politics",
+   "head": "{civ} AND THE CLOSED GATE",
+   "body": "Word may reach {civ} that this fort no longer marches out to meet every siege. Let it. A fort that keeps its soldiers keeps its future. The capital can have heroes. We would like veterans.",
+   "by": "Our Political Correspondent",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-co-025",
+   "kick": "The Hammer's View",
+   "head": "COUNT THE STANDING ONES",
+   "body": "The sortie rule counts armed soldiers who are standing, not the ones on the rolls. The rolls look wonderful. The rolls do not hold spears. A soldier in a hospital bed is a soldier, and I salute them, but they are not two to anything until they can stand.",
+   "by": "A Veteran",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-co-026",
+   "kick": "Health",
+   "head": "THE CHAIR BY THE WARD",
+   "body": "A chief medical dwarf is only useful in the chair. For one whole day ours was empty, while the beds were full. I have asked that the chair be bolted to the floor beside the ward, and that whoever is best at medicine be bolted to the chair.",
+   "by": "A Physician",
+   "when": ["has_hospital"]
+  }
+ ],
+ "corrections": [
+  {
+   "id": "so-cr-001",
+   "text": "We reported eleven gaps in the curtain wall. Eight were walls one level down or the gate's own fortifications. There were three gaps. We regret the other eight."
+  },
+  {
+   "id": "so-cr-002",
+   "text": "Last issue we said the army 'held the gate'. The army held the inside of the gate. The outside of the gate was held by goblins, briefly. We regret the vagueness.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-cr-003",
+   "text": "We described the sortie rule as 'two to one'. It is two armed, standing soldiers to every invader on the map. Sitting soldiers do not count. Neither do sleeping ones. We regret the shortcut.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-cr-004",
+   "text": "Our report that the long stair 'reaches the lake' was premature. It reaches the place where the stair currently stops. The lake is further down. We regret the optimism.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-cr-005",
+   "text": "We called the cavern lake 'the only water in the fort'. It is the only water that does not freeze. The rest is still water, in summer. We regret the drama.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-cr-006",
+   "text": "A recent notice called the Hackwrights' Guild 'the Hack Guild'. They prefer the full name. They were very polite about it, which was worse."
+  },
+  {
+   "id": "so-cr-007",
+   "text": "We said the Guild 'took over' tree felling. The Guild would like it known that it was handed tree felling, formally, by the Overseer. We regret implying a coup."
+  },
+  {
+   "id": "so-cr-008",
+   "text": "We reported that the Guild now farms the fields. It does not. The Overseer kept the crops. The farmers have asked us to correct this loudly."
+  },
+  {
+   "id": "so-cr-009",
+   "text": "The goat we described as 'culled by the Guild' was in fact sold to a caravan. The goat is fine. The goat is in a different fort. We regret the obituary."
+  },
+  {
+   "id": "so-cr-010",
+   "text": "Last week's audit report listed the Herald as 'partly covered'. This was a typing error. The Herald is fully covered and essential. We regret, very much, the typing error."
+  },
+  {
+   "id": "so-cr-011",
+   "text": "We said the bookkeeper's chair was empty 'for a week'. It was empty for a day. It felt like a week to the bookkeeper's replacement, who did not exist. We regret the exaggeration."
+  },
+  {
+   "id": "so-cr-012",
+   "text": "We stated that the new chief medical dwarf 'had never held a scalpel'. They had. They were holding a spear at the time of appointment, which caused the confusion. We regret the confusion."
+  },
+  {
+   "id": "so-cr-013",
+   "text": "A headline read 'DOCTORS FINALLY DOCTOR'. Our medical correspondent points out that some of them always did. We regret the 'finally', but only a little.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-cr-014",
+   "text": "We reported that sixteen picks were found 'under a bed'. They were in bins. The bed has been cleared of suspicion."
+  },
+  {
+   "id": "so-cr-015",
+   "text": "Our report on the stranded dwarf named the wrong section of the curtain wall. The masons took down the right one. We regret the wrong one, which is fine."
+  },
+  {
+   "id": "so-cr-016",
+   "text": "The figure '100 levels' in our stair story is approximate. The miners say 'more'. The miners always say more. We have stopped arguing with miners."
+  },
+  {
+   "id": "so-cr-017",
+   "text": "We said patients could 'walk to the lake'. Patients cannot walk. That is why they are patients. The lake will be brought to them by building the hospital beside it. We regret the walking.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-cr-018",
+   "text": "Our sports page called last siege 'a dull nil-nil'. Several veterans have written to say that a nil-nil at the gate is the best score this fort has ever had. We agree and regret the 'dull'.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-cr-019",
+   "text": "We described the Overseer's new rules as 'learned from experience'. A reader asks us to add 'painful'. Added."
+  },
+  {
+   "id": "so-cr-020",
+   "text": "We printed that the Guild keeps 'two hundred logs'. It keeps between one hundred and sixty and two hundred. The carpenter wishes to remind us that this is not the same thing at all."
+  },
+  {
+   "id": "so-cr-021",
+   "text": "In our winter edition we advised dwarves to 'drink the snow'. Please do not drink the snow. We regret the advice and the snow.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-cr-022",
+   "text": "We said one dwarf could hold three tool jobs 'if they were really good'. No dwarf can. They do none of them. We regret encouraging anyone."
+  },
+  {
+   "id": "so-cr-023",
+   "text": "Our 'empty barrel' story said the barrels were 'on the beer'. They were beside the beer, on top of the beer and between the beer. We regret understating it."
+  },
+  {
+   "id": "so-cr-024",
+   "text": "The auditors were described as 'grim'. They are, in fact, 'thorough'. They have asked that the correction be filed in triplicate. Done."
+  },
+  {
+   "id": "so-cr-025",
+   "text": "Last edition's map of the long stair was printed upside down. It made no difference. It is a stair.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-cr-026",
+   "text": "A notice said 'nobles never dig'. Nobles dig last, not never. A noble has written in to confirm they have now dug, briefly, and would like that recorded too."
+  },
+  {
+   "id": "so-cr-027",
+   "text": "We referred to the deep hospital as 'the wet ward'. It is beside the water, not in it. Patients are asked not to repeat our error.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-cr-028",
+   "text": "We reported the squads muster 'at the fort entrance'. That was the old rule. They now muster just inside the curtain wall's gate. Old habits; we regret them.",
+   "when": ["has_military"]
+  }
+ ],
+ "gossip": [
+  {
+   "id": "so-gs-001",
+   "text": "{citizen} has been seen practising the two-to-one count in the tavern, using mugs for soldiers and nuts for goblins. Eats the goblins afterwards. Morale-boosting, if messy."
+  },
+  {
+   "id": "so-gs-002",
+   "text": "Word is {citizen} has been stranded on the curtain wall twice now and has started calling it 'my wall'. The masons have started calling it 'the {citizen} problem'."
+  },
+  {
+   "id": "so-gs-003",
+   "text": "Overheard on the long stair: 'Is this the bottom?' 'No.' 'Is this the bottom?' 'No.' This went on for some time, sources say.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-gs-004",
+   "text": "{citizen} has refused the job of chief medical dwarf twice, saying they are 'just a soldier'. The Overseer made them take it anyway. They are, by all accounts, an excellent doctor and a terrible patient."
+  },
+  {
+   "id": "so-gs-005",
+   "text": "Corridor talk says the Hackwrights' Guild never sleeps, never eats and never stops at two hundred and one logs. {citizen} has asked to see a Guild member up close. Nobody has seen one up close."
+  },
+  {
+   "id": "so-gs-006",
+   "text": "{citizen} has been seen sneaking up to the tree line with an old axe, 'just to keep my hand in'. The Guild has been informed. The Guild says it is 'not their department'."
+  },
+  {
+   "id": "so-gs-007",
+   "text": "The auditors were seen in the tavern. They were not drinking. They were counting the mugs. {citizen} poured them a drink and was immediately written down."
+  },
+  {
+   "id": "so-gs-008",
+   "text": "Rumour has it {citizen} has been preparing for the audit by renaming their department every morning. Today it is 'Strategic Hauling'."
+  },
+  {
+   "id": "so-gs-009",
+   "text": "{citizen} swears they saw the bookkeeper's empty chair move on its own during the day it sat vacant. The bookkeeper says the chair was 'restless'."
+  },
+  {
+   "id": "so-gs-010",
+   "text": "Sources say {citizen} found a pick in a bin, then another, then fourteen more, and has not been the same since. They now check every bin they pass, including the ones with food in."
+  },
+  {
+   "id": "so-gs-011",
+   "text": "{citizen} and {citizen2} were seen arguing on the long stair about whether it was level sixty or level sixty-one. Neither has been seen since. Probably still counting.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-gs-012",
+   "text": "Whispers in the barracks: {citizen} wants a medal for standing still through the whole last siege. Several comrades have backed the idea, on the grounds that standing still was very hard.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-gs-013",
+   "text": "Our sources at the gate say {citizen} has taken to counting goblins out loud from behind it, just to annoy them. The goblins are reported to have lost count twice.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-gs-014",
+   "text": "{citizen} is said to be first in line for a bed in the new lakeside hospital, despite not being ill. 'I just want to be near the water,' they told us. We sympathise.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-gs-015",
+   "text": "Overheard at the well: 'Is it ice?' 'It's ice.' 'Still?' 'Still.' The well is said to be sick of the question.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-gs-016",
+   "text": "The cooks say {citizen} has been taking soup down the long stair to the miners and eating most of it on the way. The miners say the soup arrives 'conceptually'.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-gs-017",
+   "text": "{citizen} has a theory that the Guild and the Overseer are the same thing in different hats. {citizen2} has a theory that {citizen} needs more sleep."
+  },
+  {
+   "id": "so-gs-018",
+   "text": "The masons are said to have started a betting pool on which section of curtain wall will next have a dwarf stuck on top. Current favourite: whichever one they finish next."
+  },
+  {
+   "id": "so-gs-019",
+   "text": "{citizen} claims to have spoken to a ghost who praised the Guild's slab service. The ghost has since gone to rest, so the claim cannot be checked, which {citizen} finds convenient."
+  },
+  {
+   "id": "so-gs-020",
+   "text": "Word among the herders is that {citizen} has named every animal in the pasture to keep the Guild's count away from them. The pasture now has a goat called Paperwork."
+  },
+  {
+   "id": "so-gs-021",
+   "text": "Tavern talk: the old woodcutters have formed a social club. They meet under a tree and do not cut it. Membership is growing."
+  },
+  {
+   "id": "so-gs-022",
+   "text": "Our reporter overheard two auditors disagreeing about whether the Herald is 'keep' or 'partly covered'. We have sent them both a free copy."
+  },
+  {
+   "id": "so-gs-023",
+   "text": "{citizen} has been seen carrying a bucket around 'for the hospital' at all times, even in summer, even to dinner. Friends call it devotion. The brewers call it theft."
+  },
+  {
+   "id": "so-gs-024",
+   "text": "Gossip from the deep camp: someone has carved 'HALFWAY?' on a landing of the long stair. Someone else has carved 'NO' underneath.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-gs-025",
+   "text": "{citizen} keeps asking the gatekeeper 'is it two to one yet?' The gatekeeper has started answering 'nearly' to make them go away. It does not make them go away.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-gs-026",
+   "text": "Rumour has it that the Overseer's audit found a department whose only task was auditing. It has been asked to audit itself and is said to be very nervous."
+  },
+  {
+   "id": "so-gs-027",
+   "text": "{citizen} has taken over the night shift at the wall, looking for stranded dwarves. They found one. It was {citizen2}, who was 'just enjoying the view'."
+  },
+  {
+   "id": "so-gs-028",
+   "text": "Our sources say the new chief medical dwarf has kept the spear 'in case of complicated patients'. The patients have become noticeably less complicated."
+  }
+ ],
+ "announcements": [
+  {
+   "id": "so-an-001",
+   "kind": "Memorials",
+   "text": "A vigil will be held at the gate for those lost at Wetpage the night the army went out after the siege. Candles will be lit on the inside. The gate will stay closed."
+  },
+  {
+   "id": "so-an-002",
+   "kind": "Memorials",
+   "text": "The names of the fallen from the night at Wetpage's gate will be engraved on a single slab beside the muster point, where the squads will see it every time they wait.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-an-003",
+   "kind": "Appointments",
+   "text": "A new chief medical dwarf has been named: the best medic in the fort, who until this week was a soldier. They have handed in their shield and received a ward. The ward has more blood in it, but fewer goblins."
+  },
+  {
+   "id": "so-an-004",
+   "kind": "Appointments",
+   "text": "The bookkeeper's post, empty for a day, has been filled. The new bookkeeper's first act was to count the day it was empty. It came to one."
+  },
+  {
+   "id": "so-an-005",
+   "kind": "Appointments",
+   "text": "The Hackwrights' Guild has been appointed woodcutter, herdmaster, tailor and slab engraver to the fort. It did not attend the ceremony. It was busy."
+  },
+  {
+   "id": "so-an-006",
+   "kind": "Welcomes",
+   "text": "The fort welcomes twelve miners to the long stair. They have been shown the top step. The rest of the stair will be shown to them gradually.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-007",
+   "kind": "Milestones",
+   "text": "The long stair has passed its fiftieth level. A small party was held on the landing. Guests had to bring their own chairs, and their own legs, both ways.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-008",
+   "kind": "Milestones",
+   "text": "The deep hospital has been laid out beside the cavern lake. It has beds, buckets and, most importantly, water that is not frozen. Patients may begin arriving as soon as someone carries them.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-an-009",
+   "kind": "Milestones",
+   "text": "A full siege has passed with no losses. The squads held the gate, the wall held the goblins, and the goblins held their ground for an afternoon and then left. Drinks are on the tavern.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-an-010",
+   "kind": "Milestones",
+   "text": "The curtain wall has gone a whole week without a dwarf stranded on top of it. The masons are cautiously optimistic. The dwarves are cautiously staying on the ground."
+  },
+  {
+   "id": "so-an-011",
+   "kind": "Retirements",
+   "text": "The old axe of the woodcutters' hall has been retired to a peg above the door. The Guild fells the trees now. The axe has been given a plaque and a good oiling."
+  },
+  {
+   "id": "so-an-012",
+   "kind": "Retirements",
+   "text": "The old clothing orders of the management, some of them for thousands of socks, have been retired with full honours. They will not be missed. The socks remain."
+  },
+  {
+   "id": "so-an-013",
+   "kind": "Promotions",
+   "text": "The fort's most experienced gate counter has been promoted to Chief Counter. Their duties are unchanged: count, divide, and say 'not yet' with authority.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-an-014",
+   "kind": "Notices",
+   "text": "The audit of every department is now in its second week. Departments not yet visited are asked to remain calm and to stop rehearsing."
+  },
+  {
+   "id": "so-an-015",
+   "kind": "Notices",
+   "text": "Audit results: the hospital's water service has been marked 'keep'. So has the gate. The tree-felling, herd-counting and tailoring desks have been marked 'handed off', and their staff given a day off to process this."
+  },
+  {
+   "id": "so-an-016",
+   "kind": "Weddings",
+   "text": "Two citizens were married on a landing of the long stair, halfway to the lake, because that is where they both were. The guests came down. Most of them went back up.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-017",
+   "kind": "Weddings",
+   "text": "A wedding was held just inside the gate this week, the only place both soldiers could get leave to stand. The goblins outside were not invited, but sang anyway.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-an-018",
+   "kind": "Births",
+   "text": "A baby was born in the deep hospital beside the lake, the first dwarf of {fort} to arrive with water already in reach. The parents have named the child after a bucket.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-an-019",
+   "kind": "Births",
+   "text": "A healthy baby was born in the hospital this week, with the chief medical dwarf in attendance and, for once, a full bucket by the bed.",
+   "when": ["birth_week"]
+  },
+  {
+   "id": "so-an-020",
+   "kind": "Thanks",
+   "text": "The hospital thanks every dwarf who carried water through the winter, a bucket at a time, from wherever water could be found. You kept people alive. The stair will do it from now on, but you did it first.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-021",
+   "kind": "Thanks",
+   "text": "The masons thank {citizen} for spending the night on the curtain wall without complaint while a section was taken down to free them. Complaints were received the following morning, in full."
+  },
+  {
+   "id": "so-an-022",
+   "kind": "Thanks",
+   "text": "The miners thank whoever has been leaving biscuits on every tenth landing. Please continue. Please also leave some on the ninth.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-023",
+   "kind": "Events",
+   "text": "A lecture on 'The Arithmetic of the Gate' will be given in the barracks. Attendance for soldiers is compulsory. Bring an abacus or ten fingers.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-an-024",
+   "kind": "Events",
+   "text": "The fort's first Stair Race will be held from the top step to wherever the stair currently ends. Times will be recorded. So, separately, will complaints.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-025",
+   "kind": "Events",
+   "text": "An open day at the Hackwrights' Guild has been announced. Visitors may watch the Guild work. Visitors may not touch the Guild's axes. Visitors may not ask the Guild for 'just one more log'."
+  },
+  {
+   "id": "so-an-026",
+   "kind": "Lost & Found",
+   "text": "Found at the bottom of the long stair: one miner's lunch, untouched, from a descent made earlier this season. The miner has been traced. They were further down.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-an-027",
+   "kind": "Anniversaries",
+   "text": "One year since the Overseer started counting soldiers before opening the gate. The squads marked the day by standing just inside it and counting each other.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-an-028",
+   "kind": "Departures",
+   "text": "The fort says goodbye to the old sortie plan. It served briefly and badly. It is survived by a much shorter plan, which reads 'stay inside'."
+  },
+  {
+   "id": "so-an-029",
+   "kind": "Arrivals",
+   "text": "A new set of buckets has arrived in the hospital: five, as required, plus two the brewery has been asked very nicely not to borrow.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-an-030",
+   "kind": "Achievements",
+   "text": "The fort has made it through a whole winter with no patient dying of thirst. The hospital staff have been given a long sleep and a short drink. Or the other way round; they chose.",
+   "when": ["winter"]
+  }
+ ],
+ "scores": [
+  {
+   "id": "so-sc-001",
+   "text": "Gate 1, Goblins 0 (goblins never came in)",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-sc-002",
+   "text": "Soldiers Inside 105, Soldiers Outside 0 (correct result)",
+   "when": ["army_big"]
+  },
+  {
+   "id": "so-sc-003",
+   "text": "Two 2, One 1 (charge approved)",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-sc-004",
+   "text": "Charge Out 23, Came Back 23 (the new rules)",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-sc-005",
+   "text": "Curtain Wall 1, Dwarf On Top 0 (dwarf rescued in extra time)"
+  },
+  {
+   "id": "so-sc-006",
+   "text": "Masons 11, Gaps 3 (eight reclassified as walls)"
+  },
+  {
+   "id": "so-sc-007",
+   "text": "Long Stair 50, Lake 0 (match continues)",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-sc-008",
+   "text": "Ice 1, Well 0 (winter fixture)",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-sc-009",
+   "text": "Buckets 5, Thirsty Patients 0 (clean sheet)",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-sc-010",
+   "text": "Guild Woodcutters 200, Trees 0 (stopped at 200, as agreed)"
+  },
+  {
+   "id": "so-sc-011",
+   "text": "Guild Herdmaster 1, Goat Called Bramble 0"
+  },
+  {
+   "id": "so-sc-012",
+   "text": "Guild Tailors 1, Holes In Trousers 0"
+  },
+  {
+   "id": "so-sc-013",
+   "text": "Guild Slabs 1, Ghosts 0 (ghost retires happy)"
+  },
+  {
+   "id": "so-sc-014",
+   "text": "Auditors 14, Departments 0 (several appeals pending)"
+  },
+  {
+   "id": "so-sc-015",
+   "text": "Keep 6, Handed Off 4, Conflict 2, Partly Covered 'partly'"
+  },
+  {
+   "id": "so-sc-016",
+   "text": "Bookkeeper's Chair 1, Bookkeeper 0 (one-day fixture)"
+  },
+  {
+   "id": "so-sc-017",
+   "text": "Chief Medical Dwarf 1, Squad 0 (transfer completed)"
+  },
+  {
+   "id": "so-sc-018",
+   "text": "Picks In Bins 16, Picks In Hands 2 (half time)"
+  },
+  {
+   "id": "so-sc-019",
+   "text": "Picks In Hands 18, Picks In Bins 0 (full time)"
+  },
+  {
+   "id": "so-sc-020",
+   "text": "Empty Barrels 0, Beer 4 (beer found under the empties)"
+  },
+  {
+   "id": "so-sc-021",
+   "text": "Beds 9, Dwarves 10 (housing declared complete)",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-sc-022",
+   "text": "One Tool Job 1, Three Tool Jobs 0 (nothing dug in the old format)"
+  },
+  {
+   "id": "so-sc-023",
+   "text": "Nobles 1, Corridor 1 (a noble dug a corridor; replays requested)"
+  },
+  {
+   "id": "so-sc-024",
+   "text": "Haulers In The Pit 0, Pit Capped 1 (no one below, checked twice)"
+  },
+  {
+   "id": "so-sc-025",
+   "text": "Doctors 20, Diagnoses 0 (all done; bins untouched)",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-sc-026",
+   "text": "Snow 3, Kettle 1 (one cup of tea secured)",
+   "when": ["snow"]
+  },
+  {
+   "id": "so-sc-027",
+   "text": "Siege 0, Patience 1 (goblins leave after an afternoon)",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-sc-028",
+   "text": "Stair Race: Miner 1st, Hauler 2nd, Everyone Else Still Going",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-sc-029",
+   "text": "Overseer 1, Old Overseer 0 (audit result, disputed by the old Overseer)"
+  },
+  {
+   "id": "so-sc-030",
+   "text": "Woodcutters' Social Club 12, Trees Felled 0 (by design)"
+  },
+  {
+   "id": "so-sc-031",
+   "text": "Gatekeeper 'Not Yet' 41, Gatekeeper 'Go' 1",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-sc-032",
+   "text": "Lake 1, Frozen Well 0 (deep hospital wins on water)",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-sc-033",
+   "text": "Stranded Dwarves 3, Ladders 1, Masons Taking A Section Down 2"
+  },
+  {
+   "id": "so-sc-034",
+   "text": "Thirst List 0 Names (best result of the season)",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-sc-035",
+   "text": "Merchants Knocking 3, Gate Opened 3, Goblins Knocking 2, Gate Opened 0"
+  },
+  {
+   "id": "so-sc-036",
+   "text": "{soldiers} Soldiers, 1 Gate, 0 Sorties Without Counting",
+   "when": ["has_military"]
+  }
+ ],
+ "sports": [
+  {
+   "id": "so-sp-001",
+   "head": "THE GATE HOLDS, AND THE CROWD GOES MILD",
+   "body": "In the fixture of the season the squads met a goblin side at the curtain wall and declined to leave the inside of it. The goblins pressed. The wall did not move. After an afternoon of shouting the visitors left the field. Pundits call it the most boring siege on record. Every soldier who played in it is available for the next one.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-sp-002",
+   "head": "TWO-TO-ONE RULE DIVIDES THE BARRACKS",
+   "body": "The league's new rule, under which a squad may only leave its own half when it outnumbers the opposition two to one, has divided opinion. Younger players call it cautious. Veterans of the night at Wetpage's gate call it 'the only rule'. The referee has sided with the veterans, permanently.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-sp-003",
+   "head": "STAIR RACE ENTERS ITS THIRD DAY",
+   "body": "The inaugural Stair Race, from the top step to wherever the long stair currently ends, is in its third day. The leader is a miner who has been carrying a lunch since the start. The course keeps getting longer because the miners are still digging it. Organisers say this is a feature.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-sp-004",
+   "head": "WALL-CLIMBING CHAMPIONSHIP CANCELLED",
+   "body": "The curtain wall climbing championship has been called off after it emerged that every recent 'climber' had in fact been bricked up there by the masons by accident. 'We can't give a medal for that,' said the steward. 'We can give a ladder.'"
+  },
+  {
+   "id": "so-sp-005",
+   "head": "GUILD WOODCUTTERS WIN BY EXACT MARGIN",
+   "body": "The Hackwrights' Guild woodcutters took the log-felling title with a total of exactly two hundred logs and then stopped, to the visible frustration of the crowd. 'We could keep going,' said nobody from the Guild, because the Guild does not give interviews."
+  },
+  {
+   "id": "so-sp-006",
+   "head": "AUDITORS TOP THE ENDURANCE TABLE",
+   "body": "The fort's endurance table, long led by the bookkeeper, has a new leader: the audit team, who have now sat through every department's presentation without once leaving the room. Judges note that two department heads fainted. The auditors did not look up."
+  },
+  {
+   "id": "so-sp-007",
+   "head": "PICK HUNT A HUGE SUCCESS",
+   "body": "The fort's first Pick Hunt, in which miners search the bins for their own tools, ended with every pick found and two miners found inside a bin themselves. The winners were presented with their picks, which they were reminded to keep out of bins."
+  },
+  {
+   "id": "so-sp-008",
+   "head": "BUCKET RELAY RAISES SPIRITS AND WATER",
+   "body": "Teams carried buckets of melted snow from the kitchen to the hospital in the annual winter relay. The race was not close and was not really a race. Every patient got a drink. The organisers have asked to hold it again, every day, until the lake arrives.",
+   "when": ["winter", "caverns"]
+  },
+  {
+   "id": "so-sp-009",
+   "head": "SOLDIERS SHOW RESTRAINT IN SPARRING FINAL",
+   "body": "The sparring final ended with both soldiers standing still in the middle of the ring, counting each other. 'It was one to one,' said one. 'The rule is two to one.' The final was declared a draw and both were given a drink and a lecture on context.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-sp-010",
+   "head": "THE GUILD FIELDS A TAILORING TEAM",
+   "body": "In the fort's sewing tournament, the Guild entered a team that replaced every worn garment in the room before the starting whistle. The other teams protested. The judges ruled that the Guild had technically won before the event began, and then asked for new socks."
+  },
+  {
+   "id": "so-sp-011",
+   "head": "NIL-NIL AT THE GATE",
+   "body": "Our match report for last siege is short. Goblins came. The gate stayed shut. The squads stood just inside it. Nobody scored. Nobody died. We used to call results like this dull. We now print them in the largest type we have.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-sp-012",
+   "head": "LONG-DISTANCE BUCKET CARRY SETS RECORD",
+   "body": "A hauler has carried a full bucket of lake water all the way up the long stair without spilling a drop. Judges confirmed the record and then confirmed that the hauler had drunk the bucket at the top. 'It was a long way,' the hauler said.",
+   "when": ["caverns"]
+  }
+ ],
+ "almanac": [
+  {
+   "id": "so-al-001",
+   "text": "A good day to count. Count your soldiers, count your enemies, count your buckets. Count twice if the numbers are close."
+  },
+  {
+   "id": "so-al-002",
+   "text": "The gate holds best when nobody opens it."
+  },
+  {
+   "id": "so-al-003",
+   "text": "When the wall is finished, look up before you go home. Somebody may be on it."
+  },
+  {
+   "id": "so-al-004",
+   "text": "Winter almanac: water that is ice is not water. Plan accordingly, and plan early.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-al-005",
+   "text": "The deeper the lake, the longer the stair, the better the water.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-al-006",
+   "text": "Signs of the season: biscuits on every tenth landing. The miners are still going down.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-al-007",
+   "text": "The Guild felled the trees before dawn. The almanac had planned to recommend felling trees. The almanac recommends a nap."
+  },
+  {
+   "id": "so-al-008",
+   "text": "A lucky day for goats with names. A worrying day for goats without."
+  },
+  {
+   "id": "so-al-009",
+   "text": "Auditors abroad. Keep your department tidy and your reasons short."
+  },
+  {
+   "id": "so-al-010",
+   "text": "Today favours any dwarf who can say what their job is in one sentence."
+  },
+  {
+   "id": "so-al-011",
+   "text": "An office empty for a day is a ledger with a hole in it. Fill the chair."
+  },
+  {
+   "id": "so-al-012",
+   "text": "A pick in a bin is a pick asleep. Wake it. Leave it on the floor."
+  },
+  {
+   "id": "so-al-013",
+   "text": "One tool per dwarf. The stars agree, and so does the stone."
+  },
+  {
+   "id": "so-al-014",
+   "text": "Empty barrels go to their own pile. Full barrels go to the thirsty. The almanac has checked: this is the right way round.",
+   "when": ["has_tavern"]
+  },
+  {
+   "id": "so-al-015",
+   "text": "Count the buckets in the ward. If there are fewer than five, ask the brewery, firmly.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-al-016",
+   "text": "Good weather for staying inside the curtain wall. As is all weather."
+  },
+  {
+   "id": "so-al-017",
+   "text": "Old soldiers say: the field is for the enemy, the wall is for us, and the gate is for counting.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-al-018",
+   "text": "Frost on the well-rope. The lake below does not care what month it is.",
+   "when": ["winter", "caverns"]
+  },
+  {
+   "id": "so-al-019",
+   "text": "Today, the Overseer handed over a little more work. The almanac welcomes a lighter Overseer."
+  },
+  {
+   "id": "so-al-020",
+   "text": "The day to take a section of wall down is the day a dwarf is stuck on it. The day to put it back is the next day."
+  },
+  {
+   "id": "so-al-021",
+   "text": "Days of the deep camp: lantern light, cool air, cave moss and the sound of water that never freezes.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-al-022",
+   "text": "The fort is {pop} strong. The gate is one door wide. The arithmetic favours the door."
+  },
+  {
+   "id": "so-al-023",
+   "text": "A season for long stairs and short tempers. Pack a biscuit.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-al-024",
+   "text": "Ghost season. Slabs available on contract. Rest is a service."
+  },
+  {
+   "id": "so-al-025",
+   "text": "In {season}, a wise dwarf finds out where the water is before the water freezes."
+  },
+  {
+   "id": "so-al-026",
+   "text": "The sun rises over the curtain wall. Look for silhouettes. If any are waving, fetch a mason.",
+   "when": ["clear"]
+  },
+  {
+   "id": "so-al-027",
+   "text": "A good day for the hospital and a bad day for the brewery's bucket supply.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-al-028",
+   "text": "Audit week: walk briskly and carry a ledger, and nobody will ask what you are for."
+  },
+  {
+   "id": "so-al-029",
+   "text": "When the goblins come, the almanac's only advice is the Overseer's: hold the gate, and count.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-al-030",
+   "text": "Year {year}: the year the army stayed inside. May it be a long year.",
+   "when": ["has_military"]
+  }
+ ],
+ "proverbs": [
+  {
+   "id": "so-pv-001",
+   "text": "A gate held is a gate you can open later."
+  },
+  {
+   "id": "so-pv-002",
+   "text": "Count twice, charge once."
+  },
+  {
+   "id": "so-pv-003",
+   "text": "Two to one, the field is won; one to one, stay out of the sun."
+  },
+  {
+   "id": "so-pv-004",
+   "text": "The wall does not need you on top of it."
+  },
+  {
+   "id": "so-pv-005",
+   "text": "Finish the wall from the outside, or finish it with a ladder."
+  },
+  {
+   "id": "so-pv-006",
+   "text": "Water that freezes is a promise with winter in it."
+  },
+  {
+   "id": "so-pv-007",
+   "text": "Dig to the lake before the lake is needed.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-pv-008",
+   "text": "A long stair is short when the water is at the bottom.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-pv-009",
+   "text": "Five buckets in the ward are worth a barrel in the cellar."
+  },
+  {
+   "id": "so-pv-010",
+   "text": "Give the trees to the Guild and the Guild gives you peace."
+  },
+  {
+   "id": "so-pv-011",
+   "text": "Name your goat before the herd is counted."
+  },
+  {
+   "id": "so-pv-012",
+   "text": "Ask every department what it does, and listen to the silence."
+  },
+  {
+   "id": "so-pv-013",
+   "text": "An empty chair keeps no books."
+  },
+  {
+   "id": "so-pv-014",
+   "text": "A doctor who hauls bins is a hauler with a title."
+  },
+  {
+   "id": "so-pv-015",
+   "text": "The best medic may be holding a spear."
+  },
+  {
+   "id": "so-pv-016",
+   "text": "A pick in a bin digs nothing."
+  },
+  {
+   "id": "so-pv-017",
+   "text": "Three tools, no work; one tool, a tunnel."
+  },
+  {
+   "id": "so-pv-018",
+   "text": "Lift the empties and you will find the ale."
+  },
+  {
+   "id": "so-pv-019",
+   "text": "Nine beds in ten is housing; the tenth dwarf is a philosopher."
+  },
+  {
+   "id": "so-pv-020",
+   "text": "Do not go down into the pit for stone the pit can keep."
+  },
+  {
+   "id": "so-pv-021",
+   "text": "Courage is staying inside when everyone wants to go out."
+  },
+  {
+   "id": "so-pv-022",
+   "text": "He who counts the goblins lives to count the barrels."
+  },
+  {
+   "id": "so-pv-023",
+   "text": "A brave charge is remembered. A counted one is survived."
+  },
+  {
+   "id": "so-pv-024",
+   "text": "The Overseer learns slowly, but it learns in stone."
+  },
+  {
+   "id": "so-pv-025",
+   "text": "The lake does not freeze, but it does not climb stairs either.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-pv-026",
+   "text": "Hand over the work you do badly, and keep the work nobody else will do."
+  },
+  {
+   "id": "so-pv-027",
+   "text": "Every rule in the fort was written by somebody's absence."
+  },
+  {
+   "id": "so-pv-028",
+   "text": "Before the wall is closed, call the names."
+  },
+  {
+   "id": "so-pv-029",
+   "text": "The deepest well is the one you dug in summer."
+  },
+  {
+   "id": "so-pv-030",
+   "text": "A siege that ends in boredom ends well."
+  }
+ ],
+ "trivia": [
+  {
+   "id": "so-tv-001",
+   "text": "Did you know? Under the Overseer's current rules, squads muster just inside the curtain wall's gate and only go out when they outnumber the invaders two to one, counting armed soldiers who are actually standing up."
+  },
+  {
+   "id": "so-tv-002",
+   "text": "Did you know? At Wetpage an army of 105 chased a siege back and forth through the gate. 23 came back. That night is the reason for the two-to-one rule."
+  },
+  {
+   "id": "so-tv-003",
+   "text": "Did you know? The curtain wall is now checked every day, and any missing section is rebuilt. Sections taken down to free a stranded dwarf used to stay down for good."
+  },
+  {
+   "id": "so-tv-004",
+   "text": "Did you know? Of eleven 'gaps' once reported in a curtain wall, eight were walls built a level lower or the gate's own fortifications. The wall was fine."
+  },
+  {
+   "id": "so-tv-005",
+   "text": "Did you know? When the fort's water freezes, the deep hall is started at once, hospital first, with its digging set to priority one and a call for twelve miners."
+  },
+  {
+   "id": "so-tv-006",
+   "text": "Did you know? The Overseer now looks for a cavern holding a lake, not just the first cavern. At Wetpage the first cavern was dry."
+  },
+  {
+   "id": "so-tv-007",
+   "text": "Did you know? A well works over water any distance below it. Pumping the same water up would take a great deal more effort, and a great many gears."
+  },
+  {
+   "id": "so-tv-008",
+   "text": "Did you know? Each hospital now keeps five buckets of its own, and more are made while the wounded outnumber them.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-tv-009",
+   "text": "Did you know? Thirsty hospital patients are reported by name, once a game day.",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-tv-010",
+   "text": "Did you know? The Hackwrights' Guild keeps between one hundred and sixty and two hundred logs in stock. Not more. It has been asked."
+  },
+  {
+   "id": "so-tv-011",
+   "text": "Did you know? The Guild replaces clothing as it wears out, which is why the old management's sock orders have been retired."
+  },
+  {
+   "id": "so-tv-012",
+   "text": "Did you know? The Guild's herd count leaves named pets alone. Naming a goat is therefore a strategic decision."
+  },
+  {
+   "id": "so-tv-013",
+   "text": "Did you know? The crops are not the Guild's. The Overseer kept the farms."
+  },
+  {
+   "id": "so-tv-014",
+   "text": "Did you know? The Guild pauses wall jobs that would trap their own builders. The old management used to unpause every suspended job, every pass, undoing the Guild's work."
+  },
+  {
+   "id": "so-tv-015",
+   "text": "Did you know? The audit gives every department one of four verdicts: keep, conflict, partly covered, or handed off."
+  },
+  {
+   "id": "so-tv-016",
+   "text": "Did you know? A dwarf given mining, woodcutting and hunting together does none of them. One tool job per dwarf is now the rule."
+  },
+  {
+   "id": "so-tv-017",
+   "text": "Did you know? At a seven-dwarf fort every dwarf can be a noble. At one such fort, nothing was dug for five months. Nobles now come last for a pick, but they do come."
+  },
+  {
+   "id": "so-tv-018",
+   "text": "Did you know? An office holder laid up wounded for three days hands their post to someone fit, and may be appointed again once healed."
+  },
+  {
+   "id": "so-tv-019",
+   "text": "Did you know? Once, under a full militia, the chief medical dwarf's post logged 1,274 'no candidates' in a single day while most of the fort lay wounded. The post now goes to the best medic, soldiers included."
+  },
+  {
+   "id": "so-tv-020",
+   "text": "Did you know? At Tomemoral the hospital's doctors hauled bins while twenty diagnoses waited. Holding the Doctor post now switches on the medical labours."
+  },
+  {
+   "id": "so-tv-021",
+   "text": "Did you know? At one fort twelve miners stood idle beside seventeen dig jobs because sixteen of eighteen picks were in bins. Tools are now taken out of bins and left on the floor."
+  },
+  {
+   "id": "so-tv-022",
+   "text": "Did you know? At Polishring, haulers went down into the execution pit for stone and were capped in. The pit now forbids its loose stone first, and waits while anyone is below."
+  },
+  {
+   "id": "so-tv-023",
+   "text": "Did you know? Housing now counts as done at nine beds in ten. One fort had 163 beds for 178 dwarves, and everything after housing waited behind it."
+  },
+  {
+   "id": "so-tv-024",
+   "text": "Did you know? Empty barrels piled by the still can bury the drink. When ten or more lie loose, they get a pile of their own."
+  }
+ ],
+ "weather_jokes": [
+  {
+   "id": "so-wj-001",
+   "text": "Snow on the surface, ice in the well. The forecast for the hospital is 'thirsty', clearing as the stair goes down.",
+   "when": ["snow", "deep"]
+  },
+  {
+   "id": "so-wj-002",
+   "text": "Freezing again. The brook has stopped. The Overseer has not. Digging continues toward water that has never heard of winter.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-wj-003",
+   "text": "Cold snap expected. Dwarves are advised to know where the nearest unfrozen water is. Hint: down. A long way down.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-wj-004",
+   "text": "Rain on the curtain wall. Any dwarf stranded on top of it is advised that the masons are aware and that a hood would help.",
+   "when": ["rain"]
+  },
+  {
+   "id": "so-wj-005",
+   "text": "Clear skies over the wall. Excellent visibility for counting goblins. Count carefully, and from the inside.",
+   "when": ["clear"]
+  },
+  {
+   "id": "so-wj-006",
+   "text": "Forecast at the gate: goblins, scattered, with a strong chance of staying outside.",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-wj-007",
+   "text": "A dry spell above. A wet one below: the cavern lake is reported to be exactly as wet as ever.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-wj-008",
+   "text": "Weather in the deep camp: dark, cool, still, and dripping in the pleasant places. No change expected for ten thousand years.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-wj-009",
+   "text": "Snow drifting against the gate. The squads inside report they are warm, alive and slightly bored, which is the target.",
+   "when": ["snow"]
+  },
+  {
+   "id": "so-wj-010",
+   "text": "Rain today. The Guild's woodcutters are working anyway. Nobody else needs to go outside, and nobody else is.",
+   "when": ["rain"]
+  },
+  {
+   "id": "so-wj-011",
+   "text": "Bright and clear. A good day to look at the top of the curtain wall and make sure nobody is standing on it.",
+   "when": ["clear"]
+  },
+  {
+   "id": "so-wj-012",
+   "text": "Frost expected overnight. Hospital buckets should be filled before dark, and kept somewhere the brewers do not walk past.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-wj-013",
+   "text": "It is {season} on the surface. On the long stair it is, as always, the season of the next step.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-wj-014",
+   "text": "Light snow, heavy hearts at the well. The ice remains. The stair remains. The lake remains, patiently, at the bottom.",
+   "when": ["snow", "deep"]
+  },
+  {
+   "id": "so-wj-015",
+   "text": "Thaw expected in spring. The hospital would like to note that spring is not a water plan.",
+   "when": ["winter"]
+  },
+  {
+   "id": "so-wj-016",
+   "text": "Rain falling on the field where the army used to charge. The army is inside. The field is getting all the rain to itself.",
+   "when": ["rain"]
+  },
+  {
+   "id": "so-wj-017",
+   "text": "Fog over the wall this morning. Visibility poor. Stranded dwarves should shout, and masons should listen."
+  },
+  {
+   "id": "so-wj-018",
+   "text": "Weather for the audit: overcast, with scattered questions and a chance of 'handed off' by afternoon."
+  }
+ ],
+ "real_estate": [
+  {
+   "id": "so-re-001",
+   "head": "Lakeside Ward Bed, Deep Level",
+   "text": "Quiet bed beside a cavern lake that never freezes. Water within arm's reach. Commute to the surface: most of a season. Suits patients and dwarves who never want to see a stair again.",
+   "price": "Free, if wounded",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-re-002",
+   "head": "Landing Apartment, Long Stair",
+   "text": "A cosy alcove off the fortieth landing. Passers-by every hour, all going down, all out of breath. Great for meeting people briefly.",
+   "price": "8☼",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-re-003",
+   "head": "Parapet Residence, Curtain Wall",
+   "text": "Panoramic views, fresh air and absolutely no way down. Previous occupant left through a gap the masons made. Gap since rebuilt.",
+   "price": "Make an offer"
+  },
+  {
+   "id": "so-re-004",
+   "head": "Gatehouse Flat, Inside",
+   "text": "Right beside the muster point. Wake to the gentle sound of soldiers counting. Never opened to the outside. Very secure.",
+   "price": "20☼",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-re-005",
+   "head": "Former Woodcutters' Hall",
+   "text": "Spacious, airy, full of axe pegs and memories. The Guild has the trees now. Ideal for a tavern, a club, or a quiet grievance.",
+   "price": "30☼"
+  },
+  {
+   "id": "so-re-006",
+   "head": "Tailor's Loft, Gently Retired",
+   "text": "The old tailoring room. Bolts of cloth gone, Guild in charge, peace and quiet guaranteed. One sock behind the radiator, included.",
+   "price": "18☼"
+  },
+  {
+   "id": "so-re-007",
+   "head": "Office, Recently Audited",
+   "text": "Desk, chair, and a fresh verdict on the door reading 'partly covered'. The other part is somebody else's problem. Move in immediately.",
+   "price": "12☼"
+  },
+  {
+   "id": "so-re-008",
+   "head": "Bookkeeper's Chair, Never Empty",
+   "text": "The chair is the property. Sit in it and count. The last time it went empty for a day, the ledger has never forgiven anybody.",
+   "price": "Not for sale"
+  },
+  {
+   "id": "so-re-009",
+   "head": "Deep Camp Dormitory Bunk",
+   "text": "Sleep three levels of solid rock above the first cavern. No sky, no snow, no frozen wells. Neighbours are miners, mostly asleep.",
+   "price": "10☼",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-re-010",
+   "head": "Hospital Room, Five Buckets",
+   "text": "Clean beds, a doctor who actually doctors, and five buckets that stay put. Admission by wound only. Brewers not admitted.",
+   "price": "On medical grounds",
+   "when": ["has_hospital"]
+  },
+  {
+   "id": "so-re-011",
+   "head": "Bin Storeroom, Pick-Free",
+   "text": "A storeroom of bins, newly emptied of every pick and axe the fort owns. Now holds only what bins are meant to hold. Very tidy. Slightly sad.",
+   "price": "6☼"
+  },
+  {
+   "id": "so-re-012",
+   "head": "Barrel Pile Plot, By The Still",
+   "text": "A dedicated pile for empty barrels. Room for dozens. Neighbours: the beer, now visible again for the first time in months.",
+   "price": "4☼",
+   "when": ["has_tavern"]
+  },
+  {
+   "id": "so-re-013",
+   "head": "Meeting Hall Bench, Tenth Dwarf Special",
+   "text": "Housing is officially complete at nine beds in ten. This bench is for the tenth. Comfortable for a bench. Popular.",
+   "price": "Free",
+   "when": ["pop_big"]
+  },
+  {
+   "id": "so-re-014",
+   "head": "Muster Square, Curtain Wall Side",
+   "text": "Open floor just inside the gate where the squads wait out sieges. Will be noisy during goblin visits. Very quiet the rest of the time.",
+   "price": "25☼",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-re-015",
+   "head": "Cavern Lake Frontage",
+   "text": "The only shoreline in the fort that stays liquid all winter. The hospital has first claim. Fishing rights negotiable with the cave wildlife.",
+   "price": "POA",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-re-016",
+   "head": "Stairhead Cottage",
+   "text": "At the very top of the long stair. Watch the miners go down. Watch the buckets come up. Wave at both.",
+   "price": "15☼",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-re-017",
+   "head": "Execution Pit, Viewing Gallery",
+   "text": "Look down into the pit from a safe height. Haulers are not admitted below. Neither are you. Lovely acoustics.",
+   "price": "5☼"
+  },
+  {
+   "id": "so-re-018",
+   "head": "Slab Yard, Guild-Maintained",
+   "text": "A quiet yard of memorial slabs, each engraved by Guild contract. Ghost traffic now very low. Good place for a think.",
+   "price": "9☼"
+  },
+  {
+   "id": "so-re-019",
+   "head": "Gatekeeper's Booth",
+   "text": "One stool, one window, one abacus. Duties come with the booth: count, divide, say 'not yet'.",
+   "price": "Free with the job",
+   "when": ["at_war"]
+  },
+  {
+   "id": "so-re-020",
+   "head": "Ex-Sortie Field, Outside",
+   "text": "Large open field in front of the gate. The army no longer uses it, under the new rules. Sold as is. Goblins sometimes on the premises.",
+   "price": "Cheap, for obvious reasons"
+  }
+ ],
+ "voxpops": [
+  {
+   "id": "so-vp-001",
+   "q": "What do you think of the two-to-one rule?",
+   "answers": [
+    "I can count to two. I'm fine with it.",
+    "My brother went out on the bad night. I think it's a very good rule.",
+    "It means I stand around a lot. Standing around is underrated.",
+    "Why not three to one? I'd like three to one.",
+    "The goblins hate it. That's good enough for me.",
+    "I tried to count the goblins once. They kept moving. I gave up and stayed inside, which was the right answer."
+   ],
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-vp-002",
+   "q": "Have you ever been stuck on the curtain wall?",
+   "answers": [
+    "Twice. Once on purpose, for the view.",
+    "No, but I've been the mason who did it to someone. I said sorry.",
+    "I'm up there now. This is a shouted interview.",
+    "I don't go near the wall. Nobody gets stranded on the ground.",
+    "Once. They took a whole section down to get me. Felt very important.",
+    "My cat lives up there. It's fine. It's a cat."
+   ]
+  },
+  {
+   "id": "so-vp-003",
+   "q": "How do you feel about the long stair?",
+   "answers": [
+    "Long.",
+    "I walked to the bottom. It wasn't the bottom yet. I walked back.",
+    "My legs have opinions I can't print.",
+    "It's for the hospital. I'd walk twice as far for the hospital.",
+    "The biscuits on the landings are the best part.",
+    "I'm a miner. I'm the one making it long. You're welcome."
+   ],
+   "when": ["deep"]
+  },
+  {
+   "id": "so-vp-004",
+   "q": "What should the hospital do when the water freezes?",
+   "answers": [
+    "Have water somewhere that doesn't freeze. Oh. That's the stair, isn't it.",
+    "Buckets. Lots of buckets. Five at least.",
+    "Melt snow. It's slow but it's something.",
+    "Move. Next to a lake. Like we're doing.",
+    "Not freeze, ideally.",
+    "I'd ask the brewery. They always have liquid."
+   ],
+   "when": ["winter"]
+  },
+  {
+   "id": "so-vp-005",
+   "q": "What do you make of the Hackwrights' Guild?",
+   "answers": [
+    "Very tidy. Suspiciously tidy.",
+    "They took my axe. I've forgiven them. Mostly.",
+    "Never seen one. The trees just fall down when I'm not looking.",
+    "They counted my goats. I've named all the rest now.",
+    "My new trousers arrived the day my old ones went through. It's uncanny.",
+    "If they're doing the trees, I'm doing nothing. I love the Guild."
+   ]
+  },
+  {
+   "id": "so-vp-006",
+   "q": "Is your department ready for the audit?",
+   "answers": [
+    "What audit?",
+    "I've written down what we do. It's a very short list.",
+    "We're definitely 'keep'. Probably. Ask me after.",
+    "I'm hiding in a different department until it's over.",
+    "My department is me. I'm nervous for both of us.",
+    "Ask the auditors. They seem to know more about it than I do."
+   ]
+  },
+  {
+   "id": "so-vp-007",
+   "q": "Where were you when the bookkeeper's chair was empty?",
+   "answers": [
+    "Taking things from the stockpile, I'll be honest.",
+    "I didn't notice. Should I have noticed?",
+    "Counting. On my own. Just in case.",
+    "In the hospital, where the chief medical chair was also empty. It was a quiet day.",
+    "Sitting in it. Briefly. Very comfortable.",
+    "Nobody tells me anything, so: the usual place."
+   ]
+  },
+  {
+   "id": "so-vp-008",
+   "q": "What did you find in the bins?",
+   "answers": [
+    "My pick. Finally.",
+    "Somebody's axe and somebody's lunch. Both old.",
+    "Sixteen picks and a sense of betrayal.",
+    "A cat, as usual.",
+    "I don't open bins. Bins are private.",
+    "More bins. It was bins all the way down."
+   ]
+  },
+  {
+   "id": "so-vp-009",
+   "q": "Which tool job did you choose?",
+   "answers": [
+    "Mining. You can't go wrong with mining.",
+    "Hunting. The trees are the Guild's now anyway.",
+    "I was a noble. I got whatever was left. It was a pick.",
+    "I had all three before. I did none of them. I feel lighter.",
+    "Woodcutting, and then the Guild took the trees. I'm reconsidering.",
+    "Can drinking be a tool job? I'm asking for a friend, who is me."
+   ]
+  },
+  {
+   "id": "so-vp-010",
+   "q": "What would you name the new deep hospital?",
+   "answers": ["The Lake Ward.", "Somewhere Wet.", "The Bottom.", "Finally, Water.", "The Overseer's Apology.", "The Last Step."],
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-vp-011",
+   "q": "What do you think of the Overseer handing work to the Guild?",
+   "answers": [
+    "About time. It was doing too much.",
+    "I miss the old chaos a bit. Nobody's stuck up a tree any more.",
+    "As long as the Overseer keeps the farms, I'm happy.",
+    "I'll believe it when the socks stop arriving.",
+    "Good. Let it focus on the gate and the water.",
+    "It's still the Overseer. It's just wearing a Guild hat now."
+   ]
+  },
+  {
+   "id": "so-vp-012",
+   "q": "What's the bravest thing you've done this season?",
+   "answers": [
+    "Stood inside the gate and didn't charge. Hardest thing I've ever done.",
+    "Carried water up the long stair.",
+    "Asked the auditors what they were for.",
+    "Went to the bins.",
+    "Told the masons I was on the wall before they finished it.",
+    "Drank from the cavern lake. It's fine. It's very cold."
+   ]
+  },
+  {
+   "id": "so-vp-013",
+   "q": "Should the Overseer audit the Overseer?",
+   "answers": [
+    "Yes. Everyone else is being audited.",
+    "Who would hold the clipboard?",
+    "It already did. It passed itself, apparently.",
+    "I'd rather the Overseer kept digging the stair.",
+    "Only if I can watch.",
+    "That sounds like a trick question. I'm going to say yes and leave."
+   ]
+  },
+  {
+   "id": "so-vp-014",
+   "q": "How do you get down off the curtain wall?",
+   "answers": [
+    "You don't. You wait for the masons.",
+    "Shout until a section comes down.",
+    "Jump. I don't recommend it.",
+    "Sit tight. The wall is checked daily now.",
+    "Bring a sandwich and patience.",
+    "Make friends up there. You'll be a while."
+   ]
+  }
+ ],
+ "polls": [
+  {
+   "id": "so-pl-001",
+   "q": "When should the army go out of the gate?",
+   "options": ["When we outnumber them two to one", "When we outnumber them three to one", "When they've left", "Never, I like it in here"],
+   "pct": [
+    44,
+    18,
+    23,
+    15
+   ],
+   "note": "The squads were polled at the muster point, where they had a lot of time to think about it.",
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-pl-002",
+   "q": "Who should go down the long stair first?",
+   "options": ["Miners", "The wounded", "Buckets", "Whoever volunteers"],
+   "pct": [
+    40,
+    25,
+    20,
+    15
+   ],
+   "note": "Nobody volunteered. The miners went.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-pl-003",
+   "q": "Best way off the curtain wall?",
+   "options": ["Wait for the masons", "Ladder", "Rope", "Live up there now"],
+   "pct": [
+    46,
+    27,
+    16,
+    11
+   ],
+   "note": "Several votes were thrown down from the top of the wall."
+  },
+  {
+   "id": "so-pl-004",
+   "q": "What should the Guild take over next?",
+   "options": ["Hauling", "Smoothing", "The audit", "Nothing, leave us something"],
+   "pct": [
+    31,
+    22,
+    17,
+    30
+   ],
+   "note": "The Guild declined to comment, as usual."
+  },
+  {
+   "id": "so-pl-005",
+   "q": "Is your department 'keep'?",
+   "options": ["Yes, obviously", "Partly", "I'd rather not say", "What department?"],
+   "pct": [
+    36,
+    28,
+    21,
+    15
+   ],
+   "note": "Every department head voted 'yes, obviously'. Every other dwarf voted something else."
+  },
+  {
+   "id": "so-pl-006",
+   "q": "Where was your pick?",
+   "options": ["In a bin", "In my hand", "In someone else's hand", "I'm not a miner"],
+   "pct": [
+    52,
+    11,
+    9,
+    28
+   ],
+   "note": "Figures from the miners' hall only. The bins did not vote."
+  },
+  {
+   "id": "so-pl-007",
+   "q": "How long is the long stair?",
+   "options": ["Long", "Very long", "Still being dug", "I'm on it now, ask me later"],
+   "pct": [
+    21,
+    33,
+    30,
+    16
+   ],
+   "note": "Margin of error: several levels.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-pl-008",
+   "q": "What should go in the deep hospital first?",
+   "options": ["Beds", "Buckets", "A doctor who doctors", "Biscuits"],
+   "pct": [
+    30,
+    28,
+    32,
+    10
+   ],
+   "note": "The biscuit vote came entirely from the landings.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-pl-009",
+   "q": "Who should be chief medical dwarf?",
+   "options": ["The best medic, wherever they are", "Someone not in a squad", "Anyone, just fill the chair", "Me, I've seen a wound"],
+   "pct": [
+    49,
+    14,
+    29,
+    8
+   ],
+   "note": "The winner of the poll is also the new rule."
+  },
+  {
+   "id": "so-pl-010",
+   "q": "Would you rather hold the gate or charge?",
+   "options": ["Hold", "Charge", "Hold, then charge at two to one", "Run the tavern instead"],
+   "pct": [
+    33,
+    9,
+    44,
+    14
+   ],
+   "note": "Veterans voted almost entirely for the third option.",
+   "when": ["has_military"]
+  }
+ ],
+ "toplists": [
+  {
+   "id": "so-tl-001",
+   "head": "TOP FIVE THINGS TO DO WHILE HOLDING THE GATE",
+   "items": ["Count the goblins", "Count your squad", "Divide", "Wait", "Count again"],
+   "when": ["has_military"]
+  },
+  {
+   "id": "so-tl-002",
+   "head": "TOP FIVE WAYS DWARVES END UP ON THE CURTAIN WALL",
+   "items": ["Finished the wall from the top", "Went up to admire it", "Chased a cat", "Was helping", "Nobody knows, they're just up there"]
+  },
+  {
+   "id": "so-tl-003",
+   "head": "TOP FIVE LANDINGS ON THE LONG STAIR",
+   "items": ["The first, for optimism", "The tenth, for the biscuits", "The fiftieth, for the party", "Wherever you collapse", "The bottom, when it exists"],
+   "when": ["deep"]
+  },
+  {
+   "id": "so-tl-004",
+   "head": "TOP FIVE JOBS NOW DONE BY THE GUILD",
+   "items": [
+    "Felling trees",
+    "Counting herds",
+    "Replacing clothes",
+    "Engraving slabs",
+    "Holding wall jobs that would trap their builders"
+   ]
+  },
+  {
+   "id": "so-tl-005",
+   "head": "TOP FIVE AUDIT VERDICTS",
+   "items": ["Keep", "Conflict", "Partly covered", "Handed off", "Please explain"]
+  },
+  {
+   "id": "so-tl-006",
+   "head": "TOP FIVE THINGS FOUND IN BINS",
+   "items": ["Picks", "Axes", "More picks", "Someone's lunch", "A miner"]
+  },
+  {
+   "id": "so-tl-007",
+   "head": "TOP FIVE LESSONS THE OVERSEER HAS LEARNED",
+   "items": ["Count before charging", "Water freezes", "Doctors should doctor", "Picks don't belong in bins", "Look up before closing a wall"]
+  },
+  {
+   "id": "so-tl-008",
+   "head": "TOP FIVE THINGS A HOSPITAL NEEDS",
+   "items": ["Water that doesn't freeze", "Five buckets", "A doctor who doctors", "A chief medical dwarf in the chair", "Fewer sorties"]
+  },
+  {
+   "id": "so-tl-009",
+   "head": "TOP FIVE EXCUSES OFFERED TO THE AUDITORS",
+   "items": ["We've always done it", "Nobody else does it", "The Guild does it, but worse", "It's mostly paperwork", "I'm not sure, but it's important"]
+  },
+  {
+   "id": "so-tl-010",
+   "head": "TOP FIVE UNFILLED CHAIRS IN FORT HISTORY",
+   "items": ["Bookkeeper, for a day", "Chief medical dwarf, for a day", "Mayor, for years", "Sheriff, ongoing", "The tenth bed, permanently"]
+  }
+ ],
+ "order_ads": [
+  {
+   "id": "so-oa-001",
+   "text": "WANTED: {n} of '{job}'. Not urgent, unless the stair is involved, in which case everything is urgent.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-oa-002",
+   "text": "'{job}': {n} outstanding. The Guild has declined this one. It is still ours."
+  },
+  {
+   "id": "so-oa-003",
+   "text": "{n} more '{job}', please. The auditors are watching this order to see whether anyone needs it. Somebody please need it."
+  },
+  {
+   "id": "so-oa-004",
+   "text": "Commission: '{job}' x{n}. Material: {material}. Check the bins before reporting a shortage; things hide in bins."
+  },
+  {
+   "id": "so-oa-005",
+   "text": "The manager requests {n} of '{job}'. Not by the thousand. The days of thousands are over. Mostly."
+  },
+  {
+   "id": "so-oa-006",
+   "text": "'{job}', {n} owed. If you are a miner on the long stair, you are excused. Keep digging.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-oa-007",
+   "text": "{n} of '{job}' wanted before winter, while the water is still water."
+  },
+  {
+   "id": "so-oa-008",
+   "text": "Order of the day: {n} '{job}'. Priority behind the hospital, the stair and the gate, but ahead of nearly everything else.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-oa-009",
+   "text": "'{job}' x{n}, in {material}. Audit note attached: 'is this needed?'. The manager has written 'yes' underneath, twice."
+  },
+  {
+   "id": "so-oa-010",
+   "text": "Outstanding: {n} '{job}'. Not a Guild job. The Guild has checked and is very sure."
+  },
+  {
+   "id": "so-oa-011",
+   "text": "{n} '{job}' for the deep camp. Carry carefully. It is a long way down and the landings are crowded.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-oa-012",
+   "text": "Wanted at the hospital: {n} '{job}'. The ward is beside the water now, so nobody has an excuse to be thirsty while making them."
+  },
+  {
+   "id": "so-oa-013",
+   "text": "'{job}': {n} to go. The manager reminds all crafters that a dwarf with three tools makes nothing. Hold one tool. Make these."
+  },
+  {
+   "id": "so-oa-014",
+   "text": "{manager} asks for {n} '{job}'. {manager} has been audited this week and would like to show the auditors a finished order."
+  },
+  {
+   "id": "so-oa-015",
+   "text": "Commission for {n} '{job}' in {material}. If the {material} is under a pile of empty barrels, lift the barrels."
+  },
+  {
+   "id": "so-oa-016",
+   "text": "{n} '{job}' required. Please make them inside the curtain wall. Everything is made inside the curtain wall now."
+  },
+  {
+   "id": "so-oa-017",
+   "text": "'{job}' x{n}. The old management would have ordered two thousand. The new management has ordered {n}. Progress."
+  },
+  {
+   "id": "so-oa-018",
+   "text": "Still wanted: {n} '{job}'. This order survived the audit. Treat it with respect."
+  },
+  {
+   "id": "so-oa-019",
+   "text": "{n} of '{job}', please, for the squads waiting at the gate. They have a lot of time and very little to do with their hands."
+  },
+  {
+   "id": "so-oa-020",
+   "text": "Order: {n} '{job}'. Material: {material}. The Guild woodcutters say there are logs, between one hundred and sixty and two hundred of them. Use them wisely."
+  }
+ ],
+ "recruit_ads": [
+  {
+   "id": "so-ra-001",
+   "text": "JOIN {squad}. Muster point: just inside the gate. Charge point: also just inside the gate, until we are two to one. {n} places open."
+  },
+  {
+   "id": "so-ra-002",
+   "text": "{squad} wants {n} more. Every new member brings the fort closer to two to one. Do your bit for the arithmetic."
+  },
+  {
+   "id": "so-ra-003",
+   "text": "ENLIST IN {squad}! Modern soldiering: hold the gate, count the enemy, come home. {n} places, all with a strong chance of coming home."
+  },
+  {
+   "id": "so-ra-004",
+   "text": "{n} PLACES IN {squad}. {captain} promises that nobody will be sent through the gate on a hunch. Counting has been introduced."
+  },
+  {
+   "id": "so-ra-005",
+   "text": "{squad} is recruiting. {members} members now. {n} more and the next sortie may be approved. That is how the rule works."
+  },
+  {
+   "id": "so-ra-006",
+   "text": "WANTED FOR {squad}: patient dwarves. The fighting happens inside the wall now. The waiting happens everywhere. {n} openings."
+  },
+  {
+   "id": "so-ra-007",
+   "text": "{captain} of {squad} seeks {n} recruits who can stand still under pressure. Literally still. For a whole siege, sometimes."
+  },
+  {
+   "id": "so-ra-008",
+   "text": "SERVE IN {squad}. {kills} kills on the books, and every one of them made from the right side of the wall. {n} places open."
+  },
+  {
+   "id": "so-ra-009",
+   "text": "{squad}: {n} vacancies. Every soldier counts. That's not a slogan, that's the sortie rule."
+  },
+  {
+   "id": "so-ra-010",
+   "text": "JOIN {squad} AND SEE THE GATE. Up close. From the inside. {n} places."
+  },
+  {
+   "id": "so-ra-011",
+   "text": "Medics in {squad}, take note: the best medic in the fort becomes chief medical dwarf, squad or not. {n} places open for everyone else."
+  },
+  {
+   "id": "so-ra-012",
+   "text": "{squad} is short {n}. The Overseer counts armed, standing soldiers only. Please join, arm yourself, and stand."
+  },
+  {
+   "id": "so-ra-013",
+   "text": "RECRUITS WANTED: {n} for {squad}. Bring courage. Leave the urge to charge out of the gate at the door. It is a very nice door."
+  },
+  {
+   "id": "so-ra-014",
+   "text": "{n} OPENINGS IN {squad}. Routine: {routine}. Every member counts double when the numbers are close. Literally. That is the maths."
+  },
+  {
+   "id": "so-ra-015",
+   "text": "{captain} would like {n} more for {squad}, so that one day the squad can go out past the curtain wall and come back again, all of it."
+  },
+  {
+   "id": "so-ra-016",
+   "text": "{squad} has {members} members and room for {n} more. Recruits are taught to count before they are taught to swing."
+  },
+  {
+   "id": "so-ra-017",
+   "text": "TO ARMS, CAREFULLY: {squad} seeks {n}. The bravest soldier is the one who is still here next season."
+  },
+  {
+   "id": "so-ra-018",
+   "text": "JOIN {squad}. No tree felling (the Guild does that). No tailoring (the Guild does that too). Just soldiering. {n} places."
+  },
+  {
+   "id": "so-ra-019",
+   "text": "{squad} needs {n}. The last time this fort was short of soldiers, it charged anyway. We do not do that any more. Help us not do it."
+  },
+  {
+   "id": "so-ra-020",
+   "text": "ENLIST: {squad}, {n} places, standing duty at the gate. Bring a cushion for the long sieges. Not for the short ones."
+  },
+  {
+   "id": "so-ra-021",
+   "text": "{squad} RECRUITING. {members} on the roll, {n} to go. Every new face moves the needle toward two to one."
+  },
+  {
+   "id": "so-ra-022",
+   "text": "Wanted: {n} for {squad}. If you are a hunter, a miner or a woodcutter, you may only be one of those, and also this. Ask at the barracks."
+  }
+ ],
+ "vacancy_ads": [
+  {
+   "id": "so-va-001",
+   "text": "{post} wanted. The bookkeeper's chair once sat empty for a single day, and the ledger has still not recovered. Do not let this chair go the same way."
+  },
+  {
+   "id": "so-va-002",
+   "text": "{post}: vacant. The audit would like to know who does this job. Currently: nobody. Please fix before the auditors come back."
+  },
+  {
+   "id": "so-va-003",
+   "text": "VACANT: {post}. If you were wounded and the post passed to someone else, you may have it back when you are well. Someone has to have it meanwhile."
+  },
+  {
+   "id": "so-va-004",
+   "text": "{post} needed. Soldiers may apply; the chief medical dwarf was a soldier, and look how well that went."
+  },
+  {
+   "id": "so-va-005",
+   "text": "{post} position open. Duties include doing the job, as opposed to holding the title and hauling bins."
+  },
+  {
+   "id": "so-va-006",
+   "text": "{post} wanted, ideally someone who can also count to two. Useful in a crisis."
+  },
+  {
+   "id": "so-va-007",
+   "text": "The office of {post} is empty. The Overseer has noticed. The Overseer will fill it with the best available dwarf, whether or not that dwarf agrees."
+  },
+  {
+   "id": "so-va-008",
+   "text": "{post} vacancy. The Guild does trees, goats, clothes and slabs. It does not do this. A dwarf is needed."
+  },
+  {
+   "id": "so-va-009",
+   "text": "{post} required. Nobles welcome. Nobles may also be handed a pick later; this is now normal."
+  },
+  {
+   "id": "so-va-010",
+   "text": "{post}: open. The previous holder lay in a hospital bed for three days, after which the post was handed on, as the rules require. Get well soon. Somebody take the chair."
+  },
+  {
+   "id": "so-va-011",
+   "text": "POSITION VACANT: {post}. The office survived the audit. It is marked 'keep'. It would like to be kept by somebody."
+  },
+  {
+   "id": "so-va-012",
+   "text": "{post} needed at once. The long stair is not a reason to put this off. Everything is a reason to put this off. Please don't.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-va-013",
+   "text": "{post} sought. A day without one is one day too many. Ask the bookkeeper what a day without a bookkeeper was like. Then ask them to stop shaking."
+  },
+  {
+   "id": "so-va-014",
+   "text": "{post} wanted. Applicants should be sober, upright and, if possible, not stranded on top of the curtain wall."
+  },
+  {
+   "id": "so-va-015",
+   "text": "Wanted: {post}. Short commute: the office is inside the gate. Everything is inside the gate now."
+  },
+  {
+   "id": "so-va-016",
+   "text": "{post} position available. The last applicant asked whether it was a Guild job. It is not. That is why it is still vacant."
+  },
+  {
+   "id": "so-va-017",
+   "text": "VACANT: {post}. Duties begin immediately. Training will be given while doing the duties, which is how we train everyone."
+  },
+  {
+   "id": "so-va-018",
+   "text": "{post} required. If you are reading this in a hospital bed, the post will wait for you, but only three days."
+  },
+  {
+   "id": "so-va-019",
+   "text": "{post} sought. The audit has asked us to describe the role. We have written 'important' and underlined it."
+  },
+  {
+   "id": "so-va-020",
+   "text": "The {post}'s chair is cold. Please warm it with a competent dwarf."
+  },
+  {
+   "id": "so-va-021",
+   "text": "{post} wanted. Previous candidate was a miner, a woodcutter and a hunter all at once, and therefore did nothing. One job is plenty. This one."
+  },
+  {
+   "id": "so-va-022",
+   "text": "OPEN: {post}. The management promises not to send the post holder out of the gate unless they outnumber something two to one."
+  }
+ ],
+ "pouch": [
+  {
+   "id": "so-pouch-001",
+   "text": "The Diplomatic Pouch has arrived at {fort} by way of {source}, who knocked at the gate and was let in, being a merchant and not a goblin."
+  },
+  {
+   "id": "so-pouch-002",
+   "text": "News from abroad, courtesy of {source}. The gate opened exactly long enough for it to come in."
+  },
+  {
+   "id": "so-pouch-003",
+   "text": "{source} brings the world's news to {fort}, and asks why the army is standing just inside the gate. We have explained the arithmetic."
+  },
+  {
+   "id": "so-pouch-004",
+   "text": "Word from beyond the curtain wall, via {source}. Nobody had to climb it to fetch this. We checked."
+  },
+  {
+   "id": "so-pouch-005",
+   "text": "The pouch has come in, carried by {source}, who has been briefed that the stair to the lake is not a public road.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-pouch-006",
+   "text": "From the outside world, by way of {source}: the following, which the auditors have marked 'keep'."
+  },
+  {
+   "id": "so-pouch-007",
+   "text": "{source} has unloaded the pouch at the depot. The Guild offered to sort it and was politely told that rumours are not its department."
+  },
+  {
+   "id": "so-pouch-008",
+   "text": "Dispatches from {source}, received at the gate and read inside it, as is the custom now."
+  },
+  {
+   "id": "so-pouch-009",
+   "text": "News has come to {fort} with {source}. Our foreign desk has read it twice and counted the goblins mentioned. Fewer than two to one; nobody is going anywhere."
+  },
+  {
+   "id": "so-pouch-010",
+   "text": "The world goes on outside the wall, says {source}. Here is what it has been doing, while we stood just inside."
+  },
+  {
+   "id": "so-pouch-011",
+   "text": "Fresh from {source}, the latest rumours. The bookkeeper has entered each one in the ledger, under 'probably fine'."
+  }
+ ],
+ "pouch_heads": [
+  {
+   "id": "so-pouchhead-001",
+   "text": "NEWS AT THE GATE"
+  },
+  {
+   "id": "so-pouchhead-002",
+   "text": "WORD FROM OUTSIDE THE WALL"
+  },
+  {
+   "id": "so-pouchhead-003",
+   "text": "THE WORLD, BRIEFLY, FROM INSIDE"
+  },
+  {
+   "id": "so-pouchhead-004",
+   "text": "WHAT THE CARAVAN SAYS"
+  },
+  {
+   "id": "so-pouchhead-005",
+   "text": "DISPATCHES, COUNTED TWICE"
+  },
+  {
+   "id": "so-pouchhead-006",
+   "text": "LETTERS PAST THE CURTAIN WALL"
+  },
+  {
+   "id": "so-pouchhead-007",
+   "text": "THE POUCH IS IN"
+  },
+  {
+   "id": "so-pouchhead-008",
+   "text": "ABROAD, AS REPORTED"
+  },
+  {
+   "id": "so-pouchhead-009",
+   "text": "NEWS FROM THE FAR SIDE OF THE GATE"
+  },
+  {
+   "id": "so-pouchhead-010",
+   "text": "RUMOURS, AUDITED"
+  },
+  {
+   "id": "so-pouchhead-011",
+   "text": "FROM OVER THE WALL"
+  }
+ ],
+ "world_ads": [
+  {
+   "id": "so-wa-001",
+   "lines": [
+    ["bk", "Visit {town}"],
+    ["eng", "SEE A GATE THAT OPENS"],
+    [
+     "fine",
+     "Our gates open to visitors daily. Yours, we hear, only open at two to one. Come and remember what it's like."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-002",
+   "lines": [
+    ["big", "LAKE HOLIDAYS"],
+    ["eng", "FROZEN AT HOME? COME SOUTH."],
+    [
+     "fine",
+     "Warm towns, running water, wells that work in winter. Dwarven forts advised to bring their own buckets."
+    ]
+   ],
+   "inv": true,
+   "when": ["winter"]
+  },
+  {
+   "id": "so-wa-003",
+   "lines": [
+    ["bk", "The Hackwrights' Guild"],
+    ["eng", "NOW OPEN IN {town}"],
+    [
+     "fine",
+     "Trees felled, herds counted, clothes replaced, slabs engraved. Same contract, same quiet efficiency, slightly more trees."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-004",
+   "lines": [
+    ["bk", "{town2} Ladder Works"],
+    ["eng", "EXPORTED TO WALLED FORTS"],
+    [
+     "fine",
+     "Our best seller in dwarven country: the curtain-wall model. It reaches the top and, more importantly, comes back down."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-005",
+   "lines": [
+    ["bk", "The Travelling Auditor"],
+    ["eng", "DEPARTMENTS JUDGED, ANYWHERE"],
+    [
+     "fine",
+     "Recently finished a full audit of a dwarven fort. Available for towns, retreats and dark fortresses. Nervous clients preferred."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-006",
+   "lines": [
+    ["bk", "Deep Stair Fitters"],
+    ["eng", "A HUNDRED LEVELS? NO PROBLEM."],
+    [
+     "fine",
+     "Specialists in very long stairs to very deep lakes. Recently consulted by dwarves who should have called sooner."
+    ]
+   ],
+   "inv": true,
+   "when": ["deep"]
+  },
+  {
+   "id": "so-wa-007",
+   "lines": [
+    ["bk", "The {town} Counting School"],
+    ["eng", "ONE, TWO, AND THAT'S ENOUGH"],
+    [
+     "fine",
+     "Arithmetic for armies. Graduates can tell at a glance whether they outnumber a siege two to one, and stay home if not."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-008",
+   "lines": [
+    ["bk", "Buckets of {town}"],
+    ["eng", "FIVE FOR THE WARD, ONE FOR YOU"],
+    [
+     "fine",
+     "Dwarven hospitals are buying our buckets in fives. We don't ask why. We hear it's about the water."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-009",
+   "lines": [
+    ["bk", "The Elven Spring"],
+    ["eng", "WATER THAT NEVER FREEZES"],
+    [
+     "fine",
+     "Bathe in a spring warmed by the forest itself. Dwarves admitted, provided they leave the axes at the gate and the opinions about trees at home."
+    ]
+   ]
+  },
+  {
+   "id": "so-wa-010",
+   "lines": [
+    ["bk", "The {town} Sock Exchange"],
+    ["eng", "BUYING SURPLUS DWARVEN SOCKS"],
+    [
+     "fine",
+     "Did your old management order a few thousand socks before handing clothing to a guild? We buy them by the cartload."
+    ]
+   ],
+   "inv": true
+  }
+ ],
+ "gags": [
+  {
+   "id": "so-g-001",
+   "panel": {
+    "bg": "outside",
+    "props": ["door"],
+    "cast": [
+     {
+      "who": "goblin",
+      "pos": "left",
+      "pose": "angry",
+      "say": "Come out and fight!"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "stand",
+      "say": "Are there more of you than two to one?"
+     }
+    ]
+   },
+   "caption": "Siege negotiations, conducted entirely through the gate."
+  },
+  {
+   "id": "so-g-002",
+   "panel": {
+    "bg": "hall",
+    "props": ["door"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "armsUp",
+      "say": "CHARGE!"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "stand",
+      "say": "Count first."
+     }
+    ]
+   },
+   "caption": "The new sortie drill, in full."
+  },
+  {
+   "id": "so-g-003",
+   "panel": {
+    "bg": "outside",
+    "props": ["sun", "sign"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "armsUp",
+      "say": "I finished the wall!"
+     }
+    ],
+    "sign": "NO WAY DOWN"
+   },
+   "caption": "The masons have completed another section of curtain wall, with the usual result."
+  },
+  {
+   "id": "so-g-004",
+   "panel": {
+    "bg": "mine",
+    "props": ["rocks"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "pick",
+      "say": "Is this the lake?"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad",
+      "say": "It's level forty."
+     }
+    ]
+   },
+   "caption": "Progress on the long stair is steady. Morale on the long stair is also steady, at a lower level.",
+   "when": ["deep"]
+  },
+  {
+   "id": "so-g-005",
+   "panel": {
+    "bg": "hall",
+    "props": ["well", "sign"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ],
+    "sign": "ICE"
+   },
+   "caption": "The well has been checked again. The answer has not changed."
+  },
+  {
+   "id": "so-g-006",
+   "panel": {
+    "bg": "outside",
+    "props": ["tree"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "axe",
+      "say": "Just one tree?"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "angry",
+      "say": "Guild business."
+     }
+    ]
+   },
+   "caption": "Tree felling is now the Hackwrights' Guild's job. Old woodcutters are taking it well, in their own way."
+  },
+  {
+   "id": "so-g-007",
+   "panel": {
+    "bg": "farm",
+    "props": ["sign"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "happy"
+     },
+     {
+      "who": "dog",
+      "pos": "right",
+      "pose": "stand"
+     }
+    ],
+    "sign": "NAMED. HANDS OFF."
+   },
+   "caption": "With the Guild counting the herd, the fort's animals have suddenly all acquired names."
+  },
+  {
+   "id": "so-g-008",
+   "panel": {
+    "bg": "workshop",
+    "props": ["table", "sign"],
+    "cast": [
+     {
+      "who": "noble",
+      "pos": "left",
+      "pose": "stand",
+      "say": "And what does this department do?"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad",
+      "say": "...Next question?"
+     }
+    ],
+    "sign": "AUDIT"
+   },
+   "caption": "The audit of every department continues."
+  },
+  {
+   "id": "so-g-009",
+   "panel": {
+    "bg": "hall",
+    "props": ["table", "sign"],
+    "cast": [
+     {
+      "who": "cat",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ],
+    "sign": "BOOKKEEPER"
+   },
+   "caption": "The day the bookkeeper's chair sat empty, it was not, strictly speaking, empty."
+  },
+  {
+   "id": "so-g-010",
+   "panel": {
+    "bg": "workshop",
+    "props": ["sign"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "happy",
+      "say": "Found my pick!"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "angry",
+      "say": "In a bin?"
+     }
+    ],
+    "sign": "BINS"
+   },
+   "caption": "Sixteen of eighteen, as it turned out."
+  },
+  {
+   "id": "so-g-011",
+   "panel": {
+    "bg": "cavern",
+    "props": ["bed", "well"],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "happy",
+      "say": "Water! Next to the bed!"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad",
+      "say": "Next to all the stairs, too."
+     }
+    ]
+   },
+   "caption": "The deep hospital opens beside the cavern lake.",
+   "when": ["caverns"]
+  },
+  {
+   "id": "so-g-012",
+   "panel": {
+    "bg": "hall",
+    "props": ["coffin", "sign"],
+    "cast": [
+     {
+      "who": "ghost",
+      "pos": "left",
+      "pose": "happy",
+      "say": "A slab! By contract!"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "stand"
+     }
+    ]
+   },
+   "caption": "The Guild's memorial service has been well reviewed by its clients, who then left."
+  }
+ ]
+}

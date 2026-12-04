@@ -12,7 +12,8 @@
     },
     {
      "id": "lb-siege-head-3",
-     "text": "MILITIA OF ONE MEETS ARMY OF MANY"
+     "text": "MILITIA OF ONE MEETS ARMY OF MANY",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-siege-head-4",
@@ -24,7 +25,8 @@
     },
     {
      "id": "lb-siege-head-6",
-     "text": "CAPTAIN 'OFF DUTY' AS HORDE NEARS"
+     "text": "CAPTAIN 'OFF DUTY' AS HORDE NEARS",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-siege-head-7",
@@ -40,7 +42,8 @@
     },
     {
      "id": "lb-siege-head-10",
-     "text": "NINE EMPTY SLOTS VS. ONE HORDE"
+     "text": "NINE EMPTY SLOTS VS. ONE HORDE",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-siege-head-11",
@@ -68,7 +71,8 @@
     },
     {
      "id": "lb-siege-cap-3",
-     "text": "Our militia at full strength: one captain, nine dotted outlines and a bed."
+     "text": "Our militia at full strength: one captain, nine dotted outlines and a bed.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-siege-cap-4",
@@ -124,7 +128,8 @@
     },
     {
      "id": "lb-siege-rep-3",
-     "text": "The militia captain was informed of the siege and remained Off duty, as per the schedule. The nine empty places in the squad have also failed to report."
+     "text": "The militia captain was informed of the siege and remained Off duty, as per the schedule. The nine empty places in the squad have also failed to report.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-siege-rep-4",
@@ -334,7 +339,8 @@
     },
     {
      "id": "lb-beast-cap-9",
-     "text": "Our militia confronting the beast. The space where the militia would be is in pencil."
+     "text": "Our militia confronting the beast. The space where the militia would be is in pencil.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-beast-cap-10",
@@ -374,7 +380,8 @@
     },
     {
      "id": "lb-beast-rep-6",
-     "text": "The militia captain has been alerted and remains Off duty. A runner was sent to wake him. The runner has also taken a nap, citing solidarity."
+     "text": "The militia captain has been alerted and remains Off duty. A runner was sent to wake him. The runner has also taken a nap, citing solidarity.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-beast-rep-7",
@@ -893,7 +900,8 @@
     {
      "id": "lb-pet-rep-3",
      "text": "The militia captain has offered the pet a place in the squad, as there are nine vacancies. The pet accepted and immediately went Off duty.",
-     "fit": ["ev_adopt"]
+     "fit": ["ev_adopt"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-pet-rep-4",
@@ -1066,7 +1074,8 @@
     },
     {
      "id": "lb-berserk-head-7",
-     "text": "MILITIA OF ONE ASKED TO HELP"
+     "text": "MILITIA OF ONE ASKED TO HELP",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-berserk-head-8",
@@ -1108,7 +1117,8 @@
     },
     {
      "id": "lb-berserk-cap-5",
-     "text": "The militia's response, drawn as a closed bedroom door marked 'Off duty'."
+     "text": "The militia's response, drawn as a closed bedroom door marked 'Off duty'.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-berserk-cap-6",
@@ -1150,7 +1160,8 @@
     },
     {
      "id": "lb-berserk-rep-3",
-     "text": "The militia captain has been asked to subdue the berserker. The militia captain is Off duty. The nine other squad positions remain a matter of philosophy."
+     "text": "The militia captain has been asked to subdue the berserker. The militia captain is Off duty. The nine other squad positions remain a matter of philosophy.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-berserk-rep-4",
@@ -2446,7 +2457,8 @@
     },
     {
      "id": "lb-migrants-rep-7",
-     "text": "Newcomers keen on the militia were told nine places are open, all permanently Off duty. Three signed up. Nobody has told the captain."
+     "text": "Newcomers keen on the militia were told nine places are open, all permanently Off duty. Three signed up. Nobody has told the captain.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-migrants-rep-8",
@@ -2932,7 +2944,8 @@
     },
     {
      "id": "lb-birth-rep-11",
-     "text": "The militia captain visited the newborn and offered it a place in the squad. Given the nine vacancies, the offer is considered sincere."
+     "text": "The militia captain visited the newborn and offered it a place in the squad. Given the nine vacancies, the offer is considered sincere.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-birth-rep-12",
@@ -3052,7 +3065,8 @@
     },
     {
      "id": "lb-marriage-head-9",
-     "text": "MILITIA OF ONE SERVES AS USHER"
+     "text": "MILITIA OF ONE SERVES AS USHER",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-marriage-head-10",
@@ -3148,7 +3162,8 @@
     },
     {
      "id": "lb-marriage-rep-8",
-     "text": "The militia captain served as usher and remained Off duty throughout, which guests agree is the most active the captain has been in seasons."
+     "text": "The militia captain served as usher and remained Off duty throughout, which guests agree is the most active the captain has been in seasons.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-marriage-rep-9",
@@ -3714,7 +3729,8 @@
    "heads": [
     {
      "id": "lb-soldier-head-1",
-     "text": "MILITIA OF ONE BECOMES LEGEND"
+     "text": "MILITIA OF ONE BECOMES LEGEND",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-soldier-head-2",
@@ -3726,7 +3742,8 @@
     },
     {
      "id": "lb-soldier-head-4",
-     "text": "NINE EMPTY SLOTS SALUTE HERO"
+     "text": "NINE EMPTY SLOTS SALUTE HERO",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-soldier-head-5",
@@ -3814,7 +3831,8 @@
    "reps": [
     {
      "id": "lb-soldier-rep-1",
-     "text": "{who} has achieved legendary skill at arms, making {first} the finest soldier in a militia of exactly one. The nine empty places have been informed by memo."
+     "text": "{who} has achieved legendary skill at arms, making {first} the finest soldier in a militia of exactly one. The nine empty places have been informed by memo.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-soldier-rep-2",
@@ -3830,7 +3848,8 @@
     },
     {
      "id": "lb-soldier-rep-5",
-     "text": "The Overseer has marked the soldier's rise by queuing nine more weapon racks, two hundred spears and no new soldiers."
+     "text": "The Overseer has marked the soldier's rise by queuing nine more weapon racks, two hundred spears and no new soldiers.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-soldier-rep-6",
@@ -3912,7 +3931,8 @@
    "kickers": [
     {
      "id": "lb-soldier-kicker-1",
-     "text": "The other nine places remain open. Please apply."
+     "text": "The other nine places remain open. Please apply.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lb-soldier-kicker-2",

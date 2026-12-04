@@ -68,7 +68,7 @@ C_NOTICES = ["A reminder from the Herald: <fact>. Please <adv>.", "Notice to all
   "From the Overseer's office: <fact>. Act accordingly.", "<Fact>. <Joke>."]
 C_ALMANAC = ["Almanac: <fact>. The wise dwarf will <adv>.", "Old wisdom for days when <fact>: <adv>.", "When <fact>, the elders say: <adv>.", "Signs of the times: <fact>, and <joke>.",
   "The almanac notes that <fact>. It also notes that <joke>.", "Today's reckoning: <fact>."]
-C_PROVERBS = ["When <fact>, <adv>.", "A wise dwarf hears that <fact> and decides to <adv>.", "Mind <subj>, and <subj> will mind you.", "<Fact>; so <adv>."]
+C_PROVERBS = ["When <fact>, <adv>.", "A wise dwarf hears that <fact> and decides to <adv>.", "Mind <subj> while <fact>, and <subj> will mind you.", "<Fact>; so <adv>."]
 C_CLASS = [("Notice", "<Fact>. Please <adv>."), ("Wanted", "Volunteers to help, since <fact>. Apply at <subj>."), ("Advice", "Since <fact>: <adv>."), ("Gossip", "Word is that <joke>.")]
 C_GOSSIP = ["Corridor talk: <joke>. Nobody is surprised, since <fact>.", "Our sources at <subj> say <joke>.", "Overheard: 'You know <fact>?' 'Yes. And <joke>.'"]
 
@@ -204,7 +204,7 @@ def main():
         for i, (tag, f) in enumerate(C_CLASS):
             F["classifieds"].append({"id": f"t2-cl-{c}-{i + 1}", "tag": tag, "text": fill(f, b, i), "when": [c]})
         if c in ("rain", "snow", "clear"):
-            F["weather_jokes"] += gen(["<Fact>. <Joke>.", "Weather desk: <fact>; <adv>.", "Outside, <fact>. Inside, <joke>.", "Forecast: <fact>. Advice: <adv>."], b, f"t2-wj-{c}", [], [c])
+            F["weather_jokes"] += gen(["The weather desk confirms that <fact>. It adds that <joke>.", "Weather desk: <fact>; <adv>.", "Outside, <fact>. Inside, <joke>.", "Forecast: <fact>. Advice: <adv>."], b, f"t2-wj-{c}", [], [c])
     for e in F["notices"] + F["almanac"] + F["proverbs"] + F["gossip"] + F["weather_jokes"]:
         e.pop("fit", None); e.pop("fit_auto", None)
     for k, b in STREAK.items():

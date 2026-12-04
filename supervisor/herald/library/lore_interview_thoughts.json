@@ -687,7 +687,8 @@
     },
     {
      "id": "lt-th-lonely-b-12",
-     "text": "I joined the militia to meet people. Nine empty places. Poor conversationalists."
+     "text": "I joined the militia to meet people. Nine empty places. Poor conversationalists.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-lonely-b-13",
@@ -1575,7 +1576,8 @@
     },
     {
      "id": "lt-th-death-g-12",
-     "text": "The captain avenged a friend of mine. Militia of one, but a very good one."
+     "text": "The captain avenged a friend of mine. Militia of one, but a very good one.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-death-g-13",
@@ -3071,7 +3073,8 @@
     },
     {
      "id": "lt-th-talk-g-06",
-     "text": "Long talk with the captain about the militia. He has big plans for the nine empty places."
+     "text": "Long talk with the captain about the militia. He has big plans for the nine empty places.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-talk-g-07",
@@ -3436,7 +3439,8 @@
    "good": [
     {
      "id": "lt-th-combat-g-01",
-     "text": "The captain fought off a goblin all by himself. A militia of one, and that one is enough."
+     "text": "The captain fought off a goblin all by himself. A militia of one, and that one is enough.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-combat-g-02",
@@ -3500,11 +3504,13 @@
    "bad": [
     {
      "id": "lt-th-combat-b-01",
-     "text": "The goblins attacked and the squad was 'Off duty'. The squad is always off duty."
+     "text": "The goblins attacked and the squad was 'Off duty'. The squad is always off duty.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-combat-b-02",
-     "text": "Our militia is one captain and nine empty spots. I counted the spots. They did not fight."
+     "text": "Our militia is one captain and nine empty spots. I counted the spots. They did not fight.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-combat-b-03",
@@ -3598,7 +3604,8 @@
    "heads_bad": [
     {
      "id": "lt-th-combat-hb-01",
-     "text": "MILITIA OF ONE, AGAIN"
+     "text": "MILITIA OF ONE, AGAIN",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lt-th-combat-hb-02",
