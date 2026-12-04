@@ -80,35 +80,71 @@ local function queue_slab(hfid)
     if mo and mo.job_type == df.job_type.EngraveSlab then mo.specdata.hist_figure_id = hfid return true end
 end
 
--- every EngraveSlab job: do now, and to the front of its workshop's queue
--- (behind only another slab job; a GHOST's slab goes in front of those too).
--- Returns how many wait for an engraver.
-function prioritise_slabs(ghosts)
+-- to the front of its workshop's queue, unless the front job is being worked
+local function to_front(j, jump_ok)
+    local b = dfhack.job.getHolder(j)
+    if not b then return end
+    local idx
+    for i, bj in ipairs(b.jobs) do if bj == j then idx = i break end end
+    local front = b.jobs[0]
+    if idx and idx > 0 and jump_ok(front) and not dfhack.job.getWorker(front) then
+        b.jobs:erase(idx)
+        b.jobs:insert(0, j)
+    end
+end
+
+-- EngraveSlab jobs: do now and to the front of their workshop's queue (a
+-- GHOST's slab in front of other slabs), but only as many unworked ones as
+-- there are free blank slabs. The rest are HELD (suspended): marking every
+-- one do-now with no blank slab made the fort's few masons take them, cancel
+-- "Needs unengraved slab" and take them again (404 of 3000 gamelog lines at
+-- Wetpage, 0 blank slabs, 50 do-now slab jobs, 7 ConstructSlab jobs nobody
+-- worked), so the blank slabs they needed were never cut. While any are
+-- held, ConstructSlab jobs get do-now and the front of the queue instead.
+-- Nothing else suspends EngraveSlab jobs, so a suspended one is ours and is
+-- released when blanks turn up (also after a reload).
+-- Returns how many wait for an engraver (not held), and how many are held.
+function prioritise_slabs(ghosts, blank)
     ghosts = ghosts or {}
-    local waiting = 0
+    blank = blank or 0
+    local engrave, construct = {}, {}
     local l = df.global.world.jobs.list.next
     while l do
         local j = l.item
-        if j and j.job_type == df.job_type.EngraveSlab then
-            j.flags.do_now = true
-            if not dfhack.job.getWorker(j) then waiting = waiting + 1 end
-            local b = dfhack.job.getHolder(j)
-            if b then
-                local idx
-                for i, bj in ipairs(b.jobs) do if bj == j then idx = i break end end
-                -- the front job may be worked: never move a job past a worked one
-                local front = b.jobs[0]
-                local jump = front.job_type ~= df.job_type.EngraveSlab or
-                    (ghosts[j.specdata.hist_figure_id] and not ghosts[front.specdata.hist_figure_id])
-                if idx and idx > 0 and jump and not dfhack.job.getWorker(front) then
-                    b.jobs:erase(idx)
-                    b.jobs:insert(0, j)
-                end
-            end
-        end
+        if j and j.job_type == df.job_type.EngraveSlab then engrave[#engrave + 1] = j
+        elseif j and j.job_type == df.job_type.ConstructSlab then construct[#construct + 1] = j end
         l = l.next
     end
-    return waiting
+    -- ghosts' slabs first, then oldest job
+    table.sort(engrave, function(a, b)
+        local ga, gb = ghosts[a.specdata.hist_figure_id] and 1 or 0, ghosts[b.specdata.hist_figure_id] and 1 or 0
+        if ga ~= gb then return ga > gb end
+        return a.id < b.id
+    end)
+    local waiting, held, free = 0, 0, blank
+    for _, j in ipairs(engrave) do
+        local worked = dfhack.job.getWorker(j) ~= nil or #j.items > 0
+        if worked or free > 0 then
+            if not worked then free = free - 1 waiting = waiting + 1 end
+            j.flags.suspend = false
+            j.flags.do_now = true
+            to_front(j, function(front)
+                return front.job_type ~= df.job_type.EngraveSlab or front.flags.suspend or
+                    (ghosts[j.specdata.hist_figure_id] and not ghosts[front.specdata.hist_figure_id])
+            end)
+        else
+            j.flags.do_now = false
+            j.flags.suspend = true
+            held = held + 1
+        end
+    end
+    if held > 0 then
+        for _, j in ipairs(construct) do
+            j.flags.do_now = true
+            to_front(j, function(front) return front.job_type ~= df.job_type.ConstructSlab end)
+        end
+    end
+    return waiting, held
 end
 
 -- autolabor's ENGRAVER minimum: raised to the waiting slab jobs (capped)
@@ -265,7 +301,8 @@ local function step()
     -- while slab jobs wait; the old minimum comes back when they're done
     local ghost_hf = {}
     for _, r in ipairs(rows) do if r.ghost then ghost_hf[r.hf] = true end end
-    local waiting = prioritise_slabs(ghost_hf)
+    local waiting, held = prioritise_slabs(ghost_hf, I.blank)
+    G.held = held
     engravers(waiting)
     local okset, nset, nleft, sord = pcall(set_slabs, ghost_hf)
     local setnote = okset and ((nset > 0 and ('; set %d slab%s in a memorial hall'):format(nset, nset > 1 and 's' or '') or '')
@@ -285,7 +322,7 @@ local function step()
             parts[#parts + 1] = ('%s%s: slab %s, body %s'):format(r.name, r.ghost and (' (' .. r.kind:gsub('(%l)(%u)', '%1 %2'):lower() .. ')') or '', r.slab, r.body)
         end
         G.last = ('%d ghost%s walking; %d dead without a memorial slab set yet; %d blank slabs; %d slab job%s waiting for an engraver%s. %s'):format(ghosts, ghosts == 1 and '' or 's', #rows - ghosts, I.blank, waiting, waiting == 1 and '' or 's',
-            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or '') .. setnote,
+            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or '') .. ((G.held or 0) > 0 and ('; %d held until blank slabs are cut'):format(G.held) or '') .. setnote,
             table.concat(parts, '; '))
     end
 end

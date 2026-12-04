@@ -146,6 +146,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Slab engrave/cut starvation (run 9).** dfai-ghost-watch marked every
+  EngraveSlab job do_now with 0 blank slabs: 404 of the last 3000 gamelog
+  lines were "engrave memorial: Needs unengraved slab", 50 do-now engrave
+  jobs vs 7 ConstructSlab jobs nobody worked (86 engrave orders). Fix:
+  prioritise_slabs boosts only as many engrave jobs as free blank slabs,
+  suspends (holds) the rest, and boosts ConstructSlab while any are held.
+  Live: 64 held, 0 such cancels in the next 48 gamelog lines (~13000
+  ticks), a ConstructSlab worked at once and 1 blank slab cut -> 1 engrave
+  job released. Probe: `dfai-ghost-watch status` (held count falling, set
+  slabs rising), gamelog tail `grep -c "unengraved slab"`. Done when held
+  slabs get engraved and set and ghosts fall (Wetpage has 2 citizens left,
+  so this may only show in the next fort).
+
 - **Jailed for a petty crime, died of thirst (run 8).** Meng (bookkeeper)
   was accused of a production order violation (mayor's mandate) 166-07-21,
   df-ai convicted him through the Justice menu (manage_justice), with no
@@ -205,6 +218,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Conflicts found
 
+- dfai-ghost-watch's own EngraveSlab do_now vs its ConstructSlab order
+  (input starvation): 404 "Needs unengraved slab" cancels per 3000 gamelog
+  lines -> 0 in the next 48 lines (run 9).
 - population_nobles.cpp no-hammerer (run 5) vs population_justice.cpp
   manage_justice convicting every crime: with no hammerer every sentence is
   jail, and nobody in a small bedridden fort waters the prisoner. 1 death
