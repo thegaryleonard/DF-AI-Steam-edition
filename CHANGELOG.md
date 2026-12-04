@@ -1,5 +1,6 @@
 # Unreleased
 
+- The instrument collection no longer orders instruments whose parts need sand or clay the fort does not have, and an order already placed for such a part now waits for the material instead of being cancelled over and over (a glass instrument case was cancelled about 70 times per few game days and stalled the whole collection).
 - Weapon orders for soldiers no longer count metal bars that are built into the fort or out of reach, or bars already promised to other orders; an order stuck on a missing metal moves to a metal the fort has (bronze spears were cancelled daily for want of bars that were really floor grates).
 - Items lying on a planned building site are no longer sent to the dump while a strange mood needs them (a weaponsmith's mood waited 10 days on a boulder that was dumped and released every day).
 - A dwarf in a strange mood who needs bones no longer has a skeleton sent to the dump over and over while waiting for it.

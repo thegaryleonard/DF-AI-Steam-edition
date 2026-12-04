@@ -193,6 +193,12 @@ probe that shows it, and what "fixed" looks like.
    copper bars" 95 (not dfai-armory's: it orders weapons; find the C++
    armor queue - same over-promised-bars bug as 11b?). Next: the gauntlets
    (system), then the mood glass orders (a).
+   Run 17: the copper gauntlets cancels (41 per 6000 lines) were "Needs 1
+   copper bars" until fresh copper bars arrived (11 free, all reachable,
+   ids within the last ~1000 items) and the order completed; Stocks'
+   queue_need_forge counts free bars minus 4 x open same-metal orders, so
+   likely bars taken by other orders before the forge got them; not fixed.
+   The lashed-case cancels (68) were dfai-instruments (see Waiting).
 13. **Livestock starving (run 16).** Year 174 at Chantedink: a yak cow and
    a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
    assigned grazers per Pen zone (livestock.md), dfai-pastures status.
@@ -207,6 +213,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Instrument piece orders with a raw the fort lacks (run 17, Lua, live).**
+  dfai-instruments ordered the lashed (ENT13 INK3), whose case needs sand
+  (reagent flags3.sand); Chantedink has no sand item and no sand zone, so
+  "Make lashed case: Needs sand-containing item" cancelled 68 times in the
+  last 6000 gamelog lines, and pending_order() counted it as busy, so no
+  other instrument was ordered (collection stuck at 2 of 29). Fix: kinds
+  with a sand/clay piece are skipped while the fort lacks that raw; a
+  placed piece order gets a manager-order item condition (the reagent,
+  AtLeast its quantity) so DF holds it; held kinds don't count as busy.
+  Live: order 1723 got the condition, the istrath (INK4: wood, clay -
+  1 kaolinite boulder - leather) was ordered next. 0 "lash" cancels in
+  the next 151 gamelog lines (baseline byte 1347385793), but the other
+  bursty cancels (sardonyx, raw glass) were also absent there, so not
+  proven. Job 161083 for the case still existed after; order 1723 still
+  active=true. Probe: `grep -c lash` on gamelog bytes after the baseline
+  (before ~68/6000 lines), order 1723 active flag, `dfai-instruments
+  status`. Note: istrath needs 2 clay pieces and there is 1 kaolinite
+  boulder; the check is "any", not the count.
 
 - **Corpse dumping vs mood release, take 2 (run 16, C++ built, NOT
   swapped).** Run 12's guard counted a job item as filled once ANY item was

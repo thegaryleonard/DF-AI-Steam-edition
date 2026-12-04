@@ -94,25 +94,132 @@ end
 
 -- one instrument at a time for the next kind our own people know how to make,
 -- through DFHack's "instruments order" (every piece, then the assembly)
-local function pending_order()
+--
+-- Some pieces need a raw the fort may never get: sand (a glass case:
+-- reagent flags3.sand) or clay (a BOULDER with reaction product FIRED_MAT).
+-- The Chantedink order for a lashed case cancelled "Needs sand-containing
+-- item" ~70 times per 6000 gamelog lines and held the whole collection on
+-- that one kind. So: kinds with such a piece are skipped while the fort has
+-- none of that raw, and an order already placed for such a piece gets a
+-- manager-order item condition (the reagent, at least its quantity), so DF
+-- itself holds it until the raw exists (no cancels, nothing erased) and it
+-- resumes on its own.
+local fired = {}
+local function has_product(mi, prod)
+    local key = mi .. ':' .. prod
+    if fired[key] == nil then
+        fired[key] = false
+        local inorg = df.global.world.raws.inorganics.all[mi]
+        for _, id in ipairs(inorg and inorg.material.reaction_product.id or {}) do
+            if id.value == prod then fired[key] = true break end
+        end
+    end
+    return fired[key]
+end
+function clay_ok(prod)
+    if #df.global.world.buildings.other.ZONE_CLAY_COLLECTION > 0 then return true end
+    for _, it in ipairs(df.global.world.items.other.BOULDER) do
+        if it:getMaterial() == 0 and not it.flags.forbid and not it.flags.trader and has_product(it:getMaterialIndex(), prod) then return true end
+    end
+    return false
+end
+local function rare_reagent(rg)
+    if not df.reaction_reagent_itemst:is_instance(rg) then return nil end
+    if rg.flags3.sand then return 'sand' end
+    if rg.item_type == df.item_type.BOULDER and rg.has_material_reaction_product ~= '' then return 'clay' end
+end
+local function reagent_ok(rg, cache)
+    local kind = rare_reagent(rg)
+    if not kind then return true end
+    local key = kind .. (rg.has_material_reaction_product or '')
+    if cache[key] == nil then
+        if kind == 'sand' then cache[key] = sand_ok() else cache[key] = clay_ok(rg.has_material_reaction_product) end
+    end
+    return cache[key]
+end
+local function piece_blocked(r, cache)
+    for _, rg in ipairs(r.reagents) do
+        if not reagent_ok(rg, cache) then return rg end
+    end
+end
+local function reactions_of(d)
+    local out = {}
+    for _, r in ipairs(df.global.world.raws.reactions.reactions) do
+        if r.code:find(d.id, 1, true) then out[#out + 1] = r end
+    end
+    return out
+end
+local function kind_blocked(d, cache)
+    for _, r in ipairs(reactions_of(d)) do if piece_blocked(r, cache) then return true end end
+    return false
+end
+function sand_ok()
+    if #df.global.world.buildings.other.ZONE_SAND_COLLECTION > 0 then return true end
+    for _, it in ipairs(df.global.world.items.other.POWDER_MISC) do
+        if it:getMaterial() == 0 and not it.flags.forbid and not it.flags.trader then
+            local inorg = df.global.world.raws.inorganics.all[it:getMaterialIndex()]
+            if inorg and inorg.flags.SOIL_SAND then return true end
+        end
+    end
+    return false
+end
+local function has_raw_condition(o)
+    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' then return true end end
+    return false
+end
+-- returns the number of orders newly held
+local function hold_raw_orders(cache)
+    local n = 0
+    local byname = {}
+    for _, r in ipairs(df.global.world.raws.reactions.reactions) do byname[r.code] = r end
+    for _, o in ipairs(df.global.world.manager_orders.all) do
+        local r = o.job_type == df.job_type.CustomReaction and o.amount_left > 0 and byname[o.reaction_name or '']
+        local rg = r and piece_blocked(r, cache)
+        if rg and not has_raw_condition(o) then
+            local mine = false
+            for _, d in ipairs(df.global.world.raws.itemdefs.instruments) do
+                if o.reaction_name:find(d.id, 1, true) then mine = true break end
+            end
+            if mine then
+                local c = df.manager_order_condition_item:new()
+                c.compare_type = df.logic_condition_type.AtLeast
+                c.compare_val = math.max(1, rg.quantity)
+                c.item_type = rg.item_type
+                if rg.flags3.sand then c.flags3.sand = true end
+                if rg.has_material_reaction_product ~= '' then c.has_material_reaction_product = rg.has_material_reaction_product end
+                c.min_dimension = -1
+                c.reaction_id = -1
+                o.item_conditions:insert('#', c)
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+local function pending_order(cache)
+    local skip = {}
     for _, o in ipairs(df.global.world.manager_orders.all) do
         if o.job_type == df.job_type.CustomReaction and o.amount_left > 0 then
             local code = o.reaction_name or ''
             for _, d in ipairs(df.global.world.raws.itemdefs.instruments) do
-                if d.source_enid == df.global.plotinfo.civ_id and code:find(d.id, 1, true) then return u8(d.name) end
+                if d.source_enid == df.global.plotinfo.civ_id and code:find(d.id, 1, true) then
+                    if skip[d.id] == nil then skip[d.id] = kind_blocked(d, cache) end
+                    if not skip[d.id] then return u8(d.name) end
+                end
             end
         end
     end
 end
 local function order_next(c)
-    local busy = pending_order()
+    local cache = {}
+    local busy = pending_order(cache)
     if busy then return busy end
     local owned = {}
     for _, p in ipairs(c.peoples) do for _, k in ipairs(p.kinds) do if k.have then owned[k.st] = true end end end
     for _, d in ipairs(df.global.world.raws.itemdefs.instruments) do
-        if d.source_enid == df.global.plotinfo.civ_id and not owned[d.subtype] then
+        if d.source_enid == df.global.plotinfo.civ_id and not owned[d.subtype] and not kind_blocked(d, cache) then
             local ok = pcall(dfhack.run_command_silent, 'instruments', 'order', dfhack.toSearchNormalized(d.name), '1', '-q')
-            if ok and pending_order() then return u8(d.name) end
+            if ok and pending_order(cache) then return u8(d.name) end
         end
     end
 end
@@ -211,6 +318,13 @@ local function day()
     end
     s.have, s.total = c.have, c.total
     s.tavern, s.on_show = display(c.have)
+    local okh, held = pcall(hold_raw_orders, {})
+    if okh and held > 0 then
+        s.sand_held = (s.sand_held or 0) + held
+        print(('[instruments] %d instrument piece order(s) now wait for sand or clay the fort lacks'):format(held))
+    elseif not okh then
+        print('[instruments] hold_raw_orders: ' .. tostring(held))
+    end
     s.ordering = order_next(c)
     local okn, n = pcall(install)
     if okn and n and n > 0 then s.installed = (s.installed or 0) + n end
@@ -238,8 +352,8 @@ function status()
     local c = census()
     local full = 0
     for _, p in ipairs(c.peoples) do if p.have == p.total then full = full + 1 end end
-    return ('instrument collection: %d of %d kinds, from %d peoples (%d full set%s)%s%s'):format(c.have, c.total, #c.peoples, full, full == 1 and '' or 's',
-        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '')
+    return ('instrument collection: %d of %d kinds, from %d peoples (%d full set%s)%s%s%s'):format(c.have, c.total, #c.peoples, full, full == 1 and '' or 's',
+        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay'):format(s.sand_held) or '')
 end
 
 if dfhack_flags.module then return end
