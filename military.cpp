@@ -95,6 +95,25 @@ static bool dwarves_dying()
     return cached;
 }
 
+// a soldier of ours is already fighting this invader (standing within 3
+// tiles on its level or next to it): calling the squad back then turns its
+// back on the enemy. Wetpage (163, 70 soldiers vs 166 goblins) cancelled 471
+// kill orders and re-gave 1812 in five days as goblins stepped in and out of
+// the wall line, and 77 dwarves died.
+static bool soldier_engaged(df::unit *u)
+{
+    df::coord p = Units::getPosition(u);
+    for (auto m : world->units.active)
+    {
+        if (m->military.squad_id == -1 || Units::isDead(m) || !Units::isOwnCiv(m))
+            continue;
+        df::coord q = Units::getPosition(m);
+        if (std::abs(q.z - p.z) <= 1 && std::abs(q.x - p.x) <= 3 && std::abs(q.y - p.y) <= 3)
+            return true;
+    }
+    return false;
+}
+
 // charge: the muster rule (40% at the gate, or dwarves dying) only counts
 // when the squads clearly outnumber the invaders; otherwise only invaders
 // that come close are fought
@@ -436,7 +455,7 @@ bool AI::tag_enemies(color_ostream & out)
                 // back and forth through the gate and 23 came back.
                 int32_t soldiers = 0, invaders = 0;
                 bool charge = pop.army_outnumbers(soldiers, invaders);
-                if (pop.outside_defenses(u) && !charge)
+                if (pop.outside_defenses(u) && !charge && !soldier_engaged(u))
                 {
                     pop.invaders_far++;
                     found = pop.military_cancel_attack_order(out, u, stl_sprintf("invader outside the curtain wall: holding the gate (%d soldiers, %d invaders)", int(soldiers), int(invaders))) || found;

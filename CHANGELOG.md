@@ -1,5 +1,7 @@
 # Unreleased
 
+- Sieges: soldiers already fighting an invader are no longer called back when it steps outside the curtain wall (pulling them out mid-melee got them cut down from behind).
+
 - Desk, Systems audit: a flow chart of how the systems connect, read from the code on every deploy.
   - It covers: which script runs or uses which, whose saved state it reads, the plugin calls, the DFHack tools it drives, and the game resources it changes.
   - Click a group for its modules, or a module for its inputs, its outputs and the systems it shares game resources with.

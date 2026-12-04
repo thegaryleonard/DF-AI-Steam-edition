@@ -5,6 +5,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+0. **Siege massacre, Wetpage 163 late spring (fort-killing).** 70 soldiers
+   vs 166 goblins (+trolls), days 03-13..03-17: 77 dwarves struck down/shot,
+   pop 94 -> 19 (3 soldiers left); 102 goblins now caged. Deaths split
+   between the west gate (x16-23, y48-55, z174-175, OUTSIDE the ring
+   18,30..46,58) and inside the fort (z171-173). Order churn: 1812 kill
+   orders and 471 cancels in five days ("holding the gate" cancels on
+   goblins stepping across the wall line mid-melee, then murder ball
+   re-orders). Fix part 1 BUILT, NOT SWAPPED (swap window opens 03:25):
+   military.cpp `soldier_engaged()` - never cancel a kill order on an
+   invader a soldier stands within 3 tiles of. Swap it at the next window
+   with no invaders on the map; probe: Cancelling-vs-Ordering counts per day
+   in the next siege. Part 2 NEEDS THE OWNER: 2.4:1 odds can't be held at an
+   open gate; options: raise a drawbridge/close the gate when invaders
+   outnumber 1.5:1 and fight only what breaks in, or bring civilians'
+   Safety burrow further in (civilians died at z173).
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -51,10 +66,8 @@ probe that shows it, and what "fixed" looks like.
 - **Lake hospital (deep fort).** Corridor 15 of 24 dug, hospital next.
   Probe: `dfai-deepfort status`, `dfai-hospital-water status` (served
   hospitals, beds). Done when a hospital by lasting water has beds.
-- **Siege stance (charge at 2:1, fall back under 1.5:1, hold the gate).**
-  Needs a real siege. Probe: [MILITARY] lines in df-ai.log during one,
-  deaths per siege vs the 69 before.
 
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
