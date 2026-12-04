@@ -32,7 +32,7 @@ probe that shows it, and what "fixed" looks like.
    18,30..46,58) and inside the fort (z171-173). Order churn: 1812 kill
    orders and 471 cancels in five days ("holding the gate" cancels on
    goblins stepping across the wall line mid-melee, then murder ball
-   re-orders). Fix part 1 BUILT, NOT SWAPPED (swap window opens 03:25):
+   re-orders). Fix part 1 SWAPPED run 7 (2026-12-04 03:35):
    military.cpp `soldier_engaged()` - never cancel a kill order on an
    invader a soldier stands within 3 tiles of. Swap it at the next window
    with no invaders on the map; probe: Cancelling-vs-Ordering counts per day
@@ -69,7 +69,14 @@ probe that shows it, and what "fixed" looks like.
       blocked, fix the turret height/placement or fortifications for
       every fort.
    d. Civilians shelter deeper than z173 in a siege (some died there).
-   e. **dfai-gate must use a lever, not `ai trigger`** (decided while
+   e. DONE run 7 (lever built + linked by real Mechanic jobs in ~2.5 min,
+      lever 12767 at 21,45,175; a real PullLever raised the bridge, the
+      loop pulled once more to lower it, then it stayed lowered 11000
+      ticks). Pull with lever state 0 RAISES, state 1 LOWERS. `ai trigger`
+      only as a logged fallback (close: no pull done in 600 ticks; open:
+      no linked lever). Still untested: `canWalkBetween` outside->inside
+      while raised (sealing), and the 5-tick guard under a real siege.
+      Original note: **dfai-gate must use a lever, not `ai trigger`** (decided while
       reviewing run 2): moving the bridge with no dwarf pulling anything is
       a cheat, and RALPH.md's rules forbid cheats. Build a lever inside the
       wall linked to the gate bridge (DFHack `lever` tool / df-ai's existing
@@ -102,6 +109,8 @@ probe that shows it, and what "fixed" looks like.
    thirst 72005 and got up to drink himself. Also: Dumat killed by an
    agitated giant cardinal (3 still on the map edge), Sodel by a goblin;
    0 armed soldiers left.
+   Not yet looked at (from run 5): Lorbam (Scholar) shot by a goblin
+   crossbowman at 69,43,168, INSIDE the fort, 165-03-08 - loose goblin?
 1. **Soldiers lose their weapons to other dwarves.** 317 df-ai.log entries
    in a day (Wetpage). Probe: count "dropped weapon" / weapon-taken lines per
    hour in df-ai.log, and soldiers with no weapon in hand vs squad size.
@@ -137,36 +146,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Laid-up nobles re-appointed in the same tick (run 6, C++ BUILT, NOT
-  SWAPPED; system conflict).** update_nobles' "laid up for 3 days: the post
-  goes to someone fit" released the broker/manager, then AssignNobles
-  ("Appointing X as position broker") picked the SAME bedridden dwarf, every
-  3 days: 68 "laid up" lines in 165 (14 in month 11). Fix
-  (population_nobles.cpp `laid_up()`): neither seat filler takes a dwarf
-  lying down with wounds (chief medical dwarf excepted). Swap with efca410 +
-  a3564cc at the next window. Probe: `findstr /r /c:"^00YYY-.*laid up for 3
-  days" df-ai.log` per month falls to ~0 re-appoints, i.e. no "Appointing"
-  of the same name right after its "laid up" line.
-
-- **Hammerer killed a citizen (run 5, C++ BUILT, NOT SWAPPED).** Cilob
-  Catchtorch (Scholar) struck down 165-04-15 by Sodel Torchbrim with an
-  iron maul: df-ai appointed Sodel hammerer 165-03-08 (`WANT_POS(EXECUTIONS)`
-  once a jail exists); Cilob was accused of a production-order (mandate)
-  violation 165-04-12. Fix (population_nobles.cpp): no WANT_POS(EXECUTIONS),
-  FillSeats skips EXECUTIONS seats, update_nobles releases any holder not
-  mid BeatCriminal/ExecuteCriminal job ("[NOBLES] ... is no longer
-  hammerer" in df-ai.log). Swap together with efca410 at the next window
-  (03:25 Dec 4, no invaders). Probe after swap: that log line once, the
-  HAMMERER seat's histfig -1, no new "as position hammerer" lines.
-  Run 6: the OLD plugin appointed Udil Loloksholid hammerer (165-11-03,
-  after Sodel was killed by a goblin 165-10) and Meng Arekducim (165-11-24,
-  after Udil died of thirst): Meng is hammerer now, until the swap.
-  Other 165 deaths seen in the same pass: Erush (child, struck down by an
-  agitated stray giant bushtit 165-01-25); Lorbam (Scholar, bled, shot by
-  the goblin crossbowman Zolak Monsterlegends at 69,43,168 on 165-03-08,
-  inside the fort: a loose or escaped goblin? not yet looked at). Pop
-  16 -> 13 since run 4.
-
 - **Dig stall (was Open 0b), run 4.** Cause: plain dig jobs starve in a
   small fort (17 citizens, every miner also farms and hauls; ~40 job types
   are do_now via `prioritize`, plus our scripts). Probes: fresh
@@ -200,6 +179,12 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- No hammerer (run 5, swapped run 7): after the swap "[NOBLES] Meng ... is
+  no longer hammerer" logged once, HAMMERER seat histfig -1.
+- Laid-up nobles (run 6, swapped run 7): before, every "laid up" line was
+  followed by "Appointing" the same dwarf (68 in year 165, 6 in 166-06..07).
+  After the swap: Ilral laid up 166-07-08 -> bookkeeper went to Meng, no
+  re-appoint of Ilral. (Doren, manager, lying in bed, not yet released.)
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found

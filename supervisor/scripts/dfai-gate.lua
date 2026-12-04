@@ -6,9 +6,14 @@
 -- For any fort with a dfai-walls ring: a raising drawbridge is built across
 -- the gate gap (raises toward the outside; a 1-deep bridge becomes a wall on
 -- its own tiles, which building destroyers can't break; lowered it's just
--- the gate floor, wagons cross it). It is worked like a lever pull through
--- df-ai's `ai trigger <id> 0|1` (0 raises, 1 lowers) - a mild cheat: no
--- lever, no mechanic walking to it.
+-- the gate floor, wagons cross it). A lever a few tiles inside the gate is
+-- built and linked to it (one + two mechanisms, real Mechanic jobs), and the
+-- gate is worked by a dwarf pulling that lever (owner: no cheats). While a
+-- pull is pending, a 5-tick guard suspends it whenever anyone stands in the
+-- gateway (lowering crushes, raising flings). Only if the fort is
+-- outnumbered and no pull got done within PULL_WAIT ticks (no lever yet, no
+-- free puller) does it fall back to df-ai's `ai trigger <id> 0|1` (0 raises,
+-- 1 lowers), and every such use is logged as a fallback.
 --
 -- Stance, checked every 100 ticks:
 --   close when live invaders >= 5 and >= 1.5 x armed soldiers, after
@@ -27,6 +32,7 @@ local repeatUtil = require('repeat-util')
 local KEY = 'dfai-gate'
 local CLOSE_RATIO, OPEN_RATIO, MIN_INV = 1.5, 1.0, 5
 local MIN_CLOSED, CALL_IN, NEAR_GATE = 1200, 1000, 20
+local PULL_WAIT, PULL_SETTLE, LEVER_MIN, LEVER_MAX = 600, 300, 3, 9
 
 local function load() return dfhack.persistent.getSiteData(KEY, {}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -75,7 +81,11 @@ local function bridge_at(g)
 end
 
 local function finished(b) return b:getBuildStage() >= b:getMaxBuildStage() end
-local function raised(b) return b.gate_flags.raised or b.gate_flags.raising end
+-- gate_flags.raised stays set while the bridge is LOWERING (seen live), so
+-- a lowering bridge must not read as raised: that re-pulled the lever and
+-- the gate flapped open/shut.
+local function raised(b) return (b.gate_flags.raised and not b.gate_flags.lowering) or b.gate_flags.raising end
+local function moving(b) return b.gate_flags.raising or b.gate_flags.lowering end
 
 local function on_gate(g, u)
     local p = u.pos
@@ -125,6 +135,136 @@ end
 
 local function trigger(b, v)
     return dfhack.run_command_silent('ai', 'trigger', tostring(b.id), tostring(v))
+end
+
+local function free_item(it)
+    local f = it.flags
+    return not (f.in_job or f.forbid or f.dump or f.trader or f.in_building or f.construction
+        or f.garbage_collect or f.owned or f.hostile or f.removed or f.in_inventory)
+end
+
+local function free_mechanisms(n)
+    local out = {}
+    for _, it in ipairs(df.global.world.items.other.TRAPPARTS) do
+        if free_item(it) then out[#out + 1] = it if #out >= n then break end end
+    end
+    return out
+end
+
+-- the lever's mechanism holding a link to building b
+function linked(lever, b)
+    for _, m in ipairs(lever.linked_mechanisms) do
+        local r = dfhack.items.getGeneralRef(m, df.general_ref_type.BUILDING_HOLDER)
+        if r and r.building_id == b.id then return true end
+    end
+    return false
+end
+
+local function job_of(bld, jt)
+    for _, j in ipairs(bld.jobs) do if j.job_type == jt then return j end end
+end
+
+-- a free floor tile LEVER_MIN..LEVER_MAX tiles inside the gate, reachable
+-- from the gate's inner side, nearest the middle first
+function lever_spot(g)
+    local dx, dy = ({W = 1, E = -1, N = 0, S = 0})[g.side], ({W = 0, E = 0, N = 1, S = -1})[g.side]
+    local gx, gy = (g.x1 + g.x2) // 2, (g.y1 + g.y2) // 2
+    local from = xyz2pos(gx + dx, gy + dy, g.z)
+    for d = LEVER_MIN, LEVER_MAX do
+        for _, o in ipairs({0, 1, -1, 2, -2, 3, -3}) do
+            local x, y = gx + dx * d + dy * o, gy + dy * d + dx * o
+            local pos = xyz2pos(x, y, g.z)
+            local tt = dfhack.maps.getTileType(pos)
+            local a = tt and df.tiletype.attrs[tt]
+            local fl, oc = dfhack.maps.getTileFlags(pos)
+            if a and a.shape == df.tiletype_shape.FLOOR and fl and not fl.hidden and fl.flow_size == 0
+                and not dfhack.buildings.findAtTile(pos) and dfhack.maps.canWalkBetween(from, pos) then
+                return pos
+            end
+        end
+    end
+end
+
+-- build the lever and link it to the bridge; returns the lever once linked
+local function lever_setup(s, g, b, quiet)
+    local lever = s.lever and df.building.find(s.lever)
+    if lever and (lever:getType() ~= df.building_type.Trap or lever.trap_type ~= df.trap_type.Lever) then lever = nil end
+    if not lever then
+        s.lever = nil
+        if quiet then return nil end
+        if s.lever_tried and now() - s.lever_tried < 1200 then return nil end
+        s.lever_tried = now()
+        if #free_mechanisms(3) < 3 then say(s, 'gate lever waits for 3 free mechanisms') return nil end
+        local pos = lever_spot(g)
+        if not pos then say(s, 'no free floor for the gate lever inside the gate') return nil end
+        local nl, err = dfhack.buildings.constructBuilding{type = df.building_type.Trap,
+            subtype = df.trap_type.Lever, pos = pos}
+        if nl then
+            s.lever = nl.id
+            nl.name = 'Gate'
+            say(s, ('gate lever placed at %d,%d,%d'):format(pos.x, pos.y, pos.z))
+        else
+            say(s, 'could not place the gate lever: ' .. tostring(err))
+        end
+        return nil
+    end
+    if not finished(lever) then
+        for _, j in ipairs(lever.jobs) do j.flags.do_now = true end
+        return nil
+    end
+    if linked(lever, b) then return lever end
+    local lj = job_of(lever, df.job_type.LinkBuildingToTrigger)
+    if lj then lj.flags.do_now = true return nil end
+    if quiet then return nil end
+    local m = free_mechanisms(2)
+    if #m < 2 then say(s, 'gate lever built; linking waits for 2 free mechanisms') return nil end
+    -- same job df-ai's Plan::link_lever posts for its cistern levers
+    local job = df.job:new()
+    job.job_type = df.job_type.LinkBuildingToTrigger
+    job.pos = xyz2pos(lever.centerx, lever.centery, lever.z)
+    job.flags.do_now = true
+    local rt = df.general_ref_building_triggertargetst:new()
+    rt.building_id = b.id
+    local rh = df.general_ref_building_holderst:new()
+    rh.building_id = lever.id
+    job.general_refs:insert('#', rt)
+    job.general_refs:insert('#', rh)
+    lever.jobs:insert('#', job)
+    dfhack.job.linkIntoWorld(job, true)
+    dfhack.job.attachJobItem(job, m[1], df.job_role_type.LinkToTarget, -1, -1)
+    dfhack.job.attachJobItem(job, m[2], df.job_role_type.LinkToTrigger, -1, -1)
+    say(s, 'gate lever built; linking it to the drawbridge')
+    return nil
+end
+
+-- queue a real lever pull (do_now) unless one is pending
+local function pull(lever)
+    if job_of(lever, df.job_type.PullLever) then return false end
+    dfhack.run_command_silent('lever', 'pull', '--id', tostring(lever.id), '--priority')
+    return true
+end
+
+-- every 5 ticks while a pull is pending: nobody may be in the gateway when
+-- the bridge moves, so hold the job while anyone stands there
+local function guard()
+    if not dfhack.isMapLoaded() then return end
+    local s = load()
+    local lever = s.lever and df.building.find(s.lever)
+    local j = lever and lever.jobs and job_of(lever, df.job_type.PullLever)
+    if not j then repeatUtil.cancel(KEY .. '-guard') return end
+    local g = gate()
+    if not g then return end
+    local busy = false
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isActive(u) and not dfhack.units.isDead(u) and on_gate(g, u) then busy = true break end
+    end
+    j.flags.suspend = busy
+end
+
+local function start_guard()
+    repeatUtil.scheduleEvery(KEY .. '-guard', 5, 'ticks', function()
+        local ok, e = pcall(guard) if not ok then _G.dfai_gate_err = 'guard: ' .. tostring(e) end
+    end)
 end
 
 -- the decision, without acting: 'close', 'open', 'wait' or nil, and why
@@ -181,28 +321,68 @@ local function tick()
         save(s)
         return
     end
+    -- the lever is built and linked while no invaders are about
+    local lever = lever_setup(s, g, b, c.inv > 0)
+    -- a pull just done: let the bridge finish moving and settle before
+    -- judging it again (PULL_SETTLE ticks after the job is gone)
+    local pending = lever and job_of(lever, df.job_type.PullLever)
+    if s.pending and not pending then s.pulled_at = now() end
+    s.pending = pending and true or nil
+    if moving(b) or (s.pulled_at and now() - s.pulled_at < PULL_SETTLE) then save(s) return end
     local act, msg = decide(s, g, b, c)
     if act == 'wait' then s.want_at = s.want_at or now()
     elseif act ~= 'close' then s.want_at = nil end
-    if act == 'close' then
-        -- same tick as the check: nobody of ours in the gateway
-        if counts(g).in_gate == 0 then
-            trigger(b, 0)
-            s.closed_at = now()
-            s.want_at = nil
-            s.closes = (s.closes or 0) + 1
+    if act ~= 'close' and act ~= 'open' then s.pull_at = nil end
+    if raised(b) and not s.closed_at then s.closed_at = now() end
+    if act == 'close' or act == 'open' then
+        s.pull_at = s.pull_at or now()
+        local late = now() - s.pull_at >= PULL_WAIT
+        if lever and not (act == 'close' and late) then
+            -- a dwarf walks to the lever; the guard holds the pull while
+            -- anyone is in the gateway. A pull only moves the bridge the
+            -- lever's way, so a pull that changed nothing is followed by
+            -- another.
+            if pull(lever) then
+                s.pulls = (s.pulls or 0) + 1
+                s.pending = true
+                msg = msg .. ' (lever pulled)'
+            else
+                msg = msg .. ' (waiting for the lever pull)'
+            end
+            start_guard()
+        elseif act == 'close' then
+            -- fallback: outnumbered and no pull got done in time. Drop the
+            -- pending pull first: done later it could lower the bridge again.
+            if counts(g).in_gate == 0 then
+                local pj = lever and job_of(lever, df.job_type.PullLever)
+                if pj then dfhack.job.removeJob(pj) end
+                trigger(b, 0)
+                s.fallbacks = (s.fallbacks or 0) + 1
+                msg = msg .. ' (FALLBACK ai trigger: ' .. (lever and 'lever not pulled in time' or 'no linked lever') .. ')'
+            else
+                msg = 'outnumbered: a dwarf is standing in the gateway'
+            end
+        elseif act == 'open' and not lever then
+            -- no lever: never leave dwarves shut out; same-tick check
+            if counts(g).any_in_gate == 0 then
+                trigger(b, 1)
+                s.fallbacks = (s.fallbacks or 0) + 1
+                msg = msg .. ' (FALLBACK ai trigger: no linked lever)'
+            else
+                msg = 'waiting to open: someone is in the gateway'
+            end
         else
-            msg = 'outnumbered: a dwarf is standing in the gateway'
-        end
-    elseif act == 'open' then
-        -- lowering smashes whatever stands on the tiles: nobody there now
-        if counts(g).any_in_gate == 0 then
-            trigger(b, 1)
-            s.closed_at = nil
-        else
-            msg = 'waiting to open: someone is in the gateway'
+            msg = msg .. ' (waiting for a lever pull)'
         end
     end
+    if raised(b) then
+        if not s.was_raised then s.closes = (s.closes or 0) + 1 end
+        s.was_raised = true
+    else
+        s.was_raised = false
+        s.closed_at = nil
+    end
+    if (act == 'close' and raised(b)) or (act == 'open' and not raised(b)) then s.pull_at = nil end
     say(s, msg)
     save(s)
 end
@@ -212,7 +392,11 @@ function status()
     local g = gate()
     local b = g and bridge_at(g)
     local st = b and (finished(b) and (raised(b) and 'SHUT' or 'open') or 'being built') or 'none'
-    return ('gate: %s (drawbridge %s, shut %d times)'):format(s.last or 'idle', st, s.closes or 0)
+    local lever = s.lever and df.building.find(s.lever)
+    local ls = not lever and 'no lever' or not finished(lever) and 'lever being built'
+        or (b and linked(lever, b)) and 'lever linked' or 'lever not linked yet'
+    return ('gate: %s (drawbridge %s, %s, shut %d times, %d pulls, %d fallbacks)'):format(s.last or 'idle', st, ls,
+        s.closes or 0, s.pulls or 0, s.fallbacks or 0)
 end
 
 if dfhack_flags.module then return end
@@ -220,8 +404,23 @@ local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 100, 'ticks', function() local ok, e = pcall(tick) if not ok then _G.dfai_gate_err = tostring(e) end end)
     print('gate: watching')
+elseif cmd == 'pulltest' then
+    -- trigger-direction test: queue one real pull with nobody about
+    local s = load()
+    local lever = s.lever and df.building.find(s.lever)
+    local g = gate()
+    local b = g and bridge_at(g)
+    if not (lever and b and finished(lever) and linked(lever, b)) then print('gate: no linked lever yet') return end
+    local c = counts(g)
+    if c.inv > 0 or c.any_in_gate > 0 then print('gate: not testing with invaders about or someone in the gateway') return end
+    local ok = pull(lever)
+    if ok then s.pending = true save(s) end
+    print(ok and ('gate: lever %d pull queued (state %d, bridge %s)'):format(lever.id, lever.state, raised(b) and 'raised' or 'lowered')
+        or 'gate: a pull is already pending')
+    start_guard()
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
+    repeatUtil.cancel(KEY .. '-guard')
     print('gate: stopped')
 elseif cmd == 'test' then
     local g, why = gate()
