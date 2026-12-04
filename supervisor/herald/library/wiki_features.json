@@ -365,20 +365,14 @@
   },
   {
    "id": "wk-pl-002",
-   "q": "How many cats is too many?",
-   "options": [
-    "Fewer than we have",
-    "Exactly what we have",
-    "Cats cannot be counted"
-   ],
+   "q": "Is this fort's cat count correct?",
+   "options": ["Fewer than we have", "Exactly what we have", "Cats cannot be counted"],
    "pct": [
     23,
     12,
     65
    ],
-   "when": [
-    "cats_many"
-   ]
+   "when": ["cats_many"]
   },
   {
    "id": "wk-pl-003",

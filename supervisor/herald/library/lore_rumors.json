@@ -76,7 +76,8 @@
     },
     {
      "id": "lr-flee-b09",
-     "text": "{site} is empty and {entity} is to blame, {source} reports. At {fort}, the militia was briefed on the danger. The militia, being one captain and nine empty places, nodded, said 'noted,' and went back off duty."
+     "text": "{site} is empty and {entity} is to blame, {source} reports. At {fort}, the militia was briefed on the danger. The militia, being one captain and nine empty places, nodded, said 'noted,' and went back off duty.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-flee-b10",
@@ -159,7 +160,8 @@
     },
     {
      "id": "lr-occupation-b08",
-     "text": "{entity} has seized {site} and evicted {entity2}, {source} reports. At {fort}, the news prompted a review of our own defences, which found one captain, nine vacancies and a very nice mist ring that the goblins would probably also enjoy."
+     "text": "{entity} has seized {site} and evicted {entity2}, {source} reports. At {fort}, the news prompted a review of our own defences, which found one captain, nine vacancies and a very nice mist ring that the goblins would probably also enjoy.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-occupation-b09",
@@ -183,7 +185,8 @@
     },
     {
      "id": "lr-invasion-h03",
-     "text": "INVASION REPORTED; OUR MILITIA STAYS OFF DUTY"
+     "text": "INVASION REPORTED; OUR MILITIA STAYS OFF DUTY",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-invasion-h04",
@@ -236,7 +239,8 @@
     },
     {
      "id": "lr-invasion-b07",
-     "text": "Fighting broke out at {site} when {entity} attacked {ago}, {source} reports. Survivors say the battle lasted all afternoon. Our militia captain, reading the report, said that sounded exhausting and took the afternoon off in sympathy."
+     "text": "Fighting broke out at {site} when {entity} attacked {ago}, {source} reports. Survivors say the battle lasted all afternoon. Our militia captain, reading the report, said that sounded exhausting and took the afternoon off in sympathy.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-invasion-b08",
@@ -335,7 +339,8 @@
     },
     {
      "id": "lr-harass-b10",
-     "text": "{site} is under harassment by {entity}, {source} reports. Visitors say it is not quite a siege, just a lot of rude shouting. At {fort}, we would hold a sympathy vigil, but the tavern is booked by the militia, who are off duty."
+     "text": "{site} is under harassment by {entity}, {source} reports. Visitors say it is not quite a siege, just a lot of rude shouting. At {fort}, we would hold a sympathy vigil, but the tavern is booked by the militia, who are off duty.",
+     "world": "The Enchanted Planes"
     }
    ]
   },
@@ -389,7 +394,8 @@
     },
     {
      "id": "lr-abduction-b04",
-     "text": "{hf} was seized at {site} by {hf2}, {source} reports. A search party has been formed. If it is anything like our militia, it is one member strong and will be setting out shortly after its nap."
+     "text": "{hf} was seized at {site} by {hf2}, {source} reports. A search party has been formed. If it is anything like our militia, it is one member strong and will be setting out shortly after its nap.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-abduction-b05",
@@ -471,7 +477,8 @@
     },
     {
      "id": "lr-beast-b05",
-     "text": "{hf} the {hf_race} was seen at {site} {ago}, {source} reports. The creature is described as huge, angry and smelling strongly of somebody's lunch. At {fort} the captain has been notified, and has responded by remaining off duty."
+     "text": "{hf} the {hf_race} was seen at {site} {ago}, {source} reports. The creature is described as huge, angry and smelling strongly of somebody's lunch. At {fort} the captain has been notified, and has responded by remaining off duty.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-beast-b06",
@@ -537,7 +544,8 @@
     },
     {
      "id": "lr-group-b02",
-     "text": "{entity}, a {entity_race} group, is living at {site}, {source} reports. Asked what they do there, a member said 'mostly wait.' The Herald compliments them on matching the work rate of our militia so precisely."
+     "text": "{entity}, a {entity_race} group, is living at {site}, {source} reports. Asked what they do there, a member said 'mostly wait.' The Herald compliments them on matching the work rate of our militia so precisely.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-group-b03",
@@ -954,9 +962,8 @@
     {
      "id": "lr-reclaimed-b01",
      "text": "{entity} has reclaimed {site}, {source} reports. The news has revived an old question at {fort}: if they can take back their old home, why has nobody taken back {past_fort}? The answer, says our militia, is 'one captain.'",
-     "when": [
-      "has_past_fort"
-     ]
+     "when": ["has_past_fort"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-reclaimed-b02",
@@ -1136,7 +1143,8 @@
     },
     {
      "id": "lr-insurrection-b03",
-     "text": "The people of {site} have rebelled against {entity}, according to {source}. They are said to be well organised, with a council, a flag and, unlike our militia, more than one member who is on duty."
+     "text": "The people of {site} have rebelled against {entity}, according to {source}. They are said to be well organised, with a council, a flag and, unlike our militia, more than one member who is on duty.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-insurrection-b04",
@@ -1210,7 +1218,8 @@
     },
     {
      "id": "lr-insurrection_end-b02",
-     "text": "The insurrection against {entity} at {site} has ended, {source} reports. Both sides have declared victory. Our analyst points out that this is also how our militia reports every week in which nothing attacked us."
+     "text": "The insurrection against {entity} at {site} has ended, {source} reports. Both sides have declared victory. Our analyst points out that this is also how our militia reports every week in which nothing attacked us.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-insurrection_end-b03",
@@ -1371,9 +1380,8 @@
     {
      "id": "lr-claim-b02",
      "text": "{entity} has claimed {site} through {hf}, {source} reports. At {fort}, the news has prompted calls to formally claim back {past_fort}, though so far only on paper, as the paper is better armed than our militia.",
-     "when": [
-      "has_past_fort"
-     ]
+     "when": ["has_past_fort"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-claim-b03",
@@ -1406,7 +1414,8 @@
     },
     {
      "id": "lr-claim-b10",
-     "text": "Word reaches us via {source} of yet another claim on yet another place. The Herald reminds claimants that a claim is only as good as the army behind it, and that ours, being one captain, is currently claiming the afternoon off."
+     "text": "Word reaches us via {source} of yet another claim on yet another place. The Herald reminds claimants that a claim is only as good as the army behind it, and that ours, being one captain, is currently claiming the afternoon off.",
+     "world": "The Enchanted Planes"
     }
    ]
   },
@@ -1648,7 +1657,8 @@
     },
     {
      "id": "lr-accept_tribute_demand-b09",
-     "text": "{source} reports a tribute demand met somewhere in the world. Our editorial board would like to assure readers that if anyone demands tribute from us, the militia captain will personally go off duty in protest."
+     "text": "{source} reports a tribute demand met somewhere in the world. Our editorial board would like to assure readers that if anyone demands tribute from us, the militia captain will personally go off duty in protest.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-accept_tribute_demand-b10",
@@ -1695,9 +1705,8 @@
     {
      "id": "lr-refuse_tribute_demand-b01",
      "text": "{entity2} has refused to pay {entity} the tribute demanded, {source} reports. The Herald salutes the courage, and notes that {civ} chose war with {enemy} rather than pay anyone anything, and did so with a militia of one.",
-     "when": [
-      "at_war"
-     ]
+     "when": ["at_war"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-refuse_tribute_demand-b02",
@@ -1713,7 +1722,8 @@
     },
     {
      "id": "lr-refuse_tribute_demand-b05",
-     "text": "{entity2} has refused tribute to {entity}, {source} reports. Observers expect consequences. At our fort the news inspired a stirring speech by the militia captain, delivered to nine empty places, which applauded silently."
+     "text": "{entity2} has refused tribute to {entity}, {source} reports. Observers expect consequences. At our fort the news inspired a stirring speech by the militia captain, delivered to nine empty places, which applauded silently.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-refuse_tribute_demand-b06",
@@ -1733,7 +1743,8 @@
     },
     {
      "id": "lr-refuse_tribute_demand-b10",
-     "text": "A tribute demand has been rejected, according to {source}. Our political editor calls it brave. Our military editor calls it bold. Our militia, asked for comment, did not answer, as it was off duty."
+     "text": "A tribute demand has been rejected, according to {source}. Our political editor calls it brave. Our military editor calls it bold. Our militia, asked for comment, did not answer, as it was off duty.",
+     "world": "The Enchanted Planes"
     }
    ]
   },
@@ -1786,7 +1797,8 @@
     },
     {
      "id": "lr-accept_peace_offer-b03",
-     "text": "{source} reports a peace deal between {entity} and {entity2}. Soldiers on both sides are going home. Our militia captain, hearing this, also went home, though nobody has been able to tell the difference."
+     "text": "{source} reports a peace deal between {entity} and {entity2}. Soldiers on both sides are going home. Our militia captain, hearing this, also went home, though nobody has been able to tell the difference.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-accept_peace_offer-b04",
@@ -1901,7 +1913,8 @@
     },
     {
      "id": "lr-refuse_peace_offer-b10",
-     "text": "Peace talks have failed somewhere, according to {source}. Our militia, which has never attended a peace talk or a battle, has asked to be kept informed. It is off duty, but it likes to know."
+     "text": "Peace talks have failed somewhere, according to {source}. Our militia, which has never attended a peace talk or a battle, has asked to be kept informed. It is off duty, but it likes to know.",
+     "world": "The Enchanted Planes"
     }
    ]
   },
@@ -2038,7 +2051,8 @@
     },
     {
      "id": "lr-artifact_in_site-b03",
-     "text": "{source} reports that the {artifact_item} {artifact} is kept at {site}. The {site_kind} is said to guard it closely. Our readers would like to see it, but the militia cannot escort them, being one captain and permanently off duty."
+     "text": "{source} reports that the {artifact_item} {artifact} is kept at {site}. The {site_kind} is said to guard it closely. Our readers would like to see it, but the militia cannot escort them, being one captain and permanently off duty.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-artifact_in_site-b04",
@@ -2131,7 +2145,8 @@
     {
      "id": "lr-artifact_in_subregion-b05",
      "text": "{region} is said to hide {artifact}, a {artifact_item}, {source} reports. Locals are hunting for it by torchlight. Our militia captain would help, but the search would count as being on duty, and that is not something he does.",
-     "fit": ["leather"]
+     "fit": ["leather"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-artifact_in_subregion-b06",
@@ -2211,7 +2226,8 @@
     },
     {
      "id": "lr-artifact_in_inventory-b05",
-     "text": "{artifact} is being held by {hf}, according to {source}. Thieves are said to be watching. {hf} is said to be watching the thieves. Our militia captain is said to be watching the ceiling, as is his custom."
+     "text": "{artifact} is being held by {hf}, according to {source}. Thieves are said to be watching. {hf} is said to be watching the thieves. Our militia captain is said to be watching the ceiling, as is his custom.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lr-artifact_in_inventory-b06",

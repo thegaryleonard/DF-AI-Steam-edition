@@ -4822,7 +4822,7 @@
   },
   {
    "id": "t2-pv-food_low-3",
-   "text": "Mind the larder, and the larder will mind you.",
+   "text": "Mind the larder while the food stockpile is running thin, and the larder will mind you.",
    "when": [
     "food_low"
    ]
@@ -4850,7 +4850,7 @@
   },
   {
    "id": "t2-pv-food_ok-3",
-   "text": "Mind the larder, and the larder will mind you.",
+   "text": "Mind the larder while the larder is in decent shape, and the larder will mind you.",
    "when": [
     "food_ok"
    ]
@@ -4878,7 +4878,7 @@
   },
   {
    "id": "t2-pv-food_high-3",
-   "text": "Mind the kitchens, and the kitchens will mind you.",
+   "text": "Mind the kitchens while there are more prepared meals than mouths, and the kitchens will mind you.",
    "when": [
     "food_high"
    ]
@@ -4906,7 +4906,7 @@
   },
   {
    "id": "t2-pv-drinks_low-3",
-   "text": "Mind the cellar, and the cellar will mind you.",
+   "text": "Mind the cellar while the drink stockpile is low, and the cellar will mind you.",
    "when": [
     "drinks_low"
    ]
@@ -4934,7 +4934,7 @@
   },
   {
    "id": "t2-pv-drinks_ok-3",
-   "text": "Mind the cellar, and the cellar will mind you.",
+   "text": "Mind the cellar while the cellar is well stocked, and the cellar will mind you.",
    "when": [
     "drinks_ok"
    ]
@@ -4962,7 +4962,7 @@
   },
   {
    "id": "t2-pv-drinks_high-3",
-   "text": "Mind the cellar, and the cellar will mind you.",
+   "text": "Mind the cellar while the barrels are stacked to the ceiling, and the cellar will mind you.",
    "when": [
     "drinks_high"
    ]
@@ -4990,7 +4990,7 @@
   },
   {
    "id": "t2-pv-no_meat-3",
-   "text": "Mind the butcher's block, and the butcher's block will mind you.",
+   "text": "Mind the butcher's block while there is no meat or fish in the stores, and the butcher's block will mind you.",
    "when": [
     "no_meat"
    ]
@@ -5018,7 +5018,7 @@
   },
   {
    "id": "t2-pv-has_meat-3",
-   "text": "Mind the larder, and the larder will mind you.",
+   "text": "Mind the larder while there is meat and fish in the stores, and the larder will mind you.",
    "when": [
     "has_meat"
    ]
@@ -5046,7 +5046,7 @@
   },
   {
    "id": "t2-pv-no_fish-3",
-   "text": "Mind the fishery, and the fishery will mind you.",
+   "text": "Mind the fishery while there is not a single fish in the stores, and the fishery will mind you.",
    "when": [
     "no_fish"
    ]
@@ -5074,7 +5074,7 @@
   },
   {
    "id": "t2-pv-has_eggs-3",
-   "text": "Mind the henhouse, and the henhouse will mind you.",
+   "text": "Mind the henhouse while there are eggs in the stores, and the henhouse will mind you.",
    "when": [
     "has_eggs"
    ]
@@ -5102,7 +5102,7 @@
   },
   {
    "id": "t2-pv-rain-3",
-   "text": "Mind the surface, and the surface will mind you.",
+   "text": "Mind the surface while it is raining outside, and the surface will mind you.",
    "when": [
     "rain"
    ]
@@ -5130,7 +5130,7 @@
   },
   {
    "id": "t2-pv-snow-3",
-   "text": "Mind the surface, and the surface will mind you.",
+   "text": "Mind the surface while snow is falling outside, and the surface will mind you.",
    "when": [
     "snow"
    ]
@@ -5158,7 +5158,7 @@
   },
   {
    "id": "t2-pv-clear-3",
-   "text": "Mind the sky, and the sky will mind you.",
+   "text": "Mind the sky while the sky is clear, and the sky will mind you.",
    "when": [
     "clear"
    ]
@@ -5186,7 +5186,7 @@
   },
   {
    "id": "t2-pv-spring-3",
-   "text": "Mind the season, and the season will mind you.",
+   "text": "Mind the season while it is spring, and the season will mind you.",
    "when": [
     "spring"
    ]
@@ -5214,7 +5214,7 @@
   },
   {
    "id": "t2-pv-summer-3",
-   "text": "Mind the season, and the season will mind you.",
+   "text": "Mind the season while it is summer, and the season will mind you.",
    "when": [
     "summer"
    ]
@@ -5242,7 +5242,7 @@
   },
   {
    "id": "t2-pv-autumn-3",
-   "text": "Mind the season, and the season will mind you.",
+   "text": "Mind the season while it is autumn, and the season will mind you.",
    "when": [
     "autumn"
    ]
@@ -5270,7 +5270,7 @@
   },
   {
    "id": "t2-pv-winter-3",
-   "text": "Mind the season, and the season will mind you.",
+   "text": "Mind the season while it is winter, and the season will mind you.",
    "when": [
     "winter"
    ]
@@ -5298,7 +5298,7 @@
   },
   {
    "id": "t2-pv-pop_big-3",
-   "text": "Mind the halls, and the halls will mind you.",
+   "text": "Mind the halls while the halls are crowded, and the halls will mind you.",
    "when": [
     "pop_big"
    ]
@@ -5326,7 +5326,7 @@
   },
   {
    "id": "t2-pv-pop_small-3",
-   "text": "Mind the fort, and the fort will mind you.",
+   "text": "Mind the fort while the fort is small and everyone knows everyone, and the fort will mind you.",
    "when": [
     "pop_small"
    ]
@@ -5354,7 +5354,7 @@
   },
   {
    "id": "t2-pv-pop_mid-3",
-   "text": "Mind the fort, and the fort will mind you.",
+   "text": "Mind the fort while the fort is growing steadily, and the fort will mind you.",
    "when": [
     "pop_mid"
    ]
@@ -5382,7 +5382,7 @@
   },
   {
    "id": "t2-pv-young_fort-3",
-   "text": "Mind the fort, and the fort will mind you.",
+   "text": "Mind the fort while the fort is still young, and the fort will mind you.",
    "when": [
     "young_fort"
    ]
@@ -5410,7 +5410,7 @@
   },
   {
    "id": "t2-pv-old_fort-3",
-   "text": "Mind the fort, and the fort will mind you.",
+   "text": "Mind the fort while the fort has seen more than a year, and the fort will mind you.",
    "when": [
     "old_fort"
    ]
@@ -5438,7 +5438,7 @@
   },
   {
    "id": "t2-pv-caverns-3",
-   "text": "Mind the caverns, and the caverns will mind you.",
+   "text": "Mind the caverns while the caverns are open below, and the caverns will mind you.",
    "when": [
     "caverns"
    ]
@@ -5466,7 +5466,7 @@
   },
   {
    "id": "t2-pv-deep-3",
-   "text": "Mind the deep works, and the deep works will mind you.",
+   "text": "Mind the deep works while the fort reaches very deep, and the deep works will mind you.",
    "when": [
     "deep"
    ]
@@ -5494,7 +5494,7 @@
   },
   {
    "id": "t2-pv-caravan_here-3",
-   "text": "Mind the depot, and the depot will mind you.",
+   "text": "Mind the depot while merchants are at the depot, and the depot will mind you.",
    "when": [
     "caravan_here"
    ]
@@ -5522,7 +5522,7 @@
   },
   {
    "id": "t2-pv-no_caravan_here-3",
-   "text": "Mind the depot, and the depot will mind you.",
+   "text": "Mind the depot while the depot is quiet, and the depot will mind you.",
    "when": [
     "no_caravan_here"
    ]
@@ -5550,7 +5550,7 @@
   },
   {
    "id": "t2-pv-peace-3",
-   "text": "Mind the borders, and the borders will mind you.",
+   "text": "Mind the borders while the fort is at peace, and the borders will mind you.",
    "when": [
     "peace"
    ]
@@ -5578,7 +5578,7 @@
   },
   {
    "id": "t2-pv-at_war-3",
-   "text": "Mind the borders, and the borders will mind you.",
+   "text": "Mind the borders while the fort is at war with {enemy}, and the borders will mind you.",
    "when": [
     "at_war"
    ]
@@ -5606,7 +5606,7 @@
   },
   {
    "id": "t2-pv-has_military-3",
-   "text": "Mind the militia, and the militia will mind you.",
+   "text": "Mind the militia while the fort has a militia, and the militia will mind you.",
    "when": [
     "has_military"
    ]
@@ -5634,7 +5634,7 @@
   },
   {
    "id": "t2-pv-army_big-3",
-   "text": "Mind the militia, and the militia will mind you.",
+   "text": "Mind the militia while the militia is large, and the militia will mind you.",
    "when": [
     "army_big"
    ]
@@ -5662,7 +5662,7 @@
   },
   {
    "id": "t2-pv-no_military-3",
-   "text": "Mind the defences, and the defences will mind you.",
+   "text": "Mind the defences while the fort has no militia, and the defences will mind you.",
    "when": [
     "no_military"
    ]
@@ -5690,7 +5690,7 @@
   },
   {
    "id": "t2-pv-cats_many-3",
-   "text": "Mind the cats, and the cats will mind you.",
+   "text": "Mind the cats while the fort has a great many cats, and the cats will mind you.",
    "when": [
     "cats_many"
    ]
@@ -5718,7 +5718,7 @@
   },
   {
    "id": "t2-pv-herd_big-3",
-   "text": "Mind the herds, and the herds will mind you.",
+   "text": "Mind the herds while the herds are large, and the herds will mind you.",
    "when": [
     "herd_big"
    ]
@@ -5746,7 +5746,7 @@
   },
   {
    "id": "t2-pv-herd_small-3",
-   "text": "Mind the herds, and the herds will mind you.",
+   "text": "Mind the herds while the fort keeps only a few animals, and the herds will mind you.",
    "when": [
     "herd_small"
    ]
@@ -5774,7 +5774,7 @@
   },
   {
    "id": "t2-pv-gems_many-3",
-   "text": "Mind the gem stores, and the gem stores will mind you.",
+   "text": "Mind the gem stores while the gem stores are full, and the gem stores will mind you.",
    "when": [
     "gems_many"
    ]
@@ -5802,7 +5802,7 @@
   },
   {
    "id": "t2-pv-bars_low-3",
-   "text": "Mind the forges, and the forges will mind you.",
+   "text": "Mind the forges while metal bars are scarce, and the forges will mind you.",
    "when": [
     "bars_low"
    ]
@@ -5830,7 +5830,7 @@
   },
   {
    "id": "t2-pv-bars_many-3",
-   "text": "Mind the forges, and the forges will mind you.",
+   "text": "Mind the forges while the bar stockpile is full, and the forges will mind you.",
    "when": [
     "bars_many"
    ]
@@ -5858,7 +5858,7 @@
   },
   {
    "id": "t2-pv-wood_low-3",
-   "text": "Mind the woodpile, and the woodpile will mind you.",
+   "text": "Mind the woodpile while wood is scarce, and the woodpile will mind you.",
    "when": [
     "wood_low"
    ]
@@ -5886,7 +5886,7 @@
   },
   {
    "id": "t2-pv-wood_ok-3",
-   "text": "Mind the woodpile, and the woodpile will mind you.",
+   "text": "Mind the woodpile while there is wood in the stores, and the woodpile will mind you.",
    "when": [
     "wood_ok"
    ]
@@ -5914,7 +5914,7 @@
   },
   {
    "id": "t2-pv-stone_glut-3",
-   "text": "Mind the stone stockpile, and the stone stockpile will mind you.",
+   "text": "Mind the stone stockpile while there is far more stone than anyone needs, and the stone stockpile will mind you.",
    "when": [
     "stone_glut"
    ]
@@ -5942,7 +5942,7 @@
   },
   {
    "id": "t2-pv-thread_glut-3",
-   "text": "Mind the thread stores, and the thread stores will mind you.",
+   "text": "Mind the thread stores while there is a mountain of thread, and the thread stores will mind you.",
    "when": [
     "thread_glut"
    ]
@@ -5970,7 +5970,7 @@
   },
   {
    "id": "t2-pv-seeds_many-3",
-   "text": "Mind the seed bags, and the seed bags will mind you.",
+   "text": "Mind the seed bags while the seed stores are overflowing, and the seed bags will mind you.",
    "when": [
     "seeds_many"
    ]
@@ -5998,7 +5998,7 @@
   },
   {
    "id": "t2-pv-farms_many-3",
-   "text": "Mind the farms, and the farms will mind you.",
+   "text": "Mind the farms while the fort has many farm plots, and the farms will mind you.",
    "when": [
     "farms_many"
    ]
@@ -6026,7 +6026,7 @@
   },
   {
    "id": "t2-pv-has_tavern-3",
-   "text": "Mind the tavern, and the tavern will mind you.",
+   "text": "Mind the tavern while the fort has a tavern, and the tavern will mind you.",
    "when": [
     "has_tavern"
    ]
@@ -6054,7 +6054,7 @@
   },
   {
    "id": "t2-pv-has_temple-3",
-   "text": "Mind the temple, and the temple will mind you.",
+   "text": "Mind the temple while the fort has a temple, and the temple will mind you.",
    "when": [
     "has_temple"
    ]
@@ -6082,7 +6082,7 @@
   },
   {
    "id": "t2-pv-has_library-3",
-   "text": "Mind the library, and the library will mind you.",
+   "text": "Mind the library while the fort has a library, and the library will mind you.",
    "when": [
     "has_library"
    ]
@@ -6110,7 +6110,7 @@
   },
   {
    "id": "t2-pv-has_hospital-3",
-   "text": "Mind the hospital, and the hospital will mind you.",
+   "text": "Mind the hospital while the fort has a hospital, and the hospital will mind you.",
    "when": [
     "has_hospital"
    ]
@@ -6138,7 +6138,7 @@
   },
   {
    "id": "t2-pv-has_catacombs-3",
-   "text": "Mind the catacombs, and the catacombs will mind you.",
+   "text": "Mind the catacombs while the fort has catacombs for the dead, and the catacombs will mind you.",
    "when": [
     "has_catacombs"
    ]
@@ -6166,7 +6166,7 @@
   },
   {
    "id": "t2-pv-has_jail-3",
-   "text": "Mind the jail, and the jail will mind you.",
+   "text": "Mind the jail while the fort has a jail, and the jail will mind you.",
    "when": [
     "has_jail"
    ]
@@ -8783,7 +8783,7 @@
  "weather_jokes": [
   {
    "id": "t2-wj-rain-1",
-   "text": "It is raining outside. The outdoor workers have discovered why dwarves live underground.",
+   "text": "The weather desk confirms that it is raining outside. It adds that the outdoor workers have discovered why dwarves live underground.",
    "when": [
     "rain"
    ]
@@ -8811,7 +8811,7 @@
   },
   {
    "id": "t2-wj-snow-1",
-   "text": "Snow is falling outside. The snow has been asked to leave and has declined.",
+   "text": "The weather desk confirms that snow is falling outside. It adds that the snow has been asked to leave and has declined.",
    "when": [
     "snow"
    ]
@@ -8839,7 +8839,7 @@
   },
   {
    "id": "t2-wj-clear-1",
-   "text": "The sky is clear. The sky is still there, for those who check.",
+   "text": "The weather desk confirms that the sky is clear. It adds that the sky is still there, for those who check.",
    "when": [
     "clear"
    ]

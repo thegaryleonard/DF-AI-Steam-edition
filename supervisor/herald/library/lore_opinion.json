@@ -52,9 +52,8 @@
    "head": "OUR ARMY IS ONE DWARF, AND HE IS OFF DUTY",
    "body": "The militia of {fort} has ten places, one captain and nine empty spaces where soldiers should be. The captain is listed as 'Off duty'. We do not blame him. We blame the nine spaces, who have never once turned up. We are at war with {enemy}. Someone should tell the roster.",
    "by": "Our Military Correspondent",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-ed-empty-offices",
@@ -646,7 +645,8 @@
    "kick": "Advice Column",
    "head": "DEAR URIST: SHOULD I JOIN THE MILITIA?",
    "body": "Dear Urist, the militia has nine empty places. Should I join? — Curious Hauler. Dear Curious: if you join, you double the army. That is a 100% increase, the largest in the fort's history. You will also be off duty, so the risk is mostly to your posture. I say go. — Urist",
-   "by": "Urist, Our Advice Columnist"
+   "by": "Urist, Our Advice Columnist",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-ed-advice-armor-stand",
@@ -675,10 +675,8 @@
    "head": "AUTUMN REVIEW: HOW IS THIS FORT DOING?",
    "body": "With autumn here, the Herald grades the fort. Drink: present, if you walk. Offices: empty. Militia: one, off duty. Goblins: at war, at a distance. Artifacts: some, guarded by nobody. Compared with {past_fort} at this stage, we are doing well. That is, admittedly, a low bar.",
    "by": "The Editorial Board",
-   "when": [
-    "autumn",
-    "has_past_fort"
-   ]
+   "when": ["autumn", "has_past_fort"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-ed-spring-hope",
@@ -703,9 +701,8 @@
    "head": "A PORTRAIT OF OUR ARMY, IN FULL",
    "body": "For the first time, the Herald presents the entire militia of {fort} in a single portrait. Here he is: the captain, seated, off duty, holding a mug. The nine empty places are represented by nine empty chairs. {enemy} has been sent a copy. We hope it frightens them. It frightens us.",
    "by": "Our Military Correspondent",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-ed-next-fort-checklist",
@@ -744,12 +741,14 @@
   {
    "id": "lp-lt-militia-volunteer",
    "body": "I volunteered for the militia. I was told the squad was 'full'. I looked. There is one captain and nine empty places. I am beginning to think the empty places have a union.",
-   "by": "{citizen}"
+   "by": "{citizen}",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-captain-reply",
    "body": "As captain of the militia, I wish to respond to recent jokes. I am not 'always off duty'. I am waiting for orders. The orders say 'Off duty'. I am, therefore, on duty at being off duty.",
-   "by": "The Captain (Off Duty)"
+   "by": "The Captain (Off Duty)",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-mayor-violation",
@@ -911,7 +910,8 @@
   {
    "id": "lp-lt-refugees-welcome",
    "body": "I hear refugees from the burned towns are wandering the world. Send them here. We have beds, a mist ring and a militia position open for nine of them. Ask them to bring their own drink, just in case.",
-   "by": "{citizen}"
+   "by": "{citizen}",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-crazed-hex-fear",
@@ -977,7 +977,8 @@
   {
    "id": "lp-lt-captain-lonely",
    "body": "Dear captain, I see you sitting alone in the barracks, off duty, every day. If you would like company, I am off duty too, as a matter of temperament. We could be off duty together. Bring a mug.",
-   "by": "{citizen}"
+   "by": "{citizen}",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-thrones-letter",
@@ -1243,7 +1244,8 @@
   {
    "id": "lp-lt-reply-captain",
    "body": "In reply to the captain's letter: being on duty at being off duty is the finest piece of military reasoning I have read. I would like to enlist purely to serve under a mind like that. Also I am tired.",
-   "by": "{citizen}"
+   "by": "{citizen}",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-reply-refuse",
@@ -1317,7 +1319,8 @@
   {
    "id": "lp-lt-war-optimism",
    "body": "Has anyone considered that the goblins may be as disorganised as we are? Perhaps their militia is also one goblin, off duty. Perhaps the war is two benches facing each other across the world.",
-   "by": "An Optimist"
+   "by": "An Optimist",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-lt-sentinel-reader",
@@ -1473,9 +1476,8 @@
    "id": "lp-la-town-war-news",
    "body": "Everyone in {town} is talking about {enemy}. They asked how our defences are. I said we have one captain and nine chairs. They thought I was joking. I let them think so. It seemed kinder.",
    "by": "A Correspondent, in {town}",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-la-town-refugees",
@@ -1723,7 +1725,8 @@
    "kick": "The Hammer's View",
    "head": "ONE SOLDIER IS A START",
    "body": "Critics mock our militia of one. I say every great army begins with one dwarf sitting down. The question is what comes next. In {fort}, what comes next has been 'more sitting'. Still, the foundation is solid. The bench is very solid.",
-   "by": "Old Captain Rigoth"
+   "by": "Old Captain Rigoth",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-co-empty-chairs",
@@ -1819,7 +1822,8 @@
    "kick": "From the Benches",
    "head": "LET THE REFUGEES IN",
    "body": "Bands of refugees wander {world} after the goblin burnings. Some say they will eat our food. I say they will fill our militia, take our offices and haul our refuse. That is three problems solved for the price of a bed each. I call that a bargain.",
-   "by": "Urist the Elder"
+   "by": "Urist the Elder",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-co-pop-and-posts",
@@ -1908,7 +1912,8 @@
   },
   {
    "id": "lp-gs-captain-crush",
-   "text": "Rumours swirl that {citizen} has a crush on the militia captain and has been loitering near the barracks. The captain, off duty as ever, has not noticed. Friends say this is the most active the barracks has been all year."
+   "text": "Rumours swirl that {citizen} has a crush on the militia captain and has been loitering near the barracks. The captain, off duty as ever, has not noticed. Friends say this is the most active the barracks has been all year.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-gs-mayor-candidate",
@@ -2276,11 +2281,13 @@
   },
   {
    "id": "lp-cr-captain-on-duty",
-   "text": "Our report that the militia captain was 'on duty' was based on a sighting of him standing up. He was reaching for a mug. He remains off duty. We apologise to anyone who felt briefly protected."
+   "text": "Our report that the militia captain was 'on duty' was based on a sighting of him standing up. He was reaching for a mug. He remains off duty. We apologise to anyone who felt briefly protected.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-cr-militia-size",
-   "text": "We previously reported the militia as 'ten strong'. It has ten places. One is filled. The other nine are, as one reader put it, 'strong in spirit only'. We regret the arithmetic."
+   "text": "We previously reported the militia as 'ten strong'. It has ten places. One is filled. The other nine are, as one reader put it, 'strong in spirit only'. We regret the arithmetic.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-cr-mayor-elected",
@@ -2604,9 +2611,8 @@
   {
    "id": "lp-ob-militia-reserve",
    "text": "{deadname} has {cause}. A loyal {prof}, they signed up for the militia three times and were told each time that the squad was 'full', despite nine empty places. The captain will attend the funeral, off duty.",
-   "when": [
-    "recent_death"
-   ]
+   "when": ["recent_death"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-ob-mayor-violations",
@@ -3110,7 +3116,8 @@
   {
    "id": "lp-an-wed-captain-guest",
    "kind": "Marriages",
-   "text": "A wedding this week was attended by the full militia: the captain, seated. He was off duty, but the couple said it meant a great deal. The nine empty militia places were given chairs at the back, out of respect."
+   "text": "A wedding this week was attended by the full militia: the captain, seated. He was off duty, but the couple said it meant a great deal. The nine empty militia places were given chairs at the back, out of respect.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-an-wed-catacomb",
@@ -3271,7 +3278,8 @@
   {
    "id": "lp-an-anniv-captain",
    "kind": "Anniversaries",
-   "text": "The militia captain marks ten years in the post this week, all of them off duty. A small ceremony was held in the barracks. The captain attended, seated. He was given a new cushion and a medal for consistency."
+   "text": "The militia captain marks ten years in the post this week, all of them off duty. A small ceremony was held in the barracks. The captain attended, seated. He was given a new cushion and a medal for consistency.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-an-anniv-office",
@@ -3302,9 +3310,8 @@
    "id": "lp-an-anniv-war",
    "kind": "Anniversaries",
    "text": "This week marks another year of war with {enemy}. Neither side has done much. A small ceremony was held at the gate. The captain attended, off duty. {enemy} were not seen, which some consider a victory.",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-an-eng-barrel",
@@ -3683,7 +3690,8 @@
     "Nothing. I didn't want to wake him.",
     "He's a good dwarf. He's just very, very off duty.",
     "I brought him a mug. He accepted it. Our finest hour."
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-vp-refugees",
@@ -3833,7 +3841,8 @@
     "He stood up once. I missed it.",
     "In the barracks, beside nine empty places.",
     "Guarding us. Spiritually."
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lp-vp-execution-hammerer",

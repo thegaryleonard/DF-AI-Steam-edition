@@ -4039,9 +4039,9 @@
   },
   {
    "id": "t4-vp-food_low-2",
-   "q": "How do you feel about the larder these days?",
+   "q": "The food stockpile is running thin. How are you finding it?",
    "answers": [
-    "Honestly? The food stockpile is running thin.",
+    "Honestly? I try not to think about the larder.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should eat what you take and take only what you eat.",
     "My cat has opinions. I don't."
@@ -4065,9 +4065,9 @@
   },
   {
    "id": "t4-vp-food_ok-2",
-   "q": "How do you feel about the larder these days?",
+   "q": "The larder is in decent shape. How are you finding it?",
    "answers": [
-    "Honestly? The larder is in decent shape.",
+    "Honestly? I try not to think about the larder.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the farms planted all the same.",
     "My cat has opinions. I don't."
@@ -4091,9 +4091,9 @@
   },
   {
    "id": "t4-vp-food_high-2",
-   "q": "How do you feel about the kitchens these days?",
+   "q": "There are more prepared meals than mouths. How are you finding it?",
    "answers": [
-    "Honestly? There are more prepared meals than mouths.",
+    "Honestly? I try not to think about the kitchens.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should share a meal with a friend.",
     "My cat has opinions. I don't."
@@ -4117,9 +4117,9 @@
   },
   {
    "id": "t4-vp-drinks_low-2",
-   "q": "How do you feel about the cellar these days?",
+   "q": "The drink stockpile is low. How are you finding it?",
    "answers": [
-    "Honestly? The drink stockpile is low.",
+    "Honestly? I try not to think about the cellar.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should brewers to the stills, everyone else to the farms.",
     "My cat has opinions. I don't."
@@ -4143,9 +4143,9 @@
   },
   {
    "id": "t4-vp-drinks_ok-2",
-   "q": "How do you feel about the cellar these days?",
+   "q": "The cellar is well stocked. How are you finding it?",
    "answers": [
-    "Honestly? The cellar is well stocked.",
+    "Honestly? I try not to think about the cellar.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should drink, but leave some for the haulers.",
     "My cat has opinions. I don't."
@@ -4169,9 +4169,9 @@
   },
   {
    "id": "t4-vp-drinks_high-2",
-   "q": "How do you feel about the cellar these days?",
+   "q": "The barrels are stacked to the ceiling. How are you finding it?",
    "answers": [
-    "Honestly? The barrels are stacked to the ceiling.",
+    "Honestly? I try not to think about the cellar.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should walk to the cellar before you get thirsty, not after.",
     "My cat has opinions. I don't."
@@ -4195,9 +4195,9 @@
   },
   {
    "id": "t4-vp-no_meat-2",
-   "q": "How do you feel about the butcher's block these days?",
+   "q": "There is no meat or fish in the stores. How are you finding it?",
    "answers": [
-    "Honestly? There is no meat or fish in the stores.",
+    "Honestly? I try not to think about the butcher's block.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should the hunters and fishers are needed.",
     "My cat has opinions. I don't."
@@ -4221,9 +4221,9 @@
   },
   {
    "id": "t4-vp-has_meat-2",
-   "q": "How do you feel about the larder these days?",
+   "q": "There is meat and fish in the stores. How are you finding it?",
    "answers": [
-    "Honestly? There is meat and fish in the stores.",
+    "Honestly? I try not to think about the larder.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should thank the hunters and the fishers.",
     "My cat has opinions. I don't."
@@ -4247,9 +4247,9 @@
   },
   {
    "id": "t4-vp-no_fish-2",
-   "q": "How do you feel about the fishery these days?",
+   "q": "There is not a single fish in the stores. How are you finding it?",
    "answers": [
-    "Honestly? There is not a single fish in the stores.",
+    "Honestly? I try not to think about the fishery.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should send a fisher to the water.",
     "My cat has opinions. I don't."
@@ -4273,9 +4273,9 @@
   },
   {
    "id": "t4-vp-has_eggs-2",
-   "q": "How do you feel about the henhouse these days?",
+   "q": "There are eggs in the stores. How are you finding it?",
    "answers": [
-    "Honestly? There are eggs in the stores.",
+    "Honestly? I try not to think about the henhouse.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should thank a hen today.",
     "My cat has opinions. I don't."
@@ -4299,9 +4299,9 @@
   },
   {
    "id": "t4-vp-rain-2",
-   "q": "How do you feel about the surface these days?",
+   "q": "It is raining outside. How are you finding it?",
    "answers": [
-    "Honestly? It is raining outside.",
+    "Honestly? I try not to think about the surface.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep below, or bring a hood.",
     "My cat has opinions. I don't."
@@ -4325,9 +4325,9 @@
   },
   {
    "id": "t4-vp-snow-2",
-   "q": "How do you feel about the surface these days?",
+   "q": "Snow is falling outside. How are you finding it?",
    "answers": [
-    "Honestly? Snow is falling outside.",
+    "Honestly? I try not to think about the surface.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the gate clear and the boots dry.",
     "My cat has opinions. I don't."
@@ -4351,9 +4351,9 @@
   },
   {
    "id": "t4-vp-clear-2",
-   "q": "How do you feel about the sky these days?",
+   "q": "The sky is clear. How are you finding it?",
    "answers": [
-    "Honestly? The sky is clear.",
+    "Honestly? I try not to think about the sky.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should if you must go up, go now.",
     "My cat has opinions. I don't."
@@ -4377,9 +4377,9 @@
   },
   {
    "id": "t4-vp-spring-2",
-   "q": "How do you feel about the season these days?",
+   "q": "It is spring. How are you finding it?",
    "answers": [
-    "Honestly? It is spring.",
+    "Honestly? I try not to think about the season.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should plant the fields and watch the gate for migrants.",
     "My cat has opinions. I don't."
@@ -4403,9 +4403,9 @@
   },
   {
    "id": "t4-vp-summer-2",
-   "q": "How do you feel about the season these days?",
+   "q": "It is summer. How are you finding it?",
    "answers": [
-    "Honestly? It is summer.",
+    "Honestly? I try not to think about the season.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should harvest what is ripe and drink plenty.",
     "My cat has opinions. I don't."
@@ -4429,9 +4429,9 @@
   },
   {
    "id": "t4-vp-autumn-2",
-   "q": "How do you feel about the season these days?",
+   "q": "It is autumn. How are you finding it?",
    "answers": [
-    "Honestly? It is autumn.",
+    "Honestly? I try not to think about the season.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should bring in the harvest and check the barrels.",
     "My cat has opinions. I don't."
@@ -4455,9 +4455,9 @@
   },
   {
    "id": "t4-vp-winter-2",
-   "q": "How do you feel about the season these days?",
+   "q": "It is winter. How are you finding it?",
    "answers": [
-    "Honestly? It is winter.",
+    "Honestly? I try not to think about the season.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the stores full and the fires lit.",
     "My cat has opinions. I don't."
@@ -4481,9 +4481,9 @@
   },
   {
    "id": "t4-vp-pop_big-2",
-   "q": "How do you feel about the halls these days?",
+   "q": "The halls are crowded. How are you finding it?",
    "answers": [
-    "Honestly? The halls are crowded.",
+    "Honestly? I try not to think about the halls.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should be patient in the corridors.",
     "My cat has opinions. I don't."
@@ -4507,9 +4507,9 @@
   },
   {
    "id": "t4-vp-pop_small-2",
-   "q": "How do you feel about the fort these days?",
+   "q": "The fort is small and everyone knows everyone. How are you finding it?",
    "answers": [
-    "Honestly? The fort is small and everyone knows everyone.",
+    "Honestly? I try not to think about the fort.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should look after your neighbours, you have so few.",
     "My cat has opinions. I don't."
@@ -4533,9 +4533,9 @@
   },
   {
    "id": "t4-vp-pop_mid-2",
-   "q": "How do you feel about the fort these days?",
+   "q": "The fort is growing steadily. How are you finding it?",
    "answers": [
-    "Honestly? The fort is growing steadily.",
+    "Honestly? I try not to think about the fort.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should build bedrooms before they are needed.",
     "My cat has opinions. I don't."
@@ -4559,9 +4559,9 @@
   },
   {
    "id": "t4-vp-young_fort-2",
-   "q": "How do you feel about the fort these days?",
+   "q": "The fort is still young. How are you finding it?",
    "answers": [
-    "Honestly? The fort is still young.",
+    "Honestly? I try not to think about the fort.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should dig deep and build the basics first.",
     "My cat has opinions. I don't."
@@ -4585,9 +4585,9 @@
   },
   {
    "id": "t4-vp-old_fort-2",
-   "q": "How do you feel about the fort these days?",
+   "q": "The fort has seen more than a year. How are you finding it?",
    "answers": [
-    "Honestly? The fort has seen more than a year.",
+    "Honestly? I try not to think about the fort.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should tell the young ones the old stories.",
     "My cat has opinions. I don't."
@@ -4611,9 +4611,9 @@
   },
   {
    "id": "t4-vp-caverns-2",
-   "q": "How do you feel about the caverns these days?",
+   "q": "The caverns are open below. How are you finding it?",
    "answers": [
-    "Honestly? The caverns are open below.",
+    "Honestly? I try not to think about the caverns.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the cavern doors shut at night.",
     "My cat has opinions. I don't."
@@ -4637,9 +4637,9 @@
   },
   {
    "id": "t4-vp-deep-2",
-   "q": "How do you feel about the deep works these days?",
+   "q": "The fort reaches very deep. How are you finding it?",
    "answers": [
-    "Honestly? The fort reaches very deep.",
+    "Honestly? I try not to think about the deep works.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should mind the stairs on the way down.",
     "My cat has opinions. I don't."
@@ -4663,9 +4663,9 @@
   },
   {
    "id": "t4-vp-caravan_here-2",
-   "q": "How do you feel about the depot these days?",
+   "q": "Merchants are at the depot. How are you finding it?",
    "answers": [
-    "Honestly? Merchants are at the depot.",
+    "Honestly? I try not to think about the depot.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should bring your best goods and your hardest bargaining.",
     "My cat has opinions. I don't."
@@ -4689,9 +4689,9 @@
   },
   {
    "id": "t4-vp-no_caravan_here-2",
-   "q": "How do you feel about the depot these days?",
+   "q": "The depot is quiet. How are you finding it?",
    "answers": [
-    "Honestly? The depot is quiet.",
+    "Honestly? I try not to think about the depot.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should make goods now, so they are ready when the merchants come.",
     "My cat has opinions. I don't."
@@ -4715,9 +4715,9 @@
   },
   {
    "id": "t4-vp-peace-2",
-   "q": "How do you feel about the borders these days?",
+   "q": "The fort is at peace. How are you finding it?",
    "answers": [
-    "Honestly? The fort is at peace.",
+    "Honestly? I try not to think about the borders.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should train anyway; peace is a season, not a promise.",
     "My cat has opinions. I don't."
@@ -4741,9 +4741,9 @@
   },
   {
    "id": "t4-vp-at_war-2",
-   "q": "How do you feel about the borders these days?",
+   "q": "The fort is at war with {enemy}. How are you finding it?",
    "answers": [
-    "Honestly? The fort is at war with {enemy}.",
+    "Honestly? I try not to think about the borders.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the gate guarded and the militia drilled.",
     "My cat has opinions. I don't."
@@ -4767,9 +4767,9 @@
   },
   {
    "id": "t4-vp-has_military-2",
-   "q": "How do you feel about the militia these days?",
+   "q": "The fort has a militia. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a militia.",
+    "Honestly? I try not to think about the militia.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should feed the soldiers well.",
     "My cat has opinions. I don't."
@@ -4793,9 +4793,9 @@
   },
   {
    "id": "t4-vp-army_big-2",
-   "q": "How do you feel about the militia these days?",
+   "q": "The militia is large. How are you finding it?",
    "answers": [
-    "Honestly? The militia is large.",
+    "Honestly? I try not to think about the militia.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep them training in turns.",
     "My cat has opinions. I don't."
@@ -4819,9 +4819,9 @@
   },
   {
    "id": "t4-vp-no_military-2",
-   "q": "How do you feel about the defences these days?",
+   "q": "The fort has no militia. How are you finding it?",
    "answers": [
-    "Honestly? The fort has no militia.",
+    "Honestly? I try not to think about the defences.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should raise a squad before you need one.",
     "My cat has opinions. I don't."
@@ -4845,9 +4845,9 @@
   },
   {
    "id": "t4-vp-cats_many-2",
-   "q": "How do you feel about the cats these days?",
+   "q": "The fort has a great many cats. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a great many cats.",
+    "Honestly? I try not to think about the cats.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should watch where you step.",
     "My cat has opinions. I don't."
@@ -4871,9 +4871,9 @@
   },
   {
    "id": "t4-vp-herd_big-2",
-   "q": "How do you feel about the herds these days?",
+   "q": "The herds are large. How are you finding it?",
    "answers": [
-    "Honestly? The herds are large.",
+    "Honestly? I try not to think about the herds.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the pastures in good order.",
     "My cat has opinions. I don't."
@@ -4897,9 +4897,9 @@
   },
   {
    "id": "t4-vp-herd_small-2",
-   "q": "How do you feel about the herds these days?",
+   "q": "The fort keeps only a few animals. How are you finding it?",
    "answers": [
-    "Honestly? The fort keeps only a few animals.",
+    "Honestly? I try not to think about the herds.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should look after the ones we have.",
     "My cat has opinions. I don't."
@@ -4923,9 +4923,9 @@
   },
   {
    "id": "t4-vp-gems_many-2",
-   "q": "How do you feel about the gem stores these days?",
+   "q": "The gem stores are full. How are you finding it?",
    "answers": [
-    "Honestly? The gem stores are full.",
+    "Honestly? I try not to think about the gem stores.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep a few rough ones for strange moods.",
     "My cat has opinions. I don't."
@@ -4949,9 +4949,9 @@
   },
   {
    "id": "t4-vp-bars_low-2",
-   "q": "How do you feel about the forges these days?",
+   "q": "Metal bars are scarce. How are you finding it?",
    "answers": [
-    "Honestly? Metal bars are scarce.",
+    "Honestly? I try not to think about the forges.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should send the smelters ore and fuel.",
     "My cat has opinions. I don't."
@@ -4975,9 +4975,9 @@
   },
   {
    "id": "t4-vp-bars_many-2",
-   "q": "How do you feel about the forges these days?",
+   "q": "The bar stockpile is full. How are you finding it?",
    "answers": [
-    "Honestly? The bar stockpile is full.",
+    "Honestly? I try not to think about the forges.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should let the smiths make something grand.",
     "My cat has opinions. I don't."
@@ -5001,9 +5001,9 @@
   },
   {
    "id": "t4-vp-wood_low-2",
-   "q": "How do you feel about the woodpile these days?",
+   "q": "Wood is scarce. How are you finding it?",
    "answers": [
-    "Honestly? Wood is scarce.",
+    "Honestly? I try not to think about the woodpile.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should send the woodcutters out, carefully.",
     "My cat has opinions. I don't."
@@ -5027,9 +5027,9 @@
   },
   {
    "id": "t4-vp-wood_ok-2",
-   "q": "How do you feel about the woodpile these days?",
+   "q": "There is wood in the stores. How are you finding it?",
    "answers": [
-    "Honestly? There is wood in the stores.",
+    "Honestly? I try not to think about the woodpile.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should the carpenter is ready for orders.",
     "My cat has opinions. I don't."
@@ -5053,9 +5053,9 @@
   },
   {
    "id": "t4-vp-stone_glut-2",
-   "q": "How do you feel about the stone stockpile these days?",
+   "q": "There is far more stone than anyone needs. How are you finding it?",
    "answers": [
-    "Honestly? There is far more stone than anyone needs.",
+    "Honestly? I try not to think about the stone stockpile.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should build something big.",
     "My cat has opinions. I don't."
@@ -5079,9 +5079,9 @@
   },
   {
    "id": "t4-vp-thread_glut-2",
-   "q": "How do you feel about the thread stores these days?",
+   "q": "There is a mountain of thread. How are you finding it?",
    "answers": [
-    "Honestly? There is a mountain of thread.",
+    "Honestly? I try not to think about the thread stores.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should weave it before it tangles.",
     "My cat has opinions. I don't."
@@ -5105,9 +5105,9 @@
   },
   {
    "id": "t4-vp-seeds_many-2",
-   "q": "How do you feel about the seed bags these days?",
+   "q": "The seed stores are overflowing. How are you finding it?",
    "answers": [
-    "Honestly? The seed stores are overflowing.",
+    "Honestly? I try not to think about the seed bags.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should plant more fields.",
     "My cat has opinions. I don't."
@@ -5131,9 +5131,9 @@
   },
   {
    "id": "t4-vp-farms_many-2",
-   "q": "How do you feel about the farms these days?",
+   "q": "The fort has many farm plots. How are you finding it?",
    "answers": [
-    "Honestly? The fort has many farm plots.",
+    "Honestly? I try not to think about the farms.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should keep the farmers fed and rested.",
     "My cat has opinions. I don't."
@@ -5157,9 +5157,9 @@
   },
   {
    "id": "t4-vp-has_tavern-2",
-   "q": "How do you feel about the tavern these days?",
+   "q": "The fort has a tavern. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a tavern.",
+    "Honestly? I try not to think about the tavern.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should raise a mug with a stranger.",
     "My cat has opinions. I don't."
@@ -5183,9 +5183,9 @@
   },
   {
    "id": "t4-vp-has_temple-2",
-   "q": "How do you feel about the temple these days?",
+   "q": "The fort has a temple. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a temple.",
+    "Honestly? I try not to think about the temple.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should pray, meditate, or at least sit quietly.",
     "My cat has opinions. I don't."
@@ -5209,9 +5209,9 @@
   },
   {
    "id": "t4-vp-has_library-2",
-   "q": "How do you feel about the library these days?",
+   "q": "The fort has a library. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a library.",
+    "Honestly? I try not to think about the library.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should read something today.",
     "My cat has opinions. I don't."
@@ -5235,9 +5235,9 @@
   },
   {
    "id": "t4-vp-has_hospital-2",
-   "q": "How do you feel about the hospital these days?",
+   "q": "The fort has a hospital. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a hospital.",
+    "Honestly? I try not to think about the hospital.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should see the doctor when you are hurt, not after.",
     "My cat has opinions. I don't."
@@ -5261,9 +5261,9 @@
   },
   {
    "id": "t4-vp-has_catacombs-2",
-   "q": "How do you feel about the catacombs these days?",
+   "q": "The fort has catacombs for the dead. How are you finding it?",
    "answers": [
-    "Honestly? The fort has catacombs for the dead.",
+    "Honestly? I try not to think about the catacombs.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should visit the tombs and remember.",
     "My cat has opinions. I don't."
@@ -5287,9 +5287,9 @@
   },
   {
    "id": "t4-vp-has_jail-2",
-   "q": "How do you feel about the jail these days?",
+   "q": "The fort has a jail. How are you finding it?",
    "answers": [
-    "Honestly? The fort has a jail.",
+    "Honestly? I try not to think about the jail.",
     "Things could be worse. Things are usually worse.",
     "I'm told we should behave.",
     "My cat has opinions. I don't."

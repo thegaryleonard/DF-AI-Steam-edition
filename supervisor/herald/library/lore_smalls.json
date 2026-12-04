@@ -725,36 +725,26 @@
   {
    "id": "ls3-ad-041",
    "lines": [
-    [
-     "bk",
-     "One-Dwarf Militia Supply"
-    ],
-    [
-     "eng",
-     "UNIFORMS FOR TEN, WORN BY ONE"
-    ],
+    ["bk", "One-Dwarf Militia Supply"],
+    ["eng", "UNIFORMS FOR TEN, WORN BY ONE"],
     [
      "fine",
      "Our captain bundles: one full kit and nine empty hangers that salute when you walk by. Guaranteed 'Off duty' lustre."
     ]
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-ad-042",
    "lines": [
-    [
-     "bk",
-     "Off Duty Outfitters"
-    ],
-    [
-     "eng",
-     "LOUNGEWEAR FOR THE STANDING ARMY"
-    ],
+    ["bk", "Off Duty Outfitters"],
+    ["eng", "LOUNGEWEAR FOR THE STANDING ARMY"],
     [
      "fine",
      "Comfortable, padded and permanently relaxed. As worn by militias of one. Matching slippers for nine more feet."
     ]
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-ad-043",
@@ -1855,19 +1845,14 @@
   {
    "id": "ls3-ad-104",
    "lines": [
-    [
-     "bk",
-     "Captain's Company"
-    ],
-    [
-     "eng",
-     "A FRIEND FOR THE MILITIA OF ONE"
-    ],
+    ["bk", "Captain's Company"],
+    ["eng", "A FRIEND FOR THE MILITIA OF ONE"],
     [
      "fine",
      "Lonely captain? Nine empty places? We provide cardboard squadmates with excellent posture. They also refuse to train."
     ]
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-ad-105",
@@ -2459,19 +2444,14 @@
   {
    "id": "ls3-ad-138",
    "lines": [
-    [
-     "bk",
-     "Nine Empty Places Catering"
-    ],
-    [
-     "eng",
-     "LUNCH FOR TEN, EATEN BY ONE"
-    ],
+    ["bk", "Nine Empty Places Catering"],
+    ["eng", "LUNCH FOR TEN, EATEN BY ONE"],
     [
      "fine",
      "Our militia lunch packs are portioned for a full squad. The captain has never complained. He is very full."
     ]
-   ]
+   ],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-ad-139",
@@ -4112,7 +4092,8 @@
   {
    "id": "ls3-cl-113",
    "tag": "Wanted",
-   "text": "One captain's worth of friends. The militia is one dwarf and nine empty places. He has been 'Off duty' so long he owns a rocking chair."
+   "text": "One captain's worth of friends. The militia is one dwarf and nine empty places. He has been 'Off duty' so long he owns a rocking chair.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-cl-114",
@@ -4451,7 +4432,8 @@
   },
   {
    "id": "ls3-nt-031",
-   "text": "The militia is on duty. The militia is off duty. The militia is one dwarf. Check his face."
+   "text": "The militia is on duty. The militia is off duty. The militia is one dwarf. Check his face.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-nt-032",
@@ -4940,7 +4922,8 @@
   },
   {
    "id": "ls3-er-015",
-   "text": "Off duty since forever"
+   "text": "Off duty since forever",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-er-016",
@@ -5139,11 +5122,13 @@
   },
   {
    "id": "ls3-hw-016",
-   "text": "MILITIA, NINE PLACES: Join the captain, who is lonely, on a squad that is permanently 'Off duty'. Training not scheduled. Napping scheduled frequently."
+   "text": "MILITIA, NINE PLACES: Join the captain, who is lonely, on a squad that is permanently 'Off duty'. Training not scheduled. Napping scheduled frequently.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-hw-017",
-   "text": "SQUAD MORALE OFFICER: Keep the militia of one cheerful. Tasks: laughing at his jokes, saluting, being the other nine members when he counts."
+   "text": "SQUAD MORALE OFFICER: Keep the militia of one cheerful. Tasks: laughing at his jokes, saluting, being the other nine members when he counts.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-hw-018",
@@ -5590,7 +5575,8 @@
   },
   {
    "id": "ls3-ra-005",
-   "text": "A MILITIA OF ONE IS A LONELY MILITIA. {squad} has {n} spaces. {captain} has drawn faces on the empty helmets."
+   "text": "A MILITIA OF ONE IS A LONELY MILITIA. {squad} has {n} spaces. {captain} has drawn faces on the empty helmets.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "ls3-ra-006",

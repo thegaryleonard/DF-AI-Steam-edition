@@ -24,7 +24,10 @@ LORE |= ARC
 BASE |= LORE; IV |= LORE; BK |= LORE; RUMOR |= LORE; POL |= LORE; OG |= LORE
 # the topic-keyed Society Pages interview (library qa/qa_decks; filled by ivFacts() in overlay.html)
 QA = IV | set("a_prof a_prof_cap pop doing squad milskill trade_level skill_noun trade_title a_trade_title a_trade_title_cap deity2 kin2 child kids kids_cap "
-              "drinks thread herd meals".split())
+              "drinks thread herd meals "
+              # diplomacy and raids (ivFacts: envoys abroad/back, new contacts, raid reports)
+              "contact_civ contact_site envoy_back envoy envoy_site envoy_civ envoy_met envoy_title envoy_result "
+              "raid_site raid_civ raid_lost raid_verb raid_n".split())
 CONDS = set("has_past_fort at_war no_meat drinks_high drinks_low rain snow clear pop_big pop_small dogs_many cats farms_many stone_glut wood_low gems recent_death "
             "recent_mood recent_masterpiece recent_strike recent_promotion recent_migrants recent_caravan spring summer autumn winter "
             "peace food_low food_ok food_high drinks_ok has_meat meat_low no_fish has_eggs cats_many herd_big herd_small thread_glut cloth_ok "

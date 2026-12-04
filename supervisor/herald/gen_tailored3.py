@@ -145,7 +145,7 @@ PS_REPS = ["A beloved <animal> has died. It loved <spot> and was very good at <j
   "Every <animal> has a favourite spot. This one's was <spot>, which is now empty.", "The <animal> will be remembered for its <job>, its <sound>, and its excellent naps."]
 SL_HEADS = ["THE BUTCHER'S REPORT", "MEAT FOR THE LARDER", "A STRAY BECOMES SUPPER", "LARDER GAINS, NOBODY ASKS", "SAUSAGES TONIGHT", "THE CLEAVER FALLS"]
 SL_REPS = ["The butcher has been busy. The larder is fuller, and the fort has agreed not to ask which animal.", "A stray has been slaughtered for the kitchen. In a fort, nothing goes to waste.",
-  "Meat, fat and bone are on their way to the stockpiles. The cook is pleased; the cats are very pleased.", "The butcher reports a good day's work. Dinner reports are expected to be excellent.",
+  "Meat, fat and bone are on their way to the stockpiles. The cook is pleased; the fort's pets are very pleased.", "The butcher reports a good day's work. Dinner reports are expected to be excellent.",
   "A slaughter has added to the stores. The Herald will spare readers the details.", "Strays wander in and the kitchen sends them out as stew. It is the way of things."]
 SL_KICKS = ["Dinner is at the usual time.", "The butcher thanks you for your understanding.", "Bones to the craftsdwarves, please.", "Fat to the soap maker."]
 

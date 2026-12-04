@@ -122,7 +122,8 @@
     },
     {
      "id": "lo-no_meat-bodies-13",
-     "text": "Day {days}. The militia of one was asked to go hunting as a training exercise. The captain is still listed as 'Off duty' and the nine empty places did not volunteer either."
+     "text": "Day {days}. The militia of one was asked to go hunting as a training exercise. The captain is still listed as 'Off duty' and the nine empty places did not volunteer either.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lo-no_meat-bodies-14",
@@ -757,7 +758,8 @@
     },
     {
      "id": "lo-famine-bodies-16",
-     "text": "Day {days}. The militia of one has been ordered to defend the larder. The captain remains 'Off duty', which, in fairness, matches the larder's status."
+     "text": "Day {days}. The militia of one has been ordered to defend the larder. The captain remains 'Off duty', which, in fairness, matches the larder's status.",
+     "world": "The Enchanted Planes"
     }
    ],
    "ended_heads": [
@@ -1150,7 +1152,8 @@
     },
     {
      "id": "lo-rain-bodies-15",
-     "text": "Day {days}. The militia of one was ordered to patrol the surface in the rain. The captain remains 'Off duty', and the nine empty places stayed perfectly dry."
+     "text": "Day {days}. The militia of one was ordered to patrol the surface in the rain. The captain remains 'Off duty', and the nine empty places stayed perfectly dry.",
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lo-rain-bodies-16",
@@ -1336,9 +1339,8 @@
     {
      "id": "lo-snow-bodies-12",
      "text": "Since {since} it has snowed. The {enemy_race} armies of {enemy} were expected this season and have not come. Scholars credit the snow. The militia of one credits nothing, being off duty.",
-     "when": [
-      "at_war"
-     ]
+     "when": ["at_war"],
+     "world": "The Enchanted Planes"
     },
     {
      "id": "lo-snow-bodies-13",
@@ -1889,7 +1891,8 @@
   "invasion": [
    {
     "id": "lo-invasion-b1",
-    "text": "{entity} fell upon {site} under {hf}; our own militia of one was informed and remains off duty."
+    "text": "{entity} fell upon {site} under {hf}; our own militia of one was informed and remains off duty.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "lo-invasion-b2",
@@ -2283,7 +2286,8 @@
    },
    {
     "id": "lo-accept_peace_offer-b4",
-    "text": "The fighting between {entity} and {entity2} is done; their militias may now be off duty, like ours."
+    "text": "The fighting between {entity} and {entity2} is done; their militias may now be off duty, like ours.",
+    "world": "The Enchanted Planes"
    }
   ],
   "refuse_peace_offer": [
@@ -2435,7 +2439,8 @@
   },
   {
    "id": "lo-gossip-4",
-   "text": "The broker says {source} asked if the fortress still has 'the captain who is always off duty'. The captain, when told, took it as a compliment and went back to bed."
+   "text": "The broker says {source} asked if the fortress still has 'the captain who is always off duty'. The captain, when told, took it as a compliment and went back to bed.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lo-gossip-5",
@@ -2588,7 +2593,8 @@
   },
   {
    "id": "lo-gossip-37",
-   "text": "One guard swears the goblins of {site} have a militia of one too. 'Professional courtesy,' said our captain, from bed."
+   "text": "One guard swears the goblins of {site} have a militia of one too. 'Professional courtesy,' said our captain, from bed.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lo-gossip-38",

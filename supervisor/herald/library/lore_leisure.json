@@ -42,9 +42,8 @@
    {
     "id": "lz-hs-granite-militia",
     "text": "The militia needs nine more dwarves. You are one dwarf, Granite, but a very heavy one. Stand in the doorway and count as three.",
-    "when": [
-     "recent_migrants"
-    ]
+    "when": ["recent_migrants"],
+    "world": "The Enchanted Planes"
    },
    {
     "id": "lz-hs-granite-paperwork",
@@ -73,7 +72,8 @@
    },
    {
     "id": "lz-hs-slate-off-duty",
-    "text": "Like the militia, you are listed as Off duty this month. Unlike the militia, you will enjoy it. Lie flat. Be still. Be slate."
+    "text": "Like the militia, you are listed as Off duty this month. Unlike the militia, you will enjoy it. Lie flat. Be still. Be slate.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "lz-hs-slate-paperwork",
@@ -179,7 +179,8 @@
   "Hematite": [
    {
     "id": "lz-hs-hematite-militia-of-one",
-    "text": "The militia is one captain and nine empty places. Hematite, you are iron-willed. Fill a place. Any place. Stand in it and look stern."
+    "text": "The militia is one captain and nine empty places. Hematite, you are iron-willed. Fill a place. Any place. Stand in it and look stern.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "lz-hs-hematite-enemy",
@@ -599,7 +600,8 @@
    },
    {
     "id": "lz-hs-opal-off-duty",
-    "text": "Your militia captain is Off duty forever. You find this romantic. Write a ballad about it. It will be sung once, badly."
+    "text": "Your militia captain is Off duty forever. You find this romantic. Write a ballad about it. It will be sung once, badly.",
+    "world": "The Enchanted Planes"
    },
    {
     "id": "lz-hs-opal-mist-ring",
@@ -894,7 +896,8 @@
   {
    "id": "lz-jb-squad",
    "word": "SQUAD",
-   "clue": "One captain plus nine absences"
+   "clue": "One captain plus nine absences",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-jb-recruit",
@@ -2166,22 +2169,16 @@
   {
    "id": "lz-qz-militia-one",
    "q": "A militia of one captain and nine empty places is best described as:",
-   "options": [
-    "A squad",
-    "A captain",
-    "A crowd"
-   ],
-   "answer": 1
+   "options": ["A squad", "A captain", "A crowd"],
+   "answer": 1,
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-qz-off-duty",
    "q": "The militia schedule reads 'Off duty'. How long has it read that?",
-   "options": [
-    "Since yesterday",
-    "It just changed",
-    "Since founding"
-   ],
-   "answer": 2
+   "options": ["Since yesterday", "It just changed", "Since founding"],
+   "answer": 2,
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-qz-vacant-office",
@@ -2686,12 +2683,9 @@
   {
    "id": "lz-qz-captain-loneliness",
    "q": "What does a militia captain with no squad do in a siege?",
-   "options": [
-    "Leads a heroic charge alone",
-    "Files a complaint",
-    "Stays Off duty"
-   ],
-   "answer": 2
+   "options": ["Leads a heroic charge alone", "Files a complaint", "Stays Off duty"],
+   "answer": 2,
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-qz-refuse-climb",
@@ -2808,7 +2802,8 @@
   {
    "id": "lz-rd-militia-one",
    "q": "What do you call a militia of one?",
-   "a": "A captain with a lot of empty chairs."
+   "a": "A captain with a lot of empty chairs.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rd-militia-roll",
@@ -2823,7 +2818,8 @@
   {
    "id": "lz-rd-off-duty-2",
    "q": "Why did the goblins wait to attack until the militia was off duty?",
-   "a": "They didn't have to wait."
+   "a": "They didn't have to wait.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rd-mood-rough",
@@ -3100,7 +3096,8 @@
   {
    "id": "lz-rd-off-duty-3",
    "q": "Why is the captain the best-rested dwarf in the fort?",
-   "a": "His whole squad is off duty, and so is he."
+   "a": "His whole squad is off duty, and so is he.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rd-champion",
@@ -3264,7 +3261,8 @@
   {
    "id": "lz-adv-militia-one",
    "q": "Dear Urist, I am the militia captain. My squad has nine empty places and I am always Off duty. Do I still count as an army? — Captain of One",
-   "a": "You count as a captain, which is better than an army in some ways: no arguments. Train in the doorway where the goblins can see you."
+   "a": "You count as a captain, which is better than an army in some ways: no arguments. Train in the doorway where the goblins can see you.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-adv-militia-volunteer",
@@ -3342,9 +3340,8 @@
    "id": "lz-adv-enemy",
    "q": "Dear Urist, we are at war with {enemy}. My neighbor says not to worry. My neighbor is the militia captain, and he is always Off duty. — Nervous at the Gate",
    "a": "Worry a sensible amount. Learn where the drawbridge lever is. Learn who is allowed to pull it. Learn to be nicer to that dwarf.",
-   "when": [
-    "at_war"
-   ]
+   "when": ["at_war"],
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-adv-enemy-letter",
@@ -3452,7 +3449,8 @@
   {
    "id": "lz-adv-off-duty-captain",
    "q": "Dear Urist, I am the captain and my squad's schedule has said 'Off duty' for so long that I have forgotten what my sword looks like. — Rusting Captain",
-   "a": "Take it out once a week and introduce yourselves again. Practice on an armor stand. Goodness knows there are enough of them."
+   "a": "Take it out once a week and introduce yourselves again. Practice on an armor stand. Goodness knows there are enough of them.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-adv-throne-noble",
@@ -3696,33 +3694,23 @@
   {
    "id": "lz-rc-smoothing-souffle",
    "title": "Sixteen-Thousand-Wall Soufflé",
-   "ingredients": [
-    "eggs",
-    "cheese",
-    "a perfectly smooth bowl"
-   ],
-   "method": "Whip the eggs until smooth. Then smoother. The Overseer will queue fifteen thousand nine hundred and ninety-nine more soufflés. Make the first one beautiful."
+   "ingredients": ["eggs", "cheese", "a perfectly smooth bowl"],
+   "method": "Whip the eggs until smooth. Then smoother. The Overseer will queue fifteen thousand nine hundred and ninety-nine more soufflés. Make the first one beautiful.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rc-off-duty-flapjacks",
    "title": "Off-Duty Flapjacks",
-   "ingredients": [
-    "flour",
-    "milk",
-    "syrup",
-    "one militia captain, rested"
-   ],
-   "method": "Fry the flapjacks. Serve to the militia captain, who is off duty and therefore available. Serve nine more to his empty squad places. Eat those yourself."
+   "ingredients": ["flour", "milk", "syrup", "one militia captain, rested"],
+   "method": "Fry the flapjacks. Serve to the militia captain, who is off duty and therefore available. Serve nine more to his empty squad places. Eat those yourself.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rc-militia-rations",
    "title": "Militia-of-One Rations",
-   "ingredients": [
-    "one biscuit",
-    "one mug",
-    "nine plates, for show"
-   ],
-   "method": "Set ten places. Put the biscuit on the captain's plate. Leave the other nine as a gentle hint to anybody who walks past and might enlist."
+   "ingredients": ["one biscuit", "one mug", "nine plates, for show"],
+   "method": "Set ten places. Put the biscuit on the captain's plate. Leave the other nine as a gentle hint to anybody who walks past and might enlist.",
+   "world": "The Enchanted Planes"
   },
   {
    "id": "lz-rc-mayor-loaf",
