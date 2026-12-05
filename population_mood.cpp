@@ -316,6 +316,40 @@ static bool rough_retry(const std::string & key)
     return true;
 }
 
+// A specific-metal bar is still coming if a SmeltOre order or job for an
+// ore that yields it is pending, or a free bar of it exists. Sarvesh
+// "Singlequake"'s platinum mood got 5 platinum ores ordered, the bars went
+// to other jobs, and the "already ordered" key then hid the empty stock
+// until thirst 53000 (no re-order, and the re-order at urgency counted the
+// slot as handled, so the bar cheat never ran either).
+static bool metal_bar_coming(int32_t metal)
+{
+    auto yields = [metal](int32_t ore) -> bool
+    {
+        auto inorg = df::inorganic_raw::find(ore);
+        if (!inorg)
+            return false;
+        for (auto m : inorg->metal_ore.mat_index)
+            if (m == metal)
+                return true;
+        return false;
+    };
+    for (auto mo : world->manager_orders.all)
+        if (mo->job_type == job_type::SmeltOre && mo->mat_type == 0 && mo->amount_left > 0 && yields(mo->mat_index))
+            return true;
+    for (auto jl = world->jobs.list.next; jl; jl = jl->next)
+        if (jl->item && jl->item->job_type == job_type::SmeltOre && jl->item->mat_type == 0 && yields(jl->item->mat_index))
+            return true;
+    for (auto i : world->items.other[items_other_id::BAR])
+    {
+        auto & f = i->flags.bits;
+        if (i->getMaterial() == 0 && i->getMaterialIndex() == metal &&
+            !(f.forbid || f.in_job || f.trader || f.dump || f.garbage_collect || f.construction || f.in_building || f.owned))
+            return true;
+    }
+    return false;
+}
+
 static bool mood_urgent(df::unit *u, int32_t thirst)
 {
     if (u->counters2.thirst_timer > thirst)
@@ -1757,7 +1791,8 @@ void Population::update_moods(color_ostream & out)
             }
             if (!usable && ji->item_type == item_type::BAR && ji->mat_type == 0 && ji->mat_index >= 0 &&
                 !(holder && mood_urgent(u, MOOD_CHEAT_THIRST)) &&
-                !mood_warned.insert(who + "|barmat|" + std::to_string(idx)).second)
+                !mood_warned.insert(who + "|barmat|" + std::to_string(idx)).second &&
+                metal_bar_coming(ji->mat_index))
             {
                 // (once urgent, skip this so the cheat below can run: Onul's
                 // lead mood found no galena or alloy, yet this key marked the
@@ -1820,7 +1855,9 @@ void Population::update_moods(color_ostream & out)
                         ai.debug(out, stl_sprintf("[MOOD] %s needs %s bars: ordered %d %s smelted (%d%% yield) ", who.c_str(),
                             MaterialInfo(0, metal).toString().c_str(), want, MaterialInfo(0, best_ore).toString().c_str(), best_prob) + why.str());
                     }
-                    usable++;
+                    // once urgent, leave the slot open so the bar cheat below runs
+                    if (!(holder && mood_urgent(u, MOOD_CHEAT_THIRST)))
+                        usable++;
                 }
                 else
                 {
