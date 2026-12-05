@@ -227,7 +227,11 @@ probe that shows it, and what "fixed" looks like.
   checking at gamelog line 17384549. Probe: `grep -c "color amber cloth"`
   after that line ~0 (2 more from the 2 old jobs at 17384572-3), and cloths
   with a dye (thread improvement dye.mat_type ~= -1) rising from 0. Swap at
-  the next window (after 00:27 2026-12-05).
+  the next window (after 00:27 2026-12-05). Run 20 live result: order
+  validated+active, new jobs carry dye_color -1, 0 amber cancels after
+  17384573, first cloth dyed (0 -> 1 of 30, order 4 -> 2 left) within ~10
+  min; one "Needs 1 unused dyeable cloth" cancel (no colour) at 17385215.
+  Move to Done once the swapped plugin places a NEW dye order that works.
 
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
   18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
