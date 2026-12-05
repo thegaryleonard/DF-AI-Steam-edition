@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none open)
+
+### Answered
+
 - **Q4** The tavern mist machine at Chantedink sat over the tavern's well
   and pumped water out of the cistern below onto the tavern floor; 28 dwarves
   drowned in that cistern this year. I switched the mist machine off (by
@@ -44,10 +48,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   over a well. Should I (a) leave the mist off in this fort, (b) close the
   tavern's well for good (the hospital keeps its own well) and then turn the
   mist back on, or (c) something else? Meanwhile it stays off.
-  Answer:
-
-### Answered
-
+  Answer: thats hilarious. ya move the mist machine to a hallway so it does not pull from the well. I dont think anyone knows about that one. leave this forts mist generator off or use the power to reroute it to a new mist pump that isnt directly above a well.
+  Run 28: this fort's mist stays off (the owner's first option); the
+  generic rule (no mist ring over a well, hole or hatch, run 26) is in, and
+  "move it to a hallway" is FIX_PLAN 0d (re-site a stopped ring away from
+  wells). Also found: the tavern well itself drowns dwarves with the mist
+  off (2 more in 188), so tavern wells over deep water come out (0a).
 - **Q1** (delete ~170 old probe files on the game PC?) Answer: yes. Run 22
   deleted the 99 that were left (fortq*, h1-h17, mood*); one file of the
   loop's own (r22del.ps1) stays because this unattended session isn't

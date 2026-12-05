@@ -1654,7 +1654,26 @@ void Plan::build_dry_wells(color_ostream & out, std::ostream & os)
             continue;
         for (auto f : r->layout)
         {
-            if (f->type != layout_type::well || f->bld_id != -1 || f->ignore)
+            if (f->type != layout_type::well)
+                continue;
+            df::coord t = r->min + f->pos;
+            if (tavern_well_hazard(r, t))
+            {
+                // a built tavern well over deep water comes out (see
+                // tavern_well_hazard); floored tiles stop being a hazard
+                // because the shaft is closed at the top
+                auto tt = Maps::getTileType(t);
+                if (tt && ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) == tiletype_shape_basic::Floor)
+                {
+                    f->ignore = true;
+                    continue;
+                }
+                std::ostringstream why;
+                remove_tavern_well(out, r, f, t, why);
+                os << AI::describe_room(r) << ": " << why.str() << "\n";
+                continue;
+            }
+            if (f->bld_id != -1 || f->ignore)
                 continue;
             std::ostringstream why;
             bool ok = try_furnish(out, r, f, why);

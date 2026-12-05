@@ -174,6 +174,8 @@ public:
     bool furnish_room(color_ostream & out, room *r);
     bool try_furnish(color_ostream & out, room *r, furniture *f, std::ostream & reason);
     bool try_furnish_well(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason);
+    bool tavern_well_hazard(room *r, df::coord t);
+    bool remove_tavern_well(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason);
     bool try_furnish_archerytarget(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason);
     bool try_furnish_construction(color_ostream & out, df::construction_type ctype, df::coord t, std::ostream & reason);
     bool try_furnish_roller(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason);

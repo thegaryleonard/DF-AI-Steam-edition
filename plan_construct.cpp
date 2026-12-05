@@ -6,6 +6,7 @@
 #include "modules/Buildings.h"
 #include "modules/Job.h"
 #include "modules/Maps.h"
+#include "modules/Units.h"
 
 #include "df/block_square_event_material_spatterst.h"
 #include "df/building_archerytargetst.h"
@@ -567,8 +568,85 @@ bool Plan::try_furnish(color_ostream & out, room *r, furniture *f, std::ostream 
     return false;
 }
 
-bool Plan::try_furnish_well(color_ostream &, room *r, furniture *f, df::coord t, std::ostream & reason)
+// A well in a tavern over deep water is an open shaft in a room full of
+// brawling, sparring, dodging patrons: at Chantedink (187-188) 30 dwarves
+// drowned in the cistern straight under the tavern's well, deaths stopped
+// while the tile was filled and resumed when df-ai rebuilt the well. No well
+// in a tavern when any tile of the shaft below holds 4+ water.
+bool Plan::tavern_well_hazard(room *r, df::coord t)
 {
+    if (!r || r->type != room_type::location || r->location_type != location_type::tavern)
+        return false;
+    for (int16_t z = t.z - 1; z > t.z - 12 && z >= 0; z--)
+    {
+        df::coord c(t.x, t.y, z);
+        auto td = Maps::getTileDesignation(c);
+        if (!td)
+            break;
+        if (!td->bits.liquid_type && td->bits.flow_size >= 4)
+            return true;
+        auto tt = Maps::getTileType(c);
+        if (tt && ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Open)
+            break;
+    }
+    return false;
+}
+
+// Take an existing tavern well over deep water out (DestroyBuilding job, only
+// while nobody stands on or beside it, checked in the same tick) and floor
+// the shaft. The well furniture is ignored for good so "fix furniture" never
+// rebuilds it (it did once: the emergency fill of the tile was undone in
+// ~14000 ticks). Returns true once the tile is a floor.
+bool Plan::remove_tavern_well(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason)
+{
+    if (!f->ignore)
+    {
+        f->ignore = true;
+        ai.debug(out, "well skipped: deep water under a tavern, " + AI::describe_room(r));
+    }
+    df::building *b = f->bld_id != -1 ? df::building::find(f->bld_id) : nullptr;
+    if (!b)
+        b = Buildings::findAtTile(t);
+    if (b && b->getType() == building_type::Well)
+    {
+        for (auto j : b->jobs)
+        {
+            if (j->job_type == job_type::DestroyBuilding)
+            {
+                reason << "tavern well over deep water: waiting for it to be taken down";
+                return false;
+            }
+        }
+        for (auto u : world->units.active)
+        {
+            if (Units::isDead(u) || u->pos.z != t.z)
+                continue;
+            if (std::abs(u->pos.x - t.x) <= 1 && std::abs(u->pos.y - t.y) <= 1)
+            {
+                reason << "tavern well over deep water: someone stands at it";
+                return false;
+            }
+        }
+        Buildings::deconstruct(b);
+        ai.debug(out, stl_sprintf("well removed: tavern well over deep water at (%d, %d, %d)", t.x, t.y, t.z));
+        reason << "tavern well over deep water: taking it down";
+        return false;
+    }
+    f->bld_id = -1;
+    std::ostringstream why;
+    if (try_furnish_construction(out, construction_type::Floor, t, why))
+        return true;
+    reason << "tavern well over deep water: flooring the shaft: " << why.str();
+    return false;
+}
+
+bool Plan::try_furnish_well(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason)
+{
+    if (tavern_well_hazard(r, t))
+    {
+        remove_tavern_well(out, r, f, t, reason);
+        return false;
+    }
     // a well over a dry cistern is a bucket on a rope over nothing: build it
     // once there is water under it (user: "after the cistern has water in it")
     {

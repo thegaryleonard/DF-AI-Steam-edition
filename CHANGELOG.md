@@ -1,5 +1,7 @@
 # Unreleased
 
+- No well in a tavern over deep water: patrons fell down the open shaft and drowned in the cistern. df-ai no longer builds one there, and takes an existing one down (only while nobody stands beside it) and floors the shaft.
+
 - Trade: goods the haulers can't walk to (on a flooded cistern floor, in the execution pit's pen, in sealed cavern pockets) are no longer sent to the depot; they used to fill the caravan's stay with thousands of "Could not find path" cancels while the broker waited for them.
 - Mist generator: it is never placed over a well, channel, hatch or other hole in the tavern floor, and one that finds such a drain under it stops priming and says so on its status (a pump drawing through the tavern well lifted cistern water onto the floor, and dwarves ended up drowned in the cistern below).
 

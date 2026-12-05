@@ -31,6 +31,29 @@ probe that shows it, and what "fixed" looks like.
    Run 27: still to write. The 14:57 swap batch already holds (built, in the
    run 27 dll): dye-order migration (run 24), cistern hatch lock (run 25),
    trade reach filter (run 27). Write 0a, build, then swap all at once.
+   Run 28: 2 MORE drowned with the mist OFF (Lokum Elikerush, Speardwarf,
+   188-346261, after "Fill waterskin: Dangerous terrain"; Sodel Gildrite
+   188-367285), both bodies at 21,31,163 again: the well itself is the route
+   (likely a dodge/brawl into the open shaft; not seen). WRITTEN + BUILT
+   (not swapped: window opens 14:57, the 15:41 run swaps FIRST THING):
+   Plan::tavern_well_hazard (tavern location + any shaft tile with 4+
+   water) -> try_furnish_well refuses (f->ignore, "well skipped: deep
+   water under a tavern"); build_dry_wells (every 5th monitor_cistern)
+   takes a built one down with a DestroyBuilding job only while nobody
+   stands on/beside it (same tick), then floors the shaft through
+   try_furnish_construction; logs "well removed: tavern well over deep
+   water". The other wells (hospital 28,31,166; 28,31,169; 22,34,169) stay.
+   Live state: well 17673 still up; z166 reserve room 10..14,29..33 is 7/7
+   with inlet floodgate 13202 OPEN (by design?), tavern floor 1-2 water
+   (sum 61) with the pumps unpowered - "Dangerous terrain" cancels.
+   Probe after the swap: the two log lines, well 17673 gone, tile
+   21,31,166 a constructed floor, 0 DROWN deaths at the cistern.
+0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
+   fort's ring stays off (owner's option). Generic follow-up: when
+   dfai-mist reports a built ring "stopped, a drain on the tavern floor",
+   find a new drain-free site (corridor/hallway, find_drains clear) and
+   re-site the pumps there, re-using the windmill power line. Big build:
+   survey first, Lua only.
 
 99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
