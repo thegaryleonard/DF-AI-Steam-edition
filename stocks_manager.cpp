@@ -91,6 +91,20 @@ int32_t Stocks::count_manager_orders(color_ostream &, const df::manager_order_te
             mo->status.bits.validated = false;
             mo->status.bits.active = false;
         }
+        // Same for the art ids (run 24): orders placed before the create
+        // fix kept 0/0, which for Dye cloth means "amber cloth, amber dye".
+        // template_equals ignores art ids, so every new Dye cloth request
+        // merged into the old amber order and the create fix never took
+        // effect (310 "color amber cloth" cancels per ~24000 gamelog lines
+        // after it was built). Give them "any" (-1) and let DF re-check.
+        if (tmpl.art_specifier == df::job_art_specifier_type::None && mo->job_type == tmpl.job_type &&
+            mo->art_spec.type == df::job_art_specifier_type::None && mo->art_spec.id == 0 && mo->art_spec.subid == 0)
+        {
+            mo->art_spec.id = -1;
+            mo->art_spec.subid = -1;
+            mo->status.bits.validated = false;
+            mo->status.bits.active = false;
+        }
         if (template_equals(mo, &tmpl))
         {
             amount += mo->amount_left;

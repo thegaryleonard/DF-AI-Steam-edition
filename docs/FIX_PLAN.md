@@ -233,6 +233,12 @@ probe that shows it, and what "fixed" looks like.
    "Collect webs" 275, "Weave thread into silk" 269, "Weave yarn" 239 (plus
    the dye/plant ones waiting for the swap). Each is an order placed with no
    input: find the placer and gate it like 11b.
+16. **Leftover impossible stair mark + pit status text (run 24).**
+   25 "Carve downward staircase: Inappropriate dig square" cancels after
+   the pit fix (gamelog 17416710..17513722): find the writer of the
+   CarveDownwardStaircase at 17,27,175 (surface grass, designation priority
+   4000). `dfai-pit status` prints "not crushing, the remains of  lie
+   there" with an empty name.
 12. (run 18: cause found, see Waiting "Safety burrow never grew")
    **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
@@ -244,26 +250,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **Pit tore down its own cap (run 23, Lua, deployed 23:45).** Conflict
-  inside dfai-pit: 'cap' lays a floor over the miners' spur stair, and the
-  builder walking down the shaft stair to lay it counted as "shut in below",
-  so the pit deconstructed the unbuilt floor and went 'open' -> 'dig'; the
-  spur was open space by then, so 'dig' marked an impossible down stair there
-  every 300 ticks: 292 "Carve downward staircase: Inappropriate dig square"
-  cancels in the last ~43000 gamelog lines (~1.5 game years), status "1
-  tiles left" for good. Seen live: cap -> OPENING (Momuz, the floor's
-  builder, on the shaft stair) -> dig, twice. Fix: the reopen check counts
-  only dwarves who can't walk to the shaft stair's top (canWalkBetween);
-  designate() never marks open space; an open spur in 'dig' gets a
-  constructed down stair. Live after deploy: cap floor BUILT (58874), builder
-  walked up, phase crusher -> reseal ("taking the builders' stair out of the
-  shaft"); last impossible-stair cancel at gamelog line 17416710. Probe: `grep
-  -c "Carve downward staircase: Inappropriate"` after 17416710 ~0 (the other
-  source below aside), `dfai-pit status` reaching hatch/running.
-  Separate source still open: a CarveDownwardStaircase at 17,27,175 (surface
-  grass over soil wall, designation priority 4000 = a quickfort/script mark)
-  - find its writer.
 
 - **Holiday slab crew + slabs set outside (run 22, Lua, deployed).** Owner
   (Q3): keep slab making/engraving going during a holiday like the mood
@@ -283,8 +269,8 @@ probe that shows it, and what "fixed" looks like.
   EngraveSlab jobs getting workers, `dfai-ghost-watch status` "set outside"
   if halls are full.
 
-- **Process plants orders only took plant 0 (run 21, C++ built NOT
-  swapped, live orders fixed by hand).** Top gamelog cancels after line
+- **Process plants orders only took plant 0 (run 21, C++ SWAPPED run 24
+  09:05; live: both ProcessPlants orders -1/-1 after the swap).** Top gamelog cancels after line
   17384381 (~10000 lines): "Weave thread into cloth: Needs 1 unused
   collected plant thread" 294 and "Process plants: Needs unrotten
   processable plant" 132, with 0 plant thread and 272 pig-tail stacks in
@@ -324,6 +310,14 @@ probe that shows it, and what "fixed" looks like.
   Move to Done once the swapped plugin places a NEW dye order that works.
   Run 21: the old plugin placed amber order 2737 (45 amber cancels from
   gamelog 17390866); set to -1/-1 by hand again.
+  Run 24: SWAPPED 09:05 (md5 1944afc1), but 310 amber cancels in ~24000
+  gamelog lines before it, and after it the fixed plugin MERGED new
+  requests into the old amber order 3470 ("merged into order #3470", 3x in
+  185-186): template_equals ignores art ids, so the create fix never shows.
+  Built (NOT swapped; window after ~15:05): count_manager_orders migrates
+  OneTime orders of the same job with art type None and ids 0/0 to -1/-1 +
+  recheck. Live: 3470 fixed by hand (baseline gamelog 17516529). Probe:
+  `grep -c "color amber cloth"` after 17516529 ~0; dyed cloths > 0.
 
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
   18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
@@ -340,8 +334,7 @@ probe that shows it, and what "fixed" looks like.
   conditions only while an order is "checking". Live: reset order 2054 to
   checking by hand (Lua, what `orders recheck` does) -> validated true,
   active false, 0 MakeRawGlass jobs over 8 checks (ticks 292198..302189).
-  Part 2 (built, swap at the next window after 00:27 2026-12-05): the hold
-  also resets active/validated. Probe: `grep -c "raw green glass"` in
+  Part 2 (SWAPPED run 24, 09:05): the hold also resets active/validated. Probe: `grep -c "raw green glass"` in
   gamelog after line 17377597 stays ~0; at the next mood needing raw glass
   in a sandless fort, no order placed (cheat only).
 
@@ -415,6 +408,13 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Pit tore down its own cap (run 23 -> run 24): "Carve downward staircase:
+  Inappropriate dig square" 292 per ~43000 gamelog lines before -> 25 in
+  the ~97000 lines after the fix (likely the separate 17,27,175 mark, now
+  Open 16); `dfai-pit status` reached "running: 4 in the pen alive, 16
+  items crushed, 693 dropped down the chute" (was stuck "1 tiles left").
+  Its status text says "the remains of  lie there" with an empty name: small
+  bug, noted in Open 16.
 - Safety burrow never grew (run 18, swapped run 19 -> run 21): the next
   civilian alert (troll, 179-02-22..03-11, 17 days) logged 0 "Store item
   in bin: Drop-off inaccessible" cancels in the whole gamelog after the
