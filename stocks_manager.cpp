@@ -80,6 +80,17 @@ int32_t Stocks::count_manager_orders(color_ostream &, const df::manager_order_te
         // a 67-dwarf fort ran dry.
         if (mo->frequency != workquota_frequency_type::OneTime)
             continue;
+        // Orders placed before the (-1, 0) fix in add_manager_order (below)
+        // ask for material index 0 = the world's first plant/inorganic and
+        // can never be worked: give them "any material" and let DF re-check
+        // them, so they match the fixed template again instead of sitting
+        // beside a duplicate forever.
+        if (mo->mat_type == -1 && mo->mat_index == 0 && tmpl.mat_type == -1 && tmpl.mat_index == -1 && mo->job_type == tmpl.job_type)
+        {
+            mo->mat_index = -1;
+            mo->status.bits.validated = false;
+            mo->status.bits.active = false;
+        }
         if (template_equals(mo, &tmpl))
         {
             amount += mo->amount_left;
@@ -177,11 +188,25 @@ void Stocks::add_manager_order(color_ostream & out, const df::manager_order_temp
     add_manager_order(out, tmpl, amount, discard);
 }
 
-void Stocks::add_manager_order(color_ostream & out, const df::manager_order_template & tmpl, int32_t amount, std::ostream & reason, int32_t min_topup)
+void Stocks::add_manager_order(color_ostream & out, const df::manager_order_template & tmpl_in, int32_t amount, std::ostream & reason, int32_t min_topup)
 {
     if (amount <= 0)
     {
         return;
+    }
+
+    // manager_order_template's constructor sets mat_type -1 but mat_index 0
+    // (and the art ids 0), so every template built without an explicit
+    // mat_index asks for material index 0 = the FIRST plant/inorganic of the
+    // world. A Process plants order built that way (the cloth and strange
+    // mood paths) only accepted plant 0 (single-grain wheat): 274 stacks of
+    // pig tails sat in barrels while its jobs were cancelled "Needs unrotten
+    // processable plant" 132 times per ~10000 gamelog lines and blocked all
+    // four farmer's workshops. DF's own default for "any material" is -1.
+    df::manager_order_template tmpl = tmpl_in;
+    if (tmpl.mat_type == -1 && tmpl.mat_index == 0)
+    {
+        tmpl.mat_index = -1;
     }
 
     int32_t already_queued = count_manager_orders(out, tmpl);

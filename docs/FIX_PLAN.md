@@ -215,6 +215,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Process plants orders only took plant 0 (run 21, C++ built NOT
+  swapped, live orders fixed by hand).** Top gamelog cancels after line
+  17384381 (~10000 lines): "Weave thread into cloth: Needs 1 unused
+  collected plant thread" 294 and "Process plants: Needs unrotten
+  processable plant" 132, with 0 plant thread and 272 pig-tail stacks in
+  barrels/pots (all suitable and reachable per isSuitableItem/Material).
+  Cause: manager_order_template's ctor sets mat_type -1 but mat_index 0, and
+  the cloth path (stocks_queue.cpp, `proc`) and the mood path build fresh
+  templates, so their ProcessPlants orders asked for material index 0 =
+  SINGLE-GRAIN_WHEAT; all 4 farmer's workshops held 5 stuck jobs each, so
+  the good -1/-1 order 2318 (27 left since 177-02) never got a slot. Fix
+  (stocks_manager.cpp): add_manager_order turns (-1, 0) into (-1, -1), and
+  count_manager_orders migrates old (-1, 0) orders of the same job type.
+  Live (baseline gamelog 17394862): orders 2170/2809/2859 + 4 jobs set to
+  -1 -> within ~5 min plant thread 0 -> 7, weave order 2397 3 -> 2 left, 0
+  "processable plant" cancels. The OLD plugin re-places a (-1, 0) order
+  each pass (2859, then 2865, left as is to absorb merges): the swap's
+  migration should fix it. Probe after the swap (window after 00:27
+  2026-12-05): no ProcessPlants order with mat_index 0, `grep -c
+  "processable plant"` and "collected plant thread" cancels ~0 per 5000
+  lines, plant thread / plant cloth rising.
+
 - **Dye cloth orders asked for amber dye (run 20, C++ built NOT swapped,
   live order fixed by hand).** Top gamelog cancel at Chantedink: "Dye cloth:
   Needs 1 unused dyeable color amber cloth" 380 per ~20000 lines, with 16
@@ -232,6 +254,8 @@ probe that shows it, and what "fixed" looks like.
   17384573, first cloth dyed (0 -> 1 of 30, order 4 -> 2 left) within ~10
   min; one "Needs 1 unused dyeable cloth" cancel (no colour) at 17385215.
   Move to Done once the swapped plugin places a NEW dye order that works.
+  Run 21: the old plugin placed amber order 2737 (45 amber cancels from
+  gamelog 17390866); set to -1/-1 by hand again.
 
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
   18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
@@ -252,22 +276,6 @@ probe that shows it, and what "fixed" looks like.
   also resets active/validated. Probe: `grep -c "raw green glass"` in
   gamelog after line 17377597 stays ~0; at the next mood needing raw glass
   in a sandless fort, no order placed (cheat only).
-
-- **Safety burrow never grew (run 18; SWAPPED run 19, 2026-12-04 18:27,
-  dll md5 876ab331..., Planning complete stayed 8; live burrow repaired by
-  hand in run 18).** Open 12's cause: civilian_alert re-runs `burrow tiles
-  flood-add` from the dining hall each alert, but DFHack's flood stops at
-  tiles already in the burrow and the seed is in it, so it added 0 tiles
-  (tested live: 18140 -> 18140). The burrow stayed the size of the first
-  alert (169, 16 dwarves): 148 of 248 stockpiles outside it at 119 dwarves.
-  Two 3-day alerts in 176 (troll; 05-19, 06-02) logged 10680 "Store item in
-  bin: Drop-off inaccessible" + 298 "Dump item" cancels in ~12700 gamelog
-  lines, and 8 dwarves got thirsty/hungry enough for a drink break. Fix:
-  `Burrows::clearTiles(safety)` before the flood (population_military.cpp).
-  Live: cleared + re-flooded from the hall with the same z trim and food
-  piles (Lua, 0.14 s) -> stockpiles inside 97 -> 244 of 249. Swap at the
-  next window (after 18:24 2026-12-04). Probe at the next alert: "Drop-off
-  inaccessible" cancels per alert day (before ~1800/day).
 
 - **Corpse dumping vs mood release, take 2 (run 16; SWAPPED run 19,
   2026-12-04 18:27).** (Tekkud's surgeon mood 177-03-12..17 on the OLD
@@ -339,6 +347,10 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Safety burrow never grew (run 18, swapped run 19 -> run 21): the next
+  civilian alert (troll, 179-02-22..03-11, 17 days) logged 0 "Store item
+  in bin: Drop-off inaccessible" cancels in the whole gamelog after the
+  run-19 baseline 17377597 (before: 10680 in two 3-day alerts).
 - Instrument piece orders with a raw the fort lacks (run 17 -> run 18):
   gamelog after the run-17 baseline (21700 lines): 46 "Make lashed case:
   Needs sand" and 41 "Make istrath pipes: Needs clay boulders" cancels, all

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Work orders: orders df-ai places for "any material" (plant processing in particular) really take any material now; they used to ask for the world's first plant only, so plant processing never ran, pig tails piled up unused and all the farmer's workshops sat on jobs that were cancelled again and again.
+
 - Clothing: Dye cloth orders now take any dye instead of asking for amber dye nobody had; they were picked up and cancelled hundreds of times a year and no cloth was ever dyed.
 
 - Strange moods: raw glass is only ordered when the fort has sand, and any raw glass order left waiting with no sand now holds until sand arrives, instead of being picked up and cancelled every day (a glassmaker's leftover order was cancelled hundreds of times).
