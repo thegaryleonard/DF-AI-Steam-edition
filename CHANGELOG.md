@@ -1,5 +1,7 @@
 # Unreleased
 
+- Strange moods: raw glass is only ordered when the fort has sand, and any raw glass order left waiting with no sand now holds until sand arrives, instead of being picked up and cancelled every day (a glassmaker's leftover order was cancelled hundreds of times).
+
 - Civilian alerts: the Safety burrow is rebuilt from scratch at each alert, so it grows with the fort (a re-flood used to add nothing, leaving most stockpiles outside it and civilians cancelling thousands of hauling jobs).
 
 - The instrument collection no longer orders instruments whose parts need sand or clay the fort does not have, and an order already placed for such a part now waits for the material instead of being cancelled over and over (a glass instrument case was cancelled about 70 times per few game days and stalled the whole collection).

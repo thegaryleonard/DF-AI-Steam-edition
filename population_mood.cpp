@@ -19,6 +19,10 @@
 #include "df/building_workshopst.h"
 #include "df/building_furnacest.h"
 #include "df/furnace_type.h"
+#include "df/manager_order.h"
+#include "df/manager_order_condition_item.h"
+#include "df/logic_condition_type.h"
+#include "df/tool_uses.h"
 
 #include "modules/Buildings.h"
 #include "modules/Maps.h"
@@ -334,8 +338,77 @@ static bool mood_urgent(df::unit *u, int32_t thirst)
 // unit id -> abs tick its mood was first seen with no workshop claimed
 static std::map<int32_t, int32_t> mood_unclaimed_since;
 
+// Raw glass needs a sand-bearing item at a glass furnace. With no sand in
+// the fort a MakeRawGlass order can never run, yet DF keeps posting its job
+// and a dwarf walks to the furnace and cancels it ("Needs sand-bearing item")
+// every day: Chantedink's leftover order from Erush's glassmaker mood logged
+// 10-40 cancels per 2000 gamelog lines for months. Hold such orders with a
+// manager-order item condition (at least N sand), so DF only posts the job
+// once sand exists. Never erases an order.
+static bool fort_has_sand()
+{
+    for (auto i : world->items.other[items_other_id::POWDER_MISC])
+    {
+        MaterialInfo pm(i);
+        if (pm.inorganic && pm.inorganic->flags.is_set(inorganic_flags::SOIL_SAND))
+            return true;
+    }
+    return false;
+}
+
+static int hold_rawglass_orders()
+{
+    if (fort_has_sand())
+        return 0;
+    int n = 0;
+    for (auto o : world->manager_orders.all)
+    {
+        if (o->job_type != job_type::MakeRawGlass || o->amount_left <= 0)
+            continue;
+        bool held = false;
+        for (auto c : o->item_conditions)
+            if (c->flags1.bits.sand_bearing)
+                held = true;
+        // DF checks conditions only while an order is "checking": an order
+        // already active keeps posting its job (seen live: condition added,
+        // jobs kept coming). Send it back to checking like DFHack's
+        // `orders recheck`; DF then re-validates and leaves it inactive.
+        if (held)
+        {
+            if (o->status.bits.active)
+            {
+                o->status.bits.active = false;
+                o->status.bits.validated = false;
+                n++;
+            }
+            continue;
+        }
+        auto c = df::allocate<df::manager_order_condition_item>();
+        c->compare_type = logic_condition_type::AtLeast;
+        c->compare_val = 1;
+        c->item_type = item_type::POWDER_MISC;
+        c->item_subtype = -1;
+        c->mat_type = -1;
+        c->mat_index = -1;
+        c->flags1.bits.sand_bearing = 1;
+        c->metal_ore = -1;
+        c->min_dimension = -1;
+        c->reaction_id = -1;
+        c->has_tool_use = tool_uses::NONE;
+        c->dye_color = -1;
+        o->item_conditions.push_back(c);
+        o->status.bits.active = false;
+        o->status.bits.validated = false;
+        n++;
+    }
+    return n;
+}
+
 void Population::update_moods(color_ostream & out)
 {
+    if (int held = hold_rawglass_orders())
+        ai.debug(out, stl_sprintf("[MOOD] held %d raw glass order(s) until the fort has sand", held));
+
     for (auto u : world->units.active)
     {
         if (!Units::isCitizen(u) || !is_strange_mood(u->mood))
@@ -1092,6 +1165,7 @@ void Population::update_moods(color_ostream & out)
                 }
             }
             if (!usable && ji->item_type == item_type::ROUGH && ji->mat_type >= 3 && ji->mat_type <= 5 &&
+                fort_has_sand() &&
                 mood_warned.insert(who + "|rawglass|" + std::to_string(idx)).second)
             {
                 // Raw glass (green/clear/crystal), not a gem: mining gem veins
@@ -1112,16 +1186,7 @@ void Population::update_moods(color_ostream & out)
                 // for the thirst cheat only starves the dwarf: Oddom
                 // "Blockadegorge" (crafter mood) sat a month at hunger 57800
                 // behind an unfillable green glass order. Cheat at once.
-                rawglass_hopeless = true;
-                for (auto i : world->items.other[items_other_id::POWDER_MISC])
-                {
-                    MaterialInfo pm(i);
-                    if (pm.inorganic && pm.inorganic->flags.is_set(inorganic_flags::SOIL_SAND))
-                    {
-                        rawglass_hopeless = false;
-                        break;
-                    }
-                }
+                rawglass_hopeless = !fort_has_sand();
             }
             if (!usable && holder && (mood_urgent(u, MOOD_CHEAT_THIRST) || rawglass_hopeless) &&
                 (ji->item_type == item_type::ROUGH || ji->item_type == item_type::WOOD))

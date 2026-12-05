@@ -215,8 +215,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Safety burrow never grew (run 18, C++ built, NOT swapped; live burrow
-  repaired by hand).** Open 12's cause: civilian_alert re-runs `burrow tiles
+- **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
+  18:27, part 2 built NOT swapped).** Erush's glassmaker mood (cheated
+  176-12-10) left MakeRawGlass order 2054; with no sand in the fort DF
+  posted its job and a dwarf cancelled it "Needs sand-bearing item" 10-40
+  times per 2000 gamelog lines for months (Open 11a). Part 1
+  (population_mood.cpp): raw glass is ordered only when sand exists, and
+  `hold_rawglass_orders` gives any no-sand MakeRawGlass order an item
+  condition (POWDER_MISC + flags1.sand_bearing, at least 1) - logged
+  "[MOOD] held 1 raw glass order(s)" at 177-08-24, but the order stayed
+  ACTIVE and jobs kept coming (31 cancels in ~1900 lines): DF checks
+  conditions only while an order is "checking". Live: reset order 2054 to
+  checking by hand (Lua, what `orders recheck` does) -> validated true,
+  active false, 0 MakeRawGlass jobs over 8 checks (ticks 292198..302189).
+  Part 2 (built, swap at the next window after 00:27 2026-12-05): the hold
+  also resets active/validated. Probe: `grep -c "raw green glass"` in
+  gamelog after line 17377597 stays ~0; at the next mood needing raw glass
+  in a sandless fort, no order placed (cheat only).
+
+- **Safety burrow never grew (run 18; SWAPPED run 19, 2026-12-04 18:27,
+  dll md5 876ab331..., Planning complete stayed 8; live burrow repaired by
+  hand in run 18).** Open 12's cause: civilian_alert re-runs `burrow tiles
   flood-add` from the dining hall each alert, but DFHack's flood stops at
   tiles already in the burrow and the seed is in it, so it added 0 tiles
   (tested live: 18140 -> 18140). The burrow stayed the size of the first
@@ -230,8 +249,9 @@ probe that shows it, and what "fixed" looks like.
   next window (after 18:24 2026-12-04). Probe at the next alert: "Drop-off
   inaccessible" cancels per alert day (before ~1800/day).
 
-- **Corpse dumping vs mood release, take 2 (run 16, C++ built, NOT
-  swapped).** Run 12's guard counted a job item as filled once ANY item was
+- **Corpse dumping vs mood release, take 2 (run 16; SWAPPED run 19,
+  2026-12-04 18:27).** (Tekkud's surgeon mood 177-03-12..17 on the OLD
+  plugin showed the churn again: 25+ "[MOOD] released ... [bone]" passes.) Run 12's guard counted a job item as filled once ANY item was
   attached: Ablel's bone carver ("[bone] [body_part] x3", 174-02-13..16)
   got 1 bone, the guard switched off, and Stocks::update_corpses re-dumped
   7-8 skeletons twice a game day while the mood pass released them (10
