@@ -37,7 +37,14 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- (none right now)
+- **Q4** The tavern mist machine at Chantedink sat over the tavern's well
+  and pumped water out of the cistern below onto the tavern floor; 28 dwarves
+  drowned in that cistern this year. I switched the mist machine off (by
+  disconnecting its gear directly, no lever) and new forts won't place it
+  over a well. Should I (a) leave the mist off in this fort, (b) close the
+  tavern's well for good (the hospital keeps its own well) and then turn the
+  mist back on, or (c) something else? Meanwhile it stays off.
+  Answer:
 
 ### Answered
 

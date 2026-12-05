@@ -64,6 +64,36 @@ local function free_floor(x, y, z)
     return shape(x, y, z) == Sh.FLOOR and f and not f.hidden and not dfhack.buildings.findAtTile(xyz2pos(x, y, z))
 end
 
+-- A drain on the tavern floor under the ring (a well, channel, hatch, floor
+-- grate or a stair down) kills: the ring's falling water runs into it, the
+-- pump over it draws from whatever is below, and the current sweeps dwarves
+-- down (Chantedink 187: 27 drowned in the cistern under the tavern's well,
+-- which sat under a pump intake beside a statue). The ring's floor must be
+-- sealed: no site with a drain within DRAIN_MARGIN tiles, and a built ring
+-- that finds one stops priming and says so.
+local DRAIN_MARGIN = 2
+local DRAIN_BLD = {[df.building_type.Well] = 'well', [df.building_type.Hatch] = 'hatch',
+    [df.building_type.GrateFloor] = 'floor grate', [df.building_type.BarsFloor] = 'floor bars'}
+local function drain_at(x, y, z)
+    local s = shape(x, y, z)
+    local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+    local what = b and DRAIN_BLD[b:getType()]
+    if what then return what end
+    if s == Sh.EMPTY then return 'hole' end
+    if s == Sh.STAIR_DOWN or s == Sh.STAIR_UPDOWN then return 'stair down' end
+    if s == Sh.RAMP_TOP then return 'ramp down' end
+end
+function find_drains(rx, ry, z)
+    local out = {}
+    for x = rx - DRAIN_MARGIN, rx + 7 + DRAIN_MARGIN do
+        for y = ry - DRAIN_MARGIN, ry + 7 + DRAIN_MARGIN do
+            local what = drain_at(x, y, z)
+            if what then out[#out + 1] = ('%s at %d,%d,%d'):format(what, x, y, z) end
+        end
+    end
+    return out
+end
+
 -- the public tavern's zones (dfai-build knows which is public)
 local function tavern_zones()
     local ok, B = pcall(reqscript, 'dfai-build')
@@ -84,6 +114,7 @@ local function ring_site()
                 local ok = true
                 for _, h in ipairs(HOLES) do if not free_floor(ox + h[1], oy + h[2], z) then ok = false break end end
                 ok = ok and free_floor(ox + STAIR[1], oy + STAIR[2], z)
+                ok = ok and #find_drains(ox, oy, z) == 0
                 if ok then
                     for x = ox + CHAMBER[1], ox + CHAMBER[3] do
                         for y = oy + CHAMBER[2], oy + CHAMBER[4] do if not rock(x, y, z + 1) then ok = false break end end
@@ -414,6 +445,20 @@ local function step(s)
     if p.phase ~= 'dig' and p.phase ~= 'shaft' and repair_inlet(p) then
         s.tries = 0
         return 'mist generator: the drive axle crossed the pump ring; re-routing it in from the shaft side and rebuilding the ring'
+    end
+    if p.phase ~= 'dig' and p.phase ~= 'shaft' then
+        local drains = find_drains(p.ring.x, p.ring.y, p.ring.z)
+        if #drains > 0 then
+            p.drain = drains[1]
+            local z = pond_zone(p)
+            if z then dfhack.buildings.deconstruct(z) end   -- never bucket more water toward a drain
+            local cur = power(p)
+            if cur > 0 then
+                return ('mist generator: UNSAFE, running over a drain (%s; %d in all): its current sweeps dwarves down. Stop the pumps and seal the floor'):format(drains[1], #drains)
+            end
+            return ('mist generator: stopped, a drain on the tavern floor under it (%s; %d in all) would sweep dwarves down; seal it before it runs again'):format(drains[1], #drains)
+        end
+        p.drain = nil
     end
     local tries = s.tries or 0
     s.tries = tries + 1

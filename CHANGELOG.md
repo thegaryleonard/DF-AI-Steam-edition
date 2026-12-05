@@ -1,5 +1,7 @@
 # Unreleased
 
+- Mist generator: it is never placed over a well, channel, hatch or other hole in the tavern floor, and one that finds such a drain under it stops priming and says so on its status (a pump drawing through the tavern well lifted cistern water onto the floor, and dwarves ended up drowned in the cistern below).
+
 - Wells: once the well cistern holds water, df-ai locks the hatch over the cistern's access stair (it was left open, and two dwarves drowned on that stair).
 
 - Dye cloth: old orders that asked for amber cloth are switched to any colour too (new requests were being added onto the old amber order, so the earlier fix never showed).

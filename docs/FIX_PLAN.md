@@ -7,6 +7,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+0a. **(TOP, C++ at the next swap window after 14:57) Tavern wells over the
+   deep cistern drown dwarves (Chantedink 187: 28 DROWN deaths, 182 -> 156
+   citizens).** Bodies cluster at 20-22,30-32,163, the cistern bottom straight
+   under well 21,31,166 in the public tavern (the tavern room 18..24,28..34 is
+   also the cistern's well room); water under it is 7/7 three levels deep.
+   The Discord session filled that well tile at ~t160k (deaths stopped), but
+   df-ai saw the well gone ("fix furniture well", 187-06-03) and rebuilt it
+   (well 17673, 187-06-06): try_furnish_well only checks for water below, and
+   building a well re-opens the tile. Deaths resumed at t225k (7 more). Two
+   writers on one tile = a system conflict. Fix (plan_construct.cpp
+   try_furnish_well + plan_task.cpp checkroom): never build a well in a
+   tavern/meeting room when the water under it is deeper than 3 (set
+   f->ignore, log "well skipped: deep water under a tavern"); an existing such
+   well is deconstructed and a constructed floor is ordered on its tile (real
+   jobs, only when nobody stands on the 8 tiles around it), keeping at least
+   one working well in the fort (hospital well 28,31 in its own room). Also
+   the second well at 12,33 (filled by the Discord session) must stay
+   ignored. Probe: `ai` wells report "(ignored)", 0 DROWN deaths at the
+   cistern, df-ai.log has no new "cistern: well ordered" for the tavern.
+   Note: the 29 bodies in the cistern can't be buried (7/7 water); memorial
+   slabs are being engraved for them (gamelog), watch the ghost count.
+
 99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
@@ -251,8 +273,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Mist ring over a drain (run 26, Lua deployed; Chantedink's ring stopped
+  by hand).** dfai-mist's ring at 18,29 (z166 tavern, pumps at z167) had a
+  pump intake (ScrewPump 13582, FromWest, intake 21,31) straight over the
+  tavern well 21,31: it lifted cistern water onto the tavern floor through
+  the well hole, and strong flow moves dwarves (DF wiki, Water: "If the flow
+  is strong enough, it can move objects such as dwarves"). Changed:
+  dfai-mist `find_drains` (well, hatch, floor grate/bars, open space, stair
+  or ramp down within 2 tiles of the ring's 8x8 floor): ring_site rejects
+  such sites; a built ring with one removes its priming pond and reports
+  "stopped"/"UNSAFE" instead of re-priming. Live status now: "stopped, a
+  drain ... (hatch at 17,31,166; 2 in all)". Hand fix (mild cheat, no
+  lever): power-in gear 13581 disengaged via Lua `setTriggerState(1)` at
+  ~t289500 -> pump machine 9 power 160 -> 0. One more DROWN at t298610 (a
+  farmer, under the well; probably in the water before the stop, unproven);
+  a 5-tick fall watcher saw 0 units drop from z166 into the cistern over
+  t304924..326144. Probe: DROWN deaths at the cistern after t298610, the
+  watcher's count. Owner question Q4 (mist back on?).
+
 - **Cistern access hatch left unlocked: two drownings (run 25, C++ built
-  NOT swapped; live hatch locked by hand).** Chantedink 186: Nil Oddometur
+  NOT swapped; live hatch locked by hand). Run 26: the hatch was NOT the
+  main route: 26 more drowned under the tavern well with the hatch locked
+  (see Open 0a and the mist item); keep the hatch lock, it is still right.** Chantedink 186: Nil Oddometur
   (Scholar, 186-09-15, after slipping into depression twice) and Lokum
   Tizotmonom (Doctor, 186-10-20) drowned; both bodies lie on the well
   cistern's access stair at 17,31,163/164, under hatch 13154 in the tavern
@@ -485,6 +527,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- df-ai tavern well furnish (rebuilds a missing well whenever water lies
+  below) vs the emergency fill of that well tile (Discord session, ~t160k):
+  df-ai rebuilt it within ~14k ticks and drownings resumed (7 after t225k).
+  Also dfai-mist's ring vs the same well: the ring's pump drew through it.
+  Fix: run 26 mist drain guard (Lua); C++ well rule = Open 0a.
 
 - dfai-pit 'cap' (floor over the spur) vs dfai-pit's own shut-in rescue
   (reopen when one of ours is below): the cap's builder on the shaft stair
