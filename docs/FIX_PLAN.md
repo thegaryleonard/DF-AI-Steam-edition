@@ -251,6 +251,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Cistern access hatch left unlocked: two drownings (run 25, C++ built
+  NOT swapped; live hatch locked by hand).** Chantedink 186: Nil Oddometur
+  (Scholar, 186-09-15, after slipping into depression twice) and Lokum
+  Tizotmonom (Doctor, 186-10-20) drowned; both bodies lie on the well
+  cistern's access stair at 17,31,163/164, under hatch 13154 in the tavern
+  well room (17,31,166), which was NOT forbidden (the tap stair's hatch is
+  locked by plan_cistern, the well room's never was). The cistern (18..30,
+  30..32, 163..165) is full (7/7), fed by the surface aqueduct, and the
+  tavern mist generator's pumps draw from it, so its level moves. A 200-tick
+  x10 watcher saw the hatch stay closed with no live unit on the stair; the
+  route in is unproven (low level + thirsty/depressed dwarf is the guess).
+  Fix (plan_cistern.cpp monitor_cistern): once the cistern is channeled,
+  forbid every finished, closed hatch in the cistern and its well room when
+  no live unit is in the cistern or the stair column; logs "cistern: locked
+  the hatch over the cistern stair". Live: hatch 13154 forbidden at ~10:45
+  (nobody below). Probe after the swap (window after 14:57): that log line
+  in a fort whose hatch is open, hatch 13154 still forbidden, 0 new DROWN
+  deaths at a cistern. Also seen: mist steady state puts up to 4 water on
+  the well room floor (z166 sum ~57, max 4) and 7 at the pump tiles at z167
+  ("Eat: Dangerous terrain" 57 per ~12000 gamelog lines): not a drowning
+  depth, watch it.
+
 - **Holiday slab crew + slabs set outside (run 22, Lua, deployed).** Owner
   (Q3): keep slab making/engraving going during a holiday like the mood
   crew; set engraved slabs outside if necessary. dfai-holiday
@@ -318,6 +340,10 @@ probe that shows it, and what "fixed" looks like.
   OneTime orders of the same job with art type None and ids 0/0 to -1/-1 +
   recheck. Live: 3470 fixed by hand (baseline gamelog 17516529). Probe:
   `grep -c "color amber cloth"` after 17516529 ~0; dyed cloths > 0.
+  Run 25: 0 "color amber cloth" cancels in the ~11500 gamelog lines
+  after 17516529 (310 per ~24000 before); dyed cloths 0 -> 39 of 129 (order
+  4608, 19 left). Outcome CONFIRMED; only the migration code (for old amber
+  orders in other forts) still waits for the swap, then move to Done.
 
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
   18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Wells: once the well cistern holds water, df-ai locks the hatch over the cistern's access stair (it was left open, and two dwarves drowned on that stair).
+
 - Dye cloth: old orders that asked for amber cloth are switched to any colour too (new requests were being added onto the old amber order, so the earlier fix never showed).
 
 - Execution pit: the pit no longer tears down its own half-built cap when the builder walks down the shaft stair to lay it (it took the builder for a dwarf shut in below), and it builds a stair where its miners' stair was taken out instead of marking an impossible dig there. A pit stuck "1 tile left" for a year and a half now finishes sealing itself.

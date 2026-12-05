@@ -243,6 +243,50 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
         }
     }
 
+    // Once the cistern holds water, its access stair (the hatch in the well
+    // room) leads into deep water: dwarves who walk down it while the level
+    // is low drown when the inlet refills it (Chantedink 186: two dwarves
+    // drowned on that stair, under an unlocked hatch). Lock the well room's
+    // and the cistern's hatches, only while closed and nobody is below.
+    if (m_c_cistern && m_c_cistern->channeled)
+    {
+        std::vector<room *> rs{m_c_cistern};
+        if (m_c_cistern->workshop)
+            rs.push_back(m_c_cistern->workshop);
+        for (auto rr : rs)
+        {
+            for (auto f : rr->layout)
+            {
+                if (f->type != layout_type::hatch || f->bld_id == -1)
+                    continue;
+                auto hatch = virtual_cast<df::building_hatchst>(df::building::find(f->bld_id));
+                if (!hatch || hatch->door_flags.bits.forbidden || !hatch->door_flags.bits.closed ||
+                    hatch->getBuildStage() < hatch->getMaxBuildStage())
+                    continue;
+                df::coord hp(hatch->x1, hatch->y1, hatch->z);
+                bool below = false;
+                for (auto u : world->units.active)
+                {
+                    if (Units::isDead(u))
+                        continue;
+                    bool in_stair = u->pos.x == hp.x && u->pos.y == hp.y && u->pos.z < hp.z && u->pos.z >= m_c_cistern->min.z;
+                    bool in_cistern = m_c_cistern->min.x <= u->pos.x && u->pos.x <= m_c_cistern->max.x &&
+                        m_c_cistern->min.y <= u->pos.y && u->pos.y <= m_c_cistern->max.y &&
+                        m_c_cistern->min.z <= u->pos.z && u->pos.z <= m_c_cistern->max.z;
+                    if (in_stair || in_cistern)
+                    {
+                        below = true;
+                        break;
+                    }
+                }
+                if (below)
+                    continue;
+                hatch->door_flags.bits.forbidden = 1;
+                ai.debug(out, stl_sprintf("cistern: locked the hatch over the cistern stair at (%d, %d, %d): the cistern holds water", hp.x, hp.y, hp.z));
+            }
+        }
+    }
+
     df::building_trapst *l_in = nullptr, *l_out = nullptr;
     df::building_floodgatest *f_in = nullptr, *f_out = nullptr;
     if (m_c_lever_in->bld_id != -1)
