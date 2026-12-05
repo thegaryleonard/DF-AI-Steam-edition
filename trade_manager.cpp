@@ -5,6 +5,7 @@
 
 #include "modules/Items.h"
 #include "modules/Job.h"
+#include "modules/Maps.h"
 #include "modules/Materials.h"
 #include "modules/Units.h"
 
@@ -231,11 +232,25 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
 {
     size_t checked = 0;
     size_t marked = 0;
+    size_t unreachable = 0;
+
+    // Only goods a hauler can walk to: items at the bottom of a flooded
+    // cistern, in the pit's pen or in a sealed cavern pocket got
+    // BringItemToDepot jobs that every hauler took and cancelled ("Could not
+    // find path", 2296 times in one caravan's stay at Chantedink 187), and the
+    // broker waited on those jobs until the caravan was about to leave.
+    uint16_t fort_group = ai.plan.fort_group();
 
     for (auto item : world->items.other[items_other_id::IN_PLAY])
     {
         if (!is_tradeable_candidate(item))
         {
+            continue;
+        }
+
+        if (fort_group && Maps::getWalkableGroup(Items::getPosition(item)) != fort_group)
+        {
+            unreachable++;
             continue;
         }
 
@@ -257,7 +272,7 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
         }
     }
 
-    ai.debug(out, stl_sprintf("[trade] Checked %zu possible trade items, marked %zu for the depot.", checked, marked));
+    ai.debug(out, stl_sprintf("[trade] Checked %zu possible trade items, marked %zu for the depot (%zu out of the haulers' reach skipped).", checked, marked, unreachable));
 
     return marked;
 }

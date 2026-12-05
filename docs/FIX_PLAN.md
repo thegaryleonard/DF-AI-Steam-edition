@@ -28,6 +28,9 @@ probe that shows it, and what "fixed" looks like.
    cistern, df-ai.log has no new "cistern: well ordered" for the tavern.
    Note: the 29 bodies in the cistern can't be buried (7/7 water); memorial
    slabs are being engraved for them (gamelog), watch the ghost count.
+   Run 27: still to write. The 14:57 swap batch already holds (built, in the
+   run 27 dll): dye-order migration (run 24), cistern hatch lock (run 25),
+   trade reach filter (run 27). Write 0a, build, then swap all at once.
 
 99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
@@ -255,6 +258,13 @@ probe that shows it, and what "fixed" looks like.
    "Collect webs" 275, "Weave thread into silk" 269, "Weave yarn" 239 (plus
    the dye/plant ones waiting for the swap). Each is an order placed with no
    input: find the placer and gate it like 11b.
+   Run 27 (last ~32500 gamelog lines, 187 autumn..188 spring): "Plant
+   seeds: Needs plump helmet spawn" 470, "Dump item: Drop-off inaccessible"
+   276 (steady; 32 dump-marked corpses lie outside the fort's walkable group:
+   pit pen 10, cavern pockets 15+3+3, cistern floor 1; not rotten, so not
+   dump_rotten - find the marker, likely Stocks::update_corpses, and give it
+   the same fort_group check as trade), "Smelt magnetite ore: Needs
+   magnetite" 171, "Fertilize field: Needs potash" 168.
 16. **Leftover impossible stair mark + pit status text (run 24).**
    25 "Carve downward staircase: Inappropriate dig square" cancels after
    the pit fix (gamelog 17416710..17513722): find the writer of the
@@ -273,23 +283,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Mist ring over a drain (run 26, Lua deployed; Chantedink's ring stopped
-  by hand).** dfai-mist's ring at 18,29 (z166 tavern, pumps at z167) had a
-  pump intake (ScrewPump 13582, FromWest, intake 21,31) straight over the
-  tavern well 21,31: it lifted cistern water onto the tavern floor through
-  the well hole, and strong flow moves dwarves (DF wiki, Water: "If the flow
-  is strong enough, it can move objects such as dwarves"). Changed:
-  dfai-mist `find_drains` (well, hatch, floor grate/bars, open space, stair
-  or ramp down within 2 tiles of the ring's 8x8 floor): ring_site rejects
-  such sites; a built ring with one removes its priming pond and reports
-  "stopped"/"UNSAFE" instead of re-priming. Live status now: "stopped, a
-  drain ... (hatch at 17,31,166; 2 in all)". Hand fix (mild cheat, no
-  lever): power-in gear 13581 disengaged via Lua `setTriggerState(1)` at
-  ~t289500 -> pump machine 9 power 160 -> 0. One more DROWN at t298610 (a
-  farmer, under the well; probably in the water before the stop, unproven);
-  a 5-tick fall watcher saw 0 units drop from z166 into the cistern over
-  t304924..326144. Probe: DROWN deaths at the cistern after t298610, the
-  watcher's count. Owner question Q4 (mist back on?).
+- **Trade marked goods the haulers can't reach (run 27, C++ built NOT
+  swapped; window after 14:57).** During the 187 autumn caravan
+  (gamelog ~16000-19700) dwarves cancelled "Bring item to depot: Could not
+  find path" 2296 times (top cancel of ~32500 lines; captain of the guard
+  208, stone carver 164, messenger 157, ...); the depot (12986, 26..30,
+  19..23, 175) is in the citizens' group 319 (all 181), but 1100+ loose
+  items sit in other groups (433 on the flooded cistern floor 22,31,163 =
+  group 0, 642 in the pit pen 17,17,158 = group 186). trade_manager
+  `mark_goods_for_trade` marked items with no reach check, and the broker
+  waits on every BringItemToDepot job. Fix: skip items whose
+  `Items::getPosition` group isn't `Plan::fort_group()`; the "Checked N"
+  line now ends "(K out of the haulers' reach skipped)". Probe at the
+  first caravan after the swap (188 autumn): that log line with K > 0, and
+  `grep -c "Bring item to depot: Could not find path"` in its stay ~0.
 
 - **Cistern access hatch left unlocked: two drownings (run 25, C++ built
   NOT swapped; live hatch locked by hand). Run 26: the hatch was NOT the
@@ -314,24 +321,6 @@ probe that shows it, and what "fixed" looks like.
   the well room floor (z166 sum ~57, max 4) and 7 at the pump tiles at z167
   ("Eat: Dangerous terrain" 57 per ~12000 gamelog lines): not a drowning
   depth, watch it.
-
-- **Holiday slab crew + slabs set outside (run 22, Lua, deployed).** Owner
-  (Q3): keep slab making/engraving going during a holiday like the mood
-  crew; set engraved slabs outside if necessary. dfai-holiday
-  `slab_needs()` finds unsuspended, unworked EngraveSlab (ENGRAVER),
-  ConstructSlab (MASON, CARPENTER if wood) and Slab ConstructBuilding
-  (HAUL_FURNITURE) jobs (labors per DFHack autolabor's joblabormapper);
-  those labors join the crew (up to 3 dwarves each, from their pre-holiday
-  labors), announced once. dfai-ghost-watch `set_slabs`: with no memorial
-  hall spot free, a ghost's slab (or any slab while a holiday runs) goes on
-  open-sky floor 3-12 tiles from the gate (`outside_spot()`, dfai-surface
-  `find_near_gate`). Live: no ghosts, no slab jobs, no holiday now; dry
-  runs: crew picked 3 MASON + 3 ENGRAVER from 60 citizens with faked
-  slab_needs, outside_spot -> 23,37,175 (SoilFloor, outside, 7 ms; gate
-  27,33,175). Probe at the next holiday with slab jobs (Spring Break, 1
-  Hematite 180, 28 days): holiday announcement "memorial slab job(s)",
-  EngraveSlab jobs getting workers, `dfai-ghost-watch status` "set outside"
-  if halls are full.
 
 - **Process plants orders only took plant 0 (run 21, C++ SWAPPED run 24
   09:05; live: both ProcessPlants orders -1/-1 after the swap).** Top gamelog cancels after line
@@ -476,6 +465,16 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Mist ring over a drain (run 26 -> run 27): 28 DROWN deaths in 187 up to
+  t298610 (26 between runs 25 and 26), then 0 own-civ drownings through
+  188 tick 172644 (~277000 ticks; 188 deaths: 4 tame animals of old age);
+  dfai-mist status "stopped, a drain on the tavern floor". The C++ well
+  rule (Open 0a) and owner Q4 (mist back on?) still open.
+- Holiday slab crew (run 22 -> run 27): during Spring Break 187 the gamelog
+  shows 4 crew calls ("N memorial slab job(s) for the dead: 3 dwarves leave
+  the party") each followed by engrave completions and "The memorial slabs
+  are done"; `dfai-ghost-watch status`: "No ghosts. Every dead dwarf of
+  the fort has a memorial slab set" (31 unburied, 0 ghosts).
 - Pit tore down its own cap (run 23 -> run 24): "Carve downward staircase:
   Inappropriate dig square" 292 per ~43000 gamelog lines before -> 25 in
   the ~97000 lines after the fix (likely the separate 17,27,175 mark, now
