@@ -215,6 +215,24 @@ probe that shows it, and what "fixed" looks like.
    a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
    assigned grazers per Pen zone (livestock.md), dfai-pastures status.
    Fixed: no tame HUNGER deaths in a year.
+14. **Nest boxes and hives in df-ai's rooms vanish (run 23, cause unknown).**
+   df-ai.log 180: 10 "fix furniture nest_box" + 5 "fix furniture hive" (the
+   furniture's building id no longer exists), each re-furnished at once;
+   building ids 16417/16431/16439/16445 gone within one real hour, no
+   DestroyBuilding job, no gamelog line, no Lua script of ours deconstructs
+   NestBox/Hive. A 25-tick watcher (51000 ticks) saw 0 vanish of the 8 built
+   ones, so it likely hits fresh (unbuilt?) ones. Also: 4 nest-box corridor
+   rooms (38,33,172 / 28,47,170 / 39,32,169 / 22,45,172) sit at bld -1 with
+   NO furnish task, while 7 nest boxes wait in bins. gamelog has 15
+   "[DFHack autonestbox] Not enough free nestbox zones" lines: check whether
+   DFHack autonestbox is enabled and what it does to boxes outside pens
+   (one owner for nest boxes). Probe: watcher logging NEW (with stage) and
+   GONE per id from placement on.
+15. **New top gamelog cancels (run 23, last ~43000 lines):** "Fertilize
+   field: Needs potash" 388, "Cut morion: Needs gem rough morions" 250,
+   "Collect webs" 275, "Weave thread into silk" 269, "Weave yarn" 239 (plus
+   the dye/plant ones waiting for the swap). Each is an order placed with no
+   input: find the placer and gate it like 11b.
 12. (run 18: cause found, see Waiting "Safety burrow never grew")
    **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
@@ -226,6 +244,26 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Pit tore down its own cap (run 23, Lua, deployed 23:45).** Conflict
+  inside dfai-pit: 'cap' lays a floor over the miners' spur stair, and the
+  builder walking down the shaft stair to lay it counted as "shut in below",
+  so the pit deconstructed the unbuilt floor and went 'open' -> 'dig'; the
+  spur was open space by then, so 'dig' marked an impossible down stair there
+  every 300 ticks: 292 "Carve downward staircase: Inappropriate dig square"
+  cancels in the last ~43000 gamelog lines (~1.5 game years), status "1
+  tiles left" for good. Seen live: cap -> OPENING (Momuz, the floor's
+  builder, on the shaft stair) -> dig, twice. Fix: the reopen check counts
+  only dwarves who can't walk to the shaft stair's top (canWalkBetween);
+  designate() never marks open space; an open spur in 'dig' gets a
+  constructed down stair. Live after deploy: cap floor BUILT (58874), builder
+  walked up, phase crusher -> reseal ("taking the builders' stair out of the
+  shaft"); last impossible-stair cancel at gamelog line 17416710. Probe: `grep
+  -c "Carve downward staircase: Inappropriate"` after 17416710 ~0 (the other
+  source below aside), `dfai-pit status` reaching hatch/running.
+  Separate source still open: a CarveDownwardStaircase at 17,27,175 (surface
+  grass over soil wall, designation priority 4000 = a quickfort/script mark)
+  - find its writer.
 
 - **Holiday slab crew + slabs set outside (run 22, Lua, deployed).** Owner
   (Q3): keep slab making/engraving going during a holiday like the mood
@@ -421,6 +459,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-pit 'cap' (floor over the spur) vs dfai-pit's own shut-in rescue
+  (reopen when one of ours is below): the cap's builder on the shaft stair
+  triggered the rescue, which tore the unbuilt cap down; ~300 impossible
+  stair-dig cancels per 1.5 years, pit stuck -> cap built and resealing
+  within ~10 min of the fix (run 23).
 
 - dfai-toollabor ranking (nobles last) vs DF tool retention: nobles who lost
   MINE/CUTWOOD kept carrying 2 of 3 picks and both axes; the dwarves given

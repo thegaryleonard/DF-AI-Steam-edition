@@ -63,7 +63,13 @@ local function has_dig_job(x, y, z)
     end
     return dig_jobs[x .. ',' .. y .. ',' .. z]
 end
+-- never on open space: nothing can be dug there. A down stair marked on the
+-- open spur tile (its stair taken out by 'cap', then the pit sent back to
+-- 'dig' by a dwarf below) was cancelled "Carve downward staircase:
+-- Inappropriate dig square" ~300 times in 1.5 years at Chantedink, re-marked
+-- every step, and the pit sat at "1 tiles left" for good.
 local function designate(x, y, z, d)
+    if shape(x, y, z) == Sh.EMPTY then return end
     local f = dfhack.maps.getTileFlags(x, y, z)
     if f and f.dig ~= d and not has_dig_job(x, y, z) then
         f.dig = d
@@ -239,17 +245,28 @@ local function pit_zone(sh)
 end
 local WORKING = {open = true, dig = true, drop = true, cap = true, crusher = true, reseal = true}
 local SEALED = {crusher = true, reseal = true, hatch = true, running = true}   -- the spur is capped by now
--- one of ours anywhere below the cap: the pen, the spur, the shaft
-local function ours_below(sh)
+-- one of ours anywhere below the cap: the pen, the spur, the shaft.
+-- shut_in: only those who can't walk back up to the shaft stair's top. The
+-- builder walking down the shaft stair to lay the spur's cap floor counted as
+-- "shut in", so the pit tore its own unbuilt cap down and went back to
+-- 'open' -> 'dig' over and over (Chantedink: stuck for 1.5 years, ~300
+-- impossible stair digs cancelled).
+local function ours_below(sh, shut_in)
     local zp = sh.zb - 1
+    local top = xyz2pos(sh.s[1], sh.s[2], sh.zt)
+    local function stuck(u)
+        if not u then return nil end
+        if shut_in and dfhack.maps.canWalkBetween(u.pos, top) then return nil end
+        return u
+    end
     for _, t in ipairs(pen_tiles(sh)) do
-        local u = units_on(t[1], t[2], zp, true)
+        local u = stuck(units_on(t[1], t[2], zp, true))
         if u then return u end
     end
     local sx, sy = spur(sh)
     for zz = zp, sh.zt - 1 do
         for _, t in ipairs({sh.p, sh.s, sh.r, {sx, sy}}) do
-            local u = units_on(t[1], t[2], zz, true)
+            local u = stuck(units_on(t[1], t[2], zz, true))
             if u then return u end
         end
     end
@@ -311,7 +328,7 @@ local function step(s)
     -- gets the miners' stair opened again (a constructed down stair), and the
     -- pit goes back to capping it once they're out
     if s.phase ~= 'open' and s.phase ~= 'dig' and s.phase ~= 'drop' then
-        local u = ours_below(sh)
+        local u = ours_below(sh, true)
         if u then
             local st = shape(sx, sy, sh.zb)
             -- back to the start: 'open' takes the cap off the shaft stair
@@ -367,7 +384,19 @@ local function step(s)
         -- the miners' spur stair down beside the shaft stair, the pen, and the
         -- tile beyond the chute's foot for the crusher
         local left = 0
-        if shape(sx, sy, sh.zb) ~= Sh.STAIR_DOWN then left = left + 1 designate(sx, sy, sh.zb, DIG.DownStair) end
+        local sst = shape(sx, sy, sh.zb)
+        if sst == Sh.EMPTY then
+            -- the spur is open space (its constructed stair was taken out):
+            -- a down stair can't be dug there, so build one, as the
+            -- shut-in rescue above does; 'cap' takes it out again
+            left = left + 1
+            drop_dig_jobs(sx, sy, sh.zb)
+            local f = dfhack.maps.getTileFlags(sx, sy, sh.zb)
+            if f and f.dig ~= DIG.No then f.dig = DIG.No end
+            if not dfhack.buildings.findAtTile(xyz2pos(sx, sy, sh.zb)) then
+                pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.DownStair, pos = xyz2pos(sx, sy, sh.zb)})
+            end
+        elseif sst ~= Sh.STAIR_DOWN and sst ~= Sh.STAIR_UPDOWN then left = left + 1 designate(sx, sy, sh.zb, DIG.DownStair) end
         if shape(sx, sy, zp) ~= Sh.STAIR_UP then left = left + 1 designate(sx, sy, zp, DIG.UpStair) end
         for _, t in ipairs(pen_tiles(sh)) do
             if not (t[1] == sx and t[2] == sy) and rock(t[1], t[2], zp) then left = left + 1 designate(t[1], t[2], zp, DIG.Default) end

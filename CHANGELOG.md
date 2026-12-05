@@ -1,5 +1,7 @@
 # Unreleased
 
+- Execution pit: the pit no longer tears down its own half-built cap when the builder walks down the shaft stair to lay it (it took the builder for a dwarf shut in below), and it builds a stair where its miners' stair was taken out instead of marking an impossible dig there. A pit stuck "1 tile left" for a year and a half now finishes sealing itself.
+
 - Holidays and ghosts: during a holiday, a few masons, engravers and furniture haulers keep cutting, engraving and setting memorial slabs for the dead (like the strange-mood helpers), and when every memorial hall is full a ghost's slab is set outside by the fort gate instead of waiting.
 
 - Work orders: orders df-ai places for "any material" (plant processing in particular) really take any material now; they used to ask for the world's first plant only, so plant processing never ran, pig tails piled up unused and all the farmer's workshops sat on jobs that were cancelled again and again.
