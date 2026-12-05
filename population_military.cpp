@@ -5,6 +5,7 @@
 #include "plan.h"
 #include "debug.h"
 
+#include "modules/Burrows.h"
 #include "modules/Items.h"
 #include "modules/Military.h"
 #include "modules/Maps.h"
@@ -1557,6 +1558,13 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
     {
         std::ofstream discard;
         color_ostream_wrapper discard_wrapper(discard);
+        // DFHack's flood-add stops at tiles already in the burrow, and the
+        // seed is in it from the last alert, so a re-flood added nothing:
+        // Chantedink's Safety burrow stayed the size of the 16-dwarf fort of
+        // its first alert (148 of 248 stockpiles outside it at 119 dwarves),
+        // and two 3-day alerts logged 10680 "Store item in bin: Drop-off
+        // inaccessible" cancels. Clear it first so the flood really grows.
+        Burrows::clearTiles(safety);
         Core::getInstance().runCommand(discard_wrapper, stl_sprintf("burrow tiles flood-add Safety -c %d,%d,%d", seed_pos.x, seed_pos.y, seed_pos.z));
 
         // The 3D flood follows stairs down to the mines and caverns, which is

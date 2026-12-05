@@ -203,7 +203,8 @@ probe that shows it, and what "fixed" looks like.
    a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
    assigned grazers per Pen zone (livestock.md), dfai-pastures status.
    Fixed: no tame HUNGER deaths in a year.
-12. **Civilian alert vs hauling (run 14).** During the 172-06-02..04
+12. (run 18: cause found, see Waiting "Safety burrow never grew")
+   **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
    Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
    cutter 710, a child 652, woodcutter 582, surgeon 389) plus "Forbidden
@@ -214,24 +215,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Instrument piece orders with a raw the fort lacks (run 17, Lua, live).**
-  dfai-instruments ordered the lashed (ENT13 INK3), whose case needs sand
-  (reagent flags3.sand); Chantedink has no sand item and no sand zone, so
-  "Make lashed case: Needs sand-containing item" cancelled 68 times in the
-  last 6000 gamelog lines, and pending_order() counted it as busy, so no
-  other instrument was ordered (collection stuck at 2 of 29). Fix: kinds
-  with a sand/clay piece are skipped while the fort lacks that raw; a
-  placed piece order gets a manager-order item condition (the reagent,
-  AtLeast its quantity) so DF holds it; held kinds don't count as busy.
-  Live: order 1723 got the condition, the istrath (INK4: wood, clay -
-  1 kaolinite boulder - leather) was ordered next. 0 "lash" cancels in
-  the next 151 gamelog lines (baseline byte 1347385793), but the other
-  bursty cancels (sardonyx, raw glass) were also absent there, so not
-  proven. Job 161083 for the case still existed after; order 1723 still
-  active=true. Probe: `grep -c lash` on gamelog bytes after the baseline
-  (before ~68/6000 lines), order 1723 active flag, `dfai-instruments
-  status`. Note: istrath needs 2 clay pieces and there is 1 kaolinite
-  boulder; the check is "any", not the count.
+- **Safety burrow never grew (run 18, C++ built, NOT swapped; live burrow
+  repaired by hand).** Open 12's cause: civilian_alert re-runs `burrow tiles
+  flood-add` from the dining hall each alert, but DFHack's flood stops at
+  tiles already in the burrow and the seed is in it, so it added 0 tiles
+  (tested live: 18140 -> 18140). The burrow stayed the size of the first
+  alert (169, 16 dwarves): 148 of 248 stockpiles outside it at 119 dwarves.
+  Two 3-day alerts in 176 (troll; 05-19, 06-02) logged 10680 "Store item in
+  bin: Drop-off inaccessible" + 298 "Dump item" cancels in ~12700 gamelog
+  lines, and 8 dwarves got thirsty/hungry enough for a drink break. Fix:
+  `Burrows::clearTiles(safety)` before the flood (population_military.cpp).
+  Live: cleared + re-flooded from the hall with the same z trim and food
+  piles (Lua, 0.14 s) -> stockpiles inside 97 -> 244 of 249. Swap at the
+  next window (after 18:24 2026-12-04). Probe at the next alert: "Drop-off
+  inaccessible" cancels per alert day (before ~1800/day).
 
 - **Corpse dumping vs mood release, take 2 (run 16, C++ built, NOT
   swapped).** Run 12's guard counted a job item as filled once ANY item was
@@ -302,6 +299,11 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Instrument piece orders with a raw the fort lacks (run 17 -> run 18):
+  gamelog after the run-17 baseline (21700 lines): 46 "Make lashed case:
+  Needs sand" and 41 "Make istrath pipes: Needs clay boulders" cancels, all
+  in the first ~20% of lines, 0 in the last ~17000; collection 2 -> 5 of 29
+  kinds, status "2 piece order(s) wait for sand/clay".
 - dfai-armory bronze weapon orders over-promised (run 15 -> run 16): gamelog
   from the run-15 baseline (17317466) +11200 lines holds 0 "Forge bronze"
   cancels (before: ~190 per 5000 lines). Only combat lines mention bronze.
