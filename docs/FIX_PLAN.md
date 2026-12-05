@@ -7,47 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-0a. **(TOP, C++ at the next swap window after 14:57) Tavern wells over the
-   deep cistern drown dwarves (Chantedink 187: 28 DROWN deaths, 182 -> 156
-   citizens).** Bodies cluster at 20-22,30-32,163, the cistern bottom straight
-   under well 21,31,166 in the public tavern (the tavern room 18..24,28..34 is
-   also the cistern's well room); water under it is 7/7 three levels deep.
-   The Discord session filled that well tile at ~t160k (deaths stopped), but
-   df-ai saw the well gone ("fix furniture well", 187-06-03) and rebuilt it
-   (well 17673, 187-06-06): try_furnish_well only checks for water below, and
-   building a well re-opens the tile. Deaths resumed at t225k (7 more). Two
-   writers on one tile = a system conflict. Fix (plan_construct.cpp
-   try_furnish_well + plan_task.cpp checkroom): never build a well in a
-   tavern/meeting room when the water under it is deeper than 3 (set
-   f->ignore, log "well skipped: deep water under a tavern"); an existing such
-   well is deconstructed and a constructed floor is ordered on its tile (real
-   jobs, only when nobody stands on the 8 tiles around it), keeping at least
-   one working well in the fort (hospital well 28,31 in its own room). Also
-   the second well at 12,33 (filled by the Discord session) must stay
-   ignored. Probe: `ai` wells report "(ignored)", 0 DROWN deaths at the
-   cistern, df-ai.log has no new "cistern: well ordered" for the tavern.
-   Note: the 29 bodies in the cistern can't be buried (7/7 water); memorial
-   slabs are being engraved for them (gamelog), watch the ghost count.
-   Run 27: still to write. The 14:57 swap batch already holds (built, in the
-   run 27 dll): dye-order migration (run 24), cistern hatch lock (run 25),
-   trade reach filter (run 27). Write 0a, build, then swap all at once.
-   Run 28: 2 MORE drowned with the mist OFF (Lokum Elikerush, Speardwarf,
-   188-346261, after "Fill waterskin: Dangerous terrain"; Sodel Gildrite
-   188-367285), both bodies at 21,31,163 again: the well itself is the route
-   (likely a dodge/brawl into the open shaft; not seen). WRITTEN + BUILT
-   (not swapped: window opens 14:57, the 15:41 run swaps FIRST THING):
-   Plan::tavern_well_hazard (tavern location + any shaft tile with 4+
-   water) -> try_furnish_well refuses (f->ignore, "well skipped: deep
-   water under a tavern"); build_dry_wells (every 5th monitor_cistern)
-   takes a built one down with a DestroyBuilding job only while nobody
-   stands on/beside it (same tick), then floors the shaft through
-   try_furnish_construction; logs "well removed: tavern well over deep
-   water". The other wells (hospital 28,31,166; 28,31,169; 22,34,169) stay.
-   Live state: well 17673 still up; z166 reserve room 10..14,29..33 is 7/7
-   with inlet floodgate 13202 OPEN (by design?), tavern floor 1-2 water
-   (sum 61) with the pumps unpowered - "Dangerous terrain" cancels.
-   Probe after the swap: the two log lines, well 17673 gone, tile
-   21,31,166 a constructed floor, 0 DROWN deaths at the cistern.
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
    dfai-mist reports a built ring "stopped, a drain on the tavern floor",
@@ -306,8 +265,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Trade marked goods the haulers can't reach (run 27, C++ built NOT
-  swapped; window after 14:57).** During the 187 autumn caravan
+- **Tavern well over the deep cistern drowned dwarves (was Open 0a; C++
+  SWAPPED run 29, 2026-12-05 15:0x, dll md5 59ef08ba, Planning complete
+  stayed 8).** Chantedink 187-188: 30 DROWN deaths at 20-22,30-32,163 under
+  tavern well 17673 (21,31,166); the old plugin rebuilt the well after a
+  hand fill. Fix: Plan::tavern_well_hazard + remove_tavern_well (see git
+  77c4a57). Run 29: ~3 min after the swap df-ai.log logged "well skipped:
+  deep water under a tavern" and "well removed: tavern well over deep water
+  at (21, 31, 166)" (189-08-27); well 17673 has a do_now DestroyBuilding
+  job, unclaimed for the first ~16000 ticks. 0 own-civ deaths in 189 so far.
+  Probe: well 17673 gone, tile 21,31,166 a constructed floor, no new
+  "cistern: well ordered" for the tavern, 0 DROWN deaths at the cistern
+  for a game year. If the DestroyBuilding job stays unclaimed for a game
+  month, find out why (labor? reachability?) before anything else; the
+  open shaft stays a hazard until floored.
+
+- **Trade marked goods the haulers can't reach (run 27, C++ SWAPPED run
+  29, 2026-12-05 15:0x; waiting for the 189 autumn caravan).** During the 187 autumn caravan
   (gamelog ~16000-19700) dwarves cancelled "Bring item to depot: Could not
   find path" 2296 times (top cancel of ~32500 lines; captain of the guard
   208, stone carver 164, messenger 157, ...); the depot (12986, 26..30,
@@ -321,8 +295,9 @@ probe that shows it, and what "fixed" looks like.
   first caravan after the swap (188 autumn): that log line with K > 0, and
   `grep -c "Bring item to depot: Could not find path"` in its stay ~0.
 
-- **Cistern access hatch left unlocked: two drownings (run 25, C++ built
-  NOT swapped; live hatch locked by hand). Run 26: the hatch was NOT the
+- **Cistern access hatch left unlocked: two drownings (run 25, C++ SWAPPED
+  run 29; hatch 13154 still forbidden+closed after the reload; the lock line
+  only logs when it changes a hatch, so it shows in a fort with one open). Run 26: the hatch was NOT the
   main route: 26 more drowned under the tavern well with the hatch locked
   (see Open 0a and the mist item); keep the hatch lock, it is still right.** Chantedink 186: Nil Oddometur
   (Scholar, 186-09-15, after slipping into depression twice) and Lokum
@@ -398,6 +373,8 @@ probe that shows it, and what "fixed" looks like.
   after 17516529 (310 per ~24000 before); dyed cloths 0 -> 39 of 129 (order
   4608, 19 left). Outcome CONFIRMED; only the migration code (for old amber
   orders in other forts) still waits for the swap, then move to Done.
+  Run 29: SWAPPED (md5 59ef08ba); 2 DyeCloth orders, 0 with art ids 0/0.
+  Move to Done (left here one run for the record).
 
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
   18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
