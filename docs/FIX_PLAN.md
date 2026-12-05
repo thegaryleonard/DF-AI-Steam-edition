@@ -215,8 +215,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Dye cloth orders asked for amber dye (run 20, C++ built NOT swapped,
+  live order fixed by hand).** Top gamelog cancel at Chantedink: "Dye cloth:
+  Needs 1 unused dyeable color amber cloth" 380 per ~20000 lines, with 16
+  whole undyed cloths and 314 bags of dimple/redroot dye on hand (0 of 28
+  cloths ever dyed). Cause: df-ai's manager_order_template leaves
+  art_specifier_id1/2 at 0; for DyeCloth those are the pre-dye and source
+  color, and color 0 is AMBER (job_item dye_color 0). DF's/tailor's default
+  is -1. Fix (stocks_manager.cpp create_manager_order): ids -1 when the
+  template has no art specifier. Live: order 2415 set to -1/-1 and reset to
+  checking at gamelog line 17384549. Probe: `grep -c "color amber cloth"`
+  after that line ~0 (2 more from the 2 old jobs at 17384572-3), and cloths
+  with a dye (thread improvement dye.mat_type ~= -1) rising from 0. Swap at
+  the next window (after 00:27 2026-12-05).
+
 - **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
-  18:27, part 2 built NOT swapped).** Erush's glassmaker mood (cheated
+  18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
+  "raw green glass" cancel at gamelog line 17376747, 0 in the ~6800 lines
+  after the baseline 17377597; part 2 still waits for the swap.** Erush's glassmaker mood (cheated
   176-12-10) left MakeRawGlass order 2054; with no sand in the fort DF
   posted its job and a dwarf cancelled it "Needs sand-bearing item" 10-40
   times per 2000 gamelog lines for months (Open 11a). Part 1

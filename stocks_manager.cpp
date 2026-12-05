@@ -136,6 +136,18 @@ static void create_manager_order(AI & ai, color_ostream & out, const df::manager
     order->art_spec.type = tmpl.art_specifier;
     order->art_spec.id = tmpl.art_specifier_id1;
     order->art_spec.subid = tmpl.art_specifier_id2;
+    // manager_order_template's art_specifier_id1/2 have no init value, so a
+    // template we build comes with 0/0. With no art specifier those two ids
+    // double as DyeCloth's "pre-dye color" and "dye source color", and color
+    // 0 is AMBER: every df-ai Dye cloth order asked for amber dye nobody had
+    // and was cancelled ~380 times per 20000 gamelog lines ("Needs 1 unused
+    // dyeable color amber cloth"). DF's own default (and DFHack tailor's
+    // orders) is -1 = any.
+    if (tmpl.art_specifier == df::job_art_specifier_type::None)
+    {
+        order->art_spec.id = -1;
+        order->art_spec.subid = -1;
+    }
     int16_t qty = int16_t(std::min(amount, max_amount));
     order->amount_left = qty;
     order->amount_total = qty;
