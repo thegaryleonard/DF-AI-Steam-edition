@@ -171,6 +171,18 @@ end
 -- memorial halls (dfai-build 'memorial'): ghosts' first, up to SET_PER_DAY a
 -- day. With slabs waiting and no spot free, one more hall is ordered.
 local SET_PER_DAY = 20
+-- one free open-sky floor tile near the fort entrance for a slab, or nil
+function outside_spot()
+    local okS, S = pcall(reqscript, 'dfai-surface')
+    if not okS or not S.find_near_gate then return nil end
+    local p = S.find_near_gate(1, 1, function(x, y, z)
+        local a = df.tiletype.attrs[dfhack.maps.getTileType(x, y, z) or 0]
+        local d = dfhack.maps.getTileFlags(x, y, z)
+        return a and a.shape == df.tiletype_shape.FLOOR and d and d.outside and not d.hidden
+            and d.flow_size == 0 and not dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+    end, {min_dist = 3, max_dist = 12, levels = {0}})
+    return p and {p.x1, p.y1, p.z}
+end
 local function set_slabs(ghost_hf)
     local okb, B = pcall(reqscript, 'dfai-build')
     if not okb or not B.memorial_spots then return 0, 0, 'no room builder' end
@@ -188,15 +200,23 @@ local function set_slabs(ghost_hf)
         local a = df.tiletype.attrs[dfhack.maps.getTileType(p[1], p[2], p[3]) or 0]
         if a and a.shape == df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p[1], p[2], p[3])) then spots[#spots + 1] = p end
     end
-    local set = 0
+    -- no hall spot free (owner: "slap them engraved slabs outside if
+    -- necessary"): a ghost's slab, or any slab during a holiday (nobody digs
+    -- a new hall then), is set on open ground near the gate instead
+    local okh, H = pcall(reqscript, 'dfai-holiday')
+    local holiday = okh and H.is_active and H.is_active()
+    local set, outside = 0, 0
     for i, it in ipairs(free) do
-        if i > SET_PER_DAY or #spots == 0 then break end
+        if i > SET_PER_DAY then break end
         local p = table.remove(spots, 1)
+        local out = false
+        if not p and (ghost_hf[it.topic] or holiday) then p = outside_spot() out = p ~= nil end
+        if not p then break end
         local ok = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Slab, pos = xyz2pos(p[1], p[2], p[3]), items = {it}})
-        if ok then set = set + 1 end
+        if ok then set = set + 1 if out then outside = outside + 1 end end
     end
     local left = #free - set
-    local ordered = ''
+    local ordered = outside > 0 and ('; %d set outside by the gate (no hall spot free)'):format(outside) or ''
     if left > 0 and #spots == 0 and not B.pending('memorial') then
         dfhack.run_command_silent('dfai-build', 'new', 'memorial', '1')
         -- ghosts can't wait behind music halls: to the front of the queue
@@ -209,7 +229,7 @@ local function set_slabs(ghost_hf)
             dfhack.persistent.saveSiteData('dfai-build', b)
         end)
         dfhack.gui.showAnnouncement(('%d memorial slabs have nowhere to go: a memorial hall will be dug.'):format(left), COLOR_LIGHTCYAN, false)
-        ordered = '; ordered a memorial hall'
+        ordered = ordered .. '; ordered a memorial hall'
     end
     return set, left, ordered
 end

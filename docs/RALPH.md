@@ -15,6 +15,48 @@ starts with no memory except these files:
 - the `dwarf-fortress-modding` skill and its references: the lessons. Read
   `references/daily-review.md` (the gather/triage/fix/ship method) and
   `references/remote-host.md` (how to reach the game PC) every run.
+- the **Q&A** section below: questions for the owner and the owner's answers.
+
+## Q&A (questions for the owner)
+
+The owner reads this section to see what the loop needs. Rules for the loop:
+
+- **Ask here** whenever you need a decision, a permission or a fact only the
+  owner has (deleting files you didn't create, a design choice, anything the
+  hard rules leave open). Plain language, no paths or IDs needed to answer.
+  One question per entry; say what you'll do meanwhile. Asking here costs no
+  ping; ping only if the question blocks fort-killing work.
+- **Read answers every run** (before step 3). An answered question is acted
+  on that run or the next, then moved to "Answered" with one line saying
+  what was done. Never edit or reword the owner's answer.
+- Drop a question once it no longer matters, with a short reason, under
+  "Answered".
+
+Owner: write your answer on the `Answer:` line (anything works: "yes",
+"no", a sentence).
+
+### Open
+
+- (none right now)
+
+### Answered
+
+- **Q1** (delete ~170 old probe files on the game PC?) Answer: yes. Run 22
+  deleted the 99 that were left (fortq*, h1-h17, mood*); one file of the
+  loop's own (r22del.ps1) stays because this unattended session isn't
+  allowed to run deletes in PowerShell; it's harmless.
+- **Q2** (siege work now or later?) Answer: "the order to pull the leaver
+  that is linked to the bridge gate is cool, then conflict hunting, then
+  deep shelter, then turret stuff". Run 22 put that order into FIX_PLAN
+  item 0. Note: Chantedink has no curtain wall yet, so dfai-gate is idle
+  there (no drawbridge, no lever); the lever pull works as built on Wetpage.
+- **Q3** (holiday vs ghosts) Answer: "not digging, but making slabs and
+  engraving them should be kept up as much as strange mood stuff to keep
+  ghosts away. slap them engraved slabs outside if necessary." Run 22: the
+  holiday now keeps a slab crew (masons, engravers, furniture haulers; up to
+  3 each) while slab jobs wait, like the mood crew, and ghost-watch sets a
+  ghost's slab (or any slab during a holiday) on open ground by the gate
+  when no memorial hall spot is free. Waiting to see it at a real holiday.
 
 ## One run (aim for 45 minutes, stop by 55)
 
@@ -37,6 +79,9 @@ starts with no memory except these files:
    probe. Confirmed -> move to Done with the number that moved. Failed ->
    back to Open with what was learned. Items waiting more than ~24 hours with
    nothing to show -> reopen.
+   **Q&A:** read the Q&A section. Any `Answer:` the owner filled in is acted
+   on this run (it may become this run's item) or queued in FIX_PLAN, then
+   moved to "Answered".
 3. **Pick ONE item** from Open (top first, unless it's blocked on time or a
    C++ swap you may not do this run - then the next). If Open is empty, run
    steps 1-2 of daily-review.md and add what you find, ranked:
@@ -86,7 +131,9 @@ starts with no memory except these files:
 7. **Ship and log.** Commit (by file name, never globs), CHANGELOG line under
    `# Unreleased`, push to `test-build-wd4062`, confirm with `git ls-remote`.
    Append to `runs.md`: time, item, what changed, verified or waiting, lesson
-   saved, cleanup done. Update FIX_PLAN. Remove LOCK.
+   saved, cleanup done. Update FIX_PLAN. Anything you'd like the
+   owner to decide goes in the Q&A section (not only in runs.md, which the
+   owner doesn't read every time). Remove LOCK.
 
 ## Hard rules (the owner's, not negotiable)
 
@@ -121,6 +168,8 @@ starts with no memory except these files:
   note starting with `{owner}` to `$LOCALAPPDATA/hermes/cache/dfai_notify.txt`
   (append, never overwrite - other jobs queue there). At most 3 pings a day
   (`state.json` pings_today). No paths, IDs or code in pings.
+- Questions and decisions go in the Q&A section at the top of this file
+  (no ping needed). The owner answers there.
 - The run's final response (saved locally) is the run log entry: 3-6 lines.
 - If three runs in a row made no progress (`streak_no_progress`), spend the
   next run only on reviewing the approach: what's blocking, rewrite FIX_PLAN,

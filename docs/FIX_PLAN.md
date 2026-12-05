@@ -7,6 +7,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
+   so no skill_manage patch on it works; lessons go to references/ until
+   someone moves sections (e.g. Overseer console, Event focus) out into
+   reference files. Low, but it blocks fixing stale lines (the "40%"
+   military rule, see silent-failures.md).
+
 00. **System conflicts (standing top item, owner's priority).** Our
    systems pull the same levers: the Desk flow chart (Systems audit -> Flow
    chart, data in `supervisor/audit_catalog.json` `graph`, "touches" edges)
@@ -25,7 +31,13 @@ probe that shows it, and what "fixed" looks like.
    156a08a). Candidates: dfai-toollabor vs dfai-holiday vs population_labors;
    dfai-guard vs military.cpp; dfai-build vs plan_* for the same ground.
    Keep a "Conflicts found" list at the bottom of this file.
-0. **Siege massacre, Wetpage 163 late spring (fort-killing).** 70 soldiers
+0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
+   ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
+   the bridge gate (done as built, keep), (2) then conflict hunting (item
+   00), (3) then civilians sheltering deeper (d), (4) then the turret
+   archers (c). Chantedink (run 22): no curtain wall planned yet, so
+   dfai-gate is idle there (no drawbridge, no lever).
+   70 soldiers
    vs 166 goblins (+trolls), days 03-13..03-17: 77 dwarves struck down/shot,
    pop 94 -> 19 (3 soldiers left); 102 goblins now caged. Deaths split
    between the west gate (x16-23, y48-55, z174-175, OUTSIDE the ring
@@ -214,6 +226,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Holiday slab crew + slabs set outside (run 22, Lua, deployed).** Owner
+  (Q3): keep slab making/engraving going during a holiday like the mood
+  crew; set engraved slabs outside if necessary. dfai-holiday
+  `slab_needs()` finds unsuspended, unworked EngraveSlab (ENGRAVER),
+  ConstructSlab (MASON, CARPENTER if wood) and Slab ConstructBuilding
+  (HAUL_FURNITURE) jobs (labors per DFHack autolabor's joblabormapper);
+  those labors join the crew (up to 3 dwarves each, from their pre-holiday
+  labors), announced once. dfai-ghost-watch `set_slabs`: with no memorial
+  hall spot free, a ghost's slab (or any slab while a holiday runs) goes on
+  open-sky floor 3-12 tiles from the gate (`outside_spot()`, dfai-surface
+  `find_near_gate`). Live: no ghosts, no slab jobs, no holiday now; dry
+  runs: crew picked 3 MASON + 3 ENGRAVER from 60 citizens with faked
+  slab_needs, outside_spot -> 23,37,175 (SoilFloor, outside, 7 ms; gate
+  27,33,175). Probe at the next holiday with slab jobs (Spring Break, 1
+  Hematite 180, 28 days): holiday announcement "memorial slab job(s)",
+  EngraveSlab jobs getting workers, `dfai-ghost-watch status` "set outside"
+  if halls are full.
 
 - **Process plants orders only took plant 0 (run 21, C++ built NOT
   swapped, live orders fixed by hand).** Top gamelog cancels after line
@@ -428,8 +458,5 @@ probe that shows it, and what "fixed" looks like.
   dfai-toollabor sets MINE once a game day to its share (3 of 17). Find
   who puts the 12 back (work detail membership vs toollabor's want list),
   count flips per day, give MINE one owner.
-- Candidate (run 4): dfai-holiday vs urgent digs. A calendar holiday
-  (Harvest Fest, 26 days) strips every labor incl. MINE while ghosts (41)
-  are killing dwarves and the memorial hall waits 0 of 45. The holiday
-  already keeps a crew for strange moods; a ghost-memorial crew (or putting
-  the holiday off while ghosts walk) would be the same pattern.
+- Candidate (run 4) dfai-holiday vs urgent digs: owner decided (Q3) no
+  digging crew, but a slab crew; built run 22 (see Waiting).

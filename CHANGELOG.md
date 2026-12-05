@@ -1,5 +1,7 @@
 # Unreleased
 
+- Holidays and ghosts: during a holiday, a few masons, engravers and furniture haulers keep cutting, engraving and setting memorial slabs for the dead (like the strange-mood helpers), and when every memorial hall is full a ghost's slab is set outside by the fort gate instead of waiting.
+
 - Work orders: orders df-ai places for "any material" (plant processing in particular) really take any material now; they used to ask for the world's first plant only, so plant processing never ran, pig tails piled up unused and all the farmer's workshops sat on jobs that were cancelled again and again.
 
 - Clothing: Dye cloth orders now take any dye instead of asking for amber dye nobody had; they were picked up and cancelled hundreds of times a year and no cloth was ever dyed.

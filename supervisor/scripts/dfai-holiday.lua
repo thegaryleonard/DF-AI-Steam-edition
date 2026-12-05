@@ -212,7 +212,7 @@ local function finish(why)
     end
     if s.autolabor then dfhack.run_command_silent('enable', 'autolabor') end
     local P = s.party or {}
-    s.active, s.labors, s.crew, s.mood_line = false, nil, nil, nil
+    s.active, s.labors, s.crew, s.mood_line, s.slab_line = false, nil, nil, nil, nil
     s.last = {ended = now_abs(), people = back, why = why, days = s.days, started = P.started, title = s.title,
         drunk = P.drinks0 and math.max(0, P.drinks0 - drinks()) or nil, eaten = P.meals0 and math.max(0, P.meals0 - meals()) or nil,
         nshows = P.nshows, shows = P.shows, peak = P.peak}
@@ -272,8 +272,41 @@ local function mood_needs()
     end
     return want, who, items
 end
-local function update_mood_crew(s)
+-- ...and the memorial slabs (owner, Q&A: "making slabs and engraving them
+-- should be kept up as much as strange mood stuff to keep ghosts away"):
+-- while a slab job waits for a worker, the dwarves who cut slabs (MASON, or
+-- CARPENTER for wooden ones), engrave them (ENGRAVER) and set them
+-- (HAUL_FURNITURE: a Slab building is furniture) keep that labor. Labors as
+-- DFHack autolabor maps the jobs (joblabormapper.cpp). Jobs held (suspended)
+-- by dfai-ghost-watch until a blank slab exists don't count. Not digging:
+-- the owner said digging waits for the holiday to end.
+function slab_needs()
+    local want, n = {}, 0
+    local function add(l) if df.unit_labor[l] then want[df.unit_labor[l]] = true end end
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and not j.flags.suspend and not dfhack.job.getWorker(j) then
+            if j.job_type == df.job_type.EngraveSlab then add('ENGRAVER') n = n + 1
+            elseif j.job_type == df.job_type.ConstructSlab then
+                local m = j.mat_type ~= -1 and dfhack.matinfo.decode(j.mat_type, j.mat_index)
+                add(m and m.mode == 'plant' and 'CARPENTER' or 'MASON') n = n + 1
+            elseif j.job_type == df.job_type.ConstructBuilding then
+                local b = dfhack.job.getHolder(j)
+                if b and b:getType() == df.building_type.Slab then add('HAUL_FURNITURE') n = n + 1 end
+            end
+        end
+        l = l.next
+    end
+    return want, n
+end
+function update_mood_crew(s)
     local want, who, items = mood_needs()
+    local okw, swant, nslab = pcall(slab_needs)
+    if not okw then swant, nslab = {}, 0 end
+    local want_mood = {}
+    for labor in pairs(want) do want_mood[labor] = true end
+    for labor in pairs(swant) do want[labor] = true end
     local crew = {}
     for labor in pairs(want) do
         local n = 0
@@ -292,11 +325,27 @@ local function update_mood_crew(s)
             end
         end
     end
-    local had = s.crew and next(s.crew) ~= nil
+    local had = s.mood_line ~= nil
+    local had_slab = s.slab_line ~= nil
+    local nsc = 0
+    for _, ls in pairs(crew) do
+        for _, l in ipairs(ls) do if swant[l] then nsc = nsc + 1 break end end
+    end
+    if nslab > 0 and nsc > 0 then
+        s.slab_line = {jobs = nslab, crew = nsc}
+        if not had_slab then
+            announce(('%d memorial slab job%s for the dead: %d dwarves leave the party to cut, engrave and set them.'):format(nslab, nslab == 1 and '' or 's', nsc))
+        end
+    else
+        s.slab_line = nil
+        if had_slab then announce('The memorial slabs are done. The slab crew goes back to the party.') end
+    end
     local function list(t) return #t > 1 and table.concat(t, ', ', 1, #t - 1) .. ' and ' .. t[#t] or (t[1] or '') end
     s.crew = crew
     local nc = 0
-    for _ in pairs(crew) do nc = nc + 1 end
+    for _, ls in pairs(crew) do
+        for _, l in ipairs(ls) do if not swant[l] or want_mood[l] then nc = nc + 1 break end end
+    end
     if who and nc > 0 then
         s.mood_line = {who = (dfhack.df2utf(dfhack.units.getReadableName(who)):gsub(',.*$', '')), needs = list(items), crew = nc}
         if not had then
@@ -304,8 +353,8 @@ local function update_mood_crew(s)
                 (dfhack.units.getReadableName(who):gsub(',.*$', '')), list(items), nc))
         end
     else
+        if s.mood_line then announce('The moody dwarf has everything. The helpers go back to the party.') end
         s.mood_line = nil
-        if had then announce('The moody dwarf has everything. The helpers go back to the party.') end
     end
     return crew
 end
@@ -421,6 +470,7 @@ function report()
         for _, u in ipairs(dfhack.units.getCitizens(true)) do if u.military.squad_id ~= -1 then sq = sq + 1 end end
         r.on_guard = sq
         r.mood = s.mood_line
+        r.slabs = s.slab_line
     elseif s.last then
         r.last = s.last
     end
