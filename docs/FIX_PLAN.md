@@ -145,14 +145,6 @@ probe that shows it, and what "fixed" looks like.
    re-site the pumps there, re-using the windmill power line. Big build:
    survey first, Lua only.
 
-20. **No bedroom left for a growing fort (run 35, Chantedink 193).** The
-   saved plan holds 132 bedrooms, all finished and owned, none planned or
-   free, for 184 citizens on the map (+16 away). Every returning citizen
-   logs "[ERROR] AI can't getbedroom" (~25-30 a game month). Find out
-   whether the planner ever adds bedroom space when it runs out (dormitory?
-   new bedroom wing?) and whether the other ~50 sleep in a dormitory. Probe:
-   bedrooms by status/owner in the copied df-ai-plan.dat, citizens with no
-   bed (dormitory zones).
 19. **(CLOSED run 36: by design) 176 of 184 citizens are in squads (run 34, Chantedink 192-10).**
    Run 36: population_military.cpp full_militia: from 100 citizens the
    owner wants everyone the draft pool allows under arms, minus a crew of
@@ -435,8 +427,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
+  Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
+  bedroom of their own (36 of them soldiers), 0 Dormitory zones, 78 "lack a
+  bedroom" and 34 "slept on a rough floor" (+13 mud, 6 grass) thoughts;
+  "[ERROR] AI can't getbedroom" 10-23 a game month, the same ~10 ids over
+  and over (captains who lost their rooms in 195 and come back to none).
+  Plan::getbedroom only hands out rooms the blueprint holds; nothing ever
+  adds sleeping space. Fix: new `dfai-housing` (onMapLoad + helpers list),
+  once a game day: no-bedroom dwarves minus dormitory beds (17 per dorm on
+  order) >= 9 -> `dfai-build new dormitory 1`, one on order at a time, max
+  4 per fort. Live: "54 dwarves have no bedroom and 0 dormitory beds:
+  ordered dormitory 1 of 4"; dfai-build "digging a new dormitory at level
+  170" (44,41..48,49). 9 free bed items in stock (17 needed). Spring Break
+  holiday on (6 days), so digging waits. Probe: `dfai-housing status`
+  dormitory beds 0 -> 17, then the second order; SleptRoughFloor/Mud/Grass
+  thoughts (34+13+6) falling; getbedroom errors stay (the C++ log line is
+  noise once dorms exist: consider logging it once per id).
+
 - **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
-  790686fb, NOT swapped; window after ~15:12 2026-12-06).** After the run 44
+  790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
+  plugin, spring 199 start): 118 more "Plant seeds: Needs" in gamelog
+  17893566..17916349, 113 of them plump helmet in one burst at
+  17901000..17909999 (spring 199 start); seed-check plump 108 tiles / 110
+  free seeds by the old count. Same shape as winter: compare at the summer
+  or autumn start after the swap (Spring Break runs now, 0 planting). After the run 44
   seed cap, "Plant seeds: Needs" fell to 175 in the 26600 gamelog lines
   after 17866966 (was 2171 in ~19000), but the winter 198 start still had a
   burst: 147 plump helmet spawn (85 in 17882000..17888694, just before the
@@ -490,35 +505,6 @@ probe that shows it, and what "fixed" looks like.
   kill orders in the next fight. Close after the next fight with no new
   problem.
 
-- **Bedrooms torn down whenever a citizen leaves the map (run 32, C++
-  SWAPPED run 34. Note: the last "free bedroom" line on the OLD plugin was
-  192-01-17 (line 3166093), so the churn had already paused ~9 game
-  months: judge over a full game year).** Chantedink 190-191: df-ai.log
-  (this fort only, lines after Planning complete 3121477) holds ~200
-  "free bedroom" / "assign bedroom" pairs for 16 militia captains, ~430
-  furnish lines and 274 "[ERROR] AI can't getbedroom" for the same ids:
-  update_citizenlist treated a citizen off on the world map like a dead one
-  and freebedroom deconstructed their bed/cabinet/chest/statue each trip.
-  Fix (population.cpp): an absent but living citizen keeps the bedroom
-  (`away_since`); dining/farm/barracks are freed as before; the bedroom is
-  freed when they die, stop being citizens or stay away a game year
-  ("[Population] citizen N is away for good"). Probe after the swap:
-  `free bedroom` lines for this fort's captains ~0 per game month (was
-  ~17), `can't getbedroom` falling.
-  Run 35: FAILED. After the swap df-ai.log logged "citizen N is away for
-  good" for the same captains every few game months (192-10 9, 192-12 13,
-  193-01 8, 193-02 11, 193-04 14) and "can't getbedroom" stayed ~25-30 a
-  month (214 in 192-10). Cause: DF UNLOADS a unit that leaves the map: all
-  16 captains have df::unit::find == null (units.all 2226), so the `!au`
-  test called them gone at once (and a unit already unloaded when first
-  missed went straight to del_citizen). Their historical figures are alive
-  (died_year -1, all 16 found via squad positions). Fix (population.cpp,
-  built md5 f2f410eb, NOT swapped; window after ~03:03 2026-12-06):
-  `citizen_hf` remembers each citizen's figure; a missing unit is away
-  while its figure lives. Probe after the swap: 0 "away for good" lines
-  for living captains within a game year, `can't getbedroom` for them ~0
-  (but see Open 20: no bedroom is free anyway).
-
 - **Tavern well over the deep cistern drowned dwarves (was Open 0a; C++
   SWAPPED run 29, 2026-12-05 15:0x, dll md5 59ef08ba, Planning complete
   stayed 8).** Chantedink 187-188: 30 DROWN deaths at 20-22,30-32,163 under
@@ -536,39 +522,6 @@ probe that shows it, and what "fixed" looks like.
   Run 30: still unclaimed at 190-120100 because the tavern itself is
   under 7/7 water (see Open 0e): the well is unreachable, not unwanted
   (179 of 181 citizens were masons before the holiday). Waits on 0e.
-
-- **Trade marked goods the haulers can't reach (run 27, C++ SWAPPED run
-  29, 2026-12-05 15:0x; waiting for the 189 autumn caravan).** During the 187 autumn caravan
-  (gamelog ~16000-19700) dwarves cancelled "Bring item to depot: Could not
-  find path" 2296 times (top cancel of ~32500 lines; captain of the guard
-  208, stone carver 164, messenger 157, ...); the depot (12986, 26..30,
-  19..23, 175) is in the citizens' group 319 (all 181), but 1100+ loose
-  items sit in other groups (433 on the flooded cistern floor 22,31,163 =
-  group 0, 642 in the pit pen 17,17,158 = group 186). trade_manager
-  `mark_goods_for_trade` marked items with no reach check, and the broker
-  waits on every BringItemToDepot job. Fix: skip items whose
-  `Items::getPosition` group isn't `Plan::fort_group()`; the "Checked N"
-  line now ends "(K out of the haulers' reach skipped)". Probe at the
-  first caravan after the swap (188 autumn): that log line with K > 0, and
-  `grep -c "Bring item to depot: Could not find path"` in its stay ~0.
-  Run 33: FAILED the other way. The 191 autumn caravan (the first after
-  the swap) logged "Checked 0 possible trade items, marked 0 ... (5013 out
-  of the haulers' reach skipped)" and "Nothing we want and can afford";
-  0 path cancels after gamelog 17539423, but nothing was traded
-  (sentiment "terrible"). Cause (likely): Plan::fort_group cached the
-  citizens' walkable group id for 1200 frames (frame_counter moves only
-  ~300 per 10 real min here, so up to ~40 min of play), and DF renumbers
-  walkable groups when the map changes (citizens' group 319 in 188, 244
-  now). Live now: 183/183 citizens and 226 of 256 sampled goods in group
-  244, so a fresh id works. Fix (plan.cpp, C++ built md5 2a54e2eb, NOT
-  swapped; SWAPPED run 34 at 21:03): cache for the same game tick only (also
-  fixes dig_reachable / ip_dig_unreachable, same helper). Probe at the
-  192 autumn caravan: the "Checked N" line with N > 0 and marked > 0, and
-  path cancels still ~0.
-  Run 36: still no caravan after the swap: df-ai.log holds no "[trade]
-  Checked" line in 193 (to 193-10; the last was 192-07-15 on the old
-  plugin, marked 195). If none comes by 194 summer, look at why caravans
-  stopped (sentiment "terrible" after 191's empty visit?), not the filter.
 
 - **Cistern access hatch left unlocked: two drownings (run 25, C++ SWAPPED
   run 29; hatch 13154 still forbidden+closed after the reload; the lock line
@@ -740,6 +693,17 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Trade goods out of the haulers' reach (run 27 -> run 33 cache fix ->
+  run 46): caravans 195-07-10 and 198-07-17 logged "Checked 3958 possible
+  trade items, marked 168 for the depot (2090 out of the haulers' reach
+  skipped)" and traded (198-08-01: 11 stacks worth 8901 for 100 stacks
+  worth 3210); "Bring item to depot: Could not find path" 0 in the 49000
+  gamelog lines after 17866966 (2296 in the 187 caravan's stay).
+- Bedrooms torn down when a citizen leaves the map (run 32 -> run 35
+  citizen_hf fix, swapped run 39 -> run 46): "is away for good" 0 lines in
+  df-ai.log after 195-07-17 (3.5 game years; ~10 a game month before).
+  The getbedroom errors that remain come from having no bedroom left
+  (Waiting: dfai-housing).
 - Farm plots given more crop tiles than seeds (run 42 -> swap run 44 ->
   run 45): "Plant seeds: Needs" 2171 in ~19000 gamelog lines on the old
   plugin (17847982..17866966, ~114 per 1000) -> 175 in 26600 lines after
