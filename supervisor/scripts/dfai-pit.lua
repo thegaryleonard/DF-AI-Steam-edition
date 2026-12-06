@@ -108,7 +108,16 @@ local function units_on(x, y, z, citizens_only)
     end
 end
 -- dump jobs a dwarf is carrying out right now (they all need the dump floor)
-local HATCH_HOLD = 8    -- passes of 300 ticks
+local HATCH_HOLD = 40   -- passes of 300 ticks (~10 game days; the dump tile has no capacity limit)
+-- byte size of gamelog.txt, so a logged hatch drop can be matched to the
+-- gamelog lines around it (findstr /o prints byte offsets)
+local function gamelog_size()
+    local f = io.open('gamelog.txt', 'rb')
+    if not f then return -1 end
+    local n = f:seek('end')
+    f:close()
+    return n or -1
+end
 local function dump_jobs_in_flight()
     local n = 0
     for _, j in utils.listpairs(df.global.world.jobs.list) do
@@ -525,6 +534,12 @@ local function step(s)
         elseif s.hatch and load_n > 0 and not units_on(sh.r[1], sh.r[2], sh.zt) then
             trigger(s.hatch, false)
             s.dropped = (s.dropped or 0) + load_n
+            -- remember the last few drops: in-flight dump jobs at that moment
+            -- are cancelled by DF, so a drop with fl > 0 shows as a burst of
+            -- "Drop-off inaccessible" at gamelog byte gl
+            s.opens = s.opens or {}
+            table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, fl = in_flight, held = s.hatch_held or 0, gl = gamelog_size()})
+            while #s.opens > 8 do table.remove(s.opens, 1) end
             s.hatch_held = nil
             dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
         end
@@ -565,7 +580,12 @@ local function tick()
     save(s)
 end
 
-function status() return 'pit: ' .. tostring(load().last or 'not checked yet') end
+function status()
+    local s = load()
+    local o = s.opens and s.opens[#s.opens]
+    local tail = o and (' (last drop: %d items, %d dump trip(s) cut short, held %d passes)'):format(o.load or 0, o.fl or 0, o.held or 0) or ''
+    return 'pit: ' .. tostring(s.last or 'not checked yet') .. tail
+end
 
 if dfhack_flags.module then return end
 local cmd = ({...})[1] or 'status'

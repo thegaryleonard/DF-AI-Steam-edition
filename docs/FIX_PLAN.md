@@ -435,6 +435,17 @@ probe that shows it, and what "fixed" looks like.
   `findstr /n /c:"Drop-off inaccessible" gamelog.txt` lines after
   17778904, per 1000 lines (before: ~24), and `dfai-pit status` dropped
   count still rising.
+  Run 41: cancels 24 per 1000 lines -> 30 in the ~20300 lines after
+  17778904 (~1.5 per 1000), but still in bursts (5, 10, 11 at once; two
+  bursts right after the militia captains returned, cause of that link
+  unknown). Likely the 8-pass cap expiring during big waves. Changed
+  (Lua, live 05:5x): cap 8 -> 40 passes (the dump tile has no capacity
+  limit), and each drop is logged in site data `opens` (year, tick, load,
+  in-flight trips cut, held passes, gamelog byte size); `dfai-pit status`
+  shows the last drop. First drop after deploy: 1 item, 0 trips cut.
+  Probe: cancels after gamelog line 17799187; for any burst, compare its
+  `findstr /o` byte offset with `opens[].gl` (fl > 0 = the hatch; fl = 0
+  = another cause).
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log

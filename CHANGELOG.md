@@ -1,5 +1,6 @@
 # Unreleased
-- Refuse chute: the hatch under the dump no longer opens while other dwarves are still walking over with refuse (it waits up to about two game hours for them). An open hatch leaves the dump with no floor, and the game cancelled every dump trip in progress, several at a time.
+- Refuse chute: the hatch under the dump now waits up to ~10 game days for dump trips in progress (was ~2), and logs each drop.
+- Refuse chute: the hatch under the dump no longer opens while other dwarves are still walking over with refuse (it waits up to about two game days for them). An open hatch leaves the dump with no floor, and the game cancelled every dump trip in progress, several at a time.
 - Corpses and rotten items the fort can't walk to (a sealed pit, under the refuse chute, cavern pockets) are no longer marked for the dump, which stops endless "Dump item: Drop-off inaccessible" cancels.
 - A citizen who turns into a werebeast at the full moon is now fought by the armed squads like any night creature, and dropped as a target the moment they turn back (before, df-ai ignored them as one of its own and unarmed neighbours got bitten).
 
