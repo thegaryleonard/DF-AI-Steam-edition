@@ -15,6 +15,7 @@
 namespace df
 {
     struct itemdef_toolst;
+    struct building_farmplotst;
     struct manager_order;
 }
 
@@ -184,6 +185,10 @@ private:
     std::vector<stock_item::item> updating_count;
     size_t lastupdating;
     std::map<std::pair<uint8_t, int32_t>, size_t> farmplots;
+    // farm tiles that still need a seed, per (season, plant): plots are
+    // never given a crop beyond the free seeds of it (see farmplot())
+    std::map<std::pair<uint8_t, int32_t>, int32_t> farm_seed_need;
+    std::set<std::pair<int32_t, uint8_t>> fallow_plots;
     std::map<int32_t, size_t> seeds;
     std::map<int32_t, size_t> plants;
     int32_t last_unforbidall_year;
@@ -332,6 +337,7 @@ public:
     find_item_info find_item_helper_tool(df::tool_uses use, std::function<bool(df::itemdef_toolst *)> pred = [](df::itemdef_toolst *) -> bool { return true; });
 
     void farmplot(color_ostream & out, room *r, bool initial = true);
+    static int32_t farm_seed_need_of(df::building_farmplotst *bld, uint8_t season);
     void queue_slab(color_ostream & out, int32_t histfig_id);
 
     bool need_more(stock_item::item type);

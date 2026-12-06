@@ -4,17 +4,38 @@
 #include "modules/Maps.h"
 
 #include "df/building_farmplotst.h"
+#include "df/building.h"
+#include "df/buildingitemst.h"
+#include "df/item.h"
 #include "df/item_seedsst.h"
 #include "df/job.h"
 #include "df/plant.h"
 #include "df/tile_designation.h"
 #include "df/world.h"
 
+REQUIRE_GLOBAL(cur_season);
 REQUIRE_GLOBAL(world);
+
+// Farm tiles of this plot that still need a seed in that season: the whole
+// plot, minus the seeds already planted in it for the season under way.
+int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season)
+{
+    int32_t area = (bld->x2 - bld->x1 + 1) * (bld->y2 - bld->y1 + 1);
+    if (season != uint8_t(*cur_season))
+        return area;
+    int32_t planted = 0;
+    for (auto ci : bld->contained_items)
+    {
+        if (ci->item && ci->item->getType() == item_type::SEEDS)
+            planted++;
+    }
+    return std::max(0, area - planted);
+}
 
 void Stocks::count_seeds(color_ostream &)
 {
     farmplots.clear();
+    farm_seed_need.clear();
     ai.find_room(room_type::farmplot, [this](room *r) -> bool
     {
         df::building_farmplotst *bld = virtual_cast<df::building_farmplotst>(r->dfbuilding());
@@ -24,6 +45,8 @@ void Stocks::count_seeds(color_ostream &)
         for (uint8_t season = 0; season < 4; season++)
         {
             farmplots[std::make_pair(season, bld->plant_id[season])]++;
+            if (bld->plant_id[season] >= 0)
+                farm_seed_need[std::make_pair(season, int32_t(bld->plant_id[season]))] += farm_seed_need_of(bld, season);
         }
 
         return false; // search all farm plots
@@ -181,14 +204,72 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                 ai.debug(out, stl_sprintf("[ERROR] stocks: no legal plants for %s farm plot (%s) for season %d", str.str().c_str(), enum_item_key_str(biome), season));
             }
         }
+        else if (initial)
+        {
+            bld->plant_id[season] = pids[0];
+        }
         else
         {
-            if (!initial)
+            // Never give plots more tiles of a crop than there are free
+            // seeds of it: every tile with no seed posts a PlantSeeds job
+            // that is cancelled at once ("Needs plump helmet spawn": 1669
+            // cancels in one winter at Chantedink, 38 plots of plump helmet
+            // = 342 tiles for ~170 spawn). Take this plot's own claim out,
+            // then pick the best-ranked crop whose seeds cover the plot,
+            // else the one with the most seeds left, else leave it fallow.
+            int32_t old_pid = bld->plant_id[season];
+            int32_t need = farm_seed_need_of(bld, season);
+            if (old_pid >= 0)
+                farm_seed_need[std::make_pair(season, old_pid)] -= need;
+            auto left = [this, season](int32_t pid) -> int32_t
             {
-                farmplots[std::make_pair(season, bld->plant_id[season])]--;
-                farmplots[std::make_pair(season, pids[0])]++;
+                auto s = seeds.find(pid);
+                int32_t have = s == seeds.end() ? 0 : int32_t(s->second);
+                auto n = farm_seed_need.find(std::make_pair(season, pid));
+                return have - (n == farm_seed_need.end() ? 0 : n->second);
+            };
+            int32_t pick = -1;
+            bool planted_now = season == uint8_t(*cur_season) && need < (bld->x2 - bld->x1 + 1) * (bld->y2 - bld->y1 + 1);
+            if (planted_now && old_pid >= 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
+            {
+                // crops are growing in it: don't switch mid-season
+                pick = old_pid;
             }
-            bld->plant_id[season] = pids[0];
+            if (pick < 0)
+            {
+                for (auto pid : pids)
+                {
+                    if (left(pid) >= need)
+                    {
+                        pick = pid;
+                        break;
+                    }
+                }
+            }
+            if (pick < 0)
+            {
+                int32_t best = 0;
+                for (auto pid : pids)
+                {
+                    if (left(pid) > best)
+                    {
+                        best = left(pid);
+                        pick = pid;
+                    }
+                }
+            }
+            if (pick >= 0)
+            {
+                farm_seed_need[std::make_pair(season, pick)] += need;
+                fallow_plots.erase(std::make_pair(bld->id, uint8_t(season)));
+            }
+            else if (fallow_plots.insert(std::make_pair(bld->id, uint8_t(season))).second)
+            {
+                ai.debug(out, stl_sprintf("[FARM] farm plot %d left fallow for season %d: no free seeds of any crop it may grow", bld->id, season));
+            }
+            farmplots[std::make_pair(season, bld->plant_id[season])]--;
+            farmplots[std::make_pair(season, pick)]++;
+            bld->plant_id[season] = int16_t(pick);
         }
     }
 }

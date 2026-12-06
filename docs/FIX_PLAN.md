@@ -421,31 +421,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Pit hatch opened under incoming dump jobs (run 40, Lua live 04:5x).**
-  After the run 38/39 fix, "Dump item: Drop-off inaccessible" came back:
-  260 in gamelog 17768000..17778904, in bursts of 2-8 dwarves at once
-  (mostly planters, after df-ai's daily "[REFUSE] marked 11-15 rotten
-  items" waves). The only dump zone is 1 tile on the chute hatch (16481,
-  17,17,169); dfai-pit opened it on the first item that landed (300-tick
-  loop), and while open the zone has no floor, so DF cancels every other
-  dump job in flight. Fix (dfai-pit.lua): hold the hatch while a DumpItem
-  job has a worker, up to 8 passes (2400 ticks), then drop the whole
-  load; same-tick units_on check unchanged. Also: the crusher status names
-  nameless own-civ remains "one of our own" (Open 16 text bug). Probe:
-  `findstr /n /c:"Drop-off inaccessible" gamelog.txt` lines after
-  17778904, per 1000 lines (before: ~24), and `dfai-pit status` dropped
-  count still rising.
-  Run 41: cancels 24 per 1000 lines -> 30 in the ~20300 lines after
-  17778904 (~1.5 per 1000), but still in bursts (5, 10, 11 at once; two
-  bursts right after the militia captains returned, cause of that link
-  unknown). Likely the 8-pass cap expiring during big waves. Changed
-  (Lua, live 05:5x): cap 8 -> 40 passes (the dump tile has no capacity
-  limit), and each drop is logged in site data `opens` (year, tick, load,
-  in-flight trips cut, held passes, gamelog byte size); `dfai-pit status`
-  shows the last drop. First drop after deploy: 1 item, 0 trips cut.
-  Probe: cancels after gamelog line 17799187; for any burst, compare its
-  `findstr /o` byte offset with `opens[].gl` (fl > 0 = the hatch; fl = 0
-  = another cause).
+- **Plots given more crop tiles than seeds (run 42, C++ built md5
+  8c113e71, NOT swapped; window after ~08:50 2026-12-06).** Top gamelog
+  cancel after 17799187: "Plant seeds: Needs plump helmet spawn" 1669 (of
+  ~23000 lines), all in one burst 17807000..17812360 (winter 196), by every
+  kind of dwarf; also sweet pod 73, rock nuts 42, dimple cup 22. Live 197
+  summer: 76 plots, winter assignment plump helmet 342 tiles for 173 free
+  spawn, spring dimple cup 324 tiles for 132, quarry bush 279 tiles for 31.
+  Cause: Stocks::farmplot ranks crops by seeds/plants/plots but never caps
+  tiles by seeds, so every food plot gets the one winter crop. Fix
+  (stocks_farm.cpp): count tiles still needing a seed per (season, crop)
+  (current season: area minus planted SEEDS in the plot), pick the
+  best-ranked crop whose free seeds cover the plot, else the crop with the
+  most seeds left, else fallow (plant_id -1, logged once per plot/season
+  "[FARM] farm plot N left fallow"); a plot with crops growing keeps its
+  crop for the season under way. Probe after the swap: plant_id tile sums
+  per season <= free seeds (+ one partial plot), and "Plant seeds: Needs"
+  cancels per 1000 gamelog lines at the next winter start ~0 (was 1669 in
+  ~5400 lines).
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -732,6 +725,10 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Pit hatch opened under incoming dump jobs (run 40/41 -> run 42): "Dump
+  item: Drop-off inaccessible" ~24 per 1000 gamelog lines before run 40,
+  30 in ~20300 lines after it (8-pass cap), then 0 in the 23033 lines after
+  the 40-pass cap (17799187..17822220); chute still dropping (2536 -> 3575).
 - Mist ring over a drain (run 26 -> run 27): 28 DROWN deaths in 187 up to
   t298610 (26 between runs 25 and 26), then 0 own-civ drownings through
   188 tick 172644 (~277000 ticks; 188 deaths: 4 tame animals of old age);
