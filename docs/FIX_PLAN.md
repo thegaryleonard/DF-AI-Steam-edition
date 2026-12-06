@@ -24,6 +24,19 @@ probe that shows it, and what "fixed" looks like.
    clearing the jam (owner, Q5). Probe: water sums z166/z167, outlet stays
    closed, `cistern: the inlet floodgate ... jammed` in df-ai.log after the
    swap.
+   Run 31: one more DROWN at 190 t169130 (Nil Ralrithol, Planter, body at
+   28,31,163 = under infirmary well 16553 at 28,31,166); her last gamelog
+   lines: "cancels Eat: Dangerous terrain" (17588222, the last such cancel
+   in the gamelog) then "missing for a week". Water steady (z163/164 280,
+   z165 287, z166 868; pump room z167 ~428), outlet 13221 still closed,
+   inlet 13202 still jammed closing. Three unforbidden doors led from dry
+   corridors into the 7/7 rooms (13140 22,35 / 13142 20,35 / 13196
+   31,31, all z166). Changed (Lua, live): dfai-floodguard locks doors with
+   deep water on one side and dry floor on the other (nobody in the water
+   nearby), keeps the ids in site data, unlocks only those when the water
+   is down. Live: all 3 locked at once. Waiting: 0 new own-civ drownings
+   and 0 "Dangerous terrain" cancels after gamelog line 17588947; unlock
+   path untested (needs the water to drop).
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when

@@ -82,11 +82,93 @@ local function check()
     end
 end
 
+-- Flooded rooms: a door with deep water (4+) on one side and dry floor on
+-- the other gets locked (forbidden) while nobody is in the water near it,
+-- and unlocked once the water is down. Only doors this script locked are
+-- ever unlocked (ids kept in site data, so a reload keeps them).
+-- Chantedink 190: the tavern, infirmary and pump room stood 7/7 deep after
+-- the cistern flood, the doors into them stayed open to traffic, and one
+-- more dwarf drowned under the infirmary well a game month later.
+local DEEP = 4
+local function walkable(x, y, z)
+    local tt = dfhack.maps.getTileType(x, y, z)
+    if not tt then return false end
+    local sh = df.tiletype.attrs[tt].shape
+    return df.tiletype_shape.attrs[sh].walkable
+end
+local function depth(x, y, z)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if not f or f.liquid_type then return 0 end -- magma: not ours to judge
+    return f.flow_size
+end
+local function door_sides(d)
+    local deep, dry
+    for _, o in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+        local x, y = d.x1 + o[1], d.y1 + o[2]
+        if walkable(x, y, d.z) then
+            local w = depth(x, y, d.z)
+            if w >= DEEP then deep = true else dry = true end
+        end
+    end
+    return deep, dry
+end
+local function someone_in_water(d)
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isAlive(u) and math.abs(u.pos.z - d.z) <= 1
+            and math.abs(u.pos.x - d.x1) <= 20 and math.abs(u.pos.y - d.y1) <= 20
+            and depth(u.pos.x, u.pos.y, u.pos.z) >= DEEP then
+            return true
+        end
+    end
+    return false
+end
+local function seal_flooded_rooms()
+    local sd = dfhack.persistent.getSiteData(GLOBAL_KEY, {locked = {}})
+    sd.locked = sd.locked or {}
+    local changed = false
+    for i = #sd.locked, 1, -1 do
+        local d = df.building.find(sd.locked[i])
+        local deep = d and door_sides(d)
+        if not d or not deep then
+            if d and d.door_flags.forbidden then
+                d.door_flags.forbidden = false
+                print(('floodguard: the water is down, unlocked door %d at %d,%d,%d'):format(d.id, d.x1, d.y1, d.z))
+                state.last = ('unlocked door %d (water down)'):format(d.id)
+            end
+            table.remove(sd.locked, i) changed = true
+        end
+    end
+    local mine = {}
+    for _, id in ipairs(sd.locked) do mine[id] = true end
+    for _, d in ipairs(df.global.world.buildings.other.DOOR) do
+        if d:getBuildStage() == d:getMaxBuildStage() and not d.door_flags.forbidden and not mine[d.id] then
+            local deep, dry = door_sides(d)
+            if deep and dry then
+                local occ = dfhack.maps.getTileBlock(d.x1, d.y1, d.z).occupancy[d.x1 % 16][d.y1 % 16]
+                if not (occ.unit or occ.unit_grounded) and not someone_in_water(d) then
+                    d.door_flags.forbidden = true
+                    sd.locked[#sd.locked + 1] = d.id changed = true
+                    state.sealed = (state.sealed or 0) + 1
+                    print(('floodguard: locked door %d at %d,%d,%d: deep water on the other side'):format(d.id, d.x1, d.y1, d.z))
+                    state.last = ('locked door %d (flooded room)'):format(d.id)
+                end
+            end
+        end
+    end
+    if changed then dfhack.persistent.saveSiteData(GLOBAL_KEY, sd) end
+    return #sd.locked
+end
+
 -- each start gets its own generation: a loop from an older copy of this
 -- file (still running its old code after a deploy) ends at its next tick
 local function loop(gen)
     if not state.on or gen ~= state.gen then return end
     pcall(check)
+    state.n = (state.n or 0) + 1
+    if state.n % 20 == 1 then -- doors: every 1000 ticks is plenty
+        local ok, r = pcall(seal_flooded_rooms)
+        if ok then state.doors = r else state.err = tostring(r) end
+    end
     dfhack.timeout(50, 'ticks', function() loop(gen) end)
 end
 
@@ -98,5 +180,5 @@ if args[1] == 'start' then
 elseif args[1] == 'stop' then
     state.on = false print('floodguard: off')
 else
-    print(('floodguard: %s; closed a gate %d times%s'):format(state.on and 'on' or 'off', state.closed, state.last and ('; last: ' .. state.last) or ''))
+    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or ''))
 end
