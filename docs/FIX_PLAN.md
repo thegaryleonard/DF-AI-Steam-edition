@@ -428,6 +428,9 @@ probe that shows it, and what "fixed" looks like.
   62,41..66,49 z170, furnishing 7 of 17 by its count). Floor-sleep
   thoughts not down yet (SleptRoughFloor 35, Mud 21, Grass 8, LackBedroom
   76: memories, they fade slowly). Move to Done when they fall.
+  Run 49 (200-318k, Harvest Fest on): "54 dwarves have no bedroom, 34
+  dormitory beds; a dormitory is on order"; SleptRoughFloor 43, Mud 14,
+  Grass 10, LackBedroom 74 (up during the holiday). Still waiting.
 
 - **Farm plots flip crop <-> fallow (run 48; C++ built md5 c63228e1 with
   the seed item below, NOT swapped; window after ~15:12 2026-12-06).**
@@ -442,6 +445,14 @@ probe that shows it, and what "fixed" looks like.
   covered crop only with at least min(tiles, 5) seeds left. Probe after the
   swap: "left fallow" lines per game month (199: ~87) down to a handful,
   and seed-check tiles still <= free seeds + one plot.
+  Run 49: SWAPPED 2026-12-06 ~15:14 (md5 c63228e1 on the laptop,
+  Planning complete stayed 8, pause false, clock running; old plugin had
+  70-129 "left fallow" a game month in 200, plot 19688 412 times in the
+  last 20000 lines). After the load (df-ai.log line 3183724, 200-12-21): a
+  one-off burst of 237 on 12-21/22 (fresh plugin state, 75 plots x
+  seasons), then 22 in 12-23..12-28 and 23 at the spring 201 turn; no plot
+  more than 3 times. Too short to judge: count lines per plot and per game
+  month from 201-01-02 on (old plugin: same plot every 2-6 days).
 
 - **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
   790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
@@ -467,6 +478,9 @@ probe that shows it, and what "fixed" looks like.
   199 start (winter 198 start: ~85 in ~6700 lines) and seed-check.lua
   tiles <= plantable seeds. If loose dining-room seeds still cancel with
   planters working, look at DF's item search (chair tiles?) next.
+  Run 49: SWAPPED with the fallow fix (~15:14, 200-12-21). Harvest Fest
+  holiday runs (15.4 days left at 200-317k), so 0 planting: judge at the
+  first season start after the holiday.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
