@@ -1,5 +1,6 @@
 # Unreleased
 
+- A citizen who leaves the map for a while (a trip to another site, a raid) keeps their bedroom. df-ai used to tear the furniture out every time they left and rebuild it when they came back; a fort whose militia captains travelled often did this hundreds of times a year.
 - Flood guard: doors that open from a dry corridor into a room standing 4+ deep in water are now locked while nobody is in the water, and unlocked again (only the ones it locked) once the water is down. A flooded tavern and infirmary had stayed open to traffic and drowned another dwarf a month after the flood.
 - Cisterns: a floodgate that can't shut because something lies in its doorway (a drowned dwarf's bones and clothes) is now treated as open. df-ai used to count it as shut and let water into the cistern with the inlet stuck open, so the river pushed up through the cistern's wells and flooded the rooms above. It now keeps the cistern's outlet shut and says why, and the flood guard script closes the outlet itself (it also never found the levers before).
 

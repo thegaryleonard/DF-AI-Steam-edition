@@ -434,6 +434,7 @@ void Population::update(color_ostream & out)
 void Population::new_citizen(color_ostream & out, int32_t id)
 {
     citizen.insert(id);
+    away_since.erase(id);
     ai.plan.new_citizen(out, id);
 }
 
@@ -519,8 +520,30 @@ void Population::update_citizenlist(color_ostream & out)
     // del those who are no longer here
     for (auto it : old)
     {
-        // u.counters.death_tg.flags.discovered dead/missing
-        del_citizen(out, it);
+        // A citizen who has only left the map (a trip to another site, a
+        // raid) is still ours: keep the bedroom and its furniture for the
+        // return. Chantedink's militia captains went out and back every few
+        // game days, and each trip deconstructed and re-furnished their
+        // bedroom (~200 free/assign pairs and 270 "can't getbedroom" in a
+        // game year). Dining seats, farm plots and barracks are freed as
+        // before; the bedroom goes when they die, stop being citizens or
+        // stay away a whole game year.
+        // (Units::isActive is only !flags1.inactive: it stays true for a
+        // unit off on the world map, so being in 'old' is the off-map test)
+        df::unit *away = df::unit::find(it);
+        if (away && !Units::isDead(away) && Units::isCitizen(away))
+        {
+            citizen.erase(it);
+            military.erase(it);
+            ai.plan.freecommonrooms(out, it);
+            if (!away_since.count(it))
+                away_since[it] = *cur_year * 403200 + *cur_year_tick;
+        }
+        else
+        {
+            // u.counters.death_tg.flags.discovered dead/missing
+            del_citizen(out, it);
+        }
 
         if (ai.eventsJson.is_open())
         {
@@ -546,6 +569,29 @@ void Population::update_citizenlist(color_ostream & out)
                 payload["sex"] = u->sex == 0 ? "female" : u->sex == 1 ? "male" : "unknown";
             }
             ai.event("del citizen", payload);
+        }
+    }
+
+    // citizens away for good (dead, no longer ours, gone a game year):
+    // now their bedroom is freed
+    {
+        int32_t now = *cur_year * 403200 + *cur_year_tick;
+        for (auto it = away_since.begin(); it != away_since.end(); )
+        {
+            df::unit *au = df::unit::find(it->first);
+            if (citizen.count(it->first))
+            {
+                it = away_since.erase(it);
+                continue;
+            }
+            if (!au || Units::isDead(au) || !Units::isCitizen(au) || now - it->second > 403200 || now < it->second)
+            {
+                ai.debug(out, stl_sprintf("[Population] citizen %d is away for good: freeing the bedroom kept for them", it->first));
+                ai.plan.freebedroom(out, it->first);
+                it = away_since.erase(it);
+                continue;
+            }
+            ++it;
         }
     }
 

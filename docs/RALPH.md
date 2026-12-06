@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q5** The tavern, the infirmary beside it and the pump room above are
   full of water (7 deep) at Chantedink. The cistern's inlet gate can't shut
   because a drowned dwarf's bones lie in its doorway, and the river pushed
@@ -47,10 +51,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   tavern to pump the water up and out, or (c) dig a drain channel down to
   the caverns. I'd pick (a) for safety. Meanwhile nothing changes; nobody
   can walk in there.
-  Answer:
-
-### Answered
-
+  Answer: a, but also more specifically "your job is to keep the code running, not keep the fort running." things will happen and its your job to make sure the code works to avoid things and not step on its own feet.
+  Run 32: the rooms stay flooded; the flood guard keeps their doors locked
+  (0 drownings and 0 "dangerous terrain" cancels for a game year since).
+  Taken as the loop's standing rule: fix our code so it doesn't step on its
+  own feet, don't nurse the fort. "Build a new tavern elsewhere" is
+  FIX_PLAN 0f (generic: a flooded location gets replaced).
 - **Q4** The tavern mist machine at Chantedink sat over the tavern's well
   and pumped water out of the cistern below onto the tavern floor; 28 dwarves
   drowned in that cistern this year. I switched the mist machine off (by

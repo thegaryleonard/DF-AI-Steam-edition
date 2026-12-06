@@ -57,6 +57,9 @@ public:
     std::set<int32_t> pet_check;
     std::set<int32_t> visitor;
     std::set<int32_t> resident;
+    // citizens off the map (a trip to another site, a raid): their bedroom
+    // is kept for them; game tick (year*403200+tick) they were last seen leaving
+    std::map<int32_t, int32_t> away_since;
     int32_t military_min, military_max;
 private:
     size_t update_counter;

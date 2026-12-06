@@ -37,6 +37,24 @@ probe that shows it, and what "fixed" looks like.
    is down. Live: all 3 locked at once. Waiting: 0 new own-civ drownings
    and 0 "Dangerous terrain" cancels after gamelog line 17588947; unlock
    path untested (needs the water to drop).
+   Run 32: door lock part CONFIRMED: 0 own-civ deaths from 190 t169130 to
+   191 t228000 (only 3 animals of old age, 1 rat), 0 "Dangerous terrain"
+   cancels in the ~23000 gamelog lines after 17588947; the 3 doors still
+   locked, water unchanged (z166 868), outlet closed, inlet still jammed.
+   Owner Q5: (a) leave the rooms flooded. Left here: the C++ jam rule
+   (built, rides the next swap with run 32's batch) and the unlock path.
+
+0f. **A flooded location is never replaced (owner Q5, run 32).** Owner:
+   leave Chantedink's flooded tavern/infirmary as they are and "let df-ai
+   build a new tavern elsewhere"; "your job is to keep the code running,
+   not keep the fort running ... make sure the code works to avoid things
+   and not step on its own feet". Check (read-only first): does df-ai or
+   dfai-build notice a tavern/hospital whose zone floor stands 4+ deep, and
+   does anything plan a replacement? If not, generic rule: a location room
+   under deep water for N game days counts as lost (its occupations and
+   furniture tasks stop), and the planner sites the next one of that kind.
+   Also make sure no system keeps queueing work inside it (the well's
+   DestroyBuilding job has waited since 189-08).
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
@@ -45,6 +63,21 @@ probe that shows it, and what "fixed" looks like.
    re-site the pumps there, re-using the windmill power line. Big build:
    survey first, Lua only.
 
+17. **position_unit_on_map counts off-map soldiers as on the map (run 32).**
+   population_military.cpp `position_unit_on_map` tests Units::isActive,
+   which is only `!flags1.inactive` and stays true for a unit away on the
+   world map (Chantedink: every squad's captain is off the map, inactive
+   false). squad_armed / dfai_unarmed_soldiers then count absent captains.
+   Fix: test membership of world->units.active (or a map-bounds + not
+   `flags1.move_state`-free check) like update_citizenlist does. Low harm.
+18. **Militia captains commute off the map (run 32, DF or ours?).** All 16
+   squads have exactly one member off the map: the captain. They come back
+   and leave again every few game days ("has returned" 763 and "has
+   become a militia captain" ~100 in the ~12000 gamelog lines after
+   17600000; army ids rising 287534 -> 287558 within a minute). War office
+   says "raids only when asked". Find out what sends them (DF world sim
+   filling a position at another site of our civ? a mission?) before
+   touching anything; df-ai's side (their bedrooms) is fixed in Waiting.
 99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
@@ -295,6 +328,20 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Bedrooms torn down whenever a citizen leaves the map (run 32, C++
+  built NOT swapped; window after ~21:00).** Chantedink 190-191: df-ai.log
+  (this fort only, lines after Planning complete 3121477) holds ~200
+  "free bedroom" / "assign bedroom" pairs for 16 militia captains, ~430
+  furnish lines and 274 "[ERROR] AI can't getbedroom" for the same ids:
+  update_citizenlist treated a citizen off on the world map like a dead one
+  and freebedroom deconstructed their bed/cabinet/chest/statue each trip.
+  Fix (population.cpp): an absent but living citizen keeps the bedroom
+  (`away_since`); dining/farm/barracks are freed as before; the bedroom is
+  freed when they die, stop being citizens or stay away a game year
+  ("[Population] citizen N is away for good"). Probe after the swap:
+  `free bedroom` lines for this fort's captains ~0 per game month (was
+  ~17), `can't getbedroom` falling.
 
 - **Tavern well over the deep cistern drowned dwarves (was Open 0a; C++
   SWAPPED run 29, 2026-12-05 15:0x, dll md5 59ef08ba, Planning complete
@@ -560,6 +607,10 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Population::update_citizenlist (off-map = gone: free + deconstruct the
+  bedroom) vs Plan::getbedroom on return (assign + re-furnish): ~200
+  pairs a game year for 16 commuting captains (run 32, built).
 
 - plan_cistern monitor (opens the outlet when the cistern is low and
   the inlet "closed") vs a jammed inlet floodgate both it and
