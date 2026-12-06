@@ -1681,10 +1681,15 @@ void Plan::describe_cistern(std::ostream & os)
 
 uint16_t Plan::fort_group()
 {
+    // Cached for the current game tick only. DF renumbers walkable groups when
+    // the map changes (a dig, a construction, a door), so an id kept for a
+    // game day can name a group nobody stands in any more: at Chantedink 191
+    // the trade filter compared 5013 items against a stale id and marked 0
+    // for the caravan (citizens' group was 319 in 188, 244 in 192).
     static int32_t at = -1;
     static uint16_t g = 0;
-    int32_t now = int32_t(world->frame_counter);
-    if (at != -1 && now >= at && now - at < 1200 && g)
+    int32_t now = *cur_year * 403200 + *cur_year_tick;
+    if (at == now && g)
         return g;
     at = now;
     std::map<uint16_t, int> groups;

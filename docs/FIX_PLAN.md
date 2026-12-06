@@ -375,6 +375,20 @@ probe that shows it, and what "fixed" looks like.
   line now ends "(K out of the haulers' reach skipped)". Probe at the
   first caravan after the swap (188 autumn): that log line with K > 0, and
   `grep -c "Bring item to depot: Could not find path"` in its stay ~0.
+  Run 33: FAILED the other way. The 191 autumn caravan (the first after
+  the swap) logged "Checked 0 possible trade items, marked 0 ... (5013 out
+  of the haulers' reach skipped)" and "Nothing we want and can afford";
+  0 path cancels after gamelog 17539423, but nothing was traded
+  (sentiment "terrible"). Cause (likely): Plan::fort_group cached the
+  citizens' walkable group id for 1200 frames (frame_counter moves only
+  ~300 per 10 real min here, so up to ~40 min of play), and DF renumbers
+  walkable groups when the map changes (citizens' group 319 in 188, 244
+  now). Live now: 183/183 citizens and 226 of 256 sampled goods in group
+  244, so a fresh id works. Fix (plan.cpp, C++ built md5 2a54e2eb, NOT
+  swapped; window after ~21:01): cache for the same game tick only (also
+  fixes dig_reachable / ip_dig_unreachable, same helper). Probe at the
+  192 autumn caravan: the "Checked N" line with N > 0 and marked > 0, and
+  path cancels still ~0.
 
 - **Cistern access hatch left unlocked: two drownings (run 25, C++ SWAPPED
   run 29; hatch 13154 still forbidden+closed after the reload; the lock line
