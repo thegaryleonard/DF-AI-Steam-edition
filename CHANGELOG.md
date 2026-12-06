@@ -1,4 +1,5 @@
 # Unreleased
+- Farms: seeds a hauler has already picked up for bagging no longer count as seeds a farmer can plant, so plots aren't given crops whose only seeds are stuck in a hauling job.
 - Farms: a farm plot is no longer given a crop the fort has no seeds left for. Each tile without a seed made a dwarf walk over and cancel (about 1,700 "Needs plump helmet spawn" cancels in one winter); plots now take the best crop with seeds to spare, or lie fallow that season.
 - Refuse chute: the hatch under the dump now waits up to ~10 game days for dump trips in progress (was ~2), and logs each drop.
 - Refuse chute: the hatch under the dump no longer opens while other dwarves are still walking over with refuse (it waits up to about two game days for them). An open hatch leaves the dump with no floor, and the game cancelled every dump trip in progress, several at a time.

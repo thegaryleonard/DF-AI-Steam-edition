@@ -1,6 +1,7 @@
 #include "ai.h"
 #include "stocks.h"
 
+#include "modules/Items.h"
 #include "modules/Maps.h"
 
 #include "df/building_farmplotst.h"
@@ -32,6 +33,29 @@ int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season)
     return std::max(0, area - planted);
 }
 
+// A seed a farmer can take for planting right now. Stricter than
+// is_item_free: a seed in ANY job (is_item_free lets hauling jobs through)
+// or inside a bag that is itself in a job is not plantable. DF's
+// StoreItemInBag jobs hold their seeds and block the bag's contents (wiki
+// Farming#Bugs, DF bug 9004); counting those let the farm planner give
+// plots tiles no farmer could seed ("Plant seeds: Needs plump helmet
+// spawn" bursts at each season start, Chantedink 198: 20 plump spawn sat
+// in 25 idle StoreItemInBag jobs).
+static bool seed_plantable(df::item *s)
+{
+    if (s->flags.bits.in_job)
+        return false;
+    if (s->flags.bits.in_inventory)
+    {
+        if (auto bag = Items::getContainer(s))
+        {
+            if (bag->flags.bits.in_job || bag->flags.bits.forbid || bag->flags.bits.dump)
+                return false;
+        }
+    }
+    return true;
+}
+
 void Stocks::count_seeds(color_ostream &)
 {
     farmplots.clear();
@@ -55,7 +79,7 @@ void Stocks::count_seeds(color_ostream &)
     for (auto i : world->items.other[items_other_id::SEEDS])
     {
         df::item_seedsst *s = virtual_cast<df::item_seedsst>(i);
-        if (s && is_item_free(s))
+        if (s && is_item_free(s) && seed_plantable(s))
         {
             seeds[s->mat_index] += s->stack_size;
         }

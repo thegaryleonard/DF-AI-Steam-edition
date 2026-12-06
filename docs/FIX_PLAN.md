@@ -435,40 +435,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Plots given more crop tiles than seeds (run 42; SWAPPED run 44,
-  2026-12-06 ~09:12, dll md5 736ca7db = HEAD b350d2b rebuilt, Planning
-  complete stayed 8, not paused).** Top gamelog
-  cancel after 17799187: "Plant seeds: Needs plump helmet spawn" 1669 (of
-  ~23000 lines), all in one burst 17807000..17812360 (winter 196), by every
-  kind of dwarf; also sweet pod 73, rock nuts 42, dimple cup 22. Live 197
-  summer: 76 plots, winter assignment plump helmet 342 tiles for 173 free
-  spawn, spring dimple cup 324 tiles for 132, quarry bush 279 tiles for 31.
-  Cause: Stocks::farmplot ranks crops by seeds/plants/plots but never caps
-  tiles by seeds, so every food plot gets the one winter crop. Fix
-  (stocks_farm.cpp): count tiles still needing a seed per (season, crop)
-  (current season: area minus planted SEEDS in the plot), pick the
-  best-ranked crop whose free seeds cover the plot, else the crop with the
-  most seeds left, else fallow (plant_id -1, logged once per plot/season
-  "[FARM] farm plot N left fallow"); a plot with crops growing keeps its
-  crop for the season under way. Probe after the swap: plant_id tile sums
-  per season <= free seeds (+ one partial plot), and "Plant seeds: Needs"
-  cancels per 1000 gamelog lines at the next winter start ~0 (was 1669 in
-  ~5400 lines).
-  Run 43 baseline (still the OLD plugin, winter 197 began before the swap
-  window): "Plant seeds: Needs" 489 in gamelog 17822220..17847982 (cave
-  wheat 317, dimple cup 148, rock nuts 16, pig tail 6, sweet pod 2), in
-  bursts (123 in one 1000-line block). Swap window opens 09:10 2026-12-06.
-  Run 44: old-plugin spring/summer 198 added 2171 more "Plant seeds:
-  Needs" in 17847982..17866966 (569 and 503 in the first two 1000-line
-  blocks, last at ~17862000). After the swap the fix ACTED at once:
-  121 "[FARM] farm plot N left fallow for season S" lines (198-05-01),
-  and plot tile sums now sit near free seeds (season 0 plump helmet 198
-  tiles / 171 seeds, was 342 / 173 for winter; season 3 plump 198 / 171;
-  season 2 pig tail 207 / 166 and cave wheat 198 / 175: partial plots).
-  Outcome still waits: "Plant seeds: Needs" per 1000 gamelog lines after
-  17866966 at the autumn start 198-07-01 (old plugin: 500+ per 1000 at a
-  season start). If the over-shoot (pig tail +41) still cancels, cap the
-  partial plot to the seeds left.
+- **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
+  790686fb, NOT swapped; window after ~15:12 2026-12-06).** After the run 44
+  seed cap, "Plant seeds: Needs" fell to 175 in the 26600 gamelog lines
+  after 17866966 (was 2171 in ~19000), but the winter 198 start still had a
+  burst: 147 plump helmet spawn (85 in 17882000..17888694, just before the
+  Harvest Fest holiday at 17888791). Live (198-329k, holiday on, 0 PLANT
+  labor so 0 PlantSeeds jobs): 11 plump plots / 99 tiles, 0 planted; 113
+  plump spawn loose (69 on dining chairs, 18 on farm plots, median item id
+  783449 of next 784052 = dropped during the holiday) and 20 held by 25
+  StoreItemInBag jobs with no worker. Stocks::is_item_free lets items in
+  HAULING jobs count as free, so the seed cap counted seeds DF won't hand
+  to a planter (StoreItemInBag holds its seeds and blocks the bag's
+  contents: wiki Farming#Bugs, DF bug 9004; not proven on our fort). Fix
+  (stocks_farm.cpp seed_plantable): a seed in any job, or in a bag that is
+  in a job / forbidden / dumped, is not counted. Probe after the swap and
+  the holiday: "Plant seeds: Needs" per 1000 gamelog lines at the spring
+  199 start (winter 198 start: ~85 in ~6700 lines) and seed-check.lua
+  tiles <= plantable seeds. If loose dining-room seeds still cancel with
+  planters working, look at DF's item search (chair tiles?) next.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -755,6 +740,12 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Farm plots given more crop tiles than seeds (run 42 -> swap run 44 ->
+  run 45): "Plant seeds: Needs" 2171 in ~19000 gamelog lines on the old
+  plugin (17847982..17866966, ~114 per 1000) -> 175 in 26600 lines after
+  the swap (17866966..17893566, ~6.6 per 1000); plot tiles track free seeds
+  (winter plump 99 tiles / ~100 seeds). The winter-start residue is the
+  Waiting item "Seeds in hauling jobs".
 - Pit hatch opened under incoming dump jobs (run 40/41 -> run 42): "Dump
   item: Drop-off inaccessible" ~24 per 1000 gamelog lines before run 40,
   30 in ~20300 lines after it (8-pass cap), then 0 in the 23033 lines after

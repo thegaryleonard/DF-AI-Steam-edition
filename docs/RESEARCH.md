@@ -54,3 +54,5 @@ facts.
   (still what we run); no new DFHack issue on flooding or locations;
   nothing in the Reddit archive on caravans that stop coming (archive
   newest 2025-08). Nothing to act on.
+
+- 2026-12-06 (run 45) Claim: "Store item in container" jobs block access to items already in the container, so stored seeds become unavailable and planting cancels spam (DF bug 9004; workarounds: seed pile takes from links only, or 0 barrels on the seed pile). Source: https://dwarffortresswiki.org/index.php/Farming#Bugs (v53.17 page). Verified on our fort: partly - 20 plump spawn sat in 25 idle StoreItemInBag jobs during a winter-start cancel burst; df-ai now leaves seeds in any job or job-held bag out of its seed count (built, not swapped).
