@@ -1,5 +1,6 @@
 # Unreleased
 
+- The bedroom kept for a citizen who is away on the world map now really stays theirs: the game unloads a dwarf who leaves the map, and df-ai took that as "gone for good" and freed the room within weeks. It now asks the dwarf's history record whether they are still alive.
 - Soldiers away on the world map no longer count as present when df-ai checks whether a squad is armed enough to fight or how many soldiers still need weapons (every squad's travelling captain was counted at home).
 - Trade: the check that skips goods the haulers can't walk to now works out where the fort's dwarves stand on the same game tick. It used to keep that answer for up to a game day, and the game renumbers its walkable areas when the map changes, so at one caravan it judged all 5013 goods out of reach and offered nothing.
 - A citizen who leaves the map for a while (a trip to another site, a raid) keeps their bedroom. df-ai used to tear the furniture out every time they left and rebuild it when they came back; a fort whose militia captains travelled often did this hundreds of times a year.

@@ -63,6 +63,14 @@ probe that shows it, and what "fixed" looks like.
    re-site the pumps there, re-using the windmill power line. Big build:
    survey first, Lua only.
 
+20. **No bedroom left for a growing fort (run 35, Chantedink 193).** The
+   saved plan holds 132 bedrooms, all finished and owned, none planned or
+   free, for 184 citizens on the map (+16 away). Every returning citizen
+   logs "[ERROR] AI can't getbedroom" (~25-30 a game month). Find out
+   whether the planner ever adds bedroom space when it runs out (dormitory?
+   new bedroom wing?) and whether the other ~50 sleep in a dormitory. Probe:
+   bedrooms by status/owner in the copied df-ai-plan.dat, citizens with no
+   bed (dormitory zones).
 19. **176 of 184 citizens are in squads (run 34, Chantedink 192-10).** The
    military rule says a grown fort keeps 40% under arms (everyone_fights
    drafts up to and dismisses down to that). Live: 176 living squad
@@ -359,6 +367,19 @@ probe that shows it, and what "fixed" looks like.
   ("[Population] citizen N is away for good"). Probe after the swap:
   `free bedroom` lines for this fort's captains ~0 per game month (was
   ~17), `can't getbedroom` falling.
+  Run 35: FAILED. After the swap df-ai.log logged "citizen N is away for
+  good" for the same captains every few game months (192-10 9, 192-12 13,
+  193-01 8, 193-02 11, 193-04 14) and "can't getbedroom" stayed ~25-30 a
+  month (214 in 192-10). Cause: DF UNLOADS a unit that leaves the map: all
+  16 captains have df::unit::find == null (units.all 2226), so the `!au`
+  test called them gone at once (and a unit already unloaded when first
+  missed went straight to del_citizen). Their historical figures are alive
+  (died_year -1, all 16 found via squad positions). Fix (population.cpp,
+  built md5 f2f410eb, NOT swapped; window after ~03:03 2026-12-06):
+  `citizen_hf` remembers each citizen's figure; a missing unit is away
+  while its figure lives. Probe after the swap: 0 "away for good" lines
+  for living captains within a game year, `can't getbedroom` for them ~0
+  (but see Open 20: no bedroom is free anyway).
 
 - **Tavern well over the deep cistern drowned dwarves (was Open 0a; C++
   SWAPPED run 29, 2026-12-05 15:0x, dll md5 59ef08ba, Planning complete

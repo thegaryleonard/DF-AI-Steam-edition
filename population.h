@@ -60,6 +60,10 @@ public:
     // citizens off the map (a trip to another site, a raid): their bedroom
     // is kept for them; game tick (year*403200+tick) they were last seen leaving
     std::map<int32_t, int32_t> away_since;
+    // unit id -> historical figure id of every citizen seen on the map: DF
+    // unloads a unit that leaves the map (df::unit::find returns null), so
+    // the figure is the only way to tell "away" from "dead" afterwards
+    std::map<int32_t, int32_t> citizen_hf;
     int32_t military_min, military_max;
 private:
     size_t update_counter;

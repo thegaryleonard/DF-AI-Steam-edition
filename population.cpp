@@ -442,6 +442,7 @@ void Population::del_citizen(color_ostream & out, int32_t id)
 {
     citizen.erase(id);
     military.erase(id);
+    citizen_hf.erase(id);
     ai.plan.del_citizen(out, id);
 }
 
@@ -457,6 +458,8 @@ void Population::update_citizenlist(color_ostream & out)
     {
         if (Units::isCitizen(u) && !Units::isBaby(u))
         {
+            if (u->hist_figure_id != -1)
+                citizen_hf[u->id] = u->hist_figure_id;
             if (old.count(u->id))
             {
                 old.erase(u->id);
@@ -530,8 +533,15 @@ void Population::update_citizenlist(color_ostream & out)
         // stay away a whole game year.
         // (Units::isActive is only !flags1.inactive: it stays true for a
         // unit off on the world map, so being in 'old' is the off-map test)
+        // DF unloads a unit soon after it leaves the map (Chantedink's
+        // captains: df::unit::find null within a game month), so a missing
+        // unit is judged by its historical figure: alive = away.
         df::unit *away = df::unit::find(it);
-        if (away && !Units::isDead(away) && Units::isCitizen(away))
+        auto hf_it = citizen_hf.find(it);
+        df::historical_figure *away_hf = hf_it == citizen_hf.end() ? nullptr : df::historical_figure::find(hf_it->second);
+        bool away_alive = away ? (!Units::isDead(away) && Units::isCitizen(away))
+            : (away_hf && away_hf->died_year == -1);
+        if (away_alive)
         {
             citizen.erase(it);
             military.erase(it);
@@ -584,8 +594,21 @@ void Population::update_citizenlist(color_ostream & out)
                 it = away_since.erase(it);
                 continue;
             }
-            if (!au || Units::isDead(au) || !Units::isCitizen(au) || now - it->second > 403200 || now < it->second)
+            bool gone;
+            if (au)
             {
+                gone = Units::isDead(au) || !Units::isCitizen(au);
+            }
+            else
+            {
+                // unloaded while away: ask the historical figure
+                auto hf_it = citizen_hf.find(it->first);
+                df::historical_figure *hf = hf_it == citizen_hf.end() ? nullptr : df::historical_figure::find(hf_it->second);
+                gone = !hf || hf->died_year != -1;
+            }
+            if (gone || now - it->second > 403200 || now < it->second)
+            {
+                citizen_hf.erase(it->first);
                 ai.debug(out, stl_sprintf("[Population] citizen %d is away for good: freeing the bedroom kept for them", it->first));
                 ai.plan.freebedroom(out, it->first);
                 it = away_since.erase(it);
