@@ -7,6 +7,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+22. **Doctor drowned in the cistern with every door unlocked (run 39,
+   Chantedink 195-06-24).** Tholtig Konosugosh (Doctor, ex-mayor, unit
+   8505), DROWN, body at 20,31,163 = bottom of the 7-deep cistern
+   (x17-30, y30-32, z163-165). Last gamelog lines: "cancels Fell tree:
+   Dangerous terrain" (17751019) and "cancels Store item in stockpile:
+   Dangerous terrain" (17751042), then "missing for a week" (17752543).
+   Probed: cistern stair hatch 13154 (17,31,166) closed AND forbidden;
+   no hole over 20,31 (statues on floor; the z166 tavern room x18-24 has
+   1-deep water); floodguard status "0 door(s) locked; last: unlocked door
+   13142 (water down)" while the west room x7-15 z166 and the z167 inlet
+   channel (x7-15,y31 and x15,y26-31) still stand 7 deep, and z165 x15
+   is a RAMP beside outlet floodgate 16,31,165. Next: find the walkable
+   way from dry floor into 4+ water here (ramp x15 z165/166, z167
+   channel, pump room z167 x17-25) and whether floodguard's "water down"
+   unlock judges only one side of each door (the 1-deep tavern room)
+   while the deep west room stays open behind it. Same class as 0e.
+
 21. **Werebeast curse spreading through the fort (run 37, Chantedink 194).**
    Three citizens turned into werewombats at full moons and were struck
    down by fellow dwarves: Shem (Tavern Keeper, 194-01-01), Litast and Oton
@@ -36,6 +53,9 @@ probe that shows it, and what "fixed" looks like.
    and was killed in seconds without biting anyone. No living citizen
    carries syndrome 173 (WERECURSE) now, so the chain looks over; the C++
    fix still waits for the swap (after ~03:03) and for a next were event.
+   Run 39: SWAPPED (~03:20, md5 f7022fc6, Planning complete stayed 8,
+   clock running). No turned or cursed citizen now; waits for a real were
+   event.
 
 0e. **Tavern, infirmary and pump room flooded 7/7 (run 30, Chantedink 190).**
    The cistern's inlet floodgate 13202 (8,31,166) is jammed "closing" since
@@ -401,8 +421,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Dump marks on corpses the fort can't reach (run 38, C++ built md5
-  f7022fc6, NOT swapped; rides with item 21 after ~03:03).** "Dump item:
+- **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
+  2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
+  195-07-17 "stocks: unmarked 55 corpse(s)" + "[REFUSE] unmarked 11
+  rotten items"), dump-marked corpses 65 -> 10, Drop-off inaccessible
+  cancels 116 in the ~5500 gamelog lines before -> 0 in the 1075 after
+  17758038. Move to Done after one more clean count (small sample).** "Dump item:
   Drop-off inaccessible" 750 cancels in gamelog 17680000..17717995 (~20 per
   1000 lines, spread over every citizen; run 27 counted 276 per 32500).
   50 dump-marked corpses lay outside the fort's walkable group: 20 on the
