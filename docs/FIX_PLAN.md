@@ -71,53 +71,6 @@ probe that shows it, and what "fixed" looks like.
    clock running). No turned or cursed citizen now; waits for a real were
    event.
 
-0e. **Tavern, infirmary and pump room flooded 7/7 (run 30, Chantedink 190).**
-   The cistern's inlet floodgate 13202 (8,31,166) is jammed "closing" since
-   185: Mebzuth's skeleton and clothes lie on its tile (he drowned there).
-   df-ai and dfai-floodguard both read "closing" as shut, so the cistern
-   cycle opened the outlet (13221, 16,31,165) with the inlet stuck open and
-   the river pushed up the cistern's wells: z166 tavern + infirmary (x7-30,
-   y28-34) and the z167 pump room hold 7/7 water (sums z166 868, z167 973,
-   steady), both levers (18,30/18,32,166) under water. 2 more own-civ
-   DROWN deaths in 189 after run 29 (t355540 at 17,31,164; t388230 at
-   15,31,165). Done run 30: plan_cistern floodgate_jammed/floodgate_shut +
-   "keep the outlet shut" (C++, built, NOT swapped; window after ~21:00);
-   dfai-floodguard: jam = open, closes the closable gate, finds levers by
-   BUILDING_HOLDER (it never found one before): live it closed outlet 13221
-   at once (instant lever pull, mild cheat). Left: draining the rooms and
-   clearing the jam (owner, Q5). Probe: water sums z166/z167, outlet stays
-   closed, `cistern: the inlet floodgate ... jammed` in df-ai.log after the
-   swap.
-   Run 31: one more DROWN at 190 t169130 (Nil Ralrithol, Planter, body at
-   28,31,163 = under infirmary well 16553 at 28,31,166); her last gamelog
-   lines: "cancels Eat: Dangerous terrain" (17588222, the last such cancel
-   in the gamelog) then "missing for a week". Water steady (z163/164 280,
-   z165 287, z166 868; pump room z167 ~428), outlet 13221 still closed,
-   inlet 13202 still jammed closing. Three unforbidden doors led from dry
-   corridors into the 7/7 rooms (13140 22,35 / 13142 20,35 / 13196
-   31,31, all z166). Changed (Lua, live): dfai-floodguard locks doors with
-   deep water on one side and dry floor on the other (nobody in the water
-   nearby), keeps the ids in site data, unlocks only those when the water
-   is down. Live: all 3 locked at once. Waiting: 0 new own-civ drownings
-   and 0 "Dangerous terrain" cancels after gamelog line 17588947; unlock
-   path untested (needs the water to drop).
-   Run 32: door lock part CONFIRMED: 0 own-civ deaths from 190 t169130 to
-   191 t228000 (only 3 animals of old age, 1 rat), 0 "Dangerous terrain"
-   cancels in the ~23000 gamelog lines after 17588947; the 3 doors still
-   locked, water unchanged (z166 868), outlet closed, inlet still jammed.
-   Owner Q5: (a) leave the rooms flooded. Left here: the C++ jam rule
-   (built, rides the next swap with run 32's batch) and the unlock path.
-   Run 36: unlock path CONFIRMED. The water fell (z166 868 -> 697, pump
-   room z167 973 -> 98); the infirmary floor is 2-3 deep, so floodguard
-   unlocked its east door 13196 ("unlocked door 13196 (water down)") and
-   locked door 13147 (25,33,166) between the infirmary and the still 7/7
-   tavern room instead (locked list 13140, 13142, 13147). Jam rule acted at
-   the run 34 swap. Nothing left to build here; close once the infirmary
-   stays dry-ish and 0 own-civ drownings for a game year (0 in 192-193 so
-   far). Watch: the reopened infirmary's well 16553 (28,31,166) stands over
-   a 7-deep shaft (z165/z164 EMPTY 7), where Nil drowned during the flood;
-   the owner's hospital design wants that well, so it stays.
-
 0f. **A flooded location is never replaced (owner Q5, run 32).** Owner:
    leave Chantedink's flooded tavern/infirmary as they are and "let df-ai
    build a new tavern elsewhere"; "your job is to keep the code running,
@@ -172,6 +125,27 @@ probe that shows it, and what "fixed" looks like.
    says "raids only when asked". Find out what sends them (DF world sim
    filling a position at another site of our civ? a mission?) before
    touching anything; df-ai's side (their bedrooms) is fixed in Waiting.
+   Run 47 (199-336k, read-only): mechanism found, a DF loop, not ours.
+   16 squad leaders (all but 2) are units in units.all but NOT in
+   units.active, parked on map-edge tiles (e.g. unit 8567 at 0,32,175,
+   open grass), every flags1 bit false (so fix/retrieve-units, which only
+   takes inactive+incoming units, skips them). Every ~3600 ticks DF settles
+   each one at our site (history CHANGE_HF_STATE state=1 site=48; gamelog
+   "<name>, militia captain has returned."), the unit never enters the
+   map, and 5 ticks later a NEW army (controller goal MOVE_TO_SITE, site
+   48, entity -1) carries the hf back from somewhere else. Captain hf 4012:
+   2589 such events, ~100 a game year since 172-12 (none 168-172). The
+   gamelog shows the same loop starting at the load at line 16037357 (the
+   previous fort) and in every load segment of Chantedink since its first
+   captains (returns begin 1-475 lines after each load). Not ours: no
+   war-office raid ever logged here (dfai-war.json log empty), no script or
+   C++ of ours writes units.active or flags1.inactive. fix/stuck-squad only
+   handles armies with a missing controller (ours are valid). Harm: 16
+   squads lead by absent captains, ~17 gamelog lines every 3 game days,
+   their bedrooms/beds counted as owed. A fix means flipping unit state
+   (activate the edge units like retrieve-units does) = owner's call (Q7).
+   Next (read-only): watch the two leaders still on the map (hf 3997,
+   4400) to catch the moment one enters the loop and what it was doing.
 99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
@@ -444,6 +418,10 @@ probe that shows it, and what "fixed" looks like.
   dormitory beds 0 -> 17, then the second order; SleptRoughFloor/Mud/Grass
   thoughts (34+13+6) falling; getbedroom errors stay (the C++ log line is
   noise once dorms exist: consider logging it once per id).
+  Run 47 (199-336k, Harvest Fest on): dug and furnished 16 of 17 (19 of
+  20 beds in the box built), the last bed waits on manager order 6054
+  (1 left, active) with 0 free bed items and 45 free logs; the holiday
+  parks the carpenter. No Dormitory zone yet (zone phase after 17/17).
 
 - **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
   790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
@@ -693,6 +671,10 @@ probe that shows it, and what "fixed" looks like.
 ## Done
 
 - (the loop adds items here with the number that moved)
+- Tavern/infirmary/pump room flood (was Open 0e, runs 30-36 -> run 47):
+  floodguard door locks + cistern jam rule; 0 own-civ drownings from
+  195-06-24 (item 22, watch) through 199-336k, 4 game years; flooded
+  rooms left as they are (owner Q5).
 - Trade goods out of the haulers' reach (run 27 -> run 33 cache fix ->
   run 46): caravans 195-07-10 and 198-07-17 logged "Checked 3958 possible
   trade items, marked 168 for the depot (2090 out of the haulers' reach

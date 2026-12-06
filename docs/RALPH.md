@@ -37,7 +37,19 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q7** 16 of the fort's 18 militia captains have been stuck in a game
+  loop for years: the game keeps saying "<captain> has returned" every few
+  days, but the captain never actually walks onto the map, and the game
+  sends them off and back again (about 100 times a year each). It is the
+  game doing this, not our code, and it happened in the previous fort too.
+  They're real dwarves standing just outside the map edge. Getting them
+  back means switching them on by hand (what DFHack's own "retrieve
+  units" fix does for stuck visitors), which bends the "no teleporting"
+  rule a little. Should I: (a) leave them (their squads keep working
+  without a captain), (b) bring them in once and add a watcher that does
+  it for any future stuck captain, or (c) only investigate what puts them
+  in the loop first? Meanwhile (c), read-only.
+  Answer:
 
 ### Answered
 

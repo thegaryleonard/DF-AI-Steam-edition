@@ -56,3 +56,19 @@ facts.
   newest 2025-08). Nothing to act on.
 
 - 2026-12-06 (run 45) Claim: "Store item in container" jobs block access to items already in the container, so stored seeds become unavailable and planting cancels spam (DF bug 9004; workarounds: seed pile takes from links only, or 0 barrels on the seed pile). Source: https://dwarffortresswiki.org/index.php/Farming#Bugs (v53.17 page). Verified on our fort: partly - 20 plump spawn sat in 25 idle StoreItemInBag jobs during a winter-start cancel burst; df-ai now leaves seeds in any job or job-held bag out of its seed count (built, not swapped).
+
+## 2026-12-06 run 47: captains stuck in a "has returned" loop
+
+- DFHack `fix/stuck-squad` (53.17-r1, hack/scripts/fix/stuck-squad.lua):
+  only rescues squads whose army has `controller_id ~= 0` but no
+  controller, by moving them into a returning squad's or messenger's army.
+  Our captains' armies have a valid MOVE_TO_SITE controller: not this case.
+  Verified on our fort: yes (read the script, probed the armies).
+- DFHack `fix/retrieve-units`: activates units in units.all with
+  flags1.inactive and (incoming or merchant/invader): sets move_state,
+  clears inactive/incoming, inserts into units.active. Our stuck captains
+  have every flags1 bit false, so it would skip them. Verified: yes (read).
+- Reddit 1rxmy3m (2026-03, archive): a player recovered a squad member that
+  never came home with gui/gm-editor; the unit "was listed as being
+  assigned to an army still". Lead only; not verified.
+
