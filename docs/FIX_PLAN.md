@@ -43,6 +43,16 @@ probe that shows it, and what "fixed" looks like.
    locked, water unchanged (z166 868), outlet closed, inlet still jammed.
    Owner Q5: (a) leave the rooms flooded. Left here: the C++ jam rule
    (built, rides the next swap with run 32's batch) and the unlock path.
+   Run 36: unlock path CONFIRMED. The water fell (z166 868 -> 697, pump
+   room z167 973 -> 98); the infirmary floor is 2-3 deep, so floodguard
+   unlocked its east door 13196 ("unlocked door 13196 (water down)") and
+   locked door 13147 (25,33,166) between the infirmary and the still 7/7
+   tavern room instead (locked list 13140, 13142, 13147). Jam rule acted at
+   the run 34 swap. Nothing left to build here; close once the infirmary
+   stays dry-ish and 0 own-civ drownings for a game year (0 in 192-193 so
+   far). Watch: the reopened infirmary's well 16553 (28,31,166) stands over
+   a 7-deep shaft (z165/z164 EMPTY 7), where Nil drowned during the flood;
+   the owner's hospital design wants that well, so it stays.
 
 0f. **A flooded location is never replaced (owner Q5, run 32).** Owner:
    leave Chantedink's flooded tavern/infirmary as they are and "let df-ai
@@ -55,6 +65,14 @@ probe that shows it, and what "fixed" looks like.
    furniture tasks stop), and the planner sites the next one of that kind.
    Also make sure no system keeps queueing work inside it (the well's
    DestroyBuilding job has waited since 189-08).
+   Run 36 (read-only): not needed at Chantedink. The flooded tavern room is
+   one of two zones of tavern "The Tenebrous Blizzard" (the other, 20x20 at
+   32..51,21..40,166, is dry), and the fort has two more dry taverns (loc
+   11, 12) and three dry hospitals (loc 9, 10, 13) besides the reopened
+   infirmary. Jobs inside the flooded rooms: 1 (CleanSelf in the infirmary);
+   the old well DestroyBuilding job is gone and "well removed" was logged
+   once (189-08-27), so nothing churns. Kept LOW for a fort whose ONLY
+   tavern floods: generic replacement rule still unbuilt.
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
@@ -71,7 +89,17 @@ probe that shows it, and what "fixed" looks like.
    new bedroom wing?) and whether the other ~50 sleep in a dormitory. Probe:
    bedrooms by status/owner in the copied df-ai-plan.dat, citizens with no
    bed (dormitory zones).
-19. **176 of 184 citizens are in squads (run 34, Chantedink 192-10).** The
+19. **(CLOSED run 36: by design) 176 of 184 citizens are in squads (run 34, Chantedink 192-10).**
+   Run 36: population_military.cpp full_militia: from 100 citizens the
+   owner wants everyone the draft pool allows under arms, minus a crew of
+   ~8% for tool jobs; the "40%" line in SKILL.md is stale (item 99). Live:
+   160 soldiers on the map, 24 civilians (22 adults: nobles, doctors,
+   farmers, poets...). Small side conflict, low: dfai-holiday parks every
+   labor, so the crew count (civilians holding MINE/CUTWOOD/HUNT) reads 0
+   during a holiday and df-ai dismisses 2 soldiers at each holiday start
+   ("army of 159 is over its 157" at 190-04-01, 190-10-01, 191-04-01,
+   191-10-01) and redrafts after. Fix only if it grows.
+   Original note: The
    military rule says a grown fort keeps 40% under arms (everyone_fights
    drafts up to and dismisses down to that). Live: 176 living squad
    members (160 on the map + 16 travelling captains) of 184 citizens.
@@ -427,6 +455,10 @@ probe that shows it, and what "fixed" looks like.
   fixes dig_reachable / ip_dig_unreachable, same helper). Probe at the
   192 autumn caravan: the "Checked N" line with N > 0 and marked > 0, and
   path cancels still ~0.
+  Run 36: still no caravan after the swap: df-ai.log holds no "[trade]
+  Checked" line in 193 (to 193-10; the last was 192-07-15 on the old
+  plugin, marked 195). If none comes by 194 summer, look at why caravans
+  stopped (sentiment "terrible" after 191's empty visit?), not the filter.
 
 - **Cistern access hatch left unlocked: two drownings (run 25, C++ SWAPPED
   run 29; hatch 13154 still forbidden+closed after the reload; the lock line
@@ -659,6 +691,10 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-holiday (parks all labors) vs population_military full_militia crew
+  count (civilians holding a tool labor): 2 dismissals at every holiday
+  start, redrafted after (run 36, low, not fixed).
 
 - Population::update_citizenlist (off-map = gone: free + deconstruct the
   bedroom) vs Plan::getbedroom on return (assign + re-furnish): ~200

@@ -49,3 +49,8 @@ facts.
   Verified on our game: the code path yes; whether a fresh embark in the
   same DF session keeps the LAST fort's site_id until the first save: NOT
   yet (dfai-holiday now logs the mismatch at the next embark).
+
+- 2026-12-05 Daily sweep (run 36): no DFHack release after 53.17-r1
+  (still what we run); no new DFHack issue on flooding or locations;
+  nothing in the Reddit archive on caravans that stop coming (archive
+  newest 2025-08). Nothing to act on.
