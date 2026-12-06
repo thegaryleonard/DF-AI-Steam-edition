@@ -63,13 +63,15 @@ probe that shows it, and what "fixed" looks like.
    re-site the pumps there, re-using the windmill power line. Big build:
    survey first, Lua only.
 
-17. **position_unit_on_map counts off-map soldiers as on the map (run 32).**
-   population_military.cpp `position_unit_on_map` tests Units::isActive,
-   which is only `!flags1.inactive` and stays true for a unit away on the
-   world map (Chantedink: every squad's captain is off the map, inactive
-   false). squad_armed / dfai_unarmed_soldiers then count absent captains.
-   Fix: test membership of world->units.active (or a map-bounds + not
-   `flags1.move_state`-free check) like update_citizenlist does. Low harm.
+19. **176 of 184 citizens are in squads (run 34, Chantedink 192-10).** The
+   military rule says a grown fort keeps 40% under arms (everyone_fights
+   drafts up to and dismisses down to that). Live: 176 living squad
+   members (160 on the map + 16 travelling captains) of 184 citizens.
+   Find who drafts past 40% (everyone_fights target math, battle_stations,
+   dfai-war-office, the Desk's army orders) before touching it; workshops
+   and hauling starve when nearly all are soldiers. Probe: squad members /
+   citizens, and Drafting/Dismiss lines in df-ai.log after Planning
+   complete 3121477.
 18. **Militia captains commute off the map (run 32, DF or ours?).** All 16
    squads have exactly one member off the map: the captain. They come back
    and leave again every few game days ("has returned" 763 and "has
@@ -329,8 +331,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Swap batch of runs 30/32/33/34 (SWAPPED run 34, 2026-12-05 21:03,
+  dll md5 c888d7ad, Planning complete stayed 8, clock running).** Acting at
+  once: df-ai.log line 3167839 "cistern: the inlet floodgate at (8, 31,
+  166) is jammed open by something on its tile; keeping the outlet shut"
+  (192-10-04). Each item's own probe below.
+
+- **Off-map soldiers counted as present (was Open 17; SWAPPED run 34).**
+  position_unit_on_map also requires the unit in world->units.active.
+  Live before: 176 living squad members, 160 in units.active, 16 not (the
+  captains). No log line of its own; low harm. Probe: squads still take
+  kill orders in the next fight. Close after the next fight with no new
+  problem.
+
 - **Bedrooms torn down whenever a citizen leaves the map (run 32, C++
-  built NOT swapped; window after ~21:00).** Chantedink 190-191: df-ai.log
+  SWAPPED run 34. Note: the last "free bedroom" line on the OLD plugin was
+  192-01-17 (line 3166093), so the churn had already paused ~9 game
+  months: judge over a full game year).** Chantedink 190-191: df-ai.log
   (this fort only, lines after Planning complete 3121477) holds ~200
   "free bedroom" / "assign bedroom" pairs for 16 militia captains, ~430
   furnish lines and 274 "[ERROR] AI can't getbedroom" for the same ids:
@@ -385,7 +402,7 @@ probe that shows it, and what "fixed" looks like.
   walkable groups when the map changes (citizens' group 319 in 188, 244
   now). Live now: 183/183 citizens and 226 of 256 sampled goods in group
   244, so a fresh id works. Fix (plan.cpp, C++ built md5 2a54e2eb, NOT
-  swapped; window after ~21:01): cache for the same game tick only (also
+  swapped; SWAPPED run 34 at 21:03): cache for the same game tick only (also
   fixes dig_reachable / ip_dig_unreachable, same helper). Probe at the
   192 autumn caravan: the "Checked N" line with N > 0 and marked > 0, and
   path cancels still ~0.
