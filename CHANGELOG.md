@@ -1,5 +1,6 @@
 # Unreleased
 
+- Soldiers away on the world map no longer count as present when df-ai checks whether a squad is armed enough to fight or how many soldiers still need weapons (every squad's travelling captain was counted at home).
 - Trade: the check that skips goods the haulers can't walk to now works out where the fort's dwarves stand on the same game tick. It used to keep that answer for up to a game day, and the game renumbers its walkable areas when the map changes, so at one caravan it judged all 5013 goods out of reach and offered nothing.
 - A citizen who leaves the map for a while (a trip to another site, a raid) keeps their bedroom. df-ai used to tear the furniture out every time they left and rebuild it when they came back; a fort whose militia captains travelled often did this hundreds of times a year.
 - Flood guard: doors that open from a dry corridor into a room standing 4+ deep in water are now locked while nobody is in the water, and unlocked again (only the ones it locked) once the water is down. A flooded tavern and infirmary had stayed open to traffic and drowned another dwarf a month after the flood.

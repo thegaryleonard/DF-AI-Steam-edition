@@ -919,6 +919,13 @@ static df::unit *position_unit_on_map(df::squad_position *pos)
     auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
     if (!u || !Units::isActive(u) || Units::isDead(u) || u->flags1.bits.inactive)
         return nullptr;
+    // Units::isActive is only !flags1.inactive, which stays false for a
+    // soldier away on the world map (Chantedink: every squad's captain
+    // commutes off the map and was counted as present, armed or not). On
+    // the map means in world->units.active, as update_citizenlist uses.
+    auto & act = world->units.active;
+    if (std::find(act.begin(), act.end(), u) == act.end())
+        return nullptr;
     return u;
 }
 
