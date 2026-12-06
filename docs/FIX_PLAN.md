@@ -23,6 +23,20 @@ probe that shows it, and what "fixed" looks like.
    channel, pump room z167 x17-25) and whether floodguard's "water down"
    unlock judges only one side of each door (the 1-deep tavern room)
    while the deep west room stays open behind it. Same class as 0e.
+   Run 43 (197-323k, read-only): NO route from dry floor into 4+ water
+   now. Bounded scan x0-40 y15-45 z160-172, every dry walkable tile with a
+   4+ water tile beside it (8 ways) or straight above/below: only 2 hits,
+   the cistern stair under hatch 13154 (17,31,165; hatch closed+forbidden,
+   nothing in df-ai or our scripts unforbids it) and a floor over a
+   water-filled open column (12,33,170, sealed by a constructed pillar at
+   11,33,170). The west room, the z167 inlet channel and the x11-12,y33
+   column (z166-169, 7 deep) are walled in. Floodguard has 0 doors locked
+   because no door touches deep water. Only 2 "Dangerous terrain" cancels
+   in the whole gamelog after 17700000, both his, 1 game hour before he
+   went missing, and 0 own-civ drownings in the 2 game years since. His
+   route can't be rebuilt from today's map (the water/sealing changed);
+   demoted to WATCH: reopen on the next own-civ DROWN with the same scan
+   (skill scripts/drown-edges.lua) run at once, while the water is as it was.
 
 21. **Werebeast curse spreading through the fort (run 37, Chantedink 194).**
    Three citizens turned into werewombats at full moons and were struck
@@ -439,6 +453,10 @@ probe that shows it, and what "fixed" looks like.
   per season <= free seeds (+ one partial plot), and "Plant seeds: Needs"
   cancels per 1000 gamelog lines at the next winter start ~0 (was 1669 in
   ~5400 lines).
+  Run 43 baseline (still the OLD plugin, winter 197 began before the swap
+  window): "Plant seeds: Needs" 489 in gamelog 17822220..17847982 (cave
+  wheat 317, dimple cup 148, rock nuts 16, pig tail 6, sweet pod 2), in
+  bursts (123 in one 1000-line block). Swap window opens 09:10 2026-12-06.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
