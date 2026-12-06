@@ -270,9 +270,20 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                     }
                 }
             }
+            if (pick < 0 && old_pid >= 0 && left(old_pid) > 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
+            {
+                // a partly covered crop keeps its plot while any seed of it
+                // is left: re-deciding from 0 every pass flipped plots
+                // between a crop and fallow as seeds went in and out of
+                // hauling jobs (2196 of 8000 df-ai.log lines at Chantedink
+                // 198-200 were the same plots going fallow again)
+                pick = old_pid;
+            }
             if (pick < 0)
             {
-                int32_t best = 0;
+                // a plot with no crop takes a partly covered one only when a
+                // few seeds are left over (hysteresis against the flip above)
+                int32_t best = old_pid >= 0 ? 0 : std::min(need, 5) - 1;
                 for (auto pid : pids)
                 {
                     if (left(pid) > best)

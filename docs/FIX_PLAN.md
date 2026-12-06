@@ -422,6 +422,26 @@ probe that shows it, and what "fixed" looks like.
   20 beds in the box built), the last bed waits on manager order 6054
   (1 left, active) with 0 free bed items and 45 free logs; the holiday
   parks the carpenter. No Dormitory zone yet (zone phase after 17/17).
+  Run 48 (200-131k, Spring Break on): dorm 1 DONE: 17/17 beds, Dormitory
+  zone 19773 (44,41..48,49,170, active); a citizen with no bedroom (9422)
+  seen asleep on one of its beds. dfai-housing ordered dorm 2 (box
+  62,41..66,49 z170, furnishing 7 of 17 by its count). Floor-sleep
+  thoughts not down yet (SleptRoughFloor 35, Mud 21, Grass 8, LackBedroom
+  76: memories, they fade slowly). Move to Done when they fall.
+
+- **Farm plots flip crop <-> fallow (run 48; C++ built md5 c63228e1 with
+  the seed item below, NOT swapped; window after ~15:12 2026-12-06).**
+  "[FARM] farm plot N left fallow" was 2196 of the last 8000 df-ai.log
+  lines (780 in 198, 1045 in 199, 371 in 200 to 04-28), the same plots
+  again and again (19688: 328 lines, seasons 1-3 together every 2-6 game
+  days). The line only logs on a crop -> fallow change, so each one is a
+  flip: a partly covered plot (left seeds > 0 but < its tiles) went fallow
+  whenever a few seeds left the free count, and took the crop back on the
+  next pass. Fix (stocks_farm.cpp farmplot): a plot keeps its partly
+  covered crop while any seed of it is left; a fallow plot takes a partly
+  covered crop only with at least min(tiles, 5) seeds left. Probe after the
+  swap: "left fallow" lines per game month (199: ~87) down to a handful,
+  and seed-check tiles still <= free seeds + one plot.
 
 - **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
   790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
@@ -757,6 +777,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Stocks::farmplot seed cap vs itself (run 48): plots re-decided from zero
+  every pass flipped crop <-> fallow as seeds moved in and out of jobs,
+  ~3 flips a game day (1045 log lines in 199). Hysteresis built, not
+  swapped.
 
 - dfai-holiday (parks all labors) vs population_military full_militia crew
   count (civilians holding a tool labor): 2 dismissals at every holiday
