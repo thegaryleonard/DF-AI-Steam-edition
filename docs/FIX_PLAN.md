@@ -435,8 +435,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Plots given more crop tiles than seeds (run 42, C++ built md5
-  8c113e71, NOT swapped; window after ~08:50 2026-12-06).** Top gamelog
+- **Plots given more crop tiles than seeds (run 42; SWAPPED run 44,
+  2026-12-06 ~09:12, dll md5 736ca7db = HEAD b350d2b rebuilt, Planning
+  complete stayed 8, not paused).** Top gamelog
   cancel after 17799187: "Plant seeds: Needs plump helmet spawn" 1669 (of
   ~23000 lines), all in one burst 17807000..17812360 (winter 196), by every
   kind of dwarf; also sweet pod 73, rock nuts 42, dimple cup 22. Live 197
@@ -457,6 +458,17 @@ probe that shows it, and what "fixed" looks like.
   window): "Plant seeds: Needs" 489 in gamelog 17822220..17847982 (cave
   wheat 317, dimple cup 148, rock nuts 16, pig tail 6, sweet pod 2), in
   bursts (123 in one 1000-line block). Swap window opens 09:10 2026-12-06.
+  Run 44: old-plugin spring/summer 198 added 2171 more "Plant seeds:
+  Needs" in 17847982..17866966 (569 and 503 in the first two 1000-line
+  blocks, last at ~17862000). After the swap the fix ACTED at once:
+  121 "[FARM] farm plot N left fallow for season S" lines (198-05-01),
+  and plot tile sums now sit near free seeds (season 0 plump helmet 198
+  tiles / 171 seeds, was 342 / 173 for winter; season 3 plump 198 / 171;
+  season 2 pig tail 207 / 166 and cave wheat 198 / 175: partial plots).
+  Outcome still waits: "Plant seeds: Needs" per 1000 gamelog lines after
+  17866966 at the autumn start 198-07-01 (old plugin: 500+ per 1000 at a
+  season start). If the over-shoot (pig tail +41) still cancels, cap the
+  partial plot to the seeds left.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log

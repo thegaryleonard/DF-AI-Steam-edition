@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q6** A werebeast curse is spreading in Chantedink: three dwarves turned
   into werewombats at full moons this year and were killed by their
   neighbours, and each one bit the next. One farmer is cursed now and will
@@ -47,10 +51,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   (a) leave it at that, (b) before each full moon lock cursed dwarves alone
   in a sealed cell (walls and a raised bridge; a bigger build), or
   (c) something else? Meanwhile: (a).
-  Answer:
-
-### Answered
-
+  Answer: a
+  Run 44: kept as built (squads hunt a turned dwarf and drop it when it
+  turns back); no confinement cell. Item 21 waits for a real were event.
 - **Q5** The tavern, the infirmary beside it and the pump room above are
   full of water (7 deep) at Chantedink. The cistern's inlet gate can't shut
   because a drowned dwarf's bones lie in its doorway, and the river pushed
