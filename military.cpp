@@ -200,6 +200,18 @@ bool squad_needs_meal(df::squad *squad)
     return n > 0 && needy * 2 >= n;
 }
 
+// One of our own citizens turned into a werebeast at the full moon (race
+// differs from enemy.normal_race while the curse's body transformation runs).
+// Chantedink 194: three cursed dwarves turned, df-ai skipped them as own civ,
+// and bare-handed civilians brawled each one down, getting bitten (the bite
+// spreads the curse) - every turned one bit the next. Treat a turned citizen
+// like any night creature (all home squads), and let go of it the moment it
+// turns back into a dwarf.
+static bool own_were_transformed(df::unit *u)
+{
+    return u && Units::isOwnCiv(u) && u->enemy.normal_race != -1 && u->race != u->enemy.normal_race;
+}
+
 static bool ordinary_target(df::unit *t)
 {
     return !Units::isGreatDanger(t) && !Units::isAgitated(t) && !t->flags1.bits.active_invader && !t->flags1.bits.marauder &&
@@ -324,6 +336,9 @@ bool AI::tag_enemies(color_ostream & out)
                 // cage-trapped beasts by the execution pit for days (Topcloister)
                 if (t && (t->flags1.bits.caged || t->flags1.bits.chained))
                     return true;
+                // a werebeast citizen who turned back is a dwarf again: never keep a kill order on it
+                if (t && Units::isOwnCiv(t) && !own_were_transformed(t))
+                    return true;
                 if (!t || Units::isDead(t) || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t))))
                     return true;
                 // a hungry or thirsty squad lets go of a flier (not a great
@@ -376,7 +391,7 @@ bool AI::tag_enemies(color_ostream & out)
         df::unit *u = *it;
         df::creature_raw *race = df::creature_raw::find(u->race);
         if (!Units::isDead(u) && Units::getPosition(u).isValid() &&
-            !Units::isOwnCiv(u) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
+            (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !Maps::getTileDesignation(Units::getPosition(u))->bits.hidden)
         {
             if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))

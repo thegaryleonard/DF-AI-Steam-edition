@@ -7,6 +7,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+21. **Werebeast curse spreading through the fort (run 37, Chantedink 194).**
+   Three citizens turned into werewombats at full moons and were struck
+   down by fellow dwarves: Shem (Tavern Keeper, 194-01-01), Litast and Oton
+   (Planters, 194-03-21/22). Each one bit the next (gamelog: Shem bit the
+   planters; a turned planter bit Lolor Rodumlikot, Farmer, unit 9481,
+   cursed at 194 t91985: syndrome 173, class WERECURSE, BODY_TRANSFORMATION
+   start 16800, moon_phase_min 27 / max 0). df-ai.log shows NO military
+   response: military.cpp's threat loop skips every `Units::isOwnCiv` unit,
+   so a turned citizen never reached the existing night-creature branch
+   (NIGHT_CREATURE_35 has HAS_ANY_NIGHT_CREATURE) and bare-handed civilians
+   brawled it down, getting bitten. Turned = `race != enemy.normal_race`
+   (the dead ones read race 1034 NIGHT_CREATURE_35, normal 572 DWARF).
+   Full moons: 03-22 -> 04-20 seen (phase 0 at 04-20, 26-day cycle); Lolor
+   turns at the next one (~05-18). Fix (C++ built, NOT swapped; window after
+   ~03:03): own_were_transformed(u); the threat loop takes own-civ units
+   that are turned (-> all home squads, "antagonist: night creature"), and
+   tag_enemies drops any own-civ kill target that is not turned (a dwarf
+   who turned back is never hunted). Probe after the swap at the next turn:
+   df-ai.log "antagonist: night creature" for the turned citizen, its kill
+   orders gone within a pass after it turns back, and fewer bites by it
+   (gamelog "The were<x> ... bites the <dwarf>" lines) than 194's chain.
+   Not built: confinement before the moon (owner Q6), a Herald item.
+
 0e. **Tavern, infirmary and pump room flooded 7/7 (run 30, Chantedink 190).**
    The cistern's inlet floodgate 13202 (8,31,166) is jammed "closing" since
    185: Mebzuth's skeleton and clothes lie on its tile (he drowned there).

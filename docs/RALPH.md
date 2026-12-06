@@ -37,7 +37,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q6** A werebeast curse is spreading in Chantedink: three dwarves turned
+  into werewombats at full moons this year and were killed by their
+  neighbours, and each one bit the next. One farmer is cursed now and will
+  turn at the next full moon. I've changed df-ai so that when a dwarf turns,
+  the armed squads go after it (instead of unarmed neighbours brawling it
+  and getting bitten), and drop it the moment it turns back. That still
+  ends with the cursed dwarf dead most of the time. Do you want more:
+  (a) leave it at that, (b) before each full moon lock cursed dwarves alone
+  in a sealed cell (walls and a raised bridge; a bigger build), or
+  (c) something else? Meanwhile: (a).
+  Answer:
 
 ### Answered
 

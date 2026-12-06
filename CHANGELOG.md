@@ -1,4 +1,5 @@
 # Unreleased
+- A citizen who turns into a werebeast at the full moon is now fought by the armed squads like any night creature, and dropped as a target the moment they turn back (before, df-ai ignored them as one of its own and unarmed neighbours got bitten).
 
 - The bedroom kept for a citizen who is away on the world map now really stays theirs: the game unloads a dwarf who leaves the map, and df-ai took that as "gone for good" and freed the room within weeks. It now asks the dwarf's history record whether they are still alive.
 - Soldiers away on the world map no longer count as present when df-ai checks whether a squad is armed enough to fight or how many soldiers still need weapons (every squad's travelling captain was counted at home).
