@@ -132,10 +132,24 @@ static void dump_rotten(AI & ai, color_ostream & out)
         return;
     last_day = day;
 
-    int32_t n = 0;
+    int32_t n = 0, unreachable = 0;
+    // never mark what the fort can't walk to: DF hands out DumpItem jobs for
+    // it that are cancelled at once ("Drop-off inaccessible"); an old mark
+    // on such an item is taken off (see Stocks::update_corpses)
+    uint16_t fg = ai.plan.fort_group();
     for (auto it : world->items.other[items_other_id::IN_PLAY])
     {
         auto & f = it->flags.bits;
+        if (fg && f.rotten && f.on_ground && !f.in_job && !f.in_inventory && !f.in_building &&
+            Maps::getWalkableGroup(it->pos) != fg)
+        {
+            if (f.dump)
+            {
+                f.dump = 0;
+                unreachable++;
+            }
+            continue;
+        }
         if (!f.rotten || f.dump || f.in_job || f.in_inventory || f.in_building || f.construction ||
             f.artifact || f.owned || f.trader || f.forbid || f.removed || f.garbage_collect || f.hidden)
             continue;
@@ -150,6 +164,8 @@ static void dump_rotten(AI & ai, color_ostream & out)
     }
     if (n)
         ai.debug(out, stl_sprintf("[REFUSE] marked %d rotten items for the dump", n));
+    if (unreachable)
+        ai.debug(out, stl_sprintf("[REFUSE] unmarked %d rotten items the fort can't reach", unreachable));
 }
 
 // Loose items on a tile where a building or construction is planned stop it

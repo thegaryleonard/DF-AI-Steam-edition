@@ -414,8 +414,27 @@ void Stocks::update_corpses(color_ostream & out)
     }
 
     bool keep_parts = mood_wants_body_part();
+    // Only corpses the fort can walk to: at Chantedink 194, 50 corpses lay
+    // dump-marked where no dwarf can go (the sealed pit pen and the floor
+    // under the refuse chute, cavern pockets), and DF kept handing out
+    // DumpItem jobs for them that dwarves cancelled at once ("Dump item:
+    // Drop-off inaccessible", ~750 per 38000 gamelog lines). Unreachable
+    // ones are left unmarked (and lose an old mark); they are re-marked if
+    // the fort ever reaches them.
+    uint16_t fg = ai.plan.fort_group();
+    int32_t unreachable = 0;
     for (auto i : world->items.other[items_other_id::ANY_CORPSE])
     {
+        if (fg && i->flags.bits.on_ground && !i->flags.bits.in_inventory && !i->flags.bits.in_building &&
+            Maps::getWalkableGroup(i->pos) != fg)
+        {
+            if (i->flags.bits.dump)
+            {
+                i->flags.bits.dump = false;
+                unreachable++;
+            }
+            continue;
+        }
         // A whole skeleton is a CORPSE, not a CORPSEPIECE: Id's possessed
         // potter wanted "[bone] [body_part]" while this pass re-dumped a
         // rhesus macaque skeleton and the mood pass released it again, 79
@@ -471,6 +490,10 @@ void Stocks::update_corpses(color_ostream & out)
             // unforbid corpses in the dump so dwarves get buried before the next year.
             i->flags.bits.forbid = false;
         }
+    }
+    if (unreachable)
+    {
+        ai.debug(out, stl_sprintf("stocks: unmarked %d corpse(s) the fort can't reach for the dump", unreachable));
     }
     for (auto i : world->items.other[items_other_id::IN_PLAY])
     {

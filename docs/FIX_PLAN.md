@@ -29,6 +29,13 @@ probe that shows it, and what "fixed" looks like.
    orders gone within a pass after it turns back, and fewer bites by it
    (gamelog "The were<x> ... bites the <dwarf>" lines) than 194's chain.
    Not built: confinement before the moon (owner Q6), a Herald item.
+   Run 38 (194-10-16, still the old plugin): two more died. Lolor turned
+   at the 05-18 moon, bit a scholar (Astesh Rithid) in the head and was cut
+   down by a planter and the chief medical dwarf (civilians with weapons).
+   Astesh, drafted as a Wrestler, turned at the 09-08 moon among soldiers
+   and was killed in seconds without biting anyone. No living citizen
+   carries syndrome 173 (WERECURSE) now, so the chain looks over; the C++
+   fix still waits for the swap (after ~03:03) and for a next were event.
 
 0e. **Tavern, infirmary and pump room flooded 7/7 (run 30, Chantedink 190).**
    The cistern's inlet floodgate 13202 (8,31,166) is jammed "closing" since
@@ -367,7 +374,7 @@ probe that shows it, and what "fixed" looks like.
    input: find the placer and gate it like 11b.
    Run 27 (last ~32500 gamelog lines, 187 autumn..188 spring): "Plant
    seeds: Needs plump helmet spawn" 470, "Dump item: Drop-off inaccessible"
-   276 (steady; 32 dump-marked corpses lie outside the fort's walkable group:
+   276 (run 38: fixed, see Waiting "Dump marks on corpses"; steady; 32 dump-marked corpses lie outside the fort's walkable group:
    pit pen 10, cavern pockets 15+3+3, cistern floor 1; not rotten, so not
    dump_rotten - find the marker, likely Stocks::update_corpses, and give it
    the same fort_group check as trade), "Smelt magnetite ore: Needs
@@ -378,6 +385,10 @@ probe that shows it, and what "fixed" looks like.
    CarveDownwardStaircase at 17,27,175 (surface grass, designation priority
    4000). `dfai-pit status` prints "not crushing, the remains of  lie
    there" with an empty name.
+   Run 38: still "not crushing, the remains of  lie there" (2536 dropped
+   down the chute): the crusher is held by an own-civ hf corpse with an
+   empty name, so it may never crush again. Find that item at the crush
+   tile (hf with no name: a pet? a were?) before touching the rule.
 12. (run 18: cause found, see Waiting "Safety burrow never grew")
    **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
@@ -389,6 +400,22 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Dump marks on corpses the fort can't reach (run 38, C++ built md5
+  f7022fc6, NOT swapped; rides with item 21 after ~03:03).** "Dump item:
+  Drop-off inaccessible" 750 cancels in gamelog 17680000..17717995 (~20 per
+  1000 lines, spread over every citizen; run 27 counted 276 per 32500).
+  50 dump-marked corpses lay outside the fort's walkable group: 20 on the
+  floor under the refuse chute (17,17,158), 10 in the sealed pit pen
+  (z157), ~20 in cavern pockets (z61, z71-73). Stocks::update_corpses marked
+  every free corpse on the ground with no reach check, and items keep the
+  mark after falling off the chute's dump tile. Fix: update_corpses and
+  dump_rotten skip items whose walkable group is not Plan::fort_group()
+  and clear an old mark there (log "stocks: unmarked N corpse(s) the fort
+  can't reach" / "[REFUSE] unmarked N rotten items"). Probe after the
+  swap: that log line once, dump-marked unreachable corpses 50 -> ~0
+  (bounded IN_PLAY pass), and Drop-off inaccessible cancels per 1000
+  gamelog lines after the swap line ~0.
 
 - **Swap batch of runs 30/32/33/34 (SWAPPED run 34, 2026-12-05 21:03,
   dll md5 c888d7ad, Planning complete stayed 8, clock running).** Acting at
