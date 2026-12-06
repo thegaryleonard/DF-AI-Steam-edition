@@ -7,6 +7,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+0e. **Tavern, infirmary and pump room flooded 7/7 (run 30, Chantedink 190).**
+   The cistern's inlet floodgate 13202 (8,31,166) is jammed "closing" since
+   185: Mebzuth's skeleton and clothes lie on its tile (he drowned there).
+   df-ai and dfai-floodguard both read "closing" as shut, so the cistern
+   cycle opened the outlet (13221, 16,31,165) with the inlet stuck open and
+   the river pushed up the cistern's wells: z166 tavern + infirmary (x7-30,
+   y28-34) and the z167 pump room hold 7/7 water (sums z166 868, z167 973,
+   steady), both levers (18,30/18,32,166) under water. 2 more own-civ
+   DROWN deaths in 189 after run 29 (t355540 at 17,31,164; t388230 at
+   15,31,165). Done run 30: plan_cistern floodgate_jammed/floodgate_shut +
+   "keep the outlet shut" (C++, built, NOT swapped; window after ~21:00);
+   dfai-floodguard: jam = open, closes the closable gate, finds levers by
+   BUILDING_HOLDER (it never found one before): live it closed outlet 13221
+   at once (instant lever pull, mild cheat). Left: draining the rooms and
+   clearing the jam (owner, Q5). Probe: water sums z166/z167, outlet stays
+   closed, `cistern: the inlet floodgate ... jammed` in df-ai.log after the
+   swap.
+
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
    dfai-mist reports a built ring "stopped, a drain on the tavern floor",
@@ -279,6 +297,9 @@ probe that shows it, and what "fixed" looks like.
   for a game year. If the DestroyBuilding job stays unclaimed for a game
   month, find out why (labor? reachability?) before anything else; the
   open shaft stays a hazard until floored.
+  Run 30: still unclaimed at 190-120100 because the tavern itself is
+  under 7/7 water (see Open 0e): the well is unreachable, not unwanted
+  (179 of 181 citizens were masons before the holiday). Waits on 0e.
 
 - **Trade marked goods the haulers can't reach (run 27, C++ SWAPPED run
   29, 2026-12-05 15:0x; waiting for the 189 autumn caravan).** During the 187 autumn caravan
@@ -526,6 +547,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- plan_cistern monitor (opens the outlet when the cistern is low and
+  the inlet "closed") vs a jammed inlet floodgate both it and
+  dfai-floodguard read as closed ("closing" flag): river pressure
+  through the cistern flooded the tavern level to 7/7 (run 30).
 
 - df-ai tavern well furnish (rebuilds a missing well whenever water lies
   below) vs the emergency fill of that well tile (Discord session, ~t160k):

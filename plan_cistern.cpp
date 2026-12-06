@@ -208,6 +208,25 @@ bool Plan::try_digcistern(color_ostream & out, room *r)
     return false;
 }
 
+// A floodgate that was told to close but has something on its tile (a
+// drowned dwarf's bones and clothes, at Chantedink) sits at "closing" for
+// ever and lets the water through. Reading "closing" as shut made the monitor
+// open the outlet with the inlet jammed open: the river's pressure ran through
+// the cistern and up its wells and filled the tavern, the infirmary and the
+// pump room above to 7/7, with both levers under water (190).
+static bool floodgate_jammed(df::building_floodgatest *g)
+{
+    if (!g || !g->gate_flags.bits.closing || g->gate_flags.bits.closed || g->gate_flags.bits.opening)
+        return false;
+    df::tile_occupancy *occ = Maps::getTileOccupancy(df::coord(g->x1, g->y1, g->z));
+    return occ && (occ->bits.item || occ->bits.unit || occ->bits.unit_grounded);
+}
+
+static bool floodgate_shut(df::building_floodgatest *g)
+{
+    return (g->gate_flags.bits.closed || (g->gate_flags.bits.closing && !floodgate_jammed(g))) && !g->gate_flags.bits.opening;
+}
+
 void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
 {
     // wells over this cistern that were never built (it was dry): build them
@@ -333,8 +352,8 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
         reason << "waiting for lever to be linked";
         return;
     }
-    bool f_in_closed = (f_in->gate_flags.bits.closed || f_in->gate_flags.bits.closing) && !f_in->gate_flags.bits.opening;
-    bool f_out_closed = (f_out->gate_flags.bits.closed || f_out->gate_flags.bits.closing) && !f_out->gate_flags.bits.opening;
+    bool f_in_closed = floodgate_shut(f_in);
+    bool f_out_closed = floodgate_shut(f_out);
 
     // Never both open with water behind the inlet: the river's pressure goes
     // straight through the cistern and up its wells (Channelevened's music
@@ -370,6 +389,29 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
             cancel(l_in, "inlet");
         if (f_out_closed && !f_in_closed && !l_out->jobs.empty())
             cancel(l_out, "outlet");
+    }
+    // the inlet can't shut while something lies on it: keep the outlet shut
+    // instead (opening it would put the river's pressure on the wells), and
+    // say so; the jam itself needs the reserve drained or the owner
+    if (floodgate_jammed(f_in))
+    {
+        static int32_t jam_logged = -1;
+        if (jam_logged != f_in->id)
+        {
+            jam_logged = f_in->id;
+            ai.debug(out, stl_sprintf("cistern: the inlet floodgate at (%d, %d, %d) is jammed open by something on its tile; keeping the outlet shut", f_in->x1, f_in->y1, f_in->z));
+        }
+        reason << "inlet floodgate jammed open by something on its tile";
+        if (!f_out_closed && l_out->jobs.empty())
+        {
+            reason << "; closing output: ";
+            pull_lever(out, m_c_lever_out, reason);
+        }
+        else
+        {
+            reason << (f_out_closed ? "; outlet kept shut" : "; waiting for the outlet lever pull");
+        }
+        return;
     }
     if (!f_in_closed && !f_out_closed && water_at_inlet && l_in->jobs.empty())
     {

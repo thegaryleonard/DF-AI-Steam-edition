@@ -37,7 +37,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none open)
+- **Q5** The tavern, the infirmary beside it and the pump room above are
+  full of water (7 deep) at Chantedink. The cistern's inlet gate can't shut
+  because a drowned dwarf's bones lie in its doorway, and the river pushed
+  water up through the wells. I've shut the cistern's other gate so no more
+  comes in, and fixed the code so new forts don't do this. Getting the
+  water OUT is a big job: (a) leave those rooms flooded and let df-ai build a
+  new tavern elsewhere, (b) reconnect the old mist pumps right above the
+  tavern to pump the water up and out, or (c) dig a drain channel down to
+  the caverns. I'd pick (a) for safety. Meanwhile nothing changes; nobody
+  can walk in there.
+  Answer:
 
 ### Answered
 

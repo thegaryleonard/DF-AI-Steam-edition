@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cisterns: a floodgate that can't shut because something lies in its doorway (a drowned dwarf's bones and clothes) is now treated as open. df-ai used to count it as shut and let water into the cistern with the inlet stuck open, so the river pushed up through the cistern's wells and flooded the rooms above. It now keeps the cistern's outlet shut and says why, and the flood guard script closes the outlet itself (it also never found the levers before).
+
 - No well in a tavern over deep water: patrons fell down the open shaft and drowned in the cistern. df-ai no longer builds one there, and takes an existing one down (only while nobody stands beside it) and floors the shaft.
 
 - Trade: goods the haulers can't walk to (on a flooded cistern floor, in the execution pit's pen, in sealed cavern pockets) are no longer sent to the depot; they used to fill the caravan's stay with thousands of "Could not find path" cancels while the broker waited for them.
