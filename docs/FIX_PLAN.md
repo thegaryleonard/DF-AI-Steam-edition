@@ -421,12 +421,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Pit hatch opened under incoming dump jobs (run 40, Lua live 04:5x).**
+  After the run 38/39 fix, "Dump item: Drop-off inaccessible" came back:
+  260 in gamelog 17768000..17778904, in bursts of 2-8 dwarves at once
+  (mostly planters, after df-ai's daily "[REFUSE] marked 11-15 rotten
+  items" waves). The only dump zone is 1 tile on the chute hatch (16481,
+  17,17,169); dfai-pit opened it on the first item that landed (300-tick
+  loop), and while open the zone has no floor, so DF cancels every other
+  dump job in flight. Fix (dfai-pit.lua): hold the hatch while a DumpItem
+  job has a worker, up to 8 passes (2400 ticks), then drop the whole
+  load; same-tick units_on check unchanged. Also: the crusher status names
+  nameless own-civ remains "one of our own" (Open 16 text bug). Probe:
+  `findstr /n /c:"Drop-off inaccessible" gamelog.txt` lines after
+  17778904, per 1000 lines (before: ~24), and `dfai-pit status` dropped
+  count still rising.
+
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
   195-07-17 "stocks: unmarked 55 corpse(s)" + "[REFUSE] unmarked 11
   rotten items"), dump-marked corpses 65 -> 10, Drop-off inaccessible
   cancels 116 in the ~5500 gamelog lines before -> 0 in the 1075 after
-  17758038. Move to Done after one more clean count (small sample).** "Dump item:
+  17758038. Move to Done after one more clean count (small sample). Run 40: the
+  unreachable part holds (14 dump-marked, 13 in the fort group), but cancels
+  came back from a second cause, the pit hatch (see the item above).** "Dump item:
   Drop-off inaccessible" 750 cancels in gamelog 17680000..17717995 (~20 per
   1000 lines, spread over every citizen; run 27 counted 276 per 32500).
   50 dump-marked corpses lay outside the fort's walkable group: 20 on the

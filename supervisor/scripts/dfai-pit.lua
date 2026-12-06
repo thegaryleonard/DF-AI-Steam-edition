@@ -28,6 +28,7 @@
 --@module = true
 
 local repeatUtil = require('repeat-util')
+local utils = require('utils')
 local KEY = 'dfai-pit'
 local Sh = df.tiletype_shape
 local DIG = df.tile_dig_designation
@@ -106,6 +107,16 @@ local function units_on(x, y, z, citizens_only)
         if u.pos.x == x and u.pos.y == y and u.pos.z == z and not dfhack.units.isDead(u) and (not citizens_only or dfhack.units.isCitizen(u)) then return u end
     end
 end
+-- dump jobs a dwarf is carrying out right now (they all need the dump floor)
+local HATCH_HOLD = 8    -- passes of 300 ticks
+local function dump_jobs_in_flight()
+    local n = 0
+    for _, j in utils.listpairs(df.global.world.jobs.list) do
+        if j.job_type == df.job_type.DumpItem and dfhack.job.getWorker(j) then n = n + 1 end
+    end
+    return n
+end
+
 local function items_at(x, y, z, filter)
     local n = 0
     local blk = dfhack.maps.getTileBlock(x, y, z)
@@ -124,7 +135,10 @@ local function our_dead_at(x, y, z)
         local it = df.item.find(id)
         if it and it.pos.x == x and it.pos.y == y and it.pos.z == z and (df.item_corpsest:is_instance(it) or df.item_corpsepiecest:is_instance(it)) then
             local hf = it.hist_figure_id and df.historical_figure.find(it.hist_figure_id)
-            if hf and hf.civ_id == df.global.plotinfo.civ_id then return dfhack.df2utf(dfhack.translation.translateName(hf.name, true)) end
+            if hf and hf.civ_id == df.global.plotinfo.civ_id then
+                local nm = dfhack.df2utf(dfhack.translation.translateName(hf.name, true))
+                return nm ~= '' and nm or 'one of our own'
+            end
         end
     end
 end
@@ -499,10 +513,19 @@ local function step(s)
     if s.phase == 'running' then
         if not hatch_at(sh.r[1], sh.r[2], sh.zt) then s.phase = 'hatch' return 'the chute hatch is gone: rebuilding' end
         -- drop the load (state 0 opens a hatch; it swings shut by itself)
+        -- ...but not while dwarves are on their way with more: an open hatch
+        -- leaves the dump zone with no floor, and DF cancels EVERY dump job in
+        -- flight ("Dump item: Drop-off inaccessible", 5-8 at once after each
+        -- wave of rotten-item marks). Wait for the wave to land, at most
+        -- HATCH_HOLD passes, then drop it all at once.
         local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
-        if s.hatch and load_n > 0 and not units_on(sh.r[1], sh.r[2], sh.zt) then
+        local in_flight = load_n > 0 and dump_jobs_in_flight() or 0
+        if load_n > 0 and in_flight > 0 and (s.hatch_held or 0) < HATCH_HOLD then
+            s.hatch_held = (s.hatch_held or 0) + 1
+        elseif s.hatch and load_n > 0 and not units_on(sh.r[1], sh.r[2], sh.zt) then
             trigger(s.hatch, false)
             s.dropped = (s.dropped or 0) + load_n
+            s.hatch_held = nil
             dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
         end
         -- crush what lies under the raised bridge: lower it, then raise it again
