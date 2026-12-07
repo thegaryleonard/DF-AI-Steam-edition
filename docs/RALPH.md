@@ -60,6 +60,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Run 59 update: two more drowned (22 since 202), both right after giving
   up on planting seeds in that hall, which points at the same room.
   Run 60 update: two more drowned in the same channel (24 since 202).
+  Run 62 update: three more drowned late in 206 (27 since 202), and all
+  three bodies lie right under that well (in its shaft at the bottom),
+  which points at the well even more clearly than before.
   Answer:
 
 ### Answered

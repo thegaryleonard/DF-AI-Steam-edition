@@ -52,6 +52,10 @@ probe that shows it, and what "fixed" looks like.
    Astelstakud (Farmer) 205-t348835 body 15,22,167 and Olon Ginetineth
    (Planter) 205-t357330 body 15,24,167, Olon after "Eat: Dangerous
    terrain": 24 in 202-205. Q9 still unanswered.
+   Run 62 (207-25k): 3 more own-civ DROWN, Urist Keskalcatten (Farmer)
+   206-t320635, Edem Kubukalath (Bone Carver) 206-t391247, Ustuth
+   Emetdodok (Engineer) 206-t402970, ALL bodies at 12,31,167 = the bottom of
+   the well 19834 shaft (12,31,168-169 open, 7/7). 27 in 202-206.
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -528,6 +532,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Half of the barracks rooms were only archery ranges (run 62; C++ built
+  md5 4a85f524 with runs 60/61, NOT swapped; window after ~09:33
+  2026-12-07).** A barracks room holds a weapon rack and an archery target,
+  both `makeroom`, but a room had ONE zone: Plan::make_room_zone returned
+  whatever zone the room already had, so the furniture built first decided
+  it. Chantedink: rooms 10,35,169 / 58,39,169 / 58,52,169 (7 beds each)
+  are ArcheryRange zones 13036/13877/14150 with no Barracks zone (their
+  squads 34/37/39, 29 soldiers, can't sleep in their own 21 beds and hold
+  rights on shared barracks 13282), and rooms 58,7,171 / 26,68,174 /
+  66,52,169 are Barracks zones with no range. Fix: make_room_zone gives a
+  barracks room both zones stacked on the same tiles (wiki Archery target:
+  "Barracks and Archery Range zones can be stacked"), r->zone_id stays on
+  the Barracks; update_military adds the missing zone to finished rooms
+  once and re-assigns the room's own squad to its new barracks. Probe after
+  the swap: df-ai.log "[MILITARY] barracks room had no Barracks zone;
+  added it" x3 and "...no ArcheryRange zone" x3 (each once), squads
+  34/37/39 with Sleep on a Barracks zone in their own room, 6 Barracks + 6
+  ranges in `ACTIVITY_ZONE`, SleptRoughFloor (51) falling with run 61's fix.
+
 - **Soldiers sleep on the floor: 20 squad sleep rights on 6 bedless or
   8-bed zones (run 61; C++ built md5 b4b84c5a with run 60's seed fix, NOT
   swapped; window after ~09:33 2026-12-07).** Found verifying the bedroom
@@ -549,7 +572,7 @@ probe that shows it, and what "fixed" looks like.
   squad.rooms sleep flags 23 -> ~3, soldiers' Sleep jobs on beds/dorms,
   SleptRoughFloor (51) falling over a game season. Side finding: 6
   finished planned barracks rooms but only 3 Barracks zones (rooms at
-  10,35,169 / 58,39,169 / 58,52,169 have none) - check next.
+  10,35,169 / 58,39,169 / 58,52,169 have none) -> run 62 item above.
 
 - **Mid-season replant with no seeds left (run 60; C++ built md5 92da418d,
   NOT swapped; window after ~09:33 2026-12-07).** "Plant seeds: Needs

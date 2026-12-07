@@ -498,12 +498,33 @@ df::civzone_type Plan::room_zone_type(room *r, furniture *f)
 
 df::building_civzonest *Plan::make_room_zone(color_ostream & out, room *r, furniture *f)
 {
-    if (auto existing = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id)))
+    df::civzone_type type = room_zone_type(r, f);
+    auto existing = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
+    // A barracks room holds TWO zones on the same tiles: a Barracks (beds,
+    // gear, training) for its weapon rack and an ArcheryRange for its target.
+    // With one zone per room, whichever piece of furniture was built first
+    // won: 3 of Chantedink's 6 barracks were only archery ranges, so their
+    // squads had 7 beds each they could not sleep in (and the other 3 had
+    // no range). r->zone_id names the Barracks once it exists.
+    if (existing && (r->type != room_type::barracks || existing->type == type))
     {
         return existing;
     }
-
-    df::civzone_type type = room_zone_type(r, f);
+    if (existing)
+    {
+        std::vector<df::building_civzonest *> zones;
+        df::coord t = f ? r->min + f->pos : r->min;
+        Buildings::findCivzonesAt(&zones, t);
+        for (auto z : zones)
+        {
+            if (z && z->type == type)
+            {
+                if (type == civzone_type::Barracks)
+                    r->zone_id = z->id;
+                return z;
+            }
+        }
+    }
     df::building_civzonest *zone;
     if (type == civzone_type::Tomb && f)
     {
@@ -525,7 +546,9 @@ df::building_civzonest *Plan::make_room_zone(color_ostream & out, room *r, furni
 
     if (zone)
     {
-        r->zone_id = zone->id;
+        // the second zone of a barracks room: keep zone_id on the Barracks
+        if (!existing || type == civzone_type::Barracks)
+            r->zone_id = zone->id;
         ai.debug(out, "created " + enum_item_key(type) + " zone for " + AI::describe_room(r));
     }
     return zone;

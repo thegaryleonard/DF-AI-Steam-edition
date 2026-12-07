@@ -6,6 +6,7 @@
 #include "debug.h"
 
 #include "modules/Burrows.h"
+#include "modules/Buildings.h"
 #include "modules/Items.h"
 #include "modules/Military.h"
 #include "modules/Maps.h"
@@ -2340,6 +2341,48 @@ void Population::update_military(color_ostream & out)
             ai.debug(out, stl_sprintf("[MILITARY] squad %d had no barracks; assigned barracks zone %d", squad->id, z->id));
         }
     }
+
+    // Barracks rooms that got only one of their two zones (the first piece of
+    // furniture built decided it; see Plan::make_room_zone): add the missing
+    // one for every built makeroom furniture, then give the room's own squad
+    // its barracks (sleep) again. Once per room: make_room_zone finds the
+    // zone on the next pass.
+    ai.find_room(room_type::barracks, [this, &out](room *r) -> bool
+    {
+        if (r->status != room_status::finished)
+            return false;
+        auto cur = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
+        if (!cur)
+            return false;
+        for (auto f : r->layout)
+        {
+            if (!f->makeroom || (f->type != layout_type::weapon_rack && f->type != layout_type::archery_target))
+                continue;
+            auto b = df::building::find(f->bld_id);
+            if (!b || b->getBuildStage() < b->getMaxBuildStage())
+                continue;
+            df::civzone_type want = Plan::room_zone_type(r, f);
+            bool have = false;
+            std::vector<df::building_civzonest *> zones;
+            Buildings::findCivzonesAt(&zones, r->min + f->pos);
+            for (auto z : zones)
+            {
+                if (z && z->type == want)
+                    have = true;
+            }
+            if (have)
+                continue;
+            if (!ai.plan.make_room_zone(out, r, f))
+                continue;
+            ai.debug(out, stl_sprintf("[MILITARY] barracks room had no %s zone; added it (room zone now %d)", enum_item_key(want).c_str(), r->zone_id));
+            if (want == civzone_type::Barracks && r->squad_id != -1)
+            {
+                if (auto zone = df::building::find(r->zone_id))
+                    ai.plan.assign_barrack_squad(out, zone, r->squad_id);
+            }
+        }
+        return false;
+    });
 
     fit_barracks_sleep(ai, out);
 

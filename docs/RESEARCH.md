@@ -97,3 +97,5 @@ facts.
   assigned to an army still". Lead only; not verified.
 
 - 2026-12-06 Fertilizing a farm plot takes floor(plot_size/4)+1 potash (DF keeps it as building max_fertilization; current_fertilization counts units applied). https://dwarffortresswiki.org/index.php/Farming#Yield_and_fertilization - verified on our fort yes (9-tile plots read max 3).
+
+- 2026-12-07 Barracks and Archery Range zones can be stacked on the same tiles, and the wiki advises putting the range inside the marksdwarves' barracks; both must be assigned to the squad separately. https://dwarffortresswiki.org/index.php/Archery_target - verified on our fort: not yet (fix waits for the swap).
