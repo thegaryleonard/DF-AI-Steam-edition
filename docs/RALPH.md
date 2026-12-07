@@ -57,6 +57,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   by our own well-digger, which sank it into the cistern's feed tunnel.
   The new-fort rule is in: well-diggers now refuse df-ai's own water and
   libraries, dining and meeting rooms. This fort's well is unchanged.
+  Run 59 update: two more drowned (22 since 202), both right after giving
+  up on planting seeds in that hall, which points at the same room.
   Answer:
 
 ### Answered

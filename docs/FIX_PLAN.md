@@ -42,6 +42,12 @@ probe that shows it, and what "fixed" looks like.
    river-fed water under pressure, so the shaft stays 7/7 to the floor.
    Generic part fixed -> Waiting "Well builders sank into df-ai's own
    water". This fort's well stays (owner Q9 open); live part stays here.
+   Run 59 (205-310k): 2 more own-civ DROWN in the same channel, Litast
+   Onshenkeskal (Doctor) 205-t234160 body 15,26,167 and Fath Kolvathsith
+   (Engineer) 205-t278491 body 15,21,167; BOTH cancelled "Plant seeds:
+   Dangerous terrain" first (the library hall: seeds on its chairs). 22 in
+   202-205. Dangerous-terrain cancels in the last 60000 gamelog lines:
+   Plant seeds 4, Eat 2, Give water 1, Drink 1.
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -561,6 +567,9 @@ probe that shows it, and what "fixed" looks like.
   ticks); after the swap, the yearly line "stocks: yearly unforbid left N
   item(s) in deep water forbidden" at 205-01-01 and wet items still 0
   unforbidden after it.
+  Run 59: C++ SWAPPED (md5 8c588bbc, 205-310k). The yearly pass runs at
+  the 206 new year (~93k ticks after the swap): look for the df-ai.log
+  "yearly unforbid" line there and wet items still 0 unforbidden.
 
 - **Fertilize every plot at 5 potash (run 55, from Open 15; Lua deployed,
   C++ built md5 bf522d89 NOT swapped; window after ~03:31 2026-12-07).**
@@ -583,34 +592,12 @@ probe that shows it, and what "fixed" looks like.
   Run 56: 0 "Needs potash" in the ~16000 gamelog lines after 18170591
   (~160 at the old rate); fort-health "12 free potash; 4 plot(s)
   fertilizing, 72 waiting". Lua part holds; C++ part waits for the swap.
-
-- **Soldiers drowned fetching water from dry wells (run 53, Lua deployed).**
-  Chantedink 202: 8 more own-civ DROWN (11 in 201-202, all at the aqueduct
-  channel x15-16 z167). The gamelog shows the chain: "<dwarf> cancels Fill
-  waterskin: Well dry" (24 in the last 40000 lines, nearly all squad
-  members), then "Fill waterskin: Dangerous terrain" and "missing for a
-  week" (Urdim: well dry -> dangerous terrain -> drowned; Ablel: well dry
-  -> drowned). All 18 squads carried Water (squad.supplies.carry_water), so
-  flasks are filled "from a drink area" (FillWaterskin): a well, or open
-  water when the wells fail. 3 of the 4 wells are dry (a well needs 3/7
-  under it, wiki): 16553 and 17433 at 28,31 over 2/7 (the main cistern,
-  never refilled: see Open 24), 17654 at 22,34,169 over a floor; only 19834
-  (12,31,170, over 7/7) works. Fix (dfai-floodguard flask guard, every
-  1000 ticks): with drink >= 2 per citizen, every fort squad set to Water
-  is switched to Any drink (flasks filled from barrels: FillWaterskinItem).
-  Live: 18 of 18 switched at 203-t~14000; FillWaterskinItem jobs 0 -> 1-2
-  in 8 samples, FillWaterskin 0; gamelog baseline line 18117432 (one
-  "Well dry" cancel at +2, before the switch, 0 in the next ~340 lines).
-  Probe: `grep -c "Fill waterskin: Well dry\|Fill waterskin: Dangerous"`
-  after line 18117432 (~0.6 per 1000 lines before) and own-civ DROWN deaths
-  (8 in 202) for a game year.
-  Run 54 (203-187k): flask part CONFIRMED: 0 "Fill waterskin" cancels in
-  the 28753 gamelog lines after 18117432 (only line +2, before the switch;
-  ~17 expected at the old rate), 0 squads on Water, FillWaterskinItem 3
-  jobs. One more DROWN since: Mafol Sarekkubuk (Planter, NOT a squad
-  member) 203-t107251, body 15,24,167 in the same channel, so that one
-  came by the tap route (item 23, owner: ignore this fort), not a flask.
-  Keep for the drowning count until 204; then move to Done.
+  Run 59: 62 "Needs potash" in the 67600 gamelog lines after 18170591
+  (~0.9 per 1000, was ~10). C++ SWAPPED 2026-12-07 ~03:33 (md5 8c588bbc on
+  the laptop, with the wet-item unforbid skip; Planning complete stayed 8,
+  pause false, clock running 205-310k, no rollback). Gamelog baseline after
+  the swap: line 18240785. Probe: "Needs potash" per 1000 lines after it;
+  then Done.
 
 - **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
   Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
@@ -946,6 +933,11 @@ probe that shows it, and what "fixed" looks like.
   x4), low.
 
 - (the loop adds items here with the number that moved)
+- Soldiers drowned fetching water from dry wells (run 53 flask guard ->
+  run 59): "Fill waterskin" cancels 1 in the ~120000 gamelog lines after
+  18117432 (the one before the switch; ~0.6 per 1000 before), 0 squads on
+  Water. The drownings that went on are the library-hall well (Open 25),
+  not flasks.
 - Tavern/infirmary/pump room flood (was Open 0e, runs 30-36 -> run 47):
   floodguard door locks + cistern jam rule; 0 own-civ drownings from
   195-06-24 (item 22, watch) through 199-336k, 4 game years; flooded
