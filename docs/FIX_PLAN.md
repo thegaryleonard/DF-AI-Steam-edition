@@ -77,6 +77,10 @@ probe that shows it, and what "fixed" looks like.
    != the fort's after the breach. Live fort stays as is (owner).
   Run 54: C++ SWAPPED (md5 264c8332, 21:31, with runs 50/51). 1 more
   planter drowned this way (203-t107251, 15,24,167): 9 in 202-203.
+  Run 55 (203-352k): 3 more own-civ DROWN in the same channel (Atir
+  Gakizast 203-t197490 15,20; Unib Noramcatten 203-t246226 15,19; Kogsak
+  Mengaran 203-t348800 15,15; z167): 12 in 202-203. 0 "Fill waterskin"
+  cancels in 40000 gamelog lines, so not the flask route.
 
 22. (run 51: the next DROWN came - three farmers via the cistern tap, see
    Waiting "Three farmers drowned"; this older case stays unexplained)
@@ -452,6 +456,10 @@ probe that shows it, and what "fixed" looks like.
    dump_rotten - find the marker, likely Stocks::update_corpses, and give it
    the same fort_group check as trade), "Smelt magnetite ore: Needs
    magnetite" 171, "Fertilize field: Needs potash" 168.
+   Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
+   top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
+   empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
+   logs" 48 (+ bolts 27, bins 15, barrels 11 needing logs: wood short).
 16. **Leftover impossible stair mark + pit status text (run 24).**
    25 "Carve downward staircase: Inappropriate dig square" cancels after
    the pit fix (gamelog 17416710..17513722): find the writer of the
@@ -473,6 +481,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Fertilize every plot at 5 potash (run 55, from Open 15; Lua deployed,
+  C++ built md5 bf522d89 NOT swapped; window after ~03:31 2026-12-07).**
+  "Fertilize field: Needs potash" was the top gamelog cancel: 394 in the
+  40000 lines before 18166380, in 3 bursts (52, 160, 182). Two writers of
+  farm_flags.seasonal_fertilize (Stocks::farmplot and dfai-fort-health)
+  both switched ALL 76 plots on at >= 5 free potash; a plot needs
+  max_fertilization - current_fertilization units (floor(tiles/4)+1, wiki
+  Farming; 3 for a 9-tile plot), so 5 potash covered ~2 plots and the rest
+  posted jobs that were cancelled until the next check. Fix: dfai-fort-health
+  is the sole owner, switching on plots (already-on first, then cheapest)
+  only while free + in-job potash covers their missing units, and removing
+  unworked FertilizeField jobs of plots it switches off; C++ only switches
+  OFF below 5. Live: 0 potash now, status "0 free potash; 0 plot(s)
+  fertilizing, 76 waiting"; dry run: 5 potash -> 3 plots, 20 -> 10, 60 ->
+  27 (old rule: 76). Until the swap the old C++ still turns all on at >= 5
+  between the Lua's 1200-tick passes, so some cancels remain. Probe:
+  `grep -c "Needs potash"` per 1000 gamelog lines after 18170591 (~10 per
+  1000 before), and fertilized plots (current_fertilization > 0, 20 now).
 
 - **Soldiers drowned fetching water from dry wells (run 53, Lua deployed).**
   Chantedink 202: 8 more own-civ DROWN (11 in 201-202, all at the aqueduct
@@ -532,47 +559,6 @@ probe that shows it, and what "fixed" looks like.
   Run 49 (200-318k, Harvest Fest on): "54 dwarves have no bedroom, 34
   dormitory beds; a dormitory is on order"; SleptRoughFloor 43, Mud 14,
   Grass 10, LackBedroom 74 (up during the holiday). Still waiting.
-
-- **Farm plots flip crop <-> fallow (run 48; C++ built md5 c63228e1 with
-  the seed item below, NOT swapped; window after ~15:12 2026-12-06).**
-  "[FARM] farm plot N left fallow" was 2196 of the last 8000 df-ai.log
-  lines (780 in 198, 1045 in 199, 371 in 200 to 04-28), the same plots
-  again and again (19688: 328 lines, seasons 1-3 together every 2-6 game
-  days). The line only logs on a crop -> fallow change, so each one is a
-  flip: a partly covered plot (left seeds > 0 but < its tiles) went fallow
-  whenever a few seeds left the free count, and took the crop back on the
-  next pass. Fix (stocks_farm.cpp farmplot): a plot keeps its partly
-  covered crop while any seed of it is left; a fallow plot takes a partly
-  covered crop only with at least min(tiles, 5) seeds left. Probe after the
-  swap: "left fallow" lines per game month (199: ~87) down to a handful,
-  and seed-check tiles still <= free seeds + one plot.
-  Run 49: SWAPPED 2026-12-06 ~15:14 (md5 c63228e1 on the laptop,
-  Planning complete stayed 8, pause false, clock running; old plugin had
-  70-129 "left fallow" a game month in 200, plot 19688 412 times in the
-  last 20000 lines). After the load (df-ai.log line 3183724, 200-12-21): a
-  one-off burst of 237 on 12-21/22 (fresh plugin state, 75 plots x
-  seasons), then 22 in 12-23..12-28 and 23 at the spring 201 turn; no plot
-  more than 3 times. Too short to judge: count lines per plot and per game
-  month from 201-01-02 on (old plugin: same plot every 2-6 days).
-  Run 50 (201-206k): NOT fixed. 392 "left fallow" in 201-01..06 (43-120
-  a game month, 61 plots, plot 19679 49 times), 74% of them for seasons
-  other than the current one (by distance: +0 96, +1 110, +2 73, +3 90).
-  Two causes: (1) seeds in PlantSeeds jobs (18-29, swinging every 8 s) and
-  in bag-hauling jobs (20-38) leave the plantable count while their tiles
-  still count as needing a seed, so a marginal plot's "left" dips below
-  0 and back; (2) seasons 2-3 ahead were re-decided against today's
-  stock, which this season's planting eats until the harvest. Fix (C++,
-  built md5 1ec481af, NOT swapped; window after ~21:14 2026-12-06):
-  count_seeds keeps a `seeds_held` count (seeds in a job or bag, not
-  forbidden/dump/trader) used only to KEEP a crop (left + held > 0), and
-  seasons 2+ ahead are no longer re-decided. Probe after the swap (skip the
-  first game day): "left fallow" per game month and per relative season;
-  +2/+3 should be ~0, +0/+1 well under 96/110 per half year.
-  Run 54: SWAPPED 2026-12-06 ~21:31 (md5 264c8332 on the laptop,
-  Planning complete stayed 8, pause false, clock running at 203-06-18).
-  df-ai.log baseline line 3192280; count from 203-06-20 on. Same swap:
-  run 51's `ai cistern` flush is CONFIRMED (run_command_silent output
-  0 -> 1605 chars).
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -828,6 +814,53 @@ probe that shows it, and what "fixed" looks like.
   was 2171 in ~19000 lines before the seed cap and 113-147 per season-start
   burst after it.
 
+
+- **Farm plots flip crop <-> fallow (run 48; C++ built md5 c63228e1 with
+  the seed item below, NOT swapped; window after ~15:12 2026-12-06).**
+  "[FARM] farm plot N left fallow" was 2196 of the last 8000 df-ai.log
+  lines (780 in 198, 1045 in 199, 371 in 200 to 04-28), the same plots
+  again and again (19688: 328 lines, seasons 1-3 together every 2-6 game
+  days). The line only logs on a crop -> fallow change, so each one is a
+  flip: a partly covered plot (left seeds > 0 but < its tiles) went fallow
+  whenever a few seeds left the free count, and took the crop back on the
+  next pass. Fix (stocks_farm.cpp farmplot): a plot keeps its partly
+  covered crop while any seed of it is left; a fallow plot takes a partly
+  covered crop only with at least min(tiles, 5) seeds left. Probe after the
+  swap: "left fallow" lines per game month (199: ~87) down to a handful,
+  and seed-check tiles still <= free seeds + one plot.
+  Run 49: SWAPPED 2026-12-06 ~15:14 (md5 c63228e1 on the laptop,
+  Planning complete stayed 8, pause false, clock running; old plugin had
+  70-129 "left fallow" a game month in 200, plot 19688 412 times in the
+  last 20000 lines). After the load (df-ai.log line 3183724, 200-12-21): a
+  one-off burst of 237 on 12-21/22 (fresh plugin state, 75 plots x
+  seasons), then 22 in 12-23..12-28 and 23 at the spring 201 turn; no plot
+  more than 3 times. Too short to judge: count lines per plot and per game
+  month from 201-01-02 on (old plugin: same plot every 2-6 days).
+  Run 50 (201-206k): NOT fixed. 392 "left fallow" in 201-01..06 (43-120
+  a game month, 61 plots, plot 19679 49 times), 74% of them for seasons
+  other than the current one (by distance: +0 96, +1 110, +2 73, +3 90).
+  Two causes: (1) seeds in PlantSeeds jobs (18-29, swinging every 8 s) and
+  in bag-hauling jobs (20-38) leave the plantable count while their tiles
+  still count as needing a seed, so a marginal plot's "left" dips below
+  0 and back; (2) seasons 2-3 ahead were re-decided against today's
+  stock, which this season's planting eats until the harvest. Fix (C++,
+  built md5 1ec481af, NOT swapped; window after ~21:14 2026-12-06):
+  count_seeds keeps a `seeds_held` count (seeds in a job or bag, not
+  forbidden/dump/trader) used only to KEEP a crop (left + held > 0), and
+  seasons 2+ ahead are no longer re-decided. Probe after the swap (skip the
+  first game day): "left fallow" per game month and per relative season;
+  +2/+3 should be ~0, +0/+1 well under 96/110 per half year.
+  Run 54: SWAPPED 2026-12-06 ~21:31 (md5 264c8332 on the laptop,
+  Planning complete stayed 8, pause false, clock running at 203-06-18).
+  df-ai.log baseline line 3192280; count from 203-06-20 on. Same swap:
+  run 51's `ai cistern` flush is CONFIRMED (run_command_silent output
+  0 -> 1605 chars).
+  Run 55: CONFIRMED. 225 "left fallow" lines from 203-06-20 to 203-11-15
+  (~5 game months, was 392 in 6): seasons +2/+3 0 (were 73/90 per half
+  year), +0 61 / +1 164, of which 129 are the once-per-plot decision on the
+  first day of a season (07-01, 10-01); 96 other lines; worst plot 9 lines
+  (was 49). Residual: a few +1 flips per plot per season (19688 season 3
+  x4), low.
 
 - (the loop adds items here with the number that moved)
 - Tavern/infirmary/pump room flood (was Open 0e, runs 30-36 -> run 47):

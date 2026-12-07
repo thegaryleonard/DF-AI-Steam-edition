@@ -7,7 +7,7 @@
 --      masons have nothing to carve - reset to ores, flux, coal and clays
 --   2. fertilizer: farm plots asking for potash the fort hasn't got post a
 --      job per tile that's cancelled at once (177 of them) - fertilize only
---      while there's potash
+--      as many plots as the free potash covers (sole owner of the flag)
 --   3. coffins: unburied citizens (ghosts!) vs empty coffins - order more
 --   4. memorial slabs stuck: EngraveSlab jobs that never get posted
 --   5. the army: soldiers vs citizens, unarmed soldiers, hungry squads
@@ -49,32 +49,73 @@ local function check_stone(out)
     end
 end
 
+-- free potash: not forbidden, dumped, a trader's or already in a job
 local function potash()
-    local n = 0
+    local n, held = 0, 0
     for _, i in ipairs(df.global.world.items.other.BAR) do
-        if not i.flags.forbid and dfhack.matinfo.decode(i):toString():find('potash') then n = n + i.stack_size end
-    end
-    return n
-end
-local function check_fertilizer(out)
-    local p = potash()
-    local want = p >= 5
-    local changed = 0
-    for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
-        if b.farm_flags.seasonal_fertilize ~= want then b.farm_flags.seasonal_fertilize = want changed = changed + 1 end
-    end
-    local removed = 0
-    if not want then
-        local kill = {}
-        local l = df.global.world.jobs.list.next
-        while l do
-            local j = l.item
-            if j.job_type == df.job_type.FertilizeField and not dfhack.job.getWorker(j) then kill[#kill + 1] = j end
-            l = l.next
+        if dfhack.matinfo.decode(i):toString():find('potash') then
+            if i.flags.in_job then
+                held = held + i.stack_size
+            elseif not i.flags.forbid and not i.flags.dump and not i.flags.trader then
+                n = n + i.stack_size
+            end
         end
-        for _, j in ipairs(kill) do if dfhack.job.removeJob(j) then removed = removed + 1 end end
     end
-    out[#out + 1] = ('fertilizer: %d potash; fertilizing %s%s%s'):format(p, want and 'on' or 'off',
+    return n, held
+end
+
+-- Fertilizer budget (sole owner of farm_flags.seasonal_fertilize; df-ai's
+-- Stocks::farmplot only switches it OFF below 5 free potash). A plot takes
+-- floor(tiles/4)+1 potash (wiki Farming; DF's max_fertilization) and posts a
+-- job for every missing unit: switching EVERY plot on whenever 5 potash
+-- turned up made 75 of 76 plots' farmers cancel "Fertilize field: Needs
+-- potash" (394 in 40000 gamelog lines, bursts of 52-182). Now plots are
+-- switched on only while the potash covers their missing units: plots
+-- already on keep their place first (no flipping), then the cheapest.
+local function check_fertilizer(out)
+    local free, held = potash()
+    local budget = free + held
+    local plots, jobs = {}, {}
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j.job_type == df.job_type.FertilizeField then
+            local b = dfhack.job.getHolder(j)
+            if b then jobs[b.id] = jobs[b.id] or {} table.insert(jobs[b.id], j) end
+        end
+        l = l.next
+    end
+    for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
+        local need = math.max(0, (b.max_fertilization or 0) - (b.current_fertilization or 0))
+        plots[#plots + 1] = {b = b, need = need, on = b.farm_flags.seasonal_fertilize}
+    end
+    table.sort(plots, function(a, c)
+        if a.on ~= c.on then return a.on end
+        if a.need ~= c.need then return a.need < c.need end
+        return a.b.id < c.b.id
+    end)
+    local changed, removed, on, short = 0, 0, 0, 0
+    for _, p in ipairs(plots) do
+        local want = false
+        if free >= 5 and p.need > 0 and p.need <= budget then
+            want = true
+            budget = budget - p.need
+        elseif p.need > 0 then
+            short = short + 1
+        end
+        if p.b.farm_flags.seasonal_fertilize ~= want then
+            p.b.farm_flags.seasonal_fertilize = want
+            changed = changed + 1
+        end
+        if want then
+            on = on + 1
+        else
+            for _, j in ipairs(jobs[p.b.id] or {}) do
+                if not dfhack.job.getWorker(j) and dfhack.job.removeJob(j) then removed = removed + 1 end
+            end
+        end
+    end
+    out[#out + 1] = ('fertilizer: %d free potash; %d plot(s) fertilizing, %d waiting for potash%s%s'):format(free, on, short,
         changed > 0 and (' (%d plots switched)'):format(changed) or '', removed > 0 and (', %d dead-end fertilize jobs cleared'):format(removed) or '')
 end
 

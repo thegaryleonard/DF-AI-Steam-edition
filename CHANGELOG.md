@@ -1,5 +1,6 @@
 # Unreleased
 
+- Farming: plots are set to fertilize only as far as the potash in stock covers them (a plot needs about one potash per four tiles), instead of every plot at once whenever five potash turned up, which had farmers cancelling "Fertilize field: Needs potash" hundreds of times.
 - Water safety: while the fort has drink in stock, squads now fill their flasks with any drink from the barrels instead of water. With the fort's wells dry, soldiers fetching flask water went for open water and drowned.
 - Water safety: before df-ai breaks through to the river for a new cistern tap, it now builds vertical bars across the tap tunnel while it is still dry, so river water still flows in but dwarves can no longer walk from a shallow brook down the tap's shaft into deep water.
 - Water safety: a dead-end stair shaft standing on deep water now gets vertical bars on its side opening when that tile is dry, so water still flows but dwarves can't wander down into it and drown; a wet opening (the game won't build there) is reported in the flood guard's status. `ai cistern` output can now be read by scripts.

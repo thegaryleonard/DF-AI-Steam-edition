@@ -128,10 +128,14 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
 
     // fertilize only with potash in stock: without it each tile posts a job
     // that's cancelled at once (Hammerfaiths had 177 of them clogging the
-    // job list); dfai-fort-health switches it back on when potash arrives
+    // job list). Only switch it OFF here: dfai-fort-health owns switching
+    // it on, plot by plot, as far as the free potash covers each plot's
+    // missing units. Switching every plot on at 5 potash made 75 of 76
+    // plots cancel "Needs potash" (ralph run 55).
     {
         auto pot = count_free.find(stock_item::potash);
-        bld->farm_flags.bits.seasonal_fertilize = pot != count_free.end() && pot->second >= 5;
+        if (pot == count_free.end() || pot->second < 5)
+            bld->farm_flags.bits.seasonal_fertilize = false;
     }
 
     bool isfirst = ai.find_room(room_type::farmplot, [&](room *other) -> bool { return r->farm_type == other->farm_type && r->outdoor == other->outdoor; }) == r;
