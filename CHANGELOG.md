@@ -1,6 +1,6 @@
 # Unreleased
 
-- Farm plots no longer flip between a crop and lying fallow every few days when seeds run short: a plot keeps a partly covered crop while seeds last, and a fallow plot waits for a few spare seeds.
+- Farm plots no longer flip between a crop and lying fallow every few days when seeds run short: a plot keeps a partly covered crop while seeds last, and a fallow plot waits for a few spare seeds. Seeds a planter is carrying still count toward keeping a plot's crop, and crops two or more seasons ahead are left alone until their season is next.
 - Housing: a fort that outgrows the bedrooms in its plan now gets dormitories (17 beds each, up to 4) once 9 or more dwarves have no bed of their own, instead of sleeping on the floor for good.
 - Farms: seeds a hauler has already picked up for bagging no longer count as seeds a farmer can plant, so plots aren't given crops whose only seeds are stuck in a hauling job.
 - Farms: a farm plot is no longer given a crop the fort has no seeds left for. Each tile without a seed made a dwarf walk over and cancel (about 1,700 "Needs plump helmet spawn" cancels in one winter); plots now take the best crop with seeds to spare, or lie fallow that season.

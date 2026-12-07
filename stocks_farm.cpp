@@ -76,12 +76,24 @@ void Stocks::count_seeds(color_ostream &)
         return false; // search all farm plots
     });
     seeds.clear();
+    seeds_held.clear();
     for (auto i : world->items.other[items_other_id::SEEDS])
     {
         df::item_seedsst *s = virtual_cast<df::item_seedsst>(i);
-        if (s && is_item_free(s) && seed_plantable(s))
+        if (!s)
+            continue;
+        if (is_item_free(s) && seed_plantable(s))
         {
             seeds[s->mat_index] += s->stack_size;
+        }
+        else if (!s->flags.bits.forbid && !s->flags.bits.dump && !s->flags.bits.trader &&
+            (s->flags.bits.in_job || s->flags.bits.in_inventory))
+        {
+            // in a PlantSeeds job (its tile still counts as needing a seed)
+            // or in a bag being hauled: 18-29 seeds swung in and out of
+            // PlantSeeds jobs every few seconds at Chantedink 201, enough
+            // to flip marginal plots to fallow and back
+            seeds_held[s->mat_index] += s->stack_size;
         }
     }
     updating_seeds = false;
@@ -232,6 +244,15 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
         {
             bld->plant_id[season] = pids[0];
         }
+        else if ((season - int8_t(*cur_season) + 4) % 4 >= 2)
+        {
+            // seasons two or more ahead: DF only plants the current season,
+            // and the seeds they'd use don't exist yet (this season's harvest).
+            // Re-deciding them against today's stock flipped them crop <->
+            // fallow as the current season planted (44% of 369 "left
+            // fallow" lines at Chantedink 201). They're decided once they
+            // are next season.
+        }
         else
         {
             // Never give plots more tiles of a crop than there are free
@@ -270,7 +291,12 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                     }
                 }
             }
-            if (pick < 0 && old_pid >= 0 && left(old_pid) > 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
+            auto held = [this](int32_t pid) -> int32_t
+            {
+                auto h = seeds_held.find(pid);
+                return h == seeds_held.end() ? 0 : int32_t(h->second);
+            };
+            if (pick < 0 && old_pid >= 0 && left(old_pid) + held(old_pid) > 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
             {
                 // a partly covered crop keeps its plot while any seed of it
                 // is left: re-deciding from 0 every pass flipped plots

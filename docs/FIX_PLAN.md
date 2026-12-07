@@ -453,34 +453,20 @@ probe that shows it, and what "fixed" looks like.
   seasons), then 22 in 12-23..12-28 and 23 at the spring 201 turn; no plot
   more than 3 times. Too short to judge: count lines per plot and per game
   month from 201-01-02 on (old plugin: same plot every 2-6 days).
-
-- **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
-  790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
-  plugin, spring 199 start): 118 more "Plant seeds: Needs" in gamelog
-  17893566..17916349, 113 of them plump helmet in one burst at
-  17901000..17909999 (spring 199 start); seed-check plump 108 tiles / 110
-  free seeds by the old count. Same shape as winter: compare at the summer
-  or autumn start after the swap (Spring Break runs now, 0 planting). After the run 44
-  seed cap, "Plant seeds: Needs" fell to 175 in the 26600 gamelog lines
-  after 17866966 (was 2171 in ~19000), but the winter 198 start still had a
-  burst: 147 plump helmet spawn (85 in 17882000..17888694, just before the
-  Harvest Fest holiday at 17888791). Live (198-329k, holiday on, 0 PLANT
-  labor so 0 PlantSeeds jobs): 11 plump plots / 99 tiles, 0 planted; 113
-  plump spawn loose (69 on dining chairs, 18 on farm plots, median item id
-  783449 of next 784052 = dropped during the holiday) and 20 held by 25
-  StoreItemInBag jobs with no worker. Stocks::is_item_free lets items in
-  HAULING jobs count as free, so the seed cap counted seeds DF won't hand
-  to a planter (StoreItemInBag holds its seeds and blocks the bag's
-  contents: wiki Farming#Bugs, DF bug 9004; not proven on our fort). Fix
-  (stocks_farm.cpp seed_plantable): a seed in any job, or in a bag that is
-  in a job / forbidden / dumped, is not counted. Probe after the swap and
-  the holiday: "Plant seeds: Needs" per 1000 gamelog lines at the spring
-  199 start (winter 198 start: ~85 in ~6700 lines) and seed-check.lua
-  tiles <= plantable seeds. If loose dining-room seeds still cancel with
-  planters working, look at DF's item search (chair tiles?) next.
-  Run 49: SWAPPED with the fallow fix (~15:14, 200-12-21). Harvest Fest
-  holiday runs (15.4 days left at 200-317k), so 0 planting: judge at the
-  first season start after the holiday.
+  Run 50 (201-206k): NOT fixed. 392 "left fallow" in 201-01..06 (43-120
+  a game month, 61 plots, plot 19679 49 times), 74% of them for seasons
+  other than the current one (by distance: +0 96, +1 110, +2 73, +3 90).
+  Two causes: (1) seeds in PlantSeeds jobs (18-29, swinging every 8 s) and
+  in bag-hauling jobs (20-38) leave the plantable count while their tiles
+  still count as needing a seed, so a marginal plot's "left" dips below
+  0 and back; (2) seasons 2-3 ahead were re-decided against today's
+  stock, which this season's planting eats until the harvest. Fix (C++,
+  built md5 1ec481af, NOT swapped; window after ~21:14 2026-12-06):
+  count_seeds keeps a `seeds_held` count (seeds in a job or bag, not
+  forbidden/dump/trader) used only to KEEP a crop (left + held > 0), and
+  seasons 2+ ahead are no longer re-decided. Probe after the swap (skip the
+  first game day): "left fallow" per game month and per relative season;
+  +2/+3 should be ~0, +0/+1 well under 96/110 per half year.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -703,6 +689,39 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
+  790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old
+  plugin, spring 199 start): 118 more "Plant seeds: Needs" in gamelog
+  17893566..17916349, 113 of them plump helmet in one burst at
+  17901000..17909999 (spring 199 start); seed-check plump 108 tiles / 110
+  free seeds by the old count. Same shape as winter: compare at the summer
+  or autumn start after the swap (Spring Break runs now, 0 planting). After the run 44
+  seed cap, "Plant seeds: Needs" fell to 175 in the 26600 gamelog lines
+  after 17866966 (was 2171 in ~19000), but the winter 198 start still had a
+  burst: 147 plump helmet spawn (85 in 17882000..17888694, just before the
+  Harvest Fest holiday at 17888791). Live (198-329k, holiday on, 0 PLANT
+  labor so 0 PlantSeeds jobs): 11 plump plots / 99 tiles, 0 planted; 113
+  plump spawn loose (69 on dining chairs, 18 on farm plots, median item id
+  783449 of next 784052 = dropped during the holiday) and 20 held by 25
+  StoreItemInBag jobs with no worker. Stocks::is_item_free lets items in
+  HAULING jobs count as free, so the seed cap counted seeds DF won't hand
+  to a planter (StoreItemInBag holds its seeds and blocks the bag's
+  contents: wiki Farming#Bugs, DF bug 9004; not proven on our fort). Fix
+  (stocks_farm.cpp seed_plantable): a seed in any job, or in a bag that is
+  in a job / forbidden / dumped, is not counted. Probe after the swap and
+  the holiday: "Plant seeds: Needs" per 1000 gamelog lines at the spring
+  199 start (winter 198 start: ~85 in ~6700 lines) and seed-check.lua
+  tiles <= plantable seeds. If loose dining-room seeds still cancel with
+  planters working, look at DF's item search (chair tiles?) next.
+  Run 49: SWAPPED with the fallow fix (~15:14, 200-12-21). Harvest Fest
+  holiday runs (15.4 days left at 200-317k), so 0 planting: judge at the
+  first season start after the holiday.
+  Run 50: CONFIRMED. "Plant seeds: Needs" 47 in the last 40000 gamelog
+  lines of 201 (35 plump, 11 dimple; the biggest season-start burst 39),
+  was 2171 in ~19000 lines before the seed cap and 113-147 per season-start
+  burst after it.
+
 
 - (the loop adds items here with the number that moved)
 - Tavern/infirmary/pump room flood (was Open 0e, runs 30-36 -> run 47):

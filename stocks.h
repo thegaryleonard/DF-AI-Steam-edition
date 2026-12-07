@@ -190,6 +190,10 @@ private:
     std::map<std::pair<uint8_t, int32_t>, int32_t> farm_seed_need;
     std::set<std::pair<int32_t, uint8_t>> fallow_plots;
     std::map<int32_t, size_t> seeds;
+    // seeds of each crop held by a job right now (PlantSeeds, bag hauling):
+    // not plantable this instant, but back within hours; the farm planner
+    // counts them only to KEEP a crop, never to take a new one
+    std::map<int32_t, size_t> seeds_held;
     std::map<int32_t, size_t> plants;
     int32_t last_unforbidall_year;
     int32_t last_managerstall;
