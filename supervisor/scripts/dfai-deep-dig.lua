@@ -92,7 +92,7 @@ local function save_state(s)
     if f then
         f:write(json.encode({site_id = site and site.id or -1, year = df.global.cur_year, x = s.x, y = s.y, top = s.top,
             bottom = s.cur, levels = s.top and s.cur and (s.top - s.cur) or 0, status = s.status or 'waiting',
-            stop_reason = s.stop_reason, galleries = s.galleries or 0, log = s.log}))
+            stop_reason = s.stop_reason, galleries = s.dug_galleries or 0, flood_top = s.flood_top, log = s.log}))
         f:close()
     end
 end
@@ -181,8 +181,30 @@ local function dig_gallery(s)
         designate(x, y, s.cur, df.tile_dig_designation.Default)
         n = n + 1
     end
-    s.galleries = (s.galleries or 0) + 1
+    s.galleries = (s.galleries or 0) + 1      -- tries: picks the next direction
+    if n > 0 then s.dug_galleries = (s.dug_galleries or 0) + 1 end
     return n
+end
+
+-- The shaft and hall can fill with water long after the dig: a deep shaft is
+-- a drain for any flood on the levels it passes (Chantedink: 7/7 from level
+-- 119 down to the hall at 72, found 208, galleries still tried every 84 days
+-- and the Herald and the tour still showed a dry Deep Hall). Highest level
+-- of the shaft column holding 4+ water, or nil. ~100 tiles, cheap.
+local function wet_top(s)
+    if not (s.x and s.top and s.cur) then return nil end
+    for z = s.top, s.cur, -1 do
+        local f = dfhack.maps.getTileFlags(s.x, s.y, z)
+        if f and f.flow_size >= 4 then return z end
+    end
+end
+
+-- galleries dug before dug_galleries was counted: the log keeps the last 12
+local function count_old_galleries(s)
+    if s.dug_galleries then return end
+    local n = 0
+    for _, e in ipairs(s.log or {}) do if tostring(e.text):find('new gallery', 1, true) then n = n + 1 end end
+    s.dug_galleries = n
 end
 
 function step()
@@ -192,6 +214,25 @@ function step()
         if not go_ then return 'on hold: ' .. tostring(why_) end
     end
     local s = load_state()
+    if s.status == 'done' or s.status == 'flooded' then
+        count_old_galleries(s)
+        local wz = wet_top(s)
+        if wz then
+            if s.status ~= 'flooded' then
+                s.status = 'flooded'
+                note(s, ('Water has filled the deep shaft from level %d down: the Deep Hall lies under it. No more galleries.'):format(wz))
+                project_done('deephall')
+                for i = 1, s.galleries or 0 do project_done('gallery' .. i) end
+            end
+            s.flood_top = wz
+            save_state(s)
+            return ('flooded: water stands in the shaft from level %d down to the hall at %d'):format(wz, s.cur)
+        elseif s.status == 'flooded' then
+            s.status, s.flood_top = 'done', nil
+            s.next_gallery = now_days() + 28
+            note(s, 'The water in the deep shaft has gone down; the Deep Hall is dry again.')
+        end
+    end
     if s.status == 'done' and s.next_gallery and now_days() >= s.next_gallery then
         local n = dig_gallery(s)
         s.next_gallery = now_days() + 84
@@ -292,6 +333,7 @@ elseif cmd == 'now' then
     print('deep dig: queued for the next game tick')
 else
     local s = load_state()
-    print(('deep dig: %s; last: %s; shaft at %s,%s from %s to %s'):format(tostring(s.status), tostring(_G.dfai_deep_last),
-        tostring(s.x), tostring(s.y), tostring(s.top), tostring(s.cur)))
+    print(('deep dig: %s; last: %s; shaft at %s,%s from %s to %s%s'):format(tostring(s.status), tostring(_G.dfai_deep_last),
+        tostring(s.x), tostring(s.y), tostring(s.top), tostring(s.cur),
+        s.flood_top and (', under water from level ' .. s.flood_top) or ''))
 end

@@ -174,8 +174,10 @@ local function find_rooms()
         return require('json').decode_file(dfhack.getDFPath() .. '/dfhack-config/dfai-deep.json')
     end)
     if okd and deep and s and deep.site_id == s.id and deep.x and deep.bottom then
-        pois[#pois + 1] = {name = deep.status == 'done' and 'The Deep Hall' or 'The Deep Shaft',
-            kind = ('%d levels below the caverns'):format(deep.levels or 0), pos = xyz2pos(deep.x, deep.y, deep.bottom)}
+        local flooded = deep.status == 'flooded' and deep.flood_top
+        pois[#pois + 1] = {name = flooded and 'The Flooded Deep Shaft' or (deep.status == 'done' and 'The Deep Hall' or 'The Deep Shaft'),
+            kind = flooded and ('under water from level %d down'):format(deep.flood_top) or ('%d levels below the caverns'):format(deep.levels or 0),
+            pos = xyz2pos(deep.x, deep.y, flooded and math.min(deep.top or deep.flood_top, deep.flood_top + 1) or deep.bottom)}
     end
     -- interleave rooms and points of interest so the tour mixes them
     local mixed, i, j = {}, 1, 1

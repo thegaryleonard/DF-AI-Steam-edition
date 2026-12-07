@@ -7,13 +7,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-26. **The deep-dig shaft reads walk group 0 below level 150 (run 65 side
-   finding, read-only next).** dfai-deep-dig says "done; shaft at 13,26
-   from 175 to 72", but getWalkableGroup at 13,26 is 321 (fort) at
-   175/150 and 0 at 118, 100, 80, 77, 74, 73, 72 (stairs). Group 0 on a stair
-   means 4+ water or no connection: find where it breaks (flow_size per
-   level, tiletypes 150..118) before trusting the deep dig as a route; it
-   may be a flooded shaft dwarves can walk into (DROWN risk).
+26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
+   its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
+   aquifer tile beside the shaft at 73-119 now; a past fort-level flood
+   draining down it is the guess, unproven). The stairhead 13,26,120 is a
+   dry cavern-1 stair in the fort's walk group straight above 7/7 water;
+   0 dead near it ever, 0 jobs or citizens below 125, level steady (119
+   = 7, 120 = 0 on two reads). The reporting part is fixed (see Done).
+   Reopen if the level moves or anyone dies there: then hatch + forbid the
+   stairhead (plan_cistern seal pattern); floodguard's shaft sweep only
+   covers citizens' z range -20/+10 (z144-187 now) and would miss it.
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -512,32 +515,6 @@ probe that shows it, and what "fixed" looks like.
   level 77: 0 of 24", 23 tiles marked, a miner on one. Probe: corridor
   N of 24 rising, then "rooms and a well ordered" (hospital first).
 
-- **Overflowing well drowned dwarves in the library hall (was Open 25; run
-  64, owner Q9 answer b; Lua deployed).** Chantedink: well 19834
-  (12,31,170, dug by dfai-wellshaft into the river-fed cistern aqueduct)
-  stood in 1-5 water with 2-4 on its own tile; 30 own-civ DROWN since 202,
-  the last 6 bodies at the shaft bottom 12,31,167 (Nish 207-t260430, Logem
-  207-t341440 since run 63). Fix (dfai-wellshaft check_retire/retire_step):
-  a finished well of its own with water on the well tile and 2+ wet
-  neighbours on 3 passes >= 1000 ticks apart is taken down (DestroyBuilding,
-  nobody within 1 tile in the same tick), s.done cleared, then a
-  constructed floor is ordered when the hole holds <= 1/7 water (nobody
-  beside it). Also dfai-fort-health's water search skips 4+ water in a
-  planned room (aqueduct/cistern/flooded room). Live: well gone by the
-  next check (~30 s later), floor 20091 ordered at 1/7 and built
-  (12,31,170 ConstructedFloor at 207-t384720); hall z170 x2-12 y24-34 then
-  119 wet tiles, sum 168, max 2. No other well reaches lasting water;
-  wellshaft finds no new site. Probe: hall wet sum/max falling, 0 own-civ
-  DROWN at x12-15 z167 for a game year (6 in 207 before), Give water
-  "No water source" cancels (the fort lost its only working well).
-  One more drowned there, Obok Migruretur (Administrator) 207-t368985,
-  body 12,31,167: within about a minute of the well coming down (open hole,
-  no floor yet until ~207-t384k); before or after the removal can't be told
-  from the logs. 31 since 202.
-  Run 65 (208-195k): 0 own-civ deaths in 208; 0 "Give water" cancels in 57555 gamelog
-  lines; dfai-hospital-water: 3 of 4 hospitals beside lasting water, 25
-  wounded, 0 thirsty. Keep waiting to a full game year (~207-385k -> 208-385k).
-
 - **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
   deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
   in a 7x7 and any walkable floor: at Chantedink it put well 19834 in the
@@ -812,6 +789,49 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Deep dig reported a flooded shaft as a dry Deep Hall (run 66, from Open
+  26; Lua deployed).** dfai-deep-dig said "done" for 36 game years while its
+  shaft stood 7/7 from level 119 to the hall at 72; it tried a gallery every
+  84 days (146 tries, counted as "146 exploration galleries" in the Herald;
+  1 was dug), and the tour showed "The Deep Hall" at the bottom. Fix: once
+  done, each daily pass scans the shaft column (top..bottom, ~100 tiles)
+  for 4+ water: status 'flooded' + flood_top, galleries stop, the hall's
+  projects end, a log note; back to done (galleries after 28 days) when it
+  drains. dfai-deep.json `galleries` = galleries actually dug; Herald
+  "Water Fills The Deep Shaft" card; the tour stop becomes "The Flooded
+  Deep Shaft" at the dry stairhead. Live: status "flooded ... from level
+  119", json status flooded / flood_top 119 / galleries 1, tour stop
+  "The Flooded Deep Shaft@13,26,120", served overlay.html md5 = repo.
+
+- **Overflowing well drowned dwarves in the library hall (was Open 25; run
+  64, owner Q9 answer b; Lua deployed).** Chantedink: well 19834
+  (12,31,170, dug by dfai-wellshaft into the river-fed cistern aqueduct)
+  stood in 1-5 water with 2-4 on its own tile; 30 own-civ DROWN since 202,
+  the last 6 bodies at the shaft bottom 12,31,167 (Nish 207-t260430, Logem
+  207-t341440 since run 63). Fix (dfai-wellshaft check_retire/retire_step):
+  a finished well of its own with water on the well tile and 2+ wet
+  neighbours on 3 passes >= 1000 ticks apart is taken down (DestroyBuilding,
+  nobody within 1 tile in the same tick), s.done cleared, then a
+  constructed floor is ordered when the hole holds <= 1/7 water (nobody
+  beside it). Also dfai-fort-health's water search skips 4+ water in a
+  planned room (aqueduct/cistern/flooded room). Live: well gone by the
+  next check (~30 s later), floor 20091 ordered at 1/7 and built
+  (12,31,170 ConstructedFloor at 207-t384720); hall z170 x2-12 y24-34 then
+  119 wet tiles, sum 168, max 2. No other well reaches lasting water;
+  wellshaft finds no new site. Probe: hall wet sum/max falling, 0 own-civ
+  DROWN at x12-15 z167 for a game year (6 in 207 before), Give water
+  "No water source" cancels (the fort lost its only working well).
+  One more drowned there, Obok Migruretur (Administrator) 207-t368985,
+  body 12,31,167: within about a minute of the well coming down (open hole,
+  no floor yet until ~207-t384k); before or after the removal can't be told
+  from the logs. 31 since 202.
+  Run 65 (208-195k): 0 own-civ deaths in 208; 0 "Give water" cancels in 57555 gamelog
+  lines; dfai-hospital-water: 3 of 4 hospitals beside lasting water, 25
+  wounded, 0 thirsty. Keep waiting to a full game year (~207-385k -> 208-385k).
+  Run 66: CONFIRMED over a full game year (207-385k -> 208-388k): 0 own-civ
+  deaths in 208 (2 tame animals, old age); last 40000 gamelog lines: 0
+  "drown", 0 "No water source", 0 "Dangerous terrain".
 
 - **A smelt order with its ore out of reach blocked all smelting (run 63;
   SWAPPED run 64, 2026-12-07 09:28, md5 22a60fda, Planning complete stayed

@@ -2643,9 +2643,11 @@ function worksItems(ctx, r) {
   const dd = WK.deep;
   if (dd && dd.top != null) {
     const lv = dd.levels || 0, last = (dd.log || []).slice(-1)[0];
-    const head = dd.status === 'done' ? (/magma/.test(dd.stop_reason || '') ? 'Miners Stop Just Above The Magma Sea' : 'The Deep Hall Is Carved')
+    const head = dd.status === 'flooded' ? 'Water Fills The Deep Shaft' : dd.status === 'done' ? (/magma/.test(dd.stop_reason || '') ? 'Miners Stop Just Above The Magma Sea' : 'The Deep Hall Is Carved')
       : lv ? `The Deep Shaft: ${lv} ${lv === 1 ? 'Level' : 'Levels'} Below The Caverns` : 'The Deep Dig Begins';
-    const body = dd.status === 'done'
+    const body = dd.status === 'flooded'
+      ? `The stair the miners sank ${lv} levels down now stands full of water from level ${dd.flood_top} to the Deep Hall at its bottom. The works office has called off the galleries and posted no lifeguard. Dwarves are asked not to go for a swim.`
+      : dd.status === 'done'
       ? `The shaft sank ${lv} levels below the deepest cavern before the miners felt the warmth of ${esc(dd.stop_reason || 'something')} under their boots and stopped. At the bottom they are carving the Deep Hall.${dd.galleries ? ` ${dd.galleries} exploration ${dd.galleries === 1 ? 'gallery strikes' : 'galleries strike'} out from it, looking for ore and gems.` : ''}`
       : `Below the deepest cavern a single stair is going down, one level at a time${lv ? `, ${lv} so far` : ''}. Nobody asked the miners to do this. Nobody could stop them either. The works office promises to stop well above anything molten.`;
     out.push({ids: ['works-deep-' + lv + (dd.status || '')], html: `<div class="item"><div class="kick">The Works Office · Going Down</div><h3>${esc(head)}</h3><p class="just">${body}</p>${last ? `<p class="just" style="font-style:italic">${esc(last.text)}</p>` : ''}</div>`});
