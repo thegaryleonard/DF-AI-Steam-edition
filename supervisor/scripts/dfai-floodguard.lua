@@ -1,7 +1,7 @@
 -- dfai-floodguard: never let the cistern's inlet and outlet stand open together
 -- while there is water behind the inlet (that floods the levels above the
 -- cistern through the wells). Checks every 50 ticks.
---   dfai-floodguard start | stop | status
+--   dfai-floodguard start | stop | status | shafts
 local GLOBAL_KEY = 'dfai-floodguard'
 local args = {...}
 state = state or {on = false, closed = 0, cancelled = 0}
@@ -159,6 +159,181 @@ local function seal_flooded_rooms()
     return #sd.locked
 end
 
+-- Shaft guard (Chantedink 201: three farmers drowned in a game month and a
+-- half; their bodies were swept down the aqueduct). df-ai's cistern tap is a
+-- tunnel and a stair shaft down from a surface brook. Its breach is
+-- channelled from above, which leaves a ramp from the shallow brook into
+-- the tunnel, so the shaft (dry stairs right above 7-deep water whose level
+-- moves) is part of the fort's walkable ground; the locked hatch on the
+-- stairhead doesn't cover that way in. Generic rule: a stair column standing
+-- on deep water whose dry part opens sideways at only one or two tiles is a
+-- dead end into water that serves nobody: vertical bars on those tiles pass
+-- the water and stop walkers. A main staircase opens on many tiles and is
+-- left alone. One z-level per loop pass, so a sweep never stalls the game.
+local function fort_group()
+    local count, best, bn = {}, nil, 0
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) and dfhack.units.isAlive(u) then
+            local g = dfhack.maps.getWalkableGroup(u.pos)
+            if g ~= 0 then
+                count[g] = (count[g] or 0) + 1
+                if count[g] > bn then best, bn = g, count[g] end
+            end
+        end
+    end
+    return best
+end
+local function shape(x, y, z)
+    local tt = dfhack.maps.getTileType(x, y, z)
+    return tt and df.tiletype.attrs[tt].shape
+end
+local function is_stair(sh)
+    local S = df.tiletype_shape
+    return sh == S.STAIR_UP or sh == S.STAIR_DOWN or sh == S.STAIR_UPDOWN
+end
+local function bld_at(x, y, z)
+    local b = dfhack.buildings.findAtTile(x, y, z)
+    if not b then return nil end
+    local t = b:getType()
+    if t == df.building_type.Civzone or t == df.building_type.Stockpile then return nil end
+    return b
+end
+-- one dead-end shaft whose bottom dry stair is (x, y, z): its side openings
+local function shaft_entries(x, y, z, grp)
+    local S = df.tiletype_shape
+    local entries, col = {}, {}
+    local seen = {}
+    for zz = z, z + 30 do
+        local sh = shape(x, y, zz)
+        if not sh or not is_stair(sh) or depth(x, y, zz) >= DEEP then break end
+        local b = bld_at(x, y, zz)
+        if b then break end -- a hatch (or anything built) on the shaft caps it
+        col[#col + 1] = zz
+        for dx = -1, 1 do for dy = -1, 1 do if dx ~= 0 or dy ~= 0 then
+            local nx, ny = x + dx, y + dy
+            local k = nx .. ',' .. ny .. ',' .. zz
+            if not seen[k] and walkable(nx, ny, zz) and depth(nx, ny, zz) < DEEP
+                and dfhack.maps.getWalkableGroup(xyz2pos(nx, ny, zz)) == grp then
+                seen[k] = true
+                entries[#entries + 1] = {nx, ny, zz}
+            end
+        end end end
+        if sh == S.STAIR_DOWN then break end -- the top of the shaft
+    end
+    return entries, col
+end
+local function bar_shaft(x, y, z, grp, commit, notes)
+    local entries, col = shaft_entries(x, y, z, grp)
+    if #entries == 0 or #entries > 2 then return 0 end
+    local S = df.tiletype_shape
+    for _, e in ipairs(entries) do
+        local b = bld_at(e[1], e[2], e[3])
+        if b and b:getType() ~= df.building_type.BarsVertical then
+            notes[#notes + 1] = ('shaft %d,%d over deep water: entry %d,%d,%d holds a building'):format(x, y, e[1], e[2], e[3])
+            return 0
+        end
+        if not b and shape(e[1], e[2], e[3]) ~= S.FLOOR then
+            notes[#notes + 1] = ('shaft %d,%d over deep water: entry %d,%d,%d is not plain floor'):format(x, y, e[1], e[2], e[3])
+            return 0
+        end
+        -- DF won't build on a wet tile ("Building site submerged": seen at
+        -- 1-2 water), and the order then sits suspended for ever
+        if not b and depth(e[1], e[2], e[3]) > 0 then
+            notes[#notes + 1] = ('shaft %d,%d over deep water: entry %d,%d,%d is under water, bars cannot be built'):format(x, y, e[1], e[2], e[3])
+            return 0
+        end
+    end
+    local n = 0
+    for _, e in ipairs(entries) do
+        local ex, ey, ez = e[1], e[2], e[3]
+        if not bld_at(ex, ey, ez) then
+            local occ = dfhack.maps.getTileBlock(ex, ey, ez).occupancy[ex % 16][ey % 16]
+            if not commit then
+                notes[#notes + 1] = ('would bar %d,%d,%d (shaft %d,%d,%d-%d over deep water)'):format(ex, ey, ez, x, y, col[1], col[#col])
+                n = n + 1
+            elseif occ.unit or occ.unit_grounded then
+                notes[#notes + 1] = ('someone stands on %d,%d,%d'):format(ex, ey, ez)
+            else
+                local bld, err = dfhack.buildings.constructBuilding{type = df.building_type.BarsVertical, pos = xyz2pos(ex, ey, ez)}
+                if bld then
+                    n = n + 1
+                    print(('floodguard: vertical bars ordered at %d,%d,%d: a dead-end stair shaft (%d,%d,%d-%d) stands on deep water'):format(ex, ey, ez, x, y, col[1], col[#col]))
+                    state.last = ('bars ordered at %d,%d,%d (shaft over deep water)'):format(ex, ey, ez)
+                else
+                    notes[#notes + 1] = ('cannot bar %d,%d,%d: %s'):format(ex, ey, ez, tostring(err))
+                end
+            end
+        end
+    end
+    return n
+end
+-- deep water at z under a dry stair at z+1 in the fort's walkable group
+local function shafts_at(z, grp, commit, notes)
+    local n = 0
+    local xmax, ymax = df.global.world.map.x_count - 1, df.global.world.map.y_count - 1
+    for bx = 0, xmax, 16 do for by = 0, ymax, 16 do
+        local blk = dfhack.maps.getTileBlock(bx, by, z)
+        if blk then
+            for i = 0, 15 do for j = 0, 15 do
+                local d = blk.designation[i][j]
+                if d.flow_size >= DEEP and not d.liquid_type then
+                    local x, y = bx + i, by + j
+                    local sh = shape(x, y, z + 1)
+                    if sh and is_stair(sh) and depth(x, y, z + 1) < DEEP
+                        and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z + 1)) == grp then
+                        n = n + bar_shaft(x, y, z + 1, grp, commit, notes)
+                    end
+                end
+            end end
+        end
+    end end
+    return n
+end
+-- the z range to sweep: around where citizens are
+local function sweep_range()
+    local lo, hi
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) and dfhack.units.isAlive(u) then
+            lo = math.min(lo or u.pos.z, u.pos.z) hi = math.max(hi or u.pos.z, u.pos.z)
+        end
+    end
+    if not lo then return end
+    return math.max(0, lo - 20), math.min(df.global.world.map.z_count - 2, hi + 10)
+end
+local function sweep_step()
+    local sw = state.sweep
+    if not sw then return end
+    local notes = {}
+    -- walk group ids renumber whenever the map changes (a door built, a
+    -- wall dug): read the fort's group again on every pass
+    sw.grp = fort_group() or sw.grp
+    sw.bars = sw.bars + shafts_at(sw.z, sw.grp, true, notes)
+    for _, t in ipairs(notes) do sw.notes[#sw.notes + 1] = t end
+    sw.z = sw.z + 1
+    if sw.z > sw.hi then
+        state.tap = ('last sweep z%d-%d: %d bars ordered%s'):format(sw.lo, sw.hi, sw.bars,
+            #sw.notes > 0 and ('; ' .. table.concat(sw.notes, '; ', 1, math.min(#sw.notes, 3))) or '')
+        state.sweep = nil
+    end
+end
+local function sweep_start()
+    local lo, hi = sweep_range()
+    local grp = fort_group()
+    if not lo or not grp then return end
+    state.sweep = {z = lo, lo = lo, hi = hi, grp = grp, bars = 0, notes = {}}
+end
+-- dry run over the whole range at once (console; a few hundred ms)
+local function shafts_dry()
+    local lo, hi = sweep_range()
+    local grp = fort_group()
+    if not lo or not grp then return 'no citizens' end
+    local notes, n = {}, 0
+    local t0 = os.clock()
+    for z = lo, hi do n = n + shafts_at(z, grp, false, notes) end
+    return ('z%d-%d, %d would be barred, %.0f ms%s'):format(lo, hi, n, (os.clock() - t0) * 1000,
+        #notes > 0 and ('; ' .. table.concat(notes, '; ')) or '')
+end
+
 -- each start gets its own generation: a loop from an older copy of this
 -- file (still running its old code after a deploy) ends at its next tick
 local function loop(gen)
@@ -169,16 +344,28 @@ local function loop(gen)
         local ok, r = pcall(seal_flooded_rooms)
         if ok then state.doors = r else state.err = tostring(r) end
     end
+    if state.sweep then -- shaft guard: one z-level per pass
+        local ok, r = pcall(sweep_step)
+        if not ok then state.tap = 'error: ' .. tostring(r) state.sweep = nil end
+    elseif state.n % 200 == 2 then -- a new sweep every 10000 ticks
+        pcall(sweep_start)
+    end
     dfhack.timeout(50, 'ticks', function() loop(gen) end)
 end
 
 if args[1] == 'start' then
     state.on = true
     state.gen = (state.gen or 0) + 1
+    state.sweep = nil
+    pcall(sweep_start) -- the shaft sweep begins at once on every load
     loop(state.gen)
     print('floodguard: on')
 elseif args[1] == 'stop' then
     state.on = false print('floodguard: off')
+elseif args[1] == 'shafts' then
+    -- dry run: which dead-end stair shafts over deep water would get bars
+    local ok, r = pcall(shafts_dry)
+    print('floodguard shafts (dry run): ' .. tostring(r))
 else
-    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or ''))
+    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or '', state.tap and ('; shafts: ' .. state.tap) or ''))
 end

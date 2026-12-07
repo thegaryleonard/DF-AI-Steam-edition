@@ -453,7 +453,11 @@ command_result ai_command(color_ostream & out, std::vector<std::string> & args)
         }
         std::ostringstream os;
         dwarfAI->plan.describe_cistern(os);
-        out << os.str();
+        // line by line with endl: a bare out << os.str() never reached
+        // dfhack.run_command_silent, so scripts read an empty report
+        std::istringstream lines(os.str());
+        for (std::string line; std::getline(lines, line); )
+            out << line << std::endl;
         return CR_OK;
     }
 

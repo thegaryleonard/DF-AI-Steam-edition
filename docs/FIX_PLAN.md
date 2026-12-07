@@ -7,7 +7,49 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-22. **Doctor drowned in the cistern with every door unlocked (run 39,
+23. **Three farmers drowned through the cistern tap (run 51; NOT fixed: the
+   tile to bar is under water).**
+   Chantedink 201-11-01 Doren (Farmer), 201-12-12 Sibrek (Farmer), 201-12-21
+   Zas (Planter), all DROWN, all ex-soldiers made farmers; bodies at 15,27 /
+   15,15 / 15,16 z167, inside the walled 7-deep aqueduct channel (x15
+   y10-31), with a 4th soldier's gear at 15,21. Sibrek and Zas cancelled
+   "Plant seeds: Dangerous terrain" days before. 3D scan of every aqueduct
+   tile's neighbours (`ai cistern` boxes): the ONLY dry fort-group way into
+   that water is the tap: brook bed (2-3 deep, walkable) -> breach ramp
+   79,10,176 -> tunnel 77,10,176 -> stair shaft 76,10,171-176 (dry, group =
+   fort) straight above 7-deep water at z170 whose level moves. The stairhead
+   hatch 16541 (78,10,177) is closed+forbidden, but the breach is channelled
+   from above (plan_cistern), which leaves a ramp from the brook into the
+   tunnel, so the hatch never shut the walkway. Bodies swept downstream to
+   x15. Fix (Lua, generic): dfai-floodguard now sweeps one z per pass
+   (citizens' z range -20/+10, ~18 ms a level) for a dry stair in the fort's
+   walk group straight above 4+ water; walks the stair column up (stops at a
+   building, e.g. a hatch); if the column opens sideways at only 1-2 plain
+   floor tiles (a dead-end shaft, not a staircase) it orders vertical bars
+   there (water passes, walkers don't). `dfai-floodguard shafts` = dry run:
+   "1 would be barred: 77,10,176 (shaft 76,10,171-176)". Probe: bars
+   built at 77,10,176, then 76,10,171 no longer in the fort's walk group,
+   and 0 own-civ DROWN deaths in the aqueduct for a game year. Also: `ai
+   cistern` output is empty through dfhack.run_command_silent (df-ai.cpp
+   writes `out << os.str()` with no endl), so scripts can't read the
+   aqueduct boxes; batch a one-line fix for the next swap. Also C++ root:
+   plan_cistern's breach should leave no walkable way into the tap (bars in
+   the tunnel before the breach) - for the next swap batch.
+   Run 51 result: bars ordered (building 19864) at 77,10,176; the job got
+   its bar, then "Construct building: Building site submerged" and DF
+   suspended it (the tunnel tile carries brook water, 1-2 deep). Removed our
+   order; floodguard now skips wet entries and reports "entry 77,10,176 is
+   under water, bars cannot be built" (status line). The shaft is still
+   open: the hazard stands in Chantedink. Next: (1) C++ root fix for new
+   forts: plan_cistern orders the tunnel's bars (or plans the tunnel so the
+   only dry way in is the hatched stair) BEFORE it channels the breach,
+   while the tunnel is dry; (2) live fort: owner Q8 (leave it, or close
+   the tap for good). Probe for any fix: `dfai-floodguard shafts` shows no
+   open shaft, `getWalkableGroup(76,10,171)` != the fort's group.
+
+22. (run 51: the next DROWN came - three farmers via the cistern tap, see
+   Waiting "Three farmers drowned"; this older case stays unexplained)
+   **Doctor drowned in the cistern with every door unlocked (run 39,
    Chantedink 195-06-24).** Tholtig Konosugosh (Doctor, ex-mayor, unit
    8505), DROWN, body at 20,31,163 = bottom of the 7-deep cistern
    (x17-30, y30-32, z163-165). Last gamelog lines: "cancels Fell tree:
@@ -810,6 +852,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- plan_cistern's breach (channel from above -> walkable ramp from the
+  brook) vs plan_cistern's own seal_tap_stair (hatch on the stairhead):
+  the seal assumes the stair is the only way in; the breach opened a
+  second one. 3 drownings in 201 (run 51; bars refused while the tunnel is wet: open item 23).
 
 - Stocks::farmplot seed cap vs itself (run 48): plots re-decided from zero
   every pass flipped crop <-> fallow as seeds moved in and out of jobs,

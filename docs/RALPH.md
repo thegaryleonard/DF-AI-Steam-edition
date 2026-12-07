@@ -51,6 +51,20 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   in the loop first? Meanwhile (c), read-only.
   Answer:
 
+- **Q8** Three farmers drowned at Chantedink in the last two game months.
+  They walked down the shaft that feeds the cistern from the brook: the
+  shaft is dry at the top and 7 deep at the bottom, and its water level
+  moves. The hatch df-ai put on top doesn't help, because the tunnel from
+  the brook is a second way in. I tried to put bars across that tunnel
+  (water passes, dwarves don't), but the game won't build there while
+  water runs through it. I'm changing the code so new forts get the bars
+  before the water is let in. For THIS fort: (a) leave it as it is (more
+  drownings are likely), (b) close the tap for good once I find a way to
+  do it with a real construction (the cistern keeps the water it holds;
+  the fort's wells would run on that), or (c) something else?
+  Meanwhile (a), and the loop watches for a dry moment.
+  Answer:
+
 ### Answered
 
 - **Q6** A werebeast curse is spreading in Chantedink: three dwarves turned
