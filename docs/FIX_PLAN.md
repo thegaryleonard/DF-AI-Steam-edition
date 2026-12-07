@@ -497,40 +497,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Deep fort stair stuck at "1 of 42 to go" for years (run 65; Lua
-  deployed).** dfai-deepfort's stair from the fort floor (16,20,118) down to
-  its corridor level 77 was dug through, but the top tile, natural floor, got
-  a CONSTRUCTED down stair (building 15888, stage 0, from long ago: next id
-  20130) whose stone (orthoclase 548589) lay at 16,20,98, inside the shaft
-  it was meant to open (walk group 190 vs the fort's 321). Nobody can fetch
-  it, DF never swaps it, so the job sat with no worker and the deep fort
-  (hospital over the cavern lake) never started. Fix: a natural-floor top
-  tile is CARVED (dig DownStair, no material; never marked twice while a dig
-  job stands there); an unbuilt construction there is removed; on a
-  constructed floor (can't be dug) an unbuilt stair construction whose stone
-  is out of reach from beside the site is dropped and re-ordered. Live
-  (208-212k): construction removed, "Carve downward staircase" done within
-  ~20 s, 16,20,118 StoneStairD, the shaft joined the fort's walk group (184
-  citizens in it), deepfort moved on: "digging the deep fort corridor at
-  level 77: 0 of 24", 23 tiles marked, a miner on one. Probe: corridor
-  N of 24 rising, then "rooms and a well ordered" (hospital first).
-  Run 67 (209-165k): STALLED again at 4 of 24 for half a game year: the
-  carved stair head 16,20,118 had been covered by a CONSTRUCTED floor
-  (blocks, original tile StoneStairD), so the shaft (group 188) was cut off
-  from the fort (216) and no miner could reach the corridor's Dig job. The
-  tile lies in df-ai's "corridor (veinshaft)" (dfai-plan at), whose room
-  fixup floors any open tile it wants as floor; dfai-deepfort had moved on
-  to phase 'dig' and never looked at its stair again. Fix (Lua, deployed):
-  dfai-deepfort registers its stair column, tunnel and corridor with df-ai's
-  keep-open list every pass (`set_keep_open`, as dfai-wellshaft does), checks
-  the whole stair every pass after it is dug (blocked -> back to 'stair',
-  then back to the phase it left, so rooms are never ordered twice; status
-  "stair re-opened N time(s)"), and takes off a constructed floor over the
-  stair head (RemoveConstruction, only when it covered a stair or floor,
-  never twice). Live: removal job taken by a dwarf at once, StoneStairD again
-  within ~2000 ticks, shaft in the fort's group, corridor 4 -> 5 of 24 and a
-  miner on tile 6 a minute later. Probe: "stair re-opened" stays at 1, the
-  corridor keeps rising, then "rooms and a well ordered".
+- **Deep-dig shaft floored over by a later df-ai room (run 68; Lua
+  deployed).** A live scan of all 1044 constructions found ONE built over a
+  stair: 13,26,173 FLOOR over MineralStairD, the deep-dig shaft (175 -> 72)
+  where df-ai later planned "stockpile (finished_goods) (level 3)"; find_start
+  only checked the shaft's top level against df-ai's plan, and the finished
+  shaft was only checked for water. Fix: dfai-deep-dig sends its column to
+  df-ai's keep-open list every pass (cleared while flooded: a floor over a
+  flooded shaft is welcome), a finished dry shaft re-checks the column and
+  takes up a floor built over its stair (RemoveConstruction, only over a
+  stair, one job at a time; galleries wait), and a stalled dig level that
+  is a floored stair is un-floored instead of re-marked. Live: status now
+  "the shaft is closed at level 173 (left so)" (flooded, no repair, as
+  designed). Probe (next fort or if the water goes): a dry shaft never shows
+  "closed at level" for long, "floors taken up" stays <= 1.
 
 - **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
   deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
@@ -806,6 +786,45 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Deep fort stair stuck at "1 of 42 to go" for years (run 65; Lua
+  deployed).** dfai-deepfort's stair from the fort floor (16,20,118) down to
+  its corridor level 77 was dug through, but the top tile, natural floor, got
+  a CONSTRUCTED down stair (building 15888, stage 0, from long ago: next id
+  20130) whose stone (orthoclase 548589) lay at 16,20,98, inside the shaft
+  it was meant to open (walk group 190 vs the fort's 321). Nobody can fetch
+  it, DF never swaps it, so the job sat with no worker and the deep fort
+  (hospital over the cavern lake) never started. Fix: a natural-floor top
+  tile is CARVED (dig DownStair, no material; never marked twice while a dig
+  job stands there); an unbuilt construction there is removed; on a
+  constructed floor (can't be dug) an unbuilt stair construction whose stone
+  is out of reach from beside the site is dropped and re-ordered. Live
+  (208-212k): construction removed, "Carve downward staircase" done within
+  ~20 s, 16,20,118 StoneStairD, the shaft joined the fort's walk group (184
+  citizens in it), deepfort moved on: "digging the deep fort corridor at
+  level 77: 0 of 24", 23 tiles marked, a miner on one. Probe: corridor
+  N of 24 rising, then "rooms and a well ordered" (hospital first).
+  Run 67 (209-165k): STALLED again at 4 of 24 for half a game year: the
+  carved stair head 16,20,118 had been covered by a CONSTRUCTED floor
+  (blocks, original tile StoneStairD), so the shaft (group 188) was cut off
+  from the fort (216) and no miner could reach the corridor's Dig job. The
+  tile lies in df-ai's "corridor (veinshaft)" (dfai-plan at), whose room
+  fixup floors any open tile it wants as floor; dfai-deepfort had moved on
+  to phase 'dig' and never looked at its stair again. Fix (Lua, deployed):
+  dfai-deepfort registers its stair column, tunnel and corridor with df-ai's
+  keep-open list every pass (`set_keep_open`, as dfai-wellshaft does), checks
+  the whole stair every pass after it is dug (blocked -> back to 'stair',
+  then back to the phase it left, so rooms are never ordered twice; status
+  "stair re-opened N time(s)"), and takes off a constructed floor over the
+  stair head (RemoveConstruction, only when it covered a stair or floor,
+  never twice). Live: removal job taken by a dwarf at once, StoneStairD again
+  within ~2000 ticks, shaft in the fort's group, corridor 4 -> 5 of 24 and a
+  miner on tile 6 a minute later. Probe: "stair re-opened" stays at 1, the
+  corridor keeps rising, then "rooms and a well ordered".
+  Run 68 (209-347k): CONFIRMED. Corridor 24 of 24, rooms ordered: the deep
+  fort's hospital is built at level 77 (dfai-build built #8, box
+  24,14..32,18), dining hall digging 31 of 45, two dormitories and a food
+  store queued; "stair re-opened" stayed at 1 across a game season.
 
 - **Deep dig reported a flooded shaft as a dry Deep Hall (run 66, from Open
   26; Lua deployed).** dfai-deep-dig said "done" for 36 game years while its
@@ -1126,9 +1145,11 @@ probe that shows it, and what "fixed" looks like.
   helper scripts that carve stairs through a df-ai corridor: the deep
   fort's stair head was floored over and its 24-tile corridor stalled at 4
   for half a game year (run 67). Hand-off: the helper lists its tiles with
-  `set_keep_open` every pass (dfai-wellshaft, dfai-deepfort). Not yet
-  checked for the same: dfai-deep-dig, dfai-ore-scrub, dfai-digboost,
-  dfai-watchpost, dfai-gateturret (they carve stairs, no keep-open list).
+  `set_keep_open` every pass (dfai-wellshaft, dfai-deepfort, and run 68
+  dfai-deep-dig, whose shaft was floored at 173 by a later stockpile room).
+  Run 68 live scan: of 1044 constructions only that one covers a stair, so
+  dfai-ore-scrub, dfai-digboost, dfai-watchpost and dfai-gateturret show no
+  floored stair now; give them the list if one ever does.
 
 - population_military shared-barracks fallback + assign_barrack_squad's
   range fallback (Sleep right on a shared zone) vs Plan bedrooms and

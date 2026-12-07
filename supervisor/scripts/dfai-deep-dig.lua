@@ -148,6 +148,61 @@ end
 
 local function now_days() return df.global.cur_year * 336 + df.global.cur_year_tick // 1200 end
 
+-- The shaft passes through levels where df-ai plans rooms later, and df-ai's
+-- room fixup floors any open tile its room wants as floor, silently:
+-- Chantedink's shaft got a constructed floor over its stair at level 173
+-- (a finished-goods stockpile planned after the dig), cutting the shaft from
+-- the fort. So the column is handed to df-ai's keep-open list every pass
+-- (in memory only: re-sent), as dfai-wellshaft and dfai-deepfort do. A
+-- flooded shaft is not kept open: a floor over it is welcome.
+local function keep_open(s)
+    local okp, ai = pcall(require, 'plugins.df-ai')
+    if not okp or not ai.set_keep_open then return end
+    if not (s.x and s.top and s.cur) or s.status == 'flooded' then pcall(ai.set_keep_open, KEY, '') return end
+    local t = {}
+    for z = s.top, s.cur, -1 do t[#t + 1] = ('%d,%d,%d'):format(s.x, s.y, z) end
+    pcall(ai.set_keep_open, KEY, table.concat(t, ';'))
+end
+
+-- a constructed floor/wall built over a stair the shaft had dug?
+local function floored_stair(x, y, z)
+    if is_stair(x, y, z) then return false end
+    local c = df.construction.find(xyz2pos(x, y, z))
+    if not c then return false end
+    local sh = df.tiletype.attrs[c.original_tile].shape
+    return sh == df.tiletype_shape.STAIR_UP or sh == df.tiletype_shape.STAIR_DOWN or sh == df.tiletype_shape.STAIR_UPDOWN
+end
+
+local function removing(x, y, z)
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j.job_type == df.job_type.RemoveConstruction and j.pos.x == x and j.pos.y == y and j.pos.z == z then return true end
+        l = l.next
+    end
+    return false
+end
+
+-- highest level of the dug column that is no longer a stair, or nil
+local function cut_at(s)
+    if not (s.x and s.top and s.cur) then return nil end
+    for z = s.top, s.cur, -1 do
+        if not is_stair(s.x, s.y, z) then return z end
+    end
+end
+
+-- take off a floor built over the shaft's stair (only ever over a stair,
+-- one removal job at a time); true when it acted or a removal is pending
+local function unfloor(s, z)
+    if not floored_stair(s.x, s.y, z) then return false end
+    if not removing(s.x, s.y, z) then
+        dfhack.constructions.designateRemove(xyz2pos(s.x, s.y, z))
+        s.reopened = (s.reopened or 0) + 1
+        note(s, ('A floor had been built over the deep shaft at level %d; the masons take it up again.'):format(z))
+    end
+    return true
+end
+
 -- the stream camera's mission mode follows these (dfai-projects.lua)
 local function project(key, title, x1, y1, z1, x2, y2, z2, manual)
     pcall(function() reqscript('dfai-projects').add(key, title, x1, y1, z1, x2, y2, z2, manual) end)
@@ -225,12 +280,22 @@ function step()
                 for i = 1, s.galleries or 0 do project_done('gallery' .. i) end
             end
             s.flood_top = wz
+            s.cut = cut_at(s)
             save_state(s)
-            return ('flooded: water stands in the shaft from level %d down to the hall at %d'):format(wz, s.cur)
+            return ('flooded: water stands in the shaft from level %d down to the hall at %d%s'):format(wz, s.cur,
+                s.cut and (s.cut > wz) and ('; the shaft is closed at level %d (left so)'):format(s.cut) or '')
         elseif s.status == 'flooded' then
             s.status, s.flood_top = 'done', nil
             s.next_gallery = now_days() + 28
             note(s, 'The water in the deep shaft has gone down; the Deep Hall is dry again.')
+        end
+    end
+    if s.status == 'done' then
+        -- a finished shaft keeps checking the path it depends on
+        s.cut = cut_at(s)
+        if s.cut and unfloor(s, s.cut) then
+            save_state(s)
+            return ('the shaft is blocked at level %d by a built floor: taking it up'):format(s.cut)
         end
     end
     if s.status == 'done' and s.next_gallery and now_days() >= s.next_gallery then
@@ -278,7 +343,10 @@ function step()
             end
             for _, j in ipairs(jobs) do dfhack.job.removeJob(j) end
             for _, z in ipairs(undug) do
-                designate(s.x, s.y, z, z == s.top and df.tile_dig_designation.DownStair or df.tile_dig_designation.UpDownStair)
+                -- a constructed floor can't be dug: take it up first
+                if not unfloor(s, z) then
+                    designate(s.x, s.y, z, z == s.top and df.tile_dig_designation.DownStair or df.tile_dig_designation.UpDownStair)
+                end
             end
             s.designated_at = now_days()
         end
@@ -319,6 +387,7 @@ end
 local function tick()
     local ok, res = pcall(step)
     _G.dfai_deep_last = ok and res or ('error: ' .. tostring(res))
+    pcall(function() keep_open(load_state()) end)
 end
 
 local cmd = ({...})[1] or 'status'
@@ -333,7 +402,9 @@ elseif cmd == 'now' then
     print('deep dig: queued for the next game tick')
 else
     local s = load_state()
-    print(('deep dig: %s; last: %s; shaft at %s,%s from %s to %s%s'):format(tostring(s.status), tostring(_G.dfai_deep_last),
+    print(('deep dig: %s; last: %s; shaft at %s,%s from %s to %s%s%s%s'):format(tostring(s.status), tostring(_G.dfai_deep_last),
         tostring(s.x), tostring(s.y), tostring(s.top), tostring(s.cur),
-        s.flood_top and (', under water from level ' .. s.flood_top) or ''))
+        s.flood_top and (', under water from level ' .. s.flood_top) or '',
+        s.cut and (', closed at level ' .. s.cut) or '',
+        (s.reopened or 0) > 0 and ('; floors taken up: ' .. s.reopened) or ''))
 end
