@@ -482,6 +482,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Items lying in deep water drew dwarves to drown (run 56; Lua deployed,
+  C++ built md5 ffe74ea4 NOT swapped, swap with the potash fix after ~03:31).**
+  Chantedink 204 (to t124k): 4 more own-civ DROWN in the aqueduct channel
+  (Mosus t51125, Unib t107590, Mestthos t113840, Fikod t119051; z167
+  x15), 16 in 202-204. Three of the last five victims logged "cancels Eat:
+  Dangerous terrain" days before (Kogsak, Mosus, Mestthos; also Obok) and
+  ~345 loose, UNFORBIDDEN items lay in 4+ water (7-deep channel x15-16
+  z167, 15,31,165, tap tunnel z176): drowned dwarves' clothes and flasks,
+  a prepared roast, a prepared kidney, 27 corpses. Each is bait for an
+  eat/haul/bury job. Stocks::update unforbids EVERY item once a game year
+  (last_unforbidall_year), which undoes DF's own "forbid dead" orders.
+  Fix: dfai-floodguard's z sweep forbids loose items on 4+ water (block
+  item lists, cap 3000, ids in site data `dfai-floodguard-wet`) and lets
+  them go when the tile is dry; the C++ yearly unforbid skips forbidden
+  items on 4+ water. Live: "349 item(s) in deep water forbidden last
+  sweep, 350 held"; unforbidden items in deep water ~345 -> 0. Gamelog
+  baseline 18189541. Probe: `grep -c "Eat: Dangerous terrain"` and own-civ
+  DROWN deaths in the channel after that line (4 in 204's first 124k
+  ticks); after the swap, the yearly line "stocks: yearly unforbid left N
+  item(s) in deep water forbidden" at 205-01-01 and wet items still 0
+  unforbidden after it.
+
 - **Fertilize every plot at 5 potash (run 55, from Open 15; Lua deployed,
   C++ built md5 bf522d89 NOT swapped; window after ~03:31 2026-12-07).**
   "Fertilize field: Needs potash" was the top gamelog cancel: 394 in the
@@ -500,6 +522,9 @@ probe that shows it, and what "fixed" looks like.
   between the Lua's 1200-tick passes, so some cancels remain. Probe:
   `grep -c "Needs potash"` per 1000 gamelog lines after 18170591 (~10 per
   1000 before), and fertilized plots (current_fertilization > 0, 20 now).
+  Run 56: 0 "Needs potash" in the ~16000 gamelog lines after 18170591
+  (~160 at the old rate); fort-health "12 free potash; 4 plot(s)
+  fertilizing, 72 waiting". Lua part holds; C++ part waits for the swap.
 
 - **Soldiers drowned fetching water from dry wells (run 53, Lua deployed).**
   Chantedink 202: 8 more own-civ DROWN (11 in 201-202, all at the aqueduct
@@ -949,6 +974,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Stocks::update yearly "unforbid every item" vs DF's forbid-dead orders
+  and our own forbids (floodguard wet items, cage traps): drowned
+  dwarves' gear and food in 7-deep water came back as job bait each year;
+  ~345 items, 16 drowned in 202-204 (run 56: C++ skip built, Lua re-forbid).
 
 - plan_cistern jam safety (outlet kept shut while the inlet is jammed) vs
   the wells on that cistern (need 3/7): the cistern drained to 2/7 for

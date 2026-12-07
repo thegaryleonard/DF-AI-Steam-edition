@@ -44,9 +44,28 @@ void Stocks::update(color_ostream & out)
     if (last_unforbidall_year != *cur_year)
     {
         last_unforbidall_year = *cur_year;
+        int wet = 0;
         for (auto i : world->items.all)
         {
+            // Items lying in 4+ water stay forbidden: each one is bait for an
+            // eat/haul/bury job, and the dwarf sent for it waits at the
+            // water's edge until the level rises (Chantedink 203-204: 7
+            // drowned in the aqueduct channel after "Eat: Dangerous terrain").
+            // dfai-floodguard forbids them and lets them go once dry.
+            if (i->flags.bits.forbid && i->flags.bits.on_ground)
+            {
+                auto d = Maps::getTileDesignation(i->pos);
+                if (d && !d->bits.liquid_type && d->bits.flow_size >= 4)
+                {
+                    wet++;
+                    continue;
+                }
+            }
             i->flags.bits.forbid = 0;
+        }
+        if (wet)
+        {
+            ai.debug(out, stl_sprintf("stocks: yearly unforbid left %d item(s) in deep water forbidden", wet));
         }
     }
 

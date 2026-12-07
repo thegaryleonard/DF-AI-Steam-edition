@@ -60,6 +60,8 @@ def reddit(q):
         except Exception as e:  # the mirror is flaky: say so, don't pretend Reddit is quiet
             print(f"r/{sub}: unavailable ({e})")
             continue
+        for p in data:  # the archive returns created_utc as int or str
+            p["created_utc"] = float(p.get("created_utc") or 0)
         newest = max((p["created_utc"] for p in data), default=None)
         print(f"r/{sub}: {len(data)} posts" + (f", newest {day(newest)} (archive lags live Reddit)" if newest else ""))
         for p in data:

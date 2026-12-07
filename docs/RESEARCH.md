@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2026-12-06 (run 56) Dwarves walk through water up to 3/7; at 4/7+ they
+  cancel the job ("Dangerous terrain"), and at 7/7 an unskilled swimmer
+  drowns at once; a dwarf in 4+ water only tries to leave if an exit lies
+  within ~20 tiles. https://dwarffortresswiki.org/index.php/Water ,
+  https://dwarffortresswiki.org/index.php/Swimmer (v53). Verified on our
+  fort: victims cancelled "Eat: Dangerous terrain" days before drowning
+  in a channel holding ~345 unforbidden items. Daily sweep: no new DFHack
+  release (53.17-r1 newest; 53.16-r4rc1 older); DFHack #6045 (Textures
+  module unsafe texture handling, closed 2026-12-02) is worth a look for
+  dfai_portrait at the next DFHack update. research.py `reddit` crashed on
+  string created_utc from the archive; fixed.
+
 - 2026-12-06 (run 53) Wells need water at least 3/7 deep under them (or
   7/7 somewhere below), otherwise they show "dry"; 10 uses take 1/7.
   https://dwarffortresswiki.org/index.php/Well (v53.17). Soldiers carry

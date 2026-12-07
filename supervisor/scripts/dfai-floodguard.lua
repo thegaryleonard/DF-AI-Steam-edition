@@ -2,7 +2,8 @@
 -- while there is water behind the inlet (that floods the levels above the
 -- cistern through the wells). Checks every 50 ticks.
 --   dfai-floodguard start | stop | status | shafts
--- Also: squads carry any drink, not water, while drink is in stock (flask guard).
+-- Also: squads carry any drink, not water, while drink is in stock (flask guard),
+-- and loose items lying in deep water are forbidden (wet-item guard).
 local GLOBAL_KEY = 'dfai-floodguard'
 local args = {...}
 state = state or {on = false, closed = 0, cancelled = 0}
@@ -290,6 +291,61 @@ local function shafts_at(z, grp, commit, notes)
     end end
     return n
 end
+-- Wet-item guard (Chantedink 203-204: 7 dwarves drowned in the aqueduct
+-- channel, the last three right after "cancels Eat: Dangerous terrain").
+-- ~330 unforbidden items lay in 7-deep water there (drowned dwarves' gear,
+-- flasks, a prepared roast, 27 corpses): every one is bait for a job (eat,
+-- haul, bury), and the dwarf walks to the water's edge, where the moving
+-- level takes him. df-ai's yearly "unforbid everything" (Stocks::update)
+-- had freed them. Forbid loose items on 4+ water during the shaft sweep
+-- (one z per pass, the block's own item list), remember their ids, and
+-- unforbid them once their tile is dry again.
+local WET_KEY = 'dfai-floodguard-wet'
+local WET_MAX = 3000
+local function wet_store()
+    local sd = dfhack.persistent.getSiteData(WET_KEY, {ids = {}})
+    sd.ids = sd.ids or {}
+    return sd
+end
+local function forbid_wet_at(z, sd)
+    local n = 0
+    local xmax, ymax = df.global.world.map.x_count - 1, df.global.world.map.y_count - 1
+    for bx = 0, xmax, 16 do for by = 0, ymax, 16 do
+        local blk = dfhack.maps.getTileBlock(bx, by, z)
+        if blk and #blk.items > 0 then
+            for _, id in ipairs(blk.items) do
+                local it = df.item.find(id)
+                if it and it.flags.on_ground and not it.flags.forbid and not it.flags.in_job
+                    and not it.flags.in_building and not it.flags.construction
+                    and not it.flags.trader and it.pos.z == z
+                    and depth(it.pos.x, it.pos.y, it.pos.z) >= DEEP
+                    and #sd.ids < WET_MAX then
+                    it.flags.forbid = true
+                    sd.ids[#sd.ids + 1] = id
+                    n = n + 1
+                end
+            end
+        end
+    end end
+    return n
+end
+-- items we forbade that now lie dry (or are gone/picked up): let them go
+local function release_dry(sd)
+    local keep, freed = {}, 0
+    for _, id in ipairs(sd.ids) do
+        local it = df.item.find(id)
+        if it and it.flags.on_ground then
+            if depth(it.pos.x, it.pos.y, it.pos.z) == 0 then
+                if it.flags.forbid then it.flags.forbid = false freed = freed + 1 end
+            else
+                keep[#keep + 1] = id
+            end
+        end
+    end
+    sd.ids = keep
+    return freed
+end
+
 -- the z range to sweep: around where citizens are
 local function sweep_range()
     local lo, hi
@@ -309,11 +365,24 @@ local function sweep_step()
     -- wall dug): read the fort's group again on every pass
     sw.grp = fort_group() or sw.grp
     sw.bars = sw.bars + shafts_at(sw.z, sw.grp, true, notes)
+    local ok, r = pcall(function()
+        local sd = wet_store()
+        local n = forbid_wet_at(sw.z, sd)
+        if n > 0 then dfhack.persistent.saveSiteData(WET_KEY, sd) end
+        return n
+    end)
+    if ok then sw.wet = (sw.wet or 0) + r else sw.notes[#sw.notes + 1] = 'wet items: ' .. tostring(r) end
     for _, t in ipairs(notes) do sw.notes[#sw.notes + 1] = t end
     sw.z = sw.z + 1
     if sw.z > sw.hi then
         state.tap = ('last sweep z%d-%d: %d bars ordered%s'):format(sw.lo, sw.hi, sw.bars,
             #sw.notes > 0 and ('; ' .. table.concat(sw.notes, '; ', 1, math.min(#sw.notes, 3))) or '')
+        local n = #wet_store().ids
+        state.wet = ('%d item(s) in deep water forbidden last sweep, %d held, %d let go when dry'):format(
+            sw.wet or 0, n, sw.freed or 0)
+        if (sw.wet or 0) > 0 then
+            print(('floodguard: forbade %d item(s) lying in deep water (bait for eat/haul jobs)'):format(sw.wet))
+        end
         state.sweep = nil
     end
 end
@@ -321,7 +390,13 @@ local function sweep_start()
     local lo, hi = sweep_range()
     local grp = fort_group()
     if not lo or not grp then return end
-    state.sweep = {z = lo, lo = lo, hi = hi, grp = grp, bars = 0, notes = {}}
+    local freed = 0
+    pcall(function()
+        local sd = wet_store()
+        freed = release_dry(sd)
+        dfhack.persistent.saveSiteData(WET_KEY, sd)
+    end)
+    state.sweep = {z = lo, lo = lo, hi = hi, grp = grp, bars = 0, notes = {}, wet = 0, freed = freed}
 end
 -- dry run over the whole range at once (console; a few hundred ms)
 local function shafts_dry()
@@ -409,5 +484,5 @@ elseif args[1] == 'shafts' then
     local ok, r = pcall(shafts_dry)
     print('floodguard shafts (dry run): ' .. tostring(r))
 else
-    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or '', state.tap and ('; shafts: ' .. state.tap) or '', state.flasks and ('; flasks: ' .. state.flasks) or ''))
+    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s%s%s%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or '', state.tap and ('; shafts: ' .. state.tap) or '', state.flasks and ('; flasks: ' .. state.flasks) or '', state.wet and ('; wet items: ' .. state.wet) or '', state.sweep and (' (sweeping z%d of %d-%d, %d wet so far)'):format(state.sweep.z, state.sweep.lo, state.sweep.hi, state.sweep.wet or 0) or ''))
 end
