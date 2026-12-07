@@ -75,6 +75,8 @@ probe that shows it, and what "fixed" looks like.
    df-ai.log "vertical bars ordered across the tap tunnel", the bars built
    before "cistern: do channel", and getWalkableGroup on the shaft side
    != the fort's after the breach. Live fort stays as is (owner).
+  Run 54: C++ SWAPPED (md5 264c8332, 21:31, with runs 50/51). 1 more
+  planter drowned this way (203-t107251, 15,24,167): 9 in 202-203.
 
 22. (run 51: the next DROWN came - three farmers via the cistern tap, see
    Waiting "Three farmers drowned"; this older case stays unexplained)
@@ -492,6 +494,13 @@ probe that shows it, and what "fixed" looks like.
   Probe: `grep -c "Fill waterskin: Well dry\|Fill waterskin: Dangerous"`
   after line 18117432 (~0.6 per 1000 lines before) and own-civ DROWN deaths
   (8 in 202) for a game year.
+  Run 54 (203-187k): flask part CONFIRMED: 0 "Fill waterskin" cancels in
+  the 28753 gamelog lines after 18117432 (only line +2, before the switch;
+  ~17 expected at the old rate), 0 squads on Water, FillWaterskinItem 3
+  jobs. One more DROWN since: Mafol Sarekkubuk (Planter, NOT a squad
+  member) 203-t107251, body 15,24,167 in the same channel, so that one
+  came by the tap route (item 23, owner: ignore this fort), not a flask.
+  Keep for the drowning count until 204; then move to Done.
 
 - **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
   Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
@@ -559,6 +568,11 @@ probe that shows it, and what "fixed" looks like.
   seasons 2+ ahead are no longer re-decided. Probe after the swap (skip the
   first game day): "left fallow" per game month and per relative season;
   +2/+3 should be ~0, +0/+1 well under 96/110 per half year.
+  Run 54: SWAPPED 2026-12-06 ~21:31 (md5 264c8332 on the laptop,
+  Planning complete stayed 8, pause false, clock running at 203-06-18).
+  df-ai.log baseline line 3192280; count from 203-06-20 on. Same swap:
+  run 51's `ai cistern` flush is CONFIRMED (run_command_silent output
+  0 -> 1605 chars).
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
