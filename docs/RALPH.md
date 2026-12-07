@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q7** 16 of the fort's 18 militia captains have been stuck in a game
   loop for years: the game keeps saying "<captain> has returned" every few
   days, but the captain never actually walks onto the map, and the game
@@ -49,7 +53,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   without a captain), (b) bring them in once and add a watcher that does
   it for any future stuck captain, or (c) only investigate what puts them
   in the loop first? Meanwhile (c), read-only.
-  Answer:
+  Answer: D stop sending squads out. diplomacy should be with messengers only for now.
+  Run 52: nothing of ours sends squads out: the war office stays on "raids
+  only when asked" (its raid log is empty) and the foreign office sends
+  messengers only (dfai_missions, one per civ). The captains' loop is the
+  game's; they stay as they are, no unit switching.
 
 - **Q8** Three farmers drowned at Chantedink in the last two game months.
   They walked down the shaft that feeds the cistern from the brook: the
@@ -63,9 +71,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   do it with a real construction (the cistern keeps the water it holds;
   the fort's wells would run on that), or (c) something else?
   Meanwhile (a), and the loop watches for a dry moment.
-  Answer:
-
-### Answered
+  Answer: Just ignore it for now and plan for bars before water is tapped
+  Run 52: this fort left as it is (3 more drowned there in 202: Udil,
+  Irith, Zuntir). Built (C++, waits for the next swap): before a new tap
+  is breached, df-ai puts vertical bars across the tap tunnel while it is
+  still dry, and holds the breach until they stand.
 
 - **Q6** A werebeast curse is spreading in Chantedink: three dwarves turned
   into werewombats at full moons this year and were killed by their

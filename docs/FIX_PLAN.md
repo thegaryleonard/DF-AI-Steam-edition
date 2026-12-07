@@ -46,6 +46,19 @@ probe that shows it, and what "fixed" looks like.
    while the tunnel is dry; (2) live fort: owner Q8 (leave it, or close
    the tap for good). Probe for any fix: `dfai-floodguard shafts` shows no
    open shaft, `getWalkableGroup(76,10,171)` != the fort's group.
+   Run 52 (202-224k): 3 MORE DROWN at the same channel (Udil 202-t621 at
+   15,21; Irith 202-t35196 and Zuntir 202-t59621 at 15,13), 6 in 202 game
+   months. Owner (Q8): ignore this fort, plan bars before the tap. Built
+   (C++ plan_cistern.cpp bar_tap_tunnel, md5 in runs.md, NOT swapped;
+   window after ~21:14): the pre-breach step now also needs finished
+   vertical bars on the tap tunnel's FLOOR tile nearest the breach (not a
+   stair, not the breach), from a free metal bar, before it channels;
+   a wet tile or a tunnel with no plain floor doesn't hold the tap. Checked
+   against Chantedink's map: it picks 77,10,176 (same as floodguard).
+   Probe after the swap: only at a NEW tap (next fort or a reroute):
+   df-ai.log "vertical bars ordered across the tap tunnel", the bars built
+   before "cistern: do channel", and getWalkableGroup on the shaft side
+   != the fort's after the breach. Live fort stays as is (owner).
 
 22. (run 51: the next DROWN came - three farmers via the cistern tap, see
    Waiting "Three farmers drowned"; this older case stays unexplained)

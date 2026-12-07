@@ -1,10 +1,12 @@
 #include "ai.h"
 #include "plan.h"
+#include "stocks.h"
 
 #include "modules/Buildings.h"
 #include "modules/Items.h"
 #include "modules/Job.h"
 #include "modules/Maps.h"
+#include "modules/Materials.h"
 #include "modules/Units.h"
 
 #include "df/building_floodgatest.h"
@@ -12,6 +14,9 @@
 #include "df/building_trapst.h"
 #include "df/general_ref_building_holderst.h"
 #include "df/general_ref_building_triggertargetst.h"
+#include "df/inorganic_raw.h"
+#include "df/item.h"
+#include "df/items_other_id.h"
 #include "df/job.h"
 #include "df/map_block.h"
 #include "df/unit.h"
@@ -571,7 +576,7 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
                 }
             }
 
-            if (empty && (!seals_done(reason) || !seal_tap_stair(out, reason)))
+            if (empty && (!seals_done(reason) || !seal_tap_stair(out, reason) || !bar_tap_tunnel(out, reason)))
             {
                 m_c_testgate_delay = 1;
             }
@@ -1685,6 +1690,99 @@ bool Plan::seal_tap_stair(color_ostream &, std::ostream & reason)
     stair->layout.push_back(f);
     add_task(task_type::furnish, stair, f);
     reason << "ordered a hatch over the tunnel's stair";
+    return false;
+}
+
+// The breach is channelled from above, which leaves a ramp from the river
+// into the tap tunnel: the hatch on the miners' stair shuts nothing, and the
+// tunnel leads walkers to the stair shaft down into the deep aqueduct
+// (Chantedink: 6 dwarves walked in from a shallow brook and drowned in 202).
+// Vertical bars pass water and stop walkers, but DF refuses to build on a
+// tile with any water on it, so they go in BEFORE the breach, while the
+// tunnel is dry: on the tunnel floor tile nearest the breach (not a stair,
+// not the breach itself).
+bool Plan::bar_tap_tunnel(color_ostream & out, std::ostream & reason)
+{
+    if (!m_c_reserve || !m_c_reserve->channel_enable.isValid())
+        return true;
+    df::coord breach = m_c_reserve->channel_enable;
+    std::vector<room *> tap;
+    for (auto r : rooms_and_corridors)
+        if (r && r->type == room_type::corridor && r->corridor_type == corridor_type::aqueduct && !r->abandoned &&
+            r->comment == "tunnel to water for the cistern")
+            tap.push_back(r);
+    if (tap.empty())
+        return true; // a blueprint aqueduct: nothing of ours to bar
+    df::coord best;
+    int32_t best_d = -1;
+    for (auto r : tap)
+    {
+        for (int16_t x = r->min.x; x <= r->max.x; x++)
+            for (int16_t y = r->min.y; y <= r->max.y; y++)
+                for (int16_t z = r->min.z; z <= r->max.z; z++)
+                {
+                    df::coord t(x, y, z);
+                    if (t == breach)
+                        continue;
+                    auto b = Buildings::findAtTile(t);
+                    if (b && b->getType() == building_type::BarsVertical)
+                    {
+                        if (b->getBuildStage() < b->getMaxBuildStage())
+                        {
+                            reason << stl_sprintf("waiting for the bars across the tap tunnel at (%d, %d, %d)", x, y, z);
+                            return false;
+                        }
+                        return true;
+                    }
+                    df::tiletype *tt = Maps::getTileType(t);
+                    if (!tt || ENUM_ATTR(tiletype, shape, *tt) != tiletype_shape::FLOOR || b)
+                        continue;
+                    int32_t d = std::abs(t.x - breach.x) + std::abs(t.y - breach.y) + 3 * std::abs(t.z - breach.z);
+                    if (best_d == -1 || d < best_d)
+                    {
+                        best_d = d;
+                        best = t;
+                    }
+                }
+    }
+    if (!best.isValid())
+    {
+        reason << "no plain floor in the tap tunnel for bars";
+        return true; // nothing to bar: the stair hatch is all there is
+    }
+    df::tile_designation *td = Maps::getTileDesignation(best);
+    if (td && td->bits.flow_size > 0)
+    {
+        reason << stl_sprintf("the tap tunnel at (%d, %d, %d) is wet: bars cannot be built there", best.x, best.y, best.z);
+        return true; // water already in: DF won't build; don't hold the tap for it
+    }
+    df::item *bar = nullptr;
+    for (auto it : world->items.other[items_other_id::BAR])
+    {
+        MaterialInfo mi(it);
+        if (mi.isInorganic() && mi.inorganic->material.flags.is_set(material_flags::IS_METAL) && Stocks::is_item_free(it))
+        {
+            bar = it;
+            break;
+        }
+    }
+    if (!bar)
+    {
+        reason << "waiting for a free metal bar for the bars across the tap tunnel";
+        return false;
+    }
+    auto bld = Buildings::allocInstance(best, building_type::BarsVertical);
+    if (!bld)
+        return false;
+    Buildings::setSize(bld, df::coord(1, 1, 1));
+    std::vector<df::item *> items{bar};
+    if (!Buildings::constructWithItems(bld, items))
+    {
+        reason << "could not place bars in the tap tunnel";
+        return false;
+    }
+    ai.debug(out, stl_sprintf("cistern: vertical bars ordered across the tap tunnel at (%d, %d, %d), before the breach at (%d, %d, %d)", best.x, best.y, best.z, breach.x, breach.y, breach.z));
+    reason << "ordered bars across the tap tunnel";
     return false;
 }
 

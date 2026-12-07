@@ -1,5 +1,6 @@
 # Unreleased
 
+- Water safety: before df-ai breaks through to the river for a new cistern tap, it now builds vertical bars across the tap tunnel while it is still dry, so river water still flows in but dwarves can no longer walk from a shallow brook down the tap's shaft into deep water.
 - Water safety: a dead-end stair shaft standing on deep water now gets vertical bars on its side opening when that tile is dry, so water still flows but dwarves can't wander down into it and drown; a wet opening (the game won't build there) is reported in the flood guard's status. `ai cistern` output can now be read by scripts.
 - Farm plots no longer flip between a crop and lying fallow every few days when seeds run short: a plot keeps a partly covered crop while seeds last, and a fallow plot waits for a few spare seeds. Seeds a planter is carrying still count toward keeping a plot's crop, and crops two or more seasons ahead are left alone until their season is next.
 - Housing: a fort that outgrows the bedrooms in its plan now gets dormitories (17 beds each, up to 4) once 9 or more dwarves have no bed of their own, instead of sleeping on the floor for good.
