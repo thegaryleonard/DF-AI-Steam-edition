@@ -59,6 +59,7 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   libraries, dining and meeting rooms. This fort's well is unchanged.
   Run 59 update: two more drowned (22 since 202), both right after giving
   up on planting seeds in that hall, which points at the same room.
+  Run 60 update: two more drowned in the same channel (24 since 202).
   Answer:
 
 ### Answered

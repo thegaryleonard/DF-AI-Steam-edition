@@ -1,5 +1,6 @@
 # Unreleased
 
+- Farming: a plot whose crop is already growing no longer keeps that crop for the rest of the season once its seeds run out. Fast crops such as plump helmets are harvested and replanted within a season, and with no seed left every harvested tile had farmers cancelling "Plant seeds: Needs plump helmet spawn" (900+ times at the end of one winter). Seeds already planted no longer count as free seeds.
 - Well shafts are no longer dug into df-ai's own aqueduct or cistern (river-fed water rose through the well and flooded the room around it) or from inside libraries, dining or meeting rooms.
 - Water safety: loose items lying in deep water (drowned dwarves' gear, food, flasks) are now forbidden so nobody is sent to fetch, eat or bury them at the water's edge, and df-ai's yearly "unforbid everything" leaves them alone. They are released once their tile is dry.
 - Farming: plots are set to fertilize only as far as the potash in stock covers them (a plot needs about one potash per four tiles), instead of every plot at once whenever five potash turned up, which had farmers cancelling "Fertilize field: Needs potash" hundreds of times.

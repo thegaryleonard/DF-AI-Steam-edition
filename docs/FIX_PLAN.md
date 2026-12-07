@@ -48,6 +48,10 @@ probe that shows it, and what "fixed" looks like.
    Dangerous terrain" first (the library hall: seeds on its chairs). 22 in
    202-205. Dangerous-terrain cancels in the last 60000 gamelog lines:
    Plant seeds 4, Eat 2, Give water 1, Drink 1.
+   Run 60 (206-70k): 2 more own-civ DROWN in the same channel, Alath
+   Astelstakud (Farmer) 205-t348835 body 15,22,167 and Olon Ginetineth
+   (Planter) 205-t357330 body 15,24,167, Olon after "Eat: Dangerous
+   terrain": 24 in 202-205. Q9 still unanswered.
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -524,6 +528,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Mid-season replant with no seeds left (run 60; C++ built md5 92da418d,
+  NOT swapped; window after ~09:33 2026-12-07).** "Plant seeds: Needs
+  plump helmet spawn" 923 in gamelog 18247843..18250481, ending 5 lines
+  before "Spring has arrived!" (late winter 205); earlier late-winter
+  bursts 345 / 246 / 383. Plump helmets ripen in 25 days (wiki Farming),
+  so a plot is harvested and replanted within a season, but
+  Stocks::farmplot kept a plot's crop whenever anything was growing in it
+  ("don't switch mid-season") with no seed check, so every harvested tile
+  posted a PlantSeeds job that was cancelled until the season turned.
+  Live: season-0 plump 144 tiles, 37 "free" plump spawn of which 18 are
+  plantable (4 on the atom-smasher bridge and 7 on the cistern floor are
+  out of reach, 10 held in a workshop, 8 planted ones counted as free).
+  Fix (stocks_farm.cpp): the mid-season keep needs need == 0 or seeds left
+  (left + held > 0), else the plot goes fallow / to a crop with seeds;
+  seed_plantable skips in_building seeds (planted ones passed
+  is_item_free). Live test: plot 12898 set fallow mid-season for 1500
+  ticks: planted seeds 9 -> 9 (4976 ticks, growing crop kept; restored to plump). Probe after the swap: "Needs
+  plump helmet spawn" per season-end (late season) burst, ~0 vs 923, and
+  "left fallow" lines per game month not back to the run-48 churn.
+
 - **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
   deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
   in a 7x7 and any walkable floor: at Chantedink it put well 19834 in the
@@ -541,63 +565,6 @@ probe that shows it, and what "fixed" looks like.
   Probe: the next well shaft a fort plans (`dfai-wellshaft` status "a well
   shaft is planned at ..."): `dfai-wellshaft check` on it is true/true, and
   no water on the well's floor once built.
-
-- **Items lying in deep water drew dwarves to drown (run 57: the forbid
-  holds - 399 held, 0 unforbidden wet items - but it did NOT stop the
-  drownings: 3 more after it; the route is the dining hall well, Open 25.
-  Keep for the yearly-unforbid line after the swap, then Done as a cleanup).**
-  Was: (run 56; Lua deployed,
-  C++ built md5 ffe74ea4 NOT swapped, swap with the potash fix after ~03:31).**
-  Chantedink 204 (to t124k): 4 more own-civ DROWN in the aqueduct channel
-  (Mosus t51125, Unib t107590, Mestthos t113840, Fikod t119051; z167
-  x15), 16 in 202-204. Three of the last five victims logged "cancels Eat:
-  Dangerous terrain" days before (Kogsak, Mosus, Mestthos; also Obok) and
-  ~345 loose, UNFORBIDDEN items lay in 4+ water (7-deep channel x15-16
-  z167, 15,31,165, tap tunnel z176): drowned dwarves' clothes and flasks,
-  a prepared roast, a prepared kidney, 27 corpses. Each is bait for an
-  eat/haul/bury job. Stocks::update unforbids EVERY item once a game year
-  (last_unforbidall_year), which undoes DF's own "forbid dead" orders.
-  Fix: dfai-floodguard's z sweep forbids loose items on 4+ water (block
-  item lists, cap 3000, ids in site data `dfai-floodguard-wet`) and lets
-  them go when the tile is dry; the C++ yearly unforbid skips forbidden
-  items on 4+ water. Live: "349 item(s) in deep water forbidden last
-  sweep, 350 held"; unforbidden items in deep water ~345 -> 0. Gamelog
-  baseline 18189541. Probe: `grep -c "Eat: Dangerous terrain"` and own-civ
-  DROWN deaths in the channel after that line (4 in 204's first 124k
-  ticks); after the swap, the yearly line "stocks: yearly unforbid left N
-  item(s) in deep water forbidden" at 205-01-01 and wet items still 0
-  unforbidden after it.
-  Run 59: C++ SWAPPED (md5 8c588bbc, 205-310k). The yearly pass runs at
-  the 206 new year (~93k ticks after the swap): look for the df-ai.log
-  "yearly unforbid" line there and wet items still 0 unforbidden.
-
-- **Fertilize every plot at 5 potash (run 55, from Open 15; Lua deployed,
-  C++ built md5 bf522d89 NOT swapped; window after ~03:31 2026-12-07).**
-  "Fertilize field: Needs potash" was the top gamelog cancel: 394 in the
-  40000 lines before 18166380, in 3 bursts (52, 160, 182). Two writers of
-  farm_flags.seasonal_fertilize (Stocks::farmplot and dfai-fort-health)
-  both switched ALL 76 plots on at >= 5 free potash; a plot needs
-  max_fertilization - current_fertilization units (floor(tiles/4)+1, wiki
-  Farming; 3 for a 9-tile plot), so 5 potash covered ~2 plots and the rest
-  posted jobs that were cancelled until the next check. Fix: dfai-fort-health
-  is the sole owner, switching on plots (already-on first, then cheapest)
-  only while free + in-job potash covers their missing units, and removing
-  unworked FertilizeField jobs of plots it switches off; C++ only switches
-  OFF below 5. Live: 0 potash now, status "0 free potash; 0 plot(s)
-  fertilizing, 76 waiting"; dry run: 5 potash -> 3 plots, 20 -> 10, 60 ->
-  27 (old rule: 76). Until the swap the old C++ still turns all on at >= 5
-  between the Lua's 1200-tick passes, so some cancels remain. Probe:
-  `grep -c "Needs potash"` per 1000 gamelog lines after 18170591 (~10 per
-  1000 before), and fertilized plots (current_fertilization > 0, 20 now).
-  Run 56: 0 "Needs potash" in the ~16000 gamelog lines after 18170591
-  (~160 at the old rate); fort-health "12 free potash; 4 plot(s)
-  fertilizing, 72 waiting". Lua part holds; C++ part waits for the swap.
-  Run 59: 62 "Needs potash" in the 67600 gamelog lines after 18170591
-  (~0.9 per 1000, was ~10). C++ SWAPPED 2026-12-07 ~03:33 (md5 8c588bbc on
-  the laptop, with the wet-item unforbid skip; Planning complete stayed 8,
-  pause false, clock running 205-310k, no rollback). Gamelog baseline after
-  the swap: line 18240785. Probe: "Needs potash" per 1000 lines after it;
-  then Done.
 
 - **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
   Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
@@ -933,6 +900,13 @@ probe that shows it, and what "fixed" looks like.
   x4), low.
 
 - (the loop adds items here with the number that moved)
+- Fertilize every plot at 5 potash (run 55 -> swap run 59 -> run 60):
+  "Fertilize field: Needs potash" ~10 per 1000 gamelog lines before, ~0.9
+  with the Lua part, 0 in the ~15300 lines after the swap (18240785..
+  18256043).
+- Yearly unforbid freed items lying in deep water (run 56 -> swap run 59 ->
+  run 60): df-ai.log 206-01-01 "stocks: yearly unforbid left 460 item(s) in
+  deep water forbidden". (The drownings themselves are Open 25.)
 - Soldiers drowned fetching water from dry wells (run 53 flask guard ->
   run 59): "Fill waterskin" cancels 1 in the ~120000 gamelog lines after
   18117432 (the one before the switch; ~0.6 per 1000 before), 0 squads on

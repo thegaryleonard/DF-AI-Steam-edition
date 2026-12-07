@@ -45,6 +45,11 @@ static bool seed_plantable(df::item *s)
 {
     if (s->flags.bits.in_job)
         return false;
+    // already planted: a seed in a farm plot is in_building with no holder
+    // ref, so is_item_free's building check lets it through (Chantedink 206:
+    // 8 planted plump spawn counted as free)
+    if (s->flags.bits.in_building)
+        return false;
     if (s->flags.bits.in_inventory)
     {
         if (auto bag = Items::getContainer(s))
@@ -278,10 +283,23 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                 return have - (n == farm_seed_need.end() ? 0 : n->second);
             };
             int32_t pick = -1;
-            bool planted_now = season == uint8_t(*cur_season) && need < (bld->x2 - bld->x1 + 1) * (bld->y2 - bld->y1 + 1);
-            if (planted_now && old_pid >= 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
+            auto held = [this](int32_t pid) -> int32_t
             {
-                // crops are growing in it: don't switch mid-season
+                auto h = seeds_held.find(pid);
+                return h == seeds_held.end() ? 0 : int32_t(h->second);
+            };
+            bool planted_now = season == uint8_t(*cur_season) && need < (bld->x2 - bld->x1 + 1) * (bld->y2 - bld->y1 + 1);
+            if (planted_now && old_pid >= 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end() &&
+                (need == 0 || left(old_pid) + held(old_pid) > 0))
+            {
+                // crops are growing in it: don't switch mid-season, as long
+                // as seeds are left for the tiles harvested since. Plump
+                // helmets ripen in 25 days and are replanted within the
+                // season; keeping the crop with no seed left made every
+                // harvested tile post a PlantSeeds job that was cancelled
+                // until the season ended ("Needs plump helmet spawn": 923
+                // in the last ~2600 gamelog lines of winter 205, Chantedink).
+                // Fallow only stops new planting; what grows keeps growing.
                 pick = old_pid;
             }
             if (pick < 0)
@@ -295,11 +313,6 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                     }
                 }
             }
-            auto held = [this](int32_t pid) -> int32_t
-            {
-                auto h = seeds_held.find(pid);
-                return h == seeds_held.end() ? 0 : int32_t(h->second);
-            };
             if (pick < 0 && old_pid >= 0 && left(old_pid) + held(old_pid) > 0 && std::find(pids.begin(), pids.end(), old_pid) != pids.end())
             {
                 // a partly covered crop keeps its plot while any seed of it
