@@ -7,6 +7,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+24. **The main cistern never refills while its inlet is jammed (run 53,
+   system conflict, C++).** plan_cistern monitor_cistern returns at the
+   jammed-inlet check ("keeping the outlet shut", logged 192-10-04,
+   195-07-17, 198-04-28, 200-12-21) every pass, for years: right for flood
+   safety (river pressure through the cistern flooded the tavern level in
+   190), but the cistern (18..30,30..32,163..165) has drained to 2/7 by well
+   use, so both wells on it are dry (a well needs 3/7) and nothing reports
+   it. Wells drying is what sent squads to open water (Waiting "Soldiers
+   drowned fetching water"). Ideas, none safe without a survey: (a) report
+   "wells dry" (status/Herald) and stop counting them as the hospital's
+   water; (b) a metered refill: open the outlet only while the cistern's
+   top level is below its max z and close it at once (the lever pull takes
+   a dwarf minutes: too slow under river pressure, likely unsafe); (c) clear
+   the jam (the reserve stands 7 deep over it). Needs the owner before
+   (b)/(c) on a live fort.
+
 23. **Three farmers drowned through the cistern tap (run 51; NOT fixed: the
    tile to bar is under water).**
    Chantedink 201-11-01 Doren (Farmer), 201-12-12 Sibrek (Farmer), 201-12-21
@@ -456,6 +472,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Soldiers drowned fetching water from dry wells (run 53, Lua deployed).**
+  Chantedink 202: 8 more own-civ DROWN (11 in 201-202, all at the aqueduct
+  channel x15-16 z167). The gamelog shows the chain: "<dwarf> cancels Fill
+  waterskin: Well dry" (24 in the last 40000 lines, nearly all squad
+  members), then "Fill waterskin: Dangerous terrain" and "missing for a
+  week" (Urdim: well dry -> dangerous terrain -> drowned; Ablel: well dry
+  -> drowned). All 18 squads carried Water (squad.supplies.carry_water), so
+  flasks are filled "from a drink area" (FillWaterskin): a well, or open
+  water when the wells fail. 3 of the 4 wells are dry (a well needs 3/7
+  under it, wiki): 16553 and 17433 at 28,31 over 2/7 (the main cistern,
+  never refilled: see Open 24), 17654 at 22,34,169 over a floor; only 19834
+  (12,31,170, over 7/7) works. Fix (dfai-floodguard flask guard, every
+  1000 ticks): with drink >= 2 per citizen, every fort squad set to Water
+  is switched to Any drink (flasks filled from barrels: FillWaterskinItem).
+  Live: 18 of 18 switched at 203-t~14000; FillWaterskinItem jobs 0 -> 1-2
+  in 8 samples, FillWaterskin 0; gamelog baseline line 18117432 (one
+  "Well dry" cancel at +2, before the switch, 0 in the next ~340 lines).
+  Probe: `grep -c "Fill waterskin: Well dry\|Fill waterskin: Dangerous"`
+  after line 18117432 (~0.6 per 1000 lines before) and own-civ DROWN deaths
+  (8 in 202) for a game year.
+
 - **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
   Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
   bedroom of their own (36 of them soldiers), 0 Dormitory zones, 78 "lack a
@@ -865,6 +902,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- plan_cistern jam safety (outlet kept shut while the inlet is jammed) vs
+  the wells on that cistern (need 3/7): the cistern drained to 2/7 for
+  years, wells dry, squads fetched flask water from open water and drowned
+  (run 53: 8 in 202). Flask guard (squads carry any drink) built; the
+  refill itself is Open 24.
 
 - plan_cistern's breach (channel from above -> walkable ramp from the
   brook) vs plan_cistern's own seal_tap_stair (hatch on the stairhead):

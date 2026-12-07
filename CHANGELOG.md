@@ -1,5 +1,6 @@
 # Unreleased
 
+- Water safety: while the fort has drink in stock, squads now fill their flasks with any drink from the barrels instead of water. With the fort's wells dry, soldiers fetching flask water went for open water and drowned.
 - Water safety: before df-ai breaks through to the river for a new cistern tap, it now builds vertical bars across the tap tunnel while it is still dry, so river water still flows in but dwarves can no longer walk from a shallow brook down the tap's shaft into deep water.
 - Water safety: a dead-end stair shaft standing on deep water now gets vertical bars on its side opening when that tile is dry, so water still flows but dwarves can't wander down into it and drown; a wet opening (the game won't build there) is reported in the flood guard's status. `ai cistern` output can now be read by scripts.
 - Farm plots no longer flip between a crop and lying fallow every few days when seeds run short: a plot keeps a partly covered crop while seeds last, and a fallow plot waits for a few spare seeds. Seeds a planter is carrying still count toward keeping a plot's crop, and crops two or more seasons ahead are left alone until their season is next.

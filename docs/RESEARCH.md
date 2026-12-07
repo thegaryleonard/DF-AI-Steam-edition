@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2026-12-06 (run 53) Wells need water at least 3/7 deep under them (or
+  7/7 somewhere below), otherwise they show "dry"; 10 uses take 1/7.
+  https://dwarffortresswiki.org/index.php/Well (v53.17). Soldiers carry
+  flasks filled per the squad's supplies setting (q -> equip -> supplies):
+  https://dwarffortresswiki.org/index.php/Flask. DFHack structures:
+  `squad.supplies.carry_water` (squad_water_level_type None/NoWater/Water/
+  AnyDrink); job types FillWaterskin ("from drink area") and
+  FillWaterskinItem ("from container"). Verified on our fort: 3 of 4 wells
+  over <3/7 or no water, "Fill waterskin: Well dry" cancels by squad
+  members before drownings; switching squads to AnyDrink brought
+  FillWaterskinItem jobs at once.
+
 - 2026-12-03 Raising drawbridges: the raised wall is 1 z tall, 1 tile
   thick along the chosen raise edge, invulnerable to building destroyers;
   a lever signal acts after 100 ticks; a creature of size >= 1,200,000 on

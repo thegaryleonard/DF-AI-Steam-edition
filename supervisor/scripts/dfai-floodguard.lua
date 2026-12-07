@@ -2,6 +2,7 @@
 -- while there is water behind the inlet (that floods the levels above the
 -- cistern through the wells). Checks every 50 ticks.
 --   dfai-floodguard start | stop | status | shafts
+-- Also: squads carry any drink, not water, while drink is in stock (flask guard).
 local GLOBAL_KEY = 'dfai-floodguard'
 local args = {...}
 state = state or {on = false, closed = 0, cancelled = 0}
@@ -334,6 +335,43 @@ local function shafts_dry()
         #notes > 0 and ('; ' .. table.concat(notes, '; ')) or '')
 end
 
+-- Flask guard (Chantedink 202: 8 dwarves drowned in a game year, most of
+-- them squad members right after "cancels Fill waterskin: Well dry").
+-- Squads set to carry Water fill their flasks at a well or, failing that, at
+-- any open water (FillWaterskin, "from drink area"); with the fort's wells
+-- dry (a well needs 3/7 water under it) they went for natural water and
+-- drowned. With drink in stock, squads carry Any drink instead, so flasks are
+-- filled from barrels (FillWaterskinItem). Only Water is changed (any other
+-- choice, e.g. No water, is left alone) and never back: Any drink still lets
+-- a soldier take water when the drink runs out.
+local DRINK_PER_CITIZEN = 2
+local function flask_guard()
+    local drink = 0
+    for _, it in ipairs(df.global.world.items.other.DRINK) do
+        if not (it.flags.forbid or it.flags.trader or it.flags.garbage_collect or it.flags.dump) then
+            drink = drink + it.stack_size
+        end
+    end
+    local cit = #dfhack.units.getCitizens(true)
+    if cit == 0 or drink < DRINK_PER_CITIZEN * cit then
+        return ('%d drink for %d citizens: flasks left as they are'):format(drink, cit)
+    end
+    local n, total, any = 0, 0, 0
+    for _, sq in ipairs(df.global.world.squads.all) do
+        if sq.entity_id == df.global.plotinfo.group_id then
+            total = total + 1
+            if sq.supplies.carry_water == df.squad_water_level_type.Water then
+                sq.supplies.carry_water = df.squad_water_level_type.AnyDrink
+                n = n + 1
+            end
+            if sq.supplies.carry_water == df.squad_water_level_type.AnyDrink then any = any + 1 end
+        end
+    end
+    state.flasks_set = (state.flasks_set or 0) + n
+    return ('%d of %d squads carry any drink (%d switched from water now, %d since load)'):format(
+        any, total, n, state.flasks_set)
+end
+
 -- each start gets its own generation: a loop from an older copy of this
 -- file (still running its old code after a deploy) ends at its next tick
 local function loop(gen)
@@ -343,6 +381,10 @@ local function loop(gen)
     if state.n % 20 == 1 then -- doors: every 1000 ticks is plenty
         local ok, r = pcall(seal_flooded_rooms)
         if ok then state.doors = r else state.err = tostring(r) end
+    end
+    if state.n % 20 == 3 then -- flasks: every 1000 ticks
+        local ok, r = pcall(flask_guard)
+        state.flasks = ok and r or ('error: ' .. tostring(r))
     end
     if state.sweep then -- shaft guard: one z-level per pass
         local ok, r = pcall(sweep_step)
@@ -367,5 +409,5 @@ elseif args[1] == 'shafts' then
     local ok, r = pcall(shafts_dry)
     print('floodguard shafts (dry run): ' .. tostring(r))
 else
-    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or '', state.tap and ('; shafts: ' .. state.tap) or ''))
+    print(('floodguard: %s; closed a gate %d times; %d door(s) locked off flooded rooms%s%s%s%s'):format(state.on and 'on' or 'off', state.closed, state.doors or 0, state.last and ('; last: ' .. state.last) or '', state.err and ('; door check error: ' .. state.err) or '', state.tap and ('; shafts: ' .. state.tap) or '', state.flasks and ('; flasks: ' .. state.flasks) or ''))
 end
