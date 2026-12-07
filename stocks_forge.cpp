@@ -8,6 +8,11 @@
 #include "df/inorganic_raw.h"
 #include "df/item_barst.h"
 #include "df/manager_order.h"
+#include "df/manager_order_condition_item.h"
+#include "df/logic_condition_type.h"
+#include "df/tool_uses.h"
+#include "modules/Items.h"
+#include "modules/Maps.h"
 #include "df/manager_order_template.h"
 #include "df/reaction.h"
 #include "df/reaction_product_itemst.h"
@@ -492,14 +497,100 @@ void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostre
         return;
     }
 
+    // Only ore the fort can walk to. At Chantedink 207 the last unit of
+    // SmeltOre order 4310 wanted the one magnetite boulder, which lay on an
+    // unwalkable cavern tile (group 0): its job was cancelled "Needs
+    // magnetite" ~130 times per 60000 gamelog lines, and because any
+    // SmeltOre order counted as "already smelting", 108 tetrahedrite, 31
+    // malachite, 30 galena, 13 limonite and 12 hematite boulders sat
+    // unsmelted for years. A smelt order whose ore is all out of reach is
+    // now held (an item condition it can't meet until more of that ore
+    // turns up, as hold_rawglass_orders does) and no longer blocks the rest;
+    // the hold is lifted as soon as a reachable boulder of its ore exists.
+    uint16_t fg = ai.plan.fort_group();
+    auto in_reach = [fg](df::item *i) -> bool
+    {
+        return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
+    };
+    int32_t held = 0, released = 0;
+    bool smelting = false;
     for (auto mo : world->manager_orders.all)
     {
-        if (mo->job_type == job_type::SmeltOre)
+        if (mo->job_type != job_type::SmeltOre || mo->amount_left <= 0)
+            continue;
+        if (mo->mat_type != 0 || mo->mat_index < 0)
         {
-            reason << "already smelting ore: " << AI::describe_job(mo) << " (" << mo->amount_left << " remaining)";
-            return;
+            if (!smelting)
+                reason << "already smelting ore: " << AI::describe_job(mo) << " (" << mo->amount_left << " remaining)";
+            smelting = true;
+            continue;
+        }
+        int32_t total = 0, usable = 0;
+        for (auto i : world->items.other[items_other_id::BOULDER])
+        {
+            if (i->getMaterial() != 0 || i->getMaterialIndex() != mo->mat_index)
+                continue;
+            total++;
+            if ((is_item_free(i) || i->flags.bits.in_job) && in_reach(i))
+                usable++;
+        }
+        auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), [mo](df::manager_order_condition_item *c) -> bool
+        {
+            return c->item_type == item_type::BOULDER && c->mat_type == 0 && c->mat_index == mo->mat_index &&
+                c->compare_type == logic_condition_type::AtLeast;
+        });
+        if (usable > 0)
+        {
+            if (cond_it != mo->item_conditions.end())
+            {
+                delete *cond_it;
+                mo->item_conditions.erase(cond_it);
+                mo->status.bits.active = false;
+                mo->status.bits.validated = false;
+                released++;
+            }
+            if (!smelting)
+                reason << "already smelting ore: " << AI::describe_job(mo) << " (" << mo->amount_left << " remaining)";
+            smelting = true;
+            continue;
+        }
+        df::manager_order_condition_item *c;
+        if (cond_it != mo->item_conditions.end())
+        {
+            c = *cond_it;
+        }
+        else
+        {
+            c = df::allocate<df::manager_order_condition_item>();
+            c->compare_type = logic_condition_type::AtLeast;
+            c->item_type = item_type::BOULDER;
+            c->item_subtype = -1;
+            c->mat_type = 0;
+            c->mat_index = mo->mat_index;
+            c->metal_ore = -1;
+            c->min_dimension = -1;
+            c->reaction_id = -1;
+            c->has_tool_use = tool_uses::NONE;
+            c->dye_color = -1;
+            c->compare_val = 0;
+            mo->item_conditions.push_back(c);
+        }
+        // DF checks conditions only while an order is "checking": send it
+        // back there or an active order keeps posting its job.
+        if (c->compare_val != total + 1 || mo->status.bits.active)
+        {
+            c->compare_val = total + 1;
+            mo->status.bits.active = false;
+            mo->status.bits.validated = false;
+            held++;
         }
     }
+    if (held)
+        ai.debug(out, stl_sprintf("stocks: held %d smelt order(s): their ore lies where no dwarf can reach", held));
+    if (released)
+        ai.debug(out, stl_sprintf("stocks: released %d held smelt order(s): their ore is in reach again", released));
+    if (smelting)
+        return;
     if (events.each_exclusive<ManagerOrderExclusive>([&reason](const ManagerOrderExclusive *excl) -> bool
     {
         if (excl->tmpl.job_type == job_type::SmeltOre)
@@ -516,7 +607,7 @@ void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostre
     df::item *base = nullptr;
     for (auto i : world->items.other[items_other_id::BOULDER])
     {
-        if (is_metal_ore(i) && is_item_free(i))
+        if (is_metal_ore(i) && is_item_free(i) && in_reach(i))
         {
             base = i;
             break;
@@ -531,7 +622,7 @@ void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostre
     int32_t this_amount = 0;
     for (auto i : world->items.other[items_other_id::BOULDER])
     {
-        if (i->getMaterial() == base->getMaterial() && i->getMaterialIndex() == base->getMaterialIndex() && is_item_free(i))
+        if (i->getMaterial() == base->getMaterial() && i->getMaterialIndex() == base->getMaterialIndex() && is_item_free(i) && in_reach(i))
         {
             this_amount++;
         }

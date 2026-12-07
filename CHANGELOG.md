@@ -1,5 +1,7 @@
 # Unreleased
 
+- Smelting: a smelt order whose ore lies where no dwarf can walk (a boulder on an unreachable cavern tile) no longer blocks all other smelting. It is put on hold until that ore turns up in reach again, and new smelt orders only pick ore the fort can reach. One stuck magnetite order had kept over 200 boulders of other ores unsmelted for years.
+
 - Military: every barracks room now gets both its Barracks zone and its archery range, stacked on the same tiles. Whichever piece of furniture was built first used to decide the room, so half the barracks were only archery ranges whose squads could not sleep in their own beds, and the rest had no range. Older forts get the missing zone added once.
 - Military: squads that share another squad's barracks now train and keep their gear there but sleep in their own bedrooms or a dormitory. DF needs a bed in the barracks for every member of every squad allowed to sleep there, and with a dozen squads sharing an 8-bed barracks most soldiers slept on the floor even when they owned a bedroom. Archery ranges no longer carry sleep rights.
 - Farming: a plot whose crop is already growing no longer keeps that crop for the rest of the season once its seeds run out. Fast crops such as plump helmets are harvested and replanted within a season, and with no seed left every harvested tile had farmers cancelling "Plant seeds: Needs plump helmet spawn" (900+ times at the end of one winter). Seeds already planted no longer count as free seeds.

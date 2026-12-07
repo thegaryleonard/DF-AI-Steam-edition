@@ -56,6 +56,9 @@ probe that shows it, and what "fixed" looks like.
    206-t320635, Edem Kubukalath (Bone Carver) 206-t391247, Ustuth
    Emetdodok (Engineer) 206-t402970, ALL bodies at 12,31,167 = the bottom of
    the well 19834 shaft (12,31,168-169 open, 7/7). 27 in 202-206.
+   Run 63 (207-205k): 1 more, Morul Iridmuthkat (Engineer) 207-t138020,
+   body 12,31,167 again (4 bodies at the shaft bottom): 28 in 202-207.
+   Owner pinged once about Q9 (1/3 today).
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -506,6 +509,10 @@ probe that shows it, and what "fixed" looks like.
    dump_rotten - find the marker, likely Stocks::update_corpses, and give it
    the same fort_group check as trade), "Smelt magnetite ore: Needs
    magnetite" 171, "Fertilize field: Needs potash" 168.
+   Run 63: "Smelt magnetite ore" -> Waiting (stale order blocked all
+   smelting). Still open from the last 60000 gamelog lines: "Brew drink
+   from plant: Needs empty food storage item" 110, "Make ash: Needs logs"
+   47, "bolts: Needs logs" 32, weaving/webs ~100.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -531,6 +538,26 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A smelt order with its ore out of reach blocked all smelting (run 63;
+  C++ built with runs 60-62, NOT swapped; window after ~09:33
+  2026-12-07).** Stocks::queue_use_metal_ore returned "already smelting"
+  on ANY SmeltOre order. Order 4310 (magnetite, 1 of 8 left) wanted the
+  fort's only magnetite boulder, on an unwalkable cavern tile (4,26,72,
+  group 0; citizens' group 2274): "Smelt magnetite ore: Needs magnetite"
+  133 in the last 60000 gamelog lines, while 108 tetrahedrite, 31
+  malachite, 30 galena, 13 limonite, 12 hematite (+ platinum, garnierite,
+  bismuthinite) boulders sat unsmelted. Fix (stocks_forge.cpp): ore is
+  picked only from boulders in the fort's walk group; a mat-specific
+  SmeltOre order with no reachable boulder of its ore gets an AtLeast
+  BOULDER condition at (all of that ore + 1), is sent back to checking, and
+  stops blocking; the condition is removed once a reachable boulder exists.
+  population_mood's metal_bar_coming ignores held orders. Live (by hand,
+  Lua, same rule): order 4310 held at 207-t204439, active false, its job
+  gone; gamelog baseline line 18327851. Probe: "cancels Smelt magnetite"
+  after 18327851 ~0 (Lua part); after the swap, df-ai.log "stocks: held"
+  only for out-of-reach orders, a NEW SmeltOre order for a reachable ore
+  and free tetrahedrite falling.
 
 - **Half of the barracks rooms were only archery ranges (run 62; C++ built
   md5 4a85f524 with runs 60/61, NOT swapped; window after ~09:33

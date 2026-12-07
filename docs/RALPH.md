@@ -63,6 +63,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Run 62 update: three more drowned late in 206 (27 since 202), and all
   three bodies lie right under that well (in its shaft at the bottom),
   which points at the well even more clearly than before.
+  Run 63 update: one more (28 since 202), body at the bottom of the same
+  well shaft. I sent you one Discord ping about this question.
   Answer:
 
 ### Answered

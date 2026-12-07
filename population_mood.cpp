@@ -334,8 +334,20 @@ static bool metal_bar_coming(int32_t metal)
                 return true;
         return false;
     };
+    // A smelt order Stocks holds because its ore is out of reach (an
+    // AtLeast BOULDER condition on its own ore, inactive) brings no bar.
+    auto held = [](df::manager_order *mo) -> bool
+    {
+        if (mo->status.bits.active)
+            return false;
+        for (auto c : mo->item_conditions)
+            if (c->item_type == item_type::BOULDER && c->mat_type == 0 && c->mat_index == mo->mat_index &&
+                c->compare_type == logic_condition_type::AtLeast)
+                return true;
+        return false;
+    };
     for (auto mo : world->manager_orders.all)
-        if (mo->job_type == job_type::SmeltOre && mo->mat_type == 0 && mo->amount_left > 0 && yields(mo->mat_index))
+        if (mo->job_type == job_type::SmeltOre && mo->mat_type == 0 && mo->amount_left > 0 && yields(mo->mat_index) && !held(mo))
             return true;
     for (auto jl = world->jobs.list.next; jl; jl = jl->next)
         if (jl->item && jl->item->job_type == job_type::SmeltOre && jl->item->mat_type == 0 && yields(jl->item->mat_index))
