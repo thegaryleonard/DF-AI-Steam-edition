@@ -528,6 +528,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Soldiers sleep on the floor: 20 squad sleep rights on 6 bedless or
+  8-bed zones (run 61; C++ built md5 b4b84c5a with run 60's seed fix, NOT
+  swapped; window after ~09:33 2026-12-07).** Found verifying the bedroom
+  item below: 4 dormitories hold 68 beds for 65 dwarves with no bedroom,
+  yet SleptRoughFloor 51 (48 of them soldiers, 29 of those OWN a bedroom),
+  Mud 23, LackBedroom 89. DF houses every member of a squad with the Sleep
+  right in that barracks and needs one bed per member (wiki Barracks).
+  Two fallback writers (population_military "squad had no barracks" and
+  Plan::assign_barrack_squad's "range-only squad" fallback) gave Sleep with
+  the shared zone: barracks 13282 (8 beds) carried sleep rights for 15
+  squads (~146 soldiers), 13318 for 5, 14264 for 1, and 3 archery ranges
+  (no beds) for 3 more. Fix: the fallbacks no longer grant Sleep, and
+  fit_barracks_sleep (each military update) keeps Sleep only for the
+  barracks' own planned squad plus others that fit the built beds left,
+  drops it on archery ranges, never adds it back; log line "[MILITARY]
+  squad N sleeps at home, not in barracks zone Z". Dry run on the live
+  map: 13282 keeps 36 (own), drops 14 others; 13318 keeps 35; 14264 keeps
+  40. Probe after the swap: those log lines once per squad (not repeating),
+  squad.rooms sleep flags 23 -> ~3, soldiers' Sleep jobs on beds/dorms,
+  SleptRoughFloor (51) falling over a game season. Side finding: 6
+  finished planned barracks rooms but only 3 Barracks zones (rooms at
+  10,35,169 / 58,39,169 / 58,52,169 have none) - check next.
+
 - **Mid-season replant with no seeds left (run 60; C++ built md5 92da418d,
   NOT swapped; window after ~09:33 2026-12-07).** "Plant seeds: Needs
   plump helmet spawn" 923 in gamelog 18247843..18250481, ending 5 lines
@@ -596,6 +619,10 @@ probe that shows it, and what "fixed" looks like.
   Run 49 (200-318k, Harvest Fest on): "54 dwarves have no bedroom, 34
   dormitory beds; a dormitory is on order"; SleptRoughFloor 43, Mud 14,
   Grass 10, LackBedroom 74 (up during the holiday). Still waiting.
+  Run 61 (206-256k): 184 citizens, 65 with no Bedroom zone, 4 dormitory
+  zones with 68 beds ("enough"), but SleptRoughFloor 51, Mud 23, Grass 7,
+  LackBedroom 89: the floor sleepers are soldiers held by barracks sleep
+  rights (see the item above), not a bed shortage. Waits on that swap.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -998,6 +1025,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- population_military shared-barracks fallback + assign_barrack_squad's
+  range fallback (Sleep right on a shared zone) vs Plan bedrooms and
+  dfai-housing dormitories: 20 squad sleep rights on 8-bed barracks and
+  bedless ranges kept soldiers who own a bedroom sleeping on the barracks
+  floor (48 soldiers with SleptRoughFloor at 206). Fix run 61 (built).
 
 - Stocks::update yearly "unforbid every item" vs DF's forbid-dead orders
   and our own forbids (floodguard wet items, cage traps): drowned

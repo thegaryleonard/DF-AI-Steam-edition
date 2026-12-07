@@ -1,5 +1,6 @@
 # Unreleased
 
+- Military: squads that share another squad's barracks now train and keep their gear there but sleep in their own bedrooms or a dormitory. DF needs a bed in the barracks for every member of every squad allowed to sleep there, and with a dozen squads sharing an 8-bed barracks most soldiers slept on the floor even when they owned a bedroom. Archery ranges no longer carry sleep rights.
 - Farming: a plot whose crop is already growing no longer keeps that crop for the rest of the season once its seeds run out. Fast crops such as plump helmets are harvested and replanted within a season, and with no seed left every harvested tile had farmers cancelling "Plant seeds: Needs plump helmet spawn" (900+ times at the end of one winter). Seeds already planted no longer count as free seeds.
 - Well shafts are no longer dug into df-ai's own aqueduct or cistern (river-fed water rose through the well and flooded the room around it) or from inside libraries, dining or meeting rooms.
 - Water safety: loose items lying in deep water (drowned dwarves' gear, food, flasks) are now forbidden so nobody is sent to fetch, eat or bury them at the water's edge, and df-ai's yearly "unforbid everything" leaves them alone. They are released once their tile is dry.

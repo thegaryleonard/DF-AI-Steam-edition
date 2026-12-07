@@ -1845,6 +1845,85 @@ void Population::schedule_training(color_ostream & out)
     }
 }
 
+// DF houses every member of a squad with the Sleep right in that barracks and
+// needs one bed per member there (wiki Barracks). Squads that got a SHARED
+// barracks (the "had no barracks" fallbacks) also got Sleep, so ~150 soldiers
+// held sleep rights to 8 beds: soldiers who own a bedroom slept on the floor
+// (Chantedink 206: 48 soldiers with SleptRoughFloor, 1 civilian). Keep Sleep
+// for the barracks' own planned squad, and for others only while they fit
+// the built beds left; the others keep train and gear rights
+// and sleep in their bedrooms or a dormitory. Never adds Sleep back.
+static void fit_barracks_sleep(AI & ai, color_ostream & out)
+{
+    for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        // archery ranges got Sleep from assign_barrack_squad too; they hold
+        // no beds, so nobody sleeps there (own stays empty below)
+        if (!z || (z->type != civzone_type::Barracks && z->type != civzone_type::ArcheryRange))
+            continue;
+        bool range = z->type == civzone_type::ArcheryRange;
+
+        int32_t beds = 0;
+        for (auto c : z->contained_buildings)
+        {
+            if (c && c->getType() == building_type::Bed && c->getBuildStage() >= c->getMaxBuildStage())
+                beds++;
+        }
+
+        std::set<int32_t> own;
+        ai.find_room(room_type::barracks, [z, range, &own](room *r) -> bool
+        {
+            if (range || r->squad_id == -1)
+                return false;
+            df::coord c((r->min.x + r->max.x) / 2, (r->min.y + r->max.y) / 2, r->min.z);
+            if (c.z == z->z && c.x >= z->x1 && c.x <= z->x2 && c.y >= z->y1 && c.y <= z->y2)
+                own.insert(r->squad_id);
+            return false;
+        });
+
+        std::vector<std::pair<df::squad *, df::squad_barracks_infost *>> sleepers;
+        for (auto sq : world->squads.all)
+        {
+            if (!sq || sq->entity_id != plotinfo->group_id)
+                continue;
+            for (auto room : sq->rooms)
+            {
+                if (room->building_id == z->id && room->mode.bits.sleep)
+                    sleepers.push_back(std::make_pair(sq, room));
+            }
+        }
+        if (sleepers.empty())
+            continue;
+        std::stable_sort(sleepers.begin(), sleepers.end(), [&own](const std::pair<df::squad *, df::squad_barracks_infost *> & a, const std::pair<df::squad *, df::squad_barracks_infost *> & b) -> bool
+        {
+            return own.count(a.first->id) > own.count(b.first->id);
+        });
+
+        int32_t used = 0;
+        for (auto & sr : sleepers)
+        {
+            int32_t members = 0;
+            for (auto pos : sr.first->positions)
+            {
+                if (pos && pos->occupant != -1)
+                    members++;
+            }
+            // the barracks' own squad keeps it even when the plan gave it
+            // fewer beds than members (8 beds for 10): else the beds stand empty
+            if (own.count(sr.first->id) || used + members <= beds)
+            {
+                used += members;
+                continue;
+            }
+            df::squad_use_flags flags = sr.second->mode;
+            flags.bits.sleep = 0;
+            Military::updateRoomAssignments(sr.first->id, z->id, flags);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d sleeps at home, not in barracks zone %d (%d members, %d of %d beds taken)", sr.first->id, z->id, members, used, beds));
+        }
+    }
+}
+
 void Population::update_military(color_ostream & out)
 {
     bool need_pick = false, need_axe = false;
@@ -2250,8 +2329,10 @@ void Population::update_military(color_ostream & out)
             if (has)
                 continue;
             auto z = barracks[i++ % barracks.size()];
+            // Train and keep gear here, but sleep at home: a shared barracks
+            // has beds for its own squad only (fit_barracks_sleep).
             df::squad_use_flags flags;
-            flags.bits.sleep = 1;
+            flags.whole = 0;
             flags.bits.train = 1;
             flags.bits.indiv_eq = 1;
             flags.bits.squad_eq = 1;
@@ -2259,6 +2340,8 @@ void Population::update_military(color_ostream & out)
             ai.debug(out, stl_sprintf("[MILITARY] squad %d had no barracks; assigned barracks zone %d", squad->id, z->id));
         }
     }
+
+    fit_barracks_sleep(ai, out);
 
     // Check barracks construction status.
     ai.find_room(room_type::barracks, [](room *r) -> bool

@@ -334,7 +334,10 @@ void Plan::assign_barrack_squad(color_ostream &, df::building *bld, int32_t squa
             auto z = virtual_cast<df::building_civzonest>(b);
             if (z && z->type == civzone_type::Barracks && z->spec_sub_flag.bits.active)
             {
-                Military::updateRoomAssignments(squad_id, z->id, flags);
+                // a shared barracks has beds for its own squad only
+                df::squad_use_flags shared = flags;
+                shared.bits.sleep = 0;
+                Military::updateRoomAssignments(squad_id, z->id, shared);
                 break;
             }
         }
