@@ -497,6 +497,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Soldiers sleep on the floor in their squad's "None" sleep months (run
+  69; C++).** After run 61's barracks fix, rough-floor thoughts were still
+  44 of 45 soldiers (Mud 19, Grass 7; 17 of the last month's 23 own a
+  bedroom, 68 dorm beds for 67 bedless). Tallying this year's thoughts by
+  the squad's `schedule.routine[cur].month[m].sleep_mode` in the month they
+  happened: ~70 rough/mud/grass under None (-1) vs 3 under AnywhereAtWill
+  (0), about equal soldier-months each. DF's default "Staggered training"
+  keeps None in its old 3-month off blocks (squad 34: T0 .0 .0 .n Tn .n
+  ...); df-ai rewrote the orders, never the sleep mode. Fix
+  (population_military.cpp training rotation, every pass): None months ->
+  AnywhereAtWill (the Off duty routine's value), logged "[MILITARY] squad N
+  ...: k month(s) set to sleep in bed at will". Probe: that line once per
+  squad after the swap; this year's SleptRoughFloor/Mud/Grass thoughts per
+  game month (scratch r69t.lua idea: tally by month) falling from ~20 to
+  a few; LackBedroom unchanged is fine.
+  SWAPPED run 69 ~15:29 (md5 8cca51a7, Planning complete stayed 8, no
+  rollback): 18 "set to sleep in bed at will" lines at 210-05-16, 6 months
+  each. Baseline: count rough thoughts with year 210 and year_tick > 153024.
+
 - **Deep-dig shaft floored over by a later df-ai room (run 68; Lua
   deployed).** A live scan of all 1044 constructions found ONE built over a
   stair: 13,26,173 FLOOR over MineralStairD, the deep-dig shaft (175 -> 72)
@@ -564,6 +583,10 @@ probe that shows it, and what "fixed" looks like.
   zones with 68 beds ("enough"), but SleptRoughFloor 51, Mud 23, Grass 7,
   LackBedroom 89: the floor sleepers are soldiers held by barracks sleep
   rights (see the item above), not a bed shortage. Waits on that swap.
+  Run 69 (210-100k): squad sleep rights 6, 67 bedless vs 68 dorm beds,
+  SleptRoughFloor 45 (44 soldiers), Mud 19, Grass 7: the beds are there;
+  the cause was the squads' sleep mode (Waiting item above). Close this one
+  with it.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log

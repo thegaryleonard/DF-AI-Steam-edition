@@ -1828,6 +1828,21 @@ void Population::schedule_training(color_ostream & out)
                 months += m % groups == group ? 'T' : guard_post(m) != -1 ? 'G' : '.';
             ai.debug(out, stl_sprintf("[MILITARY] training rotation: squad %d %s: group %d of %d, months %s", squad->id, squad_label(squad).c_str(), group + 1, groups, months.c_str()));
         }
+        // DF's default "Staggered training" leaves its off months at sleep
+        // None, and soldiers then sleep wherever they stand: Chantedink 210,
+        // ~70 rough-floor/mud/grass thoughts in None months vs 3 in
+        // AnywhereAtWill months (the Off duty routine's value), with beds free.
+        int32_t slept_fixed = 0;
+        for (int32_t m = 0; m < 12; m++)
+        {
+            if (rt->month[m].sleep_mode == squad_sleep_option_type::None)
+            {
+                rt->month[m].sleep_mode = squad_sleep_option_type::AnywhereAtWill;
+                slept_fixed++;
+            }
+        }
+        if (slept_fixed)
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d month(s) set to sleep in bed at will (were None)", squad->id, squad_label(squad).c_str(), slept_fixed));
         for (int32_t m = 0; m < 12; m++)
         {
             for (auto o : rt->month[m].orders)

@@ -99,3 +99,5 @@ facts.
 - 2026-12-06 Fertilizing a farm plot takes floor(plot_size/4)+1 potash (DF keeps it as building max_fertilization; current_fertilization counts units applied). https://dwarffortresswiki.org/index.php/Farming#Yield_and_fertilization - verified on our fort yes (9-tile plots read max 3).
 
 - 2026-12-07 Barracks and Archery Range zones can be stacked on the same tiles, and the wiki advises putting the range inside the marksdwarves' barracks; both must be assigned to the squad separately. https://dwarffortresswiki.org/index.php/Archery_target - verified on our fort: not yet (fix waits for the swap).
+
+- 2026-12-07 Squad schedules: the v53 wiki (Scheduling, Barracks, Military F.A.Q.) says nothing about the per-month sleep setting (`squad_schedule_entry.sleep_mode`: None/AnywhereAtWill/InBarracksAtWill/InBarracksAtNeed; the v50 UI hides it). F.A.Q.: soldiers "always leave training temporarily to eat, drink or sleep". Our own tally (Chantedink 210): rough-sleep thoughts ~70 in None months vs 3 in AnywhereAtWill months. https://dwarffortresswiki.org/index.php/Scheduling - verified on our fort: correlation yes, the fix waits for the swap.
