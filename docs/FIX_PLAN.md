@@ -7,6 +7,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+26. **The deep-dig shaft reads walk group 0 below level 150 (run 65 side
+   finding, read-only next).** dfai-deep-dig says "done; shaft at 13,26
+   from 175 to 72", but getWalkableGroup at 13,26 is 321 (fort) at
+   175/150 and 0 at 118, 100, 80, 77, 74, 73, 72 (stairs). Group 0 on a stair
+   means 4+ water or no connection: find where it breaks (flow_size per
+   level, tiletypes 150..118) before trusting the deep dig as a route; it
+   may be a flooded shaft dwarves can walk into (DROWN risk).
+
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
    jammed-inlet check ("keeping the outlet shut", logged 192-10-04,
@@ -486,6 +494,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Deep fort stair stuck at "1 of 42 to go" for years (run 65; Lua
+  deployed).** dfai-deepfort's stair from the fort floor (16,20,118) down to
+  its corridor level 77 was dug through, but the top tile, natural floor, got
+  a CONSTRUCTED down stair (building 15888, stage 0, from long ago: next id
+  20130) whose stone (orthoclase 548589) lay at 16,20,98, inside the shaft
+  it was meant to open (walk group 190 vs the fort's 321). Nobody can fetch
+  it, DF never swaps it, so the job sat with no worker and the deep fort
+  (hospital over the cavern lake) never started. Fix: a natural-floor top
+  tile is CARVED (dig DownStair, no material; never marked twice while a dig
+  job stands there); an unbuilt construction there is removed; on a
+  constructed floor (can't be dug) an unbuilt stair construction whose stone
+  is out of reach from beside the site is dropped and re-ordered. Live
+  (208-212k): construction removed, "Carve downward staircase" done within
+  ~20 s, 16,20,118 StoneStairD, the shaft joined the fort's walk group (184
+  citizens in it), deepfort moved on: "digging the deep fort corridor at
+  level 77: 0 of 24", 23 tiles marked, a miner on one. Probe: corridor
+  N of 24 rising, then "rooms and a well ordered" (hospital first).
+
 - **Overflowing well drowned dwarves in the library hall (was Open 25; run
   64, owner Q9 answer b; Lua deployed).** Chantedink: well 19834
   (12,31,170, dug by dfai-wellshaft into the river-fed cistern aqueduct)
@@ -508,94 +534,9 @@ probe that shows it, and what "fixed" looks like.
   body 12,31,167: within about a minute of the well coming down (open hole,
   no floor yet until ~207-t384k); before or after the removal can't be told
   from the logs. 31 since 202.
-
-- **A smelt order with its ore out of reach blocked all smelting (run 63;
-  SWAPPED run 64, 2026-12-07 09:28, md5 22a60fda, Planning complete stayed
-  8, clock running at 208-01; no "stocks: held" line yet: 4310 was held by
-  hand).** Stocks::queue_use_metal_ore returned "already smelting"
-  on ANY SmeltOre order. Order 4310 (magnetite, 1 of 8 left) wanted the
-  fort's only magnetite boulder, on an unwalkable cavern tile (4,26,72,
-  group 0; citizens' group 2274): "Smelt magnetite ore: Needs magnetite"
-  133 in the last 60000 gamelog lines, while 108 tetrahedrite, 31
-  malachite, 30 galena, 13 limonite, 12 hematite (+ platinum, garnierite,
-  bismuthinite) boulders sat unsmelted. Fix (stocks_forge.cpp): ore is
-  picked only from boulders in the fort's walk group; a mat-specific
-  SmeltOre order with no reachable boulder of its ore gets an AtLeast
-  BOULDER condition at (all of that ore + 1), is sent back to checking, and
-  stops blocking; the condition is removed once a reachable boulder exists.
-  population_mood's metal_bar_coming ignores held orders. Live (by hand,
-  Lua, same rule): order 4310 held at 207-t204439, active false, its job
-  gone; gamelog baseline line 18327851. Probe: "cancels Smelt magnetite"
-  after 18327851 ~0 (Lua part); after the swap, df-ai.log "stocks: held"
-  only for out-of-reach orders, a NEW SmeltOre order for a reachable ore
-  and free tetrahedrite falling.
-
-- **Half of the barracks rooms were only archery ranges (run 62; SWAPPED
-  run 64 09:28 with runs 60-63, md5 22a60fda). At 208-01-18 df-ai.log: "had
-  no Barracks zone; added it" x3 (zones 20094/20097/20098) and "no
-  ArcheryRange zone" x3 (13318/13282/14264), each once. Next: squads
-  34/37/39 Sleep on their new Barracks zones.** A barracks room holds a weapon rack and an archery target,
-  both `makeroom`, but a room had ONE zone: Plan::make_room_zone returned
-  whatever zone the room already had, so the furniture built first decided
-  it. Chantedink: rooms 10,35,169 / 58,39,169 / 58,52,169 (7 beds each)
-  are ArcheryRange zones 13036/13877/14150 with no Barracks zone (their
-  squads 34/37/39, 29 soldiers, can't sleep in their own 21 beds and hold
-  rights on shared barracks 13282), and rooms 58,7,171 / 26,68,174 /
-  66,52,169 are Barracks zones with no range. Fix: make_room_zone gives a
-  barracks room both zones stacked on the same tiles (wiki Archery target:
-  "Barracks and Archery Range zones can be stacked"), r->zone_id stays on
-  the Barracks; update_military adds the missing zone to finished rooms
-  once and re-assigns the room's own squad to its new barracks. Probe after
-  the swap: df-ai.log "[MILITARY] barracks room had no Barracks zone;
-  added it" x3 and "...no ArcheryRange zone" x3 (each once), squads
-  34/37/39 with Sleep on a Barracks zone in their own room, 6 Barracks + 6
-  ranges in `ACTIVITY_ZONE`, SleptRoughFloor (51) falling with run 61's fix.
-
-- **Soldiers sleep on the floor: 20 squad sleep rights on 6 bedless or
-  8-bed zones (run 61; SWAPPED run 64 09:28, md5 22a60fda). At 208-01-18:
-  20 "sleeps at home, not in barracks zone" lines (13282 x14, 13318 x4,
-  ranges 13036/13877/14150), once each. Next: SleptRoughFloor over a
-  season.** Found verifying the bedroom
-  item below: 4 dormitories hold 68 beds for 65 dwarves with no bedroom,
-  yet SleptRoughFloor 51 (48 of them soldiers, 29 of those OWN a bedroom),
-  Mud 23, LackBedroom 89. DF houses every member of a squad with the Sleep
-  right in that barracks and needs one bed per member (wiki Barracks).
-  Two fallback writers (population_military "squad had no barracks" and
-  Plan::assign_barrack_squad's "range-only squad" fallback) gave Sleep with
-  the shared zone: barracks 13282 (8 beds) carried sleep rights for 15
-  squads (~146 soldiers), 13318 for 5, 14264 for 1, and 3 archery ranges
-  (no beds) for 3 more. Fix: the fallbacks no longer grant Sleep, and
-  fit_barracks_sleep (each military update) keeps Sleep only for the
-  barracks' own planned squad plus others that fit the built beds left,
-  drops it on archery ranges, never adds it back; log line "[MILITARY]
-  squad N sleeps at home, not in barracks zone Z". Dry run on the live
-  map: 13282 keeps 36 (own), drops 14 others; 13318 keeps 35; 14264 keeps
-  40. Probe after the swap: those log lines once per squad (not repeating),
-  squad.rooms sleep flags 23 -> ~3, soldiers' Sleep jobs on beds/dorms,
-  SleptRoughFloor (51) falling over a game season. Side finding: 6
-  finished planned barracks rooms but only 3 Barracks zones (rooms at
-  10,35,169 / 58,39,169 / 58,52,169 have none) -> run 62 item above.
-
-- **Mid-season replant with no seeds left (run 60; SWAPPED run 64 09:28,
-  md5 22a60fda; judge at the late-spring burst, skip the first game day's
-  "left fallow" lines after the load).** "Plant seeds: Needs
-  plump helmet spawn" 923 in gamelog 18247843..18250481, ending 5 lines
-  before "Spring has arrived!" (late winter 205); earlier late-winter
-  bursts 345 / 246 / 383. Plump helmets ripen in 25 days (wiki Farming),
-  so a plot is harvested and replanted within a season, but
-  Stocks::farmplot kept a plot's crop whenever anything was growing in it
-  ("don't switch mid-season") with no seed check, so every harvested tile
-  posted a PlantSeeds job that was cancelled until the season turned.
-  Live: season-0 plump 144 tiles, 37 "free" plump spawn of which 18 are
-  plantable (4 on the atom-smasher bridge and 7 on the cistern floor are
-  out of reach, 10 held in a workshop, 8 planted ones counted as free).
-  Fix (stocks_farm.cpp): the mid-season keep needs need == 0 or seeds left
-  (left + held > 0), else the plot goes fallow / to a crop with seeds;
-  seed_plantable skips in_building seeds (planted ones passed
-  is_item_free). Live test: plot 12898 set fallow mid-season for 1500
-  ticks: planted seeds 9 -> 9 (4976 ticks, growing crop kept; restored to plump). Probe after the swap: "Needs
-  plump helmet spawn" per season-end (late season) burst, ~0 vs 923, and
-  "left fallow" lines per game month not back to the run-48 churn.
+  Run 65 (208-195k): 0 own-civ deaths in 208; 0 "Give water" cancels in 57555 gamelog
+  lines; dfai-hospital-water: 3 of 4 hospitals beside lasting water, 25
+  wounded, 0 thirsty. Keep waiting to a full game year (~207-385k -> 208-385k).
 
 - **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
   deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
@@ -871,6 +812,98 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **A smelt order with its ore out of reach blocked all smelting (run 63;
+  SWAPPED run 64, 2026-12-07 09:28, md5 22a60fda, Planning complete stayed
+  8, clock running at 208-01; no "stocks: held" line yet: 4310 was held by
+  hand).** Stocks::queue_use_metal_ore returned "already smelting"
+  on ANY SmeltOre order. Order 4310 (magnetite, 1 of 8 left) wanted the
+  fort's only magnetite boulder, on an unwalkable cavern tile (4,26,72,
+  group 0; citizens' group 2274): "Smelt magnetite ore: Needs magnetite"
+  133 in the last 60000 gamelog lines, while 108 tetrahedrite, 31
+  malachite, 30 galena, 13 limonite, 12 hematite (+ platinum, garnierite,
+  bismuthinite) boulders sat unsmelted. Fix (stocks_forge.cpp): ore is
+  picked only from boulders in the fort's walk group; a mat-specific
+  SmeltOre order with no reachable boulder of its ore gets an AtLeast
+  BOULDER condition at (all of that ore + 1), is sent back to checking, and
+  stops blocking; the condition is removed once a reachable boulder exists.
+  population_mood's metal_bar_coming ignores held orders. Live (by hand,
+  Lua, same rule): order 4310 held at 207-t204439, active false, its job
+  gone; gamelog baseline line 18327851. Probe: "cancels Smelt magnetite"
+  after 18327851 ~0 (Lua part); after the swap, df-ai.log "stocks: held"
+  only for out-of-reach orders, a NEW SmeltOre order for a reachable ore
+  and free tetrahedrite falling.
+  Run 65: CONFIRMED: 0 "cancels Smelt" in the 57555 gamelog lines after 18327851; df-ai queued new reachable SmeltOre orders (tetrahedrite #7087 208-01-18, #7157 208-06-08).
+
+- **Half of the barracks rooms were only archery ranges (run 62; SWAPPED
+  run 64 09:28 with runs 60-63, md5 22a60fda). At 208-01-18 df-ai.log: "had
+  no Barracks zone; added it" x3 (zones 20094/20097/20098) and "no
+  ArcheryRange zone" x3 (13318/13282/14264), each once. Next: squads
+  34/37/39 Sleep on their new Barracks zones.** A barracks room holds a weapon rack and an archery target,
+  both `makeroom`, but a room had ONE zone: Plan::make_room_zone returned
+  whatever zone the room already had, so the furniture built first decided
+  it. Chantedink: rooms 10,35,169 / 58,39,169 / 58,52,169 (7 beds each)
+  are ArcheryRange zones 13036/13877/14150 with no Barracks zone (their
+  squads 34/37/39, 29 soldiers, can't sleep in their own 21 beds and hold
+  rights on shared barracks 13282), and rooms 58,7,171 / 26,68,174 /
+  66,52,169 are Barracks zones with no range. Fix: make_room_zone gives a
+  barracks room both zones stacked on the same tiles (wiki Archery target:
+  "Barracks and Archery Range zones can be stacked"), r->zone_id stays on
+  the Barracks; update_military adds the missing zone to finished rooms
+  once and re-assigns the room's own squad to its new barracks. Probe after
+  the swap: df-ai.log "[MILITARY] barracks room had no Barracks zone;
+  added it" x3 and "...no ArcheryRange zone" x3 (each once), squads
+  34/37/39 with Sleep on a Barracks zone in their own room, 6 Barracks + 6
+  ranges in `ACTIVITY_ZONE`, SleptRoughFloor (51) falling with run 61's fix.
+  Run 65: CONFIRMED: squads 34/37/39 hold Sleep on their own new Barracks zones 20094/20097/20098; the add lines appeared once each, never again.
+
+- **Soldiers sleep on the floor: 20 squad sleep rights on 6 bedless or
+  8-bed zones (run 61; SWAPPED run 64 09:28, md5 22a60fda). At 208-01-18:
+  20 "sleeps at home, not in barracks zone" lines (13282 x14, 13318 x4,
+  ranges 13036/13877/14150), once each. Next: SleptRoughFloor over a
+  season.** Found verifying the bedroom
+  item below: 4 dormitories hold 68 beds for 65 dwarves with no bedroom,
+  yet SleptRoughFloor 51 (48 of them soldiers, 29 of those OWN a bedroom),
+  Mud 23, LackBedroom 89. DF houses every member of a squad with the Sleep
+  right in that barracks and needs one bed per member (wiki Barracks).
+  Two fallback writers (population_military "squad had no barracks" and
+  Plan::assign_barrack_squad's "range-only squad" fallback) gave Sleep with
+  the shared zone: barracks 13282 (8 beds) carried sleep rights for 15
+  squads (~146 soldiers), 13318 for 5, 14264 for 1, and 3 archery ranges
+  (no beds) for 3 more. Fix: the fallbacks no longer grant Sleep, and
+  fit_barracks_sleep (each military update) keeps Sleep only for the
+  barracks' own planned squad plus others that fit the built beds left,
+  drops it on archery ranges, never adds it back; log line "[MILITARY]
+  squad N sleeps at home, not in barracks zone Z". Dry run on the live
+  map: 13282 keeps 36 (own), drops 14 others; 13318 keeps 35; 14264 keeps
+  40. Probe after the swap: those log lines once per squad (not repeating),
+  squad.rooms sleep flags 23 -> ~3, soldiers' Sleep jobs on beds/dorms,
+  SleptRoughFloor (51) falling over a game season. Side finding: 6
+  finished planned barracks rooms but only 3 Barracks zones (rooms at
+  10,35,169 / 58,39,169 / 58,52,169 have none) -> run 62 item above.
+  Run 65 (208-195k): CONFIRMED: squad sleep rights 23 -> 6, "sleeps at home" logged once per squad at 208-01-18 only; thoughts SleptRoughFloor 51 -> 36, SleptMud 23 -> 19, LackBedroom 89 -> 66 (memories, still fading).
+
+- **Mid-season replant with no seeds left (run 60; SWAPPED run 64 09:28,
+  md5 22a60fda; judge at the late-spring burst, skip the first game day's
+  "left fallow" lines after the load).** "Plant seeds: Needs
+  plump helmet spawn" 923 in gamelog 18247843..18250481, ending 5 lines
+  before "Spring has arrived!" (late winter 205); earlier late-winter
+  bursts 345 / 246 / 383. Plump helmets ripen in 25 days (wiki Farming),
+  so a plot is harvested and replanted within a season, but
+  Stocks::farmplot kept a plot's crop whenever anything was growing in it
+  ("don't switch mid-season") with no seed check, so every harvested tile
+  posted a PlantSeeds job that was cancelled until the season turned.
+  Live: season-0 plump 144 tiles, 37 "free" plump spawn of which 18 are
+  plantable (4 on the atom-smasher bridge and 7 on the cistern floor are
+  out of reach, 10 held in a workshop, 8 planted ones counted as free).
+  Fix (stocks_farm.cpp): the mid-season keep needs need == 0 or seeds left
+  (left + held > 0), else the plot goes fallow / to a crop with seeds;
+  seed_plantable skips in_building seeds (planted ones passed
+  is_item_free). Live test: plot 12898 set fallow mid-season for 1500
+  ticks: planted seeds 9 -> 9 (4976 ticks, growing crop kept; restored to plump). Probe after the swap: "Needs
+  plump helmet spawn" per season-end (late season) burst, ~0 vs 923, and
+  "left fallow" lines per game month not back to the run-48 churn.
+  Run 65: CONFIRMED: "Needs plump helmet spawn" 0 in the ~27500 gamelog lines after spring 208 began (through late spring into summer) vs 923 in late winter 205. "left fallow" still ~30-110 lines a game month, up to ~6 repeats per plot per season (plots 19688/19679): low, watch.
 
 - **Seeds in hauling jobs counted as plantable (run 45; C++ built md5
   790686fb, NOT swapped; window after ~15:12 2026-12-06).** Run 46 (old

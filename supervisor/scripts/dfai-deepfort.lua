@@ -309,6 +309,34 @@ local function hurry_jobs(tiles)
     end
 end
 
+local function dig_job_at(x, y, z)
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j.pos.x == x and j.pos.y == y and j.pos.z == z and df.job_type.attrs[j.job_type].type == df.job_type_class.Digging then return true end
+        l = l.next
+    end
+    return false
+end
+
+-- every stone tied to an unbuilt construction lies where a dwarf can walk
+-- from beside the site (DF never fetches one it can't reach, and never
+-- swaps it for another)
+local function stone_reachable(bld, pos)
+    local g = {}
+    for dx = -1, 1 do for dy = -1, 1 do
+        local w = dfhack.maps.getWalkableGroup(xyz2pos(pos.x + dx, pos.y + dy, pos.z))
+        if w ~= 0 then g[w] = true end
+    end end
+    for _, j in ipairs(bld.jobs) do
+        for _, r in ipairs(j.items) do
+            local x, y, z = dfhack.items.getPosition(r.item)
+            if x and not g[dfhack.maps.getWalkableGroup(xyz2pos(x, y, z))] then return false end
+        end
+    end
+    return true
+end
+
 local function step(s)
     urgent = thirsty_fort()
     local pop = #dfhack.units.getCitizens(true)
@@ -386,8 +414,34 @@ local function step(s)
                     local f = dfhack.maps.getTileFlags(k.x, k.y, z)
                     if f.dig ~= DD.DownStair then f.dig = DD.DownStair dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true set_priority(k.x, k.y, z) end
                 elseif z == k.top then
-                    if not dfhack.buildings.findAtTile(xyz2pos(k.x, k.y, z)) then
-                        pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = CT.DownStair, pos = xyz2pos(k.x, k.y, z)})
+                    local pos = xyz2pos(k.x, k.y, z)
+                    local bld = dfhack.buildings.findAtTile(pos)
+                    if a.shape == Sh.FLOOR and a.material ~= df.tiletype_material.CONSTRUCTION then
+                        -- natural floor: carve the stair (a dig, no material).
+                        -- A constructed stair needs a stone, and DF can tie
+                        -- one that lies inside the shaft below: the shaft is
+                        -- only reached through that stair, so nobody fetches
+                        -- it (Chantedink: construction 15888's orthoclase at
+                        -- level 98, the deep fort stuck at '1 of 42' for
+                        -- years). An old unbuilt construction there goes.
+                        if bld and bld:getType() == df.building_type.Construction and bld:getBuildStage() == 0 then
+                            dfhack.buildings.deconstruct(bld)
+                            bld = dfhack.buildings.findAtTile(pos)
+                        end
+                        local f = dfhack.maps.getTileFlags(k.x, k.y, z)
+                        -- (a mark turns into a job and reads No again: never
+                        -- mark it twice, or each pass stacks another job)
+                        if not bld and f.dig ~= DD.DownStair and not dig_job_at(k.x, k.y, z) then
+                            f.dig = DD.DownStair
+                            dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true
+                        end
+                        set_priority(k.x, k.y, z)
+                    elseif not bld then
+                        pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = CT.DownStair, pos = pos})
+                    elseif bld:getType() == df.building_type.Construction and bld:getBuildStage() == 0 and not stone_reachable(bld, pos) then
+                        -- (a constructed floor can't be dug) its stone is out
+                        -- of reach: drop it, the next pass orders it afresh
+                        dfhack.buildings.deconstruct(bld)
                     end
                 elseif a.shape == Sh.WALL then
                     local f = dfhack.maps.getTileFlags(k.x, k.y, z)

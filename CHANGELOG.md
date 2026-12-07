@@ -1,5 +1,6 @@
 # Unreleased
 
+- Deep fort: the stair down to the deep fort is now carved into a natural floor instead of built, and an old stair construction whose stone is stuck out of reach is dropped. One fort's deep fort (hospital by the cavern lake) had waited years at "1 of 42 to go" because its stair's stone lay inside the shaft that stair was meant to open.
 - Wells: a well dug by the well-shaft builder whose shaft fills to the top (water standing on the well and the floor round it) is now taken down and its hole floored over once the water is shallow enough to build on. The fort's own water search also skips df-ai's aqueducts, cisterns and flooded rooms. One such well, sunk into a river-fed channel under a library, drowned 30 dwarves.
 
 - Smelting: a smelt order whose ore lies where no dwarf can walk (a boulder on an unreachable cavern tile) no longer blocks all other smelting. It is put on hold until that ore turns up in reach again, and new smelt orders only pick ore the fort can reach. One stuck magnetite order had kept over 200 boulders of other ores unsmelted for years.
