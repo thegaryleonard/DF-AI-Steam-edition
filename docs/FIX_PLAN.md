@@ -514,6 +514,23 @@ probe that shows it, and what "fixed" looks like.
   citizens in it), deepfort moved on: "digging the deep fort corridor at
   level 77: 0 of 24", 23 tiles marked, a miner on one. Probe: corridor
   N of 24 rising, then "rooms and a well ordered" (hospital first).
+  Run 67 (209-165k): STALLED again at 4 of 24 for half a game year: the
+  carved stair head 16,20,118 had been covered by a CONSTRUCTED floor
+  (blocks, original tile StoneStairD), so the shaft (group 188) was cut off
+  from the fort (216) and no miner could reach the corridor's Dig job. The
+  tile lies in df-ai's "corridor (veinshaft)" (dfai-plan at), whose room
+  fixup floors any open tile it wants as floor; dfai-deepfort had moved on
+  to phase 'dig' and never looked at its stair again. Fix (Lua, deployed):
+  dfai-deepfort registers its stair column, tunnel and corridor with df-ai's
+  keep-open list every pass (`set_keep_open`, as dfai-wellshaft does), checks
+  the whole stair every pass after it is dug (blocked -> back to 'stair',
+  then back to the phase it left, so rooms are never ordered twice; status
+  "stair re-opened N time(s)"), and takes off a constructed floor over the
+  stair head (RemoveConstruction, only when it covered a stair or floor,
+  never twice). Live: removal job taken by a dwarf at once, StoneStairD again
+  within ~2000 ticks, shaft in the fort's group, corridor 4 -> 5 of 24 and a
+  miner on tile 6 a minute later. Probe: "stair re-opened" stays at 1, the
+  corridor keeps rising, then "rooms and a well ordered".
 
 - **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
   deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
@@ -1104,6 +1121,14 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- df-ai Plan::fixup_open (floors every open tile in its corridors) vs
+  helper scripts that carve stairs through a df-ai corridor: the deep
+  fort's stair head was floored over and its 24-tile corridor stalled at 4
+  for half a game year (run 67). Hand-off: the helper lists its tiles with
+  `set_keep_open` every pass (dfai-wellshaft, dfai-deepfort). Not yet
+  checked for the same: dfai-deep-dig, dfai-ore-scrub, dfai-digboost,
+  dfai-watchpost, dfai-gateturret (they carve stairs, no keep-open list).
 
 - population_military shared-barracks fallback + assign_barrack_squad's
   range fallback (Sleep right on a shared zone) vs Plan bedrooms and

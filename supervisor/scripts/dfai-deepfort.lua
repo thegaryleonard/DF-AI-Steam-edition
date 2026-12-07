@@ -337,8 +337,53 @@ local function stone_reachable(bld, pos)
     return true
 end
 
+-- tell df-ai to leave our stair column, its tunnel and the corridor alone.
+-- The stair head sits in a df-ai corridor (in_room lets corridors through),
+-- and df-ai's room fixup floors any open tile its corridor wants as floor:
+-- at Chantedink the carved stair head was covered with a constructed floor
+-- (blocks) after the first 4 corridor tiles, and the deep fort, already in
+-- its 'dig' phase, never looked at its stair again. Re-sent every pass
+-- (df-ai keeps the list only in memory), the same hand-off dfai-wellshaft
+-- uses.
+local function keep_open(site)
+    local okp, ai = pcall(require, 'plugins.df-ai')
+    if not okp or not ai.set_keep_open then return end
+    if not site then pcall(ai.set_keep_open, KEY, '') return end
+    local c, k, t = site.corridor, site.sink, {}
+    if k then
+        for z = k.top, c.z, -1 do t[#t + 1] = ('%d,%d,%d'):format(k.x, k.y, z) end
+        for _, p in ipairs(k.path or {}) do t[#t + 1] = ('%d,%d,%d'):format(p[1], p[2], k.top) end
+    end
+    t[#t + 1] = ('%d,%d,%d'):format(c.x, c.y, c.z)
+    for _, p in ipairs(corridor_tiles(c)) do t[#t + 1] = ('%d,%d,%d'):format(p[1], p[2], c.z) end
+    pcall(ai.set_keep_open, KEY, table.concat(t, ';'))
+end
+
+-- the sunk stair still goes all the way down (checked after it was dug)
+local function stair_whole(site)
+    local k, c = site.sink, site.corridor
+    if not k then return true end
+    for z = k.top, c.z, -1 do
+        local a = attrs(k.x, k.y, z)
+        local want = (z == k.top and Sh.STAIR_DOWN) or (z == c.z and Sh.STAIR_UP) or Sh.STAIR_UPDOWN
+        if not a or a.shape ~= want then return false, z end
+    end
+    return true
+end
+
+local function removing(pos)
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j.job_type == df.job_type.RemoveConstruction and j.pos.x == pos.x and j.pos.y == pos.y and j.pos.z == pos.z then return true end
+        l = l.next
+    end
+    return false
+end
+
 local function step(s)
     urgent = thirsty_fort()
+    keep_open(s.site)
     local pop = #dfhack.units.getCitizens(true)
     local now = df.global.cur_year * 403200 + df.global.cur_year_tick
     -- a deep fort planned over a dry cavern: look again for one over a lake
@@ -436,6 +481,20 @@ local function step(s)
                             dfhack.maps.getTileBlock(k.x, k.y, z).flags.designated = true
                         end
                         set_priority(k.x, k.y, z)
+                    elseif not bld and a.material == df.tiletype_material.CONSTRUCTION and a.shape == Sh.FLOOR then
+                        -- someone floored over the stair head (a constructed
+                        -- floor can't take a stair): remove it, which brings
+                        -- back the tile it covered (our carved stair, or the
+                        -- floor to carve). Only when it covered a stair or a
+                        -- floor, never a hole.
+                        local con = df.construction.find(pos)
+                        local orig = con and df.tiletype.attrs[con.original_tile].shape
+                        if orig == Sh.STAIR_DOWN or orig == Sh.STAIR_UPDOWN or orig == Sh.FLOOR then
+                            if not removing(pos) then
+                                dfhack.constructions.designateRemove(pos)
+                                s.reopened = (s.reopened or 0) + 1
+                            end
+                        end
                     elseif not bld then
                         pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = CT.DownStair, pos = pos})
                     elseif bld:getType() == df.building_type.Construction and bld:getBuildStage() == 0 and not stone_reachable(bld, pos) then
@@ -457,7 +516,18 @@ local function step(s)
                 k.path and #k.path > 0 and (' (and a ' .. #k.path .. '-tile tunnel to it)') or '', left, k.top - c.z + 1 + #(k.path or {}), c.z, site.lake and ' lake' or '', site.cavern)
             return
         end
-        site.phase = 'dig'
+        -- (back to where it was if the stair had to be re-opened: a
+        -- finished corridor must not order its rooms twice)
+        site.phase, site.after = site.after or 'dig', nil
+    end
+    if site.phase ~= 'stair' and site.sink then
+        local whole, bad = stair_whole(site)
+        if not whole then
+            site.after, site.phase = site.phase, 'stair'
+            s.stair_broke = (s.stair_broke or 0) + 1
+            s.last = ('the stair down to the deep fort is blocked at level %d: opening it again'):format(bad)
+            return
+        end
     end
     if site.phase == 'dig' then
         local n = dug(c)
@@ -491,7 +561,7 @@ end
 
 function status()
     local s = load()
-    return 'deep fort: ' .. (s.last or 'idle') .. (s.relook and ('; looking for a lake: ' .. s.relook) or '') .. (s.find and ('; dry run: ' .. s.find) or '')
+    return 'deep fort: ' .. (s.last or 'idle') .. ((s.stair_broke or 0) > 0 and ('; stair re-opened %d time(s)'):format(s.stair_broke) or '') .. (s.relook and ('; looking for a lake: ' .. s.relook) or '') .. (s.find and ('; dry run: ' .. s.find) or '')
 end
 
 if dfhack_flags.module then return end
