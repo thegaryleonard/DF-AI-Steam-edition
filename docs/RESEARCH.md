@@ -84,3 +84,4 @@ facts.
   never came home with gui/gm-editor; the unit "was listed as being
   assigned to an army still". Lead only; not verified.
 
+- 2026-12-06 Fertilizing a farm plot takes floor(plot_size/4)+1 potash (DF keeps it as building max_fertilization; current_fertilization counts units applied). https://dwarffortresswiki.org/index.php/Farming#Yield_and_fertilization - verified on our fort yes (9-tile plots read max 3).
