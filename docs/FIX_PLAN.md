@@ -32,6 +32,16 @@ probe that shows it, and what "fixed" looks like.
    any well whose own tile holds water; (b) floodguard reports an
    overflowing well (water on its tile, 4+ under it). Live fort: owner Q9.
    Probe: own-civ DROWN deaths and hall max depth after any change.
+   Run 58 (205-117k): 1 more own-civ DROWN, Ushrir Tadetur (Engineer)
+   205-t13100, body 15,25,167 (same channel): 20 in 202-205. Builder found:
+   dfai-wellshaft (site data `done` = 12,31,170), not df-ai's plan. Its
+   find_site sank the shaft from a floor inside df-ai's planned LIBRARY
+   ("location (library)", the MeetingHall zone is the library's) through
+   2 rock levels into the cistern AQUEDUCT (12,31,167 = "corridor
+   (aqueduct)"; the 7x7 water test passed with exactly 12 aqueduct tiles):
+   river-fed water under pressure, so the shaft stays 7/7 to the floor.
+   Generic part fixed -> Waiting "Well builders sank into df-ai's own
+   water". This fort's well stays (owner Q9 open); live part stays here.
 
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
@@ -507,6 +517,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Well builders sank into df-ai's own water (run 58, from Open 25; Lua
+  deployed).** dfai-wellshaft find_site took any 4+ water with 12 wet tiles
+  in a 7x7 and any walkable floor: at Chantedink it put well 19834 in the
+  planned library (12,31,170) over a shaft into the river-fed cistern
+  aqueduct, which fills the shaft to the top and floods the room (Open
+  25). Fix: the water and the air above it must lie in no df-ai planned
+  room (`natural_water`), and the well and stairhead tiles must not be in a
+  planned room other than a plain corridor or a hospital, nor in a dining
+  or meeting zone that isn't a hospital's (`well_floor_ok`);
+  dfai-fort-health's shallow-lake well skips water in planned rooms too.
+  `dfai-wellshaft check X Y TOP WZ` prints the verdict. Live (deployed
+  205-117k): check 12 31 170 167 -> natural water false (aqueduct), floor
+  false (library); check 13 31 170 166 -> water false (reserve cistern);
+  find_site over x10-14 ran in 0.06 s, no site; both loops restarted.
+  Probe: the next well shaft a fort plans (`dfai-wellshaft` status "a well
+  shaft is planned at ..."): `dfai-wellshaft check` on it is true/true, and
+  no water on the well's floor once built.
 
 - **Items lying in deep water drew dwarves to drown (run 57: the forbid
   holds - 399 held, 0 unforbidden wet items - but it did NOT stop the

@@ -145,7 +145,13 @@ local function box()
     if not cit then return nil end
     local e = ANCHOR or SURF.entrance() or cit.pos
     local mx, my = dfhack.maps.getTileSize()
-    return {e = {x = e.x, y = e.y, z = e.z}, x1 = math.max(2, e.x - 50), x2 = math.min(mx - 3, e.x + 50), hosp = hospitals()}
+    local hosp_loc = {}
+    pcall(function()
+        for _, ab in ipairs(df.global.plotinfo.main.fortress_site.buildings) do
+            if ab:getType() == df.abstract_building_type.HOSPITAL then hosp_loc[ab.id] = true end
+        end
+    end)
+    return {e = {x = e.x, y = e.y, z = e.z}, x1 = math.max(2, e.x - 50), x2 = math.min(mx - 3, e.x + 50), hosp = hospitals(), hosp_loc = hosp_loc}
 end
 
 -- how far a well at x,y,z is from the nearest hospital (tiles, a level
@@ -157,6 +163,35 @@ local function hosp_dist(bx, x, y, z)
         if d < best then best = d end
     end
     return best
+end
+
+-- The water must be nature's (a lake, a cavern pool), never df-ai's own
+-- aqueduct or cistern: those are fed from a river and stand under its
+-- pressure, so an open shaft into one fills to the top and spills over the
+-- well. Chantedink's shaft went into the cistern aqueduct under a library
+-- (its 7x7 "real body of water" test passed with 12 aqueduct tiles); the
+-- floor stood 2-5 deep around the well and 20 dwarves drowned in 202-205.
+local function natural_water(x, y, wz, zair)
+    return not PLAN.planned_column(x, y, wz, zair)
+end
+
+-- The well's own floor (and its stairhead): not a room df-ai planned for
+-- something else (dwarves eat, sit and leave seeds in libraries and dining
+-- halls) and not a dining or meeting zone; a plain corridor or a hospital
+-- (the patients need the water) is fine. Owner, RALPH Q9.
+local function well_floor_ok(bx, x, y, z)
+    local d = PLAN.planned_room_at(x, y, x, y, z)
+    if d and not ((d:find('^corridor') and not d:find('aqueduct')) or d:find('^location %(hospital%)')) then
+        return false
+    end
+    for _, zn in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
+        if zn.z == z and zn.x1 <= x and zn.x2 >= x and zn.y1 <= y and zn.y2 >= y
+            and (zn.type == df.civzone_type.DiningHall or zn.type == df.civzone_type.MeetingHall)
+            and not (zn.location_id ~= -1 and bx.hosp_loc and bx.hosp_loc[zn.location_id]) then
+            return false
+        end
+    end
+    return true
 end
 
 -- how deep a shaft may go. A well works over water any distance below, as
@@ -190,11 +225,11 @@ function find_site(xa, xb, best)
                             local f = dfhack.maps.getTileFlags(x + dx, y + dy, wz)
                             if f and f.flow_size >= 3 and not f.liquid_type then n = n + 1 end
                         end end
-                        if n >= 12 then
+                        if n >= 12 and natural_water(x, y, wz, top - rocks - 1) and well_floor_ok(bx, x, y, top) then
                             local zlo = top - rocks   -- lowest rock level of the shaft
                             for _, d in ipairs(D4) do
                                 local sx, sy = x + d[1], y + d[2]
-                                if fort_floor(sx, sy, top) and sealed(x, y, sx, sy, zlo, top - 1)
+                                if fort_floor(sx, sy, top) and well_floor_ok(bx, sx, sy, top) and sealed(x, y, sx, sy, zlo, top - 1)
                                     -- not through rooms df-ai has planned on the levels below
                                     and not PLAN.planned_column(x, y, zlo, top - 1) and not PLAN.planned_column(sx, sy, zlo, top - 1) then
                                     -- someone can still reach the well, and the stairhead, once walled
@@ -546,6 +581,15 @@ elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', function() local s = load() s.looked = nil save(s) tick() end)
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
     print('well shaft: checking on the next tick')
+elseif cmd == 'check' then
+    -- dfai-wellshaft check X Y TOP WZ: would the rules take a well at X,Y,TOP over water at WZ?
+    local a = {...}
+    local x, y, top, wz = tonumber(a[2]), tonumber(a[3]), tonumber(a[4]), tonumber(a[5])
+    if not wz then print('dfai-wellshaft check X Y TOP WZ') return end
+    local bx = box()
+    print(('natural water: %s (%s); well floor ok: %s (%s)'):format(tostring(natural_water(x, y, wz, top - 1)),
+        tostring(PLAN.planned_column(x, y, wz, top - 1) or 'nothing planned'), tostring(well_floor_ok(bx, x, y, top)),
+        tostring(PLAN.planned_room_at(x, y, x, y, top) or 'nothing planned')))
 elseif cmd == 'find' then
     local w = working_well()
     if w then print(('a well already reaches water: %d,%d level %d'):format(w.x1, w.y1, w.z)) end

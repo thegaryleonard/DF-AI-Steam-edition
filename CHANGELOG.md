@@ -1,5 +1,6 @@
 # Unreleased
 
+- Well shafts are no longer dug into df-ai's own aqueduct or cistern (river-fed water rose through the well and flooded the room around it) or from inside libraries, dining or meeting rooms.
 - Water safety: loose items lying in deep water (drowned dwarves' gear, food, flasks) are now forbidden so nobody is sent to fetch, eat or bury them at the water's edge, and df-ai's yearly "unforbid everything" leaves them alone. They are released once their tile is dry.
 - Farming: plots are set to fertilize only as far as the potash in stock covers them (a plot needs about one potash per four tiles), instead of every plot at once whenever five potash turned up, which had farmers cancelling "Fertilize field: Needs potash" hundreds of times.
 - Water safety: while the fort has drink in stock, squads now fill their flasks with any drink from the barrels instead of water. With the fort's wells dry, soldiers fetching flask water went for open water and drowned.

@@ -392,6 +392,7 @@ local function check_water(out)
     local mx, my, mz = dfhack.maps.getTileSize()
     local best, well
     local cg = dfhack.maps.getWalkableGroup(cit.pos)
+    local okP, PLAN = pcall(reqscript, 'dfai-plan')
     for z = math.min(mz - 1, e.z + 10), math.max(0, e.z - 90), -1 do
         for x = 1, mx - 2, 3 do
             for y = 1, my - 2, 3 do
@@ -409,7 +410,9 @@ local function check_water(out)
                     -- no shore (a lake down in a hollow): a well over it, on
                     -- open space 1-4 levels up beside ground the fort walks
                     -- (Fortresstome's cavern lake lay 2 levels below its floor)
-                    if not best and (not well or d < well.d) then
+                    -- never over df-ai's own aqueduct or cistern: river-fed, under
+                    -- pressure, it rises through the well (dfai-wellshaft, Q9)
+                    if not best and (not well or d < well.d) and not (okP and PLAN.planned_column(x, y, z, z + 4)) then
                         for zq = z + 1, z + 4 do
                             local a = df.tiletype.attrs[dfhack.maps.getTileType(x, y, zq)]
                             if not a or a.shape ~= df.tiletype_shape.EMPTY then break end

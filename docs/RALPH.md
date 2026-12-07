@@ -52,6 +52,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   or leaves seeds there, and keep the well. For new forts I'll stop well
   builders from putting wells in dining or meeting rooms, or over water
   that rises. Meanwhile (a), and I'll build the new-fort rule.
+  Run 58 update: one more drowned there (20 since 202). The room is the
+  library's reading hall (it has tables and chairs), and the well was dug
+  by our own well-digger, which sank it into the cistern's feed tunnel.
+  The new-fort rule is in: well-diggers now refuse df-ai's own water and
+  libraries, dining and meeting rooms. This fort's well is unchanged.
   Answer:
 
 ### Answered
