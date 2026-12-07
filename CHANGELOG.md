@@ -1,5 +1,7 @@
 # Unreleased
 
+- Wells: a well dug by the well-shaft builder whose shaft fills to the top (water standing on the well and the floor round it) is now taken down and its hole floored over once the water is shallow enough to build on. The fort's own water search also skips df-ai's aqueducts, cisterns and flooded rooms. One such well, sunk into a river-fed channel under a library, drowned 30 dwarves.
+
 - Smelting: a smelt order whose ore lies where no dwarf can walk (a boulder on an unreachable cavern tile) no longer blocks all other smelting. It is put on hold until that ore turns up in reach again, and new smelt orders only pick ore the fort can reach. One stuck magnetite order had kept over 200 boulders of other ores unsmelted for years.
 
 - Military: every barracks room now gets both its Barracks zone and its archery range, stacked on the same tiles. Whichever piece of furniture was built first used to decide the room, so half the barracks were only archery ranges whose squads could not sleep in their own beds, and the rest had no range. Older forts get the missing zone added once.

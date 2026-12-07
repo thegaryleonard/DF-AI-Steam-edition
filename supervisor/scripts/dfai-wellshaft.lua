@@ -18,6 +18,8 @@
 -- nothing but the air over the lake. Shallow lakes (open space 1-4 levels
 -- under the floor) are dfai-fort-health's job: it builds the well directly.
 --   dfai-wellshaft start | status | find (dry run) | now
+-- A well of ours that overflows (water on its own tile and round it) is
+-- taken down and its hole floored once the water allows (owner, RALPH Q9).
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -487,10 +489,121 @@ function keep_open(p)
     pcall(ai.set_keep_open, KEY, table.concat(t, ';'))
 end
 
+-- A well of ours whose shaft fills to the top: water stands on the well's
+-- own tile and on the floor round it. The water under it is under pressure
+-- (a river-fed channel), so it spills over the room; dwarves crowd the well
+-- to drink and fetch water and fall into the shaft (Chantedink: 30 drowned
+-- at the bottom of one in 202-207). Owner (RALPH Q9): take it down, and floor
+-- the hole once the water lets a floor be built. A finished well this script
+-- built counts as overflowing after 3 wet passes in a row (1200 ticks each).
+local function overflowing(x, y, z)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if not f or f.liquid_type or f.flow_size < 1 then return false end
+    local wet = 0
+    for dx = -1, 1 do for dy = -1, 1 do
+        if dx ~= 0 or dy ~= 0 then
+            local g = dfhack.maps.getTileFlags(x + dx, y + dy, z)
+            if g and not g.liquid_type and g.flow_size >= 1 then wet = wet + 1 end
+        end
+    end end
+    return wet >= 2
+end
+
+local function unit_near(x, y, z)
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and u.pos.z == z and math.abs(u.pos.x - x) <= 1 and math.abs(u.pos.y - y) <= 1 then return u end
+    end
+end
+
+-- a floor job is ordered only while the hole holds this much water or less
+-- (DF refuses to build on a submerged site)
+-- (Chantedink: one try at 1-2/7 was refused, the next at 1/7 was taken)
+FLOOR_MAX_WATER = 1
+
+local function retire_step(s)
+    local r = s.retire
+    local pos = xyz2pos(r.x, r.y, r.z)
+    local b = dfhack.buildings.findAtTile(pos)
+    if b and b:getType() == df.building_type.Well then
+        for _, j in ipairs(b.jobs) do
+            if j.job_type == df.job_type.DestroyBuilding then
+                j.flags.do_now = true
+                r.last = ('taking down the overflowing well at %d,%d level %d'):format(r.x, r.y, r.z)
+                return
+            end
+        end
+        -- checked in the same tick as the order
+        if unit_near(r.x, r.y, r.z) then r.last = 'the overflowing well is to come down; someone stands at it' return end
+        dfhack.buildings.deconstruct(b)
+        r.last = ('ordered the overflowing well at %d,%d level %d taken down'):format(r.x, r.y, r.z)
+        print('[wellshaft] ' .. r.last)
+        return
+    end
+    -- the well is gone: the fort no longer has a well of ours (a new shaft
+    -- may be planned, by the rules that keep wells off df-ai's own water)
+    if s.done and (s.done.well == r.well or (s.done.x == r.x and s.done.y == r.y and s.done.top == r.z)) then
+        s.done = nil
+        print(('[wellshaft] the overflowing well at %d,%d level %d is down'):format(r.x, r.y, r.z))
+    end
+    local a = attrs(r.x, r.y, r.z)
+    if a and a.shape == Sh.FLOOR then
+        s.retire = nil
+        s.last = ('the overflowing well\'s hole at %d,%d level %d is floored over'):format(r.x, r.y, r.z)
+        print('[wellshaft] ' .. s.last)
+        return
+    end
+    if b and b:getType() == df.building_type.Construction then
+        local why = 'waiting for a builder'
+        for _, j in ipairs(b.jobs) do
+            j.flags.do_now = true
+            if j.flags.suspend then why = 'the job is suspended (water on the site)' end
+        end
+        r.last = ('flooring the old well hole at %d,%d level %d: %s'):format(r.x, r.y, r.z, why)
+        return
+    end
+    if b then r.last = 'the old well hole has another building on it' return end
+    local f = dfhack.maps.getTileFlags(r.x, r.y, r.z)
+    if f and f.flow_size > FLOOR_MAX_WATER then
+        r.last = ('the old well is down; its hole at %d,%d level %d holds %d/7 water, floored once it drops to %d'):format(r.x, r.y, r.z, f.flow_size, FLOOR_MAX_WATER)
+        return
+    end
+    if unit_near(r.x, r.y, r.z) then r.last = 'the old well hole is to be floored; someone stands beside it' return end
+    -- constructBuilding returns nil (no error) when the site won't take it
+    local ok, fl, err = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Floor, pos = pos})
+    r.last = (ok and fl) and ('floor ordered over the old well hole at %d,%d level %d'):format(r.x, r.y, r.z)
+        or ('the game would not take a floor over the old well hole (%d/7 water): %s; trying again next pass'):format(f and f.flow_size or -1, tostring(ok and err or fl))
+    print('[wellshaft] ' .. r.last)
+end
+
+local function check_retire(s)
+    local d = s.done
+    if not s.retire and d and d.well then
+        local b = df.building.find(d.well)
+        if b and b:getType() == df.building_type.Well and b:getBuildStage() >= b:getMaxBuildStage() and overflowing(d.x, d.y, d.top) then
+            -- passes at least 1000 ticks apart (a restart runs the loop at once,
+            -- and `now` once more)
+            local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+            if not s.wet_at or now - s.wet_at >= 1000 or now < s.wet_at then
+                s.wet = (s.wet or 0) + 1
+                s.wet_at = now
+            end
+            if s.wet >= 3 then
+                s.retire = {x = d.x, y = d.y, z = d.top, well = d.well}
+                s.wet, s.wet_at = nil, nil
+                dfhack.gui.showAnnouncement('The well overflows: water rises through it onto the floor. It is coming down.', COLOR_LIGHTCYAN, true)
+            end
+        else
+            s.wet, s.wet_at = nil, nil
+        end
+    end
+    if s.retire then retire_step(s) end
+end
+
 local function tick()
     if df.global.gamemode ~= df.game_mode.DWARF or not dfhack.isMapLoaded() then return end
     local s = load()
     local ok, err = pcall(function()
+        check_retire(s)
         if not s.current and s.want_at then
             -- a well asked for somewhere else (dfai-deepfort): plan it there
             local a = s.want_at
@@ -569,7 +682,7 @@ end
 
 function status()
     local s = load()
-    return 'well shaft: ' .. (s.last or 'idle')
+    return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
 end
 
 if dfhack_flags.module then return end

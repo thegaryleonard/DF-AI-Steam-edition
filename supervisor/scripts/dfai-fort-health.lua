@@ -397,7 +397,10 @@ local function check_water(out)
         for x = 1, mx - 2, 3 do
             for y = 1, my - 2, 3 do
                 local f = dfhack.maps.getTileFlags(x, y, z)
-                if f and not f.hidden and f.flow_size >= 4 and not f.liquid_type then
+                -- not df-ai's own water (aqueduct, cistern) nor a flooded room: a
+                -- water zone or well there sends drinkers into a drowning hall (Q9)
+                if f and not f.hidden and f.flow_size >= 4 and not f.liquid_type
+                    and not (okP and PLAN.planned_room_at(x, y, x, y, z)) then
                     -- a shore tile beside it that a citizen can reach
                     local d = math.abs(x - e.x) + math.abs(y - e.y) + 3 * math.abs(z - e.z)
                     for dx = -1, 1 do for dy = -1, 1 do

@@ -7,59 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-25. **Dwarves drown from a flooded dining hall around a well over the
-   pressurised reserve cistern (run 57; replaces the tap theory of item 23).**
-   Chantedink 204: 3 more own-civ DROWN after the run-56 wet-item forbid
-   (Uvash t203121, Lokum t262035, Bomrek t263369; bodies 15,16-20,167):
-   19 in 202-204. Their "Dangerous terrain" cancels were Eat, Plant seeds,
-   Give water. A 25-tick watcher (31000 ticks) saw 0 citizens at the cistern
-   tap, but ~25 citizens crossing MeetingHall zone 13754 (2..12,24..34,170)
-   with water 1-2 underfoot: eating at its tables (Eat@6,24,170), planters
-   taking seeds from its chairs, GiveWater filling buckets at well 19834
-   (12,31,170). That well (built ~201-08, by a Lua well builder, not in df-ai's
-   plan; drownings began 201-11-01 after 4 dry game years) stands over the
-   open column 12,31,167-169 (7/7) into the reserve cistern (10..14,28..34,166),
-   which the aqueduct row 7..15,31,167 joins to the x15 channel where every
-   body lies. Water rises through the well: hall max depth sampled every 50
-   ticks was 2 (1x), 3 (17x), 4 (5x), 5 (1x). The floodguard door lock can't
-   seal it: the hall has an open stair (13,26,170) in its wall besides doors
-   13,28 and 13,30, and its 1000-tick door pass reads only the door's own
-   neighbours. Root: the reserve can't be shut (inlet floodgate 8,31,166
-   jammed, Open 24), and no well builder checks whether the water under it
-   is pressurised or whether the spot is a dining/meeting room. Generic fix
-   ideas (next runs): (a) C++ tavern_well_hazard and the Lua well builders
-   (dfai-wellshaft, dfai-fort-health) also refuse dining/meeting rooms and
-   any well whose own tile holds water; (b) floodguard reports an
-   overflowing well (water on its tile, 4+ under it). Live fort: owner Q9.
-   Probe: own-civ DROWN deaths and hall max depth after any change.
-   Run 58 (205-117k): 1 more own-civ DROWN, Ushrir Tadetur (Engineer)
-   205-t13100, body 15,25,167 (same channel): 20 in 202-205. Builder found:
-   dfai-wellshaft (site data `done` = 12,31,170), not df-ai's plan. Its
-   find_site sank the shaft from a floor inside df-ai's planned LIBRARY
-   ("location (library)", the MeetingHall zone is the library's) through
-   2 rock levels into the cistern AQUEDUCT (12,31,167 = "corridor
-   (aqueduct)"; the 7x7 water test passed with exactly 12 aqueduct tiles):
-   river-fed water under pressure, so the shaft stays 7/7 to the floor.
-   Generic part fixed -> Waiting "Well builders sank into df-ai's own
-   water". This fort's well stays (owner Q9 open); live part stays here.
-   Run 59 (205-310k): 2 more own-civ DROWN in the same channel, Litast
-   Onshenkeskal (Doctor) 205-t234160 body 15,26,167 and Fath Kolvathsith
-   (Engineer) 205-t278491 body 15,21,167; BOTH cancelled "Plant seeds:
-   Dangerous terrain" first (the library hall: seeds on its chairs). 22 in
-   202-205. Dangerous-terrain cancels in the last 60000 gamelog lines:
-   Plant seeds 4, Eat 2, Give water 1, Drink 1.
-   Run 60 (206-70k): 2 more own-civ DROWN in the same channel, Alath
-   Astelstakud (Farmer) 205-t348835 body 15,22,167 and Olon Ginetineth
-   (Planter) 205-t357330 body 15,24,167, Olon after "Eat: Dangerous
-   terrain": 24 in 202-205. Q9 still unanswered.
-   Run 62 (207-25k): 3 more own-civ DROWN, Urist Keskalcatten (Farmer)
-   206-t320635, Edem Kubukalath (Bone Carver) 206-t391247, Ustuth
-   Emetdodok (Engineer) 206-t402970, ALL bodies at 12,31,167 = the bottom of
-   the well 19834 shaft (12,31,168-169 open, 7/7). 27 in 202-206.
-   Run 63 (207-205k): 1 more, Morul Iridmuthkat (Engineer) 207-t138020,
-   body 12,31,167 again (4 bodies at the shaft bottom): 28 in 202-207.
-   Owner pinged once about Q9 (1/3 today).
-
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
    jammed-inlet check ("keeping the outlet shut", logged 192-10-04,
@@ -538,6 +485,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Overflowing well drowned dwarves in the library hall (was Open 25; run
+  64, owner Q9 answer b; Lua deployed).** Chantedink: well 19834
+  (12,31,170, dug by dfai-wellshaft into the river-fed cistern aqueduct)
+  stood in 1-5 water with 2-4 on its own tile; 30 own-civ DROWN since 202,
+  the last 6 bodies at the shaft bottom 12,31,167 (Nish 207-t260430, Logem
+  207-t341440 since run 63). Fix (dfai-wellshaft check_retire/retire_step):
+  a finished well of its own with water on the well tile and 2+ wet
+  neighbours on 3 passes >= 1000 ticks apart is taken down (DestroyBuilding,
+  nobody within 1 tile in the same tick), s.done cleared, then a
+  constructed floor is ordered when the hole holds <= 1/7 water (nobody
+  beside it). Also dfai-fort-health's water search skips 4+ water in a
+  planned room (aqueduct/cistern/flooded room). Live: well gone by the
+  next check (~30 s later), floor 20091 ordered at 1/7 and built
+  (12,31,170 ConstructedFloor at 207-t384720); hall z170 x2-12 y24-34 then
+  119 wet tiles, sum 168, max 2. No other well reaches lasting water;
+  wellshaft finds no new site. Probe: hall wet sum/max falling, 0 own-civ
+  DROWN at x12-15 z167 for a game year (6 in 207 before), Give water
+  "No water source" cancels (the fort lost its only working well).
 
 - **A smelt order with its ore out of reach blocked all smelting (run 63;
   C++ built with runs 60-62, NOT swapped; window after ~09:33

@@ -37,37 +37,18 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q9** I was wrong about where Chantedink's dwarves drown (19 since 202,
-  3 more this year). It isn't the brook tap: I watched it for a long stretch
-  and nobody went near it. It's the dining hall on the level above the
-  water reserve. A well there sits over the full reserve, the reserve is
-  under river pressure (its inlet gate is jammed, so it can't be shut), and
-  water comes up through the well: the hall floor stands 2-5 deep, 4 or
-  more about a quarter of the time. Dwarves eat there, planters take seeds
-  off its chairs, and the hospital fetches water from that well. I can't
-  lock the room (an open staircase in its wall). Options: (a) leave it;
-  (b) take that well down and close its hole once the water lets me build
-  there. It's the fort's only working well, so patients would get water
-  from the brook instead. (c) Shut the room's dining zone so nobody eats
-  or leaves seeds there, and keep the well. For new forts I'll stop well
-  builders from putting wells in dining or meeting rooms, or over water
-  that rises. Meanwhile (a), and I'll build the new-fort rule.
-  Run 58 update: one more drowned there (20 since 202). The room is the
-  library's reading hall (it has tables and chairs), and the well was dug
-  by our own well-digger, which sank it into the cistern's feed tunnel.
-  The new-fort rule is in: well-diggers now refuse df-ai's own water and
-  libraries, dining and meeting rooms. This fort's well is unchanged.
-  Run 59 update: two more drowned (22 since 202), both right after giving
-  up on planting seeds in that hall, which points at the same room.
-  Run 60 update: two more drowned in the same channel (24 since 202).
-  Run 62 update: three more drowned late in 206 (27 since 202), and all
-  three bodies lie right under that well (in its shaft at the bottom),
-  which points at the well even more clearly than before.
-  Run 63 update: one more (28 since 202), body at the bottom of the same
-  well shaft. I sent you one Discord ping about this question.
-  Answer:
-
 ### Answered
+
+- **Q9** (the library hall well over the pressurised water reserve, 28
+  drowned since 202: leave it / take the well down and floor its hole /
+  shut the dining zone?) Answer: b
+  Run 64: done in the code, for every fort: the well-shaft builder now
+  takes down any well of its own whose shaft fills to the top (water on the
+  well and round it), then floors the hole once only 1/7 water stands in
+  it. At Chantedink the well came down at once (two more had drowned there
+  since run 63: 30 since 202). The floor over the hole was built a few minutes later; the hall floor then held at most 2/7.
+  No other well there reaches lasting water now, and no new shaft site
+  passes the well rules.
 
 - **Q7** 16 of the fort's 18 militia captains have been stuck in a game
   loop for years: the game keeps saying "<captain> has returned" every few
