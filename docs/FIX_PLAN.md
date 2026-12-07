@@ -7,6 +7,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+25. **Dwarves drown from a flooded dining hall around a well over the
+   pressurised reserve cistern (run 57; replaces the tap theory of item 23).**
+   Chantedink 204: 3 more own-civ DROWN after the run-56 wet-item forbid
+   (Uvash t203121, Lokum t262035, Bomrek t263369; bodies 15,16-20,167):
+   19 in 202-204. Their "Dangerous terrain" cancels were Eat, Plant seeds,
+   Give water. A 25-tick watcher (31000 ticks) saw 0 citizens at the cistern
+   tap, but ~25 citizens crossing MeetingHall zone 13754 (2..12,24..34,170)
+   with water 1-2 underfoot: eating at its tables (Eat@6,24,170), planters
+   taking seeds from its chairs, GiveWater filling buckets at well 19834
+   (12,31,170). That well (built ~201-08, by a Lua well builder, not in df-ai's
+   plan; drownings began 201-11-01 after 4 dry game years) stands over the
+   open column 12,31,167-169 (7/7) into the reserve cistern (10..14,28..34,166),
+   which the aqueduct row 7..15,31,167 joins to the x15 channel where every
+   body lies. Water rises through the well: hall max depth sampled every 50
+   ticks was 2 (1x), 3 (17x), 4 (5x), 5 (1x). The floodguard door lock can't
+   seal it: the hall has an open stair (13,26,170) in its wall besides doors
+   13,28 and 13,30, and its 1000-tick door pass reads only the door's own
+   neighbours. Root: the reserve can't be shut (inlet floodgate 8,31,166
+   jammed, Open 24), and no well builder checks whether the water under it
+   is pressurised or whether the spot is a dining/meeting room. Generic fix
+   ideas (next runs): (a) C++ tavern_well_hazard and the Lua well builders
+   (dfai-wellshaft, dfai-fort-health) also refuse dining/meeting rooms and
+   any well whose own tile holds water; (b) floodguard reports an
+   overflowing well (water on its tile, 4+ under it). Live fort: owner Q9.
+   Probe: own-civ DROWN deaths and hall max depth after any change.
+
 24. **The main cistern never refills while its inlet is jammed (run 53,
    system conflict, C++).** plan_cistern monitor_cistern returns at the
    jammed-inlet check ("keeping the outlet shut", logged 192-10-04,
@@ -482,7 +508,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Items lying in deep water drew dwarves to drown (run 56; Lua deployed,
+- **Items lying in deep water drew dwarves to drown (run 57: the forbid
+  holds - 399 held, 0 unforbidden wet items - but it did NOT stop the
+  drownings: 3 more after it; the route is the dining hall well, Open 25.
+  Keep for the yearly-unforbid line after the swap, then Done as a cleanup).**
+  Was: (run 56; Lua deployed,
   C++ built md5 ffe74ea4 NOT swapped, swap with the potash fix after ~03:31).**
   Chantedink 204 (to t124k): 4 more own-civ DROWN in the aqueduct channel
   (Mosus t51125, Unib t107590, Mestthos t113840, Fikod t119051; z167

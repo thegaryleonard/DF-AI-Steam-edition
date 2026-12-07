@@ -37,7 +37,22 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q9** I was wrong about where Chantedink's dwarves drown (19 since 202,
+  3 more this year). It isn't the brook tap: I watched it for a long stretch
+  and nobody went near it. It's the dining hall on the level above the
+  water reserve. A well there sits over the full reserve, the reserve is
+  under river pressure (its inlet gate is jammed, so it can't be shut), and
+  water comes up through the well: the hall floor stands 2-5 deep, 4 or
+  more about a quarter of the time. Dwarves eat there, planters take seeds
+  off its chairs, and the hospital fetches water from that well. I can't
+  lock the room (an open staircase in its wall). Options: (a) leave it;
+  (b) take that well down and close its hole once the water lets me build
+  there. It's the fort's only working well, so patients would get water
+  from the brook instead. (c) Shut the room's dining zone so nobody eats
+  or leaves seeds there, and keep the well. For new forts I'll stop well
+  builders from putting wells in dining or meeting rooms, or over water
+  that rises. Meanwhile (a), and I'll build the new-fort rule.
+  Answer:
 
 ### Answered
 
