@@ -45,8 +45,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Run 64: done in the code, for every fort: the well-shaft builder now
   takes down any well of its own whose shaft fills to the top (water on the
   well and round it), then floors the hole once only 1/7 water stands in
-  it. At Chantedink the well came down at once (two more had drowned there
-  since run 63: 30 since 202). The floor over the hole was built a few minutes later; the hall floor then held at most 2/7.
+  it. At Chantedink the well came down at once (three more had drowned there
+  since run 63, the last within a minute of the removal: 31 since 202). The floor over the hole was built a few minutes later; the hall floor then held at most 2/7.
   No other well there reaches lasting water now, and no new shaft site
   passes the well rules.
 

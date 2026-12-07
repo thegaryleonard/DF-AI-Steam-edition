@@ -504,10 +504,15 @@ probe that shows it, and what "fixed" looks like.
   wellshaft finds no new site. Probe: hall wet sum/max falling, 0 own-civ
   DROWN at x12-15 z167 for a game year (6 in 207 before), Give water
   "No water source" cancels (the fort lost its only working well).
+  One more drowned there, Obok Migruretur (Administrator) 207-t368985,
+  body 12,31,167: within about a minute of the well coming down (open hole,
+  no floor yet until ~207-t384k); before or after the removal can't be told
+  from the logs. 31 since 202.
 
 - **A smelt order with its ore out of reach blocked all smelting (run 63;
-  C++ built with runs 60-62, NOT swapped; window after ~09:33
-  2026-12-07).** Stocks::queue_use_metal_ore returned "already smelting"
+  SWAPPED run 64, 2026-12-07 09:28, md5 22a60fda, Planning complete stayed
+  8, clock running at 208-01; no "stocks: held" line yet: 4310 was held by
+  hand).** Stocks::queue_use_metal_ore returned "already smelting"
   on ANY SmeltOre order. Order 4310 (magnetite, 1 of 8 left) wanted the
   fort's only magnetite boulder, on an unwalkable cavern tile (4,26,72,
   group 0; citizens' group 2274): "Smelt magnetite ore: Needs magnetite"
@@ -525,9 +530,11 @@ probe that shows it, and what "fixed" looks like.
   only for out-of-reach orders, a NEW SmeltOre order for a reachable ore
   and free tetrahedrite falling.
 
-- **Half of the barracks rooms were only archery ranges (run 62; C++ built
-  md5 4a85f524 with runs 60/61, NOT swapped; window after ~09:33
-  2026-12-07).** A barracks room holds a weapon rack and an archery target,
+- **Half of the barracks rooms were only archery ranges (run 62; SWAPPED
+  run 64 09:28 with runs 60-63, md5 22a60fda). At 208-01-18 df-ai.log: "had
+  no Barracks zone; added it" x3 (zones 20094/20097/20098) and "no
+  ArcheryRange zone" x3 (13318/13282/14264), each once. Next: squads
+  34/37/39 Sleep on their new Barracks zones.** A barracks room holds a weapon rack and an archery target,
   both `makeroom`, but a room had ONE zone: Plan::make_room_zone returned
   whatever zone the room already had, so the furniture built first decided
   it. Chantedink: rooms 10,35,169 / 58,39,169 / 58,52,169 (7 beds each)
@@ -545,8 +552,10 @@ probe that shows it, and what "fixed" looks like.
   ranges in `ACTIVITY_ZONE`, SleptRoughFloor (51) falling with run 61's fix.
 
 - **Soldiers sleep on the floor: 20 squad sleep rights on 6 bedless or
-  8-bed zones (run 61; C++ built md5 b4b84c5a with run 60's seed fix, NOT
-  swapped; window after ~09:33 2026-12-07).** Found verifying the bedroom
+  8-bed zones (run 61; SWAPPED run 64 09:28, md5 22a60fda). At 208-01-18:
+  20 "sleeps at home, not in barracks zone" lines (13282 x14, 13318 x4,
+  ranges 13036/13877/14150), once each. Next: SleptRoughFloor over a
+  season.** Found verifying the bedroom
   item below: 4 dormitories hold 68 beds for 65 dwarves with no bedroom,
   yet SleptRoughFloor 51 (48 of them soldiers, 29 of those OWN a bedroom),
   Mud 23, LackBedroom 89. DF houses every member of a squad with the Sleep
@@ -567,8 +576,9 @@ probe that shows it, and what "fixed" looks like.
   finished planned barracks rooms but only 3 Barracks zones (rooms at
   10,35,169 / 58,39,169 / 58,52,169 have none) -> run 62 item above.
 
-- **Mid-season replant with no seeds left (run 60; C++ built md5 92da418d,
-  NOT swapped; window after ~09:33 2026-12-07).** "Plant seeds: Needs
+- **Mid-season replant with no seeds left (run 60; SWAPPED run 64 09:28,
+  md5 22a60fda; judge at the late-spring burst, skip the first game day's
+  "left fallow" lines after the load).** "Plant seeds: Needs
   plump helmet spawn" 923 in gamelog 18247843..18250481, ending 5 lines
   before "Spring has arrived!" (late winter 205); earlier late-winter
   bursts 345 / 246 / 383. Plump helmets ripen in 25 days (wiki Farming),
