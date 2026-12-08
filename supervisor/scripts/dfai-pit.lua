@@ -107,6 +107,22 @@ local function units_on(x, y, z, citizens_only)
         if u.pos.x == x and u.pos.y == y and u.pos.z == z and not dfhack.units.isDead(u) and (not citizens_only or dfhack.units.isCitizen(u)) then return u end
     end
 end
+-- anyone alive on the tile or one step from it: a dwarf one step away can
+-- walk onto the hatch in the ticks it stands open (Chantedink 212: Zas
+-- Adilekast, planter, fell 11 levels down the chute carrying rotten plump
+-- helmets while 48 dump trips were cancelled at once)
+local function units_near(x, y, z)
+    for _, u in ipairs(df.global.world.units.active) do
+        if u.pos.z == z and math.abs(u.pos.x - x) <= 1 and math.abs(u.pos.y - y) <= 1 and not dfhack.units.isDead(u) then return u end
+    end
+end
+-- anyone alive down the chute itself (dwarves walk down the builders' stair
+-- to fetch a fallen dwarf's gear from the chute's foot): no drop onto them
+local function chute_busy(sh)
+    for _, u in ipairs(df.global.world.units.active) do
+        if u.pos.x == sh.r[1] and u.pos.y == sh.r[2] and u.pos.z >= sh.zb and u.pos.z < sh.zt and not dfhack.units.isDead(u) then return u end
+    end
+end
 -- dump jobs a dwarf is carrying out right now (they all need the dump floor)
 local HATCH_HOLD = 40   -- passes of 300 ticks (~10 game days; the dump tile has no capacity limit)
 -- byte size of gamelog.txt, so a logged hatch drop can be matched to the
@@ -317,6 +333,13 @@ local function guard(s)
     s.leak = SEALED[s.phase] and pen_leak(sh) or nil
     local pz = pit_zone(sh)
     if pz then pz.spec_sub_flag.active = not WORKING[s.phase] and not s.leak end
+    -- the chute hatch stays LOCKED: dwarves still walk on it and dump onto it
+    -- (tested: 14 -> 165 items dumped onto a locked hatch in 7000 ticks) and
+    -- `ai trigger <id> 0` still opens it (shut again within 10 ticks), but
+    -- nothing else can open it to pass through (an unlocked hatch is a door
+    -- in the floor; that fall matched no drop of ours)
+    local ch = hatch_at(sh.r[1], sh.r[2], sh.zt)
+    if ch and not ch.door_flags.forbidden then ch.door_flags.forbidden = true end
     local g = s.gate and df.building.find(s.gate)
     if not g then return end
     local foe = intruder(sh)
@@ -353,6 +376,15 @@ local function step(s)
     if s.phase ~= 'open' and s.phase ~= 'dig' and s.phase ~= 'drop' then
         local u = ours_below(sh, true)
         if u then
+            -- remember who ended up below and how long after our last drop,
+            -- so the next fall can be put down to a drop of ours or not
+            if s.phase ~= 'open' then
+                local o = s.opens and s.opens[#s.opens]
+                s.falls = s.falls or {}
+                table.insert(s.falls, {y = df.global.cur_year, t = df.global.cur_year_tick, id = u.id, phase = s.phase,
+                    after_drop = o and o.y == df.global.cur_year and (df.global.cur_year_tick - o.t) or -1, gl = gamelog_size()})
+                while #s.falls > 8 do table.remove(s.falls, 1) end
+            end
             local st = shape(sx, sy, sh.zb)
             -- back to the start: 'open' takes the cap off the shaft stair
             -- and puts the builders' stair in; cap and reseal then wait for
@@ -419,6 +451,16 @@ local function step(s)
             if not dfhack.buildings.findAtTile(xyz2pos(sx, sy, sh.zb)) then
                 pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.DownStair, pos = xyz2pos(sx, sy, sh.zb)})
             end
+        elseif sst == Sh.FLOOR and is_construction(sx, sy, sh.zb) then
+            -- the cap (or the rescue's floor) is a construction: a stair
+            -- can't be carved in it ("Carve downward staircase:
+            -- Inappropriate dig square" forever, the pit stuck in 'dig'
+            -- after a rescue). Take it up; the next pass builds the stair.
+            left = left + 1
+            drop_dig_jobs(sx, sy, sh.zb)
+            local f = dfhack.maps.getTileFlags(sx, sy, sh.zb)
+            if f and f.dig ~= DIG.No then f.dig = DIG.No end
+            if not removing(sx, sy, sh.zb) then dfhack.constructions.designateRemove(xyz2pos(sx, sy, sh.zb)) end
         elseif sst ~= Sh.STAIR_DOWN and sst ~= Sh.STAIR_UPDOWN then left = left + 1 designate(sx, sy, sh.zb, DIG.DownStair) end
         if shape(sx, sy, zp) ~= Sh.STAIR_UP then left = left + 1 designate(sx, sy, zp, DIG.UpStair) end
         for _, t in ipairs(pen_tiles(sh)) do
@@ -531,7 +573,7 @@ local function step(s)
         local in_flight = load_n > 0 and dump_jobs_in_flight() or 0
         if load_n > 0 and in_flight > 0 and (s.hatch_held or 0) < HATCH_HOLD then
             s.hatch_held = (s.hatch_held or 0) + 1
-        elseif s.hatch and load_n > 0 and not units_on(sh.r[1], sh.r[2], sh.zt) then
+        elseif s.hatch and load_n > 0 and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             trigger(s.hatch, false)
             s.dropped = (s.dropped or 0) + load_n
             -- remember the last few drops: in-flight dump jobs at that moment
@@ -584,6 +626,9 @@ function status()
     local s = load()
     local o = s.opens and s.opens[#s.opens]
     local tail = o and (' (last drop: %d items, %d dump trip(s) cut short, held %d passes)'):format(o.load or 0, o.fl or 0, o.held or 0) or ''
+    local f = s.falls and s.falls[#s.falls]
+    if f then tail = tail .. (' [last one of ours found below: year %d tick %d, phase %s, %s]'):format(f.y, f.t, tostring(f.phase),
+        (f.after_drop or -1) >= 0 and (f.after_drop .. ' ticks after our last drop') or 'no drop of ours this year') end
     return 'pit: ' .. tostring(s.last or 'not checked yet') .. tail
 end
 

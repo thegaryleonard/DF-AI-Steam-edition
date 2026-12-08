@@ -499,6 +499,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A planter fell down the refuse chute (run 75; Lua dfai-pit, deployed).**
+  Chantedink 212 t343335: Zas Adilekast (Planter, unit 13086) died at the
+  chute's foot 17,17,158 (SUFFOCATE; gamelog: 48 "Dump item: Drop-off
+  inaccessible" cancels at once, then "The planter ... takes the full force
+  of the impact ... loses hold of the withered plump helmets" = a fall of 11
+  levels from the dump hatch 16481 at 17,17,169 while carrying rotten food
+  to it). dfai-pit records every drop of its own (`opens`, with the gamelog
+  byte size): the 8 recorded drops each line up with a cancel burst or none,
+  but this burst (gamelog byte ~1448238604) matches NO drop of ours (last
+  one at t306079, ~30-47k ticks earlier). Opener not proven. The hatch was
+  UNLOCKED (an unlocked hatch is a door in the floor that creatures can open
+  to pass; ravens and giant flies were about), and our own drop only checked
+  the hatch tile itself (a dwarf one step away can walk on in the ticks it
+  stands open). Tested live: dumping works onto a LOCKED hatch (load 14 ->
+  165 in 7000 ticks) and `ai trigger 16481 0` still opens a locked hatch
+  (shut again within 10 ticks; 165 items dropped). Fix: the chute hatch is
+  kept locked every pass; a drop needs nobody alive within 1 tile of the
+  hatch and nobody in the chute below; a citizen found below now records a
+  `falls` entry (phase, ticks since our last drop, gamelog byte) shown in
+  status. Also fixed the stall the rescue left: the 'dig' phase designated a
+  down stair in the spur's CONSTRUCTED floor (18,16,158: CarveDownwardStaircase
+  job with no worker beside a RemoveConstruction job); it now takes the
+  floor up instead. Live: within a minute the spur floor came up, the pit
+  went dig -> drop -> cap ("waiting for Rimtar ... to climb out of the pen":
+  dwarves fetch the dead planter's gear), hatch forbidden true. Probe: the
+  pit back at "running" with drops recorded, 0 own-civ deaths at the chute
+  foot, and no `falls` entry; if one appears, its after_drop says whether a
+  drop of ours did it.
+
 - **Patients steered to a hospital with no doctor (run 73, system
   conflict: dfai-hospital-water steering vs df-ai's doctor staffing; Lua
   deployed, C++ built md5 b51abeee with run 72's flier fix, NOT swapped;
@@ -533,37 +562,10 @@ probe that shows it, and what "fixed" looks like.
   Staffing part CONFIRMED (owner's Q10 rule back in force). Left: at the
   next real injury the patient reaches the deep hospital and rq_diagnosis
   clears.
-
-- **Crossbow squads took and dropped a circling flier every 200 ticks (run
-  72, system conflict: tag_enemies' order rule vs its own prune; C++ built
-  md5 dbab9df1, NOT swapped; window after ~21:28 2026-12-07).** df-ai.log
-  211-05-28..08-25: "Ordering squad <X> to kill Agitated Giant Bluejay:
-  hostile flier over the fort" 128-135 times for each of the 6 crossbow
-  squads (orders 200 ticks apart, e.g. 08-25:0390 and :0590), with no
-  cancel line: the prune in tag_enemies drops it silently. `ai threats`
-  sampled 18 times over ~2.5 min: HOSTILE FLIER (held by 6) in 2 samples,
-  both when it touched down at z176 inside the 40-tile gate box; in the other
-  16 it circled at x80-95 / up to 16 levels up, just past the box (entrance
-  ~45,52,176 by the samples), "not close", held by 0. Gamelog (last 30000
-  lines): ~80 job cancels "Interrupted by a agitated giant bluejay" (Plant
-  seeds 21, Drink 11, Store 21, Sleep 9, bolts 9). Fix (military.cpp):
-  hostile_flier_over_fort(keep=true) for a flier a crossbow squad already
-  holds: 55-tile box, 15 levels up, citizen within 25/10 (take stays 40 / 10
-  / 15,6); the prune keeps such a flier unless the squad is hungry, and logs
-  "[MILITARY] crossbow squad N lets go of X at x,y,z: out of range / the
-  squad must eat" (drops were silent). Probe after the swap (skip the first
-  game day): "Ordering squad ... hostile flier" lines per game day per flier
-  (~2.6 per squad before), "lets go of" lines, and "Interrupted by a
-  agitated" cancels per 1000 gamelog lines (~2.7 now); the bird may also die
-  first (5 of 6 bluejays are dead, one to the bunker-roof bolt thrower).
-  Run 74: SWAPPED 21:31 with the doctor fix (md5 b51abeee). Baseline before
-  (last 20000 df-ai.log lines): Agitated Giant Fly 26 + 19 order lines on
-  212-02-02/03, Giant Bat ~5 a game day (02-03..02-17); 113 "Interrupted by
-  a agitated" in the last 30000 gamelog lines (to line 18583613). df-ai.log
-  baseline line 3213726. Count from the second game day after 212-07-06.
-  First read (212-07-14, 13 game days after the load): 0 "hostile flier"
-  order lines and 0 "lets go of" (Giant Bat ~5 a game day before); the
-  bat may simply be gone, so not yet proof. Re-count at the next flier.
+  Run 75 (212-368k): one patient, Libash Sheshekushrir (Fish Dissector,
+  unit 13496) with rq_diagnosis + needs_healthcare, walking (Eat job) at
+  27,37,172, not yet in a hospital. Re-check this unit next run: diagnosed,
+  or in the deep hospital (zone 20157), or still waiting.
 
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
@@ -860,6 +862,44 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Crossbow squads took and dropped a circling flier every 200 ticks (run
+  72, system conflict: tag_enemies' order rule vs its own prune; C++ built
+  md5 dbab9df1, NOT swapped; window after ~21:28 2026-12-07).** df-ai.log
+  211-05-28..08-25: "Ordering squad <X> to kill Agitated Giant Bluejay:
+  hostile flier over the fort" 128-135 times for each of the 6 crossbow
+  squads (orders 200 ticks apart, e.g. 08-25:0390 and :0590), with no
+  cancel line: the prune in tag_enemies drops it silently. `ai threats`
+  sampled 18 times over ~2.5 min: HOSTILE FLIER (held by 6) in 2 samples,
+  both when it touched down at z176 inside the 40-tile gate box; in the other
+  16 it circled at x80-95 / up to 16 levels up, just past the box (entrance
+  ~45,52,176 by the samples), "not close", held by 0. Gamelog (last 30000
+  lines): ~80 job cancels "Interrupted by a agitated giant bluejay" (Plant
+  seeds 21, Drink 11, Store 21, Sleep 9, bolts 9). Fix (military.cpp):
+  hostile_flier_over_fort(keep=true) for a flier a crossbow squad already
+  holds: 55-tile box, 15 levels up, citizen within 25/10 (take stays 40 / 10
+  / 15,6); the prune keeps such a flier unless the squad is hungry, and logs
+  "[MILITARY] crossbow squad N lets go of X at x,y,z: out of range / the
+  squad must eat" (drops were silent). Probe after the swap (skip the first
+  game day): "Ordering squad ... hostile flier" lines per game day per flier
+  (~2.6 per squad before), "lets go of" lines, and "Interrupted by a
+  agitated" cancels per 1000 gamelog lines (~2.7 now); the bird may also die
+  first (5 of 6 bluejays are dead, one to the bunker-roof bolt thrower).
+  Run 74: SWAPPED 21:31 with the doctor fix (md5 b51abeee). Baseline before
+  (last 20000 df-ai.log lines): Agitated Giant Fly 26 + 19 order lines on
+  212-02-02/03, Giant Bat ~5 a game day (02-03..02-17); 113 "Interrupted by
+  a agitated" in the last 30000 gamelog lines (to line 18583613). df-ai.log
+  baseline line 3213726. Count from the second game day after 212-07-06.
+  First read (212-07-14, 13 game days after the load): 0 "hostile flier"
+  order lines and 0 "lets go of" (Giant Bat ~5 a game day before); the
+  bat may simply be gone, so not yet proof. Re-count at the next flier.
+  Run 75: CONFIRMED. df-ai.log after line 3213726 (212-07-06..12-21, ~165
+  game days): 92 "hostile flier" order lines for several birds (66 Agitated
+  Raven, 26 Giant Fly) = ~0.1 per squad per game day (the bluejay alone was
+  ~2.6 per squad per day), and every drop is now logged: 57 "lets go of ...
+  out of range" (birds at the map edge, 0,19,191 / 26,0,192). "Interrupted
+  by a agitated" job cancels 38 in the ~26000 gamelog lines after 18583613
+  (~1.5 per 1000; ~3.8 before).
 
 - **Soldiers sleep on the floor in their squad's "None" sleep months (run
   69; C++).** After run 61's barracks fix, rough-floor thoughts were still
@@ -1276,6 +1316,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-pit's shut-in rescue (puts a construction back on the miners' spur)
+  vs dfai-pit's own 'dig' phase (designates a down stair there): a stair
+  can't be carved in a constructed floor, so after the rescue for a fallen
+  planter the pit sat in 'dig' with a dead CarveDownwardStaircase job and the
+  chute stopped dropping (run 75). Fix: 'dig' takes a constructed floor up.
 
 - dfai-hospital-water steering (close dry hospitals, send the wounded to
   the wet one) vs df-ai's doctor staffing (only its own infirmaries): the
