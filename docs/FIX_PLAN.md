@@ -576,6 +576,8 @@ probe that shows it, and what "fixed" looks like.
   ash" cancels after gamelog line 18950831 ~0 (~80 per 20000 before); after
   the swap the held lines; when coke/charcoal is made the released line and
   the smelt/forge orders run.
+  Run 87 live: 4 such cancels in the first 50 lines after 18950831 (jobs
+  posted before the hold), then 0 in the next ~2395 (~10 expected).
 
 - **Log orders kept posting jobs with no log in reach (run 86, from item 15;
   C++ built, NOT swapped; window after ~15:36, batch with run 85; Lua hold
