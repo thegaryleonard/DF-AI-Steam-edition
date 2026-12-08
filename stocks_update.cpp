@@ -103,6 +103,8 @@ void Stocks::update(color_ostream & out)
         delete mo;
     }
 
+    hold_log_orders(out);
+
     // trim stalled manager orders once per month
     if (last_managerstall != *cur_year_tick / 28 / 1200)
     {

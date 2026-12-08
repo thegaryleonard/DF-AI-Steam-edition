@@ -18,6 +18,8 @@
 #include "df/reaction_product_itemst.h"
 #include "df/reaction_reagent_itemst.h"
 #include "df/world.h"
+#include "df/workquota_frequency_type.h"
+#include "df/items_other_id.h"
 
 REQUIRE_GLOBAL(world);
 
@@ -477,6 +479,93 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
 }
 
 // smelt metal ores
+// Orders that burn or carve a log (charcoal, ash, and every wood-category
+// order: bolts, barrels, bins, beds) wait while the fort has no log it can
+// walk to. Chantedink 216-217 had 0 reachable logs (no tree in reach; its
+// 47 other logs lie forbidden in deep water) and 8 open charcoal / ash /
+// wooden bolt orders still posted jobs that were cancelled "Needs logs"
+// ~80 times per 20000 gamelog lines, each a dwarf walking to the furnace.
+// Same hold as the smelt orders below: an AtLeast condition on logs it
+// can't meet (all logs + 1), the order sent back to "checking", and the
+// condition dropped once a reachable log exists. Only one-time orders
+// (df-ai's and the Desk's), never the player's repeating ones.
+static bool needs_log(df::manager_order *mo)
+{
+    if (mo->job_type == job_type::MakeCharcoal || mo->job_type == job_type::MakeAsh)
+        return true;
+    return mo->material_category.bits.wood && mo->mat_type == -1;
+}
+
+static bool is_log_hold(df::manager_order_condition_item *c)
+{
+    return c->item_type == item_type::WOOD && c->compare_type == logic_condition_type::AtLeast &&
+        c->mat_type == -1 && c->mat_index == -1 && c->reaction_id == -1;
+}
+
+void Stocks::hold_log_orders(color_ostream & out)
+{
+    int32_t total = 0, usable = 0;
+    uint16_t fg = ai.plan.fort_group();
+    for (auto i : world->items.other[items_other_id::WOOD])
+    {
+        total++;
+        if ((is_item_free(i) || i->flags.bits.in_job) &&
+            (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
+            usable++;
+    }
+    int32_t held = 0, released = 0;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime || !needs_log(mo))
+            continue;
+        auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_log_hold);
+        if (usable > 0)
+        {
+            if (cond_it != mo->item_conditions.end())
+            {
+                delete *cond_it;
+                mo->item_conditions.erase(cond_it);
+                mo->status.bits.active = false;
+                mo->status.bits.validated = false;
+                released++;
+            }
+            continue;
+        }
+        df::manager_order_condition_item *c;
+        if (cond_it != mo->item_conditions.end())
+        {
+            c = *cond_it;
+        }
+        else
+        {
+            c = df::allocate<df::manager_order_condition_item>();
+            c->compare_type = logic_condition_type::AtLeast;
+            c->item_type = item_type::WOOD;
+            c->item_subtype = -1;
+            c->mat_type = -1;
+            c->mat_index = -1;
+            c->metal_ore = -1;
+            c->min_dimension = -1;
+            c->reaction_id = -1;
+            c->has_tool_use = tool_uses::NONE;
+            c->dye_color = -1;
+            c->compare_val = 0;
+            mo->item_conditions.push_back(c);
+        }
+        if (c->compare_val != total + 1 || mo->status.bits.active)
+        {
+            c->compare_val = total + 1;
+            mo->status.bits.active = false;
+            mo->status.bits.validated = false;
+            held++;
+        }
+    }
+    if (held)
+        ai.debug(out, stl_sprintf("stocks: held %d order(s) that need logs: no log in reach (%d logs on the map)", held, total));
+    if (released)
+        ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need logs: %d log(s) in reach again", released, usable));
+}
+
 void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostream & reason)
 {
     // make coke from bituminous coal has priority if there isn't a magma smelter

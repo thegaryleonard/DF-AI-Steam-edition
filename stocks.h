@@ -287,6 +287,7 @@ public:
     void queue_use(color_ostream & out, stock_item::item what, int32_t amount, std::ostream & reason);
     void queue_use_gems(color_ostream & out, int32_t amount, std::ostream & reason);
     void queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostream & reason);
+    void hold_log_orders(color_ostream & out);
     void queue_use_raw_coke(color_ostream & out, int32_t amount, std::ostream & reason);
 
     std::set<df::coord, std::function<bool(df::coord, df::coord)>> tree_list();

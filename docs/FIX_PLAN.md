@@ -517,6 +517,10 @@ probe that shows it, and what "fixed" looks like.
    smelting). Still open from the last 60000 gamelog lines: "Brew drink
    from plant: Needs empty food storage item" 110, "Make ash: Needs logs"
    47, "bolts: Needs logs" 32, weaving/webs ~100.
+   Run 86: the "Needs logs" part -> Waiting "Log orders kept posting
+   jobs with no log in reach". Left: "Make soap: Needs lye" 26 (lye comes
+   from ash, so it may fade with the hold), "Weave yarn" 36, "Dye cloth:
+   Needs dyeable cloth" 26 per 20000 lines.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -542,6 +546,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Log orders kept posting jobs with no log in reach (run 86, from item 15;
+  C++ built, NOT swapped; window after ~15:36, batch with run 85; Lua hold
+  applied live by hand at 217-t108640, gamelog line 18918400).** Top gamelog
+  cancels in the last 20000 lines: "Make charcoal: Needs logs" 31, "Make
+  ash" 28, "Make twenty-five wooden bolts" 22 (+ soap needs lye 26, the ash
+  chain). Live: 74 logs on the map, 0 usable in the fort's walk group: 47
+  forbidden in 7/7 water (floodguard, right), 26 built in, 1 on a cavern
+  ledge; `autochop status` 0 accessible trees. Placers: Stocks' coal case
+  has no wood input check at all, and input counts use is_item_free (no
+  reach), so 5 one-time orders (charcoal 7721/7985, ash 7964, wood bolts
+  7888/7983) stayed active. Fix (stocks_forge.cpp hold_log_orders, every
+  Stocks::update): one-time charcoal/ash/wood-category orders get an
+  AtLeast WOOD condition at all logs + 1 and go back to checking while no
+  reachable log exists; the condition is dropped when one is in reach.
+  Logs "stocks: held N order(s) that need logs" / "released". Probe:
+  "Needs logs" cancels after gamelog line 18918400 ~0 (the 5 orders read
+  active false); after the swap the held line once; when logs return (a
+  caravan, a tree in reach) the released line and the orders run.
 
 - **Every wildlife order went to the same squad (run 85, from item 18; C++
   built md5 8a3ddfeb, NOT swapped; window after ~15:36).** See item 18's run
