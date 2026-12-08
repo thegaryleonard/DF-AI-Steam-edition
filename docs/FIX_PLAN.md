@@ -499,6 +499,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A flier sealed in the execution pit kept the civilian alert on all year
+  (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window
+  after ~09:35).** `ai threats`: "Agitated Bushtit Man at 17,17,158:
+  HOSTILE FLIER over the fort -> every crossbow squad + civilian alert ...
+  not reachable; held by 6 squads" - a captive dfai-pit dropped down the
+  refuse chute (11 levels of open shaft under closed hatch 169). df-ai.log:
+  civilian alert raised 13 times in 213-12..214-09, on for most of 214
+  (06-28..07-23, 07-27..09-21, 09-22..now); gamelog last 20000 lines: 311
+  "Slaughter Stray Llama: Animal inaccessible" + ~280 more slaughter/pen
+  cancels (animals outside the Safety burrow). Cause: military.cpp
+  hostile_flier_over_fort takes an unreachable flier when
+  Population::military_target_shootable is true, and that only asked for a
+  fort-group tile in a 9x9 box up to 10/15 levels below, walls ignored: a
+  fort stair column (16,19,151-158) 2 tiles away behind rock passed. Fix:
+  the fort tile also needs a clear line of fire (shot_line_clear: no wall
+  but fortification on the way, every level change through open space/stair
+  with no closed hatch, bridge or floor grate, no closed door/floodgate).
+  Lua replica on the live map: the pit flier 16 box tiles -> 0 with a line
+  of fire; pretend fliers 4-9 levels over the yard keep 80-81. Probe after
+  the swap: `ai threats` no longer says HOSTILE FLIER for the pit's
+  bushtit men, df-ai.log "danger gone: civilian alert lifted" within ~8
+  checks with no new "danger on the map" while no real threat, the 6
+  squads "let go of" it, and "Animal inaccessible" cancels per 1000
+  gamelog lines falling from ~30.
+
 - **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
   conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
   df-ai.log tail: 5561 "stocks: unforbid CORPSEPIECE ..." lines, 1296 a

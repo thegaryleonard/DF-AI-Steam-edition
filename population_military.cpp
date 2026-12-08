@@ -10,6 +10,10 @@
 #include "modules/Items.h"
 #include "modules/Military.h"
 #include "modules/Maps.h"
+#include "TileTypes.h"
+#include "df/building_doorst.h"
+#include "df/building_floodgatest.h"
+#include "df/building_hatchst.h"
 #include "modules/Units.h"
 
 #include "df/entity_material_category.h"
@@ -1210,8 +1214,82 @@ bool Population::military_target_reachable(df::unit *u)
     return Maps::getWalkableGroup(Units::getPosition(u)) == fg;
 }
 
-// a flier the marksdwarves can shoot: over (or near) ground the fort walks on,
-// at most `levels` levels above it (10 to take a flier, more to keep one)
+// Can a bolt pass this tile? `vertical`: the shot enters or leaves the tile
+// through its floor (the tile is the upper one of a level change).
+static bool shot_blocked_at(df::coord p, bool vertical)
+{
+    df::tiletype *tt = Maps::getTileType(p);
+    if (!tt)
+        return true;
+    df::tiletype_shape shape = tileShape(*tt);
+    df::tiletype_shape_basic basic = ENUM_ATTR(tiletype_shape, basic_shape, shape);
+    if (vertical)
+    {
+        if (basic != tiletype_shape_basic::Open && shape != tiletype_shape::STAIR_DOWN && shape != tiletype_shape::STAIR_UPDOWN)
+            return true;
+    }
+    else if (basic == tiletype_shape_basic::Wall && shape != tiletype_shape::FORTIFICATION)
+        return true;
+    df::building *b = Buildings::findAtTile(p);
+    if (!b)
+        return false;
+    switch (b->getType())
+    {
+    case building_type::Bridge:
+        return true;
+    case building_type::Hatch:
+        if (auto h = virtual_cast<df::building_hatchst>(b))
+            return vertical && h->door_flags.bits.closed;
+        return vertical;
+    case building_type::GrateFloor:
+    case building_type::BarsFloor:
+        return vertical;
+    case building_type::Door:
+        if (auto d = virtual_cast<df::building_doorst>(b))
+            return !vertical && d->door_flags.bits.closed;
+        return !vertical;
+    case building_type::Floodgate:
+        if (auto g = virtual_cast<df::building_floodgatest>(b))
+            return !vertical && g->gate_flags.bits.closed;
+        return !vertical;
+    case building_type::GrateWall:
+    case building_type::BarsVertical:
+        return !vertical;
+    default:
+        return false;
+    }
+}
+
+// A straight line from `a` to `b` with no wall, floor, closed door/hatch or
+// bridge in the way (endpoints themselves not tested).
+static bool shot_line_clear(df::coord a, df::coord b)
+{
+    int dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    int n = std::max(std::abs(dx), std::max(std::abs(dy), std::abs(dz)));
+    df::coord prev = a;
+    for (int i = 1; i <= n; i++)
+    {
+        df::coord cur(int16_t(a.x + std::lround(double(dx) * i / n)), int16_t(a.y + std::lround(double(dy) * i / n)), int16_t(a.z + std::lround(double(dz) * i / n)));
+        if (cur.z != prev.z && shot_blocked_at(cur.z > prev.z ? cur : prev, true))
+            return false;
+        if (cur != b && shot_blocked_at(cur, false))
+            return false;
+        prev = cur;
+    }
+    return true;
+}
+
+// A flier no soldier can walk to still counts as a target when a soldier
+// standing in the fort's walk group can shoot it. The test used to be only
+// "a fort tile in a 9x9 box up to N levels below", walls ignored: an
+// agitated bushtit man dropped into the sealed execution pit (11 levels of
+// shaft under a closed hatch) had a fort stair 2 tiles away behind rock, so
+// it counted as a hostile flier over the fort, held 6 crossbow squads and
+// kept the civilian alert on for most of a game year (Chantedink 214, ralph
+// run 80: 311 "Slaughter: Animal inaccessible" cancels). Now the fort tile
+// also needs a clear line of fire to it.
+// (a flier the marksdwarves can shoot: over (or near) ground the fort walks
+// on, at most `levels` levels above it; 10 to take a flier, more to keep one)
 bool Population::military_target_shootable(df::unit *u, int16_t levels)
 {
     uint16_t fg = fort_walk_group(citizen);
@@ -1221,8 +1299,11 @@ bool Population::military_target_shootable(df::unit *u, int16_t levels)
     for (int16_t dz = 0; dz <= levels; dz++)
         for (int16_t dx = -4; dx <= 4; dx++)
             for (int16_t dy = -4; dy <= 4; dy++)
-                if (p.z - dz >= 0 && Maps::getWalkableGroup(df::coord(p.x + dx, p.y + dy, p.z - dz)) == fg)
+            {
+                df::coord q(p.x + dx, p.y + dy, p.z - dz);
+                if (q.z >= 0 && Maps::getWalkableGroup(q) == fg && shot_line_clear(q, p))
                     return true;
+            }
     return false;
 }
 
