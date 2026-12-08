@@ -1,5 +1,6 @@
 # Unreleased
 
+- Wild creatures that threaten a dwarf are now handed to the nearest squad at home instead of always the same one. Every cave crocodile, helmet snake and giant olm in the last two years went to one squad wherever it stood, and a squad away on a mission could be picked too. The order line in the log now says how far the squad had to go.
 - During a civilian alert the wounded are no longer sent to a hospital outside the shelter. The hospital-water helper had closed the dry hospitals in favour of one beside water deep below the fort, where the alert doesn't let civilians go; now the hospitals inside the shelter reopen while the alert lasts.
 - Livestock no longer shuttle back and forth between two pastures. df-ai judged a pen's crowding twice with two different head counts, so one check moved animals out of the big overcrowded pen and the other sent them straight back in, about a thousand hauling trips a year.
 - A hostile flier shut inside a sealed space (such as a prisoner dropped into the execution pit) no longer counts as a threat over the fort: df-ai now checks that a marksdwarf standing in the fort really has a clear line of fire to it, not just that some fort floor lies nearby behind the rock. One such bird-man kept the whole fort under a civilian alert for most of a year.

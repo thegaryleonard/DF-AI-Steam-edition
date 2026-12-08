@@ -260,6 +260,26 @@ probe that shows it, and what "fixed" looks like.
    has none. Next (read-only): does is_attacking_citizen see a biting /
    latched cavern animal, and is the olm roaming_wilderness_population_
    source? (the fight may also be shorter than one military pass).
+   Run 85: CORRECTION, df-ai did act: 216-01-05:0535 "dangerous creature
+   close to Minkot (Swordsmaster): Giant Olm at 21,27,121" -> "Ordering
+   squad Sazir's Squad to kill Giant Olm", and 01-07:0535 "dangerous
+   creature close to Mebzuth ... at 17,40,121" with no new order because
+   Sazir's Squad still held it (one squad per ordinary target). The squad
+   did not reach it in 2 game days; an Axe Lord killed it after Mebzuth
+   fell. (Run 84 grepped for "olm" in the wrong slice.) Cavern tiles here
+   are NOT `outside` (6 tiles checked), so near_fort keeps such orders; no
+   silent drop. Found: EVERY wildlife order in 215-216 went to Sazir's
+   Squad (draltha, helmet snakes x4, cave crocodiles x3, olms x2, toad):
+   military_random_squad_attack_unit scored squads by members minus orders
+   only, so ties went to the first squad wherever it stood, and squads on
+   a mission could be picked. Fix built (C++, NOT swapped): nearest squad
+   at home with members on the map breaks ties (distance/4 off the score;
+   kill load still dominates); the order line ends "(nearest member N tiles
+   off)". Replica on the live map: cavern target 18,39,121 old pick squad
+   35 -> new squad 51 (61 tiles off); gate target -> squad 43 (22 off).
+   All squads live 45-55 levels above cavern 1, so this alone would not
+   have saved Mebzuth; next: time from order to kill per event with the new
+   log text, and whether the held squad moved at all (path.dest of members).
 99. (DONE run 82: Overseer console section moved to references/overseer-console.md, SKILL.md 102.3k -> ~77k; the stale "40%" military line now names full_militia) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
@@ -523,6 +543,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Every wildlife order went to the same squad (run 85, from item 18; C++
+  built md5 8a3ddfeb, NOT swapped; window after ~15:36).** See item 18's run
+  85 note. Probe after the swap: "Ordering squad ... (nearest member N tiles
+  off)" lines name different squads for threats in different places, never
+  a squad with assigned_army_controller_id != -1, and N is the smallest of
+  the squads at home (spot-check one event with a squad-distance probe).
+
 - **Wounded steered to a hospital the civilian alert keeps them out of (run
   83, system conflict; Lua dfai-hospital-water, deployed).** dfai-hospital-
   water closed the 4 dry upper hospitals (zones 13176/14903/14906/15097)
@@ -548,83 +575,6 @@ probe that shows it, and what "fixed" looks like.
   wounded down). The alert-care part still waits for a wounded civilian
   during an alert.
 
-- **Grazers moved back and forth between two pens (run 81, system
-  conflict inside getpasture; C++ built md5 1e50849b, NOT swapped; window
-  after ~09:35, batch with run 80).** df-ai.log tail: ~1840 "[PASTURE] X
-  moved to a pasture with grass to spare" (SHEEP 466, CAVY 363, GOAT 360,
-  RABBIT 327, ALPACA 323), ~20 a game week all of 214. Live watcher (every
-  ~100 ticks, 22080 ticks): 18 moves by 12 animals, sheep u14320 4 times,
-  all between pens 12858 (5x5) and 12866 (11x11), pairs swapping in the
-  same pass. Cause: Plan::getpasture judges a pen twice with two counts:
-  branch 1 by the GAME zone (assigned_units: 12866 = 48-52 grazers, need
-  1118 on 121 tiles, free -1042) moves animals out of 12866; branch 2 then
-  re-judges every pen by the df-ai ROOM's users list (12866: 14 users,
-  12858: 10 users vs 6 assigned) and its room search sends 12858's animals
-  back into 12866. Fix: a game Pen zone already judged in branch 1 is not
-  re-judged by the room count (room search left as is, so newborn grazers
-  are still penned, never culled: 0 "no pasture" culls ever in df-ai.log,
-  and all 98 grazers have hunger < 50000). Replica of the zone rule on the
-  live map: 0 animals would move now. Probe after the swap (from the second
-  game day): "moved to a pasture with grass to spare" per game week falls
-  from ~20 to a few, and a re-run of the per-unit pen watcher shows no
-  animal moving back to a pen it left; 0 "marked for slaughter" lines
-  from [PASTURE] or "(no pasture)".
-  Run 84: SWAPPED with run 80 (see there). df-ai.log 216-06-14..27 after
-  the load: 6 "moved to a pasture" lines (CAVY 3, ALPACA, SHEEP, RABBIT),
-  on 06-24/25, i.e. the first days after a load (df-ai's pen choices start
-  empty). The last 20000 lines before the swap had stopped at 216-03-23,
-  so the before-rate for this year is unclear. Next run: count from
-  216-06-28 on per game week, and per animal with the pen watcher.
-
-- **A flier sealed in the execution pit kept the civilian alert on all year
-  (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window
-  after ~09:35).** `ai threats`: "Agitated Bushtit Man at 17,17,158:
-  HOSTILE FLIER over the fort -> every crossbow squad + civilian alert ...
-  not reachable; held by 6 squads" - a captive dfai-pit dropped down the
-  refuse chute (11 levels of open shaft under closed hatch 169). df-ai.log:
-  civilian alert raised 13 times in 213-12..214-09, on for most of 214
-  (06-28..07-23, 07-27..09-21, 09-22..now); gamelog last 20000 lines: 311
-  "Slaughter Stray Llama: Animal inaccessible" + ~280 more slaughter/pen
-  cancels (animals outside the Safety burrow). Cause: military.cpp
-  hostile_flier_over_fort takes an unreachable flier when
-  Population::military_target_shootable is true, and that only asked for a
-  fort-group tile in a 9x9 box up to 10/15 levels below, walls ignored: a
-  fort stair column (16,19,151-158) 2 tiles away behind rock passed. Fix:
-  the fort tile also needs a clear line of fire (shot_line_clear: no wall
-  but fortification on the way, every level change through open space/stair
-  with no closed hatch, bridge or floor grate, no closed door/floodgate).
-  Lua replica on the live map: the pit flier 16 box tiles -> 0 with a line
-  of fire; pretend fliers 4-9 levels over the yard keep 80-81. Probe after
-  the swap: `ai threats` no longer says HOSTILE FLIER for the pit's
-  bushtit men, df-ai.log "danger gone: civilian alert lifted" within ~8
-  checks with no new "danger on the map" while no real threat, the 6
-  squads "let go of" it, and "Animal inaccessible" cancels per 1000
-  gamelog lines falling from ~30. Run 81: the top gamelog cancel, 635
-  "Collect webs: Needs 10 undisturbed thread" per 20000 lines, is the same
-  alert: all 6 reachable webs (z120, cavern 1) lie outside the Safety
-  burrow (DF's own standing order makes the loom jobs); count it too.
-  At run 81 (215-68k) `ai threats` read the bushtit (now 20,18,157) as
-  "not close", alert still ON, flier last seen 1009 ticks before.
-
-  Run 82: alert still on (civ_alert_idx 1). It also explains the wood
-  cancels (last 20000 gamelog lines: "Make wooden barrel: Needs logs" 86,
-  charcoal 65, ash 60, bolts 47): all 41 free logs lie OUTSIDE the Safety
-  burrow. Separately the fort has no reachable tree (`autochop status`: 0
-  accessible, 49 inaccessible; 0 surface trees, all trees at z60-69 in
-  caverns outside the fort group; 3728 surface saplings/shrubs), so logs
-  will run short once the alert lifts. Probe after the swap: those cancels
-  per 20000 lines.
-  Run 84: SWAPPED 09:36 (md5 1e50849b matched on the laptop, Planning
-  complete count stayed 8, tick 216-183729 -> 184621, no rollback). Right
-  after the load `ai threats`: "hostile flier last seen never", the pit's
-  bushtit man "not close ... not reachable, held by 0 squads" (was HOSTILE
-  FLIER held by 6). df-ai.log 216-06-22 "danger gone: civilian alert
-  lifted" (8 quiet checks = ~8 game days after the load), no new "danger
-  on the map" through 06-27. Baselines for the cancel probe (gamelog line
-  18871243 = the swap): last 20000 lines before had 337 Animal
-  inaccessible, 245 webs, 45 Needs logs, 13 No water source. Next run:
-  count them in the lines after the lift (06-22), and that the alert stays
-  off with no real threat.
 - **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
   conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
   df-ai.log tail: 5561 "stocks: unforbid CORPSEPIECE ..." lines, 1296 a
@@ -942,6 +892,93 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **A flier sealed in the execution pit kept the civilian alert on all year
+  (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window
+  after ~09:35).** `ai threats`: "Agitated Bushtit Man at 17,17,158:
+  HOSTILE FLIER over the fort -> every crossbow squad + civilian alert ...
+  not reachable; held by 6 squads" - a captive dfai-pit dropped down the
+  refuse chute (11 levels of open shaft under closed hatch 169). df-ai.log:
+  civilian alert raised 13 times in 213-12..214-09, on for most of 214
+  (06-28..07-23, 07-27..09-21, 09-22..now); gamelog last 20000 lines: 311
+  "Slaughter Stray Llama: Animal inaccessible" + ~280 more slaughter/pen
+  cancels (animals outside the Safety burrow). Cause: military.cpp
+  hostile_flier_over_fort takes an unreachable flier when
+  Population::military_target_shootable is true, and that only asked for a
+  fort-group tile in a 9x9 box up to 10/15 levels below, walls ignored: a
+  fort stair column (16,19,151-158) 2 tiles away behind rock passed. Fix:
+  the fort tile also needs a clear line of fire (shot_line_clear: no wall
+  but fortification on the way, every level change through open space/stair
+  with no closed hatch, bridge or floor grate, no closed door/floodgate).
+  Lua replica on the live map: the pit flier 16 box tiles -> 0 with a line
+  of fire; pretend fliers 4-9 levels over the yard keep 80-81. Probe after
+  the swap: `ai threats` no longer says HOSTILE FLIER for the pit's
+  bushtit men, df-ai.log "danger gone: civilian alert lifted" within ~8
+  checks with no new "danger on the map" while no real threat, the 6
+  squads "let go of" it, and "Animal inaccessible" cancels per 1000
+  gamelog lines falling from ~30. Run 81: the top gamelog cancel, 635
+  "Collect webs: Needs 10 undisturbed thread" per 20000 lines, is the same
+  alert: all 6 reachable webs (z120, cavern 1) lie outside the Safety
+  burrow (DF's own standing order makes the loom jobs); count it too.
+  At run 81 (215-68k) `ai threats` read the bushtit (now 20,18,157) as
+  "not close", alert still ON, flier last seen 1009 ticks before.
+
+  Run 82: alert still on (civ_alert_idx 1). It also explains the wood
+  cancels (last 20000 gamelog lines: "Make wooden barrel: Needs logs" 86,
+  charcoal 65, ash 60, bolts 47): all 41 free logs lie OUTSIDE the Safety
+  burrow. Separately the fort has no reachable tree (`autochop status`: 0
+  accessible, 49 inaccessible; 0 surface trees, all trees at z60-69 in
+  caverns outside the fort group; 3728 surface saplings/shrubs), so logs
+  will run short once the alert lifts. Probe after the swap: those cancels
+  per 20000 lines.
+  Run 84: SWAPPED 09:36 (md5 1e50849b matched on the laptop, Planning
+  complete count stayed 8, tick 216-183729 -> 184621, no rollback). Right
+  after the load `ai threats`: "hostile flier last seen never", the pit's
+  bushtit man "not close ... not reachable, held by 0 squads" (was HOSTILE
+  FLIER held by 6). df-ai.log 216-06-22 "danger gone: civilian alert
+  lifted" (8 quiet checks = ~8 game days after the load), no new "danger
+  on the map" through 06-27. Baselines for the cancel probe (gamelog line
+  18871243 = the swap): last 20000 lines before had 337 Animal
+  inaccessible, 245 webs, 45 Needs logs, 13 No water source. Next run:
+  count them in the lines after the lift (06-22), and that the alert stays
+  off with no real threat.
+  Run 85 (216-346k): CONFIRMED. The alert stayed off from 216-06-22 to
+  now (no "danger on the map" line since). Last 20000 gamelog lines vs
+  the 20000 before the swap: Animal inaccessible 337 -> 0, Collect webs 245
+  -> 3, Needs logs 45 -> 0, No water source 13 -> 0. The whole gamelog
+  cancel list is down to ~50 per 20000 lines (top: Dye cloth 16, refined
+  coal 17).
+
+- **Grazers moved back and forth between two pens (run 81, system
+  conflict inside getpasture; C++ built md5 1e50849b, NOT swapped; window
+  after ~09:35, batch with run 80).** df-ai.log tail: ~1840 "[PASTURE] X
+  moved to a pasture with grass to spare" (SHEEP 466, CAVY 363, GOAT 360,
+  RABBIT 327, ALPACA 323), ~20 a game week all of 214. Live watcher (every
+  ~100 ticks, 22080 ticks): 18 moves by 12 animals, sheep u14320 4 times,
+  all between pens 12858 (5x5) and 12866 (11x11), pairs swapping in the
+  same pass. Cause: Plan::getpasture judges a pen twice with two counts:
+  branch 1 by the GAME zone (assigned_units: 12866 = 48-52 grazers, need
+  1118 on 121 tiles, free -1042) moves animals out of 12866; branch 2 then
+  re-judges every pen by the df-ai ROOM's users list (12866: 14 users,
+  12858: 10 users vs 6 assigned) and its room search sends 12858's animals
+  back into 12866. Fix: a game Pen zone already judged in branch 1 is not
+  re-judged by the room count (room search left as is, so newborn grazers
+  are still penned, never culled: 0 "no pasture" culls ever in df-ai.log,
+  and all 98 grazers have hunger < 50000). Replica of the zone rule on the
+  live map: 0 animals would move now. Probe after the swap (from the second
+  game day): "moved to a pasture with grass to spare" per game week falls
+  from ~20 to a few, and a re-run of the per-unit pen watcher shows no
+  animal moving back to a pen it left; 0 "marked for slaughter" lines
+  from [PASTURE] or "(no pasture)".
+  Run 84: SWAPPED with run 80 (see there). df-ai.log 216-06-14..27 after
+  the load: 6 "moved to a pasture" lines (CAVY 3, ALPACA, SHEEP, RABBIT),
+  on 06-24/25, i.e. the first days after a load (df-ai's pen choices start
+  empty). The last 20000 lines before the swap had stopped at 216-03-23,
+  so the before-rate for this year is unclear. Next run: count from
+  216-06-28 on per game week, and per animal with the pen watcher.
+  Run 85: CONFIRMED. "moved to a pasture with grass to spare" from
+  216-06-28 to 216-11-03: 12 lines in ~19 game weeks (~0.6 a week vs ~20
+  a week before), at most 3 on one day; 0 slaughter lines from [PASTURE].
 
 - **Pit crusher held for good by livestock remains (run 78; Lua dfai-pit,
   deployed, VERIFIED).** Status read "not crushing, the remains of one of

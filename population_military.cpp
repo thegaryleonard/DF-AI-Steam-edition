@@ -2757,14 +2757,50 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
     if (!military_target_reachable(u) && !(flier && have_ranged && military_target_shootable(u)))
         return false;
 
+    // Pick the NEAREST free squad at home. The score used to be members minus
+    // orders only, so every tie went to the first squad in the list: at
+    // Chantedink 215-216 "Sazir's Squad" got every wildlife order (draltha,
+    // helmet snakes, cave crocodiles, giant olms, a giant cave toad) wherever
+    // it stood, and squads away on a mission could be picked too (the
+    // one-squad rule then kept every squad at home off the target). Distance
+    // only breaks ties between equally loaded squads (kill targets still
+    // weigh 10000 each); it is also put in the order's reason so the log
+    // shows how far the squad had to walk (ralph run 85, item 18).
+    df::coord tpos = Units::getPosition(u);
+    auto squad_distance = [tpos](df::squad *sq) -> int32_t
+    {
+        int32_t d = -1;
+        for (auto sp : sq->positions)
+        {
+            if (!sp || sp->occupant == -1)
+                continue;
+            auto hf = df::historical_figure::find(sp->occupant);
+            auto m = hf ? df::unit::find(hf->unit_id) : nullptr;
+            if (!m || Units::isDead(m) || !Units::isActive(m))
+                continue;
+            df::coord q = Units::getPosition(m);
+            if (!q.isValid())
+                continue;
+            int32_t dd = std::max(std::abs(q.x - tpos.x), std::abs(q.y - tpos.y)) + 3 * std::abs(q.z - tpos.z);
+            if (d < 0 || dd < d)
+                d = dd;
+        }
+        return d;
+    };
     df::squad *squad = nullptr;
     int32_t best = std::numeric_limits<int32_t>::min();
+    int32_t best_dist = -1;
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
         df::squad *sq = df::squad::find(sqid);
-        if (!sq || !squad_armed(sq))
+        if (!sq || !squad_armed(sq) || sq->assigned_army_controller_id != -1)
         {
             continue;
+        }
+        int32_t dist = squad_distance(sq);
+        if (dist < 0)
+        {
+            continue; // nobody of this squad on the map
         }
 
         int32_t score = 0;
@@ -2776,6 +2812,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
             }
         }
         score -= int32_t(sq->orders.size());
+        score -= std::min(dist, int32_t(9999)) / 4;
         if (flier)
         {
             // only marksdwarves for a flier
@@ -2841,6 +2878,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
         {
             squad = sq;
             best = score;
+            best_dist = dist;
         }
     }
     if (!squad)
@@ -2848,7 +2886,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
         return false;
     }
 
-    return military_squad_attack_unit(out, squad, u, reason);
+    return military_squad_attack_unit(out, squad, u, reason + stl_sprintf(" (nearest member %d tiles off)", int(best_dist)));
 }
 
 bool Population::military_all_squads_attack_unit(color_ostream & out, df::unit *u, const std::string & reason)
