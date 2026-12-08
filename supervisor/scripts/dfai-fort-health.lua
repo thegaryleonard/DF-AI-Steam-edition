@@ -12,6 +12,7 @@
 --   4. memorial slabs stuck: EngraveSlab jobs that never get posted
 --   5. the army: soldiers vs citizens, unarmed soldiers, hungry squads
 --   6. labor: idle dwarves next to unworked workshop jobs
+--   7. construction jobs DF suspended that no tool will ever unsuspend
 --   dfai-fort-health start | now | status
 --@module = true
 
@@ -491,7 +492,64 @@ local function check_water(out)
     if H.water_zone then dfhack.gui.showAnnouncement('Fresh water found! The dwarves may fetch it from the new water source.', COLOR_LIGHTCYAN, true) end
 end
 
-local CHECKS = {check_stone, check_fertilizer, check_coffins, check_workshops, check_labor_queues, check_army, check_stockpiles, check_drink, check_caravans, check_water}
+-- Construction jobs that DF suspended (a creature interrupted the builder,
+-- run 76: the pit's floor sat suspended for a third of a game year after two
+-- "Interrupted by a agitated raven" cancels) and that nobody will ever
+-- unsuspend. A building placed with dfhack.buildings.constructBuilding and no
+-- items keeps mat_type -1, which DFHack's suspendmanager reads as "Managed by
+-- buildingplan" (an external reason: it never unsuspends those), and
+-- buildingplan doesn't own it either. Every script of ours that places
+-- buildings that way hits this. Unsuspend them here, with suspendmanager's
+-- own water rule, never a job the yard watch holds, and at most 3 tries per
+-- job (a job DF keeps suspending is reported, not fought).
+local function yard_held()
+    local ok, s = pcall(dfhack.persistent.getSiteData, 'dfai-yardwatch', {})
+    return ok and type(s) == 'table' and s.held or {}
+end
+local function check_suspended_builds(out)
+    local okbp, bp = pcall(require, 'plugins.buildingplan')
+    local held = yard_held()
+    H.unsusp = H.unsusp or {}
+    local seen, freed, gave_up, wet = {}, 0, 0, 0
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and j.job_type == df.job_type.ConstructBuilding and j.flags.suspend then
+            local b = dfhack.job.getHolder(j)
+            local planned = okbp and b and bp.isPlannedBuilding and bp.isPlannedBuilding(b)
+            if b and b.mat_type == -1 and not planned and not held[tostring(j.id)] then
+                local key = tostring(j.id)
+                seen[key] = true
+                local d = dfhack.maps.getTileFlags(j.pos)
+                local r = H.unsusp[key] or {n = 0}
+                if d and d.flow_size > 1 then
+                    wet = wet + 1
+                elseif r.n >= 3 then
+                    gave_up = gave_up + 1
+                else
+                    j.flags.suspend = false
+                    r.n, r.at = r.n + 1, df.global.cur_year_tick
+                    freed = freed + 1
+                end
+                H.unsusp[key] = r
+            end
+        end
+        l = l.next
+    end
+    -- forget jobs that finished or went away (the table only holds live ones)
+    local live = {}
+    l = df.global.world.jobs.list.next
+    while l do if l.item then live[tostring(l.item.id)] = true end l = l.next end
+    for k in pairs(H.unsusp) do if not live[k] then H.unsusp[k] = nil end end
+    H.unsusp_total = (H.unsusp_total or 0) + freed
+    if H.unsusp_total + gave_up + wet > 0 then
+        out[#out + 1] = ('suspended builds: %d resumed (%d so far)%s%s'):format(freed, H.unsusp_total,
+            gave_up > 0 and (', %d left suspended after 3 tries'):format(gave_up) or '',
+            wet > 0 and (', %d under water'):format(wet) or '')
+    end
+end
+
+local CHECKS = {check_stone, check_fertilizer, check_coffins, check_workshops, check_labor_queues, check_army, check_stockpiles, check_drink, check_caravans, check_water, check_suspended_builds}
 local function step()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
     local out = {}

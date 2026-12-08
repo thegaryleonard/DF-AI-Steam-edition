@@ -527,45 +527,13 @@ probe that shows it, and what "fixed" looks like.
   pit back at "running" with drops recorded, 0 own-civ deaths at the chute
   foot, and no `falls` entry; if one appears, its after_drop says whether a
   drop of ours did it.
-
-- **Patients steered to a hospital with no doctor (run 73, system
-  conflict: dfai-hospital-water steering vs df-ai's doctor staffing; Lua
-  deployed, C++ built md5 b51abeee with run 72's flier fix, NOT swapped;
-  window after ~21:28 2026-12-07).** Tholtig Claspcity (ex-Spearmaster,
-  Planter) was hurt by an agitated pygmy mammoth on the surface (211-12-27,
-  civilians and unarmed soldiers brawling it) and died SUFFOCATE at
-  212-01-06 in a bed of the deep fort's hospital (loc 16, zone 20157, level
-  77), the only one left open by the dry-well rule (owner Q10). At death his
-  health flags still read rq_diagnosis + needs_healthcare: never diagnosed.
-  Loc 16 had NO occupation slots; the four upper hospitals each have a
-  DOCTOR. df-ai's update_locations only staffed hospitals of its own
-  infirmary rooms, so every dfai-build / deep-fort hospital had no doctor
-  (DF 53: only the hospital's DOCTOR holders treat there). Fix: (Lua)
-  `has_doctor(ab)`; a hospital counts as serving only when staffed;
-  `park_undoctored` closes hospitals with no doctor while a staffed one
-  exists, and unpark_all keeps them closed. Live: zone 20157 Active false,
-  the 4 staffed upper zones back on ("no free bed with a doctor beside
-  lasting water; 1 with no doctor closed"), stable on a second pass. (C++
-  population_occupations.cpp) staff every HOSPITAL location of the fort site
-  with a zone (not DOES_NOT_EXIST), not only df-ai's infirmaries; a dead
-  doctor no longer counts. Probe after the swap: df-ai.log "created DOCTOR
-  slot at The Reclusive Pain" then an assign line; loc 16 has a living
-  DOCTOR; dfai-hospital-water reopens 20157 and parks the 4 dry ones again
-  ("dry hospitals closed"); at the next injury the patient's rq_diagnosis
-  clears within a few game days.
-  Run 74: SWAPPED 21:31 (md5 b51abeee matched on the laptop, Planning
-  complete stayed 8, tick 201609 at the save -> 201729 after, no
-  rollback). Within ~3 min df-ai.log: "created DOCTOR slot at The Reclusive
-  Pain" + "assigning occupation DOCTOR ... to Edzul Rurlolok, broker";
-  loc 16 has a living DOCTOR; zone 20157 Active again and the 4 dry upper
-  zones closed (status "4 dry hospitals closed (9 free beds by water)").
-  Staffing part CONFIRMED (owner's Q10 rule back in force). Left: at the
-  next real injury the patient reaches the deep hospital and rq_diagnosis
-  clears.
-  Run 75 (212-368k): one patient, Libash Sheshekushrir (Fish Dissector,
-  unit 13496) with rq_diagnosis + needs_healthcare, walking (Eat job) at
-  27,37,172, not yet in a hospital. Re-check this unit next run: diagnosed,
-  or in the deep hospital (zone 20157), or still waiting.
+  Run 76 (213-142k): the pit was stuck in 'cap' for ~150k ticks (its
+  floor job suspended, see Done "Script-placed buildings"); now in
+  'reseal', 0 falls recorded. 2508 items lie at the chute foot (no
+  crushing since 212-343k) and, with the shaft open for the reseal, DF
+  posted ~70 DumpItem jobs to haul foot items back up to the hatch:
+  finite, but watch that reseal completes and the crusher clears the
+  pile once running.
 
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
@@ -862,6 +830,66 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Script-placed buildings that DF suspended stayed suspended forever
+  (run 76; Lua dfai-fort-health, deployed).** The pit sat at "flooring over
+  the miners' stair" from 212-368k to 213-126k: its floor job (18,16,158,
+  material attached, reachable) was suspended after two "Construct
+  building: Interrupted by a agitated raven" cancels and never resumed,
+  with suspendmanager enabled. Cause: a building placed by
+  dfhack.buildings.constructBuilding without items keeps mat_type -1, and
+  suspendmanager's isBuildingPlanJob() is just `mat_type == -1`, so it files
+  the job under "Managed by buildingplan" (an external reason: never
+  unsuspended); buildingplan doesn't own it either. 13 of our scripts place
+  buildings that way; 6 df-ai FarmPlot jobs (one, job 73253, years old)
+  were stuck the same way. Fix: fort-health check 7 unsuspends suspended
+  ConstructBuilding jobs with mat_type -1 that buildingplan doesn't own,
+  skipping yard-watch holds and flow > 1, at most 3 tries per job (then
+  reported). Live: 7 resumed at 213-131k; by 213-141k all 7 were BUILT (pit
+  floor done, pit went cap -> crusher -> reseal; 6 farm plots built), 0
+  such jobs left. Watch: status "N left suspended after 3 tries".
+
+- **Patients steered to a hospital with no doctor (run 73, system
+  conflict: dfai-hospital-water steering vs df-ai's doctor staffing; Lua
+  deployed, C++ built md5 b51abeee with run 72's flier fix, NOT swapped;
+  window after ~21:28 2026-12-07).** Tholtig Claspcity (ex-Spearmaster,
+  Planter) was hurt by an agitated pygmy mammoth on the surface (211-12-27,
+  civilians and unarmed soldiers brawling it) and died SUFFOCATE at
+  212-01-06 in a bed of the deep fort's hospital (loc 16, zone 20157, level
+  77), the only one left open by the dry-well rule (owner Q10). At death his
+  health flags still read rq_diagnosis + needs_healthcare: never diagnosed.
+  Loc 16 had NO occupation slots; the four upper hospitals each have a
+  DOCTOR. df-ai's update_locations only staffed hospitals of its own
+  infirmary rooms, so every dfai-build / deep-fort hospital had no doctor
+  (DF 53: only the hospital's DOCTOR holders treat there). Fix: (Lua)
+  `has_doctor(ab)`; a hospital counts as serving only when staffed;
+  `park_undoctored` closes hospitals with no doctor while a staffed one
+  exists, and unpark_all keeps them closed. Live: zone 20157 Active false,
+  the 4 staffed upper zones back on ("no free bed with a doctor beside
+  lasting water; 1 with no doctor closed"), stable on a second pass. (C++
+  population_occupations.cpp) staff every HOSPITAL location of the fort site
+  with a zone (not DOES_NOT_EXIST), not only df-ai's infirmaries; a dead
+  doctor no longer counts. Probe after the swap: df-ai.log "created DOCTOR
+  slot at The Reclusive Pain" then an assign line; loc 16 has a living
+  DOCTOR; dfai-hospital-water reopens 20157 and parks the 4 dry ones again
+  ("dry hospitals closed"); at the next injury the patient's rq_diagnosis
+  clears within a few game days.
+  Run 74: SWAPPED 21:31 (md5 b51abeee matched on the laptop, Planning
+  complete stayed 8, tick 201609 at the save -> 201729 after, no
+  rollback). Within ~3 min df-ai.log: "created DOCTOR slot at The Reclusive
+  Pain" + "assigning occupation DOCTOR ... to Edzul Rurlolok, broker";
+  loc 16 has a living DOCTOR; zone 20157 Active again and the 4 dry upper
+  zones closed (status "4 dry hospitals closed (9 free beds by water)").
+  Staffing part CONFIRMED (owner's Q10 rule back in force). Left: at the
+  next real injury the patient reaches the deep hospital and rq_diagnosis
+  clears.
+  Run 75 (212-368k): one patient, Libash Sheshekushrir (Fish Dissector,
+  unit 13496) with rq_diagnosis + needs_healthcare, walking (Eat job) at
+  27,37,172, not yet in a hospital. Re-check this unit next run: diagnosed,
+  or in the deep hospital (zone 20157), or still waiting.
+  Run 76 (213-122k): Libash (unit 13496) alive, rq_diagnosis and
+  needs_healthcare both cleared within a season, 0 patients fort-wide,
+  0 own-civ dwarf deaths in 213. CONFIRMED -> Done.
 
 - **Crossbow squads took and dropped a circling flier every 200 ticks (run
   72, system conflict: tag_enemies' order rule vs its own prune; C++ built
