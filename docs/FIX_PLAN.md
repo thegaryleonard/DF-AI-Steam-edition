@@ -499,69 +499,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Seven dwarves shut in under the execution pit died (run 77; Lua dfai-pit,
-  deployed; our system, caused after run 76 let the pit move on).**
-  Chantedink 213: Monom Kalankol COLLISION t143651 (19,17,157, a fall), then
-  THIRST: Zefon (chief medical dwarf) 207560, Aban 210021, Kubuk 210123, Kib
-  Nethled 210246, Asen 250590, Dastot (mayor) 257495, bodies in the pen
-  (z157) and at the chute foot 17,17,158. All 7 were in one gamelog burst of
-  "Dump item: Drop-off inaccessible" (slice line 23338, ~byte 1451.3M)
-  followed by fall impacts. Cause: the shaft was open for the reseal and DF
-  posted DumpItem jobs for the ~2500 dump-marked items at the chute foot;
-  reseal checked ours_below ONCE, ordered the builders' stair out, and the
-  RemoveConstruction job ran later with haulers down there. The rescue
-  (falls entry 213-144286, phase -> open) placed a down stair at the top
-  (18,17,169) whose only stone (jet) lay INSIDE the sealed pen (19,17,157,
-  walk group 186 vs fort 222): no worker for ~145k ticks, and the spur
-  cap's RemoveConstruction was unreachable too. Fix: while WORKING,
-  forbid every loose item in the pen, foot, crusher tile and shaft columns
-  (s.forbidden_bait; 12617 at once); a stage-0 construction of ours at the
-  stair top or spur with an item out of the fort's walk group gets the item
-  forbidden and is re-placed (s.replaced); reseal cancels a pending stair
-  RemoveConstruction whenever one of ours is below. Live (213-291k): stuck
-  stair re-placed, built within ~2 min, spur cap removed, phase open ->
-  builders' hatch. Probe: the next reseal completes with 0 `falls` entries
-  and 0 own-civ deaths in the shaft/pen; no DumpItem job whose item lies
-  in the shaft while the phase is open..reseal.
-
-- **A planter fell down the refuse chute (run 75; Lua dfai-pit, deployed).**
-  Chantedink 212 t343335: Zas Adilekast (Planter, unit 13086) died at the
-  chute's foot 17,17,158 (SUFFOCATE; gamelog: 48 "Dump item: Drop-off
-  inaccessible" cancels at once, then "The planter ... takes the full force
-  of the impact ... loses hold of the withered plump helmets" = a fall of 11
-  levels from the dump hatch 16481 at 17,17,169 while carrying rotten food
-  to it). dfai-pit records every drop of its own (`opens`, with the gamelog
-  byte size): the 8 recorded drops each line up with a cancel burst or none,
-  but this burst (gamelog byte ~1448238604) matches NO drop of ours (last
-  one at t306079, ~30-47k ticks earlier). Opener not proven. The hatch was
-  UNLOCKED (an unlocked hatch is a door in the floor that creatures can open
-  to pass; ravens and giant flies were about), and our own drop only checked
-  the hatch tile itself (a dwarf one step away can walk on in the ticks it
-  stands open). Tested live: dumping works onto a LOCKED hatch (load 14 ->
-  165 in 7000 ticks) and `ai trigger 16481 0` still opens a locked hatch
-  (shut again within 10 ticks; 165 items dropped). Fix: the chute hatch is
-  kept locked every pass; a drop needs nobody alive within 1 tile of the
-  hatch and nobody in the chute below; a citizen found below now records a
-  `falls` entry (phase, ticks since our last drop, gamelog byte) shown in
-  status. Also fixed the stall the rescue left: the 'dig' phase designated a
-  down stair in the spur's CONSTRUCTED floor (18,16,158: CarveDownwardStaircase
-  job with no worker beside a RemoveConstruction job); it now takes the
-  floor up instead. Live: within a minute the spur floor came up, the pit
-  went dig -> drop -> cap ("waiting for Rimtar ... to climb out of the pen":
-  dwarves fetch the dead planter's gear), hatch forbidden true. Probe: the
-  pit back at "running" with drops recorded, 0 own-civ deaths at the chute
-  foot, and no `falls` entry; if one appears, its after_drop says whether a
-  drop of ours did it.
-  Run 77: FAILED as feared: 7 died shut in below during the reseal (see
-  the item above, now the main pit item).
-  Run 76 (213-142k): the pit was stuck in 'cap' for ~150k ticks (its
-  floor job suspended, see Done "Script-placed buildings"); now in
-  'reseal', 0 falls recorded. 2508 items lie at the chute foot (no
-  crushing since 212-343k) and, with the shaft open for the reseal, DF
-  posted ~70 DumpItem jobs to haul foot items back up to the hatch:
-  finite, but watch that reseal completes and the crusher clears the
-  pile once running.
-
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
   water under it; in a cold fort it also takes wells over df-ai's cistern.
@@ -857,6 +794,84 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Pit crusher held for good by livestock remains (run 78; Lua dfai-pit,
+  deployed, VERIFIED).** Status read "not crushing, the remains of one of
+  our own lie there" with no name: 16 items crushed of 13438 dropped. The
+  crusher floor 17,17,158 held 0 dwarf remains but 269 own-civ LIVESTOCK
+  pieces (pig 97, goat 163, sheep 3, cats, dogs, geese): our_dead_at took any
+  hf with our civ_id, and tame animals carry it. Now only remains of the
+  civ's race or a pet (PetOwner set; a named animal with no unit left) hold
+  it. Live 214-17k..26k: crushed 16 -> 2539 within a minute, 0 items left
+  on the tile, bridge back up, 0 deaths. The 7 dwarves' bodies lie in the
+  pen (z157), not on the crusher, and stay.
+
+  Run 78 check of the two pit items below: reseal finished (phase running),
+  no new `falls` entry since 213-144286, 0 own-civ deaths 213-280k..214-26k.
+  Both CONFIRMED.
+
+- **Seven dwarves shut in under the execution pit died (run 77; Lua dfai-pit,
+  deployed; our system, caused after run 76 let the pit move on).**
+  Chantedink 213: Monom Kalankol COLLISION t143651 (19,17,157, a fall), then
+  THIRST: Zefon (chief medical dwarf) 207560, Aban 210021, Kubuk 210123, Kib
+  Nethled 210246, Asen 250590, Dastot (mayor) 257495, bodies in the pen
+  (z157) and at the chute foot 17,17,158. All 7 were in one gamelog burst of
+  "Dump item: Drop-off inaccessible" (slice line 23338, ~byte 1451.3M)
+  followed by fall impacts. Cause: the shaft was open for the reseal and DF
+  posted DumpItem jobs for the ~2500 dump-marked items at the chute foot;
+  reseal checked ours_below ONCE, ordered the builders' stair out, and the
+  RemoveConstruction job ran later with haulers down there. The rescue
+  (falls entry 213-144286, phase -> open) placed a down stair at the top
+  (18,17,169) whose only stone (jet) lay INSIDE the sealed pen (19,17,157,
+  walk group 186 vs fort 222): no worker for ~145k ticks, and the spur
+  cap's RemoveConstruction was unreachable too. Fix: while WORKING,
+  forbid every loose item in the pen, foot, crusher tile and shaft columns
+  (s.forbidden_bait; 12617 at once); a stage-0 construction of ours at the
+  stair top or spur with an item out of the fort's walk group gets the item
+  forbidden and is re-placed (s.replaced); reseal cancels a pending stair
+  RemoveConstruction whenever one of ours is below. Live (213-291k): stuck
+  stair re-placed, built within ~2 min, spur cap removed, phase open ->
+  builders' hatch. Probe: the next reseal completes with 0 `falls` entries
+  and 0 own-civ deaths in the shaft/pen; no DumpItem job whose item lies
+  in the shaft while the phase is open..reseal.
+
+- **A planter fell down the refuse chute (run 75; Lua dfai-pit, deployed).**
+  Chantedink 212 t343335: Zas Adilekast (Planter, unit 13086) died at the
+  chute's foot 17,17,158 (SUFFOCATE; gamelog: 48 "Dump item: Drop-off
+  inaccessible" cancels at once, then "The planter ... takes the full force
+  of the impact ... loses hold of the withered plump helmets" = a fall of 11
+  levels from the dump hatch 16481 at 17,17,169 while carrying rotten food
+  to it). dfai-pit records every drop of its own (`opens`, with the gamelog
+  byte size): the 8 recorded drops each line up with a cancel burst or none,
+  but this burst (gamelog byte ~1448238604) matches NO drop of ours (last
+  one at t306079, ~30-47k ticks earlier). Opener not proven. The hatch was
+  UNLOCKED (an unlocked hatch is a door in the floor that creatures can open
+  to pass; ravens and giant flies were about), and our own drop only checked
+  the hatch tile itself (a dwarf one step away can walk on in the ticks it
+  stands open). Tested live: dumping works onto a LOCKED hatch (load 14 ->
+  165 in 7000 ticks) and `ai trigger 16481 0` still opens a locked hatch
+  (shut again within 10 ticks; 165 items dropped). Fix: the chute hatch is
+  kept locked every pass; a drop needs nobody alive within 1 tile of the
+  hatch and nobody in the chute below; a citizen found below now records a
+  `falls` entry (phase, ticks since our last drop, gamelog byte) shown in
+  status. Also fixed the stall the rescue left: the 'dig' phase designated a
+  down stair in the spur's CONSTRUCTED floor (18,16,158: CarveDownwardStaircase
+  job with no worker beside a RemoveConstruction job); it now takes the
+  floor up instead. Live: within a minute the spur floor came up, the pit
+  went dig -> drop -> cap ("waiting for Rimtar ... to climb out of the pen":
+  dwarves fetch the dead planter's gear), hatch forbidden true. Probe: the
+  pit back at "running" with drops recorded, 0 own-civ deaths at the chute
+  foot, and no `falls` entry; if one appears, its after_drop says whether a
+  drop of ours did it.
+  Run 77: FAILED as feared: 7 died shut in below during the reseal (see
+  the item above, now the main pit item).
+  Run 76 (213-142k): the pit was stuck in 'cap' for ~150k ticks (its
+  floor job suspended, see Done "Script-placed buildings"); now in
+  'reseal', 0 falls recorded. 2508 items lie at the chute foot (no
+  crushing since 212-343k) and, with the shaft open for the reseal, DF
+  posted ~70 DumpItem jobs to haul foot items back up to the hatch:
+  finite, but watch that reseal completes and the crusher clears the
+  pile once running.
 
 - **Script-placed buildings that DF suspended stayed suspended forever
   (run 76; Lua dfai-fort-health, deployed).** The pit sat at "flooring over

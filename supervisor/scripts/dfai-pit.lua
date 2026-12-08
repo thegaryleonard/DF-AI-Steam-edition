@@ -152,7 +152,18 @@ local function items_at(x, y, z, filter)
     end
     return n
 end
--- the remains of one of our own: never crushed
+-- the remains of one of our own: never crushed. "Our own" = someone who
+-- could be buried and come back: a member of the civ's own race, or a pet.
+-- Livestock carry the civ's id too, and every butchered goat's skull used to
+-- count: at Chantedink 269 livestock remains (pigs, goats, sheep) on the
+-- crusher floor held it for good (16 items crushed of 13438 dropped).
+local function buriable(it, hf)
+    local u = (it.unit_id and it.unit_id >= 0 and df.unit.find(it.unit_id)) or (hf.unit_id >= 0 and df.unit.find(hf.unit_id))
+    local race = u and u.race or hf.race
+    if race == df.global.plotinfo.race_id then return true end
+    if u then return u.relationship_ids.PetOwner ~= -1 end
+    return hf.name.has_name                                  -- no unit left: a named animal may have been a pet
+end
 local function our_dead_at(x, y, z)
     local blk = dfhack.maps.getTileBlock(x, y, z)
     if not blk then return nil end
@@ -160,7 +171,7 @@ local function our_dead_at(x, y, z)
         local it = df.item.find(id)
         if it and it.pos.x == x and it.pos.y == y and it.pos.z == z and (df.item_corpsest:is_instance(it) or df.item_corpsepiecest:is_instance(it)) then
             local hf = it.hist_figure_id and df.historical_figure.find(it.hist_figure_id)
-            if hf and hf.civ_id == df.global.plotinfo.civ_id then
+            if hf and hf.civ_id == df.global.plotinfo.civ_id and buriable(it, hf) then
                 local nm = dfhack.df2utf(dfhack.translation.translateName(hf.name, true))
                 return nm ~= '' and nm or 'one of our own'
             end
