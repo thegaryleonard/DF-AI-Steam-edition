@@ -205,6 +205,23 @@ local function hospitals()
     return out
 end
 
+-- A hospital treats nobody without a living DOCTOR on its staff (DF 53:
+-- only the hospital's DOCTOR holders take its diagnosis/treatment jobs).
+-- Run 73: this script closed the four staffed upper hospitals and steered
+-- the wounded to the only wet one, the deep fort's, which had NO doctor
+-- slot; a wounded planter lay there undiagnosed for 9 days and suffocated.
+-- So a hospital counts as serving the wounded only when it is staffed;
+-- df-ai (population_occupations.cpp) staffs every hospital location.
+function has_doctor(ab)
+    for _, o in ipairs(ab.occupations) do
+        if o.type == df.occupation_type.DOCTOR and o.unit_id ~= -1 then
+            local u = df.unit.find(o.unit_id)
+            if u and not dfhack.units.isDead(u) then return true end
+        end
+    end
+    return false
+end
+
 local function dist(a, b) return math.abs(a.x - b.x) + math.abs(a.y - b.y) + 3 * math.abs(a.z - b.z) end
 
 -- natural water (not a cavern, not the cistern) a dwarf can stand beside:
@@ -352,17 +369,43 @@ local function patients_in(zn, cits)
     end
     return n
 end
-local function unpark_all(s)
+local function unpark_all(s, keep)
     local n = 0
     for id in pairs(s.parked or {}) do
         local zn = df.building.find(tonumber(id))
-        if zn and df.building_civzonest:is_instance(zn) and not zn.spec_sub_flag.active then
+        if keep and keep[id] then
+            -- stays closed: no doctor there (see park_undoctored)
+        elseif zn and df.building_civzonest:is_instance(zn) and not zn.spec_sub_flag.active then
             zn.spec_sub_flag.active = true
             n = n + 1
         end
     end
-    s.parked = {}
+    local left = {}
+    for id, v in pairs(s.parked or {}) do if keep and keep[id] then left[id] = v end end
+    s.parked = left
     return n
+end
+-- Hospitals with no doctor are closed while any staffed hospital is open,
+-- patients or not (a patient there gets no care at all; with the zone off
+-- DF takes them to a staffed one). With no staffed hospital at all nothing
+-- is closed for this: any hospital beats none. Returns the set of zone ids
+-- kept closed and how many were closed now.
+local function park_undoctored(s, hosps)
+    local keep, staffed, n = {}, false, 0
+    for _, h in ipairs(hosps) do if h.doc then staffed = true end end
+    if not staffed then return keep, 0 end
+    for _, h in ipairs(hosps) do
+        if not h.doc then
+            local key = tostring(h.zone.id)
+            keep[key] = true
+            if h.zone.spec_sub_flag.active then
+                h.zone.spec_sub_flag.active = false
+                s.parked[key] = df.global.cur_year
+                n = n + 1
+            end
+        end
+    end
+    return keep, n
 end
 local function steer_patients(s, hosps, cits)
     s.parked = s.parked or {}
@@ -371,26 +414,35 @@ local function steer_patients(s, hosps, cits)
         local zn = df.building.find(tonumber(id))
         if not zn or not df.building_civzonest:is_instance(zn) or zn.spec_sub_flag.active then s.parked[id] = nil end
     end
+    local keep, nodoc = park_undoctored(s, hosps)
+    if nodoc > 0 then
+        dfhack.gui.showAnnouncement(('%d hospital%s with no doctor closed for now: the wounded go where a doctor works.'):format(nodoc, nodoc == 1 and '' or 's'), COLOR_LIGHTCYAN, false)
+    end
+    local nkeep = 0
+    for _ in pairs(keep) do nkeep = nkeep + 1 end
+    local docnote = nkeep > 0 and ('; %d with no doctor closed'):format(nkeep) or ''
     local wet_beds, wet_free = 0, 0
     for _, h in ipairs(hosps) do
-        if h.served then
+        if h.served and h.doc then
             local b = beds_in(h.zone)
             wet_beds = wet_beds + b
             wet_free = wet_free + math.max(0, b - patients_in(h.zone, cits))
         end
     end
     if wet_free == 0 then
-        local n = unpark_all(s)
+        local n = unpark_all(s, keep)
         if n > 0 then
-            dfhack.gui.showAnnouncement('The beds beside lasting water are full or gone: every hospital takes patients again.', COLOR_LIGHTCYAN, false)
-            return ('no free bed beside lasting water: %d dry hospital%s back in use'):format(n, n == 1 and '' or 's')
+            dfhack.gui.showAnnouncement('No free bed with a doctor beside lasting water: the dry hospitals take patients again.', COLOR_LIGHTCYAN, false)
+            return ('no free bed with a doctor beside lasting water: %d dry hospital%s back in use%s'):format(n, n == 1 and '' or 's', docnote)
         end
-        return nil
+        return nkeep > 0 and ('no free bed with a doctor beside lasting water' .. docnote) or nil
     end
     local parked, back, busy = 0, 0, 0
     for _, h in ipairs(hosps) do
         local key = tostring(h.zone.id)
-        if h.served then
+        if not h.doc then
+            -- park_undoctored has it
+        elseif h.served then
             if s.parked[key] then
                 h.zone.spec_sub_flag.active = true      -- its water is back
                 s.parked[key] = nil
@@ -410,9 +462,9 @@ local function steer_patients(s, hosps, cits)
         dfhack.gui.showAnnouncement(('%d hospital%s without lasting water closed for now: the wounded go to the beds beside the water.'):format(parked, parked == 1 and '' or 's'), COLOR_LIGHTCYAN, false)
     end
     local n = 0
-    for _ in pairs(s.parked) do n = n + 1 end
-    if n == 0 and busy == 0 and back == 0 then return nil end
-    return ('%d dry hospital%s closed (%d free bed%s by water)%s%s'):format(n, n == 1 and '' or 's', wet_free, wet_free == 1 and '' or 's',
+    for id in pairs(s.parked) do if not keep[id] then n = n + 1 end end
+    if n == 0 and busy == 0 and back == 0 then return nkeep > 0 and docnote:sub(3) or nil end
+    return ('%d dry hospital%s closed (%d free bed%s by water)%s%s%s'):format(n, n == 1 and '' or 's', wet_free, wet_free == 1 and '' or 's', docnote,
         busy > 0 and ('; %d dry one%s kept open for the patients in it'):format(busy, busy == 1 and '' or 's') or '',
         back > 0 and ('; %d reopened, its water is back'):format(back) or '')
 end
@@ -467,7 +519,10 @@ local function step(s)
 
     -- 2. hospital beds beside lasting water, enough for the wounded
     local served, beds = 0, 0
+    local nodoc = 0
     for _, h in ipairs(hosps) do
+        h.doc = has_doctor(h.ab)
+        if not h.doc then nodoc = nodoc + 1 end
         local hp = stand(h.x, h.y, h.z, g)
         for _, w in ipairs(waters) do
             if hp and dist(h, w) <= REACH and dfhack.maps.canWalkBetween(hp, w.p) then served = served + 1 h.served = w break end

@@ -849,17 +849,52 @@ void Population::update_locations(color_ostream & out)
             infirmaries.push_back(r);
         return false;
     });
+    // Hospitals df-ai didn't plan count too: the helper scripts' hospitals
+    // (dfai-build, the deep fort) and hand-made ones start with no DOCTOR
+    // slot, so nobody ever treated their patients. Chantedink 212: the deep
+    // fort's hospital (the only one beside lasting water) took a wounded
+    // planter, who lay there undiagnosed for 9 days and suffocated.
+    std::set<int32_t> hospital_locs;
     for (room *infirmary : infirmaries)
     {
         df::building *bld = infirmary->dfbuilding();
         auto site = df::world_site::find(bld->site_id);
         auto loc = virtual_cast<df::abstract_building_hospitalst>(site ? binsearch_in_vector(site->buildings, bld->location_id) : nullptr);
-        bool staffed = loc == nullptr;
-        for (auto occ : loc ? loc->occupations : std::vector<df::occupation *>())
+        if (loc)
         {
-            if (occ->unit_id != -1 && occ->type == occupation_type::DOCTOR)
+            hospital_locs.insert(loc->id);
+        }
+    }
+    if (auto fsite = plotinfo->main.fortress_site)
+    {
+        for (auto ab : fsite->buildings)
+        {
+            auto loc = virtual_cast<df::abstract_building_hospitalst>(ab);
+            // only a hospital with a zone in use (a retired or deleted one
+            // keeps its location with no zones)
+            if (loc && !loc->flags.is_set(abstract_building_flags::DOES_NOT_EXIST) && !loc->contents.building_ids.empty())
             {
-                staffed = true;
+                hospital_locs.insert(loc->id);
+            }
+        }
+    }
+    for (int32_t loc_id : hospital_locs)
+    {
+        auto loc = virtual_cast<df::abstract_building_hospitalst>(plotinfo->main.fortress_site ? binsearch_in_vector(plotinfo->main.fortress_site->buildings, loc_id) : nullptr);
+        if (!loc)
+        {
+            continue;
+        }
+        bool staffed = false;
+        for (auto occ : loc->occupations)
+        {
+            if (occ && occ->unit_id != -1 && occ->type == occupation_type::DOCTOR)
+            {
+                auto doc = df::unit::find(occ->unit_id);
+                if (doc && !Units::isDead(doc))
+                {
+                    staffed = true;
+                }
             }
         }
         if (!staffed)

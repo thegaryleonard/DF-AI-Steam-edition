@@ -499,6 +499,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Patients steered to a hospital with no doctor (run 73, system
+  conflict: dfai-hospital-water steering vs df-ai's doctor staffing; Lua
+  deployed, C++ built md5 b51abeee with run 72's flier fix, NOT swapped;
+  window after ~21:28 2026-12-07).** Tholtig Claspcity (ex-Spearmaster,
+  Planter) was hurt by an agitated pygmy mammoth on the surface (211-12-27,
+  civilians and unarmed soldiers brawling it) and died SUFFOCATE at
+  212-01-06 in a bed of the deep fort's hospital (loc 16, zone 20157, level
+  77), the only one left open by the dry-well rule (owner Q10). At death his
+  health flags still read rq_diagnosis + needs_healthcare: never diagnosed.
+  Loc 16 had NO occupation slots; the four upper hospitals each have a
+  DOCTOR. df-ai's update_locations only staffed hospitals of its own
+  infirmary rooms, so every dfai-build / deep-fort hospital had no doctor
+  (DF 53: only the hospital's DOCTOR holders treat there). Fix: (Lua)
+  `has_doctor(ab)`; a hospital counts as serving only when staffed;
+  `park_undoctored` closes hospitals with no doctor while a staffed one
+  exists, and unpark_all keeps them closed. Live: zone 20157 Active false,
+  the 4 staffed upper zones back on ("no free bed with a doctor beside
+  lasting water; 1 with no doctor closed"), stable on a second pass. (C++
+  population_occupations.cpp) staff every HOSPITAL location of the fort site
+  with a zone (not DOES_NOT_EXIST), not only df-ai's infirmaries; a dead
+  doctor no longer counts. Probe after the swap: df-ai.log "created DOCTOR
+  slot at The Reclusive Pain" then an assign line; loc 16 has a living
+  DOCTOR; dfai-hospital-water reopens 20157 and parks the 4 dry ones again
+  ("dry hospitals closed"); at the next injury the patient's rq_diagnosis
+  clears within a few game days.
+
 - **Crossbow squads took and dropped a circling flier every 200 ticks (run
   72, system conflict: tag_enemies' order rule vs its own prune; C++ built
   md5 dbab9df1, NOT swapped; window after ~21:28 2026-12-07).** df-ai.log
@@ -1233,6 +1259,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-hospital-water steering (close dry hospitals, send the wounded to
+  the wet one) vs df-ai's doctor staffing (only its own infirmaries): the
+  only wet hospital had no doctor; one dwarf died there undiagnosed (run
+  73). Fix: staffed-only steering (Lua) + staff every hospital (C++).
 
 - tag_enemies' flier order rule vs its own prune (run 72): one test with one
   40-tile box for taking AND keeping a hostile flier: a bird circling on the

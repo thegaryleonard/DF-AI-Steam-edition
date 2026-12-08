@@ -37,18 +37,20 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q10** The fort's four upper hospitals had no real water: the two wells
-  they counted on stand over a cistern that has drained to 2/7, which the
-  game treats as dry, and a third well has no water under it at all. The
-  hospital helper now sees that, so (by its existing rule) it has switched
-  those four hospitals off while the deep-fort hospital, about 90 levels
-  down beside a full well, has free beds. Wounded dwarves will now be
-  carried down there. Is that what you want, or should the upper hospitals
-  stay open anyway (closer, but orderlies have no water to bring)?
-  Meanwhile: the existing rule runs (upper ones reopen when the deep beds
-  fill). Answer:
+(none)
 
 ### Answered
+
+- **Q10** (carry the wounded ~90 levels down to the deep hospital beside
+  water, closing the dry upper ones?) Answer: close the dry hospital
+  Run 73: kept as the rule, but it had a hole: the deep hospital had no
+  doctor post at all (the helper scripts' hospitals never got one), and a
+  planter wounded by a pygmy mammoth lay there undiagnosed for 9 days and
+  suffocated (212-01-06). Now a hospital with no doctor never counts as the
+  place to send the wounded, and is closed itself while a staffed one is
+  open; until the next plugin swap gives the deep hospital its doctor, the
+  four upper ones are open again. After the swap the deep one is staffed
+  and the dry upper ones close again, as you asked.
 
 - **Q9** (the library hall well over the pressurised water reserve, 28
   drowned since 202: leave it / take the well down and floor its hole /
