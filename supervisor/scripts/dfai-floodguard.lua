@@ -224,6 +224,24 @@ local function shaft_entries(x, y, z, grp)
     end
     return entries, col
 end
+-- the bars' material: a free METAL bar the fort can walk to. Left to DF
+-- (constructBuilding with no items) any BAR goes, and at Chantedink 217 both
+-- of the fort's fuel bars (charcoal/coke) were built into these bars while
+-- smelting and forging cancelled "Needs refined coal" for months.
+local function free_metal_bar(grp)
+    for _, it in ipairs(df.global.world.items.other.BAR) do
+        local f = it.flags
+        if it:getMaterial() == 0 and not (f.forbid or f.in_job or f.in_building or f.construction
+                or f.in_inventory or f.dump or f.trader or f.garbage_collect or f.owned or f.removed) then
+            local ino = df.global.world.raws.inorganics.all[it:getMaterialIndex()]
+            local p = xyz2pos(dfhack.items.getPosition(it))
+            if ino and ino.material.flags.IS_METAL and p and p.x >= 0
+                    and dfhack.maps.getWalkableGroup(p) == grp then
+                return it
+            end
+        end
+    end
+end
 local function bar_shaft(x, y, z, grp, commit, notes)
     local entries, col = shaft_entries(x, y, z, grp)
     if #entries == 0 or #entries > 2 then return 0 end
@@ -256,7 +274,13 @@ local function bar_shaft(x, y, z, grp, commit, notes)
             elseif occ.unit or occ.unit_grounded then
                 notes[#notes + 1] = ('someone stands on %d,%d,%d'):format(ex, ey, ez)
             else
-                local bld, err = dfhack.buildings.constructBuilding{type = df.building_type.BarsVertical, pos = xyz2pos(ex, ey, ez)}
+                local bar = free_metal_bar(grp)
+                local bld, err
+                if bar then
+                    bld, err = dfhack.buildings.constructBuilding{type = df.building_type.BarsVertical, pos = xyz2pos(ex, ey, ez), items = {bar}}
+                else
+                    err = 'no free metal bar in reach'
+                end
                 if bld then
                     n = n + 1
                     print(('floodguard: vertical bars ordered at %d,%d,%d: a dead-end stair shaft (%d,%d,%d-%d) stands on deep water'):format(ex, ey, ez, x, y, col[1], col[#col]))

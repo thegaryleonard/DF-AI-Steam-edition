@@ -518,7 +518,11 @@ probe that shows it, and what "fixed" looks like.
    from plant: Needs empty food storage item" 110, "Make ash: Needs logs"
    47, "bolts: Needs logs" 32, weaving/webs ~100.
    Run 86: the "Needs logs" part -> Waiting "Log orders kept posting
-   jobs with no log in reach". Left: "Make soap: Needs lye" 26 (lye comes
+   jobs with no log in reach".
+   Run 87: fuel + ash part -> Waiting "Fuel and ash orders kept posting
+   jobs". Next top cancels (last 20000 lines): "Dye cloth: Needs N unused
+   dyeable cloth" 39, "Brew drink from plant: Needs empty food storage
+   item" 27 (barrels need logs), "Weave yarn" 11. Left: "Make soap: Needs lye" 26 (lye comes
    from ash, so it may fade with the hold), "Weave yarn" 36, "Dye cloth:
    Needs dyeable cloth" 26 per 20000 lines.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
@@ -547,6 +551,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Fuel and ash orders kept posting jobs with no fuel or ash (run 87, from
+  item 15; C++ built md5 7a4f936c with runs 85/86, NOT swapped; window after
+  ~15:36; Lua hold applied live by hand at 217-t278160, gamelog line
+  18950831; floodguard Lua deployed).** Last 20000 gamelog lines: "Smelt
+  native platinum ore: Needs refined coal" 37, "Forge iron breastplate:
+  Needs refined coal" 19, "Make potash from ash: Needs ash" 24. Live: 0
+  free fuel: the fort's only 2 coal bars are built into VERTICAL BARS
+  (19935 at 14,26,121 and 20072 at 77,10,176, dfai-floodguard's shaft bars:
+  constructBuilding with no items lets DF take any BAR, fuel included),
+  charcoal held for want of logs, 0 ash, 0 magma furnaces; df-ai's placers
+  check fuel only when placing (count_free, no reach), so orders #8042 (iron
+  breastplate, since 06-02) and #8046 (platinum smelt, since 06-12) stayed
+  active for months. Fix: (C++ stocks_forge.cpp, hold_log_orders ->
+  hold_input_orders) the log hold is now one table of three holds: logs
+  (as run 86), fuel (SmeltOre/MeltMetalObject with no magma smelter, any
+  metal-material order with no magma forge; condition BAR mat COAL) and ash
+  (MakePotashFromAsh/MakeLye; BAR mat ASH); an order that no longer needs
+  the input (a magma forge built) loses the hold too. Logs "stocks: held N
+  order(s) that need fuel: none in reach" / "released". (Lua
+  dfai-floodguard) shaft bars are built from a free reachable METAL bar only
+  (533 copper/etc. on hand), else "no free metal bar in reach". Live: hand
+  hold put #8041/#8042/#8046 inactive. Probe: "Needs refined coal" + "Needs
+  ash" cancels after gamelog line 18950831 ~0 (~80 per 20000 before); after
+  the swap the held lines; when coke/charcoal is made the released line and
+  the smelt/forge orders run.
+
 - **Log orders kept posting jobs with no log in reach (run 86, from item 15;
   C++ built, NOT swapped; window after ~15:36, batch with run 85; Lua hold
   applied live by hand at 217-t108640, gamelog line 18918400).** Top gamelog
@@ -568,6 +598,11 @@ probe that shows it, and what "fixed" looks like.
   Run 86 live (hand hold): 5427 gamelog lines after 18918400: 0 "Needs
   logs" (~22 expected at the old rate), all 5 orders still active false.
   Built dll md5 8f1902ff (includes run 85).
+  Run 87: 7 "Needs logs" in the 31500 gamelog lines after 18918400 (all
+  within lines 9352-11815, then 0 in ~19700): 3 reachable logs turned up
+  (77 total, so the hand hold's all+1 condition was met and DF re-ran the
+  orders once). Expected rate without the hold ~127. Held orders read
+  active false again; waits for the swap.
 
 - **Every wildlife order went to the same squad (run 85, from item 18; C++
   built md5 8a3ddfeb, NOT swapped; window after ~15:36).** See item 18's run

@@ -1,5 +1,10 @@
 # Unreleased
 
+- Smelting and forging orders now wait while the fort has no fuel (and
+  potash/lye orders while it has no ash), instead of being cancelled daily.
+  The flood guard's safety bars are built from metal bars only, so they no
+  longer use up the fort's charcoal.
+
 - Charcoal, ash and wooden-item orders now wait while the fort has no log
   it can reach, instead of sending a dwarf to cancel the job every day.
 

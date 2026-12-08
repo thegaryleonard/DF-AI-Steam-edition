@@ -1,10 +1,13 @@
 #include "ai.h"
+
+#include <functional>
 #include "stocks.h"
 #include "plan.h"
 
 #include "modules/Materials.h"
 
 #include "df/buildings_other_id.h"
+#include "df/builtin_mats.h"
 #include "df/inorganic_raw.h"
 #include "df/item_barst.h"
 #include "df/manager_order.h"
@@ -478,94 +481,151 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
     return -1;
 }
 
-// smelt metal ores
-// Orders that burn or carve a log (charcoal, ash, and every wood-category
-// order: bolts, barrels, bins, beds) wait while the fort has no log it can
-// walk to. Chantedink 216-217 had 0 reachable logs (no tree in reach; its
-// 47 other logs lie forbidden in deep water) and 8 open charcoal / ash /
-// wooden bolt orders still posted jobs that were cancelled "Needs logs"
-// ~80 times per 20000 gamelog lines, each a dwarf walking to the furnace.
-// Same hold as the smelt orders below: an AtLeast condition on logs it
-// can't meet (all logs + 1), the order sent back to "checking", and the
-// condition dropped once a reachable log exists. Only one-time orders
-// (df-ai's and the Desk's), never the player's repeating ones.
-static bool needs_log(df::manager_order *mo)
+// Orders whose input the fort has none of in reach wait instead of posting a
+// doomed job every game day (each one a dwarf walking to the workshop and a
+// gamelog cancel):
+// - logs: charcoal, ash, and every wood-category order (bolts, barrels,
+//   bins, beds). Chantedink 216-217 had 0 reachable logs (no tree in reach;
+//   its 47 other logs lie forbidden in deep water) and 8 open charcoal / ash
+//   / wooden bolt orders cancelled "Needs logs" ~80 times per 20000 lines.
+// - fuel: smelting, melting and every metal order at a forge, while there is
+//   no magma smelter / magma forge. Chantedink 217: 0 free fuel (both coal
+//   bars built into vertical bars), charcoal held for want of logs, and a
+//   platinum smelt and an iron breastplate order cancelled "Needs refined
+//   coal" 56 times per 20000 lines for months.
+// - ash: potash and lye, while there is no ash (ash comes from logs).
+// Same hold as the smelt orders below: an AtLeast condition it can't meet
+// (all of that input + 1), the order sent back to "checking", and the
+// condition dropped once a usable input exists. Only one-time orders (df-ai's
+// and the Desk's), never the player's repeating ones.
+namespace
 {
-    if (mo->job_type == job_type::MakeCharcoal || mo->job_type == job_type::MakeAsh)
-        return true;
-    return mo->material_category.bits.wood && mo->mat_type == -1;
+    struct input_hold
+    {
+        const char *what;
+        df::item_type item_type;
+        int16_t mat_type;
+        std::function<bool(df::manager_order *)> needs;
+        std::function<bool(df::item *)> matches;
+    };
 }
 
-static bool is_log_hold(df::manager_order_condition_item *c)
+static bool forge_order(df::manager_order *mo)
 {
-    return c->item_type == item_type::WOOD && c->compare_type == logic_condition_type::AtLeast &&
-        c->mat_type == -1 && c->mat_index == -1 && c->reaction_id == -1;
+    if (mo->job_type == job_type::SmeltOre || mo->job_type == job_type::MeltMetalObject)
+        return world->buildings.other[buildings_other_id::FURNACE_SMELTER_MAGMA].empty();
+    if (mo->mat_type != 0 || mo->mat_index < 0)
+        return false;
+    MaterialInfo mi(mo->mat_type, mo->mat_index);
+    if (!mi.isInorganic() || !mi.inorganic->material.flags.is_set(material_flags::IS_METAL))
+        return false;
+    return world->buildings.other[buildings_other_id::WORKSHOP_MAGMA_FORGE].empty();
 }
 
-void Stocks::hold_log_orders(color_ostream & out)
+static const std::vector<input_hold> & input_holds()
 {
-    int32_t total = 0, usable = 0;
+    static const std::vector<input_hold> holds
+    {
+        { "logs", item_type::WOOD, -1,
+            [](df::manager_order *mo) -> bool
+            {
+                if (mo->job_type == job_type::MakeCharcoal || mo->job_type == job_type::MakeAsh)
+                    return true;
+                return mo->material_category.bits.wood && mo->mat_type == -1;
+            },
+            [](df::item *) -> bool { return true; } },
+        { "fuel", item_type::BAR, int16_t(builtin_mats::COAL),
+            forge_order,
+            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::COAL; } },
+        { "ash", item_type::BAR, int16_t(builtin_mats::ASH),
+            [](df::manager_order *mo) -> bool
+            {
+                return mo->job_type == job_type::MakePotashFromAsh || mo->job_type == job_type::MakeLye;
+            },
+            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::ASH; } },
+    };
+    return holds;
+}
+
+void Stocks::hold_input_orders(color_ostream & out)
+{
     uint16_t fg = ai.plan.fort_group();
-    for (auto i : world->items.other[items_other_id::WOOD])
+    for (auto & h : input_holds())
     {
-        total++;
-        if ((is_item_free(i) || i->flags.bits.in_job) &&
-            (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
-            usable++;
-    }
-    int32_t held = 0, released = 0;
-    for (auto mo : world->manager_orders.all)
-    {
-        if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime || !needs_log(mo))
-            continue;
-        auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_log_hold);
-        if (usable > 0)
+        int32_t total = 0, usable = 0;
+        auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD : items_other_id::BAR;
+        for (auto i : world->items.other[list])
         {
+            if (!h.matches(i))
+                continue;
+            total++;
+            if ((is_item_free(i) || i->flags.bits.in_job) &&
+                (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
+                usable++;
+        }
+        auto is_hold = [&h](df::manager_order_condition_item *c) -> bool
+        {
+            return c->item_type == h.item_type && c->compare_type == logic_condition_type::AtLeast &&
+                c->mat_type == h.mat_type && c->mat_index == -1 && c->reaction_id == -1;
+        };
+        int32_t held = 0, released = 0;
+        for (auto mo : world->manager_orders.all)
+        {
+            if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
+                continue;
+            auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold);
+            // an order that no longer needs the input (a magma forge was
+            // built) or whose input is back loses the hold
+            if (usable > 0 || !h.needs(mo))
+            {
+                if (cond_it != mo->item_conditions.end())
+                {
+                    delete *cond_it;
+                    mo->item_conditions.erase(cond_it);
+                    mo->status.bits.active = false;
+                    mo->status.bits.validated = false;
+                    released++;
+                }
+                continue;
+            }
+            df::manager_order_condition_item *c;
             if (cond_it != mo->item_conditions.end())
             {
-                delete *cond_it;
-                mo->item_conditions.erase(cond_it);
+                c = *cond_it;
+            }
+            else
+            {
+                c = df::allocate<df::manager_order_condition_item>();
+                c->compare_type = logic_condition_type::AtLeast;
+                c->item_type = h.item_type;
+                c->item_subtype = -1;
+                c->mat_type = h.mat_type;
+                c->mat_index = -1;
+                c->metal_ore = -1;
+                c->min_dimension = -1;
+                c->reaction_id = -1;
+                c->has_tool_use = tool_uses::NONE;
+                c->dye_color = -1;
+                c->compare_val = 0;
+                mo->item_conditions.push_back(c);
+            }
+            // DF checks conditions only while an order is "checking"
+            if (c->compare_val != total + 1 || mo->status.bits.active)
+            {
+                c->compare_val = total + 1;
                 mo->status.bits.active = false;
                 mo->status.bits.validated = false;
-                released++;
+                held++;
             }
-            continue;
         }
-        df::manager_order_condition_item *c;
-        if (cond_it != mo->item_conditions.end())
-        {
-            c = *cond_it;
-        }
-        else
-        {
-            c = df::allocate<df::manager_order_condition_item>();
-            c->compare_type = logic_condition_type::AtLeast;
-            c->item_type = item_type::WOOD;
-            c->item_subtype = -1;
-            c->mat_type = -1;
-            c->mat_index = -1;
-            c->metal_ore = -1;
-            c->min_dimension = -1;
-            c->reaction_id = -1;
-            c->has_tool_use = tool_uses::NONE;
-            c->dye_color = -1;
-            c->compare_val = 0;
-            mo->item_conditions.push_back(c);
-        }
-        if (c->compare_val != total + 1 || mo->status.bits.active)
-        {
-            c->compare_val = total + 1;
-            mo->status.bits.active = false;
-            mo->status.bits.validated = false;
-            held++;
-        }
+        if (held)
+            ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: none in reach (%d on the map)", held, h.what, total));
+        if (released)
+            ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need %s: %d in reach again", released, h.what, usable));
     }
-    if (held)
-        ai.debug(out, stl_sprintf("stocks: held %d order(s) that need logs: no log in reach (%d logs on the map)", held, total));
-    if (released)
-        ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need logs: %d log(s) in reach again", released, usable));
 }
 
+// smelt metal ores
 void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostream & reason)
 {
     // make coke from bituminous coal has priority if there isn't a magma smelter
