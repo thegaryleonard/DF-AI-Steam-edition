@@ -37,6 +37,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q10** The fort's four upper hospitals had no real water: the two wells
+  they counted on stand over a cistern that has drained to 2/7, which the
+  game treats as dry, and a third well has no water under it at all. The
+  hospital helper now sees that, so (by its existing rule) it has switched
+  those four hospitals off while the deep-fort hospital, about 90 levels
+  down beside a full well, has free beds. Wounded dwarves will now be
+  carried down there. Is that what you want, or should the upper hospitals
+  stay open anyway (closer, but orderlies have no water to bring)?
+  Meanwhile: the existing rule runs (upper ones reopen when the deep beds
+  fill). Answer:
+
 ### Answered
 
 - **Q9** (the library hall well over the pressurised water reserve, 28

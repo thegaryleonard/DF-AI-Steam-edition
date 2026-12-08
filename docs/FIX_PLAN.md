@@ -33,6 +33,8 @@ probe that shows it, and what "fixed" looks like.
    a dwarf minutes: too slow under river pressure, likely unsafe); (c) clear
    the jam (the reserve stands 7 deep over it). Needs the owner before
    (b)/(c) on a live fort.
+   Run 70: (a) DONE -> Waiting "Dry wells counted as hospital water"
+   (cistern still 2/7 at z163). (b)/(c) still need the owner.
 
 23. **Three farmers drowned through the cistern tap (run 51; NOT fixed: the
    tile to bar is under water).**
@@ -497,24 +499,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Soldiers sleep on the floor in their squad's "None" sleep months (run
-  69; C++).** After run 61's barracks fix, rough-floor thoughts were still
-  44 of 45 soldiers (Mud 19, Grass 7; 17 of the last month's 23 own a
-  bedroom, 68 dorm beds for 67 bedless). Tallying this year's thoughts by
-  the squad's `schedule.routine[cur].month[m].sleep_mode` in the month they
-  happened: ~70 rough/mud/grass under None (-1) vs 3 under AnywhereAtWill
-  (0), about equal soldier-months each. DF's default "Staggered training"
-  keeps None in its old 3-month off blocks (squad 34: T0 .0 .0 .n Tn .n
-  ...); df-ai rewrote the orders, never the sleep mode. Fix
-  (population_military.cpp training rotation, every pass): None months ->
-  AnywhereAtWill (the Off duty routine's value), logged "[MILITARY] squad N
-  ...: k month(s) set to sleep in bed at will". Probe: that line once per
-  squad after the swap; this year's SleptRoughFloor/Mud/Grass thoughts per
-  game month (scratch r69t.lua idea: tally by month) falling from ~20 to
-  a few; LackBedroom unchanged is fine.
-  SWAPPED run 69 ~15:29 (md5 8cca51a7, Planning complete stayed 8, no
-  rollback): 18 "set to sleep in bed at will" lines at 210-05-16, 6 months
-  each. Baseline: count rough thoughts with year 210 and year_tick > 153024.
+- **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
+  deployed).** dfai-hospital-water's water_points took any well with 1/7+
+  water under it; in a cold fort it also takes wells over df-ai's cistern.
+  Chantedink's cistern stands at 2/7 (z163, max 3), so wells 16553/17433
+  (28,31) are dry (a well needs 3/7, RESEARCH run 53) and well 17654
+  (22,34,169) stands over solid floor, yet all 4 upper hospitals counted as
+  "beside lasting water" off those wells and fort-health said "4 wells".
+  Fix: `well_water(x,y,z)` (first water >= 3/7, or 7/7 further down its
+  column), `dry_wells()`; water_points skips dry wells; status lists them
+  ("3 dry wells, not counted as water"); fort-health "4 wells (3 dry)";
+  `dfai-hospital-water wells` = read-only verdict per well and hospital.
+  Live (210-315k): status "1 beside lasting water (9 beds); 4 dry hospitals
+  closed" (zones 13176/14903/14906/15097 Active false, 0 patients in them;
+  the deep-fort hospital 20157 at level 77 by well 20158, 7/7, stays on);
+  no new hospital ordered (dfai-build already has hospital@37,62,175 queued
+  since 168). Probe: 0 "Give water: No water source" cancels and 0 thirsty
+  patients over a game season; wounded reach the level-77 hospital or the
+  upper ones reopen when its 9 beds fill. Owner asked (RALPH Q10) whether
+  carrying the wounded ~90 levels down is wanted.
 
 - **Deep-dig shaft floored over by a later df-ai room (run 68; Lua
   deployed).** A live scan of all 1044 constructions found ONE built over a
@@ -548,45 +551,6 @@ probe that shows it, and what "fixed" looks like.
   Probe: the next well shaft a fort plans (`dfai-wellshaft` status "a well
   shaft is planned at ..."): `dfai-wellshaft check` on it is true/true, and
   no water on the well's floor once built.
-
-- **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
-  Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
-  bedroom of their own (36 of them soldiers), 0 Dormitory zones, 78 "lack a
-  bedroom" and 34 "slept on a rough floor" (+13 mud, 6 grass) thoughts;
-  "[ERROR] AI can't getbedroom" 10-23 a game month, the same ~10 ids over
-  and over (captains who lost their rooms in 195 and come back to none).
-  Plan::getbedroom only hands out rooms the blueprint holds; nothing ever
-  adds sleeping space. Fix: new `dfai-housing` (onMapLoad + helpers list),
-  once a game day: no-bedroom dwarves minus dormitory beds (17 per dorm on
-  order) >= 9 -> `dfai-build new dormitory 1`, one on order at a time, max
-  4 per fort. Live: "54 dwarves have no bedroom and 0 dormitory beds:
-  ordered dormitory 1 of 4"; dfai-build "digging a new dormitory at level
-  170" (44,41..48,49). 9 free bed items in stock (17 needed). Spring Break
-  holiday on (6 days), so digging waits. Probe: `dfai-housing status`
-  dormitory beds 0 -> 17, then the second order; SleptRoughFloor/Mud/Grass
-  thoughts (34+13+6) falling; getbedroom errors stay (the C++ log line is
-  noise once dorms exist: consider logging it once per id).
-  Run 47 (199-336k, Harvest Fest on): dug and furnished 16 of 17 (19 of
-  20 beds in the box built), the last bed waits on manager order 6054
-  (1 left, active) with 0 free bed items and 45 free logs; the holiday
-  parks the carpenter. No Dormitory zone yet (zone phase after 17/17).
-  Run 48 (200-131k, Spring Break on): dorm 1 DONE: 17/17 beds, Dormitory
-  zone 19773 (44,41..48,49,170, active); a citizen with no bedroom (9422)
-  seen asleep on one of its beds. dfai-housing ordered dorm 2 (box
-  62,41..66,49 z170, furnishing 7 of 17 by its count). Floor-sleep
-  thoughts not down yet (SleptRoughFloor 35, Mud 21, Grass 8, LackBedroom
-  76: memories, they fade slowly). Move to Done when they fall.
-  Run 49 (200-318k, Harvest Fest on): "54 dwarves have no bedroom, 34
-  dormitory beds; a dormitory is on order"; SleptRoughFloor 43, Mud 14,
-  Grass 10, LackBedroom 74 (up during the holiday). Still waiting.
-  Run 61 (206-256k): 184 citizens, 65 with no Bedroom zone, 4 dormitory
-  zones with 68 beds ("enough"), but SleptRoughFloor 51, Mud 23, Grass 7,
-  LackBedroom 89: the floor sleepers are soldiers held by barracks sleep
-  rights (see the item above), not a bed shortage. Waits on that swap.
-  Run 69 (210-100k): squad sleep rights 6, 67 bedless vs 68 dorm beds,
-  SleptRoughFloor 45 (44 soldiers), Mud 19, Grass 7: the beds are there;
-  the cause was the squads' sleep mode (Waiting item above). Close this one
-  with it.
 
 - **Dump marks on corpses the fort can't reach (run 38; SWAPPED run 39,
   2026-12-06 ~03:20, md5 f7022fc6). Run 39: acted at once (df-ai.log
@@ -809,6 +773,68 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Soldiers sleep on the floor in their squad's "None" sleep months (run
+  69; C++).** After run 61's barracks fix, rough-floor thoughts were still
+  44 of 45 soldiers (Mud 19, Grass 7; 17 of the last month's 23 own a
+  bedroom, 68 dorm beds for 67 bedless). Tallying this year's thoughts by
+  the squad's `schedule.routine[cur].month[m].sleep_mode` in the month they
+  happened: ~70 rough/mud/grass under None (-1) vs 3 under AnywhereAtWill
+  (0), about equal soldier-months each. DF's default "Staggered training"
+  keeps None in its old 3-month off blocks (squad 34: T0 .0 .0 .n Tn .n
+  ...); df-ai rewrote the orders, never the sleep mode. Fix
+  (population_military.cpp training rotation, every pass): None months ->
+  AnywhereAtWill (the Off duty routine's value), logged "[MILITARY] squad N
+  ...: k month(s) set to sleep in bed at will". Probe: that line once per
+  squad after the swap; this year's SleptRoughFloor/Mud/Grass thoughts per
+  game month (scratch r69t.lua idea: tally by month) falling from ~20 to
+  a few; LackBedroom unchanged is fine.
+  SWAPPED run 69 ~15:29 (md5 8cca51a7, Planning complete stayed 8, no
+  rollback): 18 "set to sleep in bed at will" lines at 210-05-16, 6 months
+  each. Baseline: count rough thoughts with year 210 and year_tick > 153024.
+  Run 70 (210-315k): CONFIRMED. Thoughts on living citizens: SleptRoughFloor
+  45 -> 1, SleptMud 19 -> 1, SleptGrass 7 -> 0; both left are civilians
+  (0 soldiers), from months 6 and 8 (after the swap). LackBedroom 72.
+
+- **No bedroom left for a growing fort (was Open 20; run 46, Lua deployed).**
+  Chantedink 199: 184 citizens, 137 Bedroom zones, 54 dwarves with no
+  bedroom of their own (36 of them soldiers), 0 Dormitory zones, 78 "lack a
+  bedroom" and 34 "slept on a rough floor" (+13 mud, 6 grass) thoughts;
+  "[ERROR] AI can't getbedroom" 10-23 a game month, the same ~10 ids over
+  and over (captains who lost their rooms in 195 and come back to none).
+  Plan::getbedroom only hands out rooms the blueprint holds; nothing ever
+  adds sleeping space. Fix: new `dfai-housing` (onMapLoad + helpers list),
+  once a game day: no-bedroom dwarves minus dormitory beds (17 per dorm on
+  order) >= 9 -> `dfai-build new dormitory 1`, one on order at a time, max
+  4 per fort. Live: "54 dwarves have no bedroom and 0 dormitory beds:
+  ordered dormitory 1 of 4"; dfai-build "digging a new dormitory at level
+  170" (44,41..48,49). 9 free bed items in stock (17 needed). Spring Break
+  holiday on (6 days), so digging waits. Probe: `dfai-housing status`
+  dormitory beds 0 -> 17, then the second order; SleptRoughFloor/Mud/Grass
+  thoughts (34+13+6) falling; getbedroom errors stay (the C++ log line is
+  noise once dorms exist: consider logging it once per id).
+  Run 47 (199-336k, Harvest Fest on): dug and furnished 16 of 17 (19 of
+  20 beds in the box built), the last bed waits on manager order 6054
+  (1 left, active) with 0 free bed items and 45 free logs; the holiday
+  parks the carpenter. No Dormitory zone yet (zone phase after 17/17).
+  Run 48 (200-131k, Spring Break on): dorm 1 DONE: 17/17 beds, Dormitory
+  zone 19773 (44,41..48,49,170, active); a citizen with no bedroom (9422)
+  seen asleep on one of its beds. dfai-housing ordered dorm 2 (box
+  62,41..66,49 z170, furnishing 7 of 17 by its count). Floor-sleep
+  thoughts not down yet (SleptRoughFloor 35, Mud 21, Grass 8, LackBedroom
+  76: memories, they fade slowly). Move to Done when they fall.
+  Run 49 (200-318k, Harvest Fest on): "54 dwarves have no bedroom, 34
+  dormitory beds; a dormitory is on order"; SleptRoughFloor 43, Mud 14,
+  Grass 10, LackBedroom 74 (up during the holiday). Still waiting.
+  Run 61 (206-256k): 184 citizens, 65 with no Bedroom zone, 4 dormitory
+  zones with 68 beds ("enough"), but SleptRoughFloor 51, Mud 23, Grass 7,
+  LackBedroom 89: the floor sleepers are soldiers held by barracks sleep
+  rights (see the item above), not a bed shortage. Waits on that swap.
+  Run 69 (210-100k): squad sleep rights 6, 67 bedless vs 68 dorm beds,
+  SleptRoughFloor 45 (44 soldiers), Mud 19, Grass 7: the beds are there;
+  the cause was the squads' sleep mode (Waiting item above). Close this one
+  with it.
+  Run 70: closed with the sleep-mode item (floor/mud/grass 45/19/7 -> 1/1/0).
 
 - **Deep fort stair stuck at "1 of 42 to go" for years (run 65; Lua
   deployed).** dfai-deepfort's stair from the fort floor (16,20,118) down to

@@ -330,7 +330,11 @@ local function check_drink(out)
             note = ' - LOW'
         end
     end
-    out[#out + 1] = ('drink: %d drinks for %d citizens, %d wells, %d thirsty%s'):format(drinks, pop, wells, thirsty, note)
+    -- a well over less than 3/7 water is dry (dfai-hospital-water.well_water)
+    local dry = 0
+    pcall(function() dry = #reqscript('dfai-hospital-water').dry_wells() end)
+    out[#out + 1] = ('drink: %d drinks for %d citizens, %d wells%s, %d thirsty%s'):format(drinks, pop, wells,
+        dry > 0 and (' (%d dry)'):format(dry) or '', thirsty, note)
 end
 
 -- Stuck caravans (user: "stuck on 12 population because of a stuck merchant

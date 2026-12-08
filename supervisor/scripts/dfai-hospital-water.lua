@@ -32,7 +32,7 @@
 --      patient in it. They are switched back on when their own water returns,
 --      when the wet beds are full, or when no wet hospital is left (a frozen
 --      lake): any hospital beats none. 'restore' switches them all back on.
---   dfai-hospital-water start | now | status | restore
+--   dfai-hospital-water start | now | status | wells | restore
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -90,6 +90,44 @@ end
 
 local function freezes(s) return s.froze or region_temp() < FREEZE_BELOW end
 
+-- A well draws only over water at least 3/7 deep (or 7/7 further down the
+-- same water column); shallower, or over a floor, DF calls it dry ("Fill
+-- waterskin: Well dry", wiki Well). Chantedink (run 70): two wells over a
+-- cistern drained to 2/7 still counted as the hospitals' winter water, and a
+-- third stood over solid floor. Returns the first water level and depth (nil
+-- when there is none) and whether a bucket can be filled there.
+local WELL_MIN = 3
+function well_water(x, y, z)
+    for zz = z - 1, math.max(0, z - 100), -1 do
+        local f = dfhack.maps.getTileFlags(x, y, zz)
+        if not f then return nil, 0, false end
+        if f.flow_size >= 1 and not f.liquid_type then
+            if f.flow_size >= WELL_MIN then return zz, f.flow_size, true end
+            for z2 = zz - 1, math.max(0, zz - 20), -1 do
+                local f2 = dfhack.maps.getTileFlags(x, y, z2)
+                if not f2 or f2.flow_size == 0 or f2.liquid_type then break end
+                if f2.flow_size >= 7 then return zz, f.flow_size, true end
+            end
+            return zz, f.flow_size, false
+        end
+        local a = attrs(x, y, zz)
+        if not (a and (a.shape == Sh.EMPTY or a.shape == Sh.RAMP_TOP)) then return nil, 0, false end
+    end
+    return nil, 0, false
+end
+
+-- finished wells that can't fill a bucket: {x, y, z, depth}
+function dry_wells()
+    local out = {}
+    for _, b in ipairs(df.global.world.buildings.other.WELL) do
+        if b:getBuildStage() >= b:getMaxBuildStage() then
+            local wz, d, ok = well_water(b.x1, b.y1, b.z)
+            if not ok then out[#out + 1] = {x = b.x1, y = b.y1, z = b.z, depth = d, water = wz} end
+        end
+    end
+    return out
+end
+
 -- lasting water the fort can walk to: {x, y, z, p (where to stand), what}
 -- (with reserve = true, wells over df-ai's cistern count too: in a fort
 -- whose surface water freezes the filled cistern is the winter water)
@@ -97,19 +135,13 @@ local function water_points(g, reserve)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.WELL) do
         if b:getBuildStage() >= b:getMaxBuildStage() then
-            for z = b.z - 1, math.max(0, b.z - 100), -1 do
-                local f = dfhack.maps.getTileFlags(b.x1, b.y1, z)
-                if not f then break end
-                if f.flow_size >= 1 and not f.liquid_type then
-                    local cis = in_cistern(b.x1, b.y1, z)
-                    if not cis or reserve then
-                        local p = stand(b.x1, b.y1, b.z, g)
-                        if p then out[#out + 1] = {x = b.x1, y = b.y1, z = b.z, p = p, what = cis and 'reserve well' or 'well'} end
-                    end
-                    break
+            local wz, _, ok = well_water(b.x1, b.y1, b.z)
+            if ok then
+                local cis = in_cistern(b.x1, b.y1, wz)
+                if not cis or reserve then
+                    local p = stand(b.x1, b.y1, b.z, g)
+                    if p then out[#out + 1] = {x = b.x1, y = b.y1, z = b.z, p = p, what = cis and 'reserve well' or 'well'} end
                 end
-                local a = attrs(b.x1, b.y1, z)
-                if not (a and (a.shape == Sh.EMPTY or a.shape == Sh.RAMP_TOP)) then break end
             end
         end
     end
@@ -487,6 +519,16 @@ local function step(s)
         local okd, d = pcall(function() return reqscript('dfai-deepfort').status() end)
         report[#report + 1] = 'water freezes here; ' .. (okd and d or 'deep fort: ?')
     end
+    local dry = dry_wells()
+    s.dry_wells = #dry
+    if #dry > 0 then
+        local at = {}
+        for i, w in ipairs(dry) do
+            if i > 4 then at[#at + 1] = '...' break end
+            at[#at + 1] = ('%d,%d,%d (%s)'):format(w.x, w.y, w.z, w.water and (w.depth .. '/7') or 'no water')
+        end
+        report[#report + 1] = ('%d dry well%s, not counted as water: %s'):format(#dry, #dry == 1 and '' or 's', table.concat(at, ', '))
+    end
     if s.note then report[#report + 1] = s.note end
     return table.concat(report, '; ')
 end
@@ -510,6 +552,27 @@ elseif cmd == 'now' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
     dfhack.timeout(1, 'ticks', tick)
     print('hospital water: checking on the next tick')
+elseif cmd == 'wells' then
+    -- read-only: each finished well's verdict, and which water each hospital
+    -- would be served by now
+    for _, b in ipairs(df.global.world.buildings.other.WELL) do
+        if b:getBuildStage() >= b:getMaxBuildStage() then
+            local wz, d, ok = well_water(b.x1, b.y1, b.z)
+            print(('well %d at %d,%d,%d: %s'):format(b.id, b.x1, b.y1, b.z,
+                wz and (('water %d/7 at level %d, %s'):format(d, wz, ok and 'usable' or 'DRY')) or 'no water below: DRY'))
+        end
+    end
+    local g = main_group()
+    local s = load()
+    local waters = water_points(g, freezes(s))
+    for _, h in ipairs(hospitals()) do
+        local hp = stand(h.x, h.y, h.z, g)
+        local by = 'none'
+        for _, w in ipairs(waters) do
+            if hp and dist(h, w) <= REACH and dfhack.maps.canWalkBetween(hp, w.p) then by = ('%s at %d,%d,%d'):format(w.what, w.x, w.y, w.z) break end
+        end
+        print(('hospital zone %d at %d,%d,%d: served by %s'):format(h.zone.id, h.x, h.y, h.z, by))
+    end
 elseif cmd == 'restore' then
     local s = load()
     local n = unpark_all(s)
