@@ -510,6 +510,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Wounded steered to a hospital the civilian alert keeps them out of (run
+  83, system conflict; Lua dfai-hospital-water, deployed).** dfai-hospital-
+  water closed the 4 dry upper hospitals (zones 13176/14903/14906/15097)
+  and left only the deep fort's wet one (20157, level 77) open; df-ai's
+  civilian alert (on for most of 214-215) holds every civilian in the
+  "Safety" burrow, which ends 4 levels below the lowest bedroom, so the
+  only open hospital was outside it: gamelog last 20000 lines 20 "Give
+  water: No water source" cancels. Fix: during an alert a wet hospital
+  outside the alert's burrows doesn't count as a free bed with a doctor
+  (`alert_burrows()`, `in_shelter()`), so the dry ones inside the shelter
+  reopen; after the alert the old steering resumes (empty dry ones close
+  again). Live at 215-12: upper hospitals active 0 -> 4 (all in Safety),
+  deep one stays open, status "civilian alert: 1 wet hospital outside the
+  shelter, not steered to". Not fixed: no lasting water INSIDE Safety (its
+  3 wells are dry), so Give-water may still fail during an alert; the C++
+  Safety burrow could take the hospital + its well (owner's call: that is
+  the deep level the beast rule cuts off). Probe: at the next wounded
+  civilian during an alert, they lie in an upper hospital and get
+  diagnosed; when the alert lifts (run 80 swap), the 4 close again within
+  a few passes if empty.
+
 - **Grazers moved back and forth between two pens (run 81, system
   conflict inside getpasture; C++ built md5 1e50849b, NOT swapped; window
   after ~09:35, batch with run 80).** df-ai.log tail: ~1840 "[PASTURE] X
@@ -1479,6 +1500,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Run 83: dfai-hospital-water steering (close dry hospitals, send the
+  wounded to the wet one) vs df-ai's civilian alert (civilians held in the
+  Safety burrow, cut 4 levels under the bedrooms): the only open hospital
+  lay outside the shelter. Fix: no steering to hospitals outside the
+  alert's burrows while it is on.
 
 - Run 81: Plan::getpasture zone count (branch 1) vs room users count
   (branch 2) for the same pen: grazers swapped between two pens every few

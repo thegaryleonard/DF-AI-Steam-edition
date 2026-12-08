@@ -224,6 +224,35 @@ end
 
 local function dist(a, b) return math.abs(a.x - b.x) + math.abs(a.y - b.y) + 3 * math.abs(a.z - b.z) end
 
+-- The burrows of the civilian alert that is on now (empty when none is).
+-- Run 83: during df-ai's civilian alert every civilian (doctors, orderlies
+-- and the wounded) is held in the "Safety" burrow, which df-ai cuts off 4
+-- levels below the lowest bedroom (beasts come from below). Chantedink's
+-- only wet hospital, the deep fort's at level 77, lay outside it, so with the
+-- four upper hospitals closed for being dry, the wounded had no hospital
+-- they were allowed to use for most of a game year (20 "Give water: No water
+-- source" cancels in 20000 gamelog lines).
+function alert_burrows()
+    local al = df.global.plotinfo.alerts
+    local a = al.civ_alert_idx >= 0 and al.list[al.civ_alert_idx] or nil
+    local out = {}
+    if a then
+        for _, id in ipairs(a.burrows) do
+            local b = df.burrow.find(id)
+            if b then out[#out + 1] = b end
+        end
+    end
+    return out
+end
+function in_shelter(bs, x, y, z)
+    if #bs == 0 then return true end
+    local p = xyz2pos(x, y, z)
+    for _, b in ipairs(bs) do
+        if dfhack.burrows.isAssignedTile(b, p) then return true end
+    end
+    return false
+end
+
 -- natural water (not a cavern, not the cistern) a dwarf can stand beside:
 -- the nearest few to the fort, by a cheap block pass (one level per call)
 local scan
@@ -423,7 +452,9 @@ local function steer_patients(s, hosps, cits)
     local docnote = nkeep > 0 and ('; %d with no doctor closed'):format(nkeep) or ''
     local wet_beds, wet_free = 0, 0
     for _, h in ipairs(hosps) do
-        if h.served and h.doc then
+        -- (a wet hospital the alert keeps civilians out of serves nobody
+        -- now: with none left, the dry ones inside the shelter reopen)
+        if h.served and h.doc and not h.out then
             local b = beds_in(h.zone)
             wet_beds = wet_beds + b
             wet_free = wet_free + math.max(0, b - patients_in(h.zone, cits))
@@ -519,13 +550,18 @@ local function step(s)
 
     -- 2. hospital beds beside lasting water, enough for the wounded
     local served, beds = 0, 0
-    local nodoc = 0
+    local nodoc, outside = 0, 0
+    local shelter = alert_burrows()
     for _, h in ipairs(hosps) do
         h.doc = has_doctor(h.ab)
         if not h.doc then nodoc = nodoc + 1 end
         local hp = stand(h.x, h.y, h.z, g)
         for _, w in ipairs(waters) do
             if hp and dist(h, w) <= REACH and dfhack.maps.canWalkBetween(hp, w.p) then served = served + 1 h.served = w break end
+        end
+        if h.served and not in_shelter(shelter, h.x, h.y, h.z) then
+            h.out = true
+            outside = outside + 1
         end
         if h.served then
             local zn = h.zone
@@ -540,6 +576,9 @@ local function step(s)
     local oks, note = pcall(steer_patients, s, hosps, cits)
     if not oks then report[#report + 1] = 'steering: error: ' .. tostring(note)
     elseif note then report[#report + 1] = note end
+    if outside > 0 then
+        report[#report + 1] = ('civilian alert: %d wet hospital%s outside the shelter, not steered to'):format(outside, outside == 1 and '' or 's')
+    end
 
     -- a hospital on order goes straight after the room being dug now, ahead
     -- of music halls and workshops: the wounded can't wait
