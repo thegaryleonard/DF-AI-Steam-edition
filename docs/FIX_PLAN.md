@@ -247,6 +247,19 @@ probe that shows it, and what "fixed" looks like.
    day. Mistem (captain) was attacked by a toad there on 215-01-03 too.
    Nothing of ours sends them through the cavern (DF picks the edge);
    watch: reopen if a second arrival dies in a cavern.
+   Run 84 (216-139k): a second captain died there: Mebzuth Kelilrom
+   (militia captain, hf 5348, made captain 214) killed by a giant olm at
+   18,39,121 on 216-t8301 (BLEED; grass floor in the fort's walk group,
+   just above cavern 1), fighting bare-handed ("punches"); an axedwarf
+   killed the olm minutes later; df-ai.log has no order line for any olm.
+   Whether he was arriving is not proven (no CHANGE_HF_STATE found in a
+   bounded event scan). `ai threats` now lists a Helmet Snake at
+   76,40,120, reachable, held by 0 (near_fort rule: not near home).
+   near_fort already counts that tile (not `outside`), so tag_enemies'
+   "attacking citizen" branch should have ordered a squad; df-ai.log
+   has none. Next (read-only): does is_attacking_citizen see a biting /
+   latched cavern animal, and is the olm roaming_wilderness_population_
+   source? (the fight may also be shorter than one military pass).
 99. (DONE run 82: Overseer console section moved to references/overseer-console.md, SKILL.md 102.3k -> ~77k; the stale "40%" military line now names full_militia) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
@@ -530,6 +543,10 @@ probe that shows it, and what "fixed" looks like.
   civilian during an alert, they lie in an upper hospital and get
   diagnosed; when the alert lifts (run 80 swap), the 4 close again within
   a few passes if empty.
+  Run 84: re-close part CONFIRMED: alert lifted 216-06-22, status "3 dry
+  hospitals closed ... 1 dry one kept open for the patients in it" (1
+  wounded down). The alert-care part still waits for a wounded civilian
+  during an alert.
 
 - **Grazers moved back and forth between two pens (run 81, system
   conflict inside getpasture; C++ built md5 1e50849b, NOT swapped; window
@@ -552,6 +569,12 @@ probe that shows it, and what "fixed" looks like.
   from ~20 to a few, and a re-run of the per-unit pen watcher shows no
   animal moving back to a pen it left; 0 "marked for slaughter" lines
   from [PASTURE] or "(no pasture)".
+  Run 84: SWAPPED with run 80 (see there). df-ai.log 216-06-14..27 after
+  the load: 6 "moved to a pasture" lines (CAVY 3, ALPACA, SHEEP, RABBIT),
+  on 06-24/25, i.e. the first days after a load (df-ai's pen choices start
+  empty). The last 20000 lines before the swap had stopped at 216-03-23,
+  so the before-rate for this year is unclear. Next run: count from
+  216-06-28 on per game week, and per animal with the pen watcher.
 
 - **A flier sealed in the execution pit kept the civilian alert on all year
   (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window
@@ -591,6 +614,17 @@ probe that shows it, and what "fixed" looks like.
   caverns outside the fort group; 3728 surface saplings/shrubs), so logs
   will run short once the alert lifts. Probe after the swap: those cancels
   per 20000 lines.
+  Run 84: SWAPPED 09:36 (md5 1e50849b matched on the laptop, Planning
+  complete count stayed 8, tick 216-183729 -> 184621, no rollback). Right
+  after the load `ai threats`: "hostile flier last seen never", the pit's
+  bushtit man "not close ... not reachable, held by 0 squads" (was HOSTILE
+  FLIER held by 6). df-ai.log 216-06-22 "danger gone: civilian alert
+  lifted" (8 quiet checks = ~8 game days after the load), no new "danger
+  on the map" through 06-27. Baselines for the cancel probe (gamelog line
+  18871243 = the swap): last 20000 lines before had 337 Animal
+  inaccessible, 245 webs, 45 Needs logs, 13 No water source. Next run:
+  count them in the lines after the lift (06-22), and that the alert stays
+  off with no real threat.
 - **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
   conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
   df-ai.log tail: 5561 "stocks: unforbid CORPSEPIECE ..." lines, 1296 a
