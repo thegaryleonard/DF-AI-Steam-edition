@@ -565,6 +565,9 @@ probe that shows it, and what "fixed" looks like.
   "Needs logs" cancels after gamelog line 18918400 ~0 (the 5 orders read
   active false); after the swap the held line once; when logs return (a
   caravan, a tree in reach) the released line and the orders run.
+  Run 86 live (hand hold): 5427 gamelog lines after 18918400: 0 "Needs
+  logs" (~22 expected at the old rate), all 5 orders still active false.
+  Built dll md5 8f1902ff (includes run 85).
 
 - **Every wildlife order went to the same squad (run 85, from item 18; C++
   built md5 8a3ddfeb, NOT swapped; window after ~15:36).** See item 18's run
