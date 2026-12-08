@@ -160,8 +160,33 @@ static int set_keep_open(std::string owner, std::string list)
     return int(tiles.size());
 }
 
+// "x,y,z;..." from a helper (dfai-pit): tiles whose loose items df-ai must
+// not unforbid (its dump-foot pass and the yearly unforbid), because the
+// helper keeps them forbidden on purpose. Same per-owner rules as
+// set_keep_open; "" clears the owner's list.
+static int set_hold_forbidden(std::string owner, std::string list)
+{
+    if (!dwarfAI)
+        return -1;
+    std::set<df::coord> tiles;
+    std::istringstream in(list);
+    std::string one;
+    while (std::getline(in, one, ';'))
+    {
+        int x, y, z;
+        if (sscanf(one.c_str(), "%d,%d,%d", &x, &y, &z) == 3)
+            tiles.insert(df::coord(x, y, z));
+    }
+    if (tiles.empty())
+        dwarfAI->stocks.hold_forbidden_by.erase(owner);
+    else
+        dwarfAI->stocks.hold_forbidden_by[owner] = tiles;
+    return int(tiles.size());
+}
+
 DFHACK_PLUGIN_LUA_FUNCTIONS {
     DFHACK_LUA_FUNCTION(set_keep_open),
+    DFHACK_LUA_FUNCTION(set_hold_forbidden),
     DFHACK_LUA_FUNCTION(planned_room_at),
     DFHACK_LUA_FUNCTION(planned_wells),
     DFHACK_LUA_FUNCTION(set_defense_box),

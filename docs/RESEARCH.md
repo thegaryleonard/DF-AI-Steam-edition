@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-08 (run 79) DF marks items dumped at a garbage dump forbidden by
+  itself ("Dumped items are automatically marked as forbidden"), so
+  df-ai's daily unforbid at the dump's foot is what makes dumped corpses
+  usable/buryable again. https://dwarffortresswiki.org/index.php/Garbage_dump
+  (v53.17). Verified on our fort: partly - at Chantedink the chute's foot
+  held 0 forbidden items while the pit ran; the 1296/day unforbids came
+  from dfai-pit's own forbids during its rebuild.
+
 - 2026-12-06 (run 56) Dwarves walk through water up to 3/7; at 4/7+ they
   cancel the job ("Dangerous terrain"), and at 7/7 an unskilled swimmer
   drowns at once; a dwarf in 4+ water only tries to leave if an exit lies

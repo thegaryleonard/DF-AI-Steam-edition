@@ -196,6 +196,20 @@ private:
     std::map<int32_t, size_t> seeds_held;
     std::map<int32_t, size_t> plants;
     int32_t last_unforbidall_year;
+public:
+    // tiles a helper script keeps forbidden on purpose (dfai-pit: the
+    // refuse chute's foot while the shaft is open for work): df-ai's dump
+    // unforbid and the yearly unforbid leave items there alone. Set per
+    // owner from Lua (set_hold_forbidden); in memory only, helpers re-send.
+    std::map<std::string, std::set<df::coord>> hold_forbidden_by;
+    bool held_forbidden(df::coord t) const
+    {
+        for (auto & o : hold_forbidden_by)
+            if (o.second.count(t))
+                return true;
+        return false;
+    }
+private:
     int32_t last_managerstall;
     df::job_type last_managerorder;
     bool updating_seeds;

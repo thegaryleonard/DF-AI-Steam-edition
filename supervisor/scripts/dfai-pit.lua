@@ -364,6 +364,32 @@ local function forbid_shaft_items(sh)
     return n
 end
 
+-- df-ai's Stocks unforbids every item lying at the dump's foot once a game
+-- day (and everything once a year), which undid forbid_shaft_items 1296
+-- times a day while the shaft stood open (Chantedink 213-11). Hand df-ai
+-- the same tiles as held-forbidden while the pit is worked on, and clear
+-- the list otherwise. In memory only: re-sent every pass.
+local HOLD_KEY = 'dfai-pit'
+local held_on = nil
+local function hold_bait(sh, on)
+    local okp, ai = pcall(require, 'plugins.df-ai')
+    if not okp or not ai.set_hold_forbidden then return end
+    if not on or not sh then
+        if held_on ~= false then pcall(ai.set_hold_forbidden, HOLD_KEY, '') held_on = false end
+        return
+    end
+    local t = {}
+    for _, p in ipairs(pen_tiles(sh)) do t[#t + 1] = ('%d,%d,%d'):format(p[1], p[2], sh.zb - 1) end
+    local sx, sy = spur(sh)
+    local cr, beyond = crusher(sh)
+    local cols = {sh.p, sh.s, sh.r, {sx, sy}, cr, beyond}
+    for zz = sh.zb - 1, sh.zt - 1 do
+        for _, c in ipairs(cols) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], zz) end
+    end
+    pcall(ai.set_hold_forbidden, HOLD_KEY, table.concat(t, ';'))
+    held_on = true
+end
+
 -- a construction of ours whose material lies where the fort can't walk
 -- (the rescue stair's stone was picked from inside the sealed pen) never
 -- gets a worker: DF never swaps the item. Forbid the item and take the
@@ -391,6 +417,7 @@ end
 
 local function guard(s)
     local sh = s.shaft
+    hold_bait(sh, sh and WORKING[s.phase])
     if not sh then return end
     s.leak = SEALED[s.phase] and pen_leak(sh) or nil
     local pz = pit_zone(sh)

@@ -499,6 +499,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
+  conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
+  df-ai.log tail: 5561 "stocks: unforbid CORPSEPIECE ..." lines, 1296 a
+  game day on 213-11-08..12 (the pit's reseal window, runs 77-78):
+  Stocks::update_corpses unforbids every item at the dump's foot (t =
+  17,17,158) once a day (DF forbids dumped items itself, wiki Garbage
+  dump), and dfai-pit's forbid_shaft_items forbids them again up to 300
+  ticks later: a daily window of bait down an open shaft, the same bait
+  that starved 7 in 213. The yearly unforbid-all would undo it too. Fix:
+  plugin Lua function `set_hold_forbidden(owner, "x,y,z;...")`
+  (Stocks::hold_forbidden_by); update_corpses skips both unforbid loops when
+  t is held, the yearly unforbid skips held tiles, and the per-item log line
+  is now one count ("stocks: unforbade N corpse(s) at the dump's foot").
+  dfai-pit `hold_bait` sends the pen + shaft columns (zb-1..zt-1) every pass
+  while WORKING[phase], clears it otherwise. Live after the swap: Planning
+  complete stayed 3121477, tick 166898 -> 178224 (no rollback), the
+  function is exported, pit phase running (hold cleared), foot holds 0
+  items (crusher), so nothing to test on now. Probe at the next pit work
+  phase (open..reseal): 0 "unforbid"/"unforbade" lines at the foot while
+  the phase is WORKING, items at the foot stay forbidden across a game day,
+  0 "Dump item" jobs at the foot, 0 falls.
+
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
   water under it; in a cold fort it also takes wells over df-ai's cistern.
@@ -1386,6 +1408,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-pit (forbids loose items down the open shaft while it works) vs
+  df-ai Stocks::update_corpses (unforbids everything at the dump's foot
+  once a game day, and all items yearly): 1296 unforbids a day during the
+  213-11 reseal (run 79). Fix: hand-off API set_hold_forbidden; the pit
+  holds its tiles while working, Stocks leaves held tiles alone.
 
 - dfai-pit's shut-in rescue (puts a construction back on the miners' spur)
   vs dfai-pit's own 'dig' phase (designates a down stair there): a stair

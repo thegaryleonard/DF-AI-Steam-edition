@@ -60,6 +60,9 @@ void Stocks::update(color_ostream & out)
                     wet++;
                     continue;
                 }
+                // a helper holds this tile forbidden (dfai-pit's open shaft)
+                if (!hold_forbidden_by.empty() && held_forbidden(i->pos))
+                    continue;
             }
             i->flags.bits.forbid = 0;
         }
@@ -433,6 +436,14 @@ void Stocks::update_corpses(color_ostream & out)
     }
 
     bool keep_parts = mood_wants_body_part();
+    // A helper may hold the dump's foot forbidden: dfai-pit forbids every
+    // loose item in the refuse chute's shaft while it is open for work, so
+    // haulers aren't lured down a shaft that gets sealed behind them (7
+    // starved at Chantedink 213). This pass unforbade the same items once a
+    // game day (1296 lines a day for 5 days, 213-11-08..12) and the pit
+    // forbade them again up to 300 ticks later.
+    bool foot_held = held_forbidden(t);
+    int32_t unforbade = 0;
     // Only corpses the fort can walk to: at Chantedink 194, 50 corpses lay
     // dump-marked where no dwarf can go (the sealed pit pen and the floor
     // under the refuse chute, cavern pockets), and DF kept handing out
@@ -500,15 +511,19 @@ void Stocks::update_corpses(color_ostream & out)
             // dump corpses that aren't in a stockpile, a grave, or the dump.
             i->flags.bits.dump = true;
         }
-        else if (i->pos == t)
+        else if (i->pos == t && !foot_held)
         {
-            if (i->flags.bits.forbid && u)
+            if (i->flags.bits.forbid)
             {
-                ai.debug(out, "stocks: unforbid " + enum_item_key(i->getType()) + " of " + AI::describe_unit(u) + " (" + AI::describe_item(i) + ")");
+                unforbade++;
             }
             // unforbid corpses in the dump so dwarves get buried before the next year.
             i->flags.bits.forbid = false;
         }
+    }
+    if (unforbade)
+    {
+        ai.debug(out, stl_sprintf("stocks: unforbade %d corpse(s) at the dump's foot", unforbade));
     }
     if (unreachable)
     {
@@ -516,7 +531,7 @@ void Stocks::update_corpses(color_ostream & out)
     }
     for (auto i : world->items.other[items_other_id::IN_PLAY])
     {
-        if (i->pos == t && i->flags.bits.forbid)
+        if (i->pos == t && i->flags.bits.forbid && !foot_held)
         {
             // unforbid all dumped garbage
             i->flags.bits.forbid = false;
