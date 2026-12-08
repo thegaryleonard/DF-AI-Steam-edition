@@ -616,8 +616,17 @@ df::building *Plan::getpasture(color_ostream & out, int32_t pet_id, bool keep_if
         if (auto r = ai.find_room(room_type::pasture, [bld](room *r_) -> bool { return r_->dfbuilding() == bld; }))
         {
             r->users.insert(pet->id);
-            // overgrazed, or more mouths than it has grass for: try another
-            if (r->low_grass() || pasture_load(r) > pasture_area(r))
+            // overgrazed, or more mouths than it has grass for: try another.
+            // A game Pen zone was already judged above by its own grass and
+            // assigned_units. Judging it again by the room's users list (a
+            // different count: Chantedink's 11x11 pen had 14 users but 48
+            // assigned) moved sheep out of a pen the zone test kept them in
+            // and back 555 ticks later, ~1000 moves a year (run 81). The room
+            // search below still uses the room count, so a newborn with no pen
+            // is never culled for want of one (0 such culls ever logged).
+            auto rz = virtual_cast<df::building_civzonest>(bld);
+            bool judged = rz && rz->type == civzone_type::Pen;
+            if (!judged && (r->low_grass() || pasture_load(r) > pasture_area(r)))
             {
                 r->users.erase(pet->id);
                 was = r;

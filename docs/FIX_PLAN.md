@@ -499,6 +499,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Grazers moved back and forth between two pens (run 81, system
+  conflict inside getpasture; C++ built md5 1e50849b, NOT swapped; window
+  after ~09:35, batch with run 80).** df-ai.log tail: ~1840 "[PASTURE] X
+  moved to a pasture with grass to spare" (SHEEP 466, CAVY 363, GOAT 360,
+  RABBIT 327, ALPACA 323), ~20 a game week all of 214. Live watcher (every
+  ~100 ticks, 22080 ticks): 18 moves by 12 animals, sheep u14320 4 times,
+  all between pens 12858 (5x5) and 12866 (11x11), pairs swapping in the
+  same pass. Cause: Plan::getpasture judges a pen twice with two counts:
+  branch 1 by the GAME zone (assigned_units: 12866 = 48-52 grazers, need
+  1118 on 121 tiles, free -1042) moves animals out of 12866; branch 2 then
+  re-judges every pen by the df-ai ROOM's users list (12866: 14 users,
+  12858: 10 users vs 6 assigned) and its room search sends 12858's animals
+  back into 12866. Fix: a game Pen zone already judged in branch 1 is not
+  re-judged by the room count (room search left as is, so newborn grazers
+  are still penned, never culled: 0 "no pasture" culls ever in df-ai.log,
+  and all 98 grazers have hunger < 50000). Replica of the zone rule on the
+  live map: 0 animals would move now. Probe after the swap (from the second
+  game day): "moved to a pasture with grass to spare" per game week falls
+  from ~20 to a few, and a re-run of the per-unit pen watcher shows no
+  animal moving back to a pen it left; 0 "marked for slaughter" lines
+  from [PASTURE] or "(no pasture)".
+
 - **A flier sealed in the execution pit kept the civilian alert on all year
   (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window
   after ~09:35).** `ai threats`: "Agitated Bushtit Man at 17,17,158:
@@ -522,7 +544,12 @@ probe that shows it, and what "fixed" looks like.
   bushtit men, df-ai.log "danger gone: civilian alert lifted" within ~8
   checks with no new "danger on the map" while no real threat, the 6
   squads "let go of" it, and "Animal inaccessible" cancels per 1000
-  gamelog lines falling from ~30.
+  gamelog lines falling from ~30. Run 81: the top gamelog cancel, 635
+  "Collect webs: Needs 10 undisturbed thread" per 20000 lines, is the same
+  alert: all 6 reachable webs (z120, cavern 1) lie outside the Safety
+  burrow (DF's own standing order makes the loom jobs); count it too.
+  At run 81 (215-68k) `ai threats` read the bushtit (now 20,18,157) as
+  "not close", alert still ON, flier last seen 1009 ticks before.
 
 - **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
   conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
@@ -1433,6 +1460,11 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Run 81: Plan::getpasture zone count (branch 1) vs room users count
+  (branch 2) for the same pen: grazers swapped between two pens every few
+  hundred ticks. One measure per decision now (Waiting, "Grazers moved
+  back and forth").
 
 - dfai-pit (forbids loose items down the open shaft while it works) vs
   df-ai Stocks::update_corpses (unforbids everything at the dump's foot

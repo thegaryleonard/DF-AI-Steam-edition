@@ -1,5 +1,6 @@
 # Unreleased
 
+- Livestock no longer shuttle back and forth between two pastures. df-ai judged a pen's crowding twice with two different head counts, so one check moved animals out of the big overcrowded pen and the other sent them straight back in, about a thousand hauling trips a year.
 - A hostile flier shut inside a sealed space (such as a prisoner dropped into the execution pit) no longer counts as a threat over the fort: df-ai now checks that a marksdwarf standing in the fort really has a clear line of fire to it, not just that some fort floor lies nearby behind the rock. One such bird-man kept the whole fort under a civilian alert for most of a year.
 - Execution pit: df-ai no longer unforbids the pile at the foot of the refuse chute while the pit is being rebuilt. It used to free those items once a game day (about 1300 a day) right after the pit had forbidden them, which could lure haulers down the open shaft again. Helper scripts can now tell df-ai which tiles to leave forbidden, and df-ai.log writes one count line instead of one line per item.
 - The execution pit's refuse crusher no longer stops for good when a butchered animal's bones land under it: only the remains of the fort's own people and pets hold it.
