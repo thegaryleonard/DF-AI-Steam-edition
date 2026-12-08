@@ -1,5 +1,8 @@
 # Unreleased
 
+- Cloth dyeing orders are no longer placed for cloth that is already dyed:
+  df-ai read every dyed bolt as undyed and kept a dyeing order open that
+  the game cancelled again and again.
 - Smelting and forging orders now wait while the fort has no fuel (and
   potash/lye orders while it has no ash), instead of being cancelled daily.
   The flood guard's safety bars are built from metal bars only, so they no

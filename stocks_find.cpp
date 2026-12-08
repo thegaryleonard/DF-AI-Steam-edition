@@ -37,6 +37,7 @@
 #include "df/item_threadst.h"
 #include "df/item_toolst.h"
 #include "df/item_weaponst.h"
+#include "df/itemimprovement_threadst.h"
 #include "df/itemdef_ammost.h"
 #include "df/itemdef_armorst.h"
 #include "df/itemdef_glovesst.h"
@@ -295,8 +296,28 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
         return find_item_info(items_other_id::CLOTH, [this](df::item *i) -> bool
         {
             df::item_clothst *c = virtual_cast<df::item_clothst>(i);
+            // DyeCloth takes a whole bolt (job item quantity 10000):
+            // leftover pieces from tailoring can't be dyed.
+            if (c->dimension < 10000)
+            {
+                return false;
+            }
             for (auto imp : c->improvements)
             {
+                // Woven cloth carries a THREAD improvement of its own fibre
+                // (llama hair, cave spider silk); the dye sits in that
+                // improvement's dye field. Comparing the improvement's own
+                // material with the dye plants counted every dyed bolt as
+                // undyed (Chantedink 218: 1285 of 1591 "undyed", really 18),
+                // so Stocks kept a DyeCloth order open that DF cancelled
+                // "Needs unused dyeable cloth" (38 per 20000 gamelog lines).
+                if (auto thread = virtual_cast<df::itemimprovement_threadst>(imp))
+                {
+                    if (thread->dye.mat_type >= 0)
+                    {
+                        return false;
+                    }
+                }
                 if (dye_plants.count(imp->mat_index) && dye_plants.at(imp->mat_index) == imp->mat_type)
                 {
                     return false;

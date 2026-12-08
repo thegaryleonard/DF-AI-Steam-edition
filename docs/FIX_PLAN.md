@@ -519,6 +519,10 @@ probe that shows it, and what "fixed" looks like.
    47, "bolts: Needs logs" 32, weaving/webs ~100.
    Run 86: the "Needs logs" part -> Waiting "Log orders kept posting
    jobs with no log in reach".
+   Run 88: "Dye cloth" part -> Waiting "Dye-cloth order kept open" (a
+   counting bug, not missing input). "Brew drink: Needs empty food storage
+   item" (57/20000) came in one late-winter burst; live 73 empty barrels in
+   reach, so not open now.
    Run 87: fuel + ash part -> Waiting "Fuel and ash orders kept posting
    jobs". Next top cancels (last 20000 lines): "Dye cloth: Needs N unused
    dyeable cloth" 39, "Brew drink from plant: Needs empty food storage
@@ -550,6 +554,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Dye-cloth order kept open for cloth that was already dyed (run 88, from
+  item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
+  ~15:39).** "Dye cloth: Needs N unused dyeable cloth" was the top
+  non-container cancel (38 per 20000 gamelog lines). Stocks' cloth_nodye
+  count compared each THREAD improvement's own material (the fibre: llama
+  hair, cave spider silk) with the dye plants, but DF keeps the dye in the
+  improvement's `dye` field (`itemimprovement_threadst.dye.mat_type/
+  mat_index`, here PLANT:MUSHROOM_CUP_DIMPLE:MILL), so 1285 of 1591 bolts
+  read undyed (really 84, 18 free, 8 free whole bolts in reach) and the
+  WatchStock(10) rule kept adding 5 to a DyeCloth order every ~2-6 game
+  weeks (#7916, #7969, #8009, #8050, #8077; #8077 26 left, 2 jobs posted
+  needing 10000 = a whole bolt). Fix (stocks_find.cpp): a bolt with a dyed
+  thread improvement counts as dyed, and only whole bolts (dimension 10000)
+  count as dyeable. Live replica of the new count: 8 (< 10, so no new
+  order). Probe after the swap: no new "add_manager_order(..) Dye cloth"
+  line while whole undyed bolts <= 10; the cancels fall as #8077 drains
+  (new cloth is woven undyed, so a few remain).
 
 - **Fuel and ash orders kept posting jobs with no fuel or ash (run 87, from
   item 15; C++ built md5 7a4f936c with runs 85/86, NOT swapped; window after
