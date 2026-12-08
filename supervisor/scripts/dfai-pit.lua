@@ -327,6 +327,57 @@ local function forbid_pen_items(sh)
     return n
 end
 
+-- while the shaft is open, loose items anywhere below the cap are bait: the
+-- chute's foot holds thousands of dump-marked items, and DF posts DumpItem
+-- jobs for them the moment the builders' stair opens. Haulers walked down,
+-- the reseal took the stair out behind them, and 7 starved below
+-- (Chantedink 213). Forbid everything loose in the pen, the foot, the
+-- crusher tile and the shaft columns while the pit is being worked on.
+local function forbid_shaft_items(sh)
+    local n = forbid_pen_items(sh)
+    local sx, sy = spur(sh)
+    local cr, beyond = crusher(sh)
+    local cols = {sh.p, sh.s, sh.r, {sx, sy}, cr, beyond}
+    for zz = sh.zb, sh.zt - 1 do
+        for _, t in ipairs(cols) do
+            local blk = dfhack.maps.getTileBlock(t[1], t[2], zz)
+            for _, id in ipairs(blk and blk.items or {}) do
+                local it = df.item.find(id)
+                if it and it.pos.x == t[1] and it.pos.y == t[2] and it.pos.z == zz and it.flags.on_ground
+                    and not it.flags.forbid and not it.flags.in_job then
+                    it.flags.forbid = true n = n + 1
+                end
+            end
+        end
+    end
+    return n
+end
+
+-- a construction of ours whose material lies where the fort can't walk
+-- (the rescue stair's stone was picked from inside the sealed pen) never
+-- gets a worker: DF never swaps the item. Forbid the item and take the
+-- unbuilt construction down; the next pass places it again with
+-- reachable stone.
+local function unbuildable(x, y, z)
+    local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+    if not b or b:getType() ~= df.building_type.Construction or b:getBuildStage() > 0 then return nil end
+    local j = b.jobs[0]
+    if not j or dfhack.job.getWorker(j) then return nil end
+    local fg = reqscript('dfai-surface').fort_group()
+    if fg == 0 then return nil end
+    for _, ji in ipairs(j.items) do
+        local it = ji.item
+        if it and not dfhack.items.getHolderUnit(it) then
+            local g = dfhack.maps.getWalkableGroup(xyz2pos(dfhack.items.getPosition(it)))
+            if g ~= fg then
+                it.flags.forbid = true
+                dfhack.buildings.deconstruct(b)
+                return ('its stone lay out of reach at %d,%d,%d: placed again'):format(it.pos.x, it.pos.y, it.pos.z)
+            end
+        end
+    end
+end
+
 local function guard(s)
     local sh = s.shaft
     if not sh then return end
@@ -362,12 +413,24 @@ local function step(s)
     local zp = sh.zb - 1
     local sx, sy = spur(sh)
     local cr, beyond = crusher(sh)
-    local function removing(x, y, z)
+    local function removal_job(x, y, z)
         local l = df.global.world.jobs.list.next
         while l do
             local j = l.item
-            if j and j.job_type == df.job_type.RemoveConstruction and j.pos.x == x and j.pos.y == y and j.pos.z == z then return true end
+            if j and j.job_type == df.job_type.RemoveConstruction and j.pos.x == x and j.pos.y == y and j.pos.z == z then return j end
             l = l.next
+        end
+    end
+    local function removing(x, y, z) return removal_job(x, y, z) ~= nil end
+    if WORKING[s.phase] then
+        local nf = forbid_shaft_items(sh)
+        if nf > 0 then s.forbidden_bait = (s.forbidden_bait or 0) + nf end
+        for _, t in ipairs({{sh.s[1], sh.s[2], sh.zt}, {sx, sy, sh.zb}}) do
+            local why = unbuildable(t[1], t[2], t[3])
+            if why then
+                s.replaced = (s.replaced or 0) + 1
+                return ('the construction at %d,%d,%d: %s'):format(t[1], t[2], t[3], why)
+            end
         end
     end
     -- never shut one of ours in: once the pen is sealed, a dwarf found below
@@ -526,7 +589,14 @@ local function step(s)
         -- cap the shaft stair again: nobody of ours left below (pen included)
         local x, y, z = sh.s[1], sh.s[2], sh.zt
         local u = ours_below(sh)
-        if u then return 'waiting for ' .. dfhack.df2utf(dfhack.units.getReadableName(u)) .. ' to come up out of the shaft' end
+        if u then
+            -- the stair removal is a job done minutes after it was ordered:
+            -- if one of ours went down meanwhile, call it off (taking the
+            -- stair out shut 7 haulers in at Chantedink)
+            local rj = removal_job(x, y, z)
+            if rj then dfhack.job.removeJob(rj) end
+            return 'waiting for ' .. dfhack.df2utf(dfhack.units.getReadableName(u)) .. ' to come up out of the shaft'
+        end
         local st = shape(x, y, z)
         local gh = hatch_at(x, y, z)
         if gh then
