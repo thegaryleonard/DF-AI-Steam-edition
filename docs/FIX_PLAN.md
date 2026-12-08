@@ -236,7 +236,18 @@ probe that shows it, and what "fixed" looks like.
    (activate the edge units like retrieve-units does) = owner's call (Q7).
    Next (read-only): watch the two leaders still on the map (hf 3997,
    4400) to catch the moment one enters the loop and what it was doing.
-99. (low, housekeeping; not a pick before the items below) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
+   Run 82 (215-243k): the loop has changed: 12 of 17 squad leaders are now
+   ACTIVE on the map (whereabouts state 1), 5 still parked off-map
+   (state 3, edge tiles x0 / x95). Returning captains walk in from any
+   map edge in the fort's walk group, cavern 1 included (z120: 118 edge
+   tiles in group 1). Captain Catten Roberathel (hf 4127, last settled
+   215-t223701) was bled to death by a giant cave toad at 85,73,120 on
+   215-08-03 (t238490); df-ai sent Sazir's Squad the same minute ("dangerous
+   creature close to ...") but from ~50 levels up; the toad died the next
+   day. Mistem (captain) was attacked by a toad there on 215-01-03 too.
+   Nothing of ours sends them through the cavern (DF picks the edge);
+   watch: reopen if a second arrival dies in a cavern.
+99. (DONE run 82: Overseer console section moved to references/overseer-console.md, SKILL.md 102.3k -> ~77k; the stale "40%" military line now names full_militia) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
    so no skill_manage patch on it works; lessons go to references/ until
    someone moves sections (e.g. Overseer console, Event focus) out into
    reference files. Low, but it blocks fixing stale lines (the "40%"
@@ -551,6 +562,14 @@ probe that shows it, and what "fixed" looks like.
   At run 81 (215-68k) `ai threats` read the bushtit (now 20,18,157) as
   "not close", alert still ON, flier last seen 1009 ticks before.
 
+  Run 82: alert still on (civ_alert_idx 1). It also explains the wood
+  cancels (last 20000 gamelog lines: "Make wooden barrel: Needs logs" 86,
+  charcoal 65, ash 60, bolts 47): all 41 free logs lie OUTSIDE the Safety
+  burrow. Separately the fort has no reachable tree (`autochop status`: 0
+  accessible, 49 inaccessible; 0 surface trees, all trees at z60-69 in
+  caverns outside the fort group; 3728 surface saplings/shrubs), so logs
+  will run short once the alert lifts. Probe after the swap: those cancels
+  per 20000 lines.
 - **Pit forbids the chute's foot, df-ai unforbids it daily (run 79, system
   conflict; C++ SWAPPED run 79 03:35, md5 0e62beec, + Lua dfai-pit).**
   df-ai.log tail: 5561 "stocks: unforbid CORPSEPIECE ..." lines, 1296 a
