@@ -10,6 +10,8 @@
 #include "df/builtin_mats.h"
 #include "df/inorganic_raw.h"
 #include "df/item_barst.h"
+#include "df/item_clothst.h"
+#include "df/itemimprovement_threadst.h"
 #include "df/manager_order.h"
 #include "df/manager_order_condition_item.h"
 #include "df/logic_condition_type.h"
@@ -494,6 +496,12 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
 //   platinum smelt and an iron breastplate order cancelled "Needs refined
 //   coal" 56 times per 20000 lines for months.
 // - ash: potash and lye, while there is no ash (ash comes from logs).
+// - cloth: dyeing, while no undyed whole bolt is free in reach. Chantedink
+//   218: two DyeCloth orders (28 left) posted jobs while the only undyed
+//   whole bolts sat in citizens' chests or fresh on a loom; DF cancelled
+//   them "Needs 1 unused dyeable cloth" ~80 times per 20000 lines. The
+//   condition counts EVERY cloth (DF can't test "undyed"), so it stays
+//   unmet until we drop it.
 // Same hold as the smelt orders below: an AtLeast condition it can't meet
 // (all of that input + 1), the order sent back to "checking", and the
 // condition dropped once a usable input exists. Only one-time orders (df-ai's
@@ -507,7 +515,31 @@ namespace
         int16_t mat_type;
         std::function<bool(df::manager_order *)> needs;
         std::function<bool(df::item *)> matches;
+        // the condition DF checks counts every item of item_type/mat_type,
+        // which for cloth is far more than the ones the hold is about
+        bool count_all;
     };
+}
+
+static bool undyed_whole_bolt(df::item *i)
+{
+    auto c = virtual_cast<df::item_clothst>(i);
+    if (!c || c->dimension < 10000)
+        return false;
+    // a bolt still lying in the loom (or any other building) is not taken by
+    // another workshop's job: Chantedink 218 kept cancelling with 4 fresh
+    // bolts on the looms and the rest in citizens' chests
+    if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+        return false;
+    for (auto imp : c->improvements)
+    {
+        if (auto thread = virtual_cast<df::itemimprovement_threadst>(imp))
+        {
+            if (thread->dye.mat_type >= 0)
+                return false;
+        }
+    }
+    return true;
 }
 
 static bool forge_order(df::manager_order *mo)
@@ -533,16 +565,19 @@ static const std::vector<input_hold> & input_holds()
                     return true;
                 return mo->material_category.bits.wood && mo->mat_type == -1;
             },
-            [](df::item *) -> bool { return true; } },
+            [](df::item *) -> bool { return true; }, false },
         { "fuel", item_type::BAR, int16_t(builtin_mats::COAL),
             forge_order,
-            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::COAL; } },
+            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::COAL; }, false },
         { "ash", item_type::BAR, int16_t(builtin_mats::ASH),
             [](df::manager_order *mo) -> bool
             {
                 return mo->job_type == job_type::MakePotashFromAsh || mo->job_type == job_type::MakeLye;
             },
-            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::ASH; } },
+            [](df::item *i) -> bool { return i->getMaterial() == builtin_mats::ASH; }, false },
+        { "undyed cloth", item_type::CLOTH, -1,
+            [](df::manager_order *mo) -> bool { return mo->job_type == job_type::DyeCloth; },
+            undyed_whole_bolt, true },
     };
     return holds;
 }
@@ -553,12 +588,16 @@ void Stocks::hold_input_orders(color_ostream & out)
     for (auto & h : input_holds())
     {
         int32_t total = 0, usable = 0;
-        auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD : items_other_id::BAR;
+        auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
+            h.item_type == item_type::CLOTH ? items_other_id::CLOTH : items_other_id::BAR;
         for (auto i : world->items.other[list])
         {
+            if (h.count_all)
+                total += i->getStackSize();
             if (!h.matches(i))
                 continue;
-            total++;
+            if (!h.count_all)
+                total++;
             if ((is_item_free(i) || i->flags.bits.in_job) &&
                 (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
                 usable++;
@@ -573,10 +612,16 @@ void Stocks::hold_input_orders(color_ostream & out)
         {
             if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
                 continue;
+            bool needs = h.needs(mo);
+            // only fuel needs change for the same order (a magma forge was
+            // built); any other order's matching condition is someone
+            // else's (a player's "if cloth at least N") and is left alone
+            if (!needs && std::string(h.what) != "fuel")
+                continue;
             auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold);
             // an order that no longer needs the input (a magma forge was
             // built) or whose input is back loses the hold
-            if (usable > 0 || !h.needs(mo))
+            if (usable > 0 || !needs)
             {
                 if (cond_it != mo->item_conditions.end())
                 {
@@ -609,10 +654,16 @@ void Stocks::hold_input_orders(color_ostream & out)
                 c->compare_val = 0;
                 mo->item_conditions.push_back(c);
             }
-            // DF checks conditions only while an order is "checking"
-            if (c->compare_val != total + 1 || mo->status.bits.active)
+            // DF checks conditions only while an order is "checking". Cloth
+            // is woven all the time, so its count gets headroom (a bolt
+            // finished between two passes must not meet the condition); it
+            // is only raised again once the fort has caught up with it.
+            int32_t want = h.count_all ? total + 100 : total + 1;
+            bool stale = h.count_all ? (c->compare_val <= total || c->compare_val > total + 200) : c->compare_val != want;
+            if (stale || mo->status.bits.active)
             {
-                c->compare_val = total + 1;
+                if (stale)
+                    c->compare_val = want;
                 mo->status.bits.active = false;
                 mo->status.bits.validated = false;
                 held++;

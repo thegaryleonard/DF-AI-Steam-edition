@@ -555,6 +555,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Dye orders posted jobs with no usable bolt (run 89, from item 15; C++
+  built md5 947749f0, NOT swapped; window after ~21:45; hand hold applied
+  live at 218-t203099, gamelog line 18999059).** After run 88's count fix
+  went in (swap 15:4x), "Dye cloth: Needs 1 unused dyeable cloth" kept
+  coming (82 per 20000 gamelog lines, 5 in the ~850 lines after the swap):
+  orders #8105 (23 left) and #8130 (5), placed by the old plugin, stayed
+  active while all 12 undyed whole bolts were unusable: 8 in citizens'
+  chests (Box) and 4 fresh on the looms (BUILDING_HOLDER of a Workshop; DF
+  doesn't take them for another workshop's job). Fix (stocks_forge.cpp
+  hold_input_orders): a 4th hold, "undyed cloth", for DyeCloth while no
+  undyed whole bolt outside any building is in reach; its condition counts
+  EVERY cloth (DF can't test undyed) with +100 headroom, since cloth is
+  woven all the time. Also: a non-needing order's matching condition is no
+  longer stripped (only fuel's need changes; any other one is a player's).
+  Hand hold (Lua, AtLeast CLOTH total+1000, does not release by itself
+  until the swap): both orders active false. Probe: 0 dye cancels after
+  gamelog line 18999059 (first ~1030 lines: 0); after the swap "stocks:
+  held/released N order(s) that need undyed cloth" and dyed bolts rising
+  when bolts reach a stockpile.
+
 - **Dye-cloth order kept open for cloth that was already dyed (run 88, from
   item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
   ~15:39).** "Dye cloth: Needs N unused dyeable cloth" was the top
@@ -572,6 +592,9 @@ probe that shows it, and what "fixed" looks like.
   order). Probe after the swap: no new "add_manager_order(..) Dye cloth"
   line while whole undyed bolts <= 10; the cancels fall as #8077 drains
   (new cloth is woven undyed, so a few remain).
+  Run 89: SWAPPED 15:4x (md5 f2e6f772 matched on the laptop, Planning
+  complete stayed 3121477, tick 218-180k -> 196k, no rollback). No new dye
+  order since the load; cancels went on from the OLD orders -> item above.
 
 - **Fuel and ash orders kept posting jobs with no fuel or ash (run 87, from
   item 15; C++ built md5 7a4f936c with runs 85/86, NOT swapped; window after
@@ -600,6 +623,9 @@ probe that shows it, and what "fixed" looks like.
   the smelt/forge orders run.
   Run 87 live: 4 such cancels in the first 50 lines after 18950831 (jobs
   posted before the hold), then 0 in the next ~2395 (~10 expected).
+  Run 89: SWAPPED (md5 f2e6f772). The C++ hold took over the hand holds
+  (#8041/#8042/#8046 still active false, conditions BAR:7>=3 / BAR:9>=1);
+  4 cancels in the ~48000 gamelog lines after 18950831, all pre-hold jobs.
 
 - **Log orders kept posting jobs with no log in reach (run 86, from item 15;
   C++ built, NOT swapped; window after ~15:36, batch with run 85; Lua hold
@@ -627,9 +653,13 @@ probe that shows it, and what "fixed" looks like.
   (77 total, so the hand hold's all+1 condition was met and DF re-ran the
   orders once). Expected rate without the hold ~127. Held orders read
   active false again; waits for the swap.
+  Run 89: SWAPPED; the new code acted at once: df-ai.log 218-06-23 "stocks:
+  released 4 held order(s) that need logs: 5 in reach again" (#7721,
+  #7888, #7964, #7985 back to checking). 0 "Needs logs" since. Watch the
+  held line when the logs run out again.
 
 - **Every wildlife order went to the same squad (run 85, from item 18; C++
-  built md5 8a3ddfeb, NOT swapped; window after ~15:36).** See item 18's run
+  SWAPPED run 89 ~15:45 in md5 f2e6f772; no wildlife order yet).** See item 18's run
   85 note. Probe after the swap: "Ordering squad ... (nearest member N tiles
   off)" lines name different squads for threats in different places, never
   a squad with assigned_army_controller_id != -1, and N is the smallest of

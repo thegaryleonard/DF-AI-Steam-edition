@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cloth dyeing orders now wait while every undyed bolt is still on a loom
+  or in someone's chest, instead of being cancelled again and again.
 - Cloth dyeing orders are no longer placed for cloth that is already dyed:
   df-ai read every dyed bolt as undyed and kept a dyeing order open that
   the game cancelled again and again.
