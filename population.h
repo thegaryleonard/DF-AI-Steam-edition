@@ -150,7 +150,7 @@ public:
     // inside the curtain wall's ring (not merely 'not outside it')
     bool inside_defenses(df::unit *u);
     bool military_target_reachable(df::unit *u);
-    bool military_target_shootable(df::unit *u);
+    bool military_target_shootable(df::unit *u, int16_t levels = 10);
     int32_t invaders_far = 0; // invaders seen far from the fort this pass (military.cpp)
     // last game tick (year*403200+tick) tag_enemies saw a dangerous creature in
     // the fort or by a dwarf / a hostile flier over the fort (military.cpp)

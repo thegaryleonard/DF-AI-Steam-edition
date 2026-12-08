@@ -499,6 +499,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Crossbow squads took and dropped a circling flier every 200 ticks (run
+  72, system conflict: tag_enemies' order rule vs its own prune; C++ built
+  md5 dbab9df1, NOT swapped; window after ~21:28 2026-12-07).** df-ai.log
+  211-05-28..08-25: "Ordering squad <X> to kill Agitated Giant Bluejay:
+  hostile flier over the fort" 128-135 times for each of the 6 crossbow
+  squads (orders 200 ticks apart, e.g. 08-25:0390 and :0590), with no
+  cancel line: the prune in tag_enemies drops it silently. `ai threats`
+  sampled 18 times over ~2.5 min: HOSTILE FLIER (held by 6) in 2 samples,
+  both when it touched down at z176 inside the 40-tile gate box; in the other
+  16 it circled at x80-95 / up to 16 levels up, just past the box (entrance
+  ~45,52,176 by the samples), "not close", held by 0. Gamelog (last 30000
+  lines): ~80 job cancels "Interrupted by a agitated giant bluejay" (Plant
+  seeds 21, Drink 11, Store 21, Sleep 9, bolts 9). Fix (military.cpp):
+  hostile_flier_over_fort(keep=true) for a flier a crossbow squad already
+  holds: 55-tile box, 15 levels up, citizen within 25/10 (take stays 40 / 10
+  / 15,6); the prune keeps such a flier unless the squad is hungry, and logs
+  "[MILITARY] crossbow squad N lets go of X at x,y,z: out of range / the
+  squad must eat" (drops were silent). Probe after the swap (skip the first
+  game day): "Ordering squad ... hostile flier" lines per game day per flier
+  (~2.6 per squad before), "lets go of" lines, and "Interrupted by a
+  agitated" cancels per 1000 gamelog lines (~2.7 now); the bird may also die
+  first (5 of 6 bluejays are dead, one to the bunker-roof bolt thrower).
+
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
   water under it; in a cold fort it also takes wells over df-ai's cistern.
@@ -536,6 +559,9 @@ probe that shows it, and what "fixed" looks like.
   Probe: 0 "without lasting water closed" lines after gamelog line
   18532387 unless a hospital really changes; at the next real injury,
   "wounded down" > 0 while the dwarf is in bed.
+  Run 72 (211-264k): flapping part holds: 0 "closed for now" lines in the
+  ~21000 gamelog lines after 18532387 (4 in the ~25000 before). Still 0
+  patients, 0 "Give water" cancels; patient part waits for an injury.
 
 - **Deep-dig shaft floored over by a later df-ai room (run 68; Lua
   deployed).** A live scan of all 1044 constructions found ONE built over a
@@ -1207,6 +1233,13 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- tag_enemies' flier order rule vs its own prune (run 72): one test with one
+  40-tile box for taking AND keeping a hostile flier: a bird circling on the
+  edge was ordered on landing and dropped 200 ticks later, 6 squads x ~135
+  orders in 3 game months. Fix: looser keep test (55 tiles, 15 levels) and
+  logged drops (built, not swapped). Look for the same take == keep test in
+  other threat rules (agitated_over_fort, near_fort).
 
 - dfai-hospital-water vs itself (flip churn, run 71): a well verdict read
   once per pass on water sloshing around 3/7 opened and shut three

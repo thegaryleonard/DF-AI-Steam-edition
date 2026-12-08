@@ -281,23 +281,31 @@ static bool close_threat(AI & ai, df::unit *u)
 
 // a hostile flier over the yard (or diving at a dwarf): every crossbow squad
 // goes after it, and the civilians go indoors (22 dwarves killed by giant
-// wrens, sparrows, butterflies, eagles and ospreys at Cloisterbolt, 166-169)
-static bool hostile_flier_over_fort(AI & ai, df::unit *u)
+// wrens, sparrows, butterflies, eagles and ospreys at Cloisterbolt, 166-169).
+// `keep` is the looser test for a flier a crossbow squad already holds: 55
+// tiles from the gate and 15 levels up instead of 40 and 10. With one test
+// for both, an agitated giant bluejay circling on the 40-tile edge (and
+// climbing to 16 levels) was ordered whenever it landed and let go within 200
+// ticks when it rose: 6 squads x 135 orders in three game months, never long
+// enough to shoot it, while it interrupted planters and haulers (Chantedink
+// 211, ralph run 72).
+static bool hostile_flier_over_fort(AI & ai, df::unit *u, bool keep = false)
 {
     if (!is_flier(u) || u->flags1.bits.active_invader || u->flags1.bits.marauder || harmless_guest(u) || Units::isOwnCiv(u))
         return false;
     if (!Units::isAgitated(u) && !Units::isDanger(u) && !AI::is_attacking_citizen(u))
         return false;
-    if (!ai.pop.military_target_reachable(u) && !ai.pop.military_target_shootable(u))
+    if (!ai.pop.military_target_reachable(u) && !ai.pop.military_target_shootable(u, keep ? 15 : 10))
         return false;
     df::coord p = Units::getPosition(u);
+    int16_t box = keep ? 55 : 40;
     if (ai.plan.entrance())
     {
         df::coord e = ai.plan.entrance()->pos();
-        if (std::abs(p.x - e.x) <= 40 && std::abs(p.y - e.y) <= 40 && p.z >= e.z - 6)
+        if (std::abs(p.x - e.x) <= box && std::abs(p.y - e.y) <= box && p.z >= e.z - 6)
             return true;
     }
-    return citizen_near(ai, p, 15, 6) != nullptr;
+    return citizen_near(ai, p, keep ? 25 : 15, keep ? 10 : 6) != nullptr;
 }
 
 static int64_t abs_tick()
@@ -319,6 +327,7 @@ bool AI::tag_enemies(color_ostream & out)
         Population *pop_ref = &pop;
         AI *ai_ref = this;
         bool hungry = squad_needs_meal(squad);
+        std::vector<int32_t> fliers_dropped;
         // drop targets that are gone, dead or out of reach (they piled up after a battle and
         // flooded the log with "Cannot find unit for squad kill order")
         for (size_t i = 0; i < squad->orders.size(); i++)
@@ -328,9 +337,14 @@ bool AI::tag_enemies(color_ostream & out)
                 continue;
             auto & ids = kill->units;
             bool ranged = !squad->ammo.ammunition.empty();
-            ids.erase(std::remove_if(ids.begin(), ids.end(), [pop_ref, ai_ref, hungry, ranged, &claimed](int32_t uid) -> bool
+            ids.erase(std::remove_if(ids.begin(), ids.end(), [pop_ref, ai_ref, hungry, ranged, &claimed, &fliers_dropped](int32_t uid) -> bool
             {
                 auto t = df::unit::find(uid);
+                bool keep = t && !Units::isDead(t) && is_flier(t) && ranged && !hungry && hostile_flier_over_fort(*ai_ref, t, true);
+                if (keep)
+                    return false;
+                if (t && !Units::isDead(t) && is_flier(t) && ranged && !t->flags1.bits.caged && !t->flags1.bits.chained)
+                    fliers_dropped.push_back(uid);
                 // marksdwarves keep a flier they can't walk to: they shoot it
                 // a caged animal can't be killed: squads stood guard over the
                 // cage-trapped beasts by the execution pit for days (Topcloister)
@@ -339,7 +353,7 @@ bool AI::tag_enemies(color_ostream & out)
                 // a werebeast citizen who turned back is a dwarf again: never keep a kill order on it
                 if (t && Units::isOwnCiv(t) && !own_were_transformed(t))
                     return true;
-                if (!t || Units::isDead(t) || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t))))
+                if (!t || Units::isDead(t) || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t, 15))))
                     return true;
                 // a hungry or thirsty squad lets go of a flier (not a great
                 // beast or an invader) and eats; the fed squads keep it, and
@@ -370,6 +384,22 @@ bool AI::tag_enemies(color_ostream & out)
                 i--;
                 found = true;
             }
+        }
+        // fliers let go of are logged (they were dropped silently, so the
+        // order/drop churn above only showed as repeated "Ordering" lines)
+        for (auto uid : fliers_dropped)
+        {
+            bool held = false;
+            for (auto o : squad->orders)
+                if (auto k = virtual_cast<df::squad_order_kill_listst>(o))
+                    if (std::find(k->units.begin(), k->units.end(), uid) != k->units.end())
+                        held = true;
+            auto t = df::unit::find(uid);
+            if (held || !t)
+                continue;
+            df::coord p = Units::getPosition(t);
+            debug(out, stl_sprintf("[MILITARY] crossbow squad %d lets go of ", squad->id) + AI::describe_unit(t) +
+                stl_sprintf(" at %d,%d,%d: ", p.x, p.y, p.z) + (hungry ? "the squad must eat" : "out of range"));
         }
         for (auto order : squad->orders)
         {
