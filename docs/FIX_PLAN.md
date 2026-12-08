@@ -518,6 +518,24 @@ probe that shows it, and what "fixed" looks like.
   patients over a game season; wounded reach the level-77 hospital or the
   upper ones reopen when its 9 beds fill. Owner asked (RALPH Q10) whether
   carrying the wounded ~90 levels down is wanted.
+  Run 71 (211-80k): 0 "Give water" cancels in the last 30000 gamelog
+  lines, but also 0 real patients, so the probe can't show much yet. Two
+  faults found in the same helper and fixed (Lua, deployed): (1) FLAPPING:
+  the cistern at 2/7 sloshes to 3/7 at the well (4 of 68 samples, 10 ticks
+  apart), so the one-reading verdict reopened 3 hospitals and shut them
+  again: 4 "closed for now" announcements since run 70. Now a well's
+  verdict changes only after 3 passes in a row agree (`steady_ok`); 12
+  status reads over ~8 min after deploy: no reopen. (2) PATIENTS: "wounded
+  down" was any citizen with a wound (old scars count) and `on_ground`
+  (also set when a dwarf goes prone to pass another, or sleeps): 14 counted,
+  0 in bed or needing care; it fed the bed need (wounded > beds orders a
+  hospital), the bucket want (53) and the Herald's wounded count. Now
+  `is_patient(u)` = Rest/RecoverWounded job or a DF care flag
+  (`unit_health_info.flags` needs_healthcare / should_not_move / rq_*);
+  live 0 patients, bucket want 25; dfai-overlay-state uses the same test.
+  Probe: 0 "without lasting water closed" lines after gamelog line
+  18532387 unless a hospital really changes; at the next real injury,
+  "wounded down" > 0 while the dwarf is in bed.
 
 - **Deep-dig shaft floored over by a later df-ai room (run 68; Lua
   deployed).** A live scan of all 1044 constructions found ONE built over a
@@ -1189,6 +1207,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- dfai-hospital-water vs itself (flip churn, run 71): a well verdict read
+  once per pass on water sloshing around 3/7 opened and shut three
+  hospital zones every few passes. Fix: 3-pass hysteresis per well. Same
+  pattern to look for in any script that switches something on a single
+  water/temperature reading.
 
 - df-ai Plan::fixup_open (floors every open tile in its corridors) vs
   helper scripts that carve stairs through a df-ai corridor: the deep

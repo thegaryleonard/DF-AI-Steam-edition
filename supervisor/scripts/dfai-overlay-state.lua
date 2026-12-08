@@ -292,8 +292,12 @@ if out.ok then
       H.waters = num(l, '(%d+) lasting water point')
     end
     local wounded, thirsty, names = 0, 0, {}
+    -- same patient test as the hospital helper (scars + going prone in a
+    -- crowd are not patients)
+    local okp, hw = pcall(reqscript, 'dfai-hospital-water')
+    local patient = okp and hw.is_patient or function(u) return #u.body.wounds > 0 and u.flags1.on_ground end
     for _, u in ipairs(citizens) do
-      if #u.body.wounds > 0 and u.flags1.on_ground then
+      if patient(u) then
         wounded = wounded + 1
         if (u.counters2.thirst_timer or 0) >= 40000 then
           thirsty = thirsty + 1

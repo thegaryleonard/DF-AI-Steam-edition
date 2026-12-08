@@ -116,13 +116,39 @@ function well_water(x, y, z)
     return nil, 0, false
 end
 
+-- Water near the 3/7 line sloshes: Chantedink's cistern at 2/7 read 3/7 at
+-- the well in 4 of 68 samples 10 ticks apart (run 71), so a one-reading
+-- verdict flipped three hospitals open and shut every few passes (4
+-- "closed for now" announcements in a game season). A well's verdict only
+-- changes after STEADY readings in a row (one per pass) say so; the first
+-- reading after a load is taken as it is.
+local STEADY = 3
+local well_memo = {}   -- building id -> {ok = trusted, cand = candidate, n = streak}
+local function steady_ok(id, ok, update)
+    local m = well_memo[id]
+    if not m then
+        if not update then return ok end
+        well_memo[id] = {ok = ok, cand = ok, n = 0}
+        return ok
+    end
+    if not update then return m.ok end
+    if ok == m.ok then
+        m.n = 0
+    else
+        if m.cand == ok then m.n = m.n + 1 else m.cand, m.n = ok, 1 end
+        if m.n >= STEADY then m.ok, m.n = ok, 0 end
+    end
+    return m.ok
+end
+
 -- finished wells that can't fill a bucket: {x, y, z, depth}
+-- (the steady verdict, as water_points last judged it)
 function dry_wells()
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.WELL) do
         if b:getBuildStage() >= b:getMaxBuildStage() then
             local wz, d, ok = well_water(b.x1, b.y1, b.z)
-            if not ok then out[#out + 1] = {x = b.x1, y = b.y1, z = b.z, depth = d, water = wz} end
+            if not steady_ok(b.id, ok, false) then out[#out + 1] = {x = b.x1, y = b.y1, z = b.z, depth = d, water = wz} end
         end
     end
     return out
@@ -131,12 +157,12 @@ end
 -- lasting water the fort can walk to: {x, y, z, p (where to stand), what}
 -- (with reserve = true, wells over df-ai's cistern count too: in a fort
 -- whose surface water freezes the filled cistern is the winter water)
-local function water_points(g, reserve)
+local function water_points(g, reserve, readonly)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.WELL) do
         if b:getBuildStage() >= b:getMaxBuildStage() then
             local wz, _, ok = well_water(b.x1, b.y1, b.z)
-            if ok then
+            if steady_ok(b.id, ok, not readonly) and wz then
                 local cis = in_cistern(b.x1, b.y1, wz)
                 if not cis or reserve then
                     local p = stand(b.x1, b.y1, b.z, g)
@@ -289,6 +315,28 @@ end
 -- then any hospital beats none. Only zones this script switched off
 -- (s.parked) are ever switched back on. 'dfai-hospital-water restore'
 -- switches them all back on by hand.
+-- A patient: a citizen DF itself says needs care (unit_health_info flags:
+-- diagnosis, treatment, "should not move") or one resting in bed (Rest /
+-- RecoverWounded job). NOT "wounded and on_ground": on_ground is also set
+-- for a dwarf going prone to squeeze past another on a tile, and for
+-- sleepers, and old healed wounds (scars) stay in body.wounds for life, so
+-- that test counted 14 busy farmers and haulers as patients with 0 in bed
+-- (run 71), inflating the bed need, the bucket want and "wounded down".
+local CARE = {'needs_healthcare', 'should_not_move', 'rq_diagnosis', 'rq_immobilize', 'rq_dressing',
+    'rq_cleaning', 'rq_surgery', 'rq_suture', 'rq_setting', 'rq_traction'}
+function is_patient(u)
+    local j = u.job.current_job
+    if j and (j.job_type == df.job_type.Rest or j.job_type == df.job_type.RecoverWounded) then return true end
+    local h = u.health
+    if h then
+        for _, f in ipairs(CARE) do
+            local ok, v = pcall(function() return h.flags[f] end)
+            if ok and v then return true end
+        end
+    end
+    return false
+end
+
 local function beds_in(zn)
     local n = 0
     for _, b in ipairs(df.global.world.buildings.other.BED) do
@@ -299,7 +347,7 @@ end
 local function patients_in(zn, cits)
     local n = 0
     for _, u in ipairs(cits) do
-        if #u.body.wounds > 0 and u.flags1.on_ground and u.pos.z == zn.z
+        if is_patient(u) and u.pos.z == zn.z
             and u.pos.x >= zn.x1 and u.pos.x <= zn.x2 and u.pos.y >= zn.y1 and u.pos.y <= zn.y2 then n = n + 1 end
     end
     return n
@@ -381,7 +429,7 @@ local function step(s)
     local hosps = hospitals()
     local wounded, thirsty = 0, {}
     for _, u in ipairs(cits) do
-        if #u.body.wounds > 0 and u.flags1.on_ground then
+        if is_patient(u) then
             wounded = wounded + 1
             if u.counters2.thirst_timer >= 40000 then thirsty[#thirsty + 1] = u end
         end
@@ -564,7 +612,7 @@ elseif cmd == 'wells' then
     end
     local g = main_group()
     local s = load()
-    local waters = water_points(g, freezes(s))
+    local waters = water_points(g, freezes(s), true)
     for _, h in ipairs(hospitals()) do
         local hp = stand(h.x, h.y, h.z, g)
         local by = 'none'
