@@ -524,6 +524,15 @@ probe that shows it, and what "fixed" looks like.
   DOCTOR; dfai-hospital-water reopens 20157 and parks the 4 dry ones again
   ("dry hospitals closed"); at the next injury the patient's rq_diagnosis
   clears within a few game days.
+  Run 74: SWAPPED 21:31 (md5 b51abeee matched on the laptop, Planning
+  complete stayed 8, tick 201609 at the save -> 201729 after, no
+  rollback). Within ~3 min df-ai.log: "created DOCTOR slot at The Reclusive
+  Pain" + "assigning occupation DOCTOR ... to Edzul Rurlolok, broker";
+  loc 16 has a living DOCTOR; zone 20157 Active again and the 4 dry upper
+  zones closed (status "4 dry hospitals closed (9 free beds by water)").
+  Staffing part CONFIRMED (owner's Q10 rule back in force). Left: at the
+  next real injury the patient reaches the deep hospital and rq_diagnosis
+  clears.
 
 - **Crossbow squads took and dropped a circling flier every 200 ticks (run
   72, system conflict: tag_enemies' order rule vs its own prune; C++ built
@@ -547,6 +556,14 @@ probe that shows it, and what "fixed" looks like.
   (~2.6 per squad before), "lets go of" lines, and "Interrupted by a
   agitated" cancels per 1000 gamelog lines (~2.7 now); the bird may also die
   first (5 of 6 bluejays are dead, one to the bunker-roof bolt thrower).
+  Run 74: SWAPPED 21:31 with the doctor fix (md5 b51abeee). Baseline before
+  (last 20000 df-ai.log lines): Agitated Giant Fly 26 + 19 order lines on
+  212-02-02/03, Giant Bat ~5 a game day (02-03..02-17); 113 "Interrupted by
+  a agitated" in the last 30000 gamelog lines (to line 18583613). df-ai.log
+  baseline line 3213726. Count from the second game day after 212-07-06.
+  First read (212-07-14, 13 game days after the load): 0 "hostile flier"
+  order lines and 0 "lets go of" (Giant Bat ~5 a game day before); the
+  bat may simply be gone, so not yet proof. Re-count at the next flier.
 
 - **Dry wells counted as hospital water (was Open 24 (a); run 70, Lua
   deployed).** dfai-hospital-water's water_points took any well with 1/7+
