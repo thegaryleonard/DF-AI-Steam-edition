@@ -126,3 +126,9 @@ facts.
   none of these from code. https://github.com/DFHack/dfhack/issues/6051
   Verified on our fort: no (read only). Reddit archive: nothing new on
   hospitals (newest archived post 2026-09).
+- 2026-12-09 (run 101) DF wiki Ammunition (v53.17 page), Bugs: "Marksdwarves
+  may not equip ammunition if the squad they are in was not assigned the
+  default Archer uniform when it was created" (DF bug 0012008).
+  https://dwarffortresswiki.org/index.php/Ammunition Lead for FIX_PLAN 27
+  (58 of 60 marksdwarves with empty quivers; df-ai builds squads and ammo
+  specs in code). Verified on our fort: no (not yet tested).

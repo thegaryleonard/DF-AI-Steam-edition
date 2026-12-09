@@ -7,6 +7,41 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+27. **58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
+   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
+   the 6 crossbow squads (35/38/41/44/47/50, 10 members each, 3 ammo specs
+   and 12-16 assigned ammo stacks each) have 2 members with bolts in a
+   quiver (75 and 25); loose unforbidden bolts in the fort 50038 (6320
+   metal). Seen because Tobul's Squad (35, kill order on a cave crocodile
+   since 226-01-07, croc loose in cavern 1 since 225-11-04, 11-13 wounds,
+   fleeing) chases it with empty quivers: members' path goals
+   FleeFromOpponent / SeekStation, scattered over cavern 1; job cancels
+   "Interrupted by a cave crocodile" ~25 in 24521 gamelog lines.
+   soldier_armed counts a crossbow as armed with no bolts, so
+   military_random_squad_attack_unit picks bolt-less crossbow squads for
+   wildlife. Research lead (DF wiki Ammunition, Bugs, 53.17 page): DF bug
+   0012008 "marksdwarves may not equip ammunition if the squad was not
+   assigned the default Archer uniform when it was created" - df-ai makes
+   its squads and uniforms in code (population_military.cpp ~659 gives the
+   ammo specs). Next (read-only first): compare one squad's uniform /
+   ammo spec fields (flags use_combat/use_training, item_filter) with a
+   squad made in the game UI from the Archer template; check the
+   assigned stacks' positions and walk group; whether members on Ready
+   with a kill order ever post a PickupEquipment job for ammo. Fix the
+   root in squad creation for every fort; meanwhile the squad pick could
+   skip crossbow squads with no bolts carried. Probe: members carrying
+   bolts per crossbow squad, then the next wildlife kill time.
+   Run 101 probe (squads 35, 38): spec 0 = combat ammo (material class
+   14, amount 300) has 13-14 assigned stacks of iron bolts, but they lie in
+   Box buildings (chests) at 59,14,171 / 27,68,174 or are in_job (being
+   hauled), all in walk group 1; specs 1-2 = TRAINING ammo (classes 18
+   and 3, amount 200) have 0 assigned stacks despite 50038 loose bolts.
+   Each position has a quiver (eq.quiver set). So: training bolts never
+   get assigned, and combat bolts sit in chests / in haul jobs instead of
+   quivers even on a kill order. Next: who hauls assigned bolts (job type
+   of the in_job ones; our stockpile_containers bins?) and why DF assigns
+   no training ammo (material class vs the loose bolts' materials).
+
 26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
    its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
    aquifer tile beside the shaft at 73-119 now; a past fort-level flood
@@ -593,21 +628,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Refuse chute hatch opened under dump trips in flight (run 100, item 15
-  "Dump item: Drop-off inaccessible", system conflict dfai-pit vs DF's
-  dumping fed by dump_rotten; Lua deployed ~14:20, tick 225-308449).**
-  Gamelog last 60000 lines: bursts of 4-8 "Dump item: Drop-off
-  inaccessible" (e.g. 8 at once near line 19465k). dfai-pit's chute hatch
-  (dump zone 13087, one tile on hatch 17,17,169) waits for dump trips in
-  flight to land, but only HATCH_HOLD = 40 passes: its own drop log
-  (site data dfai-pit `opens`) shows 2 of the last 8 drops hit the cap and
-  opened with 6 and 7 trips in flight (the bursts), the others waited 0-30
-  passes. Fix (dfai-pit.lua): past the cap it keeps waiting, up to 3x, for
-  a moment with at most 1 trip in flight. Probe: new `opens` entries
-  (`dfhack.persistent.getSiteData('dfai-pit')`) have fl <= 1, held may
-  exceed 40; "Drop-off inaccessible" per 20000 gamelog lines from byte
-  1517779823 well under the old ~8.
-
 - **Stair mark under a hatch re-made for decades (run 99, from item 16;
   C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
   ~15:19).** "Carve downward staircase: Inappropriate dig square" 32 per
@@ -629,6 +649,13 @@ probe that shows it, and what "fixed" looks like.
   17,27,175. Not fixed: the hatch-before-stair furnish order, and
   dig_reachable counting a floor above a wall as a way in (1130 never
   parks); both harmless now.
+  Run 101: SWAPPED 15:21 with runs 97-99 (rebuilt, md5 74e91fa3 matches
+  the laptop), Planning complete count 8 unchanged, tick 226-79050 ->
+  80534 (no rollback), no new crashlog.
+  Right after: no dig mark at 17,27,175 (hatch 13456 on it); 10
+  older marks still under 1x1 furniture (beds, coffins, a statue):
+  dig_tile clears one only when the room code touches that tile.
+  Probe: "Inappropriate dig square" cancels from gamelog byte ~1519.9M.
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after
@@ -645,6 +672,9 @@ probe that shows it, and what "fixed" looks like.
   in a fort whose cistern hatch is open with only animals below, the
   "cistern: locked the hatch over the cistern stair" line appears; here,
   hatch 13154 stays forbidden.
+  Run 101: SWAPPED 15:21 with runs 97-99 (rebuilt, md5 74e91fa3 matches
+  the laptop), Planning complete count 8 unchanged, tick 226-79050 ->
+  80534 (no rollback), no new crashlog.
 
 - **Wildlife attacking a citizen was let go and re-ordered in the same
   pass (run 97, item 00 system conflict; C++ built md5 4a3a5071, NOT
@@ -662,6 +692,9 @@ probe that shows it, and what "fixed" looks like.
   next cavern flier burst: no "lets go of" line followed within a few
   ticks by "attacking citizen" for the same creature; let-go lines per
   burst well under 5 x orders.
+  Run 101: SWAPPED 15:21 with runs 97-99 (rebuilt, md5 74e91fa3 matches
+  the laptop), Planning complete count 8 unchanged, tick 226-79050 ->
+  80534 (no rollback), no new crashlog.
 
 - **Web collection left on with every web out of reach (run 95, from item
   15; C++ built md5 157dfe9f, NOT swapped; window after ~03:49; hand fix
@@ -1115,6 +1148,26 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Refuse chute hatch opened under dump trips in flight (run 100, item 15
+  "Dump item: Drop-off inaccessible", system conflict dfai-pit vs DF's
+  dumping fed by dump_rotten; Lua deployed ~14:20, tick 225-308449).**
+  Gamelog last 60000 lines: bursts of 4-8 "Dump item: Drop-off
+  inaccessible" (e.g. 8 at once near line 19465k). dfai-pit's chute hatch
+  (dump zone 13087, one tile on hatch 17,17,169) waits for dump trips in
+  flight to land, but only HATCH_HOLD = 40 passes: its own drop log
+  (site data dfai-pit `opens`) shows 2 of the last 8 drops hit the cap and
+  opened with 6 and 7 trips in flight (the bursts), the others waited 0-30
+  passes. Fix (dfai-pit.lua): past the cap it keeps waiting, up to 3x, for
+  a moment with at most 1 trip in flight. Probe: new `opens` entries
+  (`dfhack.persistent.getSiteData('dfai-pit')`) have fl <= 1, held may
+  exceed 40; "Drop-off inaccessible" per 20000 gamelog lines from byte
+  1517779823 well under the old ~8.
+  Run 101: CONFIRMED (outcome) -> Done. Gamelog from byte 1517779823
+  (24521 lines, 225 autumn..226-01): 0 "Drop-off inaccessible" (~10
+  expected at the old rate). 6 drops since the deploy, all fl=0, held
+  0-27: none reached the 40-pass cap, so the new wait-past-the-cap branch
+  itself has not run yet; reopen if a burst comes back.
 
 - **Held input orders were all released for 1-3 inputs (run 96, from item
   15; C++ SWAPPED run 96 ~09:19, md5 a6edda85, gamelog line 19379921).**
