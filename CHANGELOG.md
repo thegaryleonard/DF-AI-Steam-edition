@@ -1,5 +1,10 @@
 # Unreleased
 
+- Spinning now uses only real wool (sheep, llama, alpaca): yak, cow and
+  reindeer hair was being spun into thread that can't be woven and that no
+  stockpile takes, so it piled up on the farmer's workshops. Weaving orders
+  also no longer count thread sitting in dwarves' chests or still on another
+  workshop, which looms can't use.
 - Brewing now waits while every empty barrel and pot is held by a food
   stockpile as its spare container, instead of being cancelled "Needs
   empty food storage item" over and over; and df-ai no longer counts

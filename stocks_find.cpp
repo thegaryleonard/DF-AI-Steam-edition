@@ -885,10 +885,17 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
     {
         // used for SpinThread which currently ignores the material_amount
         // note: if it didn't, use either HairWool or Yarn but not both
+        // Only true wool (a [YARN] material: sheep, llama, alpaca...) counts.
+        // Hair (yak, reindeer, cow) spins into thread that can't be woven
+        // and that no stockpile takes: Chantedink 219 had 126 hair threads
+        // piled on its four farmer's workshops and 3 woven-able yarn threads.
         return find_item_info(items_other_id::CORPSEPIECE, [](df::item *item) -> bool
         {
             df::item_corpsepiecest *i = virtual_cast<df::item_corpsepiecest>(item);
-            return i->corpse_flags.bits.hair_wool || i->corpse_flags.bits.yarn;
+            if (!i->corpse_flags.bits.hair_wool && !i->corpse_flags.bits.yarn)
+                return false;
+            MaterialInfo mi(item);
+            return mi.material && mi.material->flags.is_set(material_flags::YARN);
         });
     }
     case stock_item::written_on_quire:

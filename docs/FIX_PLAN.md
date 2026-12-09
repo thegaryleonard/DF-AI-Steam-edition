@@ -541,6 +541,11 @@ probe that shows it, and what "fixed" looks like.
   jobs with no empty barrel or pot" (claimed containers, not a burst).
   Still open: "Needs logs" back at 18 per 20000 (charcoal 8, ash 6, bolts
   4) after run 89's release; check the log hold re-holds when reach goes.
+  Run 92: it does (held/released lines every few game weeks in 218-219);
+  the rest is release-all: 1-3 reachable logs release 5 orders and all but
+  one cancel (12 per 20000 lines). Low; idea: release only as many orders as
+  usable inputs. Weaving/spinning -> Waiting "Hair spun into useless
+  thread".
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -566,6 +571,32 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Hair spun into useless thread; weave orders counted thread looms can't
+  take (run 92, from item 15; C++ built md5 c2c53c50 with runs 89-91, NOT
+  swapped; window after ~21:45).** Chantedink 219: 126 hair threads (reindeer
+  52, yak 40, water buffalo 20, mole 9, cow 5) lay on the 4 farmer's
+  workshops, 0 hair thread on any stockpile (pile thread lists hold only
+  [YARN] wool, silk, plant fibre, metal; wiki Hair: hair thread can't be
+  woven). Stocks' `wool` count took every hair_wool/yarn corpsepiece and its
+  SpinThread order (material_category strand) spins hair as readily as wool;
+  149 loose free true-wool pieces (llama 76, 24:187 41, 24:176 33) were there
+  too. Weave cancels ("Weave yarn/thread/silk: Needs 1 unused collected ...
+  thread" ~24 + Collect webs 8 per 20000 gamelog lines): the weave count
+  took thread in chests (3 yarn in Boxes) and on farmer's workshops (pig tail
+  fresh from ProcessPlants). Fix: wool counts [YARN] materials only; the
+  spin order is pinned (mat_type/index) to the most plentiful free wool;
+  the weave count skips building-held thread and thread outside the fort's
+  walk group. Live: orders 8114, 8227, 8263 pinned by hand to llama wool
+  (24:186) at 219-t~262k, item_next_id was 1071059. UNKNOWN whether DF
+  honours a material on a SpinThread order: probe = new THREAD items with
+  id >= 1071059 by material (llama wool only = honoured) and SpinThread
+  jobs' job_items mat. If DF ignores it, drop the pin and hold strand orders
+  instead. After the swap: no new hair thread, weave cancels ~0.
+  Run 92 later: DF validated the pinned orders and posted 4 SpinThread jobs
+  with job mat 24:186 (job_items stay -1:-1), none worked yet. The old
+  plugin added order 8264 (-1, 30 left) because the pinned ones no longer
+  matched its count; the new code pins such orders itself.
 
 - **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
   C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;

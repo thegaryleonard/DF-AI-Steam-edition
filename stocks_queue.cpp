@@ -18,6 +18,10 @@
 #include "df/manager_order_template.h"
 #include "df/item_threadst.h"
 #include "modules/Materials.h"
+#include "modules/Items.h"
+#include "modules/Maps.h"
+
+#include "df/item_corpsepiecest.h"
 #include "df/unit_relationship_type.h"
 #include "df/workquota_frequency_type.h"
 #include "df/world.h"
@@ -781,9 +785,18 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         // strange moods, so rope, bags and clothes failed by the thousand).
         // A weave takes 15000 of thread; webs must be collected first.
         int32_t plant = 0, silk = 0, yarn = 0, webs = 0;
+        uint16_t fg = ai.plan.fort_group();
         for (auto i : world->items.other[items_other_id::THREAD])
         {
             if (!is_item_free(i))
+                continue;
+            // thread in a citizen's chest or still on the workshop that spun
+            // it is not taken by a loom: Chantedink 219 cancelled "Weave
+            // yarn/thread into cloth: Needs 1 unused collected ... thread"
+            // ~30 times per 20000 gamelog lines on exactly those
+            if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+                continue;
+            if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
                 continue;
             if (i->flags.bits.spider_web)
             {
@@ -1305,6 +1318,51 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
     {
         tmpl.job_type = job_type::SpinThread;
         tmpl.material_category.bits.strand = 1;
+        // A strand order spins hair as readily as wool, and hair thread
+        // can't be woven and no stockpile takes it (it stays on the farmer's
+        // workshop). Pin the order to the wool there is most of.
+        std::map<std::pair<int16_t, int32_t>, int32_t> wool;
+        for (auto i : world->items.other[items_other_id::CORPSEPIECE])
+        {
+            auto c = virtual_cast<df::item_corpsepiecest>(i);
+            if (!c || (!c->corpse_flags.bits.hair_wool && !c->corpse_flags.bits.yarn) || !is_item_free(i))
+                continue;
+            if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+                continue;
+            MaterialInfo mi(i);
+            if (mi.material && mi.material->flags.is_set(material_flags::YARN))
+                wool[std::make_pair(mi.type, mi.index)]++;
+        }
+        int32_t best = 0;
+        for (auto & w : wool)
+        {
+            if (w.second > best)
+            {
+                best = w.second;
+                tmpl.mat_type = w.first.first;
+                tmpl.mat_index = w.first.second;
+            }
+        }
+        if (best == 0)
+        {
+            reason << "no wool to spin";
+            return;
+        }
+        // older strand orders with no material (placed before this rule, or
+        // by hand) would go on spinning hair: give them the same wool
+        for (auto mo : world->manager_orders.all)
+        {
+            if (mo->job_type == job_type::SpinThread && mo->frequency == workquota_frequency_type::OneTime &&
+                mo->amount_left > 0 && mo->mat_type == -1)
+            {
+                mo->mat_type = tmpl.mat_type;
+                mo->mat_index = tmpl.mat_index;
+                mo->status.bits.validated = false;
+                reason << "pinned order " << mo->id << " to it; ";
+            }
+        }
+        reason << "spinning " << MaterialInfo(tmpl.mat_type, tmpl.mat_index).toString() << ": ";
+        amount = std::min(amount, best);
         break;
     }
     case stock_item::written_on_quire:
