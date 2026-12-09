@@ -583,23 +583,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Held input orders were all released for 1-3 inputs (run 96, from item
-  15; C++ SWAPPED run 96 ~09:19, md5 a6edda85, gamelog line 19379921).**
-  Gamelog 19148119..19378943 (220 autumn..224 spring): "Needs logs" 240
-  (charcoal 87, ash 79, bolts 61, bins 10) plus "Make lye/potash: Needs
-  ash" 22. df-ai.log shows why: every few game weeks "released 5-6 held
-  order(s) that need logs: 2 in reach again", then "held 4-5 ... none in
-  reach" a week later: Stocks::hold_input_orders released EVERY held order
-  as soon as one input was in reach, so all but one or two posted a job that
-  cancelled. Fix (stocks_forge.cpp): an inputs budget (= usable) walks the
-  orders oldest first; an order is released (or stays out) only while the
-  budget lasts (each takes max(1, amount_left)), the rest stay held, logged
-  "held N order(s) that need X: only K in reach, kept for the orders ahead".
-  Acted at once: 224-04-03 "held 1 order(s) that need an empty barrel or
-  pot: only 3 in reach, kept for the orders ahead". Probe next run: from
-  gamelog line 19379921, "Needs logs" + "Needs ash" per 20000 lines (was
-  ~23) and no released/held flapping for the same order more than the
-  input changes.
+- **Wildlife attacking a citizen was let go and re-ordered in the same
+  pass (run 97, item 00 system conflict; C++ built md5 4a3a5071, NOT
+  swapped; window after ~15:19).** df-ai.log tail (220-224): 156
+  "[MILITARY] crossbow squad N lets go of Giant Bat ...: out of range",
+  in bursts (220-11, 221-06, 224-07), each followed 1 tick later by 5
+  "Ordering squad X to kill Giant Bat: attacking citizen: <soldier>"
+  lines. Giant bats dive at soldiers in cavern 1 (z118-122) over open air
+  (walk group 0): tag_enemies' prune pass drops a target that is neither
+  reachable nor shootable, then the order loop of the same pass re-adds
+  it through the "attacking citizen" branch (roaming wildlife near_fort +
+  is_attacking_citizen). Fix (military.cpp tag_enemies prune): the same
+  test keeps the target (not for a hungry squad). No bat on the map now
+  (224-t259789), so nothing to test live. Probe after the swap, at the
+  next cavern flier burst: no "lets go of" line followed within a few
+  ticks by "attacking citizen" for the same creature; let-go lines per
+  burst well under 5 x orders.
 
 - **Web collection left on with every web out of reach (run 95, from item
   15; C++ built md5 157dfe9f, NOT swapped; window after ~03:49; hand fix
@@ -1053,6 +1052,28 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Held input orders were all released for 1-3 inputs (run 96, from item
+  15; C++ SWAPPED run 96 ~09:19, md5 a6edda85, gamelog line 19379921).**
+  Gamelog 19148119..19378943 (220 autumn..224 spring): "Needs logs" 240
+  (charcoal 87, ash 79, bolts 61, bins 10) plus "Make lye/potash: Needs
+  ash" 22. df-ai.log shows why: every few game weeks "released 5-6 held
+  order(s) that need logs: 2 in reach again", then "held 4-5 ... none in
+  reach" a week later: Stocks::hold_input_orders released EVERY held order
+  as soon as one input was in reach, so all but one or two posted a job that
+  cancelled. Fix (stocks_forge.cpp): an inputs budget (= usable) walks the
+  orders oldest first; an order is released (or stays out) only while the
+  budget lasts (each takes max(1, amount_left)), the rest stay held, logged
+  "held N order(s) that need X: only K in reach, kept for the orders ahead".
+  Acted at once: 224-04-03 "held 1 order(s) that need an empty barrel or
+  pot: only 3 in reach, kept for the orders ahead". Probe next run: from
+  gamelog line 19379921, "Needs logs" + "Needs ash" per 20000 lines (was
+  ~23) and no released/held flapping for the same order more than the
+  input changes.
+  Run 97: CONFIRMED -> Done. Gamelog 19379921..19404657 (24932 lines,
+  224 spring..summer): "Needs logs" 6 (~29 expected at the old rate),
+  "Needs ash" 0. df-ai.log shows the budget at work ("held 5 ... only 2
+  in reach, kept for the orders ahead"). The 6 left are charcoal; low.
 
 - **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
   C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;

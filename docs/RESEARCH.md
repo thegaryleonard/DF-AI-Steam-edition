@@ -112,3 +112,17 @@ facts.
 
 - 2026-12-08 (run 76) DFHack suspendmanager (53.17-r1, plugins/suspendmanager.cpp isBuildingPlanJob) treats ANY construction job whose building has mat_type == -1 as "Managed by buildingplan", an external reason it never unsuspends; buildings placed by dfhack.buildings.constructBuilding without items keep mat_type -1. Source: our tree C:/dfbuild/dfhack-5317 (read) and suspendmanager_suspensionDescription on the live job. Verified on our fort: yes (7 such jobs stuck, all built after a manual unsuspend pass).
 - 2026-12-08 Daily sweep (run 76): no DFHack release after 53.17-r1 (what we run); no new suspendmanager issue beyond #5777/#5945 (machine deconstruction, fixed). Nothing to act on.
+- 2026-12-09 Daily sweep (run 97): still no DFHack release after
+  53.17-r1. Merged for the next release: #6043 tailor "universal
+  coverage" + bug fixes (we run tailor; re-check its behaviour when the
+  owner updates); #6047 fixes a use-after-free in DFHack's Textures
+  module (#6045: handles cached across a world load go stale; seen with a
+  mod pushing many dynamic textures). Our dfai-portrait only READS
+  enabler.textures.raws fresh each time, so not our crash path; note for
+  any future texture work. Open #6051 "Caravan omnibus": `caravan happy`
+  clears every caravan flag (would break tribute caravans), a planned
+  finalize/repair command for caravans that never finalize, and
+  `force Caravan` should refuse a second caravan of the same civ. We use
+  none of these from code. https://github.com/DFHack/dfhack/issues/6051
+  Verified on our fort: no (read only). Reddit archive: nothing new on
+  hospitals (newest archived post 2026-09).

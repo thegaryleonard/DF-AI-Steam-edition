@@ -353,6 +353,15 @@ bool AI::tag_enemies(color_ostream & out)
                 // a werebeast citizen who turned back is a dwarf again: never keep a kill order on it
                 if (t && Units::isOwnCiv(t) && !own_were_transformed(t))
                     return true;
+                // wildlife attacking a citizen near home keeps its squads even
+                // out of reach: the order loop below re-orders it on the same
+                // pass ("attacking citizen"), so dropping it here only churned
+                // (Chantedink 220-224: giant bats diving at soldiers in cavern
+                // 1, 5 crossbow squads let go and re-ordered 1 tick later, 156
+                // let-go lines; ralph run 97)
+                if (t && !Units::isDead(t) && !hungry && t->flags2.bits.roaming_wilderness_population_source &&
+                    near_fort(*ai_ref, t) && AI::is_attacking_citizen(t))
+                    return false;
                 if (!t || Units::isDead(t) || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t, 15))))
                     return true;
                 // a hungry or thirsty squad lets go of a flier (not a great
