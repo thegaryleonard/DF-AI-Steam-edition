@@ -614,6 +614,11 @@ probe that shows it, and what "fixed" looks like.
   pieces and hair thread (useless) in the daily dump pass. Probe after the
   swap: new THREAD by material (>= 1077216), "unpinned order" in the
   stocks reason, weave cancels.
+  Run 94: SWAPPED 21:49 (md5 2537b706, rebuilt from af32a1d), tick
+  180974 -> 196184 with no rollback, Planning complete count unchanged.
+  First 15k ticks: 1 new llama wool thread, 0 hair thread; 8 SpinThread
+  jobs, 4 strand orders (8227/8263/8264/8308). Re-probe new THREAD by
+  material (>= 1081380) and weave cancels after gamelog line 19123282.
 
 - **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
   C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;
@@ -640,6 +645,11 @@ probe that shows it, and what "fixed" looks like.
   line 19043446 ~0 once the posted jobs are gone; after the swap `ai
   report` food_storage ~2/4 and a MakeTool large-pot order appears, and
   "stocks: held/released N order(s) that need an empty barrel or pot".
+  Run 94: SWAPPED 21:49 (md5 2537b706). The new code acted at once:
+  "released 1 held order(s) that need an empty barrel or pot: 96 in reach
+  again" (220-06-11), i.e. the hand hold on the brew order is lifted.
+  Next: brew "Needs empty food storage" cancels per 1000 gamelog lines
+  from here, and `ai report` food_storage.
 
 - **Coke and alloy orders posted jobs with no fuel (run 90, from item 15;
   C++ built md5 4670e66a with run 89, NOT swapped; window after ~21:45).**
@@ -657,6 +667,7 @@ probe that shows it, and what "fixed" looks like.
   nothing to hold by hand. Probe after the swap: at the next no-fuel spell
   "stocks: held N order(s) that need fuel" covers coke/alloy orders and
   "Make coke ... Needs refined coal" cancels stay ~0.
+  Run 94: SWAPPED 21:49 (md5 2537b706); waits for a no-fuel spell.
 
 - **Dye orders posted jobs with no usable bolt (run 89, from item 15; C++
   built md5 947749f0, NOT swapped; window after ~21:45; hand hold applied
@@ -680,6 +691,10 @@ probe that shows it, and what "fixed" looks like.
   Run 90: hand hold holding: 2 dye cancels in the ~27000 gamelog lines
   after 18999059 (~160 expected at the old rate); #8105 17 left, #8130 5,
   both active false.
+  Run 94: SWAPPED 21:49 (md5 2537b706). The plugin lifted the hand
+  hold on its first pass: "released 2 held order(s) that need undyed
+  cloth: 12 in reach again" (220-06-11). Next: dye cancels per 1000
+  gamelog lines from here (a bolt must really be usable now).
 
 - **Dye-cloth order kept open for cloth that was already dyed (run 88, from
   item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
