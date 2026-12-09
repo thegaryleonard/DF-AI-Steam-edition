@@ -171,6 +171,21 @@ void AI::dig_tile(df::coord t, df::tile_dig_designation dig)
     }
 
     df::tile_designation *des = Maps::getTileDesignation(t);
+    if (dig != tile_dig_designation::No)
+    {
+        // DF never digs a tile a building stands on (a hatch, a planned
+        // construction...): the miner walks there and cancels "Inappropriate
+        // dig square". checkroom re-digs every finished room, so a stair
+        // planned under a hatch that went up first was marked again and
+        // cancelled for decades. Stockpiles don't block digging. A mark
+        // already there is cleared too: it can only post doomed jobs.
+        df::building *bld = Buildings::findAtTile(t);
+        if (bld && bld->getType() != building_type::Stockpile)
+        {
+            des->bits.dig = tile_dig_designation::No;
+            return;
+        }
+    }
     if (dig != tile_dig_designation::No && des->bits.dig == tile_dig_designation::No)
     {
         for (auto job : world->jobs.list)

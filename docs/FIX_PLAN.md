@@ -579,6 +579,8 @@ probe that shows it, and what "fixed" looks like.
    down the chute): the crusher is held by an own-civ hf corpse with an
    empty name, so it may never crush again. Find that item at the crush
    tile (hf with no name: a pet? a were?) before touching the rule.
+   Run 99: stair mark part -> Waiting "Stair mark under a hatch" (the
+   writer is checkroom's room::dig on df-ai's surface outpost; C++ built).
 12. (run 18: cause found, see Waiting "Safety burrow never grew")
    **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
@@ -590,6 +592,28 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Stair mark under a hatch re-made for decades (run 99, from item 16;
+  C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
+  ~15:19).** "Carve downward staircase: Inappropriate dig square" 32 per
+  200000 gamelog lines (4 in the last 18710), all at 17,27,175 (run 24 found
+  the same tile). There df-ai's blueprint surface outpost (room 32, cage-trap
+  yard 15..19,25..29,175, status finished) has a hatch furniture (f94, dig
+  DownStair) whose building 13456 went up on the soil floor BEFORE the stair
+  was carved, so the stair can never be dug. Plan::checkroom runs
+  room::dig() on every finished room, and dig_mode(17,27,175) = DownStair on
+  a FLOOR tile marks it again; DF posts a CarveDownwardStaircase job (seen
+  live: worker -1, prio 4000) and a miner walks up and cancels it. Below,
+  corridor 1130 (17,27,174, outpost, status dig) waits forever on
+  "UpDownStair-designated tile ... is SoilWall" (dig 2 at 174, no job).
+  Fix (plan.cpp AI::dig_tile): never mark a dig on a tile a non-stockpile
+  building stands on, and clear a mark already there. Replica on the live
+  map: 13 more stale Default marks under beds/workshops/coffins/slabs (no
+  cancels from those). Probe after the swap: 0 "Inappropriate dig square"
+  cancels per 20000 gamelog lines from the swap line, and no dig mark at
+  17,27,175. Not fixed: the hatch-before-stair furnish order, and
+  dig_reachable counting a floor above a wall as a way in (1130 never
+  parks); both harmless now.
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after

@@ -1,4 +1,5 @@
 # Unreleased
+- df-ai no longer marks digs on tiles a building stands on (a stair planned under a hatch that was built first): miners kept walking there and cancelling "Inappropriate dig square", and stale marks under furniture are cleared.
 - The cistern hatch is locked again even when animals (dogs, fish from the river) are down in the cistern; before, any creature below kept df-ai from ever locking an open hatch.
 - Squads no longer let go of a wild creature that is attacking a dwarf just because it flew out of reach for a moment (they were re-ordered after it the next instant, over and over, when giant bats dived at soldiers in the caverns).
 - Orders held for want of an input (logs for charcoal, ash, bolts; ash for lye; empty barrels for brewing) are now released only as far as the inputs in reach go, oldest first, instead of all at once when one log turns up; the rest stay held, so they stop posting jobs that cancel "Needs logs".
