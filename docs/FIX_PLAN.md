@@ -546,6 +546,17 @@ probe that shows it, and what "fixed" looks like.
   one cancel (12 per 20000 lines). Low; idea: release only as many orders as
   usable inputs. Weaving/spinning -> Waiting "Hair spun into useless
   thread".
+  Run 96: "Needs logs/ash" release-all -> Waiting "Held input orders
+  were all released". Top cancels left (gamelog 19148119..19378943):
+  "Weave yarn/thread into cloth: Needs 1 unused collected ..." 260: all 4
+  live WeaveCloth jobs are DF's auto_loom standing order (value 2, order_id
+  -1); 3 of them are being worked on plant thread (useful), the cancels
+  come from the 1 yarn + 1 plant thread lying in chests (Box). Switching
+  auto_loom off would stop the useful weaving too (df-ai weaves only when
+  cloth is short; 1590 cloth), so not done; idea: find why thread sits in
+  citizens' chests (owned? hauled there?) and get it to a pile. Next: "Dump
+  item: Drop-off inaccessible" 43, stray duckling slaughter 42, "Carve
+  downward staircase: Inappropriate dig square" 38 (item 16's mark?).
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -572,6 +583,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Held input orders were all released for 1-3 inputs (run 96, from item
+  15; C++ SWAPPED run 96 ~09:19, md5 a6edda85, gamelog line 19379921).**
+  Gamelog 19148119..19378943 (220 autumn..224 spring): "Needs logs" 240
+  (charcoal 87, ash 79, bolts 61, bins 10) plus "Make lye/potash: Needs
+  ash" 22. df-ai.log shows why: every few game weeks "released 5-6 held
+  order(s) that need logs: 2 in reach again", then "held 4-5 ... none in
+  reach" a week later: Stocks::hold_input_orders released EVERY held order
+  as soon as one input was in reach, so all but one or two posted a job that
+  cancelled. Fix (stocks_forge.cpp): an inputs budget (= usable) walks the
+  orders oldest first; an order is released (or stays out) only while the
+  budget lasts (each takes max(1, amount_left)), the rest stay held, logged
+  "held N order(s) that need X: only K in reach, kept for the orders ahead".
+  Acted at once: 224-04-03 "held 1 order(s) that need an empty barrel or
+  pot: only 3 in reach, kept for the orders ahead". Probe next run: from
+  gamelog line 19379921, "Needs logs" + "Needs ash" per 20000 lines (was
+  ~23) and no released/held flapping for the same order more than the
+  input changes.
+
 - **Web collection left on with every web out of reach (run 95, from item
   15; C++ built md5 157dfe9f, NOT swapped; window after ~03:49; hand fix
   applied live at 220-t361474, gamelog line 19148119).** "Collect webs:
@@ -589,6 +618,11 @@ probe that shows it, and what "fixed" looks like.
   Probe: "Collect webs" cancels after gamelog line 19148119 ~0; after the
   swap the turned-off line once while webs stay out of reach, and no
   on/off flapping (count the line per game day).
+  Run 96: hand fix held: 0 "Collect webs" cancels in 230833 gamelog lines
+  (19148119..19378943, ~190 expected at the old rate), order still 0 at
+  224-t96269. SWAPPED with run 96 (md5 a6edda85). The new code logs only
+  when it switches the order off, and it is already off, so its own proof is
+  the next time something turns it on with every web out of reach.
 
 - **Coke and alloy orders posted jobs with no fuel (run 90, from item 15;
   C++ built md5 4670e66a with run 89, NOT swapped; window after ~21:45).**

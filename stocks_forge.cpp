@@ -738,6 +738,8 @@ void Stocks::hold_input_orders(color_ostream & out)
                 c->mat_type == h.mat_type && c->mat_index == -1 && c->reaction_id == -1;
         };
         int32_t held = 0, released = 0;
+        // inputs left for orders further down the list (oldest first)
+        int32_t budget = usable;
         for (auto mo : world->manager_orders.all)
         {
             if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
@@ -750,8 +752,20 @@ void Stocks::hold_input_orders(color_ostream & out)
                 continue;
             auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold);
             // an order that no longer needs the input (a magma forge was
-            // built) or whose input is back loses the hold
-            if (usable > 0 || !needs)
+            // built) or whose input is back loses the hold, but only as many
+            // orders as there are inputs in reach: releasing every held
+            // order for 1-3 logs let all but one post a job that cancelled
+            // "Needs logs" (Chantedink 223-224: ~240 per 230000 gamelog
+            // lines from charcoal, ash and bolts), and the next dry pass held
+            // them all again. The oldest orders go first, so the same ones
+            // stay out from pass to pass.
+            bool release = !needs;
+            if (needs && budget > 0)
+            {
+                release = true;
+                budget -= std::max(int32_t(1), int32_t(mo->amount_left));
+            }
+            if (release)
             {
                 if (cond_it != mo->item_conditions.end())
                 {
@@ -799,7 +813,9 @@ void Stocks::hold_input_orders(color_ostream & out)
                 held++;
             }
         }
-        if (held)
+        if (held && usable > 0)
+            ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: only %d in reach, kept for the orders ahead (%d on the map)", held, h.what, usable, total));
+        else if (held)
             ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: none in reach (%d on the map)", held, h.what, total));
         if (released)
             ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need %s: %d in reach again", released, h.what, usable));

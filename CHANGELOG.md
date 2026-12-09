@@ -1,4 +1,5 @@
 # Unreleased
+- Orders held for want of an input (logs for charcoal, ash, bolts; ash for lye; empty barrels for brewing) are now released only as far as the inputs in reach go, oldest first, instead of all at once when one log turns up; the rest stay held, so they stop posting jobs that cancel "Needs logs".
 - df-ai now switches DF's "collect webs" standing order off while no web is within the fort's reach (and no moody dwarf wants silk), so looms stop posting web-collecting jobs that can only be cancelled.
 - Spinning orders are no longer pinned to one wool (DF never started a pinned spinning job); df-ai orders spinning only while real wool is on hand and unpins old pinned orders.
 
