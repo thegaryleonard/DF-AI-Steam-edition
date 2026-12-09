@@ -11,6 +11,8 @@
 #include "df/inorganic_raw.h"
 #include "df/item_barst.h"
 #include "df/item_clothst.h"
+#include "df/item_barrelst.h"
+#include "df/item_toolst.h"
 #include "df/itemimprovement_threadst.h"
 #include "df/manager_order.h"
 #include "df/manager_order_condition_item.h"
@@ -18,6 +20,8 @@
 #include "df/tool_uses.h"
 #include "modules/Items.h"
 #include "modules/Maps.h"
+#include "modules/Buildings.h"
+#include "df/building_civzonest.h"
 #include "df/manager_order_template.h"
 #include "df/reaction.h"
 #include "df/reaction_flags.h"
@@ -507,6 +511,15 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
 //   them "Needs 1 unused dyeable cloth" ~80 times per 20000 lines. The
 //   condition counts EVERY cloth (DF can't test "undyed"), so it stays
 //   unmet until we drop it.
+// - food storage: brewing (and any reaction wanting an empty barrel or pot),
+//   while no empty barrel or large pot is free in reach. A stockpile that
+//   keeps barrels claims an empty one ahead of time (`stockpile.id`, in the
+//   pile's `storage.container_item_id`), and DF never hands a claimed one
+//   to a job: Chantedink 219 had 74 empty barrels and 10 empty pots, every
+//   one claimed by one of 145 food piles, and the stills cancelled "Needs
+//   empty food storage item" ~136 times per 20000 lines. The condition
+//   counts every barrel (DF can't test "empty and unclaimed"), with
+//   headroom.
 // Same hold as the smelt orders below: an AtLeast condition it can't meet
 // (all of that input + 1), the order sent back to "checking", and the
 // condition dropped once a usable input exists. Only one-time orders (df-ai's
@@ -545,6 +558,64 @@ static bool undyed_whole_bolt(df::item *i)
         }
     }
     return true;
+}
+
+static bool free_food_storage(df::item *i)
+{
+    if (auto b = virtual_cast<df::item_barrelst>(i))
+    {
+        if (b->stockpile.id != -1)
+            return false;
+    }
+    else if (auto t = virtual_cast<df::item_toolst>(i))
+    {
+        if (t->stockpile.id != -1 || !t->isFoodStorage() || t->vehicle_id != -1)
+            return false;
+    }
+    else
+    {
+        return false;
+    }
+    // empty, not forbidden, not a trader's, not in a chest or at the depot
+    // (is_item_free); one on a workshop (a fresh barrel) is not taken either
+    if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+        return false;
+    // one inside a tavern/temple/hospital zone is not taken for brewing
+    // either: at Chantedink one empty barrel on a tavern floor lay unused
+    // for a game year through hundreds of these cancels (cause in DF not
+    // confirmed; observed)
+    if (!i->flags.bits.in_job)
+    {
+        std::vector<df::building_civzonest *> zones;
+        if (Buildings::findCivzonesAt(&zones, Items::getPosition(i)))
+        {
+            for (auto z : zones)
+            {
+                if (z->location_id != -1)
+                    return false;
+            }
+        }
+    }
+    return Stocks::is_item_free(i);
+}
+
+static bool food_storage_reaction(df::manager_order *mo)
+{
+    if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
+        return false;
+    for (auto r : world->raws.reactions.reactions)
+    {
+        if (r->code != mo->reaction_name)
+            continue;
+        for (auto rr : r->reagents)
+        {
+            auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (ri && ri->flags3.bits.food_storage)
+                return true;
+        }
+        return false;
+    }
+    return false;
 }
 
 static bool has_furnace(df::furnace_type t)
@@ -624,6 +695,8 @@ static const std::vector<input_hold> & input_holds()
         { "undyed cloth", item_type::CLOTH, -1,
             [](df::manager_order *mo) -> bool { return mo->job_type == job_type::DyeCloth; },
             undyed_whole_bolt, true },
+        { "an empty barrel or pot", item_type::BARREL, -1,
+            food_storage_reaction, free_food_storage, true },
     };
     return holds;
 }
@@ -635,10 +708,21 @@ void Stocks::hold_input_orders(color_ostream & out)
     {
         int32_t total = 0, usable = 0;
         auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
-            h.item_type == item_type::CLOTH ? items_other_id::CLOTH : items_other_id::BAR;
-        for (auto i : world->items.other[list])
+            h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
+            h.item_type == item_type::BARREL ? items_other_id::BARREL : items_other_id::BAR;
+        std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
+        // large pots hold food too; the condition still counts barrels only
+        if (h.item_type == item_type::BARREL)
         {
-            if (h.count_all)
+            for (auto i : world->items.other[items_other_id::TOOL])
+            {
+                if (free_food_storage(i))
+                    items.push_back(i);
+            }
+        }
+        for (auto i : items)
+        {
+            if (h.count_all && i->getType() == h.item_type)
                 total += i->getStackSize();
             if (!h.matches(i))
                 continue;

@@ -1,5 +1,10 @@
 # Unreleased
 
+- Brewing now waits while every empty barrel and pot is held by a food
+  stockpile as its spare container, instead of being cancelled "Needs
+  empty food storage item" over and over; and df-ai no longer counts
+  caravan, full or busy pots as free, so it makes new pots when it runs
+  short.
 - Coke-making and alloy orders now wait while the fort has no fuel (and
   no magma smelter), like smelting and forging already did, instead of
   being cancelled "Needs refined coal" again and again.

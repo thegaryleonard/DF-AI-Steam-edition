@@ -537,6 +537,10 @@ probe that shows it, and what "fixed" looks like.
   fills the food piles' barrel-per-tile (stockpile_containers) and takes
   every empty barrel for a while. Next: a 50-tick sampler of free empty
   barrels + StoreItemInBarrel jobs across the next season turn.
+  Run 91: brew "Needs empty food storage item" -> Waiting "Brewing posted
+  jobs with no empty barrel or pot" (claimed containers, not a burst).
+  Still open: "Needs logs" back at 18 per 20000 (charcoal 8, ash 6, bolts
+  4) after run 89's release; check the log hold re-holds when reach goes.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -562,6 +566,32 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
+  C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;
+  hand hold applied live at 219-t108499, gamelog line 19043446).** Top
+  gamelog cancel: "Brew drink from plant: Needs empty food storage item"
+  136 per 20000 lines (40 in the last 1000), with "71 free empty barrels".
+  All 74 empty barrels and 10 empty pots were CLAIMED as containers by
+  food stockpiles (`item.stockpile.id` / pile `storage.container_item_id`:
+  145 piles with max_barrels > 0, one empty spare each); DF never gives a
+  claimed one to a job. Only 2 unclaimed pots (in the drained cistern,
+  walk group not the fort's) and 2 barrels (1 hauled, 1 on a tavern floor
+  unused for a year). Two bugs of ours: (1) Stocks' tool count
+  (find_item_helper_tool) replaced is_item_free with its own test, so
+  food_storage read 65 free (48 caravan pots, 9 at the depot, full ones)
+  and no pot was ever ordered; `ai report` said barrel 0/10 (no wood),
+  food_storage 65/4. (2) brew orders had no input hold. Fix: tool count
+  uses is_item_free (stocks_find.cpp); hold_input_orders gets a 5th hold
+  "an empty barrel or pot" for every reaction whose raw reagent has
+  FOOD_STORAGE_CONTAINER (BREW_DRINK_FROM_PLANT(_GROWTH), MAKE_MEAD) while
+  no unclaimed, free, reachable empty barrel/pot outside buildings and
+  location zones exists (condition AtLeast BARREL all+100). Drink is not
+  short (5659 / 652 needed). Hand hold: #8200 (23 left) and #8225 (5)
+  inactive. Probe: brew "Needs empty food storage" cancels after gamelog
+  line 19043446 ~0 once the posted jobs are gone; after the swap `ai
+  report` food_storage ~2/4 and a MakeTool large-pot order appears, and
+  "stocks: held/released N order(s) that need an empty barrel or pot".
 
 - **Coke and alloy orders posted jobs with no fuel (run 90, from item 15;
   C++ built md5 4670e66a with run 89, NOT swapped; window after ~21:45).**

@@ -1100,7 +1100,15 @@ Stocks::find_item_info Stocks::find_item_helper_tool(df::tool_uses use, std::fun
         return i && idefs.count(i->subtype->subtype);
     }, &find_item_info::default_count, [](df::item *item) -> bool
     {
+        // is_item_free too (it was missing here): the free test replaces
+        // the default one, so traders' pots at the depot, full pots and
+        // pots in jobs all counted as free food storage. At Chantedink
+        // 65 "free" pots were 48 caravan pots, 9 full ones at the depot
+        // and 8 others, with 2 really empty, while every empty barrel
+        // and pot sat claimed as a stockpile's container: brewing
+        // cancelled "Needs empty food storage item" ~136 times per 20000
+        // gamelog lines and no pot was ever ordered.
         auto i = virtual_cast<df::item_toolst>(item);
-        return i && i->stockpile.id == -1 && (i->vehicle_id == -1 || df::vehicle::find(i->vehicle_id)->route_id == -1);
+        return i && is_item_free(item) && i->stockpile.id == -1 && (i->vehicle_id == -1 || df::vehicle::find(i->vehicle_id)->route_id == -1);
     }, idefs, false);
 }
