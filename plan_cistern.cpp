@@ -10,6 +10,8 @@
 #include "modules/Units.h"
 
 #include "df/building_floodgatest.h"
+#include "df/caste_raw.h"
+#include "df/creature_raw.h"
 #include "df/building_hatchst.h"
 #include "df/building_trapst.h"
 #include "df/general_ref_building_holderst.h"
@@ -292,6 +294,15 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
                 for (auto u : world->units.active)
                 {
                     if (Units::isDead(u))
+                        continue;
+                    // only people can be shut in: animals (and fish swimming
+                    // in from a river tap) don't hold the lock. Chantedink
+                    // 225: 77 dogs had bred in the drained cistern; any of
+                    // them below would have kept an open hatch unlocked
+                    // for good.
+                    auto race = df::creature_raw::find(u->race);
+                    if (race && size_t(u->caste) < race->caste.size() &&
+                        !race->caste[u->caste]->flags.is_set(caste_raw_flags::CAN_LEARN))
                         continue;
                     bool in_stair = u->pos.x == hp.x && u->pos.y == hp.y && u->pos.z < hp.z && u->pos.z >= m_c_cistern->min.z;
                     bool in_cistern = m_c_cistern->min.x <= u->pos.x && u->pos.x <= m_c_cistern->max.x &&

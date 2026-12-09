@@ -546,6 +546,14 @@ probe that shows it, and what "fixed" looks like.
   one cancel (12 per 20000 lines). Low; idea: release only as many orders as
   usable inputs. Weaving/spinning -> Waiting "Hair spun into useless
   thread".
+  Run 98 (gamelog 19403428..19428428, 224 summer..225-01): top cancels
+  "Slaughter Stray Doe Rabbit: Animal inaccessible" 225 in one winter
+  burst (lines ~17000-18500 of the slice) that ended with the rabbits
+  slaughtered; all 6 pens are in the fort's walk group now, cause not
+  found. "Make charcoal: Needs logs" 21: the budget releases the oldest
+  order (#8674, 5 left) while ANY log is in reach, even 1-3, so a few jobs
+  still cancel; low. "Give water: No water source" 7 in one burst
+  (~line 17914-18436), alert off now.
   Run 96: "Needs logs/ash" release-all -> Waiting "Held input orders
   were all released". Top cancels left (gamelog 19148119..19378943):
   "Weave yarn/thread into cloth: Needs 1 unused collected ..." 260: all 4
@@ -582,6 +590,22 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Cistern hatch lock held off by animals below (run 98, from item 00 /
+  silent failure; C++ built md5 14b0a0be, NOT swapped; window after
+  ~15:19, batch with run 97).** All 77 of Chantedink's dogs live sealed in
+  the drained well cistern (walk group 166, under hatch 13154, which is
+  closed + forbidden), 71 of them slaughter-marked by autobutcher and
+  unreachable. plan_cistern's hatch lock ("only while nobody is below")
+  counted ANY live unit in the cistern or its stair: a replica of that test
+  on the live map reads 77 below (old rule) vs 0 (new rule), so if that
+  hatch were ever opened df-ai would never lock it again, and a river-fed
+  cistern with fish or a stray animal in it would stay open for good. Fix
+  (plan_cistern.cpp): only units whose caste can learn (people) hold the
+  lock. Nothing changes live (hatch already locked). Probe after the swap:
+  in a fort whose cistern hatch is open with only animals below, the
+  "cistern: locked the hatch over the cistern stair" line appears; here,
+  hatch 13154 stays forbidden.
 
 - **Wildlife attacking a citizen was let go and re-ordered in the same
   pass (run 97, item 00 system conflict; C++ built md5 4a3a5071, NOT
