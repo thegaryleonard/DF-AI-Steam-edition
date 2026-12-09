@@ -4,6 +4,9 @@
 
 #include "modules/Buildings.h"
 #include "modules/Maps.h"
+#include "modules/Items.h"
+#include "df/items_other_id.h"
+#include "df/item.h"
 
 #include "df/building_slabst.h"
 #include "df/building_stockpilest.h"
@@ -30,6 +33,52 @@ REQUIRE_GLOBAL(cur_year);
 REQUIRE_GLOBAL(cur_year_tick);
 REQUIRE_GLOBAL(plotinfo);
 REQUIRE_GLOBAL(world);
+REQUIRE_GLOBAL(standing_orders_auto_collect_webs);
+
+// DF's "automatically collect webs" standing order posts a CollectWebs job
+// at a loom for every web on the map, reachable or not, and each one is
+// cancelled ("Collect webs: Needs 1 undisturbed thread"). df-ai turns the
+// order on when it wants silk (Stocks cloth, strange moods) but nothing
+// turned it off: Chantedink 220 cancelled ~13 per 16000 gamelog lines for
+// 20 webs hanging over cavern 1, none of them in the fort's walk group.
+// Switch it off once a game day while no web is in reach and no moody
+// dwarf is waiting for silk; the cloth path turns it back on when a web in
+// reach is wanted.
+static void web_collection_off_when_unreachable(AI & ai, color_ostream & out)
+{
+    static int32_t last_day = -1;
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_day)
+        return;
+    last_day = day;
+    if (!*standing_orders_auto_collect_webs)
+        return;
+    uint16_t fg = ai.plan.fort_group();
+    if (!fg)
+        return;
+    int32_t webs = 0, far = 0;
+    for (auto i : world->items.other[items_other_id::THREAD])
+    {
+        if (!i->flags.bits.spider_web || i->flags.bits.forbid || i->flags.bits.garbage_collect)
+            continue;
+        df::coord pos = Items::getPosition(i);
+        if (pos.isValid() && Maps::getWalkableGroup(pos) == fg)
+            webs++;
+        else
+            far++;
+    }
+    if (webs > 0)
+        return;
+    std::vector<df::job_item *> open;
+    mood_open_job_items(open);
+    for (auto ji : open)
+    {
+        if (ji->flags2.bits.silk)
+            return;
+    }
+    *standing_orders_auto_collect_webs = 0;
+    ai.debug(out, stl_sprintf("stocks: web collection turned off: no web in reach (%d out of reach)", far));
+}
 
 void Stocks::update(color_ostream & out)
 {
@@ -104,6 +153,7 @@ void Stocks::update(color_ostream & out)
     }
 
     hold_input_orders(out);
+    web_collection_off_when_unreachable(ai, out);
 
     // trim stalled manager orders once per month
     if (last_managerstall != *cur_year_tick / 28 / 1200)

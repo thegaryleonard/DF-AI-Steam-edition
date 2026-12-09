@@ -572,84 +572,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Hair spun into useless thread; weave orders counted thread looms can't
-  take (run 92, from item 15; run 93 dropped the failed pin: C++ built md5
-  0029d395 with runs 89-92, NOT swapped; window after ~21:45).** Chantedink 219: 126 hair threads (reindeer
-  52, yak 40, water buffalo 20, mole 9, cow 5) lay on the 4 farmer's
-  workshops, 0 hair thread on any stockpile (pile thread lists hold only
-  [YARN] wool, silk, plant fibre, metal; wiki Hair: hair thread can't be
-  woven). Stocks' `wool` count took every hair_wool/yarn corpsepiece and its
-  SpinThread order (material_category strand) spins hair as readily as wool;
-  149 loose free true-wool pieces (llama 76, 24:187 41, 24:176 33) were there
-  too. Weave cancels ("Weave yarn/thread/silk: Needs 1 unused collected ...
-  thread" ~24 + Collect webs 8 per 20000 gamelog lines): the weave count
-  took thread in chests (3 yarn in Boxes) and on farmer's workshops (pig tail
-  fresh from ProcessPlants). Fix: wool counts [YARN] materials only; the
-  spin order is pinned (mat_type/index) to the most plentiful free wool;
-  the weave count skips building-held thread and thread outside the fort's
-  walk group. Live: orders 8114, 8227, 8263 pinned by hand to llama wool
-  (24:186) at 219-t~262k, item_next_id was 1071059. UNKNOWN whether DF
-  honours a material on a SpinThread order: probe = new THREAD items with
-  id >= 1071059 by material (llama wool only = honoured) and SpinThread
-  jobs' job_items mat. If DF ignores it, drop the pin and hold strand orders
-  instead. After the swap: no new hair thread, weave cancels ~0.
-  Run 92 later: DF validated the pinned orders and posted 4 SpinThread jobs
-  with job mat 24:186 (job_items stay -1:-1), none worked yet. The old
-  plugin added order 8264 (-1, 30 left) because the pinned ones no longer
-  matched its count; the new code pins such orders itself.
-  Run 93 (220-t13k..35k): the PIN FAILED. 0 wool or hair thread made
-  since the pin (2 new THREAD, both pig tail) while 77 free reachable llama
-  wool lay on piles and every citizen had SPINNER; the 4 pinned jobs never
-  got a worker in ~155k ticks. Unpinning one job (mat -1): taken within
-  ~5800 ticks and spun into llama wool thread. Pin moved to the job item
-  instead: not taken in ~7400 ticks. Order material_category.yarn: DF
-  still posts the job item as body_part+hair_wool (no filter). Wool pieces
-  carry corpse_flags.yarn (hair only hair_wool). Changed (C++
-  stocks_queue.cpp, built md5 0029d395 with runs 89-92, NOT swapped):
-  no pin; spinning is ordered only while free [YARN] wool exists (amount
-  capped by it), and any OneTime SpinThread order with a material is
-  unpinned. Live: orders 8114/8227/8263 and 5 posted jobs unpinned by hand,
-  8264 back to strand (tick 34774, item_next_id 1077216). DF still spins
-  hair when wool and hair are both free; idea for later: dump-mark hair
-  pieces and hair thread (useless) in the daily dump pass. Probe after the
-  swap: new THREAD by material (>= 1077216), "unpinned order" in the
-  stocks reason, weave cancels.
-  Run 94: SWAPPED 21:49 (md5 2537b706, rebuilt from af32a1d), tick
-  180974 -> 196184 with no rollback, Planning complete count unchanged.
-  First 15k ticks: 1 new llama wool thread, 0 hair thread; 8 SpinThread
-  jobs, 4 strand orders (8227/8263/8264/8308). Re-probe new THREAD by
-  material (>= 1081380) and weave cancels after gamelog line 19123282.
-
-- **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
-  C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;
-  hand hold applied live at 219-t108499, gamelog line 19043446).** Top
-  gamelog cancel: "Brew drink from plant: Needs empty food storage item"
-  136 per 20000 lines (40 in the last 1000), with "71 free empty barrels".
-  All 74 empty barrels and 10 empty pots were CLAIMED as containers by
-  food stockpiles (`item.stockpile.id` / pile `storage.container_item_id`:
-  145 piles with max_barrels > 0, one empty spare each); DF never gives a
-  claimed one to a job. Only 2 unclaimed pots (in the drained cistern,
-  walk group not the fort's) and 2 barrels (1 hauled, 1 on a tavern floor
-  unused for a year). Two bugs of ours: (1) Stocks' tool count
-  (find_item_helper_tool) replaced is_item_free with its own test, so
-  food_storage read 65 free (48 caravan pots, 9 at the depot, full ones)
-  and no pot was ever ordered; `ai report` said barrel 0/10 (no wood),
-  food_storage 65/4. (2) brew orders had no input hold. Fix: tool count
-  uses is_item_free (stocks_find.cpp); hold_input_orders gets a 5th hold
-  "an empty barrel or pot" for every reaction whose raw reagent has
-  FOOD_STORAGE_CONTAINER (BREW_DRINK_FROM_PLANT(_GROWTH), MAKE_MEAD) while
-  no unclaimed, free, reachable empty barrel/pot outside buildings and
-  location zones exists (condition AtLeast BARREL all+100). Drink is not
-  short (5659 / 652 needed). Hand hold: #8200 (23 left) and #8225 (5)
-  inactive. Probe: brew "Needs empty food storage" cancels after gamelog
-  line 19043446 ~0 once the posted jobs are gone; after the swap `ai
-  report` food_storage ~2/4 and a MakeTool large-pot order appears, and
-  "stocks: held/released N order(s) that need an empty barrel or pot".
-  Run 94: SWAPPED 21:49 (md5 2537b706). The new code acted at once:
-  "released 1 held order(s) that need an empty barrel or pot: 96 in reach
-  again" (220-06-11), i.e. the hand hold on the brew order is lifted.
-  Next: brew "Needs empty food storage" cancels per 1000 gamelog lines
-  from here, and `ai report` food_storage.
+- **Web collection left on with every web out of reach (run 95, from item
+  15; C++ built md5 157dfe9f, NOT swapped; window after ~03:49; hand fix
+  applied live at 220-t361474, gamelog line 19148119).** "Collect webs:
+  Needs 1 undisturbed thread" ~13 per 16000 gamelog lines after the run 94
+  swap: DF's "automatically collect webs" standing order posts a
+  CollectWebs job for every web on the map, and all 20 webs at Chantedink
+  hang over cavern 1 (walk group 0) or in other groups, none in the fort's.
+  df-ai turns the order on (Stocks cloth path when webs are in reach, the
+  mood silk handler) but nothing ever turned it off. Fix (stocks_update.cpp
+  web_collection_off_when_unreachable, once a game day): switch it off
+  while no unforbidden web is in the fort's walk group and no moody dwarf's
+  open job item wants silk; logs "stocks: web collection turned off: no
+  web in reach (N out of reach)". The cloth path turns it back on when a
+  web in reach is wanted. Live: set to 0 by hand (no moody citizen).
+  Probe: "Collect webs" cancels after gamelog line 19148119 ~0; after the
+  swap the turned-off line once while webs stay out of reach, and no
+  on/off flapping (count the line per game day).
 
 - **Coke and alloy orders posted jobs with no fuel (run 90, from item 15;
   C++ built md5 4670e66a with run 89, NOT swapped; window after ~21:45).**
@@ -668,54 +607,6 @@ probe that shows it, and what "fixed" looks like.
   "stocks: held N order(s) that need fuel" covers coke/alloy orders and
   "Make coke ... Needs refined coal" cancels stay ~0.
   Run 94: SWAPPED 21:49 (md5 2537b706); waits for a no-fuel spell.
-
-- **Dye orders posted jobs with no usable bolt (run 89, from item 15; C++
-  built md5 947749f0, NOT swapped; window after ~21:45; hand hold applied
-  live at 218-t203099, gamelog line 18999059).** After run 88's count fix
-  went in (swap 15:4x), "Dye cloth: Needs 1 unused dyeable cloth" kept
-  coming (82 per 20000 gamelog lines, 5 in the ~850 lines after the swap):
-  orders #8105 (23 left) and #8130 (5), placed by the old plugin, stayed
-  active while all 12 undyed whole bolts were unusable: 8 in citizens'
-  chests (Box) and 4 fresh on the looms (BUILDING_HOLDER of a Workshop; DF
-  doesn't take them for another workshop's job). Fix (stocks_forge.cpp
-  hold_input_orders): a 4th hold, "undyed cloth", for DyeCloth while no
-  undyed whole bolt outside any building is in reach; its condition counts
-  EVERY cloth (DF can't test undyed) with +100 headroom, since cloth is
-  woven all the time. Also: a non-needing order's matching condition is no
-  longer stripped (only fuel's need changes; any other one is a player's).
-  Hand hold (Lua, AtLeast CLOTH total+1000, does not release by itself
-  until the swap): both orders active false. Probe: 0 dye cancels after
-  gamelog line 18999059 (first ~1030 lines: 0); after the swap "stocks:
-  held/released N order(s) that need undyed cloth" and dyed bolts rising
-  when bolts reach a stockpile.
-  Run 90: hand hold holding: 2 dye cancels in the ~27000 gamelog lines
-  after 18999059 (~160 expected at the old rate); #8105 17 left, #8130 5,
-  both active false.
-  Run 94: SWAPPED 21:49 (md5 2537b706). The plugin lifted the hand
-  hold on its first pass: "released 2 held order(s) that need undyed
-  cloth: 12 in reach again" (220-06-11). Next: dye cancels per 1000
-  gamelog lines from here (a bolt must really be usable now).
-
-- **Dye-cloth order kept open for cloth that was already dyed (run 88, from
-  item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
-  ~15:39).** "Dye cloth: Needs N unused dyeable cloth" was the top
-  non-container cancel (38 per 20000 gamelog lines). Stocks' cloth_nodye
-  count compared each THREAD improvement's own material (the fibre: llama
-  hair, cave spider silk) with the dye plants, but DF keeps the dye in the
-  improvement's `dye` field (`itemimprovement_threadst.dye.mat_type/
-  mat_index`, here PLANT:MUSHROOM_CUP_DIMPLE:MILL), so 1285 of 1591 bolts
-  read undyed (really 84, 18 free, 8 free whole bolts in reach) and the
-  WatchStock(10) rule kept adding 5 to a DyeCloth order every ~2-6 game
-  weeks (#7916, #7969, #8009, #8050, #8077; #8077 26 left, 2 jobs posted
-  needing 10000 = a whole bolt). Fix (stocks_find.cpp): a bolt with a dyed
-  thread improvement counts as dyed, and only whole bolts (dimension 10000)
-  count as dyeable. Live replica of the new count: 8 (< 10, so no new
-  order). Probe after the swap: no new "add_manager_order(..) Dye cloth"
-  line while whole undyed bolts <= 10; the cancels fall as #8077 drains
-  (new cloth is woven undyed, so a few remain).
-  Run 89: SWAPPED 15:4x (md5 f2e6f772 matched on the laptop, Planning
-  complete stayed 3121477, tick 218-180k -> 196k, no rollback). No new dye
-  order since the load; cancels went on from the OLD orders -> item above.
 
 - **Fuel and ash orders kept posting jobs with no fuel or ash (run 87, from
   item 15; C++ built md5 7a4f936c with runs 85/86, NOT swapped; window after
@@ -1128,6 +1019,152 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
+  C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;
+  hand hold applied live at 219-t108499, gamelog line 19043446).** Top
+  gamelog cancel: "Brew drink from plant: Needs empty food storage item"
+  136 per 20000 lines (40 in the last 1000), with "71 free empty barrels".
+  All 74 empty barrels and 10 empty pots were CLAIMED as containers by
+  food stockpiles (`item.stockpile.id` / pile `storage.container_item_id`:
+  145 piles with max_barrels > 0, one empty spare each); DF never gives a
+  claimed one to a job. Only 2 unclaimed pots (in the drained cistern,
+  walk group not the fort's) and 2 barrels (1 hauled, 1 on a tavern floor
+  unused for a year). Two bugs of ours: (1) Stocks' tool count
+  (find_item_helper_tool) replaced is_item_free with its own test, so
+  food_storage read 65 free (48 caravan pots, 9 at the depot, full ones)
+  and no pot was ever ordered; `ai report` said barrel 0/10 (no wood),
+  food_storage 65/4. (2) brew orders had no input hold. Fix: tool count
+  uses is_item_free (stocks_find.cpp); hold_input_orders gets a 5th hold
+  "an empty barrel or pot" for every reaction whose raw reagent has
+  FOOD_STORAGE_CONTAINER (BREW_DRINK_FROM_PLANT(_GROWTH), MAKE_MEAD) while
+  no unclaimed, free, reachable empty barrel/pot outside buildings and
+  location zones exists (condition AtLeast BARREL all+100). Drink is not
+  short (5659 / 652 needed). Hand hold: #8200 (23 left) and #8225 (5)
+  inactive. Probe: brew "Needs empty food storage" cancels after gamelog
+  line 19043446 ~0 once the posted jobs are gone; after the swap `ai
+  report` food_storage ~2/4 and a MakeTool large-pot order appears, and
+  "stocks: held/released N order(s) that need an empty barrel or pot".
+  Run 94: SWAPPED 21:49 (md5 2537b706). The new code acted at once:
+  "released 1 held order(s) that need an empty barrel or pot: 96 in reach
+  again" (220-06-11), i.e. the hand hold on the brew order is lifted.
+  Next: brew "Needs empty food storage" cancels per 1000 gamelog lines
+  from here, and `ai report` food_storage.
+  Run 95: CONFIRMED -> Done. 0 "Brew drink: Needs empty food storage item"
+  cancels in the ~22000 gamelog lines after the swap (19123282..19145331;
+  136 per 20000 before).
+
+- **Dye orders posted jobs with no usable bolt (run 89, from item 15; C++
+  built md5 947749f0, NOT swapped; window after ~21:45; hand hold applied
+  live at 218-t203099, gamelog line 18999059).** After run 88's count fix
+  went in (swap 15:4x), "Dye cloth: Needs 1 unused dyeable cloth" kept
+  coming (82 per 20000 gamelog lines, 5 in the ~850 lines after the swap):
+  orders #8105 (23 left) and #8130 (5), placed by the old plugin, stayed
+  active while all 12 undyed whole bolts were unusable: 8 in citizens'
+  chests (Box) and 4 fresh on the looms (BUILDING_HOLDER of a Workshop; DF
+  doesn't take them for another workshop's job). Fix (stocks_forge.cpp
+  hold_input_orders): a 4th hold, "undyed cloth", for DyeCloth while no
+  undyed whole bolt outside any building is in reach; its condition counts
+  EVERY cloth (DF can't test undyed) with +100 headroom, since cloth is
+  woven all the time. Also: a non-needing order's matching condition is no
+  longer stripped (only fuel's need changes; any other one is a player's).
+  Hand hold (Lua, AtLeast CLOTH total+1000, does not release by itself
+  until the swap): both orders active false. Probe: 0 dye cancels after
+  gamelog line 18999059 (first ~1030 lines: 0); after the swap "stocks:
+  held/released N order(s) that need undyed cloth" and dyed bolts rising
+  when bolts reach a stockpile.
+  Run 90: hand hold holding: 2 dye cancels in the ~27000 gamelog lines
+  after 18999059 (~160 expected at the old rate); #8105 17 left, #8130 5,
+  both active false.
+  Run 94: SWAPPED 21:49 (md5 2537b706). The plugin lifted the hand
+  hold on its first pass: "released 2 held order(s) that need undyed
+  cloth: 12 in reach again" (220-06-11). Next: dye cancels per 1000
+  gamelog lines from here (a bolt must really be usable now).
+  Run 95: CONFIRMED -> Done. 0 dye cancels in the ~22000 gamelog lines
+  after the swap (82 per 20000 before); the hold cycles by itself ("held 2
+  ... undyed cloth: none in reach" 220-10-02, "released 2 ... 1 in reach
+  again" 11-01).
+
+- **Dye-cloth order kept open for cloth that was already dyed (run 88, from
+  item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
+  ~15:39).** "Dye cloth: Needs N unused dyeable cloth" was the top
+  non-container cancel (38 per 20000 gamelog lines). Stocks' cloth_nodye
+  count compared each THREAD improvement's own material (the fibre: llama
+  hair, cave spider silk) with the dye plants, but DF keeps the dye in the
+  improvement's `dye` field (`itemimprovement_threadst.dye.mat_type/
+  mat_index`, here PLANT:MUSHROOM_CUP_DIMPLE:MILL), so 1285 of 1591 bolts
+  read undyed (really 84, 18 free, 8 free whole bolts in reach) and the
+  WatchStock(10) rule kept adding 5 to a DyeCloth order every ~2-6 game
+  weeks (#7916, #7969, #8009, #8050, #8077; #8077 26 left, 2 jobs posted
+  needing 10000 = a whole bolt). Fix (stocks_find.cpp): a bolt with a dyed
+  thread improvement counts as dyed, and only whole bolts (dimension 10000)
+  count as dyeable. Live replica of the new count: 8 (< 10, so no new
+  order). Probe after the swap: no new "add_manager_order(..) Dye cloth"
+  line while whole undyed bolts <= 10; the cancels fall as #8077 drains
+  (new cloth is woven undyed, so a few remain).
+  Run 89: SWAPPED 15:4x (md5 f2e6f772 matched on the laptop, Planning
+  complete stayed 3121477, tick 218-180k -> 196k, no rollback). No new dye
+  order since the load; cancels went on from the OLD orders -> item above.
+  Run 95: CONFIRMED -> Done with the item above (0 dye cancels since the
+  swap).
+
+- **Hair spun into useless thread; weave orders counted thread looms can't
+  take (run 92, from item 15; run 93 dropped the failed pin: C++ built md5
+  0029d395 with runs 89-92, NOT swapped; window after ~21:45).** Chantedink 219: 126 hair threads (reindeer
+  52, yak 40, water buffalo 20, mole 9, cow 5) lay on the 4 farmer's
+  workshops, 0 hair thread on any stockpile (pile thread lists hold only
+  [YARN] wool, silk, plant fibre, metal; wiki Hair: hair thread can't be
+  woven). Stocks' `wool` count took every hair_wool/yarn corpsepiece and its
+  SpinThread order (material_category strand) spins hair as readily as wool;
+  149 loose free true-wool pieces (llama 76, 24:187 41, 24:176 33) were there
+  too. Weave cancels ("Weave yarn/thread/silk: Needs 1 unused collected ...
+  thread" ~24 + Collect webs 8 per 20000 gamelog lines): the weave count
+  took thread in chests (3 yarn in Boxes) and on farmer's workshops (pig tail
+  fresh from ProcessPlants). Fix: wool counts [YARN] materials only; the
+  spin order is pinned (mat_type/index) to the most plentiful free wool;
+  the weave count skips building-held thread and thread outside the fort's
+  walk group. Live: orders 8114, 8227, 8263 pinned by hand to llama wool
+  (24:186) at 219-t~262k, item_next_id was 1071059. UNKNOWN whether DF
+  honours a material on a SpinThread order: probe = new THREAD items with
+  id >= 1071059 by material (llama wool only = honoured) and SpinThread
+  jobs' job_items mat. If DF ignores it, drop the pin and hold strand orders
+  instead. After the swap: no new hair thread, weave cancels ~0.
+  Run 92 later: DF validated the pinned orders and posted 4 SpinThread jobs
+  with job mat 24:186 (job_items stay -1:-1), none worked yet. The old
+  plugin added order 8264 (-1, 30 left) because the pinned ones no longer
+  matched its count; the new code pins such orders itself.
+  Run 93 (220-t13k..35k): the PIN FAILED. 0 wool or hair thread made
+  since the pin (2 new THREAD, both pig tail) while 77 free reachable llama
+  wool lay on piles and every citizen had SPINNER; the 4 pinned jobs never
+  got a worker in ~155k ticks. Unpinning one job (mat -1): taken within
+  ~5800 ticks and spun into llama wool thread. Pin moved to the job item
+  instead: not taken in ~7400 ticks. Order material_category.yarn: DF
+  still posts the job item as body_part+hair_wool (no filter). Wool pieces
+  carry corpse_flags.yarn (hair only hair_wool). Changed (C++
+  stocks_queue.cpp, built md5 0029d395 with runs 89-92, NOT swapped):
+  no pin; spinning is ordered only while free [YARN] wool exists (amount
+  capped by it), and any OneTime SpinThread order with a material is
+  unpinned. Live: orders 8114/8227/8263 and 5 posted jobs unpinned by hand,
+  8264 back to strand (tick 34774, item_next_id 1077216). DF still spins
+  hair when wool and hair are both free; idea for later: dump-mark hair
+  pieces and hair thread (useless) in the daily dump pass. Probe after the
+  swap: new THREAD by material (>= 1077216), "unpinned order" in the
+  stocks reason, weave cancels.
+  Run 94: SWAPPED 21:49 (md5 2537b706, rebuilt from af32a1d), tick
+  180974 -> 196184 with no rollback, Planning complete count unchanged.
+  First 15k ticks: 1 new llama wool thread, 0 hair thread; 8 SpinThread
+  jobs, 4 strand orders (8227/8263/8264/8308). Re-probe new THREAD by
+  material (>= 1081380) and weave cancels after gamelog line 19123282.
+  Run 95: -> Done. 0 hair thread since the swap (no THREAD id >= 1081380
+  at all until 220-t348k, then 1) and df-ai placed 0 weave orders since
+  (df-ai.log from 220-06-11). The ~24 weave cancels per 16000 gamelog lines
+  left come from DF's own "weave all thread" standing order
+  (standing_orders_auto_loom = 2) finding the 3-6 threads in citizens'
+  chests/bins, not from df-ai. Spinning itself is slow, not broken: 8
+  SpinThread jobs wait at the 4 farmer's workshops behind milk, shear,
+  plant and cheese jobs (DF posts one job per workshop at a time; 7 of 8
+  spin jobs read posting_index -1), and cloth is plentiful (1590), so no
+  harm; watch only.
 
 - **A flier sealed in the execution pit kept the civilian alert on all year
   (run 80, system conflict; C++ built md5 91ac02a1, NOT swapped; window

@@ -1,4 +1,5 @@
 # Unreleased
+- df-ai now switches DF's "collect webs" standing order off while no web is within the fort's reach (and no moody dwarf wants silk), so looms stop posting web-collecting jobs that can only be cancelled.
 - Spinning orders are no longer pinned to one wool (DF never started a pinned spinning job); df-ai orders spinning only while real wool is on hand and unpins old pinned orders.
 
 - Spinning now uses only real wool (sheep, llama, alpaca): yak, cow and
