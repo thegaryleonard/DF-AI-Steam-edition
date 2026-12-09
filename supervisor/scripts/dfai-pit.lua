@@ -677,10 +677,15 @@ local function step(s)
         -- flight ("Dump item: Drop-off inaccessible", 5-8 at once after each
         -- wave of rotten-item marks). Wait for the wave to land, at most
         -- HATCH_HOLD passes, then drop it all at once.
+        -- Past HATCH_HOLD, keep waiting (up to 3x) for a quiet moment with at
+        -- most one trip in flight: a busy fort's dump stream rarely stops
+        -- (Chantedink 225: 2 of 8 drops hit the 40-pass cap and cut 6 and 7
+        -- dump trips short, the "Drop-off inaccessible" bursts).
         local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
         local in_flight = load_n > 0 and dump_jobs_in_flight() or 0
-        if load_n > 0 and in_flight > 0 and (s.hatch_held or 0) < HATCH_HOLD then
-            s.hatch_held = (s.hatch_held or 0) + 1
+        local held = s.hatch_held or 0
+        if load_n > 0 and in_flight > 0 and (held < HATCH_HOLD or (in_flight > 1 and held < 3 * HATCH_HOLD)) then
+            s.hatch_held = held + 1
         elseif s.hatch and load_n > 0 and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             trigger(s.hatch, false)
             s.dropped = (s.dropped or 0) + load_n

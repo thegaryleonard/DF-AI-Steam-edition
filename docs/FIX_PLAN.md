@@ -593,6 +593,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Refuse chute hatch opened under dump trips in flight (run 100, item 15
+  "Dump item: Drop-off inaccessible", system conflict dfai-pit vs DF's
+  dumping fed by dump_rotten; Lua deployed ~14:20, tick 225-308449).**
+  Gamelog last 60000 lines: bursts of 4-8 "Dump item: Drop-off
+  inaccessible" (e.g. 8 at once near line 19465k). dfai-pit's chute hatch
+  (dump zone 13087, one tile on hatch 17,17,169) waits for dump trips in
+  flight to land, but only HATCH_HOLD = 40 passes: its own drop log
+  (site data dfai-pit `opens`) shows 2 of the last 8 drops hit the cap and
+  opened with 6 and 7 trips in flight (the bursts), the others waited 0-30
+  passes. Fix (dfai-pit.lua): past the cap it keeps waiting, up to 3x, for
+  a moment with at most 1 trip in flight. Probe: new `opens` entries
+  (`dfhack.persistent.getSiteData('dfai-pit')`) have fl <= 1, held may
+  exceed 40; "Drop-off inaccessible" per 20000 gamelog lines from byte
+  1517779823 well under the old ~8.
+
 - **Stair mark under a hatch re-made for decades (run 99, from item 16;
   C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
   ~15:19).** "Carve downward staircase: Inappropriate dig square" 32 per
