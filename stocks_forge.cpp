@@ -20,6 +20,10 @@
 #include "modules/Maps.h"
 #include "df/manager_order_template.h"
 #include "df/reaction.h"
+#include "df/reaction_flags.h"
+#include "df/building_type.h"
+#include "df/furnace_type.h"
+#include "df/building.h"
 #include "df/reaction_product_itemst.h"
 #include "df/reaction_reagent_itemst.h"
 #include "df/world.h"
@@ -490,8 +494,9 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
 //   bins, beds). Chantedink 216-217 had 0 reachable logs (no tree in reach;
 //   its 47 other logs lie forbidden in deep water) and 8 open charcoal / ash
 //   / wooden bolt orders cancelled "Needs logs" ~80 times per 20000 lines.
-// - fuel: smelting, melting and every metal order at a forge, while there is
-//   no magma smelter / magma forge. Chantedink 217: 0 free fuel (both coal
+// - fuel: smelting, melting, every metal order at a forge and every [FUEL]
+//   reaction (coke, alloys), while there is no magma smelter / magma forge
+//   (magma kiln / glass furnace for those reactions). Chantedink 217: 0 free fuel (both coal
 //   bars built into vertical bars), charcoal held for want of logs, and a
 //   platinum smelt and an iron breastplate order cancelled "Needs refined
 //   coal" 56 times per 20000 lines for months.
@@ -542,10 +547,51 @@ static bool undyed_whole_bolt(df::item *i)
     return true;
 }
 
+static bool has_furnace(df::furnace_type t)
+{
+    for (auto b : world->buildings.other[buildings_other_id::FURNACE_ANY])
+    {
+        if (b->getSubtype() == int32_t(t) && b->getBuildStage() == b->getMaxBuildStage())
+            return true;
+    }
+    return false;
+}
+
+// A [FUEL] reaction (coke from lignite or bituminous coal, the alloys) needs
+// fuel unless the magma version of a furnace it may use stands. Chantedink
+// 218: with no coal left, the lignite-to-coke order cancelled "Needs refined
+// coal" 28 times in ~8000 gamelog lines until a bituminous batch got fuel.
+static bool fuel_reaction(df::manager_order *mo)
+{
+    if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
+        return false;
+    for (auto r : world->raws.reactions.reactions)
+    {
+        if (r->code != mo->reaction_name)
+            continue;
+        if (!r->flags.is_set(reaction_flags::FUEL))
+            return false;
+        for (size_t k = 0; k < r->building.type.size() && k < r->building.subtype.size(); k++)
+        {
+            if (r->building.type[k] != building_type::Furnace)
+                continue;
+            auto sub = df::furnace_type(r->building.subtype[k]);
+            if ((sub == furnace_type::Smelter && has_furnace(furnace_type::MagmaSmelter)) ||
+                (sub == furnace_type::GlassFurnace && has_furnace(furnace_type::MagmaGlassFurnace)) ||
+                (sub == furnace_type::Kiln && has_furnace(furnace_type::MagmaKiln)))
+                return false;
+        }
+        return true;
+    }
+    return false;
+}
+
 static bool forge_order(df::manager_order *mo)
 {
     if (mo->job_type == job_type::SmeltOre || mo->job_type == job_type::MeltMetalObject)
         return world->buildings.other[buildings_other_id::FURNACE_SMELTER_MAGMA].empty();
+    if (mo->job_type == job_type::CustomReaction)
+        return fuel_reaction(mo);
     if (mo->mat_type != 0 || mo->mat_index < 0)
         return false;
     MaterialInfo mi(mo->mat_type, mo->mat_index);

@@ -1,5 +1,8 @@
 # Unreleased
 
+- Coke-making and alloy orders now wait while the fort has no fuel (and
+  no magma smelter), like smelting and forging already did, instead of
+  being cancelled "Needs refined coal" again and again.
 - Cloth dyeing orders now wait while every undyed bolt is still on a loom
   or in someone's chest, instead of being cancelled again and again.
 - Cloth dyeing orders are no longer placed for cloth that is already dyed:

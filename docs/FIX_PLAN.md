@@ -529,6 +529,14 @@ probe that shows it, and what "fixed" looks like.
    item" 27 (barrels need logs), "Weave yarn" 11. Left: "Make soap: Needs lye" 26 (lye comes
    from ash, so it may fade with the hold), "Weave yarn" 36, "Dye cloth:
    Needs dyeable cloth" 26 per 20000 lines.
+  Run 90: "Make coke: Needs refined coal" -> Waiting "Coke and alloy
+  orders". "Brew drink from plant: Needs empty food storage item" came
+  back as a burst: 54 in gamelog 19012561..19018297 (218 early winter, run
+  88 saw one in late winter); live after it: 82 free empty barrels + 10
+  pots in the fort group, 5 stills each with a brew job. Guess: harvest
+  fills the food piles' barrel-per-tile (stockpile_containers) and takes
+  every empty barrel for a while. Next: a 50-tick sampler of free empty
+  barrels + StoreItemInBarrel jobs across the next season turn.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -555,6 +563,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Coke and alloy orders posted jobs with no fuel (run 90, from item 15;
+  C++ built md5 4670e66a with run 89, NOT swapped; window after ~21:45).**
+  Gamelog 19005829..19013721 (218 late autumn): "Make coke from lignite:
+  Needs refined coal" 28 times, until a bituminous-coal batch got fuel and
+  both coke orders completed (then 0 in ~12000 lines). The run 87 fuel hold
+  only covered SmeltOre/MeltMetalObject and metal-material forge orders;
+  [FUEL] CustomReactions (LIGNITE_TO_COKE, BITUMINOUS_COAL_TO_COKE, every
+  alloy such as BRASS_MAKING; all BUILDING:SMELTER, checked in the live
+  raws) were placed with fuel on hand and kept posting when it ran out.
+  Fix (stocks_forge.cpp `fuel_reaction`): the fuel hold also takes a
+  CustomReaction whose raw reaction has the FUEL flag, unless the magma
+  version of a furnace it may use stands (smelter/glass furnace/kiln).
+  Live now: 5 coal bars (3 in reach), 0 fuel-reaction orders open, so
+  nothing to hold by hand. Probe after the swap: at the next no-fuel spell
+  "stocks: held N order(s) that need fuel" covers coke/alloy orders and
+  "Make coke ... Needs refined coal" cancels stay ~0.
+
 - **Dye orders posted jobs with no usable bolt (run 89, from item 15; C++
   built md5 947749f0, NOT swapped; window after ~21:45; hand hold applied
   live at 218-t203099, gamelog line 18999059).** After run 88's count fix
@@ -574,6 +599,9 @@ probe that shows it, and what "fixed" looks like.
   gamelog line 18999059 (first ~1030 lines: 0); after the swap "stocks:
   held/released N order(s) that need undyed cloth" and dyed bolts rising
   when bolts reach a stockpile.
+  Run 90: hand hold holding: 2 dye cancels in the ~27000 gamelog lines
+  after 18999059 (~160 expected at the old rate); #8105 17 left, #8130 5,
+  both active false.
 
 - **Dye-cloth order kept open for cloth that was already dyed (run 88, from
   item 15; C++ built md5 f2e6f772 with runs 85-87, NOT swapped; window after
