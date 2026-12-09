@@ -573,8 +573,8 @@ probe that shows it, and what "fixed" looks like.
 ## Waiting to verify
 
 - **Hair spun into useless thread; weave orders counted thread looms can't
-  take (run 92, from item 15; C++ built md5 c2c53c50 with runs 89-91, NOT
-  swapped; window after ~21:45).** Chantedink 219: 126 hair threads (reindeer
+  take (run 92, from item 15; run 93 dropped the failed pin: C++ built md5
+  0029d395 with runs 89-92, NOT swapped; window after ~21:45).** Chantedink 219: 126 hair threads (reindeer
   52, yak 40, water buffalo 20, mole 9, cow 5) lay on the 4 farmer's
   workshops, 0 hair thread on any stockpile (pile thread lists hold only
   [YARN] wool, silk, plant fibre, metal; wiki Hair: hair thread can't be
@@ -597,6 +597,23 @@ probe that shows it, and what "fixed" looks like.
   with job mat 24:186 (job_items stay -1:-1), none worked yet. The old
   plugin added order 8264 (-1, 30 left) because the pinned ones no longer
   matched its count; the new code pins such orders itself.
+  Run 93 (220-t13k..35k): the PIN FAILED. 0 wool or hair thread made
+  since the pin (2 new THREAD, both pig tail) while 77 free reachable llama
+  wool lay on piles and every citizen had SPINNER; the 4 pinned jobs never
+  got a worker in ~155k ticks. Unpinning one job (mat -1): taken within
+  ~5800 ticks and spun into llama wool thread. Pin moved to the job item
+  instead: not taken in ~7400 ticks. Order material_category.yarn: DF
+  still posts the job item as body_part+hair_wool (no filter). Wool pieces
+  carry corpse_flags.yarn (hair only hair_wool). Changed (C++
+  stocks_queue.cpp, built md5 0029d395 with runs 89-92, NOT swapped):
+  no pin; spinning is ordered only while free [YARN] wool exists (amount
+  capped by it), and any OneTime SpinThread order with a material is
+  unpinned. Live: orders 8114/8227/8263 and 5 posted jobs unpinned by hand,
+  8264 back to strand (tick 34774, item_next_id 1077216). DF still spins
+  hair when wool and hair are both free; idea for later: dump-mark hair
+  pieces and hair thread (useless) in the daily dump pass. Probe after the
+  swap: new THREAD by material (>= 1077216), "unpinned order" in the
+  stocks reason, weave cancels.
 
 - **Brewing posted jobs with no empty barrel or pot (run 91, from item 15;
   C++ built md5 644bccf3 with runs 89/90, NOT swapped; window after ~21:45;

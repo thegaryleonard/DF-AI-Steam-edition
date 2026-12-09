@@ -1,4 +1,5 @@
 # Unreleased
+- Spinning orders are no longer pinned to one wool (DF never started a pinned spinning job); df-ai orders spinning only while real wool is on hand and unpins old pinned orders.
 
 - Spinning now uses only real wool (sheep, llama, alpaca): yak, cow and
   reindeer hair was being spun into thread that can't be woven and that no

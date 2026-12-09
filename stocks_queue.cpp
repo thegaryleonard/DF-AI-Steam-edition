@@ -1320,48 +1320,43 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
         tmpl.material_category.bits.strand = 1;
         // A strand order spins hair as readily as wool, and hair thread
         // can't be woven and no stockpile takes it (it stays on the farmer's
-        // workshop). Pin the order to the wool there is most of.
-        std::map<std::pair<int16_t, int32_t>, int32_t> wool;
+        // workshop). Only order spinning while there is free true wool (the
+        // wool count above takes [YARN] materials only), and never pin the
+        // order to one wool: DF matches a SpinThread job's material against
+        // the corpse piece's own material (none), so a pinned job is never
+        // started (Chantedink 219-220: four pinned jobs sat unworked for half
+        // a game year beside 77 free llama wool; unpinned, one was taken and
+        // spun within a few game days).
+        int32_t best = 0;
         for (auto i : world->items.other[items_other_id::CORPSEPIECE])
         {
             auto c = virtual_cast<df::item_corpsepiecest>(i);
-            if (!c || (!c->corpse_flags.bits.hair_wool && !c->corpse_flags.bits.yarn) || !is_item_free(i))
+            if (!c || !c->corpse_flags.bits.yarn || !is_item_free(i))
                 continue;
             if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
                 continue;
             MaterialInfo mi(i);
             if (mi.material && mi.material->flags.is_set(material_flags::YARN))
-                wool[std::make_pair(mi.type, mi.index)]++;
-        }
-        int32_t best = 0;
-        for (auto & w : wool)
-        {
-            if (w.second > best)
-            {
-                best = w.second;
-                tmpl.mat_type = w.first.first;
-                tmpl.mat_index = w.first.second;
-            }
+                best++;
         }
         if (best == 0)
         {
             reason << "no wool to spin";
             return;
         }
-        // older strand orders with no material (placed before this rule, or
-        // by hand) would go on spinning hair: give them the same wool
+        // orders pinned to a material (by hand, or by the run-92 build) never
+        // start: unpin them
         for (auto mo : world->manager_orders.all)
         {
             if (mo->job_type == job_type::SpinThread && mo->frequency == workquota_frequency_type::OneTime &&
-                mo->amount_left > 0 && mo->mat_type == -1)
+                mo->amount_left > 0 && mo->mat_type != -1)
             {
-                mo->mat_type = tmpl.mat_type;
-                mo->mat_index = tmpl.mat_index;
+                mo->mat_type = -1;
+                mo->mat_index = -1;
                 mo->status.bits.validated = false;
-                reason << "pinned order " << mo->id << " to it; ";
+                reason << "unpinned order " << mo->id << "; ";
             }
         }
-        reason << "spinning " << MaterialInfo(tmpl.mat_type, tmpl.mat_index).toString() << ": ";
         amount = std::min(amount, best);
         break;
     }
