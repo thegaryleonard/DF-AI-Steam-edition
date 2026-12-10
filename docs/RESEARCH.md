@@ -132,3 +132,16 @@ facts.
   https://dwarffortresswiki.org/index.php/Ammunition Lead for FIX_PLAN 27
   (58 of 60 marksdwarves with empty quivers; df-ai builds squads and ammo
   specs in code). Verified on our fort: no (not yet tested).
+- 2026-12-09 (run 102) DFHack issue #4915 "autofix assigned ammo" (open)
+  and the Steam thread it links ("Finding out which bolts a marksdwarf is
+  assigned to", 2024-09): marksdwarves skip ammo when the stacks DF paired
+  with them (unit `uniform.uniform_pickup`, squad `ammo.ammunition[i].assigned`,
+  `ammo.ammo_items/ammo_units`) are forbidden or unreachable; DF re-pairs the
+  same stacks and reconsiders only when new bolts appear; hand edits of those
+  lists must keep them sorted ascending or DF undoes them. Wiki Squad: bug
+  0012008 note. https://github.com/DFHack/dfhack/issues/4915
+  https://steamcommunity.com/app/2346660/discussions/0/4756452379512383421/
+  Verified on our fort: partly. Chantedink's paired stacks are blocked by
+  workerless StoreSquadEquipmentItem jobs (a case the thread doesn't name);
+  removing the job doesn't help (DF re-creates it within ~2500 ticks), and
+  new bolts are made constantly with no re-pairing (FIX_PLAN 27).

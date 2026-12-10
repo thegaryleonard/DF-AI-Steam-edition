@@ -571,7 +571,7 @@ void AI::describe_threats(std::ostream & os)
     int32_t armed_ranged = 0;
     for (auto sqid : plotinfo->main.fortress_entity->squads)
         if (auto sq = df::squad::find(sqid))
-            if (sq->assigned_army_controller_id == -1 && !sq->ammo.ammunition.empty() && pop.squad_armed(sq))
+            if (sq->assigned_army_controller_id == -1 && !sq->ammo.ammunition.empty() && pop.squad_armed(sq) && pop.squad_has_bolts(sq))
                 armed_ranged++;
     for (auto u : world->units.active)
     {

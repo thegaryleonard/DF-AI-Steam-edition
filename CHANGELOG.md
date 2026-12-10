@@ -1,4 +1,5 @@
 # Unreleased
+- Crossbow squads whose bolts are stuck out of reach (the game ties them up in storage jobs nobody does) are no longer sent to shoot fliers, hunt wildlife or face great beasts; a squad with bolts, or a melee squad, goes instead.
 - The refuse chute waits longer for a quiet moment before it opens its hatch, so dwarves carrying refuse there are no longer turned back ("Drop-off inaccessible") in bursts.
 - df-ai no longer marks digs on tiles a building stands on (a stair planned under a hatch that was built first): miners kept walking there and cancelling "Inappropriate dig square", and stale marks under furniture are cleared.
 - The cistern hatch is locked again even when animals (dogs, fish from the river) are down in the cistern; before, any creature below kept df-ai from ever locking an open hatch.

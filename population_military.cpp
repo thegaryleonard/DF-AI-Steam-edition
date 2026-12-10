@@ -955,6 +955,104 @@ bool Population::squad_armed(df::squad *sq)
     return n == 0 || armed * 2 >= n;
 }
 
+// Bolts a marksdwarf can shoot (FIX_PLAN 27). Chantedink 226: 58 of 60
+// marksdwarves had empty quivers while 50038 bolts lay in the fort, and a
+// crossbow squad chased a cave crocodile for weeks fleeing it. DF pairs each
+// marksdwarf with ammo stacks (unit uniform_pickup), but the stacks it paired
+// lay loose on floors held by StoreSquadEquipmentItem jobs that no dwarf ever
+// works (50 such jobs, 0 workers; removing one, DF made a new one within
+// ~2500 ticks), so the soldiers can never pick them up. soldier_armed counts
+// the crossbow alone. A soldier whose usable weapons are all ranged has bolts
+// when the quiver holds some, or a stack DF paired with him is free (no job,
+// not forbidden) in the fort's walk group, or - nothing paired yet - a stack
+// assigned to the squad is (DF pairs from those when the squad goes on duty).
+static bool ammo_usable(df::item *it, uint16_t group)
+{
+    if (!it || it->getType() != item_type::AMMO)
+        return false;
+    if (it->flags.bits.in_job || it->flags.bits.forbid || it->flags.bits.garbage_collect || it->flags.bits.removed)
+        return false;
+    df::coord p = Items::getPosition(it);
+    return p.isValid() && (!group || Maps::getWalkableGroup(p) == group);
+}
+
+static bool weapon_is_ranged(df::item *it)
+{
+    auto w = virtual_cast<df::item_weaponst>(it);
+    return w && w->subtype && w->subtype->skill_ranged != job_skill::NONE;
+}
+
+bool Population::squad_has_bolts(df::squad *sq)
+{
+    if (!sq || sq->ammo.ammunition.empty())
+        return true;
+    uint16_t group = ai.plan.fort_group();
+    bool squad_stack = false;
+    for (auto spec : sq->ammo.ammunition)
+        if (spec && spec->flags.bits.use_combat)
+            for (auto id : spec->assigned)
+                if (ammo_usable(df::item::find(id), group))
+                {
+                    squad_stack = true;
+                    break;
+                }
+    int32_t n = 0, ok = 0;
+    for (auto pos : sq->positions)
+    {
+        auto u = position_unit_on_map(pos);
+        if (!u)
+            continue;
+        n++;
+        bool melee = false, ranged = false;
+        for (auto inv : u->inventory)
+            if (inv && inv->mode == df::inv_item_role_type::Weapon && weapon_usable_by(inv->item, u))
+                (weapon_is_ranged(inv->item) ? ranged : melee) = true;
+        for (auto spec : pos->equipment.uniform[uniform_category::weapon])
+            for (auto id : spec->assigned)
+            {
+                auto it = df::item::find(id);
+                if (weapon_usable_by(it, u))
+                    (weapon_is_ranged(it) ? ranged : melee) = true;
+            }
+        if (melee || !ranged)
+        {
+            ok++; // fights hand to hand (or soldier_armed decides)
+            continue;
+        }
+        int32_t quiver = 0;
+        for (auto inv : u->inventory)
+            if (inv && inv->item && inv->item->getType() == item_type::QUIVER)
+            {
+                std::vector<df::item *> in;
+                Items::getContainedItems(inv->item, &in);
+                for (auto b : in)
+                    if (b && b->getType() == item_type::AMMO)
+                        quiver += b->getStackSize();
+            }
+        if (quiver > 0)
+        {
+            ok++;
+            continue;
+        }
+        bool paired = false, free_pair = false;
+        for (auto id : u->uniform.uniform_pickup)
+        {
+            auto it = df::item::find(id);
+            if (!it || it->getType() != item_type::AMMO)
+                continue;
+            paired = true;
+            if (ammo_usable(it, group))
+            {
+                free_pair = true;
+                break;
+            }
+        }
+        if (free_pair || (!paired && squad_stack))
+            ok++;
+    }
+    return n == 0 || ok * 2 >= n;
+}
+
 // soldiers on the map with no weapon to fight with (trade buys this many)
 int32_t dfai_unarmed_soldiers()
 {
@@ -2694,7 +2792,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
             for (auto sqid : plotinfo->main.fortress_entity->squads)
             {
                 auto sq = df::squad::find(sqid);
-                if (!sq || sq->assigned_army_controller_id != -1 || sq->ammo.ammunition.empty() || !squad_armed(sq))
+                if (!sq || sq->assigned_army_controller_id != -1 || sq->ammo.ammunition.empty() || !squad_armed(sq) || !squad_has_bolts(sq))
                     continue;
                 // a squad that needs to eat and drink is left out (fliers
                 // that aren't great beasts or invaders)
@@ -2793,7 +2891,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
         df::squad *sq = df::squad::find(sqid);
-        if (!sq || !squad_armed(sq) || sq->assigned_army_controller_id != -1)
+        if (!sq || !squad_armed(sq) || !squad_has_bolts(sq) || sq->assigned_army_controller_id != -1)
         {
             continue;
         }
@@ -2942,7 +3040,7 @@ bool Population::military_great_beast(color_ostream & out, df::unit *u, const st
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
         auto sq = df::squad::find(sqid);
-        if (sq && sq->assigned_army_controller_id == -1 && !sq->ammo.ammunition.empty() && squad_armed(sq))
+        if (sq && sq->assigned_army_controller_id == -1 && !sq->ammo.ammunition.empty() && squad_armed(sq) && squad_has_bolts(sq))
         {
             shooters = true;
             if (military_squad_attack_unit(out, sq, u, reason + " (archers shoot it)"))
