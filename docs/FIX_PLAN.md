@@ -7,15 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-28. **df-ai keeps ordering bolts with ~125000 on the map (run 102, system
-   not doing its job, NEW).** Chantedink 226: 8674 AMMO stacks = wood 79699,
-   bone/creature 33860, metal 11750 bolts; df-ai.log 226-05..07 still adds
-   "Forge twenty-five copper bolts" (#9132, #9142), "silver bolts"
-   (#9135, #9148), wooden and bone bolt orders every game week or two: metal
-   bars and fuel spent on bolts nobody can pick up (item 27). Next: `ai
-   report` ammo line (free / needed) and Stocks' ammo count rule (in_job,
-   squad-assigned, loose items) before touching it.
-
 29. **Soldiers carry pick-up lists of 100-150 shoes (run 103, NEW, not
    yet triaged).** Squad 38 members: `uniform.uniform_pickup` 3-151
    entries, nearly all SHOES (148 for one unit), and
@@ -611,6 +602,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
+  104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
+  after ~21:21).** `ai report` at 227-110k: "ammo_combat: 25 / 510" and
+  "ammo_training: 25 / 510", while a Lua replica of Stocks::is_item_free
+  counts 12076 metal and 115602 other bolts free in the fort's walk group
+  (1); df-ai.log 226-12..227-03 adds a copper/silver/wooden/bone bolt
+  order every game week or two (#9206..#9249). Cause:
+  find_item_helper_ammo's metal test lambda captured its `metal` argument
+  BY REFERENCE ([&]) and is called long after the function returned, so
+  it read a dead stack byte and matched almost nothing. Fix
+  (stocks_find.cpp): capture by value. Probe after the swap: `ai report`
+  ammo_combat free in the thousands, no new "add_manager_order ... bolts"
+  line in df-ai.log for a game month.
+
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
   the 6 crossbow squads (35/38/41/44/47/50, 10 members each, 3 ammo specs
@@ -693,6 +698,14 @@ probe that shows it, and what "fixed" looks like.
   in-uniform crossbow squad (scratch r103_mon.lua logic: quiver AMMO
   stack_size) at the next month turns; status line freed count.
   The C++ squad_has_bolts (run 102) still waits for its swap (~21:21).
+  Run 104 (227 month 3, squads 35/41/47 in uniform, 38/44/50 off): early
+  in the month 35 read 0 of 10 with bolts (9 of 10 not even wearing a
+  quiver, all on PickupEquipment/GrabUniform: the monthly uniform swap
+  strips and re-equips); at tick 125398 (month end 134400) in-uniform
+  squads 10 of 30 with bolts (35: 3, 41: 5, 47: 2), off-duty 38/50 0.
+  Unlock: 147 stacks freed in 67 passes. Partial: better than 0 of 30,
+  far from full; keep waiting one more month turn, then look at why
+  soldiers fetch the quiver and armour first and bolts last.
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after

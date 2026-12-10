@@ -997,7 +997,12 @@ Stocks::find_item_info Stocks::find_item_helper_ammo(df::job_skill skill, bool t
         idefs.insert(id);
     }
 
-    return find_item_helper_equip_helper<df::item_ammost>(items_other_id::AMMO, idefs, [&](df::item_ammost *i) -> bool
+    // capture `metal` BY VALUE: the lambda is stored in the returned
+    // find_item_info and called after this function returns, so a [&]
+    // capture read a dead stack slot. Chantedink 227: ammo_combat and
+    // ammo_training both read 25 free with ~12000 metal and ~115000 other
+    // bolts in reach, and df-ai queued bolt orders every game week.
+    return find_item_helper_equip_helper<df::item_ammost>(items_other_id::AMMO, idefs, [metal](df::item_ammost *i) -> bool
         {
             bool is_metal = i->mat_type == 0;
             return metal == is_metal;
