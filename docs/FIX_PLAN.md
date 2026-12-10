@@ -636,6 +636,39 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Pasture ping-pong and every animal read as an owned pet (run 113,
+  system conflict + silent bug; C++ built md5 5861dd22, NOT swapped:
+  window after ~09:37).** Chantedink df-ai.log 226-07..230-06: 165
+  "ALPACA moved to a pasture with grass to spare" (4 alpacas, ~45 a
+  year) + RABBIT 52, GOAT 18, CAVY 13; gamelog last 20 MB: 115 "Stray
+  Alpaca (Tame) cancels Rest: In Custody" (the top gamelog cancel after
+  auto_loom). Watched live (zone-change watcher, 100 ticks): alpaca 14959
+  12867 (9x9, load 80/81) -> 12866 (11x11, load 1132 of 121, 36 cattle)
+  at 230-196624, and back 386 ticks later (log 06-24:0985, 06-25:0035).
+  The zone test (getpasture branch 1) can't pick a pen at -1011 free, so
+  the way in is the room search, which counts the df-ai ROOM's users list
+  (pasture_area - pasture_load), not the game zone (same class as run 81).
+  Fix 1 (plan_assign.cpp): the room search judges a room with a Pen zone
+  by zone_free. Second find: `u->relationship_ids[unit_relationship_type::
+  Pet]` is index 51 of a 9-slot array (PetOwner = 0): it read
+  `unit.job.random_appearance_number` (random, never -1), so every animal
+  counted as an owned pet: the no-grass cull, the new-grazer no-pasture
+  cull and the "need bones" slaughter never ran. Fix 2 (population_pets,
+  stocks_queue): PetOwner; and the two grass culls need a STARVING animal
+  (hunger_timer >= 50000) since the grass formula overstates need in DF 53
+  (pen 12866's cattle hunger avg 9331 vs 5500-8400 in the others, 0
+  starved in the log tail), so fixing the index culls no fed animal. The
+  move log line now names unit, zone from -> to and free there. Probe after
+  the swap: ALPACA/other move lines per game month (now ~4/month alpaca)
+  and the moved ids (a repeat id = still ping-pong); "Rest: In Custody"
+  by tame animals per equal gamelog slice; 0 "no pasture has grass" /
+  "(no pasture)" / "(need bones)" slaughter lines while hunger stays
+  below 50000. Open question the swap log answers: did the alpaca LOSE its
+  zone ref first (`zone -1 ->` in the new line)? A 20-tick watcher
+  (`_G.r113w.log`, 1500 passes from 230-201739, gone on reload) logs every
+  zone change and every ref lost; read it with
+  `lua "for _,l in ipairs(_G.r113w.log) do print(l) end"`.
+
 - **(was Open 30) Soldiers short of backpacks, flasks and quivers, ordered
   two at a time (run 110; C++ built md5 2a7cabd8 with runs 107/109, NOT
   swapped; window after ~03:32).** Chantedink 229-104k: all 18 squads
@@ -666,6 +699,8 @@ probe that shows it, and what "fixed" looks like.
   Run 112 (230-44k, ~4 game months on): lacking backpack 123 (150),
   flask 17 (95), quiver 0 (21). Flasks nearly done; backpacks still
   falling (orders #9570/#9588 still adding). Keep waiting on backpacks.
+  Run 113 (230-190k): lacking backpack 65 (123), flask 0, quiver 0.
+  Done when backpacks reach ~0 (or stall: then find what holds them).
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:

@@ -309,7 +309,7 @@ void Population::update_pets(color_ostream & out)
             if (Units::isAdult(u) && u->body.size_info.size_cur >= u->body.size_info.size_base && // full grown
                 u->profession != profession::TRAINED_HUNTER && // not trained
                 u->profession != profession::TRAINED_WAR && // not trained
-                u->relationship_ids[unit_relationship_type::Pet] == -1) // not owned
+                u->relationship_ids[unit_relationship_type::PetOwner] == -1) // not owned
             {
                 // (herd sizes are DFHack autobutcher's job when handed off)
                 if (!config.dfhack_handoff && (std::find_if(u->body.wounds.begin(), u->body.wounds.end(), [](df::unit_wound *w) -> bool { return std::find_if(w->parts.begin(), w->parts.end(), [](df::unit_wound_layerst *p) -> bool { return p->flags2.bits.gelded; }) != w->parts.end(); }) != u->body.wounds.end() || cst->sex == pronoun_type::it))
@@ -332,7 +332,15 @@ void Population::update_pets(color_ostream & out)
             // its kind.
             if (pet.at(u->id).bits.grazer && !u->flags2.bits.slaughter)
             {
-                bool keep = u->relationship_ids[unit_relationship_type::Pet] != -1 ||
+                // relationship_ids has 9 slots (PetOwner = 0); the old
+                // index Pet (51) read unit.job.random_appearance_number, so
+                // every animal counted as someone's pet and nothing was ever
+                // culled here (run 113). The cull is for animals that STARVE:
+                // the grass formula (14641 / GRAZER) overstates need in DF
+                // 53 (Chantedink's 11x11 pen: load 1099, 36 cattle, none
+                // hungrier than the other pens), so a fed animal stays put.
+                bool keep = u->relationship_ids[unit_relationship_type::PetOwner] != -1 ||
+                    u->counters2.hunger_timer < 50000 ||
                     cst->flags.is_set(caste_raw_flags::CAN_LEARN) ||
                     u->profession == profession::TRAINED_HUNTER || u->profession == profession::TRAINED_WAR || culled >= 3;
                 if (!keep)
@@ -350,7 +358,7 @@ void Population::update_pets(color_ostream & out)
                     if (bld != old_bld)
                     {
                         assign_unit_to_zone(u, bld);
-                        ai.debug(out, stl_sprintf("[PASTURE] %s moved to a pasture with grass to spare", race->creature_id.c_str()));
+                        ai.debug(out, stl_sprintf("[PASTURE] %s %d moved to a pasture with grass to spare (zone %d -> %d, %d free there)", race->creature_id.c_str(), u->id, old_bld ? old_bld->id : -1, bld->id, ai.plan.pasture_zone_free(bld)));
                     }
                 }
                 else if (!keep)
@@ -438,7 +446,8 @@ void Population::update_pets(color_ostream & out)
                 assign_unit_to_zone(u, bld);
                 // TODO monitor grass levels
             }
-            else if (u->relationship_ids[df::unit_relationship_type::Pet] == -1 && !cst->flags.is_set(caste_raw_flags::CAN_LEARN))
+            else if (u->relationship_ids[df::unit_relationship_type::PetOwner] == -1 && !cst->flags.is_set(caste_raw_flags::CAN_LEARN) &&
+                u->counters2.hunger_timer >= 50000) // only a starving one (see the grazer branch above)
             {
                 // TODO slaughter best candidate, keep this one
                 u->flags2.bits.slaughter = 1;

@@ -650,6 +650,16 @@ df::building *Plan::getpasture(color_ostream & out, int32_t pet_id, bool keep_if
         if (r_ == was || r_->low_grass())
             return false;
         int32_t free_ = pasture_area(r_) - pasture_load(r_);
+        // A room whose game Pen zone exists is judged by that zone (its
+        // grass and assigned_units), as above: the room's users list only
+        // holds what df-ai put there. Chantedink's 11x11 pen read 2 users
+        // while 36 cattle were assigned to it (load 1099 of 121), so an
+        // alpaca with no pen was sent there and moved straight back out by
+        // the zone test (~45 moves a year, each a "Rest: In Custody"
+        // cancel and a hauling job; run 113).
+        if (auto rz = virtual_cast<df::building_civzonest>(r_->dfbuilding()))
+            if (rz->type == civzone_type::Pen)
+                free_ = zone_free(rz);
         if (free_ >= own && free_ > best_free)
         {
             best = r_;

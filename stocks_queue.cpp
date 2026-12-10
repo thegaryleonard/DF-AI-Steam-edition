@@ -292,7 +292,7 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         {
             if (auto u = df::unit::find(pet.first))
             {
-                if (u->relationship_ids[unit_relationship_type::Pet] != -1)
+                if (u->relationship_ids[unit_relationship_type::PetOwner] != -1) // owned pet (Pet = 51 is past the 9-slot array)
                 {
                     continue;
                 }
