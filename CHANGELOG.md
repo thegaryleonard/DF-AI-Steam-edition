@@ -1,4 +1,5 @@
 # Unreleased
+- df-ai now orders backpacks, flasks and quivers to cover every soldier who has none (ten at a time), and no longer counts backpacks that belong to a soldier as spare; before, it kept only two spare, and 150 of 177 soldiers had no backpack to carry food.
 - df-ai no longer counts quivers and flasks that belong to a soldier (left in a stockpile while his squad is off duty) as spare, so it orders quivers when crossbowmen have none; before, 21 crossbow soldiers went without a quiver, and so without bolts, while df-ai thought it had 10 spare.
 - The bolt-freeing helper keeps a log of its changes and can list which "Equipment mismatch" cancels followed one of them, to tell its own side effects from the game's.
 - df-ai no longer turns spare bones into training bolts while the fort already holds far more training bolts than it needs (it kept ordering bone bolts every few days with over 100,000 in stock).

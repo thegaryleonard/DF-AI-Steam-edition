@@ -84,7 +84,7 @@ static int32_t count_stacks(int32_t &, df::item *)
     return 1;
 }
 
-// Squad supply items (quivers, flasks; backpacks not yet, see FIX_PLAN 30) that DF has assigned to a
+// Squad supply items (quivers, flasks, backpacks) that DF has assigned to a
 // squad position are that soldier's, even while they lie in a stockpile
 // because his squad is off duty this month. Counting them as spare hid a
 // shortage: Chantedink 228 had 42 quivers, every loose one assigned, and
@@ -214,7 +214,7 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
     }
     case stock_item::backpack:
     {
-        return find_item_info(items_other_id::BACKPACK);
+        return find_item_info(items_other_id::BACKPACK, [](df::item *) -> bool { return true; }, &find_item_info::default_count, &is_free_unassigned);
     }
     case stock_item::bag:
     {

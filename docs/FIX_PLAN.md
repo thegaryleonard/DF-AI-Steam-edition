@@ -7,16 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-30. (low) **Backpacks counted spare while assigned (run 109).** Same count
-   bug as quivers: 15 loose backpacks, all assigned to squad positions, 0
-   unassigned, `ai report` "backpack: 11 / 2"; 150 filled positions have
-   no backpack. Not switched with quivers because it's unclear how many
-   positions DF really wants a backpack for (squad supplies carry food?):
-   the same fix would order up to ~150 leather backpacks, competing with
-   quivers for leather. Next: count positions whose squad carries food
-   (`squad.supplies` / carry_food) without a backpack; if most, add
-   BACKPACK to `is_free_unassigned` after the quivers are made.
-
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
    `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
@@ -618,6 +608,26 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **(was Open 30) Soldiers short of backpacks, flasks and quivers, ordered
+  two at a time (run 110; C++ built md5 2a7cabd8 with runs 107/109, NOT
+  swapped; window after ~03:32).** Chantedink 229-104k: all 18 squads
+  carry food and water (`supplies.carry_food` 2, `carry_water` 2); of 177
+  filled positions 150 have no backpack (`equipment.backpack` -1), 95 no
+  flask, 21 crossbowmen (ammo squads) no quiver. Backpacks: 29, 27 assigned
+  (21 of them in bins), 0 unassigned free, yet `ai report` read "backpack:
+  5 / 2" (same is_item_free bug as run 109). Flasks: 7 loose unassigned
+  (4 empty) that DF has not given to anyone. Leather: 2446 tanned hides, so
+  no leather squeeze (run 109's worry). Fix: backpack count uses
+  is_free_unassigned; num_needed for quiver/backpack/flask = max(2,
+  min(positions lacking, 10)) (`dfai_unfilled_supply`, stocks_equipment.cpp),
+  so orders fill the shortfall 10 at a time. Expected after the swap: ai
+  report backpack ~0 / 10, quiver 0 / 10, flask ~7 / 10; MakeBackpack,
+  MakeQuiver, MakeFlask orders appear. Probe (`r110sh`-style: per squad
+  positions with quiver/backpack/flask -1): lacking backpacks 150 and
+  quivers 21 fall over the following game months. Watch flasks: if new
+  flasks stay loose unassigned like the 7 now, DF's assignment (not our
+  count) is the gap; check `pickup_flags.update` handling then.
 
 - **Crossbowmen with no quiver while df-ai reads 10 spare (run 109, from
   item 27; C++ built md5 0bea5e36, NOT swapped; window after ~03:32, batch

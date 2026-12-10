@@ -261,6 +261,42 @@ int32_t dfai_unfilled_armor(stock_item::item what)
     return unfilled_uniform_slots(slot_of(what));
 }
 
+// Soldiers with no quiver (squad has ammunition), backpack (squad carries
+// food) or flask (squad carries water) assigned, for num_needed. A flat
+// "keep 2 spare" filled these two at a time: Chantedink 229 had 150 of 177
+// positions with no backpack, 95 with no flask, 21 crossbowmen with no
+// quiver (so no bolts), while 2446 tanned hides lay in stock.
+int32_t dfai_unfilled_supply(stock_item::item what)
+{
+    int32_t n = 0;
+    for (auto sqid : plotinfo->main.fortress_entity->squads)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        bool wants = false;
+        switch (what)
+        {
+        case stock_item::quiver: wants = !sq->ammo.ammunition.empty(); break;
+        case stock_item::backpack: wants = sq->supplies.carry_food > 0; break;
+        case stock_item::flask: wants = sq->supplies.carry_water > squad_water_level_type::NoWater; break;
+        default: break;
+        }
+        if (!wants)
+            continue;
+        for (auto pos : sq->positions)
+        {
+            if (!pos || pos->occupant == -1)
+                continue;
+            int32_t have = what == stock_item::quiver ? pos->equipment.quiver :
+                what == stock_item::backpack ? pos->equipment.backpack : pos->equipment.flask;
+            if (have == -1)
+                n++;
+        }
+    }
+    return n;
+}
+
 template<typename D, typename I>
 static void queue_need_armor_helper(AI & ai, color_ostream & out, stock_item::item what, const std::vector<int16_t> & idefs, df::job_type job, std::ostream & reason, int32_t div = 1, std::function<bool(D *)> pred = is_armordef_metal<D>)
 {
