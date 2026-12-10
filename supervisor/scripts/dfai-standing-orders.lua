@@ -1,0 +1,227 @@
+-- dfai-standing-orders: the user's own standing work orders, kept in every fort.
+-- User: "just keep a stock of minimum of 10 of everything you use regularly. i
+-- have work orders saved from when i played manually that worked very well.
+-- bake that into dfhack instead of manually issuing individual work orders for
+-- things like steel bars and armor."
+-- The orders come from the user's order libraries (docs/saves/orders: 33.json,
+-- the region55 fort, decently.json), curated by tools/gen_standing_orders.py
+-- into supervisor/standing-orders.json and embedded below. They are Daily
+-- conditional orders ("fewer than 10 -> make 10"; smelting and the steel chain
+-- gated on ore, coal and bars), so DF itself keeps the stock topped up.
+-- Once a game day (and on start) every entry is checked: if its order is gone
+-- (deleted, or a new fort) it is imported again with `orders import`, one
+-- order per file so one bad entry can't sink the rest. Entries whose
+-- material, reaction or item subtype doesn't exist in this world (or that the
+-- civ can't forge, for weapons) are skipped and listed by `status`. A Daily
+-- order that already matches an entry (imported by hand earlier) is adopted,
+-- not duplicated. Order ids live in the fort's site data.
+--   dfai-standing-orders start | now | status | stop
+--@module = true
+
+local json = require('json')
+local repeatUtil = require('repeat-util')
+local KEY = 'dfai-standing-orders'
+S = rawget(_G, 'dfai_standing_orders') or {last = 'idle', skipped = {}}
+rawset(_G, 'dfai_standing_orders', S)
+
+local LIBRARY = [==[
+[{"name":"beds","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"BED","value":10}],"job":"ConstructBed","material_category":["wood"],"amount_left":10}},{"name":"barrels","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"BARREL","value":10}],"job":"MakeBarrel","material_category":["wood"],"name":"Make wooden barrel","amount_left":10}},{"name":"bins","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"BIN","value":10}],"job":"ConstructBin","material_category":["wood"],"name":"Make wooden bin","amount_left":10}},{"name":"thrones","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"CHAIR","material":"INORGANIC","value":10}],"job":"ConstructThrone","material":"INORGANIC","amount_left":10}},{"name":"doors","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"DOOR","material":"INORGANIC","value":10}],"job":"ConstructDoor","material":"INORGANIC","amount_left":10}},{"name":"chests","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"BOX","material":"INORGANIC","value":10}],"job":"ConstructChest","material":"INORGANIC","amount_left":10}},{"name":"cabinets","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"CABINET","material":"INORGANIC","value":10}],"job":"ConstructCabinet","material":"INORGANIC","amount_left":10}},{"name":"weapon racks","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"WEAPONRACK","material":"INORGANIC","value":10}],"job":"ConstructWeaponRack","material":"INORGANIC","amount_left":10}},{"name":"armor stands","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"ARMORSTAND","material":"INORGANIC","value":10}],"job":"ConstructArmorStand","material":"INORGANIC","amount_left":10}},{"name":"hatch covers","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"HATCH_COVER","material":"INORGANIC","value":10}],"job":"ConstructHatchCover","material":"INORGANIC","amount_left":10}},{"name":"blocks","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"BLOCKS","material":"INORGANIC","value":10}],"job":"ConstructBlocks","material":"INORGANIC","amount_left":10}},{"name":"tables","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"TABLE","material":"INORGANIC","value":10}],"job":"ConstructTable","material":"INORGANIC","amount_left":10}},{"name":"slabs","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"SLAB","material":"INORGANIC","value":10}],"job":"ConstructSlab","material":"INORGANIC","amount_left":10}},{"name":"coffins","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["empty"],"item_type":"COFFIN","material":"INORGANIC","value":10}],"job":"ConstructCoffin","material":"INORGANIC","amount_left":10}},{"name":"mechanisms","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"TRAPPARTS","material":"INORGANIC","value":10}],"job":"ConstructMechanisms","material":"INORGANIC","amount_left":10}},{"name":"goblets","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["non_economic","hard"],"item_type":"BOULDER","material":"INORGANIC","value":20},{"condition":"AtMost","item_type":"GOBLET","value":10}],"job":"MakeGoblet","material":"INORGANIC","amount_left":1}},{"name":"buckets","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtMost","flags":["empty"],"item_type":"BUCKET","value":10}],"job":"MakeBucket","material_category":["wood"],"amount_left":1}},{"name":"large pots","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["non_economic","hard"],"item_type":"BOULDER","material":"INORGANIC","value":20},{"condition":"AtMost","flags":["empty"],"item_subtype":"ITEM_TOOL_LARGE_POT","item_type":"TOOL","value":25}],"item_subtype":"ITEM_TOOL_LARGE_POT","job":"MakeTool","material":"INORGANIC","amount_left":1}},{"name":"splints","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"WOOD","value":50},{"condition":"AtMost","item_type":"SPLINT","value":1}],"job":"ConstructSplint","material_category":["wood"],"amount_left":1}},{"name":"crutches","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"WOOD","value":50},{"condition":"AtMost","item_type":"CRUTCH","value":1}],"job":"ConstructCrutch","material_category":["wood"],"amount_left":1}},{"name":"chains","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"CHAIN","material":"INORGANIC:COPPER","value":10}],"job":"MakeChain","material":"INORGANIC:COPPER","amount_left":10}},{"name":"cut gems","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"GEM","value":10}],"job":"CutGems","name":"Cut gems","amount_left":10}},{"name":"drink (plants)","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"DRINK","value":100}],"job":"CustomReaction","reaction":"BREW_DRINK_FROM_PLANT","amount_left":10}},{"name":"drink (fruit)","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"DRINK","value":100}],"job":"CustomReaction","name":"Brew drink from fruit","reaction":"BREW_DRINK_FROM_PLANT_GROWTH","amount_left":10}},{"name":"meals","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","flags":["unrotten"],"item_type":"FOOD","value":10}],"job":"PrepareMeal","meal_ingredients":4,"amount_left":10}},{"name":"charcoal","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_type":"BAR","material":"COAL","value":120}],"job":"MakeCharcoal","amount_left":10}},{"name":"ash","order":{"amount_total":4,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"WOOD","value":50},{"condition":"AtMost","item_type":"BAR","material":"ASH","value":10}],"job":"MakeAsh","amount_left":4}},{"name":"potash","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BAR","material":"ASH","value":5},{"condition":"AtMost","item_type":"BAR","material":"POTASH","value":20}],"job":"MakePotashFromAsh","amount_left":1}},{"name":"lye","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BAR","material":"ASH","value":5},{"condition":"AtLeast","flags":["empty"],"item_type":"BUCKET","value":5},{"condition":"AtMost","contains":["lye"],"reaction_id":"MAKE_SOAP_FROM_TALLOW","value":5}],"job":"MakeLye","amount_left":1}},{"name":"soap (tallow)","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["unrotten"],"item_type":"GLOB","reaction_class":"TALLOW","reaction_product":"SOAP_MAT","value":5},{"condition":"AtLeast","contains":["lye"],"reaction_id":"MAKE_SOAP_FROM_TALLOW","value":3},{"condition":"AtMost","flags":["soap"],"item_type":"BAR","value":5}],"job":"CustomReaction","reaction":"MAKE_SOAP_FROM_TALLOW","amount_left":1}},{"name":"soap (oil)","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"LIQUID_MISC","reaction_product":"SOAP_MAT","value":5},{"condition":"AtLeast","contains":["lye"],"reaction_id":"MAKE_SOAP_FROM_OIL","value":3},{"condition":"AtMost","flags":["soap"],"item_type":"BAR","value":5}],"job":"CustomReaction","reaction":"MAKE_SOAP_FROM_OIL","amount_left":1}},{"name":"thread","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["unrotten","body_part","hair_wool"],"value":5}],"job":"SpinThread","material_category":["strand"],"amount_left":1}},{"name":"cloth (silk)","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["collected","silk"],"item_type":"THREAD","value":5},{"condition":"AtMost","flags":["silk"],"item_type":"CLOTH","value":100}],"job":"WeaveCloth","material_category":["silk"],"amount_left":1}},{"name":"cloth (plant)","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["collected","plant"],"item_type":"THREAD","value":5},{"condition":"AtMost","flags":["plant"],"item_type":"CLOTH","value":100}],"job":"WeaveCloth","material_category":["plant"],"amount_left":1}},{"name":"cloth (yarn)","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["collected","yarn"],"item_type":"THREAD","value":5},{"condition":"AtMost","flags":["yarn"],"item_type":"CLOTH","value":100}],"job":"WeaveCloth","material_category":["yarn"],"amount_left":1}},{"name":"dyed cloth","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["dyeable"],"item_type":"CLOTH","value":5},{"condition":"AtLeast","flags":["unrotten","dye"],"value":3}],"job":"DyeCloth","amount_left":1}},{"name":"slurry","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtMost","flags":["non_pressed"],"item_type":"GLOB","reaction_class":"PAPER_SLURRY","value":2}],"job":"CustomReaction","reaction":"MAKE_SLURRY_FROM_PLANT","amount_left":1}},{"name":"pressed paper","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","flags":["non_pressed"],"item_type":"GLOB","reaction_class":"PAPER_SLURRY","reaction_id":"PRESS_PLANT_PAPER","value":2},{"condition":"AtMost","item_type":"SHEET","value":10}],"job":"CustomReaction","reaction":"PRESS_PLANT_PAPER","amount_left":1}},{"name":"plant sheets","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtMost","item_type":"SHEET","value":10}],"job":"CustomReaction","reaction":"MAKE_SHEET_FROM_PLANT","amount_left":1}},{"name":"quires","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_TOOL_QUIRE","item_type":"TOOL","value":10}],"job":"CustomReaction","reaction":"MAKE_QUIRE","amount_left":10}},{"name":"book bindings","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_TOOL_BOOK_BINDING","item_type":"TOOL","material":"INORGANIC","value":10}],"item_subtype":"ITEM_TOOL_BOOK_BINDING","job":"MakeTool","material":"INORGANIC","amount_left":10}},{"name":"scroll rollers","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_TOOL_SCROLL_ROLLERS","item_type":"TOOL","material":"INORGANIC","value":10}],"item_subtype":"ITEM_TOOL_SCROLL_ROLLERS","job":"MakeTool","material":"INORGANIC","amount_left":10}},{"name":"bone crafts","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"GreaterThan","flags":["unrotten","bone","body_part"],"value":10}],"job":"MakeCrafts","material_category":["bone"],"amount_left":10}},{"name":"smelt bismuthinite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:BISMUTHINITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:BISMUTH","value":10}],"job":"SmeltOre","material":"INORGANIC:BISMUTHINITE","amount_left":1}},{"name":"smelt cassiterite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:CASSITERITE","value":25},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:TIN","value":10}],"job":"SmeltOre","material":"INORGANIC:CASSITERITE","amount_left":1}},{"name":"smelt galena","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:GALENA","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:LEAD","value":10}],"job":"SmeltOre","material":"INORGANIC:GALENA","amount_left":1}},{"name":"smelt garnierite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:GARNIERITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:NICKEL","value":10}],"job":"SmeltOre","material":"INORGANIC:GARNIERITE","amount_left":1}},{"name":"smelt hematite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:HEMATITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:IRON","value":10}],"job":"SmeltOre","material":"INORGANIC:HEMATITE","amount_left":1}},{"name":"smelt horn silver","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:HORN_SILVER","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:SILVER","value":10}],"job":"SmeltOre","material":"INORGANIC:HORN_SILVER","amount_left":1}},{"name":"smelt limonite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:LIMONITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:IRON","value":10}],"job":"SmeltOre","material":"INORGANIC:LIMONITE","amount_left":1}},{"name":"smelt magnetite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:MAGNETITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:IRON","value":10}],"job":"SmeltOre","material":"INORGANIC:MAGNETITE","amount_left":1}},{"name":"smelt malachite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:MALACHITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:COPPER","value":10}],"job":"SmeltOre","material":"INORGANIC:MALACHITE","amount_left":1}},{"name":"smelt native aluminum","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:NATIVE_ALUMINUM","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:ALUMINUM","value":10}],"job":"SmeltOre","material":"INORGANIC:NATIVE_ALUMINUM","amount_left":1}},{"name":"smelt native copper","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:NATIVE_COPPER","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:COPPER","value":10}],"job":"SmeltOre","material":"INORGANIC:NATIVE_COPPER","amount_left":1}},{"name":"smelt native gold","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:NATIVE_GOLD","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:GOLD","value":10}],"job":"SmeltOre","material":"INORGANIC:NATIVE_GOLD","amount_left":1}},{"name":"smelt native silver","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:NATIVE_SILVER","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:SILVER","value":10}],"job":"SmeltOre","material":"INORGANIC:NATIVE_SILVER","amount_left":1}},{"name":"smelt native platinum","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:NATIVE_PLATINUM","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:PLATINUM","value":10}],"job":"SmeltOre","material":"INORGANIC:NATIVE_PLATINUM","amount_left":1}},{"name":"smelt sphalerite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:SPHALERITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:ZINC","value":10}],"job":"SmeltOre","material":"INORGANIC:SPHALERITE","amount_left":1}},{"name":"smelt tetrahedrite","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BOULDER","material":"INORGANIC:TETRAHEDRITE","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:COPPER","value":10}],"job":"SmeltOre","material":"INORGANIC:TETRAHEDRITE","amount_left":1}},{"name":"pig iron","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BAR","material":"INORGANIC:IRON","value":5},{"condition":"AtLeast","item_type":"BOULDER","reaction_class":"FLUX","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:PIG_IRON","value":10}],"job":"CustomReaction","reaction":"PIG_IRON_MAKING","amount_left":1}},{"name":"steel","order":{"amount_total":1,"frequency":"Daily","item_conditions":[{"condition":"AtLeast","item_type":"BAR","material":"INORGANIC:IRON","value":5},{"condition":"AtLeast","item_type":"BAR","material":"INORGANIC:PIG_IRON","value":5},{"condition":"AtLeast","item_type":"BOULDER","reaction_class":"FLUX","value":5},{"condition":"AtLeast","item_type":"BAR","material":"COAL","value":100},{"condition":"AtMost","item_type":"BAR","material":"INORGANIC:STEEL","value":10}],"job":"CustomReaction","reaction":"STEEL_MAKING","amount_left":1}},{"name":"silver bolts","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"GreaterThan","item_type":"BAR","material":"INORGANIC:SILVER","min_dimension":150,"value":10}],"item_subtype":"ITEM_AMMO_BOLTS","job":"MakeAmmo","material":"INORGANIC:SILVER","amount_left":10}},{"name":"steel breastplates","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_ARMOR_BREASTPLATE","item_type":"ARMOR","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_ARMOR_BREASTPLATE","job":"MakeArmor","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel mail shirts","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_ARMOR_MAIL_SHIRT","item_type":"ARMOR","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_ARMOR_MAIL_SHIRT","job":"MakeArmor","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel helms","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_HELM_HELM","item_type":"HELM","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_HELM_HELM","job":"MakeHelm","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel gauntlets","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_GLOVES_GAUNTLETS","item_type":"GLOVES","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_GLOVES_GAUNTLETS","job":"MakeGloves","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel greaves","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_PANTS_GREAVES","item_type":"PANTS","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_PANTS_GREAVES","job":"MakePants","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel leggings","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_PANTS_LEGGINGS","item_type":"PANTS","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_PANTS_LEGGINGS","job":"MakePants","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel boots","order":{"amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","item_subtype":"ITEM_SHOES_BOOTS","item_type":"SHOES","material":"INORGANIC:STEEL","value":10}],"item_subtype":"ITEM_SHOES_BOOTS","job":"MakeShoes","material":"INORGANIC:STEEL","amount_left":10}},{"name":"steel shields","order":{"job":"MakeShield","item_subtype":"ITEM_SHIELD_SHIELD","material":"INORGANIC:STEEL","amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","value":10,"item_type":"SHIELD","item_subtype":"ITEM_SHIELD_SHIELD","material":"INORGANIC:STEEL"}],"amount_left":10}},{"name":"steel spears","order":{"job":"MakeWeapon","item_subtype":"ITEM_WEAPON_SPEAR","material":"INORGANIC:STEEL","amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","value":10,"item_type":"WEAPON","item_subtype":"ITEM_WEAPON_SPEAR","material":"INORGANIC:STEEL"}],"amount_left":10}},{"name":"steel war hammers","order":{"job":"MakeWeapon","item_subtype":"ITEM_WEAPON_HAMMER_WAR","material":"INORGANIC:STEEL","amount_total":10,"frequency":"Daily","item_conditions":[{"condition":"LessThan","value":10,"item_type":"WEAPON","item_subtype":"ITEM_WEAPON_HAMMER_WAR","material":"INORGANIC:STEEL"}],"amount_left":10}}]
+]==]
+
+function entries()
+    if not S.entries then S.entries = json.decode(LIBRARY) end
+    return S.entries
+end
+
+-- 'INORGANIC' alone = any stone (mat_type 0, index -1); nil = no material
+local function mat_of(token)
+    if not token or token == '' then return -1, -1 end
+    if token == 'INORGANIC' then return 0, -1 end
+    local mi = dfhack.matinfo.find(token)
+    if mi then return mi.type, mi.index end
+end
+
+local function subtype_of(itype, id)
+    if not id or id == '' then return -1 end
+    local it = df.item_type[itype]
+    if not it then return end
+    for i = 0, dfhack.items.getSubtypeCount(it) - 1 do
+        local d = dfhack.items.getSubtypeDef(it, i)
+        if d and d.id == id then return i end
+    end
+end
+
+local JOB_ITEM = {   -- item_type an order's item_subtype belongs to
+    MakeArmor = 'ARMOR', MakeHelm = 'HELM', MakeGloves = 'GLOVES', MakePants = 'PANTS',
+    MakeShoes = 'SHOES', MakeShield = 'SHIELD', MakeWeapon = 'WEAPON', MakeAmmo = 'AMMO',
+    MakeTool = 'TOOL', MakeTrapComponent = 'TRAPCOMP', MakeSiegeAmmo = 'SIEGEAMMO',
+}
+
+local function reaction_exists(code)
+    for _, r in ipairs(df.global.world.raws.reactions.reactions) do
+        if r.code == code then return true end
+    end
+end
+
+local function civ_weapon(id)
+    local ent = df.global.plotinfo.main.fortress_entity
+    if not ent then return true end
+    for _, sub in ipairs(ent.entity_raw.equipment.weapon_id) do
+        local d = df.itemdef_weaponst.find(sub)
+        if d and d.id == id then return true end
+    end
+end
+
+-- nil if the order can be imported in this world, else the reason it can't
+function unusable(o)
+    if not df.job_type[o.job] then return 'job ' .. o.job end
+    if o.reaction and not reaction_exists(o.reaction) then return 'reaction ' .. o.reaction end
+    if o.material and not mat_of(o.material) then return 'material ' .. o.material end
+    if o.item_subtype then
+        local it = JOB_ITEM[o.job]
+        if not it or not subtype_of(it, o.item_subtype) then return 'item ' .. o.item_subtype end
+        if o.job == 'MakeWeapon' and not civ_weapon(o.item_subtype) then return 'civ cannot make ' .. o.item_subtype end
+    end
+    for _, c in ipairs(o.item_conditions or {}) do
+        if c.material and not mat_of(c.material) then return 'condition material ' .. c.material end
+        if c.item_subtype and not subtype_of(c.item_type, c.item_subtype) then return 'condition item ' .. c.item_subtype end
+        if c.reaction_id and not reaction_exists(c.reaction_id) then return 'condition reaction ' .. c.reaction_id end
+    end
+end
+
+local function cats(o)   -- material_category bit names, sorted
+    local t = {}
+    if type(o) == 'table' then
+        for _, n in ipairs(o) do t[#t + 1] = n end
+    else
+        for k, v in pairs(o) do if v == true then t[#t + 1] = k end end
+    end
+    table.sort(t)
+    return table.concat(t, ',')
+end
+
+-- what makes an order "the same order": job, reaction, product, material,
+-- material category and its first condition (mechanisms keep-10 vs keep-20)
+function sig_of_entry(o)
+    local mt, mx = mat_of(o.material)
+    local sub = o.item_subtype and subtype_of(JOB_ITEM[o.job], o.item_subtype) or -1
+    local c = (o.item_conditions or {})[1]
+    return table.concat({o.job, o.reaction or '', sub, mt, mx, cats(o.material_category or {}),
+        c and (c.condition .. c.value) or ''}, '|')
+end
+
+function sig_of_order(mo)
+    local c = mo.item_conditions[0]
+    return table.concat({df.job_type[mo.job_type], mo.reaction_name, mo.item_subtype, mo.mat_type, mo.mat_index,
+        cats(mo.material_category), c and (df.logic_condition_type[c.compare_type] .. c.compare_val) or ''}, '|')
+end
+
+local function order_by_id(id)
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        if mo.id == id then return mo end
+    end
+end
+
+local function import_one(o)
+    local copy = {}
+    for k, v in pairs(o) do copy[k] = v end
+    copy.id = 1
+    copy.frequency = 'Daily'
+    copy.amount_left = copy.amount_total
+    copy.is_active = false
+    copy.is_validated = false
+    local name = 'dfai-standing-tmp'
+    local path = dfhack.getDFPath() .. '/dfhack-config/orders/' .. name .. '.json'
+    local f = assert(io.open(path, 'w'))
+    f:write(json.encode({copy}))
+    f:close()
+    local before = df.global.world.manager_orders.manager_order_next_id
+    local out, rc = dfhack.run_command_silent('orders', 'import', name)
+    os.remove(path)
+    local mo = order_by_id(before)
+    if not mo then return nil, 'import failed: ' .. tostring(out):gsub('%s+$', '') end
+    -- a condition DF/DFHack dropped would turn "keep 10" into "make 10 a day forever"
+    if #mo.item_conditions ~= #(o.item_conditions or {}) then
+        mo.frequency = df.workquota_frequency_type.OneTime
+        mo.amount_left = 0
+        return nil, 'conditions dropped on import; order zeroed'
+    end
+    return mo.id
+end
+
+function step()
+    if not dfhack.isMapLoaded() or not dfhack.world.isFortressMode() then return end
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    data.ids = data.ids or {}
+    local live = {}
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        if mo.frequency ~= df.workquota_frequency_type.OneTime then live[sig_of_order(mo)] = mo.id end
+    end
+    local added, adopted, kept = {}, 0, 0
+    S.skipped = {}
+    for _, e in ipairs(entries()) do
+        local id = data.ids[e.name]
+        if id and order_by_id(id) then
+            kept = kept + 1
+        else
+            local why = unusable(e.order)
+            if why then
+                S.skipped[#S.skipped + 1] = e.name .. ' (' .. why .. ')'
+                data.ids[e.name] = nil
+            else
+                local have = live[sig_of_entry(e.order)]
+                if have then
+                    data.ids[e.name] = have
+                    adopted = adopted + 1
+                else
+                    local nid, err = import_one(e.order)
+                    if nid then
+                        data.ids[e.name] = nid
+                        added[#added + 1] = e.name
+                    else
+                        S.skipped[#S.skipped + 1] = e.name .. ' (' .. err .. ')'
+                    end
+                end
+            end
+        end
+    end
+    dfhack.persistent.saveSiteData(KEY, data)
+    S.last = ('y%d d%d: %d kept, %d adopted, %d added, %d skipped'):format(df.global.cur_year,
+        df.global.cur_year_tick // 1200, kept, adopted, #added, #S.skipped)
+    if #added > 0 then
+        print('[dfai-standing-orders] added: ' .. table.concat(added, ', '))
+        dfhack.run_command_silent('orders', 'sort')
+    end
+end
+
+local function guarded()
+    local ok, e = pcall(step)
+    if not ok then S.last = 'error: ' .. tostring(e) end
+end
+
+if dfhack_flags.module then return end
+
+local cmd = ({...})[1] or 'status'
+if cmd == 'start' then
+    repeatUtil.scheduleEvery(KEY, 1200, 'ticks', guarded)
+    print('dfai-standing-orders: running daily')
+elseif cmd == 'stop' then
+    repeatUtil.cancel(KEY)
+    print('dfai-standing-orders: stopped')
+elseif cmd == 'now' then
+    dfhack.timeout(1, 'ticks', guarded)
+    print('dfai-standing-orders: queued for the next tick; run status')
+elseif cmd == 'status' then
+    print('last: ' .. tostring(S.last))
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local n = 0
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        if mo then n = n + 1 end
+    end
+    print(('%d of %d standing orders present'):format(n, #entries()))
+    for _, s in ipairs(S.skipped or {}) do print('  skipped: ' .. s) end
+else
+    print('usage: dfai-standing-orders start|now|status|stop')
+end
