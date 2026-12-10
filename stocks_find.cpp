@@ -1,5 +1,7 @@
 #include "stocks.h"
 
+#include <algorithm>
+
 #include "Error.h"
 
 #include "modules/Items.h"
@@ -80,6 +82,23 @@ df::item *Stocks::find_free_item(stock_item::item k)
 static int32_t count_stacks(int32_t &, df::item *)
 {
     return 1;
+}
+
+// Squad supply items (quivers, flasks; backpacks not yet, see FIX_PLAN 30) that DF has assigned to a
+// squad position are that soldier's, even while they lie in a stockpile
+// because his squad is off duty this month. Counting them as spare hid a
+// shortage: Chantedink 228 had 42 quivers, every loose one assigned, and
+// 21 crossbow positions with no quiver at all (so no bolts carried), while
+// the stock read "quiver: 10 / 2" and nothing was ordered.
+static bool is_free_unassigned(df::item *i)
+{
+    if (!Stocks::is_item_free(i))
+        return false;
+    auto t = i->getType();
+    if (t < 0 || size_t(t) >= plotinfo->equipment.items_assigned.size())
+        return true;
+    auto & assigned = plotinfo->equipment.items_assigned[t];
+    return !std::binary_search(assigned.begin(), assigned.end(), i->id);
 }
 
 static bool is_cage_free(df::item *i)
@@ -429,7 +448,7 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
     }
     case stock_item::flask:
     {
-        return find_item_info(items_other_id::FLASK);
+        return find_item_info(items_other_id::FLASK, [](df::item *) -> bool { return true; }, &find_item_info::default_count, &is_free_unassigned);
     }
     case stock_item::floodgate:
     {
@@ -689,7 +708,7 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
     }
     case stock_item::quiver:
     {
-        return find_item_info(items_other_id::QUIVER);
+        return find_item_info(items_other_id::QUIVER, [](df::item *) -> bool { return true; }, &find_item_info::default_count, &is_free_unassigned);
     }
     case stock_item::raw_coke:
     {

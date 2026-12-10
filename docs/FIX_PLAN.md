@@ -7,6 +7,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+30. (low) **Backpacks counted spare while assigned (run 109).** Same count
+   bug as quivers: 15 loose backpacks, all assigned to squad positions, 0
+   unassigned, `ai report` "backpack: 11 / 2"; 150 filled positions have
+   no backpack. Not switched with quivers because it's unclear how many
+   positions DF really wants a backpack for (squad supplies carry food?):
+   the same fix would order up to ~150 leather backpacks, competing with
+   quivers for leather. Next: count positions whose squad carries food
+   (`squad.supplies` / carry_food) without a backpack; if most, add
+   BACKPACK to `is_free_unassigned` after the quivers are made.
+
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
    `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
@@ -609,46 +619,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **dfai-ammo-unlock's edits cancel marksdwarves' pickups (run 105,
-  system conflict, Lua deployed 227-~250k).** "Pickup equipment:
-  Equipment mismatch" cancels: 1, 2, 1, 0, 0 in the five ~60000-line
-  gamelog slices before, then 21 in the last ~60000 lines (from about
-  226 month 11, when the unlock started); all 11 named cancellers are
-  marksdwarves of squads 35/38/41/44, the squads it edits. Likely: erasing
-  stacks from `ammo.assigned/ammo_items/ammo_units` makes DF re-pair the
-  squad, and a member already walking to fetch gear finds it no longer
-  his. Change: a squad with a member on a PickupEquipment job waits
-  (up to 6 passes = 3600 ticks); status line counts "pass(es) waited
-  for pickups". Probe: mismatch cancels per gamelog line from byte
-  1528522510 (gamelog size at 20:14) - fixed is <= ~3 per 60000 lines,
-  with quivers (Waiting item 27's probe) not dropping.
-  Run 106: 2 in 16699 lines (both Planters, ~7 per 60000; was 21), skip
-  branch still unused (0 passes waited): falling, not yet at the target.
-  Run 107 (228-115k): 9 in 42650 lines (~13 per 60000) from byte
-  1528522510, 7 of them in the last 20000 gamelog lines; all 8 cancellers
-  found are crossbow-squad members (35 in uniform; 38/44 off-duty this
-  month, profession read as Planter/Wrestler/Carpenter), so still tied to
-  the squads the unlock edits; skip branch now used (26 passes waited,
-  81 stacks freed in 56 passes). Not at target: next look at whether the
-  off-duty squads' cancels are DF's own month-turn strip (baseline 1-2)
-  or the unlock acting across a month turn.
-  Run 108 (228-247k, month 8): 20 in 65176 lines from byte 1528522510
-  (~18 per 60000; 11 in the last 30000). The game's report list (last
-  10000 reports, back to 227-11k) holds 23 of them, all crossbow-squad
-  members (35/38/41/44), and 9 of the 23 came in the squad's OFF-duty month,
-  which dfai-ammo-unlock never edits (it only acts on in-uniform squads), at
-  month positions 70..24970: so at least ~40% are DF's own re-pairing, and
-  some rise is expected now that soldiers actually fetch bolts (before the
-  unlock nobody picked ammo up at all). df-ai's C++ made no squad edits in
-  the last 20000 df-ai.log lines (no Seating/Drafted/Assigned uniform/
-  Confiscating). Changed (Lua, deployed 228-~249k): the unlock keeps a log
-  of its edits (year, tick, squad, stacks; `dfai-ammo-unlock log`) and
-  `dfai-ammo-unlock mismatch` sorts each recent cancel into "after our edit"
-  (same squad, <= 2400 ticks before) or "no edit of ours". Probe: run
-  `mismatch` after a game month: if "after our edit" stays near 0, the
-  target was wrong (DF's own cancels) -> Done; if most are after our edits,
-  make the unlock wait for the squad's pickups longer or edit one stack per
-  pass.
+- **Crossbowmen with no quiver while df-ai reads 10 spare (run 109, from
+  item 27; C++ built md5 0bea5e36, NOT swapped; window after ~03:32, batch
+  with run 107).** Chantedink 228-380k, squads 35/41/47 in uniform at 34%
+  of month 12: 35 10 of 10 with bolts, 41 5 of 10, 47 2 of 10. Squad 47's
+  8 bolt-less members have NO quiver: `positions[].equipment.quiver` = -1
+  (41: 4 of 10 too), empty pickup lists. Fort-wide 21 crossbow positions
+  have no quiver (13 in uniform now); 42 quivers exist, 39 assigned to
+  squad positions (`plotinfo.equipment.items_assigned[QUIVER]`), and all
+  15 loose ones are assigned (off-duty soldiers' quivers lying in piles),
+  0 loose unassigned. Stocks::is_item_free ignores squad assignment, so
+  `ai report` read "quiver: 10 / 2" and never ordered one (0 MakeQuiver
+  orders). Fix (stocks_find.cpp `is_free_unassigned`): quiver and flask
+  counts skip items in items_assigned. Replica: quiver free 10 -> 0 (orders
+  start), flask 17 -> ~7 (above 2, no orders). Probe after the swap: `ai
+  report` quiver ~0 / 2, MakeQuiver orders appear, then crossbow positions
+  with quiver -1 fall from 21 toward 0 and squad 47's bolt count rises.
 
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
@@ -1281,6 +1267,52 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **dfai-ammo-unlock's edits cancel marksdwarves' pickups (run 105,
+  system conflict, Lua deployed 227-~250k).** "Pickup equipment:
+  Equipment mismatch" cancels: 1, 2, 1, 0, 0 in the five ~60000-line
+  gamelog slices before, then 21 in the last ~60000 lines (from about
+  226 month 11, when the unlock started); all 11 named cancellers are
+  marksdwarves of squads 35/38/41/44, the squads it edits. Likely: erasing
+  stacks from `ammo.assigned/ammo_items/ammo_units` makes DF re-pair the
+  squad, and a member already walking to fetch gear finds it no longer
+  his. Change: a squad with a member on a PickupEquipment job waits
+  (up to 6 passes = 3600 ticks); status line counts "pass(es) waited
+  for pickups". Probe: mismatch cancels per gamelog line from byte
+  1528522510 (gamelog size at 20:14) - fixed is <= ~3 per 60000 lines,
+  with quivers (Waiting item 27's probe) not dropping.
+  Run 106: 2 in 16699 lines (both Planters, ~7 per 60000; was 21), skip
+  branch still unused (0 passes waited): falling, not yet at the target.
+  Run 107 (228-115k): 9 in 42650 lines (~13 per 60000) from byte
+  1528522510, 7 of them in the last 20000 gamelog lines; all 8 cancellers
+  found are crossbow-squad members (35 in uniform; 38/44 off-duty this
+  month, profession read as Planter/Wrestler/Carpenter), so still tied to
+  the squads the unlock edits; skip branch now used (26 passes waited,
+  81 stacks freed in 56 passes). Not at target: next look at whether the
+  off-duty squads' cancels are DF's own month-turn strip (baseline 1-2)
+  or the unlock acting across a month turn.
+  Run 108 (228-247k, month 8): 20 in 65176 lines from byte 1528522510
+  (~18 per 60000; 11 in the last 30000). The game's report list (last
+  10000 reports, back to 227-11k) holds 23 of them, all crossbow-squad
+  members (35/38/41/44), and 9 of the 23 came in the squad's OFF-duty month,
+  which dfai-ammo-unlock never edits (it only acts on in-uniform squads), at
+  month positions 70..24970: so at least ~40% are DF's own re-pairing, and
+  some rise is expected now that soldiers actually fetch bolts (before the
+  unlock nobody picked ammo up at all). df-ai's C++ made no squad edits in
+  the last 20000 df-ai.log lines (no Seating/Drafted/Assigned uniform/
+  Confiscating). Changed (Lua, deployed 228-~249k): the unlock keeps a log
+  of its edits (year, tick, squad, stacks; `dfai-ammo-unlock log`) and
+  `dfai-ammo-unlock mismatch` sorts each recent cancel into "after our edit"
+  (same squad, <= 2400 ticks before) or "no edit of ours". Probe: run
+  `mismatch` after a game month: if "after our edit" stays near 0, the
+  target was wrong (DF's own cancels) -> Done; if most are after our edits,
+  make the unlock wait for the squad's pickups longer or edit one stack per
+  pass.
+  Run 109 (228-380k): CONFIRMED the target was wrong -> Done. `dfai-ammo-unlock
+  mismatch` over 228-254919..380539 (~3.7 game months, edits made all
+  along: 211 stacks freed in 176 passes): 3 mismatch cancels, 0 of them
+  within 2400 ticks after an edit of ours; all 26 in the report list read
+  "no edit of ours". The cancels are DF's own re-pairing; the unlock stays.
 
 - **Stair mark under a hatch re-made for decades (run 99, from item 16;
   C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
