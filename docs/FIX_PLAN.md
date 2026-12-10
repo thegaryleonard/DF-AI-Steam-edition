@@ -628,6 +628,14 @@ probe that shows it, and what "fixed" looks like.
   quivers 21 fall over the following game months. Watch flasks: if new
   flasks stay loose unassigned like the 7 now, DF's assignment (not our
   count) is the gap; check `pickup_flags.update` handling then.
+  Run 111: SWAPPED 03:37 (rebuilt md5 99b168a2 = laptop dll, Planning
+  complete 8 unchanged, tick 229-320189 -> 320712, no new crashlog). Acted
+  at once: `ai report` backpack 15 / 2 -> 0 / 10, flask 22 / 2 -> 0 / 10,
+  quiver 15 / 2 -> 0 / 10; df-ai.log 229-10-16 "Make leather backpack"
+  (#9555), "Make three leather waterskins" (#9556), "Make leather quiver"
+  (#9557), 15 each (0 such orders before). Lacking at the swap: backpack
+  150, flask 95, quiver 21. Waiting: those counts falling over the next
+  game months.
 
 - **Crossbowmen with no quiver while df-ai reads 10 spare (run 109, from
   item 27; C++ built md5 0bea5e36, NOT swapped; window after ~03:32, batch
@@ -645,6 +653,9 @@ probe that shows it, and what "fixed" looks like.
   start), flask 17 -> ~7 (above 2, no orders). Probe after the swap: `ai
   report` quiver ~0 / 2, MakeQuiver orders appear, then crossbow positions
   with quiver -1 fall from 21 toward 0 and squad 47's bolt count rises.
+  Run 111: SWAPPED with run 110 (md5 99b168a2): quiver 15 / 2 -> 0 / 10,
+  MakeQuiver order #9557 (15). Waiting on crossbow positions lacking a
+  quiver (21 at the swap).
 
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
@@ -673,6 +684,9 @@ probe that shows it, and what "fixed" looks like.
   leaves the bones while free training ammo is above 4x its need (here
   2040), reason "training ammo reserve full". Probe after the swap: no
   "Make five bone bolts" add_manager_order line for a game month.
+  Run 111: SWAPPED 03:37 (md5 99b168a2). Last bone-bolt order line before
+  it 229-09-28 (#9550; 88 such lines in the last 8000 df-ai.log lines).
+  Probe from df-ai.log line 3359506 / date 229-10-16 on.
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
