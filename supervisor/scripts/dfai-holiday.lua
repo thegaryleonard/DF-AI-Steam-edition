@@ -212,7 +212,7 @@ local function finish(why)
     end
     if s.autolabor then dfhack.run_command_silent('enable', 'autolabor') end
     local P = s.party or {}
-    s.active, s.labors, s.crew, s.mood_line, s.slab_line = false, nil, nil, nil, nil
+    s.active, s.labors, s.crew, s.mood_line, s.slab_line, s.care_line = false, nil, nil, nil, nil, nil
     s.last = {ended = now_abs(), people = back, why = why, days = s.days, started = P.started, title = s.title,
         drunk = P.drinks0 and math.max(0, P.drinks0 - drinks()) or nil, eaten = P.meals0 and math.max(0, P.meals0 - meals()) or nil,
         nshows = P.nshows, shows = P.shows, peak = P.peak}
@@ -300,6 +300,75 @@ function slab_needs()
     end
     return want, n
 end
+-- ...and the wounded (run 121: a 28-day Spring Break parked every labor
+-- while 14 wounded lay in bed: 15 GiveWater and 7 DiagnosePatient jobs sat
+-- unworked and 16 citizens went thirsty or hungry). While anyone is a patient,
+-- the dwarves who had the care labors before the holiday keep them: giving
+-- water and food (FEED_WATER_CIVILIANS), carrying the wounded to bed
+-- (RECOVER_WOUNDED), and the doctors' labors, best-skilled first. Patients
+-- themselves never count as crew.
+local CARE_LABORS = {
+    FEED_WATER_CIVILIANS = false, RECOVER_WOUNDED = false,
+    DIAGNOSE = 'DIAGNOSE', SURGERY = 'SURGERY', BONE_SETTING = 'SET_BONE',
+    SUTURING = 'SUTURE', DRESSING_WOUNDS = 'DRESS_WOUNDS',
+}
+function care_needs()
+    local want, n, pat = {}, 0, {}
+    local okr, hw = pcall(reqscript, 'dfai-hospital-water')
+    if not okr or not hw.is_patient then return want, 0, pat end
+    for _, u in ipairs(dfhack.units.getCitizens(true)) do
+        local ok, p = pcall(hw.is_patient, u)
+        if ok and p then n = n + 1 pat[tostring(u.id)] = true end
+    end
+    if n > 0 then
+        for l, sk in pairs(CARE_LABORS) do
+            if df.unit_labor[l] then
+                -- one carer per two patients for water, food and carrying; doctors 3
+                want[df.unit_labor[l]] = {skill = sk and df.job_skill[sk] or nil,
+                    n = sk and PER_LABOR or math.min(10, math.max(PER_LABOR, (n + 1) // 2))}
+            end
+        end
+    end
+    return want, n, pat
+end
+local function add_care_crew(s, crew)
+    local cwant, npat, pat = care_needs()
+    local ncare = {}
+    for labor, w in pairs(cwant) do
+        local cands = {}
+        for id, on in pairs(s.labors or {}) do
+            local u = not pat[id] and df.unit.find(tonumber(id))
+            if u and not dfhack.units.isDead(u) and u.mood == -1 then
+                for _, i in ipairs(on) do
+                    if i == labor then
+                        cands[#cands + 1] = {id = id, sk = w.skill and dfhack.units.getEffectiveSkill(u, w.skill) or 0}
+                        break
+                    end
+                end
+            end
+        end
+        table.sort(cands, function(a, b) if a.sk ~= b.sk then return a.sk > b.sk end return a.id < b.id end)
+        for k = 1, math.min(w.n, #cands) do
+            local id = cands[k].id
+            crew[id] = crew[id] or {}
+            table.insert(crew[id], labor)
+            ncare[id] = true
+        end
+    end
+    local nc = 0
+    for _ in pairs(ncare) do nc = nc + 1 end
+    local had = s.care_line ~= nil
+    if npat > 0 and nc > 0 then
+        s.care_line = {patients = npat, crew = nc}
+        if not had then
+            announce(('%d wounded dwarf%s in bed: %d dwarves leave the party to tend them.'):format(npat, npat == 1 and '' or 's', nc))
+        end
+    else
+        s.care_line = nil
+        if had then announce('The wounded are cared for. The nurses go back to the party.') end
+    end
+end
+
 function update_mood_crew(s)
     local want, who, items = mood_needs()
     local okw, swant, nslab = pcall(slab_needs)
@@ -356,6 +425,9 @@ function update_mood_crew(s)
         if s.mood_line then announce('The moody dwarf has everything. The helpers go back to the party.') end
         s.mood_line = nil
     end
+    local okc, err = pcall(add_care_crew, s, crew)
+    if not okc then s.care_err = tostring(err) end
+    s.crew = crew
     return crew
 end
 
@@ -471,6 +543,7 @@ function report()
         r.on_guard = sq
         r.mood = s.mood_line
         r.slabs = s.slab_line
+        r.care = s.care_line
     elseif s.last then
         r.last = s.last
     end
@@ -484,7 +557,8 @@ function status()
     local nx = upcoming(1)[1]
     local next_line = nx and ('; next on the calendar: %s, the %s (in %d days)'):format(nx.name, nx.date, nx.in_days) or '; nothing on the calendar'
     if s.active then
-        return ('on holiday%s: %d dwarves partying, %.1f days left'):format(s.title and (' (' .. s.title .. ')') or '', s.people or 0, math.max(0, (s.until_tick - now_abs()) / 1200))
+        local care = s.care_line and ('; %d tending %d wounded'):format(s.care_line.crew or 0, s.care_line.patients or 0) or ''
+        return ('on holiday%s: %d dwarves partying, %.1f days left%s'):format(s.title and (' (' .. s.title .. ')') or '', s.people or 0, math.max(0, (s.until_tick - now_abs()) / 1200), care)
     end
     return 'at work' .. (s.last and (' (last holiday: %d dwarves came back)'):format(s.last.people or 0) or '') .. next_line
 end

@@ -7,6 +7,17 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
+   harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
+   the holiday): 10 SUFFOCATE + 1 STRUCK_DOWN, bodies at 24-31,14-18,77
+   (MeetingHall zone 20157, location 16) and two at 16,19-20,97/120/125;
+   gamelog shows planters, performers, scholars punching, grabbing,
+   biting (~1000 blows in 4000 lines), "is enraged and has been taken off
+   duty" lines, then "found dead". Next: what started it (a tantrum,
+   a drunk brawl, a vampire?) and whether a system of ours put the crowd
+   there (deep camp tavern, holiday parties, hospital steering); count
+   suffocations by wound (throat/lung) and the first attacker's name.
+
 31. **Home caravans arrive with "trade sentiments are terrible" every visit
    (run 112, system not doing its job, NEW, top).** Chantedink gamelog: 30
    "terrible" + 7 "great riches. However ... terrible" arrivals of Ineth
@@ -670,6 +681,22 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Holidays parked the wounded's carers (run 121, system conflict, Lua,
+  DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared
+  every labor, incl. FEED_WATER_CIVILIANS / RECOVER_WOUNDED / the doctors'
+  (0 citizens held the first two, 1 the doctors'), while 14 wounded lay in
+  bed at the deep fort (z77): 15 GiveWater, 7 DiagnosePatient, 4 GiveFood
+  jobs, 0 worked; 16 citizens thirsty/hungry. The holiday ended during the
+  run and the same probe read GiveWater 12/12 worked. Changed
+  (dfai-holiday.lua care_needs/add_care_crew): while anyone is a patient
+  (dfai-hospital-water is_patient), carers who had those labors before the
+  holiday keep them: water/food/carry one per two patients (3..10), each
+  doctor labor 3, best skill first, patients excluded; status line
+  "N tending M wounded", Herald `care`. Dry run on the live fort: 13
+  patients -> 17 carers picked. Verify at the next holiday (Harvest Fest,
+  ~136 game days after 233-128k): `dfai-holiday status` shows the care
+  line and GiveWater/DiagnosePatient jobs get workers while it runs.
 
 - **The surplus mill ground every dimple cup into dye and ate every bag
   (run 119, system conflict; C++ built md5 cbd3c60b with runs 117/118, NOT

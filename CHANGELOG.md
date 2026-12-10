@@ -1,4 +1,6 @@
 # Unreleased
+
+- Holidays: dwarves who give water and food, carry the wounded and doctor them keep those jobs while anyone lies wounded (a 28-day holiday had left 14 patients with nobody to bring them water).
 - The mill no longer grinds every spare dimple cup into dye. Surplus plants were milled with no say in which plant, so one fort piled up over 31,000 units of dye in 6,400 bags while it needed 10, every new bag went straight to the mill, and df-ai kept weaving cloth bags to replace them. Once the fort has its dye, df-ai mills only flour and sugar plants.
 - Goods df-ai sells to a caravan now really belong to the merchants, so they pack them and take them home. Before, every item df-ai traded away stayed behind in the depot for good (one fort had over 2000, mostly totems and meals), the game recorded each visit as the caravan going home with nothing, and df-ai's next trade mistook its own old totems for the caravan's wares. Items left behind that way are handed back to the fort once no caravan is on the map.
 - df-ai mines ore veins again after a fort is reloaded. Its list of the map's veins was only made when it first planned the fort and was never saved, so after the first reload it thought the map held no ore at all: a fort with thousands of iron ore tiles left mined none for decades and its steel orders waited on iron forever.
