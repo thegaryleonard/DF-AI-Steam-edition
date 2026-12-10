@@ -1,4 +1,5 @@
 # Unreleased
+- New read-only helper `dfai-caravan-watch` logs what the game records about each caravan visit (the values it tracks while the caravan is at the depot, and the visit record it keeps when they leave), to find out why the home caravan keeps arriving with "trade sentiments are terrible" although df-ai pays it about three times what it takes.
 - df-ai now orders backpacks, flasks and quivers to cover every soldier who has none (ten at a time), and no longer counts backpacks that belong to a soldier as spare; before, it kept only two spare, and 150 of 177 soldiers had no backpack to carry food.
 - df-ai no longer counts quivers and flasks that belong to a soldier (left in a stockpile while his squad is off duty) as spare, so it orders quivers when crossbowmen have none; before, 21 crossbow soldiers went without a quiver, and so without bolts, while df-ai thought it had 10 spare.
 - The bolt-freeing helper keeps a log of its changes and can list which "Equipment mismatch" cancels followed one of them, to tell its own side effects from the game's.

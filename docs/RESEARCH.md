@@ -154,3 +154,16 @@ facts.
   ~5000 ticks. #6015 (2026-10, open): haulers re-bin single bolts at archery
   ranges; community answer is combine + forbid used ammo. Verified: yes
   (dfai-ammo-unlock).
+- 2026-12-10 (run 112) DF wiki Caravan (v53.17 page), "problems" of a
+  visit that make the parent civ unhappy: never seen again, suffered
+  hardships, seized goods, offended, and "missing goods": the value of the
+  caravan's goods when they left was less than when they arrived. Trading
+  page: "next year's caravan is partly based on the profits from the
+  previous year" [Verify]. https://dwarffortresswiki.org/index.php/Caravan
+  Our data: every MERCHANT history event at Chantedink since 195 has
+  goods_value_initial = what df-ai bought and goods_value_end = 0
+  (df-structures history_event_merchantst; caravan_state has
+  export_value_total = goodsvalue_end, offer_value, mood = tolerance).
+  df-ai barters by flipping trader flags, not via DF's trade screen.
+  Verified on our fort: the event values yes; the cause no
+  (dfai-caravan-watch waits for the next caravan, FIX_PLAN 31).

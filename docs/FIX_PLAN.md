@@ -7,6 +7,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+31. **Home caravans arrive with "trade sentiments are terrible" every visit
+   (run 112, system not doing its job, NEW, top).** Chantedink gamelog: 30
+   "terrible" + 7 "great riches. However ... terrible" arrivals of Ineth
+   Iseth (our civ, The City of Questing), and they come only every 3 game
+   years (trade logs 195, 198 ... 225, 228). The owner's trade rule is that
+   traders leave happy; df-ai gives them ~3x (228: 11633 for 3390). DF's
+   history keeps a MERCHANT event per visit: all 12 since 195 read
+   `goods_value_initial` = exactly the value df-ai bought (it buys ALL their
+   goods: 228 3390, 216 401) and `goods_value_end` = 0, flags none. On DF's
+   books every caravan went home with nothing. Wiki Caravan: a visit where
+   "the value of the caravan's goods when they left was less than when they
+   arrived" (missing goods) makes the civ unhappy. Suspect: df-ai's barter
+   (trade_manager.cpp PerformTradeExclusive) only flips item trader flags and
+   never fills DF's caravan bookkeeping (`caravan_state.export_value_total`
+   = goodsvalue_end, `export_value_personal`, `offer_value`, `mood`), which
+   DF's own trade screen would. Not proven: whether DF fills goods_value_end
+   at departure or only through its trade screen. Built (Lua, read-only,
+   deployed + onMapLoad): `dfai-caravan-watch` logs every change of those
+   fields while a caravan is on the map, then the MERCHANT event DF writes
+   (`dfai-caravan-watch log`, file dfhack-config/dfai-caravan-watch.log;
+   tested on the 228 event). Next caravan ~231-07 (after ~08:00 today).
+   Then: if export_value_total stays 0 after our barter through departure,
+   write it (and offer_value/mood) in trade_manager the way DF's trade does
+   (C++, next swap), and judge by the next MERCHANT event's
+   goods_value_end > 0 and the arrival line after that. Also seen: "the
+   trade depot is not marked as wagon-accessible" (228), so no wagons.
+
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
    `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
@@ -636,57 +663,9 @@ probe that shows it, and what "fixed" looks like.
   (#9557), 15 each (0 such orders before). Lacking at the swap: backpack
   150, flask 95, quiver 21. Waiting: those counts falling over the next
   game months.
-
-- **Crossbowmen with no quiver while df-ai reads 10 spare (run 109, from
-  item 27; C++ built md5 0bea5e36, NOT swapped; window after ~03:32, batch
-  with run 107).** Chantedink 228-380k, squads 35/41/47 in uniform at 34%
-  of month 12: 35 10 of 10 with bolts, 41 5 of 10, 47 2 of 10. Squad 47's
-  8 bolt-less members have NO quiver: `positions[].equipment.quiver` = -1
-  (41: 4 of 10 too), empty pickup lists. Fort-wide 21 crossbow positions
-  have no quiver (13 in uniform now); 42 quivers exist, 39 assigned to
-  squad positions (`plotinfo.equipment.items_assigned[QUIVER]`), and all
-  15 loose ones are assigned (off-duty soldiers' quivers lying in piles),
-  0 loose unassigned. Stocks::is_item_free ignores squad assignment, so
-  `ai report` read "quiver: 10 / 2" and never ordered one (0 MakeQuiver
-  orders). Fix (stocks_find.cpp `is_free_unassigned`): quiver and flask
-  counts skip items in items_assigned. Replica: quiver free 10 -> 0 (orders
-  start), flask 17 -> ~7 (above 2, no orders). Probe after the swap: `ai
-  report` quiver ~0 / 2, MakeQuiver orders appear, then crossbow positions
-  with quiver -1 fall from 21 toward 0 and squad 47's bolt count rises.
-  Run 111: SWAPPED with run 110 (md5 99b168a2): quiver 15 / 2 -> 0 / 10,
-  MakeQuiver order #9557 (15). Waiting on crossbow positions lacking a
-  quiver (21 at the swap).
-
-- **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
-  104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
-  after ~21:21).** `ai report` at 227-110k: "ammo_combat: 25 / 510" and
-  "ammo_training: 25 / 510", while a Lua replica of Stocks::is_item_free
-  counts 12076 metal and 115602 other bolts free in the fort's walk group
-  (1); df-ai.log 226-12..227-03 adds a copper/silver/wooden/bone bolt
-  order every game week or two (#9206..#9249). Cause:
-  find_item_helper_ammo's metal test lambda captured its `metal` argument
-  BY REFERENCE ([&]) and is called long after the function returned, so
-  it read a dead stack byte and matched almost nothing. Fix
-  (stocks_find.cpp): capture by value. Probe after the swap: `ai report`
-  ammo_combat free in the thousands, no new "add_manager_order ... bolts"
-  line in df-ai.log for a game month.
-  Run 106: SWAPPED 21:32 (md5 0ee740ec, relink of the same source).
-  `ai report` a minute later: ammo_combat 12328 / 510, ammo_training
-  117172 / 510 (was 25 / 25): the count half is CONFIRMED. Still waiting:
-  no new bolt order in df-ai.log for a game month (from 227-397k).
-  Run 107 (228-115k): wooden/metal bolt orders stopped (last wooden one
-  227-11-03), but "Make five bone bolts" kept coming every few game days
-  (227-12-10 .. 228-03-28, orders #9321, #9361, #9371). Not the stock
-  goal: Stocks::queue_use(bone) turns surplus bones (ai report bone 1214 /
-  8) into training bolts with no look at the bolt stock (ammo_training
-  117802 / 510, up 630 since run 106). Changed (C++ stocks_queue.cpp,
-  built md5 b1c923b6, NOT swapped; window after ~03:32): that branch
-  leaves the bones while free training ammo is above 4x its need (here
-  2040), reason "training ammo reserve full". Probe after the swap: no
-  "Make five bone bolts" add_manager_order line for a game month.
-  Run 111: SWAPPED 03:37 (md5 99b168a2). Last bone-bolt order line before
-  it 229-09-28 (#9550; 88 such lines in the last 8000 df-ai.log lines).
-  Probe from df-ai.log line 3359506 / date 229-10-16 on.
+  Run 112 (230-44k, ~4 game months on): lacking backpack 123 (150),
+  flask 17 (95), quiver 0 (21). Flasks nearly done; backpacks still
+  falling (orders #9570/#9588 still adding). Keep waiting on backpacks.
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
@@ -1291,6 +1270,15 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Crossbowmen with no quiver while df-ai read 10 spare (run 109 -> swap
+  run 111 -> run 112):** crossbow positions with `equipment.quiver` -1
+  21 -> 0 at 230-44k; in-uniform squads 38/44/50 with bolts 24 of 30 (run
+  108: 17). `ai report` quiver 15 / 2 -> 0 / 10 at the swap.
+- **Bolt orders with ~125000 bolts on the map (runs 104/107 -> swaps 106
+  and 111 -> run 112):** ammo counts 25 -> ~12000 / ~117000; no bolt order
+  line of any kind in df-ai.log from 229-09-28 to 230-02-09 (~4.4 game
+  months; before: a bone-bolt order every few game days, 88 in 8000 lines).
 
 - **dfai-ammo-unlock's edits cancel marksdwarves' pickups (run 105,
   system conflict, Lua deployed 227-~250k).** "Pickup equipment:

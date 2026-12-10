@@ -61,6 +61,8 @@ dfai-gate start
 dfai-stranded start
 # frees squad bolts held by store-squad-equipment jobs nobody works, so marksdwarves fill their quivers
 dfai-ammo-unlock start
+# logs what DF records about each caravan visit (read-only; trade sentiment study)
+dfai-caravan-watch start
 dfai-watchdog start
 dfai-verify start
 dfai-fps start
