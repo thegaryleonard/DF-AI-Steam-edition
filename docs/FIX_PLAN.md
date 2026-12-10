@@ -622,6 +622,8 @@ probe that shows it, and what "fixed" looks like.
   for pickups". Probe: mismatch cancels per gamelog line from byte
   1528522510 (gamelog size at 20:14) - fixed is <= ~3 per 60000 lines,
   with quivers (Waiting item 27's probe) not dropping.
+  Run 106: 2 in 16699 lines (both Planters, ~7 per 60000; was 21), skip
+  branch still unused (0 passes waited): falling, not yet at the target.
 
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
@@ -636,6 +638,10 @@ probe that shows it, and what "fixed" looks like.
   (stocks_find.cpp): capture by value. Probe after the swap: `ai report`
   ammo_combat free in the thousands, no new "add_manager_order ... bolts"
   line in df-ai.log for a game month.
+  Run 106: SWAPPED 21:32 (md5 0ee740ec, relink of the same source).
+  `ai report` a minute later: ammo_combat 12328 / 510, ammo_training
+  117172 / 510 (was 25 / 25): the count half is CONFIRMED. Still waiting:
+  no new bolt order in df-ai.log for a game month (from 227-397k).
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
@@ -697,6 +703,10 @@ probe that shows it, and what "fixed" looks like.
   replica: squads 38 (2 of 9) and 44 (1 of 9) read false, 35/41/47/50 true.
   Probe after the swap: no "Ordering squad" for 38/44 while their bolts
   stay locked; the next wildlife order goes to a squad that has bolts.
+  Run 106: squad_has_bolts SWAPPED 21:32 with run 104 (probe still needs a
+  wildlife/flier order). Quivers at 227-397k (month 12, early): 35 9/10,
+  41 5/9, 47 2/9, 38/44/50 0/9 each (off-duty month); ammo-unlock 0
+  freed in 2 passes since the reload.
   NOT fixed: the deadlock itself. Next idea (DFHack issue #4915 research):
   drop the locked stacks from the squad's `ammo.ammunition[i].assigned`,
   `ammo.ammo_items/ammo_units` and the unit's uniform lists (lists must stay
