@@ -370,6 +370,18 @@ probe that shows it, and what "fixed" looks like.
    156a08a). Candidates: dfai-toollabor vs dfai-holiday vs population_labors;
    dfai-guard vs military.cpp; dfai-build vs plan_* for the same ground.
    Keep a "Conflicts found" list at the bottom of this file.
+   Run 120 sweep (df-ai.log last 8000 lines = 229-11..233-01; gamelog last
+   30 MB in 6 slices): top cancels now the owner's keep-10 standing orders
+   (Forge steel breastplate/mail/greaves/helm/gauntlets/leggings/spear/
+   hammer/shield "Needs N steel bars" ~690 + "Forge copper chain: Needs 1
+   copper bars" 127 in the last slice of ~60000 lines; 0 in the first two
+   slices): Daily orders with no input gate (Q11 asked; the owner wants the
+   bars made, so they stay; ore digging comes with the vein fix at the
+   swap, fuel is Q12). df-ai.log: "left fallow" 1596 lines / 76 plots / 3
+   years (<= 17 per plot, change-only log, no burst), "assign bedroom" ~100
+   per militia captain = the Q7 off-map loop re-adding them (DF's, low harm),
+   guild/temple petitions rejected for no planned space ~100 each (noise).
+   No new conflict of ours found.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
    ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
    the bridge gate (done as built, keep), (2) then conflict hunting (item
@@ -684,6 +696,18 @@ probe that shows it, and what "fixed" looks like.
   order never validates while #9979 does, unpin it and drop the pinning
   before the swap. After the swap: the pinned line, 0 MillPlants jobs on
   dimple cups while dye > 10, "Needs empty bag" cancels ~0, empty bags rising.
+  Run 120 (233-01-01): the hand pin WORKS: #9975 (cave wheat 419/175)
+  and the control #9979 both ran to completion and left the order list;
+  dwarven wheat (cave wheat) flour now 105 units, sugar 35. The unpinned
+  orders since (#10007, #10018) still grind dimple cups (2 of 4 live mill
+  jobs hold a dimple cup; dimple dye 31611); empty bags 20 of 6683. Also
+  found: 0 free dimple cup seeds while 198 tiles in spring and 198 in
+  winter are dimple (cloth plots: thread OR dye plants once the first plot
+  has its thread crop). Dimple cups can't be eaten or brewed, so milling
+  is their only seed source; with the fix (no dye milling while dye is
+  stocked) the dimple plots should drift to thread plants as seeds run
+  out. After the swap also check `seed-check.lua`: dimple tiles falling,
+  no "Plant seeds: Needs dimple cup spawn" cancels.
 
 - **df-ai forgot every ore vein after a reload (run 117, system not doing
   its job; owner's Q11 answer "mine and smelt bars if that is needed";
