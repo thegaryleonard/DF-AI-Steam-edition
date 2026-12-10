@@ -668,6 +668,22 @@ probe that shows it, and what "fixed" looks like.
   (`_G.r113w.log`, 1500 passes from 230-201739, gone on reload) logs every
   zone change and every ref lost; read it with
   `lua "for _,l in ipairs(_G.r113w.log) do print(l) end"`.
+  Run 114 answered it: YES. r113w logged alpaca 14959 "left zone 12866
+  (dead=false)" 9 times (231859..308939, every ~9000-10000 ticks), each
+  matching a df-ai move line (07-26, 08-05 ... 10-21), and a 10-tick
+  watcher (r114w) caught it: at 230-345039 the alpaca's job became Rest
+  and its zone ref went -1 in the same tick; 59 ticks later df-ai re-penned
+  it and the Rest job was gone 147 ticks after that. The alpaca carries 2
+  year-old wounds (health flags needs_healthcare rq_dressing rq_cleaning
+  rq_suture rq_setting), so it lies down to rest, DF drops its pen, df-ai
+  re-pens it, being led cancels the rest: all 18 "In Custody" cancels in
+  the last 3 MB of gamelog are this alpaca. Fix 3 (population_pets.cpp,
+  built md5 ef0a040f with fixes 1-2, NOT swapped): an animal whose job is
+  Rest and that isn't starving (hunger_timer < 50000) is left alone, both
+  in the placed-grazer branch and the new-grazer branch; it is re-penned
+  once it gets up. Probe after the swap: alpaca "In Custody" cancels per
+  equal gamelog slice -> ~0, and its move lines stop (or come only after a
+  Rest ends). Whether it ever heals is DF's animal healthcare, not ours.
 
 - **(was Open 30) Soldiers short of backpacks, flasks and quivers, ordered
   two at a time (run 110; C++ built md5 2a7cabd8 with runs 107/109, NOT

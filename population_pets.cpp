@@ -222,6 +222,13 @@ static void fill_indoor_pasture(AI & ai, Population & pop, color_ostream & out)
         ai.debug(out, stl_sprintf("[PASTURE] moved %d animals into the indoor pasture (%d grass tiles, %d grazers)", moved, grass, grazers));
 }
 
+// an animal resting off its wounds (DF's Rest job) that is not starving
+static bool resting_animal(df::unit *u)
+{
+    return u->job.current_job && u->job.current_job->job_type == job_type::Rest &&
+        u->counters2.hunger_timer < 50000;
+}
+
 void Population::update_pets(color_ostream & out)
 {
     ai.plan.update_indoor_pasture(out);
@@ -353,6 +360,19 @@ void Population::update_pets(color_ostream & out)
                 }
                 auto cur = Units::getGeneralRef(u, general_ref_type::BUILDING_CIVZONE_ASSIGNED);
                 auto old_bld = cur ? cur->getBuilding() : nullptr;
+                // A wounded animal that lies down to rest loses its pen
+                // (DF drops the zone ref in the tick its Rest job starts).
+                // Re-penning it at once had DF lead it off, cancelling the
+                // rest ("Rest: In Custody"), so it never healed and did it
+                // again every ~9000 ticks: one alpaca at Chantedink, ~45
+                // moves a year for 4 years (run 114). Leave a resting
+                // animal be; it is re-penned once it gets up, or at once if
+                // it starts to starve.
+                if (resting_animal(u))
+                {
+                    np.erase(u->id);
+                    continue;
+                }
                 if (auto bld = virtual_cast<df::building_civzonest>(ai.plan.getpasture(out, u->id, keep)))
                 {
                     if (bld != old_bld)
@@ -441,7 +461,11 @@ void Population::update_pets(color_ostream & out)
         {
             flags.bits.grazer = 1;
 
-            if (auto bld = virtual_cast<df::building_civzonest>(ai.plan.getpasture(out, u->id)))
+            if (resting_animal(u))
+            {
+                // placed on a later pass, once it is up (see above)
+            }
+            else if (auto bld = virtual_cast<df::building_civzonest>(ai.plan.getpasture(out, u->id)))
             {
                 assign_unit_to_zone(u, bld);
                 // TODO monitor grass levels
