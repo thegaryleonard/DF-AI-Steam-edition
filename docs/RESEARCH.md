@@ -174,3 +174,14 @@ facts.
   only TREE-material, revealed tiles: saplings never count. Verified on our
   fort: yes (49 visible trees, all at z69 in an unconnected cavern; surface
   in the fort's walk group but only saplings left).
+- 2026-12-10 (run 118) DFHack issue #6051 "Caravan omnibus" (ab9rf, from
+  a sweep of DF's caravan code): a caravan's goods are items with the
+  `trader` flag AND an `ENTITY_ITEMOWNER` ref to its civ; ownership queries
+  resolve to the first caravan of that civ; leftover goods after a caravan
+  is finalized are "orphaned" and claimable (acquirecivitem). Native
+  departure tears down all TRADE_AT_DEPOT jobs. https://github.com/DFHack/dfhack/issues/6051
+  Verified on our fort: yes - 2056 items df-ai "sold" (trader flag only,
+  no owner ref) still sat in the depot years later; 110 bought items still
+  carry ref ent 13. Also: the run-112 note "goods_value_initial = what
+  df-ai bought" was a coincidence of 228 (df-ai bought everything); 231
+  traded nothing and still reads initial 2965 = import value, end 0.

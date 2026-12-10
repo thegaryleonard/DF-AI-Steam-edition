@@ -22,6 +22,7 @@
 #include "df/entity_position_assignment.h"
 #include "df/general_ref.h"
 #include "df/general_ref_building_holderst.h"
+#include "df/general_ref_entity_itemownerst.h"
 #include "df/entity_raw.h"
 #include "df/ethic_response.h"
 #include "df/ethic_type.h"
@@ -39,6 +40,7 @@ REQUIRE_GLOBAL(plotinfo);
 REQUIRE_GLOBAL(world);
 
 static df::building_tradedepotst *find_ready_depot(AI & ai);
+static void release_orphan_trade_goods(color_ostream & out, AI & ai);
 
 void Population::update_trading(color_ostream & out)
 {
@@ -52,6 +54,7 @@ void Population::update_trading(color_ostream & out)
     if (!any_traders)
     {
         did_trade = false;
+        release_orphan_trade_goods(out, ai);
     }
 
     if (set_up_trading(out, any_traders))
@@ -460,18 +463,107 @@ static int32_t perceived_value(df::item *item, df::caravan_state *caravan)
     return value;
 }
 
-static void set_trader_flag_recursive(df::item *item, bool trader)
+// Caravan goods are items with the trader flag AND an ENTITY_ITEMOWNER ref
+// to the caravan's civ (DFHack #6051). Flipping only the flag (as df-ai once
+// did) left every item we sold ownerless: the merchants never packed it, it
+// sat in the depot for good (Chantedink 232: 2056 such items, all ours), and
+// DF's books showed every visit leaving with nothing.
+static void set_item_owner_entity(df::item *item, int32_t entity_id)
+{
+    for (auto it = item->general_refs.begin(); it != item->general_refs.end(); )
+    {
+        if ((*it)->getType() == general_ref_type::ENTITY_ITEMOWNER)
+        {
+            delete *it;
+            it = item->general_refs.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+    if (entity_id >= 0)
+    {
+        auto ref = df::allocate<df::general_ref_entity_itemownerst>();
+        ref->entity_id = entity_id;
+        item->general_refs.push_back(ref);
+    }
+}
+
+static bool has_item_owner_entity(df::item *item)
+{
+    for (auto ref : item->general_refs)
+    {
+        if (ref->getType() == general_ref_type::ENTITY_ITEMOWNER)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void set_trader_flag_recursive(df::item *item, bool trader, int32_t entity_id)
 {
     item->flags.bits.trader = trader;
     if (!trader)
     {
         item->flags.bits.foreign = true;
     }
+    set_item_owner_entity(item, trader ? entity_id : -1);
     std::vector<df::item *> contents;
     Items::getContainedItems(item, &contents);
     for (auto c : contents)
     {
-        set_trader_flag_recursive(c, trader);
+        set_trader_flag_recursive(c, trader, entity_id);
+    }
+}
+
+// Our own items that were "sold" without an owner ref and left behind when
+// the caravan went home. With no caravan on the map nobody can own them, so
+// hand them back to the fort. Items that still name a civ as owner are left
+// alone (claiming those is a separate repair, DFHack #6051).
+static size_t release_orphan_trade_goods_in(df::item *item)
+{
+    size_t n = 0;
+    if (item->flags.bits.trader && !has_item_owner_entity(item))
+    {
+        item->flags.bits.trader = false;
+        n++;
+    }
+    std::vector<df::item *> contents;
+    Items::getContainedItems(item, &contents);
+    for (auto c : contents)
+    {
+        n += release_orphan_trade_goods_in(c);
+    }
+    return n;
+}
+
+static void release_orphan_trade_goods(color_ostream & out, AI & ai)
+{
+    if (!plotinfo->caravans.empty())
+    {
+        return;
+    }
+    size_t released = 0, kept = 0;
+    for (auto bld : world->buildings.other.TRADE_DEPOT)
+    {
+        for (auto bi : bld->contained_items)
+        {
+            if (!bi->item || bi->item->flags.bits.in_job)
+            {
+                continue;
+            }
+            released += release_orphan_trade_goods_in(bi->item);
+            if (bi->item->flags.bits.trader)
+            {
+                kept++;
+            }
+        }
+    }
+    if (released)
+    {
+        ai.debug(out, stl_sprintf("[trade] Released %zu of our own items left in the depot by a past barter (no caravan owned them); %zu caravan-owned items left alone.", released, kept));
     }
 }
 
@@ -904,11 +996,11 @@ void PerformTradeExclusive::Run(color_ostream & out)
 
     for (auto item : bought)
     {
-        set_trader_flag_recursive(item, false);
+        set_trader_flag_recursive(item, false, -1);
     }
     for (auto & g : offer)
     {
-        set_trader_flag_recursive(g.item, true);
+        set_trader_flag_recursive(g.item, true, caravan->entity);
     }
 
     // Verify that the goods changed sides.

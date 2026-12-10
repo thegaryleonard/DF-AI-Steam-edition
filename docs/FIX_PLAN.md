@@ -36,6 +36,26 @@ probe that shows it, and what "fixed" looks like.
    (C++, next swap), and judge by the next MERCHANT event's
    goods_value_end > 0 and the arrival line after that. Also seen: "the
    trade depot is not marked as wagon-accessible" (228), so no wagons.
+   Run 118: caravan 13 left at 231-245344 (state 2 -> 4, then gone);
+   df-ai traded NOTHING this time ("Nothing we want and can afford" over
+   1887 "trader goods"), yet the MERCHANT event again reads initial 2965 /
+   end 0, so goods_value_end is not just "what df-ai bought" (old idea
+   wrong; 24 events since 168, only 168/170/191 have end = initial).
+   Found instead: the depot holds 2056 trader-flag items, ALL ours (1425
+   totems, 420 prepared meals, 80 barrels, 64 tools ...; value 176k), none
+   with an ENTITY_ITEMOWNER ref, ages up to 6 years: every item df-ai ever
+   "sold" stayed behind. Caravan goods are trader flag + ENTITY_ITEMOWNER
+   ref to the civ (DFHack #6051; our 110 bought items still carry ref ent 13).
+   df-ai flipped only the flag, so the merchants never owned or packed what
+   we gave, and df-ai's next barter scanned its own old totems as the
+   caravan's goods. Changed (C++ trade_manager.cpp: sold items get the
+   caravan civ's owner ref, bought items lose it; with no caravan on the
+   map, ownerless trader-flag items in depots go back to the fort, logged
+   "[trade] Released N of our own items"), built md5 892a2405 with run
+   117, NOT swapped (window ~15:38). Verify after the swap: the release
+   line, depot trader-flag items 2056 -> ~0; at the next home caravan
+   (~234): sold items carry ref ent 13 and leave the map with it, the
+   MERCHANT event's goods_value_end, and the arrival line after.
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
