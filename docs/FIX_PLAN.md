@@ -639,6 +639,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **df-ai forgot every ore vein after a reload (run 117, system not doing
+  its job; owner's Q11 answer "mine and smelt bars if that is needed";
+  C++ built md5 6b9dbdb9, NOT swapped: window after ~15:38).** Found:
+  Chantedink has 2 free reachable iron ore boulders (limonite) and 1 pig
+  iron bar, while a budgeted block_events scan counts thousands of iron
+  ore vein tiles still in rock (magnetite ~3700 at z150-159, ~2400 at
+  z170-179; hematite ~1800 at z160-169; limonite ~1600 at z150-159). The
+  last `dig_vein` line in df-ai.log for this fort is 171-02 (fort planned
+  168). Cause: `Plan::map_veins` is filled only by the first planning pass
+  (plan_setup.cpp) and is not in df-ai-plan.dat, so after every reload
+  `dig_vein`/`can_dig_vein` saw no veins and may_forge_bars never mined.
+  Fix: Plan::load re-lists the veins (counting only vein tiles still in
+  rock) and sorts them nearest-first (`Plan::sort_map_veins`, shared with
+  setup); logs "[Plan] mineral veins after load: N kinds in M blocks".
+  Smelting itself stays with the owner's standing orders (manager orders:
+  smelt each ore at >= 5 boulders, >= 100 coal bars, <= 10 bars). Probe
+  after the swap: the load line, then `dig_vein MAGNETITE|HEMATITE|LIMONITE`
+  lines and Dig jobs on iron ore tiles, iron ore boulders > 2, then iron
+  bars > 0 and the held steel order #9651 released. Watch fuel: 102
+  charcoal bars, no wood in reach and no coal veins, so the 100-coal gate
+  lets only ~2 smelts through (see RALPH Q12).
+
 - **Metal-bar orders posted jobs with the bars gone (run 115, system not
   doing its job; C++ built md5 2a84560f with runs 113/114, NOT swapped:
   window after ~09:37; hand hold applied live at 231-~70k, gamelog byte

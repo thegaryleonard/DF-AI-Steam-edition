@@ -436,13 +436,59 @@ command_result Plan::list_map_veins(color_ostream &)
                 {
                     if (auto vein = virtual_cast<df::block_square_event_mineralst>(event))
                     {
-                        map_veins[vein->inorganic_mat].push_back(std::make_pair(block->map_pos, count_tile_bitmask(vein->tile_bitmask)));
+                        // Count only the vein tiles still in the rock: this
+                        // list is rebuilt after every reload of a fort, when
+                        // much of a vein may be mined out already.
+                        int32_t left = 0;
+                        for (int16_t dx = 0; dx < 16; dx++)
+                        {
+                            for (int16_t dy = 0; dy < 16; dy++)
+                            {
+                                if (!vein->getassignment(dx, dy))
+                                    continue;
+                                df::tiletype tt = block->tiletype[dx][dy];
+                                if (ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, tt)) == tiletype_shape_basic::Wall &&
+                                    ENUM_ATTR(tiletype, material, tt) == tiletype_material::MINERAL)
+                                {
+                                    left++;
+                                }
+                            }
+                        }
+                        if (left > 0)
+                        {
+                            map_veins[vein->inorganic_mat].push_back(std::make_pair(block->map_pos, left));
+                        }
                     }
                 }
             }
         }
     }
     return CR_OK;
+}
+
+// nearest veins first (from the vein shaft, else the fort entrance)
+void Plan::sort_map_veins()
+{
+    if (!fort_entrance)
+        return;
+    df::coord mining_basis = fort_entrance->pos();
+    if (auto veinshaft = ai.find_room(room_type::corridor, [](room *r) -> bool { return r->corridor_type == corridor_type::veinshaft; }))
+    {
+        mining_basis = veinshaft->pos();
+    }
+
+    for (auto & vein : map_veins)
+    {
+        std::stable_sort(vein.second.begin(), vein.second.end(), [&](std::pair<df::coord, int32_t> a, std::pair<df::coord, int32_t> b) -> bool
+            {
+                auto dist = [](df::coord c0, df::coord c1) -> int32_t
+                {
+                    df::coord d = df::coord(c0.x * 16, c0.y * 16, c0.z) - c1;
+                    return d.x * d.x + d.y * d.y + d.z * d.z;
+                };
+                return dist(a.first, mining_basis) < dist(b.first, mining_basis);
+            });
+    }
 }
 
 static int32_t mat_index_vein(const df::map_block *block, df::coord t)

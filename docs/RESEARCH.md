@@ -167,3 +167,10 @@ facts.
   df-ai barters by flipping trader flags, not via DF's trade screen.
   Verified on our fort: the event values yes; the cause no
   (dfai-caravan-watch waits for the next caravan, FIX_PLAN 31).
+- 2026-12-10 daily sweep (run 117): newest DFHack is still 53.17-r1
+  (2026-11-09, matches the install); no new DF build to test. DFHack's
+  autochop (plugins/autochop.cpp 53.17) counts a tree as accessible only if
+  a citizen can walk to a tile beside its TRUNK base (canWalkBetween), and
+  only TREE-material, revealed tiles: saplings never count. Verified on our
+  fort: yes (49 visible trees, all at z69 in an unconnected cavern; surface
+  in the fort's walk group but only saplings left).

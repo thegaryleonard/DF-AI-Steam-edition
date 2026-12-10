@@ -37,21 +37,31 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q11** Your keep-10 standing orders went in this morning (another
-  session added them from your own order lists). Some of them have no
-  check for their input: beds, bins, barrels and buckets from wood and
-  charcoal ask for logs, and the steel armour and weapons ask for steel
-  bars. The fort has 0 logs it can reach (every tree left is out of
-  reach) and no steel bars, so in the first ~6000 game-log lines after
-  they went in, dwarves cancelled 49 "Needs logs" jobs (beds, bins,
-  charcoal) and at least 14 "Needs
-  steel bars" jobs. Your own splint, crutch and ash orders already wait
-  for 50 logs. Should I: (a) give the wood ones the same "only with 50
-  logs" check and the steel gear "only with 5 steel bars", (b) leave your
-  orders exactly as you wrote them, or (c) something else? Meanwhile (b).
+- **Q12** Fuel for smelting. Your smelt orders wait for 100 coal bars; the
+  fort has 102 charcoal, no reachable wood (see Q11) and no coal seams on
+  the map, so once mining restarts about 2 smelts go through and then it
+  stops. Should I: (a) lower the smelt gate (say to 20 coal) so the
+  charcoal on hand gets used, (b) have df-ai build a magma smelter and
+  magma forge down by the magma (no fuel needed, a bigger build), (c) ask
+  caravans for wood/charcoal, or (d) leave it? Meanwhile (d).
   Answer:
 
 ### Answered
+
+- **Q11** (your keep-10 wood and steel orders have no input check: add
+  "only with 50 logs / 5 steel bars" checks?) Answer: i dont understand
+  how trees are out of reach. also, mine and smelt bars if that is needed.
+  via manager orders is best.
+  Run 117: the trees: the surface IS reachable; autochop has cut down every
+  grown tree on it (1630 so far). What grows there now are ~350 saplings
+  (and ~390 dead ones) that aren't trees yet; the only 49 grown trees left
+  are deep in a cavern the fort never connected to. Wood comes back as the
+  saplings grow; your wood orders stay as written. The bars: df-ai is meant
+  to mine ore when it needs metal, but it forgot where the veins are every
+  time the game reloaded, so it hasn't queued a vein since 171 although
+  thousands of iron ore tiles are left near the fort. Fixed (waits for the
+  next plugin swap, after ~15:38); smelting stays with your manager orders.
+  Fuel is the next limit (Q12).
 
 - **Q10** (carry the wounded ~90 levels down to the deep hospital beside
   water, closing the dry upper ones?) Answer: close the dry hospital

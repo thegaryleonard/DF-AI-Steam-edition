@@ -828,4 +828,19 @@ void Plan::load(std::istream & in)
         ai.pop.military_min = all["military_min"].asInt();
         ai.pop.military_max = all["military_max"].asInt();
     }
+
+    // map_veins is not saved and was only filled by the first planning
+    // pass, so after any reload df-ai believed the map held no ore and never
+    // queued a vein dig again (Chantedink: no dig_vein since 171 with thousands of
+    // iron ore tiles left, steel orders waiting on iron for years).
+    {
+        std::ostringstream discard;
+        color_ostream_wrapper vout(discard);
+        list_map_veins(vout);
+        sort_map_veins();
+        size_t blocks = 0;
+        for (auto & v : map_veins)
+            blocks += v.second.size();
+        ai.debug(vout, stl_sprintf("[Plan] mineral veins after load: %d kinds in %d blocks", int(map_veins.size()), int(blocks)));
+    }
 }
