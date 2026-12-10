@@ -624,6 +624,14 @@ probe that shows it, and what "fixed" looks like.
   with quivers (Waiting item 27's probe) not dropping.
   Run 106: 2 in 16699 lines (both Planters, ~7 per 60000; was 21), skip
   branch still unused (0 passes waited): falling, not yet at the target.
+  Run 107 (228-115k): 9 in 42650 lines (~13 per 60000) from byte
+  1528522510, 7 of them in the last 20000 gamelog lines; all 8 cancellers
+  found are crossbow-squad members (35 in uniform; 38/44 off-duty this
+  month, profession read as Planter/Wrestler/Carpenter), so still tied to
+  the squads the unlock edits; skip branch now used (26 passes waited,
+  81 stacks freed in 56 passes). Not at target: next look at whether the
+  off-duty squads' cancels are DF's own month-turn strip (baseline 1-2)
+  or the unlock acting across a month turn.
 
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
@@ -642,6 +650,16 @@ probe that shows it, and what "fixed" looks like.
   `ai report` a minute later: ammo_combat 12328 / 510, ammo_training
   117172 / 510 (was 25 / 25): the count half is CONFIRMED. Still waiting:
   no new bolt order in df-ai.log for a game month (from 227-397k).
+  Run 107 (228-115k): wooden/metal bolt orders stopped (last wooden one
+  227-11-03), but "Make five bone bolts" kept coming every few game days
+  (227-12-10 .. 228-03-28, orders #9321, #9361, #9371). Not the stock
+  goal: Stocks::queue_use(bone) turns surplus bones (ai report bone 1214 /
+  8) into training bolts with no look at the bolt stock (ammo_training
+  117802 / 510, up 630 since run 106). Changed (C++ stocks_queue.cpp,
+  built md5 b1c923b6, NOT swapped; window after ~03:32): that branch
+  leaves the bones while free training ammo is above 4x its need (here
+  2040), reason "training ammo reserve full". Probe after the swap: no
+  "Make five bone bolts" add_manager_order line for a game month.
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
@@ -742,6 +760,12 @@ probe that shows it, and what "fixed" looks like.
   0/3/1; unlock 230 stacks freed in 127 passes. Improving (2 of 60 at
   run 101, 10 of 30 at run 104). Side effect found: Equipment mismatch
   cancels (Waiting item above).
+  Run 107 (228-115k, month 4 at ~44%; 35/41/47 in uniform): in-uniform
+  squads only 4 of 30 with bolts (35: 0, 41: 2, 47: 2), off-duty 38 0,
+  44 4, 50 0; unlock 81 stacks freed in 56 passes since the reload.
+  Worse than run 105 (18 of 30 at 39% of a month): not improving month
+  over month. If month 4's end still reads under 10 of 30, reopen and
+  read squad 35's members' uniform_pickup ammo ids vs in_job again.
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after

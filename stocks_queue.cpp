@@ -1130,6 +1130,18 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
         }
         else
         {
+            // Bones are surplus here, not a bolt shortage: turning them into
+            // training bolts with thousands already free only feeds the pile
+            // (Chantedink 227-228: a bone bolt order every game week with
+            // ~117000 training bolts free). Let the bones wait instead.
+            auto train = count_free.find(stock_item::ammo_training);
+            int32_t train_free = train == count_free.end() ? 0 : train->second;
+            int32_t train_cap = 4 * num_needed(stock_item::ammo_training);
+            if (train_free > train_cap)
+            {
+                reason << "training ammo reserve full (" << train_free << " free, cap " << train_cap << "): leaving the bones";
+                return;
+            }
             tmpl.job_type = job_type::MakeAmmo;
             tmpl.item_subtype = min_subtype_for_item(stock_item::ammo_training);
             tmpl.material_category.bits.bone = 1;
