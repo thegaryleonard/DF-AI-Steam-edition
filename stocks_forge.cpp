@@ -820,6 +820,150 @@ void Stocks::hold_input_orders(color_ostream & out)
         if (released)
             ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need %s: %d in reach again", released, h.what, usable));
     }
+
+    hold_bar_orders(out, fg);
+}
+
+// The metal bars an order's own recipe names: each BAR reagent of a
+// CustomReaction with a fixed metal (steel: iron + pig iron; the alloys),
+// or one bar of the order's metal for an item forged from bars (mat_type 0,
+// an IS_METAL inorganic; smelting and melting make bars, they don't use them).
+static std::vector<int32_t> order_bar_metals(df::manager_order *mo)
+{
+    std::vector<int32_t> metals;
+    if (mo->job_type == job_type::CustomReaction)
+    {
+        for (auto r : world->raws.reactions.reactions)
+        {
+            if (r->code != mo->reaction_name)
+                continue;
+            for (auto rr : r->reagents)
+            {
+                auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+                if (ri && ri->item_type == item_type::BAR && ri->mat_type == 0 && ri->mat_index != -1)
+                    metals.push_back(ri->mat_index);
+            }
+            break;
+        }
+        return metals;
+    }
+    if (mo->job_type == job_type::SmeltOre || mo->job_type == job_type::MeltMetalObject)
+        return metals;
+    if (mo->mat_type != 0 || mo->mat_index < 0)
+        return metals;
+    MaterialInfo mi(mo->mat_type, mo->mat_index);
+    if (mi.isInorganic() && mi.inorganic->material.flags.is_set(material_flags::IS_METAL))
+        metals.push_back(mo->mat_index);
+    return metals;
+}
+
+// Orders whose metal bars are all gone wait like the orders above. A bar
+// that was free when the order was placed is often taken by another forge
+// or reaction job first: Chantedink 230-231 kept a one-time steel order
+// (placed 230-06-08 with an iron bar on hand) whose iron went elsewhere, and
+// DF posted its job for a game year: "Make steel bars: Needs 1 iron bars"
+// 96 times in ~72000 gamelog lines, the fort's top cancel, with 0 iron bars
+// on the map. Same AtLeast hold (all bars of that metal + 1, back to
+// checking), per metal, released oldest order first while free bars of
+// that metal in reach last. may_forge_bars still sees the held order as
+// "already smelting", so it is not placed twice.
+void Stocks::hold_bar_orders(color_ostream & out, uint16_t fg)
+{
+    std::map<int32_t, int32_t> total, usable;
+    for (auto i : world->items.other[items_other_id::BAR])
+    {
+        if (i->getMaterial() != 0)
+            continue;
+        int32_t m = i->getMaterialIndex();
+        total[m] += i->getStackSize();
+        if (is_item_free(i) && (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
+            usable[m]++;
+    }
+    std::map<int32_t, int32_t> budget = usable;
+    int32_t held = 0, released = 0;
+    std::set<std::string> held_names;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
+            continue;
+        auto metals = order_bar_metals(mo);
+        if (metals.empty())
+            continue;
+        // the first metal this order can't have (the oldest orders take
+        // the free bars first)
+        int32_t short_of = -1;
+        for (auto m : metals)
+        {
+            if (budget[m] <= 0)
+            {
+                short_of = m;
+                break;
+            }
+        }
+        if (short_of == -1)
+        {
+            for (auto m : metals)
+                budget[m] -= std::max(int32_t(1), int32_t(mo->amount_left));
+        }
+        auto is_hold = [](df::manager_order_condition_item *c) -> bool
+        {
+            return c->item_type == item_type::BAR && c->compare_type == logic_condition_type::AtLeast &&
+                c->mat_type == 0 && c->mat_index != -1 && c->reaction_id == -1;
+        };
+        auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold);
+        if (short_of == -1)
+        {
+            if (cond_it != mo->item_conditions.end())
+            {
+                delete *cond_it;
+                mo->item_conditions.erase(cond_it);
+                mo->status.bits.active = false;
+                mo->status.bits.validated = false;
+                released++;
+            }
+            continue;
+        }
+        df::manager_order_condition_item *c;
+        if (cond_it != mo->item_conditions.end())
+        {
+            c = *cond_it;
+        }
+        else
+        {
+            c = df::allocate<df::manager_order_condition_item>();
+            c->compare_type = logic_condition_type::AtLeast;
+            c->item_type = item_type::BAR;
+            c->item_subtype = -1;
+            c->metal_ore = -1;
+            c->min_dimension = -1;
+            c->reaction_id = -1;
+            c->has_tool_use = tool_uses::NONE;
+            c->dye_color = -1;
+            c->compare_val = 0;
+            mo->item_conditions.push_back(c);
+        }
+        int32_t want = total[short_of] + 1;
+        bool stale = c->mat_type != 0 || c->mat_index != short_of || c->compare_val != want;
+        if (stale || mo->status.bits.active)
+        {
+            c->mat_type = 0;
+            c->mat_index = short_of;
+            c->compare_val = want;
+            mo->status.bits.active = false;
+            mo->status.bits.validated = false;
+            held++;
+            held_names.insert(MaterialInfo(0, short_of).toString());
+        }
+    }
+    if (held)
+    {
+        std::string names;
+        for (auto & n : held_names)
+            names += (names.empty() ? "" : ", ") + n;
+        ai.debug(out, stl_sprintf("stocks: held %d order(s) that need metal bars: none free in reach (%s)", held, names.c_str()));
+    }
+    if (released)
+        ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need metal bars: free bars in reach again", released));
 }
 
 // smelt metal ores

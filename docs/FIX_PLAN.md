@@ -636,6 +636,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Metal-bar orders posted jobs with the bars gone (run 115, system not
+  doing its job; C++ built md5 2a84560f with runs 113/114, NOT swapped:
+  window after ~09:37; hand hold applied live at 231-~70k, gamelog byte
+  1550427242).** Top gamelog cancel in the last 6 MB (~72000 lines, 230-08
+  .. 231-03): "Make steel bars: Needs 1 iron bars" 96, every few game days
+  all year. One-time order #9651 STEEL_MAKING (placed by may_forge_bars
+  230-06-08, when an iron bar was free) stayed active with 0 iron bars on
+  the map (1 pig iron); no hold covered metal-bar reagents (the fuel hold
+  only checks coal). Fix (stocks_forge.cpp `hold_bar_orders`, called from
+  hold_input_orders): every one-time order whose recipe names metal bars
+  (a CustomReaction's fixed-metal BAR reagents; a metal item forged from
+  bars) gets an AtLeast BAR <metal> condition at all + 1 and back to
+  checking while no free bar of that metal is in the fort's walk group;
+  released oldest first per metal. Logs "stocks: held N order(s) that need
+  metal bars: none free in reach (iron)" / "released". may_forge_bars still
+  counts a held order as "already smelting", so no duplicate. Live: #9651
+  held by hand (AtLeast iron 1, active false). Probe: "Make steel bars"
+  cancels after gamelog byte 1550427242 ~0; after the swap the held line
+  once and no other metal order left active with 0 free bars of its metal
+  (scratch r115b-style list).
+
 - **Pasture ping-pong and every animal read as an owned pet (run 113,
   system conflict + silent bug; C++ built md5 5861dd22, NOT swapped:
   window after ~09:37).** Chantedink df-ai.log 226-07..230-06: 165
@@ -684,39 +705,6 @@ probe that shows it, and what "fixed" looks like.
   once it gets up. Probe after the swap: alpaca "In Custody" cancels per
   equal gamelog slice -> ~0, and its move lines stop (or come only after a
   Rest ends). Whether it ever heals is DF's animal healthcare, not ours.
-
-- **(was Open 30) Soldiers short of backpacks, flasks and quivers, ordered
-  two at a time (run 110; C++ built md5 2a7cabd8 with runs 107/109, NOT
-  swapped; window after ~03:32).** Chantedink 229-104k: all 18 squads
-  carry food and water (`supplies.carry_food` 2, `carry_water` 2); of 177
-  filled positions 150 have no backpack (`equipment.backpack` -1), 95 no
-  flask, 21 crossbowmen (ammo squads) no quiver. Backpacks: 29, 27 assigned
-  (21 of them in bins), 0 unassigned free, yet `ai report` read "backpack:
-  5 / 2" (same is_item_free bug as run 109). Flasks: 7 loose unassigned
-  (4 empty) that DF has not given to anyone. Leather: 2446 tanned hides, so
-  no leather squeeze (run 109's worry). Fix: backpack count uses
-  is_free_unassigned; num_needed for quiver/backpack/flask = max(2,
-  min(positions lacking, 10)) (`dfai_unfilled_supply`, stocks_equipment.cpp),
-  so orders fill the shortfall 10 at a time. Expected after the swap: ai
-  report backpack ~0 / 10, quiver 0 / 10, flask ~7 / 10; MakeBackpack,
-  MakeQuiver, MakeFlask orders appear. Probe (`r110sh`-style: per squad
-  positions with quiver/backpack/flask -1): lacking backpacks 150 and
-  quivers 21 fall over the following game months. Watch flasks: if new
-  flasks stay loose unassigned like the 7 now, DF's assignment (not our
-  count) is the gap; check `pickup_flags.update` handling then.
-  Run 111: SWAPPED 03:37 (rebuilt md5 99b168a2 = laptop dll, Planning
-  complete 8 unchanged, tick 229-320189 -> 320712, no new crashlog). Acted
-  at once: `ai report` backpack 15 / 2 -> 0 / 10, flask 22 / 2 -> 0 / 10,
-  quiver 15 / 2 -> 0 / 10; df-ai.log 229-10-16 "Make leather backpack"
-  (#9555), "Make three leather waterskins" (#9556), "Make leather quiver"
-  (#9557), 15 each (0 such orders before). Lacking at the swap: backpack
-  150, flask 95, quiver 21. Waiting: those counts falling over the next
-  game months.
-  Run 112 (230-44k, ~4 game months on): lacking backpack 123 (150),
-  flask 17 (95), quiver 0 (21). Flasks nearly done; backpacks still
-  falling (orders #9570/#9588 still adding). Keep waiting on backpacks.
-  Run 113 (230-190k): lacking backpack 65 (123), flask 0, quiver 0.
-  Done when backpacks reach ~0 (or stall: then find what holds them).
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
@@ -1322,6 +1310,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Done
 
+- **Soldiers short of backpacks, flasks and quivers (run 110 -> swap run
+  111 -> run 115):** positions lacking backpack 150 -> 123 -> 65 -> 0,
+  flask 95 -> 0, quiver 21 -> 0 (231-68k).
 - **Crossbowmen with no quiver while df-ai read 10 spare (run 109 -> swap
   run 111 -> run 112):** crossbow positions with `equipment.quiver` -1
   21 -> 0 at 230-44k; in-uniform squads 38/44/50 with bolts 24 of 30 (run

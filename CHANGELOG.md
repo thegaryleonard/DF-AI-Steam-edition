@@ -1,4 +1,5 @@
 # Unreleased
+- Steel, alloy and other metal orders now wait while the fort has no free bars of the metal they need, instead of sending a dwarf to the workshop to give up every few days (a steel order whose iron had gone elsewhere was the fort's most common cancelled job for a whole year).
 - Wounded farm animals that lie down to rest are no longer led straight back to their pasture, which cancelled their rest over and over.
 - Fixed df-ai reading the wrong memory when checking whether an animal is someone's pet (every animal looked like a pet), and pasture moves now judge each pen by the animals the game has in it: an alpaca was put into a pen holding about nine times what its grass could feed. Animals are culled for lack of grass only when they are actually starving.
 - New read-only helper `dfai-caravan-watch` logs what the game records about each caravan visit (the values it tracks while the caravan is at the depot, and the visit record it keeps when they leave), to find out why the home caravan keeps arriving with "trade sentiments are terrible" although df-ai pays it about three times what it takes.

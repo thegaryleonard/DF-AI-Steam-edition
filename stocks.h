@@ -288,6 +288,7 @@ public:
     void queue_use_gems(color_ostream & out, int32_t amount, std::ostream & reason);
     void queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostream & reason);
     void hold_input_orders(color_ostream & out);
+    void hold_bar_orders(color_ostream & out, uint16_t fg);
     void queue_use_raw_coke(color_ostream & out, int32_t amount, std::ostream & reason);
 
     std::set<df::coord, std::function<bool(df::coord, df::coord)>> tree_list();
