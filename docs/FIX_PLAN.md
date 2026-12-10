@@ -659,6 +659,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The surplus mill ground every dimple cup into dye and ate every bag
+  (run 119, system conflict; C++ built md5 cbd3c60b with runs 117/118, NOT
+  swapped: window after ~15:38).** Chantedink 232: 6633 bags, 6605 full,
+  6472 of them holding dimple dye (31427 units; `ai report` dye 31717 / 10)
+  and 64 redroot dye; only 28 empty, 1 free in reach. Cause: WatchStock
+  mill_plant 4 sends every surplus millable plant (5168 free, 4326 of them
+  dye plants: 21282 dimple cup units vs 2118 cave wheat, 1967 sweet pods)
+  to queue_use, whose MillPlants order is unpinned, so DF grinds dimple cups
+  (all 4 live mill jobs); each takes a bag, the bag shortage queue_needs
+  cloth bags ("Make cloth bag" 91 order lines in the last 8000 df-ai.log
+  lines), which the mill takes next. Gamelog last slice: "Mill plants:
+  Needs empty bag" 39 (0 in the 5 slices before), "Store item in bag: Job
+  item misplaced" 30; 1231 seed stacks lie loose. Fix (stocks_queue.cpp
+  best_mill_plant): once dye is stocked the surplus path pins its order to
+  the most plentiful free NON-dye millable plant (none: "have enough dye")
+  and pins older unpinned one-time MillPlants orders to it (log "stocks:
+  mill order #N pinned to X: N dye on hand"); the dye / dye_seeds need
+  path pins to a dye plant. Live test: order #9975 pinned by hand to cave
+  wheat (419/175) at 232-270160; #9979 (unpinned, df-ai's, 27) left as the
+  control; at 232-278010 neither validated yet. Probe: #9975 validated and
+  a MillPlants job with mat 419/175 worked, wheat flour bags 3 -> more
+  (scratch r119m.lua lists mill jobs and free mill plants); if a pinned
+  order never validates while #9979 does, unpin it and drop the pinning
+  before the swap. After the swap: the pinned line, 0 MillPlants jobs on
+  dimple cups while dye > 10, "Needs empty bag" cancels ~0, empty bags rising.
+
 - **df-ai forgot every ore vein after a reload (run 117, system not doing
   its job; owner's Q11 answer "mine and smelt bars if that is needed";
   C++ built md5 6b9dbdb9, NOT swapped: window after ~15:38).** Found:
@@ -710,56 +736,6 @@ probe that shows it, and what "fixed" looks like.
   "held" line yet: the hand hold already matches what the code writes, so
   it logs nothing. Next: the line on the first NEW short order, and a
   release when iron comes back.
-
-- **Pasture ping-pong and every animal read as an owned pet (run 113,
-  system conflict + silent bug; C++ SWAPPED run 116 at 09:38, 231-08-02,
-  df-ai.log line 3365473; baseline "Rest: In Custody" 9 in the 5960
-  gamelog lines before).** Chantedink df-ai.log 226-07..230-06: 165
-  "ALPACA moved to a pasture with grass to spare" (4 alpacas, ~45 a
-  year) + RABBIT 52, GOAT 18, CAVY 13; gamelog last 20 MB: 115 "Stray
-  Alpaca (Tame) cancels Rest: In Custody" (the top gamelog cancel after
-  auto_loom). Watched live (zone-change watcher, 100 ticks): alpaca 14959
-  12867 (9x9, load 80/81) -> 12866 (11x11, load 1132 of 121, 36 cattle)
-  at 230-196624, and back 386 ticks later (log 06-24:0985, 06-25:0035).
-  The zone test (getpasture branch 1) can't pick a pen at -1011 free, so
-  the way in is the room search, which counts the df-ai ROOM's users list
-  (pasture_area - pasture_load), not the game zone (same class as run 81).
-  Fix 1 (plan_assign.cpp): the room search judges a room with a Pen zone
-  by zone_free. Second find: `u->relationship_ids[unit_relationship_type::
-  Pet]` is index 51 of a 9-slot array (PetOwner = 0): it read
-  `unit.job.random_appearance_number` (random, never -1), so every animal
-  counted as an owned pet: the no-grass cull, the new-grazer no-pasture
-  cull and the "need bones" slaughter never ran. Fix 2 (population_pets,
-  stocks_queue): PetOwner; and the two grass culls need a STARVING animal
-  (hunger_timer >= 50000) since the grass formula overstates need in DF 53
-  (pen 12866's cattle hunger avg 9331 vs 5500-8400 in the others, 0
-  starved in the log tail), so fixing the index culls no fed animal. The
-  move log line now names unit, zone from -> to and free there. Probe after
-  the swap: ALPACA/other move lines per game month (now ~4/month alpaca)
-  and the moved ids (a repeat id = still ping-pong); "Rest: In Custody"
-  by tame animals per equal gamelog slice; 0 "no pasture has grass" /
-  "(no pasture)" / "(need bones)" slaughter lines while hunger stays
-  below 50000. Open question the swap log answers: did the alpaca LOSE its
-  zone ref first (`zone -1 ->` in the new line)? A 20-tick watcher
-  (`_G.r113w.log`, 1500 passes from 230-201739, gone on reload) logs every
-  zone change and every ref lost; read it with
-  `lua "for _,l in ipairs(_G.r113w.log) do print(l) end"`.
-  Run 114 answered it: YES. r113w logged alpaca 14959 "left zone 12866
-  (dead=false)" 9 times (231859..308939, every ~9000-10000 ticks), each
-  matching a df-ai move line (07-26, 08-05 ... 10-21), and a 10-tick
-  watcher (r114w) caught it: at 230-345039 the alpaca's job became Rest
-  and its zone ref went -1 in the same tick; 59 ticks later df-ai re-penned
-  it and the Rest job was gone 147 ticks after that. The alpaca carries 2
-  year-old wounds (health flags needs_healthcare rq_dressing rq_cleaning
-  rq_suture rq_setting), so it lies down to rest, DF drops its pen, df-ai
-  re-pens it, being led cancels the rest: all 18 "In Custody" cancels in
-  the last 3 MB of gamelog are this alpaca. Fix 3 (population_pets.cpp,
-  built md5 ef0a040f with fixes 1-2, NOT swapped): an animal whose job is
-  Rest and that isn't starving (hunger_timer < 50000) is left alone, both
-  in the placed-grazer branch and the new-grazer branch; it is re-penned
-  once it gets up. Probe after the swap: alpaca "In Custody" cancels per
-  equal gamelog slice -> ~0, and its move lines stop (or come only after a
-  Rest ends). Whether it ever heals is DF's animal healthcare, not ours.
 
 - **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
@@ -1365,6 +1341,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Done
 
+- **Pasture ping-pong and every animal read as an owned pet (runs 113/114
+  -> swap run 116 -> run 119):** "Rest: In Custody" cancels per ~60000
+  gamelog lines 29 / 25 / 33 / 31 before the swap, 15 in the swap's slice,
+  0 in the last 59786 lines (all were the wounded alpaca 14959). 0 "no
+  pasture has grass" / "(no pasture)" / "(need bones)" slaughter lines.
+  Pen moves after the swap ~5 a game month (goats, rabbits; one rabbit moved
+  back 36 days later): watch only, reopen if an id repeats within days.
 - **Soldiers short of backpacks, flasks and quivers (run 110 -> swap run
   111 -> run 115):** positions lacking backpack 150 -> 123 -> 65 -> 0,
   flask 95 -> 0, quiver 21 -> 0 (231-68k).

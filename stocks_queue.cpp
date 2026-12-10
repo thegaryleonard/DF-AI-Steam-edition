@@ -138,6 +138,41 @@ public:
     }
 };
 
+// The most plentiful free millable plant whose mill product is a dye (dye =
+// true) or isn't (dye = false). Returns its plant index (-1 if none), with
+// its basic material type in 'type' and the free units in 'count'. A
+// MillPlants order pinned to (type, index) mills only that plant (tested at
+// Chantedink 232: an order pinned to cave wheat made dwarven wheat flour); an
+// unpinned one mills whatever DF finds first.
+static int32_t best_mill_plant(const std::map<int32_t, int16_t> & mill_plants, const std::map<int32_t, int16_t> & dye_plants, bool dye, int16_t & type, int32_t & count)
+{
+    std::map<int32_t, int32_t> have;
+    for (auto i : world->items.other[items_other_id::PLANT])
+    {
+        int32_t idx = i->getMaterialIndex();
+        auto m = mill_plants.find(idx);
+        if (m == mill_plants.end() || m->second != i->getMaterial())
+            continue;
+        if ((dye_plants.count(idx) != 0) != dye)
+            continue;
+        if (!Stocks::is_item_free(i))
+            continue;
+        have[idx] += i->getStackSize();
+    }
+    int32_t best = -1;
+    count = 0;
+    for (auto & h : have)
+    {
+        if (h.second > count)
+        {
+            best = h.first;
+            count = h.second;
+        }
+    }
+    type = best >= 0 ? mill_plants.at(best) : -1;
+    return best;
+}
+
 // make it so the stocks of 'what' rises by 'amount'
 void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amount, std::ostream & reason)
 {
@@ -550,17 +585,20 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         break;
     }
     case stock_item::dye:
-    {
-        tmpl.job_type = job_type::MillPlants;
-        input.push_back(stock_item::dye_plant);
-        input.push_back(stock_item::bag);
-        break;
-    }
     case stock_item::dye_seeds:
     {
         tmpl.job_type = job_type::MillPlants;
         input.push_back(stock_item::dye_plant);
         input.push_back(stock_item::bag);
+        // mill a DYE plant: unpinned, DF may grind the fort's wheat instead
+        int16_t mt = -1;
+        int32_t have = 0;
+        int32_t pid = best_mill_plant(mill_plants, dye_plants, true, mt, have);
+        if (pid >= 0)
+        {
+            tmpl.mat_type = mt;
+            tmpl.mat_index = pid;
+        }
         break;
     }
     case stock_item::flask:
@@ -1277,6 +1315,42 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
         tmpl.job_type = job_type::MillPlants;
         may_rot();
         input.push_back(stock_item::bag);
+        // Dye plants (dimple cups, redroots) mill only into dye, and an
+        // unpinned order mills whatever DF finds first. With dye plants
+        // most of the surplus, this buried Chantedink in dye: 6472 bags
+        // held 31427 dye (need 10), every new bag went straight into the
+        // mill ("Mill plants: Needs empty bag"), and the bag shortage made
+        // df-ai weave cloth bags to feed it. Once dye is stocked, the
+        // surplus path mills only a plant whose flour/sugar isn't a dye,
+        // pinned to the most plentiful one, and pins older unpinned
+        // one-time mill orders to it too.
+        if (!need_more(stock_item::dye))
+        {
+            int16_t mt = -1;
+            int32_t have = 0;
+            int32_t pid = best_mill_plant(mill_plants, dye_plants, false, mt, have);
+            if (pid < 0)
+            {
+                reason << "have enough dye (" << count_free.at(stock_item::dye) << "): no other millable plant";
+                return;
+            }
+            tmpl.mat_type = mt;
+            tmpl.mat_index = pid;
+            amount = std::min(amount, have);
+            for (auto mo : world->manager_orders.all)
+            {
+                if (mo->job_type == job_type::MillPlants && mo->frequency == workquota_frequency_type::OneTime &&
+                    mo->amount_left > 0 && mo->mat_type == -1)
+                {
+                    mo->mat_type = mt;
+                    mo->mat_index = pid;
+                    mo->status.bits.validated = false;
+                    mo->status.bits.active = false;
+                    reason << "pinned mill order " << mo->id << " to " << world->raws.plants.all[pid]->id << " (enough dye); ";
+                    ai.debug(out, stl_sprintf("stocks: mill order #%d pinned to %s: %d dye on hand", mo->id, world->raws.plants.all[pid]->id.c_str(), count_free.at(stock_item::dye)));
+                }
+            }
+        }
         break;
     }
     case stock_item::raw_coke:
