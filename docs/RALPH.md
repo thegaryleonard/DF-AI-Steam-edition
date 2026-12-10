@@ -37,7 +37,19 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q11** Your keep-10 standing orders went in this morning (another
+  session added them from your own order lists). Some of them have no
+  check for their input: beds, bins, barrels and buckets from wood and
+  charcoal ask for logs, and the steel armour and weapons ask for steel
+  bars. The fort has 0 logs it can reach (every tree left is out of
+  reach) and no steel bars, so in the first ~6000 game-log lines after
+  they went in, dwarves cancelled 49 "Needs logs" jobs (beds, bins,
+  charcoal) and at least 14 "Needs
+  steel bars" jobs. Your own splint, crutch and ash orders already wait
+  for 50 logs. Should I: (a) give the wood ones the same "only with 50
+  logs" check and the steel gear "only with 5 steel bars", (b) leave your
+  orders exactly as you wrote them, or (c) something else? Meanwhile (b).
+  Answer:
 
 ### Answered
 

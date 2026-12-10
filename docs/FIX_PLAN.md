@@ -28,6 +28,9 @@ probe that shows it, and what "fixed" looks like.
    fields while a caravan is on the map, then the MERCHANT event DF writes
    (`dfai-caravan-watch log`, file dfhack-config/dfai-caravan-watch.log;
    tested on the 228 event). Next caravan ~231-07 (after ~08:00 today).
+   Run 116: it is HERE: caravan 13 from The City of Questing logged
+   from 231-225200 (state 2, import 2965, export_total 0, mood 50), broker
+   en route at 231-08-02. Read `dfai-caravan-watch log` after it leaves.
    Then: if export_value_total stays 0 after our barter through departure,
    write it (and offer_value/mood) in trade_manager the way DF's trade does
    (C++, next swap), and judge by the next MERCHANT event's
@@ -656,10 +659,20 @@ probe that shows it, and what "fixed" looks like.
   cancels after gamelog byte 1550427242 ~0; after the swap the held line
   once and no other metal order left active with 0 free bars of its metal
   (scratch r115b-style list).
+  Run 116: SWAPPED 09:38 (dll md5 2f46cdee, laptop matches, Planning
+  complete 8 unchanged, no crashlog). 0 "Make steel bars" cancels in 5960
+  gamelog lines after the hand hold. After the swap #9651 stays held
+  (AtLeast IRON 1, active false; 0 iron bars on the map) and no other
+  one-time metal order is active without its bars (free: lead 152,
+  platinum 48, bismuth 16, nickel 6, gold 6, silver 5, steel 1). No
+  "held" line yet: the hand hold already matches what the code writes, so
+  it logs nothing. Next: the line on the first NEW short order, and a
+  release when iron comes back.
 
 - **Pasture ping-pong and every animal read as an owned pet (run 113,
-  system conflict + silent bug; C++ built md5 5861dd22, NOT swapped:
-  window after ~09:37).** Chantedink df-ai.log 226-07..230-06: 165
+  system conflict + silent bug; C++ SWAPPED run 116 at 09:38, 231-08-02,
+  df-ai.log line 3365473; baseline "Rest: In Custody" 9 in the 5960
+  gamelog lines before).** Chantedink df-ai.log 226-07..230-06: 165
   "ALPACA moved to a pasture with grass to spare" (4 alpacas, ~45 a
   year) + RABBIT 52, GOAT 18, CAVY 13; gamelog last 20 MB: 115 "Stray
   Alpaca (Tame) cancels Rest: In Custody" (the top gamelog cancel after
