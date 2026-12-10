@@ -9,14 +9,22 @@
 -- squad's assignment (and its pairing) and the job is removed; DF then
 -- assigns free stacks, which the soldiers pick up (run 103: squad 35 went
 -- from 0 to 7 of 10 quivers filled in ~6000 ticks).
+-- Editing a squad's ammo lists makes DF re-pair its stacks, and a member
+-- already walking to pick up gear then cancels with "Equipment mismatch"
+-- (run 105: ~1 a year before this script, ~22 in its first game year, all
+-- by marksdwarves of the squads it edits). So a squad with a member on a
+-- PickupEquipment job is left for a later pass (at most MAX_DEFER passes).
 --   dfai-ammo-unlock start | stop | status
 --@module = true
 
 local repeatUtil = require('repeat-util')
 local KEY = 'dfai-ammo-unlock'
 local WAIT = 1200 -- ticks a store job must sit workerless before we act
+local MAX_DEFER = 6 -- passes a squad may wait for its members' pickups
 
 state = state or {seen = {}, freed = 0, passes = 0, last = 'not run yet'}
+state.defer = state.defer or {}
+state.deferred = state.deferred or 0
 
 local function erase_val(vec, id)
     for i = #vec - 1, 0, -1 do
@@ -40,6 +48,23 @@ local function squad_units(sq)
         if u then t[#t + 1] = u end
     end
     return t
+end
+
+local function picking_up(units)
+    for _, u in ipairs(units) do
+        local j = u.job.current_job
+        if j and j.job_type == df.job_type.PickupEquipment then return true end
+    end
+    return false
+end
+
+local function squad_has_held(sq, held)
+    for _, spec in ipairs(sq.ammo.ammunition) do
+        for _, id in ipairs(spec.assigned) do
+            if held[id] then return true end
+        end
+    end
+    return false
 end
 
 local function tick()
@@ -68,8 +93,17 @@ local function tick()
         local freed, squads = 0, 0
         local gid = df.global.plotinfo.group_id
         for _, sq in ipairs(df.global.world.squads.all) do
-            if sq.entity_id == gid and #sq.ammo.ammunition > 0 and in_uniform(sq) then
-                local units, n = nil, 0
+            local go = sq.entity_id == gid and #sq.ammo.ammunition > 0 and in_uniform(sq)
+                and squad_has_held(sq, held)
+            local units = go and squad_units(sq) or nil
+            if go and picking_up(units) and (state.defer[sq.id] or 0) < MAX_DEFER then
+                state.defer[sq.id] = (state.defer[sq.id] or 0) + 1
+                state.deferred = state.deferred + 1
+                go = false
+            end
+            if go then
+                state.defer[sq.id] = nil
+                local n = 0
                 for _, spec in ipairs(sq.ammo.ammunition) do
                     local a = spec.assigned
                     for i = #a - 1, 0, -1 do
@@ -81,7 +115,6 @@ local function tick()
                             for k = #ai - 1, 0, -1 do
                                 if ai[k] == id then ai:erase(k); au:erase(k) end
                             end
-                            units = units or squad_units(sq)
                             for _, u in ipairs(units) do
                                 erase_val(u.uniform.uniform_pickup, id)
                                 for _, v in pairs(u.uniform.uniforms) do erase_val(v, id) end
@@ -108,8 +141,8 @@ end
 function status()
     local n = 0
     for _ in pairs(state.seen) do n = n + 1 end
-    return ('ammo-unlock: %d stack(s) freed in %d passes; %d idle store job(s) watched; last: %s')
-        :format(state.freed, state.passes, n, state.last)
+    return ('ammo-unlock: %d stack(s) freed in %d passes; %d idle store job(s) watched; %d pass(es) waited for pickups; last: %s')
+        :format(state.freed, state.passes, n, state.deferred, state.last)
 end
 
 if dfhack_flags.module then return end

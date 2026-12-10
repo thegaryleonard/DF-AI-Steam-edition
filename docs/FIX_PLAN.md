@@ -7,14 +7,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-29. **Soldiers carry pick-up lists of 100-150 shoes (run 103, NEW, not
-   yet triaged).** Squad 38 members: `uniform.uniform_pickup` 3-151
-   entries, nearly all SHOES (148 for one unit), and
-   `uniform.uniforms[CLOTHING]` 90-180 ids. Unknown whether DF, tailor
-   or one of our scripts (dfai-armory, battle_stations re-requests)
-   fills them. Next: grep our code for uniform writes, count per
-   squad, check whether those shoes exist and are free, and whether
-   soldiers walk off to fetch them (PickupEquipment item types).
+29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
+   triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
+   `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
+   soldiers with 100+ (e.g. unit 8974: 195 SHOES, 20 gone); pickup lists
+   1885 ids (one soldier 183: 117 owned, 85 worn by OTHER units, 33 in
+   buildings such as others' cabinets). Nothing of ours writes these lists
+   (grep: only dfai-ammo-unlock erases ammo ids; population_military.cpp
+   only sets pickup_flags.update); the uniforms are "over clothing"
+   (equipment.flags 2 = exact_matches, no replace_clothing) and df-ai's
+   monthly uniform rotation swaps soldiers in and out of uniform, so DF
+   keeps adding the shoes they took off and never prunes. Harm measured:
+   2 PickupEquipment jobs live; "Pickup equipment: Equipment mismatch"
+   1-2 per ~60000 gamelog lines before 226-autumn (the newer rise is
+   dfai-ammo-unlock's, see Waiting). Reopen if pickup jobs or mismatch
+   cancels from OFF-duty soldiers grow, or FPS points at unit clothing.
 
 26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
    its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
@@ -602,6 +609,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **dfai-ammo-unlock's edits cancel marksdwarves' pickups (run 105,
+  system conflict, Lua deployed 227-~250k).** "Pickup equipment:
+  Equipment mismatch" cancels: 1, 2, 1, 0, 0 in the five ~60000-line
+  gamelog slices before, then 21 in the last ~60000 lines (from about
+  226 month 11, when the unlock started); all 11 named cancellers are
+  marksdwarves of squads 35/38/41/44, the squads it edits. Likely: erasing
+  stacks from `ammo.assigned/ammo_items/ammo_units` makes DF re-pair the
+  squad, and a member already walking to fetch gear finds it no longer
+  his. Change: a squad with a member on a PickupEquipment job waits
+  (up to 6 passes = 3600 ticks); status line counts "pass(es) waited
+  for pickups". Probe: mismatch cancels per gamelog line from byte
+  1528522510 (gamelog size at 20:14) - fixed is <= ~3 per 60000 lines,
+  with quivers (Waiting item 27's probe) not dropping.
+
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
   after ~21:21).** `ai report` at 227-110k: "ammo_combat: 25 / 510" and
@@ -706,6 +727,11 @@ probe that shows it, and what "fixed" looks like.
   Unlock: 147 stacks freed in 67 passes. Partial: better than 0 of 30,
   far from full; keep waiting one more month turn, then look at why
   soldiers fetch the quiver and armour first and bolts last.
+  Run 105 (227-248k, month 7 at 39%; 38/44/50 in uniform): in-uniform
+  squads 18 of 30 with bolts (38: 5, 44: 9, 50: 4), off-duty 35/41/47
+  0/3/1; unlock 230 stacks freed in 127 passes. Improving (2 of 60 at
+  run 101, 10 of 30 at run 104). Side effect found: Equipment mismatch
+  cancels (Waiting item above).
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after
