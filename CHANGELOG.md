@@ -1,4 +1,5 @@
 # Unreleased
+- The bolt-freeing helper keeps a log of its changes and can list which "Equipment mismatch" cancels followed one of them, to tell its own side effects from the game's.
 - df-ai no longer turns spare bones into training bolts while the fort already holds far more training bolts than it needs (it kept ordering bone bolts every few days with over 100,000 in stock).
 - The bolt-freeing helper no longer reshuffles a squad's bolts while one of its soldiers is on the way to pick up gear, which made those soldiers give up the trip ("Equipment mismatch").
 - df-ai counts the fort's bolts correctly again and stops queuing new bolt orders every week while tens of thousands of bolts lie in stock (a counting bug saw almost none).

@@ -14,7 +14,13 @@
 -- (run 105: ~1 a year before this script, ~22 in its first game year, all
 -- by marksdwarves of the squads it edits). So a squad with a member on a
 -- PickupEquipment job is left for a later pass (at most MAX_DEFER passes).
---   dfai-ammo-unlock start | stop | status
+-- Every edit is kept in a short log (`dfai-ammo-unlock log`), and
+-- `dfai-ammo-unlock mismatch` lists the recent "Equipment mismatch" cancels
+-- with the canceller's squad, whether it was in uniform, and whether this
+-- script edited that squad in the 2400 ticks before: cancels with no edit
+-- before them are DF's own re-pairing, not ours (run 108: 6 of 14 came in
+-- squads' off-duty months, which this script never touches).
+--   dfai-ammo-unlock start | stop | status | log | mismatch
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -25,6 +31,8 @@ local MAX_DEFER = 6 -- passes a squad may wait for its members' pickups
 state = state or {seen = {}, freed = 0, passes = 0, last = 'not run yet'}
 state.defer = state.defer or {}
 state.deferred = state.deferred or 0
+state.log = state.log or {} -- {year, tick, squad id, stacks} per edit, newest last
+local LOG_MAX = 60
 
 local function erase_val(vec, id)
     for i = #vec - 1, 0, -1 do
@@ -126,7 +134,11 @@ local function tick()
                         end
                     end
                 end
-                if n > 0 then squads = squads + 1; freed = freed + n end
+                if n > 0 then
+                    squads = squads + 1; freed = freed + n
+                    table.insert(state.log, {df.global.cur_year, df.global.cur_year_tick, sq.id, n})
+                    while #state.log > LOG_MAX do table.remove(state.log, 1) end
+                end
             end
         end
         state.passes = state.passes + 1
@@ -145,6 +157,43 @@ function status()
         :format(state.freed, state.passes, n, state.deferred, state.last)
 end
 
+-- recent mismatch cancels vs our edits (read-only; bounded to the last
+-- 10000 reports)
+function mismatch()
+    local reps = df.global.world.status.reports
+    local byname = {}
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) then
+            byname[dfhack.translation.translateName(dfhack.units.getVisibleName(u), false)] = u
+        end
+    end
+    local lines, ours, dfs = {}, 0, 0
+    for i = #reps - 1, math.max(0, #reps - 10000), -1 do
+        local r = reps[i]
+        if r.text:find('Equipment mismatch', 1, true) then
+            local name = r.text:match('^(.-),')
+            local u = name and byname[name]
+            local sq = u and u.military.squad_id >= 0 and df.squad.find(u.military.squad_id)
+            local mode = '?'
+            if sq then
+                local rt = sq.schedule.routine[sq.cur_routine_idx]
+                if rt then mode = rt.month[r.time // 33600].uniform_mode == 0 and 'uniform' or 'off' end
+            end
+            local edit = false
+            for _, e in ipairs(state.log) do
+                local dt = (r.year - e[1]) * 403200 + r.time - e[2]
+                if sq and e[3] == sq.id and dt >= 0 and dt <= 2400 then edit = true end
+            end
+            if edit then ours = ours + 1 else dfs = dfs + 1 end
+            lines[#lines + 1] = ('%d-%d squad %s %s: %s'):format(r.year, r.time,
+                sq and tostring(sq.id) or '-', mode, edit and 'after our edit' or 'no edit of ours')
+        end
+    end
+    local oldest = state.log[1] and ('%d-%d'):format(state.log[1][1], state.log[1][2]) or 'none'
+    print(('mismatch cancels in reports: %d after our edits, %d with none (edit log since %s)'):format(ours, dfs, oldest))
+    for _, l in ipairs(lines) do print('  ' .. l) end
+end
+
 if dfhack_flags.module then return end
 local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
@@ -154,6 +203,10 @@ if cmd == 'start' then
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
     print('ammo-unlock: stopped')
+elseif cmd == 'log' then
+    for _, e in ipairs(state.log) do print(('%d-%d squad %d: %d stack(s)'):format(e[1], e[2], e[3], e[4])) end
+elseif cmd == 'mismatch' then
+    mismatch()
 else
     print(status())
 end

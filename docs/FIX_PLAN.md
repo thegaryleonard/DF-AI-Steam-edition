@@ -632,6 +632,23 @@ probe that shows it, and what "fixed" looks like.
   81 stacks freed in 56 passes). Not at target: next look at whether the
   off-duty squads' cancels are DF's own month-turn strip (baseline 1-2)
   or the unlock acting across a month turn.
+  Run 108 (228-247k, month 8): 20 in 65176 lines from byte 1528522510
+  (~18 per 60000; 11 in the last 30000). The game's report list (last
+  10000 reports, back to 227-11k) holds 23 of them, all crossbow-squad
+  members (35/38/41/44), and 9 of the 23 came in the squad's OFF-duty month,
+  which dfai-ammo-unlock never edits (it only acts on in-uniform squads), at
+  month positions 70..24970: so at least ~40% are DF's own re-pairing, and
+  some rise is expected now that soldiers actually fetch bolts (before the
+  unlock nobody picked ammo up at all). df-ai's C++ made no squad edits in
+  the last 20000 df-ai.log lines (no Seating/Drafted/Assigned uniform/
+  Confiscating). Changed (Lua, deployed 228-~249k): the unlock keeps a log
+  of its edits (year, tick, squad, stacks; `dfai-ammo-unlock log`) and
+  `dfai-ammo-unlock mismatch` sorts each recent cancel into "after our edit"
+  (same squad, <= 2400 ticks before) or "no edit of ours". Probe: run
+  `mismatch` after a game month: if "after our edit" stays near 0, the
+  target was wrong (DF's own cancels) -> Done; if most are after our edits,
+  make the unlock wait for the squad's pickups longer or edit one stack per
+  pass.
 
 - **(was Open 28) df-ai kept ordering bolts with ~125000 on the map (run
   104, own bug; C++ built md5 dc2bac6d with run 102, NOT swapped; window
@@ -766,6 +783,12 @@ probe that shows it, and what "fixed" looks like.
   Worse than run 105 (18 of 30 at 39% of a month): not improving month
   over month. If month 4's end still reads under 10 of 30, reopen and
   read squad 35's members' uniform_pickup ammo ids vs in_job again.
+  Run 108 (228-247k, month 8 at 32%; 38/44/50 in uniform): in-uniform
+  4 + 9 + 4 = 17 of 30 with bolts (run 105, same squads: 18 of 30); off-duty
+  35 0, 41 3, 47 1. Squads 38/44/50 hold about half; 35/41/47 did worse
+  in their months (4 of 30 at run 107). Month 4's end was not measured
+  (the loop runs ~4 game months an hour). Keep waiting: next read when
+  35/41/47 are in uniform, late in the month.
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after
