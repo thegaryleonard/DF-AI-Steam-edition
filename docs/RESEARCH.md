@@ -145,3 +145,12 @@ facts.
   workerless StoreSquadEquipmentItem jobs (a case the thread doesn't name);
   removing the job doesn't help (DF re-creates it within ~2500 ticks), and
   new bolts are made constantly with no re-pairing (FIX_PLAN 27).
+  Run 103: the #4915 thread's safer lever works on our case: dropping the
+  job-locked stacks from the squad's `ammo.ammunition[i].assigned` (plus
+  `ammo_items/ammo_units` and the units' uniform lists) AND removing the
+  store job, on a squad IN UNIFORM, let DF assign free stacks that the
+  soldiers picked up (squad 35: 0 -> 7 of 10 quivers in ~6000 ticks). On
+  an off-duty squad DF re-locks most new stacks in fresh store jobs within
+  ~5000 ticks. #6015 (2026-10, open): haulers re-bin single bolts at archery
+  ranges; community answer is combine + forbid used ammo. Verified: yes
+  (dfai-ammo-unlock).

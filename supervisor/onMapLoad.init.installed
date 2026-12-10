@@ -59,6 +59,8 @@ dfai-guard start
 dfai-gate start
 # gets dwarves down off the curtain wall's top (builders get pushed up there)
 dfai-stranded start
+# frees squad bolts held by store-squad-equipment jobs nobody works, so marksdwarves fill their quivers
+dfai-ammo-unlock start
 dfai-watchdog start
 dfai-verify start
 dfai-fps start

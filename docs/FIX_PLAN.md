@@ -7,73 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-27. **58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
-   101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
-   the 6 crossbow squads (35/38/41/44/47/50, 10 members each, 3 ammo specs
-   and 12-16 assigned ammo stacks each) have 2 members with bolts in a
-   quiver (75 and 25); loose unforbidden bolts in the fort 50038 (6320
-   metal). Seen because Tobul's Squad (35, kill order on a cave crocodile
-   since 226-01-07, croc loose in cavern 1 since 225-11-04, 11-13 wounds,
-   fleeing) chases it with empty quivers: members' path goals
-   FleeFromOpponent / SeekStation, scattered over cavern 1; job cancels
-   "Interrupted by a cave crocodile" ~25 in 24521 gamelog lines.
-   soldier_armed counts a crossbow as armed with no bolts, so
-   military_random_squad_attack_unit picks bolt-less crossbow squads for
-   wildlife. Research lead (DF wiki Ammunition, Bugs, 53.17 page): DF bug
-   0012008 "marksdwarves may not equip ammunition if the squad was not
-   assigned the default Archer uniform when it was created" - df-ai makes
-   its squads and uniforms in code (population_military.cpp ~659 gives the
-   ammo specs). Next (read-only first): compare one squad's uniform /
-   ammo spec fields (flags use_combat/use_training, item_filter) with a
-   squad made in the game UI from the Archer template; check the
-   assigned stacks' positions and walk group; whether members on Ready
-   with a kill order ever post a PickupEquipment job for ammo. Fix the
-   root in squad creation for every fort; meanwhile the squad pick could
-   skip crossbow squads with no bolts carried. Probe: members carrying
-   bolts per crossbow squad, then the next wildlife kill time.
-   Run 101 probe (squads 35, 38): spec 0 = combat ammo (material class
-   14, amount 300) has 13-14 assigned stacks of iron bolts, but they lie in
-   Box buildings (chests) at 59,14,171 / 27,68,174 or are in_job (being
-   hauled), all in walk group 1; specs 1-2 = TRAINING ammo (classes 18
-   and 3, amount 200) have 0 assigned stacks despite 50038 loose bolts.
-   Each position has a quiver (eq.quiver set). So: training bolts never
-   get assigned, and combat bolts sit in chests / in haul jobs instead of
-   quivers even on a kill order. Next: who hauls assigned bolts (job type
-   of the in_job ones; our stockpile_containers bins?) and why DF assigns
-   no training ammo (material class vs the loose bolts' materials).
-   Run 102 (226-205k..218k): CAUSE FOUND, a DF deadlock. 50
-   StoreSquadEquipmentItem jobs (ids 1.79M..4.63M, job_next_id 4.67M), 0
-   with a worker, 0 suspended, each holding one AMMO stack lying loose on a
-   floor in the fort group (dining rooms, farms, a bin), destined for the
-   barracks chests (Box in Barracks 13282 / 13318). 28 of those 50 stacks are
-   in soldiers' `uniform.uniform_pickup` (DF paired them): squads 38/44/50
-   are in a uniform month (schedule uniform_mode 0) and want them, but an
-   item in a job can't be picked up. A 40 x 100-tick sampler: 0 store jobs
-   ever got a worker, ~380 PickupEquipment item picks, 0 of them AMMO. Removing
-   2 of the jobs (dfhack.job.removeJob, items freed) does not help: DF made
-   new workerless store jobs on both within ~2500 ticks, nobody picked them
-   up first. New bolts are made all the time (840 stacks in the last 50000
-   item ids), so the community "make new bolts to force re-pairing" tip
-   (Steam thread, RESEARCH.md) doesn't clear it either. Squad ammo.update
-   reads 64 (ammo bit) on every squad while the global update is 0 (DF
-   leaves it; our code sets all bits together, so not ours).
-   Changed (C++ population_military.cpp `Population::squad_has_bolts`, built,
-   NOT swapped; window after ~21:21): a soldier whose usable weapons are all
-   ranged counts only with bolts in the quiver, a free paired stack (no job,
-   not forbidden, fort walk group), or - nothing paired - a free stack
-   assigned to the squad's combat spec; squads need half. Used where a
-   squad is picked to shoot or hunt (flier, wildlife/random pick, great-beast
-   shooters, `ai threats` count); battle_stations (sieges) untouched. Live
-   replica: squads 38 (2 of 9) and 44 (1 of 9) read false, 35/41/47/50 true.
-   Probe after the swap: no "Ordering squad" for 38/44 while their bolts
-   stay locked; the next wildlife order goes to a squad that has bolts.
-   NOT fixed: the deadlock itself. Next idea (DFHack issue #4915 research):
-   drop the locked stacks from the squad's `ammo.ammunition[i].assigned`,
-   `ammo.ammo_items/ammo_units` and the unit's uniform lists (lists must stay
-   sorted ascending), so DF pairs free stacks; test on ONE squad in an
-   off-duty month first, since the GitHub tests saw DF re-pair the same
-   stacks when done wrong.
-
 28. **df-ai keeps ordering bolts with ~125000 on the map (run 102, system
    not doing its job, NEW).** Chantedink 226: 8674 AMMO stacks = wood 79699,
    bone/creature 33860, metal 11750 bolts; df-ai.log 226-05..07 still adds
@@ -82,6 +15,15 @@ probe that shows it, and what "fixed" looks like.
    bars and fuel spent on bolts nobody can pick up (item 27). Next: `ai
    report` ammo line (free / needed) and Stocks' ammo count rule (in_job,
    squad-assigned, loose items) before touching it.
+
+29. **Soldiers carry pick-up lists of 100-150 shoes (run 103, NEW, not
+   yet triaged).** Squad 38 members: `uniform.uniform_pickup` 3-151
+   entries, nearly all SHOES (148 for one unit), and
+   `uniform.uniforms[CLOTHING]` 90-180 ids. Unknown whether DF, tailor
+   or one of our scripts (dfai-armory, battle_stations re-requests)
+   fills them. Next: grep our code for uniform writes, count per
+   squad, check whether those shoes exist and are free, and whether
+   soldiers walk off to fetch them (PickupEquipment item types).
 
 26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
    its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
@@ -669,36 +611,88 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Stair mark under a hatch re-made for decades (run 99, from item 16;
-  C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
-  ~15:19).** "Carve downward staircase: Inappropriate dig square" 32 per
-  200000 gamelog lines (4 in the last 18710), all at 17,27,175 (run 24 found
-  the same tile). There df-ai's blueprint surface outpost (room 32, cage-trap
-  yard 15..19,25..29,175, status finished) has a hatch furniture (f94, dig
-  DownStair) whose building 13456 went up on the soil floor BEFORE the stair
-  was carved, so the stair can never be dug. Plan::checkroom runs
-  room::dig() on every finished room, and dig_mode(17,27,175) = DownStair on
-  a FLOOR tile marks it again; DF posts a CarveDownwardStaircase job (seen
-  live: worker -1, prio 4000) and a miner walks up and cancels it. Below,
-  corridor 1130 (17,27,174, outpost, status dig) waits forever on
-  "UpDownStair-designated tile ... is SoilWall" (dig 2 at 174, no job).
-  Fix (plan.cpp AI::dig_tile): never mark a dig on a tile a non-stockpile
-  building stands on, and clear a mark already there. Replica on the live
-  map: 13 more stale Default marks under beds/workshops/coffins/slabs (no
-  cancels from those). Probe after the swap: 0 "Inappropriate dig square"
-  cancels per 20000 gamelog lines from the swap line, and no dig mark at
-  17,27,175. Not fixed: the hatch-before-stair furnish order, and
-  dig_reachable counting a floor above a wall as a way in (1130 never
-  parks); both harmless now.
-  Run 101: SWAPPED 15:21 with runs 97-99 (rebuilt, md5 74e91fa3 matches
-  the laptop), Planning complete count 8 unchanged, tick 226-79050 ->
-  80534 (no rollback), no new crashlog.
-  Right after: no dig mark at 17,27,175 (hatch 13456 on it); 10
-  older marks still under 1x1 furniture (beds, coffins, a statue):
-  dig_tile clears one only when the room code touches that tile.
-  Probe: "Inappropriate dig square" cancels from gamelog byte ~1519.9M.
-  Run 102: 1 "Inappropriate dig square" in the 26435 gamelog lines from
-  byte 1519900000 (~5.6 expected at the old rate). Check once more next run.
+- **(was Open 27) 58 of 60 marksdwarves carry no bolts while 50038 lie loose (run
+  101, system not doing its job; NEW, ranked top).** Chantedink 226-01:
+  the 6 crossbow squads (35/38/41/44/47/50, 10 members each, 3 ammo specs
+  and 12-16 assigned ammo stacks each) have 2 members with bolts in a
+  quiver (75 and 25); loose unforbidden bolts in the fort 50038 (6320
+  metal). Seen because Tobul's Squad (35, kill order on a cave crocodile
+  since 226-01-07, croc loose in cavern 1 since 225-11-04, 11-13 wounds,
+  fleeing) chases it with empty quivers: members' path goals
+  FleeFromOpponent / SeekStation, scattered over cavern 1; job cancels
+  "Interrupted by a cave crocodile" ~25 in 24521 gamelog lines.
+  soldier_armed counts a crossbow as armed with no bolts, so
+  military_random_squad_attack_unit picks bolt-less crossbow squads for
+  wildlife. Research lead (DF wiki Ammunition, Bugs, 53.17 page): DF bug
+  0012008 "marksdwarves may not equip ammunition if the squad was not
+  assigned the default Archer uniform when it was created" - df-ai makes
+  its squads and uniforms in code (population_military.cpp ~659 gives the
+  ammo specs). Next (read-only first): compare one squad's uniform /
+  ammo spec fields (flags use_combat/use_training, item_filter) with a
+  squad made in the game UI from the Archer template; check the
+  assigned stacks' positions and walk group; whether members on Ready
+  with a kill order ever post a PickupEquipment job for ammo. Fix the
+  root in squad creation for every fort; meanwhile the squad pick could
+  skip crossbow squads with no bolts carried. Probe: members carrying
+  bolts per crossbow squad, then the next wildlife kill time.
+  Run 101 probe (squads 35, 38): spec 0 = combat ammo (material class
+  14, amount 300) has 13-14 assigned stacks of iron bolts, but they lie in
+  Box buildings (chests) at 59,14,171 / 27,68,174 or are in_job (being
+  hauled), all in walk group 1; specs 1-2 = TRAINING ammo (classes 18
+  and 3, amount 200) have 0 assigned stacks despite 50038 loose bolts.
+  Each position has a quiver (eq.quiver set). So: training bolts never
+  get assigned, and combat bolts sit in chests / in haul jobs instead of
+  quivers even on a kill order. Next: who hauls assigned bolts (job type
+  of the in_job ones; our stockpile_containers bins?) and why DF assigns
+  no training ammo (material class vs the loose bolts' materials).
+  Run 102 (226-205k..218k): CAUSE FOUND, a DF deadlock. 50
+  StoreSquadEquipmentItem jobs (ids 1.79M..4.63M, job_next_id 4.67M), 0
+  with a worker, 0 suspended, each holding one AMMO stack lying loose on a
+  floor in the fort group (dining rooms, farms, a bin), destined for the
+  barracks chests (Box in Barracks 13282 / 13318). 28 of those 50 stacks are
+  in soldiers' `uniform.uniform_pickup` (DF paired them): squads 38/44/50
+  are in a uniform month (schedule uniform_mode 0) and want them, but an
+  item in a job can't be picked up. A 40 x 100-tick sampler: 0 store jobs
+  ever got a worker, ~380 PickupEquipment item picks, 0 of them AMMO. Removing
+  2 of the jobs (dfhack.job.removeJob, items freed) does not help: DF made
+  new workerless store jobs on both within ~2500 ticks, nobody picked them
+  up first. New bolts are made all the time (840 stacks in the last 50000
+  item ids), so the community "make new bolts to force re-pairing" tip
+  (Steam thread, RESEARCH.md) doesn't clear it either. Squad ammo.update
+  reads 64 (ammo bit) on every squad while the global update is 0 (DF
+  leaves it; our code sets all bits together, so not ours).
+  Changed (C++ population_military.cpp `Population::squad_has_bolts`, built,
+  NOT swapped; window after ~21:21): a soldier whose usable weapons are all
+  ranged counts only with bolts in the quiver, a free paired stack (no job,
+  not forbidden, fort walk group), or - nothing paired - a free stack
+  assigned to the squad's combat spec; squads need half. Used where a
+  squad is picked to shoot or hunt (flier, wildlife/random pick, great-beast
+  shooters, `ai threats` count); battle_stations (sieges) untouched. Live
+  replica: squads 38 (2 of 9) and 44 (1 of 9) read false, 35/41/47/50 true.
+  Probe after the swap: no "Ordering squad" for 38/44 while their bolts
+  stay locked; the next wildlife order goes to a squad that has bolts.
+  NOT fixed: the deadlock itself. Next idea (DFHack issue #4915 research):
+  drop the locked stacks from the squad's `ammo.ammunition[i].assigned`,
+  `ammo.ammo_items/ammo_units` and the unit's uniform lists (lists must stay
+  sorted ascending), so DF pairs free stacks; test on ONE squad in an
+  off-duty month first, since the GitHub tests saw DF re-pair the same
+  stacks when done wrong.
+  Run 103 (226-361k..391k): the store jobs never get a worker (job
+  labor -1; destination chests 375-3150 of 6000 volume, so not full;
+  no cross-squad pairing conflict: all 51 held stacks were the owning
+  squad's own combat spec). DF re-locks fresh assigned stacks in new
+  workerless store jobs within ~5000 ticks (squad 38: 9 of 15), but
+  soldiers of an IN-UNIFORM squad pick theirs up first. Hand test on
+  squad 35 (in uniform, 12 of 14 assigned locked): unassign + unpair +
+  removeJob -> quivers with bolts 0 -> 7 of 10 in ~6000 ticks. Fix
+  (Lua, generic, deployed ~18:05 + onMapLoad): `dfai-ammo-unlock`
+  every 600 ticks frees assigned AMMO stacks held by a store job idle
+  for 1200+ ticks, for squads in uniform this month. First passes:
+  11 stacks for 3 squads; squad 41 0 -> 3 and squad 47 0 -> 2 quivers
+  filled within ~1200 ticks. Probe: marksdwarves with bolts per
+  in-uniform crossbow squad (scratch r103_mon.lua logic: quiver AMMO
+  stack_size) at the next month turns; status line freed count.
+  The C++ squad_has_bolts (run 102) still waits for its swap (~21:21).
 
 - **Cistern hatch lock held off by animals below (run 98, from item 00 /
   silent failure; C++ built md5 14b0a0be, NOT swapped; window after
@@ -1191,6 +1185,40 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Stair mark under a hatch re-made for decades (run 99, from item 16;
+  C++ built md5 ed7f652271bd with runs 97/98, NOT swapped; window after
+  ~15:19).** "Carve downward staircase: Inappropriate dig square" 32 per
+  200000 gamelog lines (4 in the last 18710), all at 17,27,175 (run 24 found
+  the same tile). There df-ai's blueprint surface outpost (room 32, cage-trap
+  yard 15..19,25..29,175, status finished) has a hatch furniture (f94, dig
+  DownStair) whose building 13456 went up on the soil floor BEFORE the stair
+  was carved, so the stair can never be dug. Plan::checkroom runs
+  room::dig() on every finished room, and dig_mode(17,27,175) = DownStair on
+  a FLOOR tile marks it again; DF posts a CarveDownwardStaircase job (seen
+  live: worker -1, prio 4000) and a miner walks up and cancels it. Below,
+  corridor 1130 (17,27,174, outpost, status dig) waits forever on
+  "UpDownStair-designated tile ... is SoilWall" (dig 2 at 174, no job).
+  Fix (plan.cpp AI::dig_tile): never mark a dig on a tile a non-stockpile
+  building stands on, and clear a mark already there. Replica on the live
+  map: 13 more stale Default marks under beds/workshops/coffins/slabs (no
+  cancels from those). Probe after the swap: 0 "Inappropriate dig square"
+  cancels per 20000 gamelog lines from the swap line, and no dig mark at
+  17,27,175. Not fixed: the hatch-before-stair furnish order, and
+  dig_reachable counting a floor above a wall as a way in (1130 never
+  parks); both harmless now.
+  Run 101: SWAPPED 15:21 with runs 97-99 (rebuilt, md5 74e91fa3 matches
+  the laptop), Planning complete count 8 unchanged, tick 226-79050 ->
+  80534 (no rollback), no new crashlog.
+  Right after: no dig mark at 17,27,175 (hatch 13456 on it); 10
+  older marks still under 1x1 furniture (beds, coffins, a statue):
+  dig_tile clears one only when the room code touches that tile.
+  Probe: "Inappropriate dig square" cancels from gamelog byte ~1519.9M.
+  Run 102: 1 "Inappropriate dig square" in the 26435 gamelog lines from
+  byte 1519900000 (~5.6 expected at the old rate). Check once more next run.
+  Run 103: CONFIRMED -> Done: 1 "Inappropriate dig square" in 51329
+  gamelog lines from byte 1519900000 (~8 expected at the old 32 per
+  200000), the same single cancel as run 102.
 
 - **Refuse chute hatch opened under dump trips in flight (run 100, item 15
   "Dump item: Drop-off inaccessible", system conflict dfai-pit vs DF's

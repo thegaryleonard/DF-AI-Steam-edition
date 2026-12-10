@@ -1,4 +1,5 @@
 # Unreleased
+- Marksdwarves fill their quivers again: bolts the game ties up in storage jobs that no dwarf ever does are released from the squad, so it hands out bolts the soldiers can actually pick up (new helper dfai-ammo-unlock).
 - Crossbow squads whose bolts are stuck out of reach (the game ties them up in storage jobs nobody does) are no longer sent to shoot fliers, hunt wildlife or face great beasts; a squad with bolts, or a melee squad, goes instead.
 - The refuse chute waits longer for a quiet moment before it opens its hatch, so dwarves carrying refuse there are no longer turned back ("Drop-off inaccessible") in bursts.
 - df-ai no longer marks digs on tiles a building stands on (a stair planned under a hatch that was built first): miners kept walking there and cancelling "Inappropriate dig square", and stale marks under furniture are cleared.
