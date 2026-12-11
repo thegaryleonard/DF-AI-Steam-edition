@@ -7,6 +7,8 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+35. **A quicksave that crashed DF on every load; the supervisor has no fallback save (run 127, system not doing its job; supervisor).** 2026-12-10 23:10 the swap's quicksave (autosave 2, 117 files, written 23:10:38-23:11:11; tick ~205k) crashed DF 3 times in a row ~17 s into the load (crash_2026-12-10-23-12-30 / 23-21-30 / 23-28-27, identical stack: Dwarf_Fortress+0x110809D null read <- DF+0x7D690A <- dfhack.dll (symbolized as Textures::getTexposByHandle+0xA52) <- overlay_plug render; no df-ai frame, no Lua, before any onMapLoad line). NOT the new plugin: the third load ran a rebuild of the pre-run-123 code (md5 10ec7ee1, kept in C:/Users/dad/dfai-stream/dll-keep/) and crashed the same way. autosave 3 (22:38, tick 159779) loaded fine with that dll at 23:38 through a one-off `launch_and_load("autosave 3")` run in the desktop session (temp schtask, deleted). Lost ~46k ticks (235-159779..205634); the 4 goblin-raid deaths at t127k are before it. autosave 1 (23:06 save) untested. The supervisor only ever loads newest_save(): after a crash DURING load it retries the same save until max_restarts_per_hour, then quits ("needs a human"). Fix (generic, supervisor): count crashes before "loaded <save>" per save; after 2, load the next-newest whole save and log it. Blocked this run: dfai_supervisor.py holds another session's uncommitted edits (launch_via_steam); do it once those are committed. Also open: why the save crashes (DFHack overlay render during load?); if it recurs, read the crash with the overlay disabled.
+
 34. **Owner Q12 answer: "mine up some coal and such, keep digging, it's
    there somewhere" (run 125, queued).** Smelting waits on fuel (100-coal
    gate, 102 charcoal, no wood). Extend run 123's mine_for_bar_orders to
@@ -717,7 +719,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **Citizens shut in the drained well cistern starved (was Open 33; run
   126, system not doing its job, C++ built md5 7064792e with runs
-  123-125, NOT swapped; window ~22:50).** Chantedink 234: Rimtar
+  123-125; run 127: swapped 23:11, but the swap's save crashed DF on every load (item 35, not this code), so the game runs a pre-123 rebuild again; HEAD rebuilt md5 5df81ee7, NOT installed, next swap window after ~05:15).** Chantedink 234: Rimtar
   (29,31,163, died 06-20) and Likot (20,32,163, 11-19) starved on the
   cistern floor (walk group = exactly the 42-tile cistern box 17..30,
   30..32, 163..165, nothing else). Run 126 found a THIRD live: Besmar
