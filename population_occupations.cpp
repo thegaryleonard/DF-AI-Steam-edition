@@ -777,6 +777,34 @@ void Population::update_locations(color_ostream & out)
     INIT_NEED(temple_performer);
 #undef INIT_NEED
 
+    // Owner rule (RALPH Q13): no tavern keepers. Chantedink lost 11 dwarves in
+    // 233 and 22 in 234 to drunk brawls in its taverns and meeting halls
+    // (two in three citizens drunk, nearly all trained soldiers). Take every
+    // keeper at this site off duty, in every tavern (helper scripts' and
+    // hand-made ones too), and fill no slot. Re-checked each pass so a keeper
+    // assigned by hand or by an older save comes off again.
+    if (!config.tavern_keepers)
+    {
+        need_tavern_keeper = 0;
+        int32_t vacated = 0;
+        for (auto occ : world->occupations.all)
+        {
+            if (!occ || occ->type != occupation_type::TAVERN_KEEPER || occ->site_id != plotinfo->site_id || occ->unit_id == -1)
+                continue;
+            if (auto u = df::unit::find(occ->unit_id))
+            {
+                auto it = std::find(u->occupations.begin(), u->occupations.end(), occ);
+                if (it != u->occupations.end())
+                    u->occupations.erase(it);
+            }
+            occ->unit_id = -1;
+            occ->histfig_id = -1;
+            vacated++;
+        }
+        if (vacated)
+            ai.debug(out, "[LOCATIONS] took " + stl_sprintf("%d", vacated) + " tavern keeper(s) off duty (no tavern keepers: drunk brawls)");
+    }
+
     if (room *tavern = ai.find_room(room_type::location, [](room *r) -> bool { return r->location_type == location_type::tavern && r->dfbuilding(); }))
     {
         df::building *bld = tavern->dfbuilding();

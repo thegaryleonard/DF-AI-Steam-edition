@@ -1,5 +1,6 @@
 # Unreleased
 
+- No more tavern keepers by default (new df-ai.json option `tavern_keepers`, false): df-ai fills no keeper post and takes every keeper at the fort off duty. Dwarves still drink from barrels; this is meant to cut the drunk brawls that turned lethal in full-militia forts.
 - Full-militia forts no longer recruit and dismiss the same dwarves every few days: the army is trimmed only when it is clearly over its target, so dismissed dwarves stop walking off with a weapon each round.
 - df-ai now mines ore for the player's own manager orders: when an order (one-time or repeating) waits on metal bars with none free, it marks a vein of that metal's ore (steel and alloys: the ores of their ingredients) until 10 boulders are on hand.
 

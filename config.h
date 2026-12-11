@@ -38,6 +38,10 @@ struct Config
     // tailor, autoslab) are left to them: df-ai enables them and stops doing
     // the same work itself, so the two don't undo each other
     bool dfhack_handoff;
+    // owner rule (Q13): no tavern keepers. Drunk brawls in a full-militia
+    // fort turned lethal; with this false df-ai fills no TAVERN_KEEPER slot
+    // and takes every keeper at the fort off duty (dwarves drink from barrels)
+    bool tavern_keepers;
     bool random_embark;
     std::string random_embark_world;
     int32_t world_size;

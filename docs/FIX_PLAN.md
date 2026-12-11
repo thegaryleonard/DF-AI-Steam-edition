@@ -7,6 +7,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+33. **Two planters starved inside the sealed, drained well cistern (run
+   125, fort harm, cause not found; likely ours).** Chantedink 234:
+   Rimtar Ralikthag (Planter) HUNGER at 29,31,163 (234-06-20, t191257)
+   and Likot Stukosmostib (Planter) HUNGER at 20,32,163 (234-11-19,
+   t358380): both on the floor of the drained cistern (18..30,30..32,
+   163..165, 2/7), the sealed pocket where the 77 dogs live, under hatch
+   13154 (17,31,166), which reads closed AND forbidden. A forbidden hatch
+   over a dwarf below is a trap: suspects plan_cistern's hatch lock (runs
+   25/98: locks only while no person is below; does its test see a dwarf
+   on the cistern floor, or only the stair column?), the yearly unforbid
+   (lets them in, then the lock shuts them in), a fall through a well
+   (wells 16553/17433 at 28,31 stand over this cistern). Next: gamelog
+   lines for both names before death (last jobs, "Dangerous terrain"),
+   replicate the lock's below-test on 20,32,163, and list every way in
+   (hatch, wells, ramps). Fixed = no dwarf can end up below a locked
+   hatch (lock opens when one is below), 0 HUNGER deaths in the cistern.
+
+34. **Owner Q12 answer: "mine up some coal and such, keep digging, it's
+   there somewhere" (run 125, queued).** Smelting waits on fuel (100-coal
+   gate, 102 charcoal, no wood). Extend run 123's mine_for_bar_orders to
+   fuel: when coal bars are short for the smelt/forge orders, mark the
+   nearest LIGNITE / BITUMINOUS_COAL vein (Plan::map_veins), and if none is
+   known, have df-ai keep exploring (deeper exploratory digs / the deep-dig
+   galleries) until one turns up. First: count coal veins in map_veins
+   after the swap (`[Plan] mineral veins after load` kinds), since run 117
+   saw none near the fort. C++, after the ~22:50 swap.
+
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
    the holiday): 10 SUFFOCATE + 1 STRUCK_DOWN, bodies at 24-31,14-18,77
@@ -704,6 +731,23 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **No tavern keepers (owner Q13 answer "B turn off tavern keepers";
+  run 125, C++ built md5 4e504de9 with runs 123/124, NOT swapped: window
+  ~22:50).** Chantedink 234 had 6 TAVERN_KEEPER posts filled over 3
+  taverns (loc 2: 1, loc 11: 2, loc 12: 3), most of them soldiers.
+  df-ai only ever filled its own first tavern (4 per 200 citizens, min 1).
+  Changed (config.h/.cpp `tavern_keepers`, default false;
+  population_occupations.cpp update_locations): need 0, and every
+  TAVERN_KEEPER occupation at the site is vacated each pass (unit's
+  occupations entry erased, slot unit/histfig -1), logged "[LOCATIONS]
+  took N tavern keeper(s) off duty". Live (Lua, same steps, 234-360214):
+  6 vacated, no error; the OLD plugin re-filled 1 at loc 12 within ~170
+  ticks (its need is 2), expected until the swap. Verify after the swap:
+  the took-off line once, 0 keepers at the site on later passes, no crash;
+  then the outcome: own-civ SUFFOCATE/brawl deaths at the next early-Slate
+  (235-02) vs 11 (233) and 22 (234), and inebriated citizens (94 of 149
+  at 234-206k).
 
 - **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
   swapped).** Chantedink 234-01-20..02-23: the same least-skilled dwarves

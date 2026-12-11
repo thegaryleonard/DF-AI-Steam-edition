@@ -37,14 +37,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q12** Fuel for smelting. Your smelt orders wait for 100 coal bars; the
-  fort has 102 charcoal, no reachable wood (see Q11) and no coal seams on
-  the map, so once mining restarts about 2 smelts go through and then it
-  stops. Should I: (a) lower the smelt gate (say to 20 coal) so the
-  charcoal on hand gets used, (b) have df-ai build a magma smelter and
-  magma forge down by the magma (no fuel needed, a bigger build), (c) ask
-  caravans for wood/charcoal, or (d) leave it? Meanwhile (d).
-  Answer:
+(none open)
+
+### Answered
 
 - **Q13** Drunk brawls killed 11 dwarves last spring and 22 this spring
   (choked in the taverns and meeting halls, mid-spring both years). About
@@ -55,9 +50,25 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   many dwarves are in the militia so fewer brawlers are trained
   fighters, or (d) something else? Meanwhile (a), and I keep digging
   into why it happens in the same month every year.
-  Answer:
+  Answer: B turn off tavern keepers.
+  Run 125: done in the code for every fort (new setting, on by default:
+  no tavern keepers; df-ai fills no keeper post and takes any keeper
+  off duty). Live: the 6 keepers in Chantedink's three taverns were
+  taken off duty now; the old plugin puts back 1-2 until tonight's
+  swap (~22:50). Whether it stops the spring brawls shows at the next
+  early spring (235).
 
-### Answered
+- **Q12** Fuel for smelting. Your smelt orders wait for 100 coal bars; the
+  fort has 102 charcoal, no reachable wood (see Q11) and no coal seams on
+  the map, so once mining restarts about 2 smelts go through and then it
+  stops. Should I: (a) lower the smelt gate (say to 20 coal) so the
+  charcoal on hand gets used, (b) have df-ai build a magma smelter and
+  magma forge down by the magma (no fuel needed, a bigger build), (c) ask
+  caravans for wood/charcoal, or (d) leave it? Meanwhile (d).
+  Answer: E mine up some coal and such. keep digging. its there somewhere.
+  Run 125: queued as FIX_PLAN 34 (df-ai mines coal veins when fuel is
+  short for the smelt orders, and keeps exploring when none is known);
+  C++, after tonight's plugin swap.
 
 - **Q11** (your keep-10 wood and steel orders have no input check: add
   "only with 50 logs / 5 steel bars" checks?) Answer: i dont understand
