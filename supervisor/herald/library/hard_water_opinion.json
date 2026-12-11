@@ -1,0 +1,937 @@
+{
+ "editorials": [
+  {
+   "id": "hw-op-ed-001",
+   "kick": "Public Order",
+   "head": "NOBODY POURS, NOBODY DIES",
+   "body": "At Chantedink the taverns turned into wrestling rings two springs running: eleven dead the first year, twenty-two the next, nineteen of them choked. The ruling that followed was the simplest the Overseer has ever made. No tavern keepers. Not fewer. None. The drink stands where it stands and every dwarf fetches their own. The next spring nobody died. We have looked for a catch and found only a queue."
+  },
+  {
+   "id": "hw-op-ed-002",
+   "kick": "Public Order",
+   "head": "THE ARITHMETIC OF A BAD SPRING",
+   "body": "Ninety-four dwarves drunk at once. One hundred and thirty-three of one hundred and forty-nine trained to wrestle. Put those two numbers in one room and a spilled mug becomes a choke hold before anyone can say sorry. Nobody at Chantedink meant harm. They were simply very good at grappling and very bad at stopping. We print the numbers so that every tavern reads them before Slate."
+  },
+  {
+   "id": "hw-op-ed-003",
+   "kick": "Public Order",
+   "head": "SPRING IS FOR PLANTING",
+   "body": "The month of Slate is here again, and with it the season that, at Chantedink, emptied two taverns into the catacombs. This year there are no keepers behind the counter and no one to blame for the size of a pour. Drink what you fetch. Sit down to drink it. If you feel a wrestling hold coming on, go and plant something instead. The fields are always short of hands in spring.",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-op-ed-004",
+   "kick": "Public Order",
+   "head": "IN PRAISE OF THE EMPTY COUNTER",
+   "body": "Our tavern has a counter with nobody behind it. Visitors find this strange. Visitors did not see Chantedink in spring. The empty counter is not neglect; it is a memorial, and the best kind, the kind that keeps people alive. Pour your own, carry it carefully and remember that the dwarf beside you was also a soldier once.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-op-ed-005",
+   "kick": "Waterworks",
+   "head": "A WELL IS NOT FURNITURE",
+   "body": "About thirty dwarves drowned under a well set in a tavern at Chantedink, a hole in a crowded room with the deep cistern waiting below. The Overseer now refuses any well over deep water in a tavern, and covers the hole. We would like to go further and suggest that no hole in any crowded room is ever a decoration. A well is a hole that has been given a bucket. Treat it like a hole."
+  },
+  {
+   "id": "hw-op-ed-006",
+   "kick": "Waterworks",
+   "head": "THE LIBRARY THAT DROWNED ITS READERS",
+   "body": "A second well at Chantedink, in the library hall, overflowed for years. Thirty more drowned among the shelves before it was taken down. We are a newspaper and we love a library, but we would ask every scholar to check, before opening a book, whether their feet are dry. A quiet room should be quiet because people are reading, not because they are underwater."
+  },
+  {
+   "id": "hw-op-ed-007",
+   "kick": "Waterworks",
+   "head": "BARS ACROSS THE TAP",
+   "body": "Three farmers drowned through the cistern tap at Chantedink before bars went across the tap tunnel. Bars are cheap. Farmers are not. Every fort with a cistern should count its own taps tonight and ask what stands between the water and the next farmer who goes to look at it."
+  },
+  {
+   "id": "hw-op-ed-008",
+   "kick": "Waterworks",
+   "head": "THE HATCH THAT WAITED",
+   "body": "Two farmers fell down a well into a drained cistern at Chantedink. The hatch above them was locked, and they starved in the dark below a door that only needed opening. The hatch now unlocks while anyone is down there. It is the kind of rule that should not need writing, which is why it must be written in large letters and nailed beside every hatch in every fort."
+  },
+  {
+   "id": "hw-op-ed-009",
+   "kick": "Waterworks",
+   "head": "DROWNING BAIT",
+   "body": "The Overseer now forbids any loose item lying in deep water, because at Chantedink a sock at the bottom of a flooded room was reason enough for a hauler to wade in after it. We have heard the complaints about waste. A sock is worth less than a hauler. A hauler who drowns fetching a sock is worth a funeral and a sock."
+  },
+  {
+   "id": "hw-op-ed-010",
+   "kick": "Waterworks",
+   "head": "LOCKED FOR YOUR OWN GOOD",
+   "body": "Doors from dry corridors into rooms standing four deep in water are now locked until the room drains. Some dwarves have rattled them. Some have written to us. We have one answer for all of them: the room on the other side of that door is full of water, and you are not a fish. The door will open. Wait for it."
+  },
+  {
+   "id": "hw-op-ed-011",
+   "kick": "Military Affairs",
+   "head": "ANY DRINK WILL DO",
+   "body": "At Chantedink soldiers drowned filling their flasks at wells that were already dry, leaning further and further for water that was not there. Squads now carry any drink at all. We have heard soldiers complain about drilling on wine. We prefer them complaining to drowning, and we suspect, privately, so do they.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-ed-012",
+   "kick": "Public Works",
+   "head": "THE MIST OVER THE DRAIN",
+   "body": "One rule from Chantedink sounds too obvious to print: the mist generator may never stand over a drain. We print it anyway. A machine that sprays water for happy thoughts should not be built where the water can find its way down into the cistern and back up somewhere less happy. Mist cheers people up. Mist over a drain is a slow flood with a nice view."
+  },
+  {
+   "id": "hw-op-ed-013",
+   "kick": "Justice",
+   "head": "THE LONGEST SIEGE",
+   "body": "At Chantedink the longest siege in the fort's history was conducted by one agitated bushtit. It was a captive bird-person sealed in the execution pit, and for a whole year it kept the fort on civilian alert and the soldiers at battle stations, though nobody could reach it and it could reach nobody. We have reviewed the siege. Losses on our side: a year of peace. Losses on its side: none. Not every enemy needs an army. Some need a calendar."
+  },
+  {
+   "id": "hw-op-ed-014",
+   "kick": "Justice",
+   "head": "SEVEN UNDER THE PIT",
+   "body": "Seven dwarves were shut in beneath the execution pit at Chantedink and died of thirst, among them the chief medical dwarf and the mayor. The fort lost its doctor and its government in one sealed room. We say again what we said after Polishring: a pit is for the condemned. Anyone else found down there is a mistake, and every mistake down there is a permanent one."
+  },
+  {
+   "id": "hw-op-ed-015",
+   "kick": "Justice",
+   "head": "PETTY CRIMES, PETTY PUNISHMENTS",
+   "body": "The Overseer no longer pursues petty crimes, and a starving prisoner's sentence is commuted. There will be no hammerer, ever, because a mandated beating killed a citizen. Some readers call this soft. We call it a fort that has noticed it was beating its own people to death over a missing mug. Justice should leave the fort with more dwarves in it, not fewer."
+  },
+  {
+   "id": "hw-op-ed-016",
+   "kick": "Public Health",
+   "head": "THE MOON AND THE WOMBAT",
+   "body": "At Chantedink a tavern keeper became a werewombat at the full moon, bit two planters, and those two bit more; a scholar drafted as a wrestler turned in the middle of a squad. Unarmed civilians brawled every one of them down. The Overseer's rule now: a turned citizen is fought like any night creature, and forgiven the moment they turn back. We think that is about right. A neighbour is a neighbour, even when they are a wombat."
+  },
+  {
+   "id": "hw-op-ed-017",
+   "kick": "Public Health",
+   "head": "FORGIVE THE MORNING AFTER",
+   "body": "When the moon goes down, the werewombat goes back to being a planter with a headache and no memory of the turnip beds. At Chantedink the management learned to drop a turned dwarf as a target as soon as they turned back. We ask the fort to do the same. Lock the doors at the full moon. Open them in the morning. Do not bring it up at dinner."
+  },
+  {
+   "id": "hw-op-ed-018",
+   "kick": "The Management",
+   "head": "TWO THOUSAND FIVE HUNDRED AND EIGHTY-NINE RETURNS",
+   "body": "One militia captain at Chantedink left the map and returned two thousand five hundred and eighty-nine times. Every time, the Overseer tore down the captain's bedroom and furnished it again from scratch: two hundred refurnishings a year across sixteen captains. The carpenters have asked us to say no more about it. We will say one thing: they now keep their rooms while away. The beds, at last, may rest."
+  },
+  {
+   "id": "hw-op-ed-019",
+   "kick": "The Management",
+   "head": "HAS RETURNED",
+   "body": "The most common line in Chantedink's record book was 'has returned'. Not 'has struck the earth', not 'has created a masterpiece'. A captain had returned, again, from a trip nobody could explain, to a bedroom that had been rebuilt in their absence. Every fort writes its own history. Chantedink's was mostly a captain coming home."
+  },
+  {
+   "id": "hw-op-ed-020",
+   "kick": "Military Affairs",
+   "head": "A FORT THAT IS AN ARMY",
+   "body": "One hundred and seventy-six of one hundred and eighty-four citizens in squads: that was Chantedink under full militia. For a long time those soldiers spent their off months sleeping on mud and grass in their squads' own barracks, until the Overseer let them use their beds. We have one question for any fort that drafts everyone: who is making the beds, and are the soldiers allowed in them?",
+   "when": [
+    "army_big"
+   ]
+  },
+  {
+   "id": "hw-op-ed-021",
+   "kick": "Military Affairs",
+   "head": "THE MISSING BOLTS",
+   "body": "Fifty-eight of sixty marksdwarves at Chantedink carried no bolts while fifty thousand and thirty-eight lay loose about the fort. Later, with one hundred and twenty-five thousand on the map, the Overseer ordered more. A crossbow without bolts is a heavy stick. A fort with a hundred thousand bolts on the ground is a quarry for goblins. Pick them up. Hand them out. Then, and only then, make more."
+  },
+  {
+   "id": "hw-op-ed-022",
+   "kick": "Military Affairs",
+   "head": "HALF A BARRACKS",
+   "body": "Half the barracks at Chantedink were only archery ranges: targets, a line to stand on, nowhere to sleep. The soldiers practised beautifully and then went outside to lie on grass. A barracks should have beds in it. We realise this is a radical position for an editorial page, and we stand by it.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-ed-023",
+   "kick": "Business",
+   "head": "SIX THOUSAND BAGS OF BLUE",
+   "body": "The surplus mill at Chantedink ground every dimple cup in the fort into dye: six thousand four hundred and seventy-two bags of dimple dye, thirty-one thousand units, with twenty-eight empty bags left in the whole fort. The mill now grinds wheat and sweet pods once the dye is stocked. We salute the miller's diligence. We ask, gently, what anyone was ever going to dye."
+  },
+  {
+   "id": "hw-op-ed-024",
+   "kick": "Business",
+   "head": "AMBER, ONLY AMBER",
+   "body": "For a while the fort's dye orders asked for amber dye and nothing else, and meanwhile someone was spinning beard hair into thread that no loom could use. These are the small wastes that a big fort never notices. We notice them. It is our job. Somewhere at Chantedink there is still a spool of hair thread waiting for a loom that will never come."
+  },
+  {
+   "id": "hw-op-ed-025",
+   "kick": "Agriculture",
+   "head": "FALLOW FIFTEEN HUNDRED TIMES",
+   "body": "Chantedink's farm plots were left fallow about fifteen hundred times for want of seed, while the plots kept flipping between crop and fallow as if hoping seed would appear. Now no more plots are planted than there are seeds. A farm is a promise made with seeds. Do not make more promises than you have seeds to keep."
+  },
+  {
+   "id": "hw-op-ed-026",
+   "kick": "Agriculture",
+   "head": "SIXTY THOUSAND PLANTS",
+   "body": "Chantedink kept a record of sixty thousand nine hundred and ninety-five plants, nineteen thousand one hundred and forty-five prepared meals and two hundred and ninety-seven masterpieces. That same fort left plots fallow for lack of seed and drowned its farmers in the cistern. Abundance and catastrophe are not opposites. They are neighbours who borrow each other's tools."
+  },
+  {
+   "id": "hw-op-ed-027",
+   "kick": "Trade",
+   "head": "FROM TERRIBLE TO FANTASTIC",
+   "body": "Home caravans used to reach Chantedink announcing that trade sentiments were terrible, every visit, because the goods sat out of reach and nobody got paid. Now they come every year and arrive 'fantastic'. The Overseer pays generously and the merchants leave smiling. Some call it overpaying. We call it the cheapest goodwill in the world, bought with stone mugs."
+  },
+  {
+   "id": "hw-op-ed-028",
+   "kick": "Trade",
+   "head": "WHY THE MERCHANTS SMILE",
+   "body": "A merchant's mood is not about the price; it is about whether they can reach the goods and whether they get paid. Chantedink spent years fixing the first and the second, and was rewarded with caravans that arrive delighted. We commend the lesson to every fort that has ever haggled over a cheese and lost a trade partner over it.",
+   "when": [
+    "caravan_here"
+   ]
+  },
+  {
+   "id": "hw-op-ed-029",
+   "kick": "The Management",
+   "head": "SIX HOURS OF SILENCE",
+   "body": "When the outpost liaison offered to make Chantedink an official land and asked who should hold it, the Overseer had never been taught that question. The whole world stood still on it for about six hours. Nobody moved. Nobody drank. Nobody died, which was a nice change. Now the Overseer picks a civilian with no post and no squad, the best talker, with the fewest demands. A count has since become a duke. We had suggested 'anyone' within the first minute."
+  },
+  {
+   "id": "hw-op-ed-030",
+   "kick": "The Management",
+   "head": "THE QUIETEST BARON",
+   "body": "The rule for picking a baron is now: no post, no squad, a good talker, few demands. It is a fine description of a noble. It is also a fine description of a cat. We will be watching the next appointment closely to see which one we get."
+  },
+  {
+   "id": "hw-op-ed-031",
+   "kick": "Public Works",
+   "head": "ONE OF FORTY-TWO",
+   "body": "The deep stair at Chantedink sat at 'one of forty-two to go' for years. The deep shaft flooded seven levels of seven and was reported as a dry Deep Hall until the Overseer went and looked. We do not blame the report. We blame the habit of reading a report instead of going down the stairs. The Overseer now hurries any dig left alone for a day. We will go and look ourselves next time.",
+   "when": [
+    "deep"
+   ]
+  },
+  {
+   "id": "hw-op-ed-032",
+   "kick": "Public Works",
+   "head": "STRANDED ON THE ROOF",
+   "body": "Two dwarves were stranded on the bolt-thrower roof at Chantedink because the stair had only been built on the top level. A stair that is built on one level is not a stair; it is a step with ambitions. We remind every builder that a stair is measured by whether it reaches the other end."
+  },
+  {
+   "id": "hw-op-ed-033",
+   "kick": "Leisure",
+   "head": "THE TWENTY-EIGHT-DAY SPRING BREAK",
+   "body": "A twenty-eight-day Spring Break at Chantedink parked every dwarf in the fort, including the carers of fourteen wounded. The wounded had a very quiet month. A care crew now stays on through every holiday. We are in favour of holidays. We are also in favour of someone bringing the water."
+  },
+  {
+   "id": "hw-op-ed-034",
+   "kick": "The Management",
+   "head": "THE GODS BLINKED, AND BLINKED AGAIN",
+   "body": "At Chantedink there was a stretch when the world fell apart every time it was woken. The keeper of the world now falls back to an older day when that happens, and no longer gives up after three Great Rewinds in an hour. We dislike losing a week. We dislike losing the world more. Readers who remember doing the same work twice are asked to take comfort: it was very good work, both times."
+  },
+  {
+   "id": "hw-op-ed-035",
+   "kick": "Opinion",
+   "head": "THE PRICE OF A LESSON",
+   "body": "Count the rules that came out of Chantedink: no keepers, no wells over deep water, bars on the tap, hatches that open, flasks that take any drink, rooms kept for absent captains, barons chosen by temperament. Then count the graves behind them. That is the exchange rate. We would like the management to find a cheaper market for its education."
+  }
+ ],
+ "letters": [
+  {
+   "id": "hw-op-lt-001",
+   "body": "I was a tavern keeper. I have been taken off duty along with every other keeper in the fort. I have never been so popular. Everyone buys me a drink now that I am not the one pouring it.",
+   "by": "{citizen}, Formerly Behind the Counter"
+  },
+  {
+   "id": "hw-op-lt-002",
+   "body": "Self-serve drink is a fine idea until you are short and the drink is high on the stack. I would like a stool. I am not asking for a keeper. Just a stool.",
+   "by": "{citizen}",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-op-lt-003",
+   "body": "It is Slate. I have put my mug down, sat on my hands and written this letter instead of wrestling anybody. I think that is growth.",
+   "by": "{citizen}",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-op-lt-004",
+   "body": "Last spring I watched two old friends try to wrestle each other over the last of the plump helmet wine. I separated them by drinking it. I accept no thanks.",
+   "by": "{citizen}",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-op-lt-005",
+   "body": "Is it true that one hundred and thirty-three of us were trained to wrestle at Chantedink? Who taught the rest? I want to know who was left out, so I can buy them a drink and stand near them in spring.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-006",
+   "body": "My husband says he does not need a tavern keeper to know when he has had enough. He said this from under a table. I have ordered him a keeper. He says there are none. He is right. He is still under the table.",
+   "by": "{citizen}",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-op-lt-007",
+   "body": "I have been asked to remind everyone that there is no well in the tavern and there never will be. I would also like to remind everyone that the corner where it used to be is still a corner, and you may stand in it.",
+   "by": "{citizen}",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-op-lt-008",
+   "body": "Thirty drowned under that tavern well. I knew six of them. Every time someone says 'well, well, well' as a joke at the bar I want to throw my mug. I have not. I am writing instead.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-009",
+   "body": "To whoever covered the hole in the library hall: thank you. I read there every evening now and the only thing that floods is my eyes, during the sad chapters.",
+   "by": "{citizen}",
+   "when": [
+    "has_library"
+   ]
+  },
+  {
+   "id": "hw-op-lt-010",
+   "body": "I am a farmer. I walk past the cistern tap every morning. There are bars across the tunnel now. I tap them twice, for luck, and for the three who went before the bars.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-011",
+   "body": "I was locked out of a room four deep in water. I shouted at the door. I have since learned what was behind it. I would like to apologise to the door.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-012",
+   "body": "Sir, I found a perfectly good sock at the bottom of a flooded storeroom. It is forbidden. I am told it is 'drowning bait'. I have looked at it every day for a month. I have not gone in. The sock is winning, but slowly.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-013",
+   "body": "My squad was issued wine for drills instead of water. I have never shot straighter or felt happier. I have also never hit the target. Please send water.",
+   "by": "{citizen}",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-lt-014",
+   "body": "I went down a well once, by accident, and I would like to report that the hatch above me opened when I knocked. I cried a little. I know about the two farmers. I knocked very hard.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-015",
+   "body": "I am the dwarf who checks under the execution pit. I check every day. I have found a lost boot, a confused cat and, once, a priest who wanted to pray for the condemned. Nobody else. Long may it stay that way.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-016",
+   "body": "For a whole year a single bird in the pit kept us on alert. I spent that year in a burrow eating dry biscuits. I have never seen the bird. I hate the bird. I respect the bird.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-017",
+   "body": "Is the bushtit still down there? Is it well fed? I am not asking because I care. I am asking because if it gets agitated again I would like a season's notice to pack.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-018",
+   "body": "Dear Herald, I carried withered plump helmets eleven levels down the refuse chute once. Not on purpose. I am the planter from the story, and I wish to say I was holding them very carefully the whole way.",
+   "by": "A Planter, Somewhat Bruised"
+  },
+  {
+   "id": "hw-op-lt-019",
+   "body": "I was a werewombat for three nights last spring. I have been forgiven. I would like to thank the planters, the miners, the cook and especially the mason who sat on me. No hard feelings. Mostly no feelings at all; you sat very hard.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-020",
+   "body": "To the dwarf who wrestled me down at the full moon: I did not know it was you. I thought you were a wombat. In fairness, so did you, at the time.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-021",
+   "body": "A notice says turned citizens are 'forgiven once they turn back'. I would like to know whether this applies to dwarves who were merely rude at the full moon and were never wombats at all. Asking for myself.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-022",
+   "body": "I am a militia captain. I have just returned. I would like to report that my bedroom is exactly as I left it, for the first time in two thousand returns. I sat on the bed for an hour and wept.",
+   "by": "{citizen}, Captain"
+  },
+  {
+   "id": "hw-op-lt-023",
+   "body": "I am a carpenter. For years I built the same captain's bed about once a week. I knew that bed. I could make it in the dark. Now I make other beds and I miss it. Is that strange? Do not answer.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-024",
+   "body": "Where do the captains go? I have asked one. She said 'away'. I have asked where away is. She said she would be back in a few days, and she was. I am none the wiser.",
+   "by": "{citizen}",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-lt-025",
+   "body": "I slept on grass for a whole off-duty season because my squad was 'resting'. I have a bed now. I keep a little grass in a pot beside it, to remember how bad things were.",
+   "by": "{citizen}",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-lt-026",
+   "body": "I am a marksdwarf and I have been carrying an empty quiver for two seasons. I have just counted the bolts lying in the hallway outside the barracks. I stopped at four hundred. Please, someone, a single bolt.",
+   "by": "{citizen}",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-lt-027",
+   "body": "I was issued a quiver, a flask and a backpack all in one afternoon. I have never been so well dressed. I still do not know what war I am going to, but I will look prepared for it.",
+   "by": "{citizen}",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-lt-028",
+   "body": "I am the miller. I was told to grind the surplus. I ground the surplus. Six thousand four hundred bags later, nobody has told me to stop, and nobody has told me what dimple dye is for. I am on wheat now. Wheat makes sense.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-029",
+   "body": "Sir, I have dyed my beard, my socks, my door and my cat. There is still dimple dye in the stockpile. I do not know where to go from here. The cat has some ideas.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-030",
+   "body": "I am a weaver. Someone has handed me a spool of thread spun from hair. My loom has looked at it and refused. I agree with my loom.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-031",
+   "body": "I am the one who counted seeds before the plots were planted. There are fewer plots now. There are also fewer arguments about which plots are fallow. Both of these please me.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-032",
+   "body": "The merchants used to arrive furious and leave furious. This year one of them hugged me. I did not know merchants did that. I counted my pockets afterwards and everything was there.",
+   "by": "{citizen}",
+   "when": [
+    "caravan_here"
+   ]
+  },
+  {
+   "id": "hw-op-lt-033",
+   "body": "I heard the world stood still for six hours while the management decided who should be baron. I was in the middle of a sneeze. It was the longest sneeze of my life.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-034",
+   "body": "I have been made baron because I hold no post, am in no squad, talk well and want little. I would like to point out that I now hold a post, and want a great deal. The rules may need revisiting.",
+   "by": "{citizen}, Baron, Newly"
+  },
+  {
+   "id": "hw-op-lt-035",
+   "body": "I was handed the broker's post sixty-eight times in one year while I lay in bed. I am writing to report that I never brokered anything. I did learn the oath by heart.",
+   "by": "A Patient, Formerly the Broker"
+  },
+  {
+   "id": "hw-op-lt-036",
+   "body": "I was accused of stealing a mug and nobody came for me. I have been waiting all week. I feel slightly ignored. I am giving the mug back; it is no fun if nobody minds.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-037",
+   "body": "Why is there no hammerer? I have asked three nobles and each looked at their boots. I will stop asking. I think I know.",
+   "by": "{citizen}",
+   "when": [
+    "has_jail"
+   ]
+  },
+  {
+   "id": "hw-op-lt-038",
+   "body": "The deep stair said 'one to go' for so long I painted the sign. Then they finished it and took my sign down. I want my sign back. It was the only finished thing down there.",
+   "by": "{citizen}",
+   "when": [
+    "deep"
+   ]
+  },
+  {
+   "id": "hw-op-lt-039",
+   "body": "I was one of the two on the bolt-thrower roof. We had a fine view and no way down for a week. Tell the builders: a stair is two ends and a middle. We were very clear about which end we wanted.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-040",
+   "body": "During the long Spring Break I lay in the ward with a broken leg and nobody came for twenty-eight days. Next holiday, the care crew stays. I have this in writing. I will be checking.",
+   "by": "{citizen}",
+   "when": [
+    "has_hospital"
+   ]
+  },
+  {
+   "id": "hw-op-lt-041",
+   "body": "My grandfather says the gods blinked so often at Chantedink that he did the same day's mining three times. He says it was the same vein, three times, and he never got tired of it. He is lying about the last part.",
+   "by": "{citizen}"
+  },
+  {
+   "id": "hw-op-lt-042",
+   "body": "Dear Herald, may I suggest a small bell over every well, so that anyone falling in rings it on the way down. I have no further ideas. I think this one is enough.",
+   "by": "{citizen}"
+  }
+ ],
+ "columns": [
+  {
+   "id": "hw-op-co-001",
+   "kick": "The Hammer's View",
+   "head": "WRESTLERS DO NOT DRINK GENTLY",
+   "body": "I have trained wrestlers for most of my life and I will tell you what nobody told the taverns of Chantedink. A wrestler who has had four mugs does not argue; a wrestler grabs. Ninety-four drunk at once, a hundred and thirty-three trained to grapple. The surprise is not that twenty-two died. The surprise is that anyone walked out. Drill the arms. Teach the hands to let go.",
+   "by": "A Veteran"
+  },
+  {
+   "id": "hw-op-co-002",
+   "kick": "From the Benches",
+   "head": "THE COUNTER STANDS EMPTY",
+   "body": "I drank at Chantedink before the ruling and after it. Before, there was a keeper pouring, and a crowd at the counter, and a crowd at the counter is a wrestling match waiting for a referee. After, the drink stood where it stood and dwarves fetched their own one at a time. The crowd thinned. The spring passed. I have never been so glad to be bored in a tavern.",
+   "by": "A Bench Sitter"
+  },
+  {
+   "id": "hw-op-co-003",
+   "kick": "Waterworks",
+   "head": "WHERE NOT TO DIG A WELL",
+   "body": "A short list for any fort. Not in the tavern, over the deep cistern. Not in the library hall, where it will overflow among the shelves for years. Not over a drain, with the mist above it. Not anywhere a dwarf can fall into an empty cistern under a locked hatch. Chantedink tried all four. Each cost about thirty lives or a pair of farmers. Choose your well like your enemies: carefully, and far from where you drink.",
+   "by": "The Master Mason"
+  },
+  {
+   "id": "hw-op-co-004",
+   "kick": "Health",
+   "head": "WHAT DROWNING TEACHES",
+   "body": "A drowned dwarf is not a wound; there is nothing to set and nothing to stitch. My whole craft is useless beside a well. That is why I welcome every rule out of Chantedink that keeps water away from the careless: locked doors, bars on the tap, forbidden bait. Medicine starts upstream.",
+   "by": "A Physician"
+  },
+  {
+   "id": "hw-op-co-005",
+   "kick": "The Long View",
+   "head": "THE BIRD IN THE PIT",
+   "body": "I have known goblin armies, beasts from the deep and the night at the gate at Wetpage. None lasted a year. The longest siege I ever lived through was one bushtit in a sealed pit at Chantedink, agitated, unreachable, keeping a fort of a hundred and seventy on alert by being alive. I think of it when I hear dwarves boast about strength. The bird had none. The bird won.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "hw-op-co-006",
+   "kick": "Justice",
+   "head": "THE HAMMERER'S CHAIR STAYS EMPTY",
+   "body": "At Chantedink a beating ordered by law killed a citizen. Since then the management has never appointed a hammerer, and petty crimes are let lie. I was a sheriff once. I miss the order of it. I do not miss carrying a dwarf to the tombs for taking a mug that did not even match the set.",
+   "by": "A Retired Sheriff"
+  },
+  {
+   "id": "hw-op-co-007",
+   "kick": "The Bookkeeper's Corner",
+   "head": "TWO THOUSAND FIVE HUNDRED AND EIGHTY-NINE ENTRIES",
+   "body": "My ledger at Chantedink had a column for a captain's bedroom. It was the longest column I have ever kept: built, furnished, torn down, furnished again, for every trip away and every return. Two hundred a year, sixteen captains. Now the rooms are kept while they are away. I have closed the column. My wrist has written to thank me.",
+   "by": "The Bookkeeper"
+  },
+  {
+   "id": "hw-op-co-008",
+   "kick": "The Bookkeeper's Corner",
+   "head": "COUNTING BOLTS",
+   "body": "Fifty thousand bolts loose on the ground and fifty-eight marksdwarves with none: that was Chantedink's ledger, and I wrote it down with a shaking pen. Later the management ordered more bolts while one hundred and twenty-five thousand sat about the map. A thing in the ledger and not in a quiver is the same as a thing that does not exist. I have said this before about picks. I will say it about everything.",
+   "by": "The Bookkeeper"
+  },
+  {
+   "id": "hw-op-co-009",
+   "kick": "The Hammer's View",
+   "head": "AN ARMY OF EVERYONE",
+   "body": "One hundred and seventy-six of one hundred and eighty-four under arms is not an army, it is a town in helmets. I do not object to that. I object to such an army sleeping on grass in its off months while the beds stood empty. A soldier who sleeps badly fights badly. A town that sleeps badly does everything badly.",
+   "by": "A Veteran",
+   "when": [
+    "army_big"
+   ]
+  },
+  {
+   "id": "hw-op-co-010",
+   "kick": "Business",
+   "head": "THE DYE GLUT",
+   "body": "The market report from Chantedink: six thousand four hundred and seventy-two bags of dimple dye, thirty-one thousand four hundred and twenty-seven units, twenty-eight empty bags in the fort. Price of dimple dye: nothing. Price of a bag to put flour in: anything you like. The mill now grinds wheat and sweet pods once dye is stocked. I advise investors to buy bags.",
+   "by": "Our Business Desk"
+  },
+  {
+   "id": "hw-op-co-011",
+   "kick": "From the Benches",
+   "head": "FALLOW, THEN CROP, THEN FALLOW",
+   "body": "A farmer at Chantedink told me her plot changed its mind more often than a noble. Crop, fallow, crop, fallow, about fifteen hundred times across the fields, because there was never the seed to back the plan. Now no more plots are planted than there are seeds. She says her plot has settled down. So has she.",
+   "by": "A Farmer"
+  },
+  {
+   "id": "hw-op-co-012",
+   "kick": "Trade",
+   "head": "HOW TO MAKE A MERCHANT HAPPY",
+   "body": "Merchants at Chantedink arrived with 'trade sentiments are terrible' every year, and every year the reason was the same: they could not reach the goods and nobody paid them. Fix that and the sentiments fix themselves. Now they arrive 'fantastic'. I have run the numbers. A generous fort loses a little stone and gains a caravan every year. That is the best rate of return I know.",
+   "by": "Our Business Desk"
+  },
+  {
+   "id": "hw-op-co-013",
+   "kick": "Politics",
+   "head": "THE BARONY AND {liaison}",
+   "body": "When {liaison} last came offering land and titles, the question of who should hold them stopped the world for six hours at Chantedink. Now the rule is plain: a civilian with no post, no squad, a good tongue and few demands. I find that a reasonable description of a baron, and an alarming description of a politician.",
+   "by": "Our Political Correspondent"
+  },
+  {
+   "id": "hw-op-co-014",
+   "kick": "Politics",
+   "head": "FROM COUNT TO DUKE",
+   "body": "The Overseer's chosen noble at Chantedink rose from count to duke. I have interviewed several nobles in my time and I can say that this one is unusual: still talks well, still asks for little. I expect that to change. Titles are heavy and they tend to bring demands with them, the way a wagon brings mud.",
+   "by": "Our Political Correspondent"
+  },
+  {
+   "id": "hw-op-co-015",
+   "kick": "Public Works",
+   "head": "THE DRY HALL THAT WAS WET",
+   "body": "I was told the deep shaft at Chantedink was a dry Deep Hall. I went down to look. It was flooded seven levels of seven. Nobody had lied; the report simply had not been down the stairs. Every report I sign now carries a line: seen with my own eyes, on this date. I recommend the practice to the management.",
+   "by": "The Master Mason",
+   "when": [
+    "deep"
+   ]
+  },
+  {
+   "id": "hw-op-co-016",
+   "kick": "Public Works",
+   "head": "ZERO OF ONE HUNDRED AND SEVENTY-SEVEN",
+   "body": "Once, at Chantedink, there were one hundred and seventy-seven dig jobs on the board and nobody working any of them. Miners drinking, miners drilling, miners standing near their picks. The Overseer now hurries any dig left alone for a day. A dig job nobody works is not a plan; it is a wish carved into the wall.",
+   "by": "The Master Mason"
+  },
+  {
+   "id": "hw-op-co-017",
+   "kick": "Health",
+   "head": "A HOLIDAY FOR THE HEALTHY",
+   "body": "Twenty-eight days of Spring Break at Chantedink, and the carers of fourteen wounded went on it with everybody else. I sat with the ward alone for some of it. A care crew now stays on through every holiday, and I have asked to be on it. I would rather work a holiday than spend another one counting empty buckets.",
+   "by": "A Physician"
+  },
+  {
+   "id": "hw-op-co-018",
+   "kick": "The Long View",
+   "head": "THE GREAT REWINDS OF CHANTEDINK",
+   "body": "There was a season at Chantedink when the world broke every time it was woken, and the keeper of the world gave up after three tries in an hour. Now it reaches back to an older day and tries again. I have lived some days twice. I recommend it for weddings. I do not recommend it for funerals, or for digging the same tunnel again.",
+   "by": "Urist the Elder"
+  },
+  {
+   "id": "hw-op-co-019",
+   "kick": "From the Benches",
+   "head": "THE NIGHT CREATURE NEXT DOOR",
+   "body": "The planter in the next room turned into a wombat at the full moon and bit my cousin. The next morning she was a planter again, and the management struck her off the target list as if nothing had happened. I found this hard to accept until I realised she was the one who would have to live with it. I now leave her a bucket of turnips at the full moon and lock my door.",
+   "by": "A Bench Sitter"
+  },
+  {
+   "id": "hw-op-co-020",
+   "kick": "The Hammer's View",
+   "head": "QUIVERS, FLASKS AND BACKPACKS",
+   "body": "The best order to come out of Chantedink's armoury was not a weapon. It was a quiver, a flask and a backpack for everyone who lacked one. Wars are lost for want of a place to keep things. I have seen a soldier carry bolts in her helmet. She was very brave and very uncomfortable.",
+   "by": "A Veteran",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-co-021",
+   "kick": "Politics",
+   "head": "WHAT {civ} SHOULD LEARN FROM CHANTEDINK",
+   "body": "If {civ} wants a lesson from Chantedink it is this: a fort that keeps no tavern keepers, appoints no hammerer and lets petty theft lie can still be an official land. Order is not the number of rules you enforce. It is the number of dwarves still standing in spring.",
+   "by": "Our Political Correspondent"
+  },
+  {
+   "id": "hw-op-co-022",
+   "kick": "Agriculture",
+   "head": "THE MILL AND THE MEAL",
+   "body": "Nineteen thousand one hundred and forty-five prepared meals at Chantedink, a record, and in the same years six thousand bags of dye ground from cups that could have been eaten. A mill is a choice: dinner or colour. I vote dinner. I have never met a dwarf who starved for want of blue.",
+   "by": "A Farmer"
+  }
+ ],
+ "corrections": [
+  {
+   "id": "hw-op-cr-001",
+   "text": "We reported that the Spring Brawls at Chantedink were 'boxing matches'. They were wrestling matches. Nineteen of the twenty-two second-year deaths were choking. We regret the gentler word."
+  },
+  {
+   "id": "hw-op-cr-002",
+   "text": "An editorial said the Overseer 'reduced' the number of tavern keepers. The Overseer took every keeper off duty. There are none. We regret understating the thoroughness."
+  },
+  {
+   "id": "hw-op-cr-003",
+   "text": "We said the fort was 'down from 175 to 140' after the second spring at Chantedink. It was down to 149. Nine dwarves have written in to point out that they are alive. We are glad to hear it."
+  },
+  {
+   "id": "hw-op-cr-004",
+   "text": "Our report on the tavern well said 'about thirty' drowned. Readers ask why we say 'about'. Because nobody could count them all from the edge, and nobody would go nearer. We regret the vagueness and understand it."
+  },
+  {
+   "id": "hw-op-cr-005",
+   "text": "We wrote that the library well 'was repaired'. It was taken down. Nothing is left of it but a cover and a bad memory. We regret implying it could be mended."
+  },
+  {
+   "id": "hw-op-cr-006",
+   "text": "We printed that bars were placed 'across the tavern door' to prevent drowning. They were placed across the cistern tap tunnel. The tavern door is open. Please continue to use it.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-op-cr-007",
+   "text": "A notice called loose items in deep water 'lost property'. They are forbidden property, also called drowning bait. Do not go and claim them. We regret the invitation."
+  },
+  {
+   "id": "hw-op-cr-008",
+   "text": "We said the agitated bushtit in the pit had been 'released'. It has not. It was never reachable. Please do not go looking for it. We regret any alarm, and any hope."
+  },
+  {
+   "id": "hw-op-cr-009",
+   "text": "Our account of the longest siege named the besieger as 'a goblin army'. It was one bird. We regret the overstatement, and we suspect the bird would not."
+  },
+  {
+   "id": "hw-op-cr-010",
+   "text": "We wrote that seven dwarves under the pit 'escaped'. They did not; they died of thirst there. The chief medical dwarf and the mayor were among them. We regret the error deeply and apologise to their kin."
+  },
+  {
+   "id": "hw-op-cr-011",
+   "text": "Our crime page said a werewombat bit 'two farmers'. They were planters. The planters would like the distinction kept. The werewombat has no comment and is a tavern keeper again, or was, before the ruling."
+  },
+  {
+   "id": "hw-op-cr-012",
+   "text": "We described the scholar who turned among the soldiers as 'a wrestler'. The scholar was drafted as a wrestler. The scholar is a scholar. The scholar has asked us to stress this."
+  },
+  {
+   "id": "hw-op-cr-013",
+   "text": "We said one captain had left and returned 'hundreds of times'. It was two thousand five hundred and eighty-nine times. The captain counted. The carpenters also counted, and their number is ruder."
+  },
+  {
+   "id": "hw-op-cr-014",
+   "text": "An article said marksdwarves had 'too few bolts'. Fifty-eight of sixty had none. Fifty thousand and thirty-eight lay on the ground. We regret using the word 'few'."
+  },
+  {
+   "id": "hw-op-cr-015",
+   "text": "We reported that the dye mill produced '6,472 units' of dimple dye. That was the number of bags. There were 31,427 units. The miller asks us to stop making his work sound smaller."
+  },
+  {
+   "id": "hw-op-cr-016",
+   "text": "We stated that Chantedink 'ran out of bags'. Twenty-eight empty bags remained. We regret the exaggeration. Twenty-eight is not none, although for a fort that size it was very nearly."
+  },
+  {
+   "id": "hw-op-cr-017",
+   "text": "Our farming page reported plots left fallow 'for want of rain'. It was for want of seed, about fifteen hundred times. It rains underground about as often as the plots had seed. We regret the weather."
+  },
+  {
+   "id": "hw-op-cr-018",
+   "text": "We wrote that the world stood still 'for six days' over the barony. It was about six hours. It felt like days to those who were holding a sneeze. We regret the stretch."
+  },
+  {
+   "id": "hw-op-cr-019",
+   "text": "We said the new baron was chosen for 'the loudest voice'. The rule is the best talker, with the fewest demands. Loud and good are different. Several nobles have proved this in our pages."
+  },
+  {
+   "id": "hw-op-cr-020",
+   "text": "We reported that a bedridden dwarf was made broker 'six or eight times'. It was sixty-eight times in one year. We regret dropping a digit, and the broker regrets the lot of it."
+  },
+  {
+   "id": "hw-op-cr-021",
+   "text": "The phrase 'a dry Deep Hall' in our earlier report should read 'a shaft flooded seven levels of seven'. We regret relying on a report that had not been down the stairs."
+  },
+  {
+   "id": "hw-op-cr-022",
+   "text": "Our holiday feature said 'everyone deserves a break'. Fourteen wounded at Chantedink got one too: from their carers, for twenty-eight days. A care crew now stays on. We regret the slogan."
+  },
+  {
+   "id": "hw-op-cr-023",
+   "text": "We wrote that the Great Rewinds 'stopped after three'. The keeper of the world used to give up after three in an hour. It no longer does. We regret giving up early in print."
+  },
+  {
+   "id": "hw-op-cr-024",
+   "text": "Our feature on soldiers' quarters said squads 'camped out by choice'. They slept on mud and grass because they were not allowed in their beds. The squads would like the record to show they did not choose the mud."
+  }
+ ],
+ "advice": [
+  {
+   "id": "hw-op-ad-001",
+   "q": "Dear Urist, I miss being served. I liked the keeper bringing my drink. Now I have to get up and fetch it myself. — Spoilt in the Tavern",
+   "a": "Fetch it. The walk is good for you, and it keeps the room spread out. The last fort where everybody stayed in their seat and waited for the keeper buried thirty-three of its drinkers in two springs."
+  },
+  {
+   "id": "hw-op-ad-002",
+   "q": "Dear Urist, a fellow soldier keeps putting me in a head lock 'for practice' at the tavern. He is laughing. I am turning blue. — Choked in Slate",
+   "a": "Tap out, then leave the tavern for the rest of the month. Practice is for the barracks. At Chantedink nineteen choked in one spring, and some of their partners were laughing too.",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-op-ad-003",
+   "q": "Dear Urist, my sweetheart wants us to sit beside the well in the tavern for romance. — Starry-Eyed on the Edge",
+   "a": "There is no well in a well-run tavern. If there is one in yours, find a different romance. Thirty dwarves sat beside the tavern well at Chantedink. None of them are married now."
+  },
+  {
+   "id": "hw-op-ad-004",
+   "q": "Dear Urist, I dropped my good mug in a flooded room and the door is locked. How do I get it back? — Mugless on the Landing",
+   "a": "You don't. It is drowning bait now. Order a new mug, and toast the locked door with it. A mug costs a few hours at a craftsdwarf's shop. A hauler costs a funeral and a slab."
+  },
+  {
+   "id": "hw-op-ad-005",
+   "q": "Dear Urist, my squad says I must carry 'any drink' in my flask. I only like water. — Particular in the Barracks",
+   "a": "Learn to like wine. At Chantedink soldiers drowned trying to fill their flasks with water at wells that had already gone dry. Any drink is a drink you are alive to complain about.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-ad-006",
+   "q": "Dear Urist, I keep hearing a bird screaming somewhere below the fort. The whole fort is on alert because of it. What do I do? — Sleepless Over the Pit",
+   "a": "Make tea and wait. At Chantedink one bird in the pit kept the fort on alert for a year. It was never dangerous. It was only very upset. You will outlast it, though it may not feel that way."
+  },
+  {
+   "id": "hw-op-ad-007",
+   "q": "Dear Urist, my neighbour howls at the full moon and smells faintly of wombat. Should I report her? — Uneasy on the Third Level",
+   "a": "Lock your door at the full moon and say good morning when it is over. If she bites you, report it; if she apologises, accept it. The management forgives a neighbour the moment they turn back. So should you."
+  },
+  {
+   "id": "hw-op-ad-008",
+   "q": "Dear Urist, I am a captain. Every time I come home my bedroom has been rebuilt. Is someone trying to tell me something? — Homesick in Barracks",
+   "a": "Not any more. At Chantedink a captain's room was torn down and refurnished about two hundred times a year. Now the room waits for you. Hang a picture. It will still be there."
+  },
+  {
+   "id": "hw-op-ad-009",
+   "q": "Dear Urist, I am a marksdwarf with no bolts. My captain says there are plenty. Where? — Empty Quiver",
+   "a": "On the ground. At Chantedink fifty thousand lay loose while fifty-eight of sixty marksdwarves carried none. Walk the halls with your quiver open. You will be armed before dinner.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-op-ad-010",
+   "q": "Dear Urist, I have been given forty bags of dimple dye as payment. What can I do with them? — Overly Blue",
+   "a": "Paint the tavern. Dye the cat's ribbon. Trade them to the next caravan, which will be polite about it. At Chantedink there were six thousand four hundred and seventy-two bags. Forty is a hobby."
+  },
+  {
+   "id": "hw-op-ad-011",
+   "q": "Dear Urist, my plot is fallow again. I planted it yesterday. I planted it the day before. — Confused in the Fields",
+   "a": "Count your seeds before you count your plots. If there are fewer seeds than plots, some plots rest. At Chantedink the fields flipped about fifteen hundred times before anyone counted. Count once and sleep well."
+  },
+  {
+   "id": "hw-op-ad-012",
+   "q": "Dear Urist, I have been offered a noble title because I have no job, no squad and few demands. Should I accept? — Unassuming in the Hall",
+   "a": "Yes, and keep your demands few. That is why you were picked. At Chantedink the last question of this kind froze the world for six hours; the least you can do is answer quickly."
+  },
+  {
+   "id": "hw-op-ad-013",
+   "q": "Dear Urist, someone stole my second-best mug. The sheriff says it is a petty crime and will not be pursued. — Wronged and Mugless",
+   "a": "Buy a third-best mug. The fort no longer pursues petty crimes, because pursuing them used to end in beatings, and one of those ended in a funeral. A mug is cheaper than a funeral, even your second-best."
+  },
+  {
+   "id": "hw-op-ad-014",
+   "q": "Dear Urist, I am in bed with a broken arm and they keep making me the broker. — Bedridden and Bewildered",
+   "a": "Accept with dignity and do nothing. The last time this happened, the dwarf was made broker sixty-eight times in a year. The post now passes on after three days in bed. Rest; the post will find someone who can stand."
+  },
+  {
+   "id": "hw-op-ad-015",
+   "q": "Dear Urist, the whole fort is going on holiday for a month. I am a carer. May I go too? — Tired of Bedpans",
+   "a": "Ask the patients. At Chantedink fourteen wounded were left alone for twenty-eight days of Spring Break. A care crew now stays on. Take your holiday afterwards. The beach will still be there. There is no beach.",
+   "when": [
+    "has_hospital"
+   ]
+  },
+  {
+   "id": "hw-op-ad-016",
+   "q": "Dear Urist, I did a whole day's work and then the gods blinked and I had to do it again. — Twice Tired",
+   "a": "Do it better the second time. That is all a Great Rewind is: a second draft. Most dwarves never get one. Some get three in an hour, and those dwarves are very, very good at that day's work."
+  },
+  {
+   "id": "hw-op-ad-017",
+   "q": "Dear Urist, my mother says I must not stand near the edge of the cistern hatch. It is the best spot for gossip. — Leaning In",
+   "a": "Your mother is right. Two farmers fell down a well into a drained cistern at Chantedink and the hatch above was locked. It unlocks now while anyone is below. Gossip from further back. It carries."
+  },
+  {
+   "id": "hw-op-ad-018",
+   "q": "Dear Urist, I am the only one in my tavern who is NOT trained to wrestle. Should I learn, for my own safety? — Soft in the Tavern",
+   "a": "No. Learn to leave. When one hundred and thirty-three of one hundred and forty-nine were trained to wrestle, the untrained were often the ones who got out. The door is the best hold there is.",
+   "when": [
+    "has_tavern"
+   ]
+  }
+ ],
+ "letters_abroad": [
+  {
+   "id": "hw-op-la-001",
+   "body": "The humans of {town} have a tavern keeper behind every bar and nobody gets throttled in spring. I asked how. They said their drinkers are not all soldiers trained to grapple. I wrote this down, and then I wrote it down again, underlined.",
+   "by": "A Dwarf Abroad, in {town}"
+  },
+  {
+   "id": "hw-op-la-002",
+   "body": "The well in {town} sits in the middle of the square, in the open air, with a little wall around it. Nobody drowns in it. I stared at the little wall for an hour. I am bringing the idea home.",
+   "by": "A Waterworks Inspector, in {town}"
+  },
+  {
+   "id": "hw-op-la-003",
+   "body": "I told the elves at {retreat} about the werewombats. They asked whether we had tried talking to the wombats. I explained the wombats were our planters. They have stopped inviting me to supper.",
+   "by": "An Envoy, at {retreat}"
+  },
+  {
+   "id": "hw-op-la-004",
+   "body": "Greetings from {darkfort}, where I am a prisoner. The goblins here keep a bird in a pit for the same reason we did not: to frighten people. Ours frightened us. I have told them it works better on yourself.",
+   "by": "A Captive, at {darkfort}"
+  },
+  {
+   "id": "hw-op-la-005",
+   "body": "I have met a merchant on the road who used to visit Chantedink. She says the trip there used to be 'terrible' and became 'fantastic', and that she still has a bag of dimple dye from the last visit. She is using it as a pillow.",
+   "by": "A Traveller, on the Road to {town}"
+  },
+  {
+   "id": "hw-op-la-006",
+   "body": "The neighbours at {hillock} asked if they could buy some of our dimple dye. I told them we had six thousand bags at the last count. They asked for one. I gave them twelve. They are still thanking me, and slightly blue.",
+   "by": "A Trader, at {hillock}"
+  },
+  {
+   "id": "hw-op-la-007",
+   "body": "I am in {town}, where the militia sleeps in beds when it is off duty. I asked one of them if he had ever slept on grass in his own barracks. He went very quiet and bought me a drink.",
+   "by": "A Soldier on Leave, in {town}"
+  },
+  {
+   "id": "hw-op-la-008",
+   "body": "I have found a militia captain from home in {town}, drinking quietly. He says he is 'away'. He says he will be 'returning' shortly. He has been saying this for three days. I think I have found where the captains go.",
+   "by": "A Dwarf Abroad, in {town}"
+  },
+  {
+   "id": "hw-op-la-009",
+   "body": "{town} has a hammerer. I watched him at work once. I came straight back to the inn and wrote this letter to say that I do not miss ours, and that I am glad we never appointed one again.",
+   "by": "A Dwarf Abroad, in {town}"
+  },
+  {
+   "id": "hw-op-la-010",
+   "body": "The lord of {town} asked me how long it took us to choose our baron. I said 'about six hours, during which nobody in the world moved'. He laughed. I did not explain further. Some things only a dwarf understands.",
+   "by": "An Envoy, in {town}"
+  },
+  {
+   "id": "hw-op-la-011",
+   "body": "The goblins of {darkfort} asked me why our fort used to rebuild its captains' bedrooms every few days. I said it was a mark of respect. They are now doing it to their own captains. I have done my bit for the war effort.",
+   "by": "A Prisoner of Some Standing, {darkfort}"
+  },
+  {
+   "id": "hw-op-la-012",
+   "body": "Out here in {town} the farmers plant only as many plots as they have seed. It seemed obvious when they explained it. Everything seems obvious once somebody else has drowned for it.",
+   "by": "A Farmer Abroad, in {town}"
+  },
+  {
+   "id": "hw-op-la-013",
+   "body": "The elves of {retreat} were horrified to hear we ground every dimple cup into dye. They have never seen so much blue, they said, and asked what it was for. I did not know. I still do not know. I said 'art'.",
+   "by": "An Envoy, at {retreat}"
+  },
+  {
+   "id": "hw-op-la-014",
+   "body": "Writing from {town}, where the gods have never blinked once. They live each day exactly once and seem to think nothing of it. I feel faintly sorry for them. They will never get a second go at a bad Tuesday.",
+   "by": "A Philosopher, Travelling in {town}"
+  }
+ ]
+}

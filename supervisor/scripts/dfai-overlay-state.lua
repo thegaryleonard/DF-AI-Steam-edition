@@ -118,6 +118,15 @@ if out.ok then
     population = #citizens,
     age_days = df.global.plotinfo.fortress_age // 1200,   -- days since embark: running stories can't predate the fort
   }
+  -- tavern keepers on duty at this site (df-ai keeps none by default since the spring brawls): the paper's
+  -- 'the keeper pours...' lines print only while somebody actually holds the job
+  pcall(function()
+    local n = 0
+    for _, o in ipairs(df.global.world.occupations.all) do
+      if o.type == df.occupation_type.TAVERN_KEEPER and o.unit_id ~= -1 and o.site_id == df.global.plotinfo.site_id then n = n + 1 end
+    end
+    out.fort.keepers = n
+  end)
   -- weather at the fort: current_weather is a 5x5 grid of none/rain/snow
   local wx = { rain = 0, snow = 0, clear = 0 }
   local cw = df.global.current_weather
@@ -184,6 +193,75 @@ if out.ok then
     local okc, c = pcall(unit_card, cam)
     out.followed = okc and c or { id = cam.id, name = dfhack.df2utf(dfhack.units.getReadableName(cam)) }
   end
+  -- the BREAKING NEWS crawl (overlay.html renderCrawl): what the stream camera is fighting over right now.
+  -- Read-only: the room tour's own fight/threat state, the one conflict event it follows, invader counts.
+  local oka, alert = pcall(function()
+    local A, t = {}, rawget(_G, 'dfai_tour')
+    local function uname(u)
+      local s = dfhack.df2utf(dfhack.units.getReadableName(u)):gsub(',.*$', ''):gsub('%s*"[^"]*"', '')
+      return s
+    end
+    local function race_of(u)
+      local raw = df.creature_raw.find(u.race)
+      return raw and dfhack.df2utf(raw.name[0]) or ''
+    end
+    local function beast_kind(u)
+      if dfhack.units.isForgottenBeast(u) then return 'forgotten beast' end
+      if dfhack.units.isTitan(u) then return 'titan' end
+      if dfhack.units.isDemon(u) then return 'demon' end
+      if dfhack.units.isMegabeast(u) or dfhack.units.isSemiMegabeast(u) then return 'megabeast' end
+      return nil
+    end
+    local function turned(u)   -- a citizen changed by a were-curse (race differs from the one it was born as)
+      local ok, r = pcall(function() return u.enemy.normal_race ~= -1 and u.race ~= u.enemy.normal_race end)
+      return ok and r
+    end
+    local function foe_of(u)
+      return { name = uname(u), race = race_of(u), beast = beast_kind(u), invader = u.flags1.active_invader or nil }
+    end
+    -- invaders on the map, standing and fallen
+    local up, down, irace = 0, 0, nil
+    for _, u in ipairs(df.global.world.units.active) do
+      if u.flags1.active_invader or u.flags2.visitor_uninvited then
+        if dfhack.units.isDead(u) then down = down + 1
+        elseif dfhack.units.isActive(u) and not u.flags1.caged then up = up + 1; irace = irace or race_of(u) end
+      end
+    end
+    A.invaders, A.invaders_fallen, A.invader_race = up, down, irace
+    local camu = df.unit.find(df.global.plotinfo.follow_unit)
+    if t and t.fight then
+      A.fight = { level = df.conflict_level[t.fight.level] or tostring(t.fight.level), sides = t.fight.sides, n = t.fight.n }
+      local cits, foe, fighter, were = 0, nil, nil, false
+      for _, a in ipairs(df.global.world.activities.all) do
+        for _, e in ipairs(a.events) do
+          if e.event_id == t.fight.id and df.activity_event_conflictst:is_instance(e) then
+            for _, sd in ipairs(e.sides) do
+              for _, id in ipairs(sd.unit_ids) do
+                local u = df.unit.find(id)
+                if u and not dfhack.units.isDead(u) then
+                  if dfhack.units.isCitizen(u) then
+                    cits = cits + 1
+                    if turned(u) then were = true; foe = foe or foe_of(u) else fighter = fighter or uname(u) end
+                  elseif not foe or (beast_kind(u) and not foe.beast) then
+                    foe = foe_of(u)
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+      A.fight.cits, A.were = cits, were or nil
+      A.foe, A.fighter = foe, fighter
+    end
+    if t and t.threat then
+      A.threat = true
+      if camu and not A.foe and not dfhack.units.isCitizen(camu) then A.foe = foe_of(camu) end
+    end
+    if camu and dfhack.units.isCitizen(camu) and not turned(camu) then A.fighter = uname(camu) end
+    return A
+  end)
+  if oka then out.alert = alert end
   out.names = {}   -- citizen names for the Herald's letters and bylines
   for i = 1, math.min(#citizens, 60) do
     out.names[i] = dfhack.df2utf(dfhack.units.getReadableName(citizens[i])):gsub(',.*$', ''):gsub('%s*"[^"]*"', '')

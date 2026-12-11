@@ -31,6 +31,59 @@ Library: `library/standing_orders.json` (prefix `so-`).
 - Older lessons from the same run: at **Tomemoral** doctors hauled bins while 20 diagnoses waited; at **Polishring** haulers were capped inside the execution pit (11 trapped, 4 died of thirst) and 64 dead had no slab because every plain stone went into walls; 16 of 18 picks sat in bins while 12 miners idled; at **Laudedmetal** (7 dwarves, all nobles) nothing was dug for 5 months; one tool job per dwarf (mine/chop/hunt); empty barrels buried the drink by the still; housing counts as done at 9 beds in 10 (163 beds, 178 dwarves).
 - The "militia of one captain and nine empty places" is **Creaturemirrored's** joke: those entries are pinned to The Enchanted Planes. Later forts field real armies.
 
+## Chantedink: hard water and hard lessons (The Absolute World, after Tomemoral and Wetpage)
+Library: `library/hard_water_*.json` (prefix `hw-`). Same rule as above: Chantedink is the Overseer's own history, so
+"at Chantedink..." may be told anywhere as something that happened; anything stated as the CURRENT fort's state needs a
+condition (has_tavern, caverns, deep, has_military, army_big, pop_big, drinks_high...). Names of this world's figures
+(artifacts, goblins, nobles) are pinned with `"world": "The Absolute World"`; current citizens go through slots.
+- **The Spring Brawls.** Two years running, early spring (the month of Slate), the taverns turned into wrestling
+  matches: 11 dead in the first year (mostly at the deep fort's meeting hall), 22 the next (19 of them choked), the fort
+  down from 175 to 149. 94 of 149 were drunk at once; 133 of 149 were soldiers trained to wrestle, which is how a
+  tavern argument becomes a choke hold. The owner's ruling: **no tavern keepers at all.** The Overseer took every
+  keeper off duty; drink is self-serve from the barrel. The next spring nobody died.
+- **The wells.** A well in the tavern floor sat over the deep cistern: about 30 drowned under it before the Overseer
+  learned to refuse a well over deep water in a tavern and floor the hole. A second well, in the library hall,
+  overflowed for years (30 more drowned) and was taken down. Three farmers drowned through the cistern tap; bars now
+  cross the tap tunnel. Doors from dry corridors into rooms standing 4+ deep in water are locked until it drains.
+  Soldiers drowned filling flasks at dry wells, so squads now carry any drink. Loose items in deep water are forbidden
+  ("drowning bait"). Two farmers fell down a well into the drained cistern, the hatch above was locked, and they
+  starved; the hatch now unlocks while anyone is below. The mist generator may never stand over a drain.
+- **The Execution Pit.** Seven dwarves were shut in under the pit and died of thirst, the chief medical dwarf and the
+  mayor among them. A planter fell eleven levels down the refuse chute carrying withered plump helmets. One captive
+  bird-person (an agitated bushtit) sealed in the pit kept the whole fort on civilian alert all year, and later kept
+  the game at "battle speed" for days: the longest siege in the fort's history, conducted by one bird nobody could reach.
+- **The werewombats.** A tavern keeper turned into a werewombat at the full moon and bit two planters, who turned
+  and bit more; a scholar drafted as a wrestler turned among the soldiers. Unarmed civilians brawled each one down.
+  Now a turned citizen is fought like any night creature and forgiven (dropped as a target) once they turn back.
+- **The commuting captains.** All 16 militia captains leave the map and "return" every few days (one captain has
+  done it 2,589 times; "has returned" is the most common line in the fort's log). Each time, the Overseer tore down
+  their bedroom and furnished it again: about 200 times a game year. Now they keep their rooms while away.
+- **The army.** Full militia: 176 of 184 citizens in squads. Soldiers slept on mud and grass in their squads' off
+  months until the Overseer let them sleep in bed. Half the barracks were only archery ranges. 58 of 60 marksdwarves
+  carried no bolts while 50,038 lay loose; later the Overseer ordered more bolts with 125,000 on the map. Quivers,
+  flasks and backpacks were issued to everyone lacking one.
+- **The dye.** The surplus mill ground every dimple cup into dye: 6,472 bags of dimple dye (31,427 units), 28 empty
+  bags left in the fort. The mill now grinds wheat and sweet pods once dye is stocked. Dye orders used to ask for amber
+  dye only. Hair was spun into thread no loom could use.
+- **Seeds and stores.** Farm plots were left fallow about 1,500 times for want of seed while plots kept flipping between
+  crop and fallow; now no more plots are planted than there are seeds. Records: 60,995 plants, 19,145 prepared meals,
+  297 masterpieces. Standing orders keep ten of everything the fort uses.
+- **Caravans.** Home caravans used to arrive with "trade sentiments are terrible" every visit (the goods sat out of
+  reach and nobody got paid); now they come every year and arrive "fantastic". The Overseer pays generously.
+- **The barony.** The outpost liaison offered to make the fort an official land and asked who should hold it. Nobody
+  had taught the Overseer that question: the game sat frozen on it for about six hours. Now the Overseer picks a
+  civilian with no post and no squad, the best talker, with the fewest demands. A count became a duke since.
+- **Justice and posts.** Petty crimes are no longer pursued; a starving prisoner's sentence is commuted. The Overseer
+  never appoints a hammerer (a mandated beating killed a citizen). A bedridden dwarf was handed the broker's post 68
+  times in one year.
+- **Digging.** The deep fort runs about 144 levels below the gate. Its stair sat at "1 of 42 to go" for years; the
+  deep shaft flooded 7/7 and was reported as a dry Deep Hall until the Overseer looked. Two dwarves were stranded on the
+  bolt-thrower roof (the stair was only built on the top level). Once 0 of 177 dig jobs were being worked; the
+  Overseer now hurries any dig left alone for a day.
+- **Holidays.** A 28-day Spring Break parked everyone, including the carers of 14 wounded; a care crew now stays on.
+- **The Great Rewinds, again.** A save crashed the world every time it loaded; the keeper of the world (the supervisor)
+  now falls back to an older save, and no longer gives up after three restarts in an hour.
+
 ## The wider world
 - Our civilization: **The Chambers of Steel** (dwarves). Monarch: Oddom Oltartilesh. Outpost liaison: Iden Loloklolor (always says "There is much to share..." and recommends import agreements; once asked for rings at 210%). Diplomat: Ilral Rakustalnis. At peace with 16 groups; at war with 2 goblin groups: **The Destined Wickedness** (total war) and **The High Cruelties** (skirmishing).
 - Goblin armies: **The Crazed Hex** (leaders Ngumrash Ensebrab, Laba Cócefevu Iwe) drove refugees out of Padtufted, Pulledrained and Ironcrowds; **The Vice of Fins** (Uslôx Ulutodan) also hit Padtufted. Refugee bands: The Plain Fellowship, The Society of Creeds, The Silks of Cremating, The Society of Adoration.

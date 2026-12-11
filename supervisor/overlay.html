@@ -79,6 +79,7 @@
   .fold { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 5px; padding-top: 4px; border-top: 3px double var(--rule); overflow: hidden; }
   .fold > .col { overflow: hidden; min-height: 0; position: relative; }
   .fold > .col:first-child { border-right: 1px solid var(--hair); padding-right: 9px; }
+  .fold.empty > .col:first-child { border-right: 0; }
   .item { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--hair); font-size: 11px; line-height: 1.24; }
   .item .kick { font-size: 8.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
   .item h3 { margin: 0 0 2px; font-size: 13.5px; line-height: 1.05; font-weight: 900; }
@@ -172,6 +173,20 @@
 .holclock { text-align: center; margin: 4px 0 5px; padding: 3px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
 .holclock .big { font: bold 26px Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
 .holclock .small { font: italic 11px Georgia, serif; color: var(--ink2); }
+/* BREAKING NEWS crawl: a red cable-news ticker that takes the Late Edition's place while a fight or threat is on */
+.crawl { display: none; margin-top: 3px; border-top: 3px double var(--rule); padding-top: 2px; }
+.crawl.on { display: block; }
+.crawl .bar { display: flex; align-items: stretch; background: #8b1a1a; color: #fbf3df; border: 1px solid #2b2118; height: 22px; overflow: hidden; }
+.crawl .tag { flex: 0 0 auto; background: #2b2118; color: #ffd75e; font: bold 12px Georgia, serif; letter-spacing: 1px; padding: 4px 7px 0; white-space: nowrap; }
+.crawl .tag i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4a3a; margin-right: 5px; animation: crawlblink 1s steps(2) infinite; }
+.crawl .win { flex: 1; overflow: hidden; position: relative; }
+.crawl .run { position: absolute; white-space: nowrap; font: bold 13px Georgia, serif; letter-spacing: .3px; top: 3px; left: 0; padding-left: 100%; animation: crawlrun 40s linear infinite; }
+.crawl .run span + span::before { content: "  \2756  "; color: #ffd75e; }
+.crawl .head { font: bold 12.5px Georgia, serif; text-transform: uppercase; margin: 2px 0 0; color: #8b1a1a; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crawl.clear .bar { background: #2b2118; }
+.crawl.clear .head { color: var(--ink2); }
+@keyframes crawlrun { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes crawlblink { to { visibility: hidden; } }
 .beastdesc { font-style: italic; font-size: 13px; line-height: 1.35; margin: 4px 0 6px; padding: 4px 6px; border-left: 3px solid #8b1a1a; }
 </style>
 </head>
@@ -189,6 +204,7 @@
   <div class="nav"><button id="nav-prev" title="Previous page (←)" onclick="navPrev()">◀</button><div class="dots" id="dots"></div><span id="nav-status"></span><button id="nav-hold" onclick="hold(!browsing)">❚❚</button><button id="nav-next" title="Next page (→)" onclick="navNext()">▶</button></div>
   <div class="fold"><div class="col" id="colA"></div><div class="col" id="colB"></div></div>
   <div class="follow" id="follow"></div>
+  <div class="crawl" id="crawl"><div class="bar"><div class="tag"><i></i>BREAKING NEWS</div><div class="win"><div class="run" id="crawl-run"></div></div></div><div class="head" id="crawl-head"></div></div>
   <div class="late"><div class="kicker"><span>Late Edition</span><span>Stop the Presses</span></div><div class="txt" id="late"></div></div>
 </div>
 <script>
@@ -263,7 +279,7 @@ function masthead() {
 let LIB = {}, SEEN = {}, issueUsed = new Set();
 const NEWSY = /\{(mineral|masterwork|masterwright|promoted|post|deadname|moodname)\}/;
 // test URLs (?hold, ?card=N, ?breaking=..., ?test) never write seen.json or memory.json: a fake event must not become fort history
-const TESTPAGE = /[?&](hold|card|breaking|test)\b/.test(location.search);
+const TESTPAGE = /[?&](hold|card|breaking|crawl|test)\b/.test(location.search);
 function markSeen(ids) {
   ids = [...new Set(ids)].filter(Boolean); if (!ids.length) return;
   if (TESTPAGE) return;
@@ -373,6 +389,8 @@ function extraConds(c, an_, sl) {
     ...foreignConds(sl),
     has_military: !!(PO && PO.squads && PO.squads.length), army_big: (sl.soldiers || 0) >= 30, no_military: !!(PO && PO.ok) && !(PO.squads || []).length,
     has_tavern: has(/Tavern/), has_temple: has(/Temple/), has_library: has(/Library/), has_hospital: has(/Hospital/), has_catacombs: has(/Catacomb/), has_jail: has(/Jail/),
+    // somebody holds a tavern keeper post (df-ai keeps none since the spring brawls); unknown counts as none
+    has_keepers: ((S.fort || {}).keepers || 0) > 0, no_keepers: (S.fort || {}).keepers === 0,
     pop_mid: (S.fort || {}).population >= 15 && (S.fort || {}).population <= 30, young_fort: (S.fort || {}).age_days != null && S.fort.age_days < 112,
     old_fort: (S.fort || {}).age_days != null && S.fort.age_days >= 336,
     ...arcConds()};
@@ -395,7 +413,7 @@ function context(r) {
     artifact: art ? clean(art.name) : null, artifact_item: art ? clean(art.item).replace(/^[-\s«]+|[-\s»]+$/g, '').replace(/[«»]/g, '') : null,
     ...news, ...worldSlots(r), ...loreSlots(r), ...arcSlots(),
     meat: n(c.meat), fish: n(c.fish), eggs: n(c.eggs), leather: n(c.leather),
-    depth: WK && WK.depth && WK.depth.levels ? WK.depth.levels : null, cavern_depth: WK && WK.depth && WK.depth.cavern ? WK.depth.cavern_levels : null,
+    depth: WK && WK.depth && WK.depth.levels ? WK.depth.levels : null, cavern_depth: WK && WK.depth && WK.depth.cavern && WK.depth.cavern_levels > 0 ? WK.depth.cavern_levels : null,
     squads: PO && PO.squads && PO.squads.length ? PO.squads.length : null, soldiers: PO && PO.squads && PO.squads.length ? PO.squads.reduce((a, q) => a + (q.members || []).filter(m => m.here !== false).length, 0) || null : null,   // members away or dead still hold their slot
     caravan_civ: TR && TR.trades && TR.trades.length ? cap(clean(TR.trades[TR.trades.length - 1].civ || '')) || null : null,
     fort_days: f.age_days != null ? f.age_days : null,
@@ -558,11 +576,26 @@ function vowelSound(w) { const c = String(w || '').normalize('NFD'); return /^[a
 function racePlural(w) { w = String(w || ''); const lw = w.toLowerCase(), irr = {dwarf: 'dwarves', dwarven: 'dwarves', elf: 'elves', elven: 'elves', human: 'humans', goblin: 'goblins', kobold: 'kobolds'};
   return irr[lw] || (/s$/.test(lw) ? w : /(sh|ch|x)$/.test(lw) ? w + 'es' : w + 's'); }
 // fill every string in an entry; null if any slot is missing (that entry just isn't eligible right now)
+// "fronts" -> "front", "bodies" -> "body", "dwarves" -> "dwarf" (number agreement after a slot that filled as one)
+// (verbs ending in s already agree with one: "1 has", "one keeps")
+const SING_VERB = new Set('has was does says goes gets keeps needs wants sits lies stands runs works holds asks makes takes comes seems remains waits lives sleeps drinks eats fights dies falls stays turns returns knows thinks means owes guards hides sings walks'.split(' '));
+function singular(w) {
+  if (w === w.toUpperCase()) return singular(w.toLowerCase()).toUpperCase();   // headlines: "1 INVADERS"
+  if (/^[A-Z][a-z]/.test(w)) { const x = singular(w.toLowerCase()); return x[0].toUpperCase() + x.slice(1); }   // "1 Levels"
+  const IRR = {dwarves: 'dwarf', elves: 'elf', wolves: 'wolf', knives: 'knife', lives: 'life', thieves: 'thief', children: 'child', men: 'man', women: 'woman'};
+  if (IRR[w]) return IRR[w];
+  if (/[^aeiou]ies$/.test(w)) return w.slice(0, -3) + 'y';
+  if (/(ss|sh|ch|x|z)es$/.test(w)) return w.slice(0, -2);
+  if (/ss$|us$|is$/.test(w)) return w;
+  return w.slice(0, -1);
+}
 function fillT(s, sl) {
   let ok = true;
   // "The {enemy_race} of {enemy} are coming": the race slot is an adjective ("goblin"), so a plural verb wants the plural
   s = s.replace(/\{enemy_race\}(?= (?:of \{enemy\} )?(?:are|were|have|hate|ARE|WERE|HAVE|HATE)\b)/g, '{enemy_race_pl}');
   const val = k => k === 'enemy_race_pl' ? (sl.enemy_race ? racePlural(sl.enemy_race) : null) : sl[k];
+  // "on {n_war} fronts" with one war -> "on 1 front": a plural noun right after a slot that came out as one
+  s = s.replace(/\{(\w+)\} ([A-Za-z]{3,}[sS])\b/g, (m, k, w) => /^(1|one)$/i.test(String(val(k) ?? '')) && !SING_VERB.has(w.toLowerCase()) ? `{${k}} ${singular(w)}` : m);
   // "a {trade_level} one" -> "an expert one": the article follows whatever the slot turned out to be
   const out = s.replace(/(\b[Aa]n? )?\{(\w+)\}/g, (m, art, k) => { const v = val(k); if (v == null || v === '') { ok = false; return m; }
     const x = String(v); return art && /^\p{L}/u.test(x) ? art[0] + (vowelSound(x) ? 'n ' : ' ') + x : (art || '') + x; });
@@ -579,12 +612,28 @@ function fillE(e, sl) {
   return bad ? null : out;
 }
 // least-recently printed first; topical entries get a day's head start; never twice in one issue
+// a tavern keeper pouring, listening, breaking up brawls: only while somebody holds the job (df-ai keeps no
+// keepers since Chantedink's spring brawls). Lines that say there is no keeper stay in.
+const KEEPER_RE = /\b(?:tavern ?keepers?|barkeeps?|bartenders?|the keeper)\b/i;
+const KEEPER_NEG = /\bno (?:tavern )?keepers?\b|keepers? off duty|without (?:a |any )?(?:tavern )?keepers?|keeperless|self-serve|pour (?:your|their) own/i;
+const keeperCache = new Map();
+function keeperLine(x) {   // an entry (or a plain room-blurb string) that needs a keeper on duty
+  const k = typeof x === 'string' ? x : x.id;
+  let v = keeperCache.get(k);
+  if (v === undefined) {
+    const s = typeof x === 'string' ? x : JSON.stringify(x);
+    v = !(x.when || []).includes('no_keepers') && KEEPER_RE.test(s) && !KEEPER_NEG.test(s);
+    keeperCache.set(k, v);
+  }
+  return v;
+}
 function choose(list, ctx, r, n = 1, extra = {}) {
   const sl = {...ctx.sl, ...extra}, now = Date.now() / 1000;
   const cands = [];
   for (const e of list || []) {
     if (!e || !e.id || issueUsed.has(e.id)) continue;
     if ((e.when || []).some(c => !ctx.conds.has(c))) continue;
+    if (!ctx.conds.has('has_keepers') && keeperLine(e)) continue;
     if (e.world && e.world !== ctx.sl.world) continue;   // world-pinned lore only prints in its own world
     let esl = sl;
     if (sl._people && sl._people.length > 2 && !extra.citizen) {   // a different correspondent for every piece, not one dwarf writing every letter
@@ -687,10 +736,14 @@ function trackStories() {
   }
   if (memDirty) saveMem();
 }
+// a good streak that has run for seasons is no longer news, just how the fort is ("DAY 2332: BREWER IN A MOOD"
+// ran all through Chantedink's seventh year); bad ones stay sagas
+const STALE_GOOD = new Set(['drinks_high', 'stone_glut']), STALE_DAYS = 112;
+const storyStale = (k, st, today) => STALE_GOOD.has(k) && today - st.since > STALE_DAYS;
 function storyHead(keys, ctx, r) {   // the ag report's headline becomes the running story's latest installment
   const M = mem(), today = dayOf(S.fort), O = LIB.stories || {};
   for (const k of keys) {
-    const st = M.streaks[k]; if (!st || st.off != null || !O[k]) continue;
+    const st = M.streaks[k]; if (!st || st.off != null || !O[k] || storyStale(k, st, today)) continue;
     const h = choose1(O[k].heads, ctx, r, {days: today - st.since, since: dateOf(st.since), n: Math.min(st.n + 1, today - st.since + 1)});
     if (h) { markSeen([h.id]); return T(h); }
   }
@@ -699,7 +752,7 @@ function storyHead(keys, ctx, r) {   // the ag report's headline becomes the run
 function storyItems(ctx, r) {
   const M = mem(), today = dayOf(S.fort), O = LIB.stories || {}, items = [];
   if (today == null) return items;
-  const act = Object.entries(M.streaks).filter(([k, st]) => O[k] && st.off == null && today - st.since >= 1).sort((a, b) => a[1].since - b[1].since);
+  const act = Object.entries(M.streaks).filter(([k, st]) => O[k] && st.off == null && today - st.since >= 1 && !storyStale(k, st, today)).sort((a, b) => a[1].since - b[1].since);
   for (const [k, st] of act.slice(0, 2)) {
     const ex = {days: today - st.since, since: dateOf(st.since), n: Math.min(st.n + 1, today - st.since + 1)};
     const h = choose1(O[k].heads, ctx, r, ex), b = choose1(O[k].bodies, ctx, r, ex); if (!h || !b) continue;
@@ -1565,11 +1618,20 @@ function cardRecent() {
 function cardArchive() {
   if (!H.artifacts || !H.artifacts.length) return null;
   const a = H.artifacts[artIdx++ % H.artifacts.length];
-  const seen = new Set(), story = a.story.filter(s => { const k = s.year + s.text; if (seen.has(k)) return false; seen.add(k); return true; })
-    .slice(0, 8).map(s => `<div><span class="yr">${s.year}</span>${esc(clean(s.text))}</div>`).join('');
+  // one line per thing that happened: "It was stored at Tomemoral" in 104, 105 ... 112 prints once as 104-112
+  const groups = new Map();
+  for (const s of a.story || []) {
+    const k = clean(s.text), g = groups.get(k);
+    if (g) { g.lo = Math.min(g.lo, s.year); g.hi = Math.max(g.hi, s.year); } else groups.set(k, {lo: s.year, hi: s.year, text: k});
+  }
+  const story = [...groups.values()].slice(0, 8)
+    .map(g => `<div><span class="yr">${g.lo === g.hi ? g.lo : g.lo + '–' + g.hi}</span>${esc(g.text)}</div>`).join('');
+  // the item as DF names it carries quality marks (++saltpeter-bound codex++, ≡...≡, ☼...☼)
+  const item = clean(a.item).replace(/^[-+*≡☼«\s]+|[-+*≡☼»\s]+$/g, '').replace(/[«»]/g, '');
+  const old = cap(clean(a.dwarvish || ''));
   return `<div class="kicker"><span>From the Archives</span><span>Artifacts of Legend</span></div>
     <div class="headline">${esc(clean(a.name)).toUpperCase()}</div>
-    <div class="deck">The ${esc(clean(a.item).replace(/^[-\s]+|[-\s]+$/g, ''))} known in the old tongue as "${esc(cap(clean(a.dwarvish || '')))}"</div>
+    <div class="deck">The ${esc(item)}${old && old.toLowerCase() !== clean(a.name).toLowerCase() ? ` known in the old tongue as "${esc(old)}"` : ''}</div>
     <div class="story">${story}</div>`;
 }
 
@@ -2576,7 +2638,7 @@ function officialItems(ctx, r) {
   if (ads.length) out.push({ids: ads.map(a => a.id), html: `<div class="item cls"><div class="kick">Commissions · The Manager's Office</div>${ads.map(a => `<div>${esc(T(a))}</div>`).join('')}<div class="by">${open.length} orders open</div></div>`});
   for (const sq of (PO.squads || []).filter(s => s.vacancies > 0).slice(0, 1)) {
     const e = choose1(LIB.recruit_ads, ctx, r, {...sl, ...squadSlots(sq)});
-    if (e) out.push({ids: [e.id], html: `<div class="item ad inv"><div class="eng">The Militia Wants You</div><div class="big">${sq.vacancies} PLACES</div><div class="fine" style="font-size:9px">${esc(T(e))}</div></div>`});
+    if (e) out.push({ids: [e.id], html: `<div class="item ad inv"><div class="eng">The Militia Wants You</div><div class="big">${sq.vacancies} PLACE${sq.vacancies === 1 ? '' : 'S'}</div><div class="fine" style="font-size:9px">${esc(T(e))}</div></div>`});
   }
   const vac = livePosts().filter(p => !p.holder);
   if (vac.length) {
@@ -2632,9 +2694,10 @@ function worksItems(ctx, r) {
   const dp = WK.depth || {};
   if (dp.levels) {
     const dh = pick(r, [`Fort Reaches ${dp.levels} Levels Down`, `${dp.levels} Levels And Still Digging`, `The Stair Goes Down ${dp.levels} Levels`]);
-    const dc = dp.cavern ? pick(r, [` Our miners broke into the caverns ${dp.cavern_levels} levels down and set up camp there, against all advice.`,
+    const dc = dp.cavern && dp.cavern_levels > 0 ? pick(r, [` Our miners broke into the caverns ${dp.cavern_levels} levels down and set up camp there, against all advice.`,
       ` The caverns open ${dp.cavern_levels} levels down; the miners go there for the moss and come back with stories.`,
       ` ${dp.cavern_levels} levels down the stair meets the caverns, where the fort keeps a camp and a nervous watch.`])
+      : dp.cavern ? pick(r, [' The fort keeps a camp in the caverns, where the moss is soft and the watch is nervous.', ' The stair meets the caverns on the way down; the miners stop there for the moss and the stories.'])
       : pick(r, [' The caverns have not been reached yet. Miners say they can hear something down there.', ' No cavern yet. The miners keep digging, and listening.']);
     out.push({ids: ['works-depth-' + dp.levels], html: `<div class="item"><div class="kick">The Depth Gauge</div><h3>${dh}</h3>
       <p class="just">The deepest stair now runs ${dp.levels} levels below the front gate.${dc}</p></div>`});
@@ -3006,7 +3069,7 @@ function tradeItems(ctx, r) {
     const rows = UP.map(x => `<div class="row" style="display:flex;justify-content:space-between;gap:6px"><span>${esc(clean(x.name))}</span><span>${esc(x.date)}${x.in_days ? `, in ${x.in_days} day${x.in_days > 1 ? 's' : ''}` : ', today!'}</span></div>`).join('');
     const nx = UP[0];
     out.push({ids: ['calendar-' + UP.map(x => x.name + x.in_days).join('|')], html: `<div class="item cls"><div class="kick">The Fort Calendar &middot; Coming Up</div>${rows}
-      <p class="just" style="margin-top:3px">${S.holiday.waiting ? 'The next holiday is put off until the invaders are gone.' : nx.in_days <= 7 ? `Only ${nx.in_days} day${nx.in_days === 1 ? '' : 's'} until ${esc(clean(nx.name))}. The tavern keepers are rolling out the barrels.` : `${nx.days} days off for ${esc(clean(nx.name))}. The miners are already counting.`}</p></div>`});
+      <p class="just" style="margin-top:3px">${S.holiday.waiting ? 'The next holiday is put off until the invaders are gone.' : nx.in_days <= 7 ? `Only ${nx.in_days} day${nx.in_days === 1 ? '' : 's'} until ${esc(clean(nx.name))}. The cellar crew is rolling out the barrels.` : `${nx.days} days off for ${esc(clean(nx.name))}. The miners are already counting.`}</p></div>`});
   }
   // the battle report: the last battle at the fort, from the world's own history (dfai-battle-report)
   const BT = TR.battle || {}, LB = BT.last;
@@ -3183,6 +3246,7 @@ function fillFold() {
   // pack items into the two columns, shortest column first; anything that would be cut off is skipped
   const A = document.getElementById('colA'), B = document.getElementById('colB');
   A.innerHTML = ''; B.innerHTML = '';
+  const fold = A.parentElement; fold.classList.add('empty');   // no column rule over an empty fold (a tall card left no room)
   const limit = A.clientHeight; if (limit < 30) return;
   const r = rng(Date.now() / 1000 | 0), placed = [];
   const used = col => col.lastElementChild ? col.lastElementChild.offsetTop + col.lastElementChild.offsetHeight : 0;
@@ -3195,6 +3259,7 @@ function fillFold() {
       el.remove();
     }
   }
+  if (A.children.length || B.children.length) fold.classList.remove('empty');
   markSeen(placed);   // only what actually made it into print counts as used
 }
 
@@ -3255,13 +3320,14 @@ const NEEDWORD = {DrinkAlcohol: 'A drink', BeWithFriends: 'Friends', AdmireArt: 
   BeWithAnimals: 'Animals', Thrill: 'Excitement', SeeAnimal: 'See animals', SeeGreatBeast: 'See a great beast',
   AdmireNature: 'Nature', ArgueWithSomebody: 'An argument'};
 const EMOTEWORD = e => pretty(e).replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase());
-const ROOMBLURBS = {"Tavern": ["The fort's living room, with worse furniture and better drink. Stories told here grow a foot every time they're retold.", "Ale is poured, songs are sung, and at least one dwarf is explaining at length why the last fight wasn't his fault.", "Performers, regulars and the odd visiting poet. The keeper has heard every story twice and pretends otherwise."], "Temple": ["Candles, carvings and a hush broken only by a dwarf praying a little too loudly for a pay rise.", "Dwarves come to pray, meditate, and stare at the ceiling until something feels better.", "Built for the gods, used mostly by dwarves who need ten minutes away from everyone else."], "Library": ["Shelves of scrolls, quires and codices. Scholars come here to argue in writing.", "A quiet room where scholars copy books, debate philosophy, and shush the miners.", "Every book in here was written by somebody convinced they were right."], "Guildhall": ["The members meet here to compare techniques, trade gossip and complain about the overseer.", "Part workshop, part club, part complaints department.", "Where the trade's old hands lecture the apprentices on how things were done in the Mountainhomes."], "Hospital": ["Beds, splints, crutches and a doctor who swears the saw is clean.", "The fort's wounded come here to heal, or at least to lie down where someone can see them.", "Every scar in the fort has a story, and most of them start in this room."], "Dining Hall": ["Long tables, stone chairs and the clatter of a whole fort eating at once. A good meal here keeps the peace.", "The heart of fort life: dwarves gather to eat, gossip and judge each other's table manners.", "Meals are served at all hours. The roasts are dwarf-sized; the arguments are bigger."], "Meeting Hall": ["Idle dwarves gather here to chat, swap rumours and wait to be given something to do.", "Where the fort's news travels faster than its couriers.", "A crowd with nowhere to be. Half the fort's friendships, and most of its feuds, start here."], "Barracks": ["The soldiers drill, spar and sleep here. Weapon racks line the walls and the floor remembers every fall.", "The fort's defenders train here day in, day out, waiting for the next thing to come out of the caverns.", "Sweat, steel and shouting. Every forgotten beast that came calling met these dwarves."], "Pasture": ["The fort's herds graze here, safe from the weather and from anyone who looks hungry.", "Livestock wander, chew and breed. The butcher visits on a schedule nobody tells them about.", "Food, wool, milk and the occasional escape attempt."], "Trade Depot": ["Caravans unload here, and the broker haggles over the value of a stone mug like it's an artifact.", "Goods arrive from the far corners of the world. Fort trinkets leave, often at a surprising markup.", "The fort's front desk. Every merchant, diplomat and elf with an opinion comes through here first."], "Mist Generator": ["Windmills on the roof drive the pumps, the pumps throw water into the air, and the mist falls here. Dwarves walk through it and come out happier.", "Engineering in the service of contentment: a fine drizzle that lifts the mood of anyone passing through.", "Few forts can say they built their own weather. This one did, and the dwarves love it."], "Entrance": ["The way in. Also, regrettably, the way in for everything else.", "Every migrant, merchant and monster starts its visit right here.", "The fort's front door. The guards here have seen everything walk through it, and have opinions about most of it."], "Hall": ["A gathering place with a purpose only the dwarves fully understand.", "One of the fort's public halls, busy at all hours with dwarves who should probably be working."], "Workshop": ["Where the fort makes things, some of them on purpose.", "Sawdust, stone chips and a craftsdwarf who insists the last one was a prototype."], "Furnace": ["Hot work. Mind the beard.", "Fire, fuel and a dwarf who hasn't felt cold in years."], "The Windmills": ["Up top, the sails turn in the wind and drive the axles that power the mist generator below.", "Free power from the sky. The dwarves are suspicious of anything free, but they keep the windmills anyway."], "The Execution Tower": ["Convicted criminals are dropped from the top. Justice in this fort is swift and mostly downhill.", "The fort's most direct form of law. Residents tend to behave after the first visit."], "The Execution Pit": ["A hatch in the floor, a shaft cut eleven levels into the rock, and no way back up. Caged invaders take the short way down.", "Justice, dwarf-style: quiet, final, and entirely underground. Nobody has ever climbed out, and nobody goes down to check.", "The guards keep the cages lined up by the hatch. The prisoners can hear how deep it is."], "The Refuse Chute": ["Bones, shells and ruined socks go down the hole and stay down. Out of sight, out of mind, out of reach.", "The fort's garbage falls into a sealed pit that no dwarf will ever have to walk into again.", "Toss it in, listen for the thud, get back to work."], "The Cistern": ["The fort's water reserve, deep and cold. If the river freezes or the caverns go dry, this keeps everyone drinking.", "Still water in the dark, waiting for the day the fort needs it."], "The Catacombs": ["Row on row of tombs. The fort buries its dead here so that they stay where they're put.", "Every name carved here was once a dwarf with a favourite mug and an opinion about cheese.", "Quiet and well tended. The fort learned the hard way what happens when the dead are left lying around."], "The Jail": ["Cells for the lawless. The captain of the guard keeps the keys, and the inmates keep their complaints.", "Rule-breakers wait out their sentences here, nursing grudges and the occasional bruise."], "The Garbage Dump": ["Where the fort's refuse ends up. Not the stop on the tour anyone asked for, but it's honest.", "Bones, shells, scraps and ruined socks. A history of the fort, if you read it in the right order."], "The Underground Farms": ["Muddy fields under the mountain, growing plump helmets, cave wheat and the fort's future drinks.", "Most of what the fort eats and nearly all of what it drinks starts life in these plots."], "The Still": ["Plants go in, booze comes out. The most important workshop in the fort, and the dwarves will tell you so.", "Without this room the fort would have a very different, and much shorter, history."], "The Kitchen": ["Roasts, biscuits and stews come out of here, along with the cook's strong opinions about seasoning.", "Lavish meals keep dwarves happy, and this is where the happiness gets cooked."], "The Forge": ["Hammers ring, sparks fly, and raw metal becomes weapons, armour and the occasional masterwork bucket.", "The fort's soldiers are only as good as what comes off this anvil."], "The Craftsdwarf's Workshop": ["Mugs, figurines, rings and trinkets: the things caravans pay too much for.", "Bone, stone and wood become crafts here. Much of the fort's trade wealth started on this bench."], "The Mason's Workshop": ["Raw stone goes in, tables, doors, coffins and statues come out. The fort is furnished one block at a time.", "Chip by chip, the mountain becomes furniture."], "The Carpenter's Workshop": ["Logs become beds, barrels, bins and buckets. Every elf in the world disapproves of this room.", "The smell of sawdust and the sound of a dwarf swearing at a splinter."], "The Jeweler's Workshop": ["Rough gems are cut and set here, turning dull stones into the fort's finest sparkle.", "Precision work in a fort of hammers. The jewelers treat every gem like a long-lost relative."], "The Butcher's Shop": ["Livestock come in, and meat, fat, bones and leather go out. Best not to linger.", "Grim work, but it keeps the dining hall in roasts."], "The Fishery": ["The day's catch is cleaned and prepared here. The smell gets everywhere, and so does the fish.", "River fish become dinner. Whatever came up in the net is the fort's problem now."], "The Loom": ["Thread becomes cloth, and cloth becomes clothes, bandages and the occasional artifact sock.", "Steady, patient work. The weavers keep the fort dressed, and its doctors stocked."], "The Farmer's Workshop": ["Plants are processed, threshed and spun here. Not glamorous, but the fort would starve without it.", "Where harvests become thread, flour, dyes and paper."], "The Bowyer's Workshop": ["Crossbows and bolts are made here for the fort's marksdwarves.", "Wood and bone are carved into something that can stop a goblin at fifty paces."], "The Siege Workshop": ["Ballistae, catapults and the bolts to go with them. Overkill, by dwarven standards, is a starting point.", "Engineers dream big here, usually in the direction of the enemy."], "The Mechanic's Workshop": ["Gears, levers and mechanisms: everything that makes the fort's traps, doors and pumps work.", "Small parts, big consequences. Most of the fort's clever tricks start on this bench."], "The Smelter": ["Ore goes in red-hot and comes out as bars of metal. The forge depends on this furnace.", "Rock becomes metal, metal becomes everything else."], "The Magma Smelter": ["Powered by the heat of the earth itself. No fuel needed, just nerve.", "The mountain's own fire smelts the ore here. The dwarves call it efficient; visitors call it terrifying."], "The Glass Furnace": ["Sand becomes glass: windows, vials and the occasional crystal goblet.", "Molten glass and very careful dwarves."], "The Wood Furnace": ["Logs are burned down to charcoal and ash for the forges and soap makers.", "The fort's fuel supply starts here, one smoky log at a time."], "The Kiln": ["Clay becomes pottery, and ash becomes something useful. The heat here never really leaves.", "Pots, jugs and the fort's supply of glaze."]};
+const ROOMBLURBS = {"Tavern": ["The fort's living room, with worse furniture and better drink. Stories told here grow a foot every time they're retold.", "Ale is poured, songs are sung, and at least one dwarf is explaining at length why the last fight wasn't his fault.", "Performers, regulars and the odd visiting poet. The regulars have heard every story twice and pretend otherwise."], "Temple": ["Candles, carvings and a hush broken only by a dwarf praying a little too loudly for a pay rise.", "Dwarves come to pray, meditate, and stare at the ceiling until something feels better.", "Built for the gods, used mostly by dwarves who need ten minutes away from everyone else."], "Library": ["Shelves of scrolls, quires and codices. Scholars come here to argue in writing.", "A quiet room where scholars copy books, debate philosophy, and shush the miners.", "Every book in here was written by somebody convinced they were right."], "Guildhall": ["The members meet here to compare techniques, trade gossip and complain about the overseer.", "Part workshop, part club, part complaints department.", "Where the trade's old hands lecture the apprentices on how things were done in the Mountainhomes."], "Hospital": ["Beds, splints, crutches and a doctor who swears the saw is clean.", "The fort's wounded come here to heal, or at least to lie down where someone can see them.", "Every scar in the fort has a story, and most of them start in this room."], "Dining Hall": ["Long tables, stone chairs and the clatter of a whole fort eating at once. A good meal here keeps the peace.", "The heart of fort life: dwarves gather to eat, gossip and judge each other's table manners.", "Meals are served at all hours. The roasts are dwarf-sized; the arguments are bigger."], "Meeting Hall": ["Idle dwarves gather here to chat, swap rumours and wait to be given something to do.", "Where the fort's news travels faster than its couriers.", "A crowd with nowhere to be. Half the fort's friendships, and most of its feuds, start here."], "Barracks": ["The soldiers drill, spar and sleep here. Weapon racks line the walls and the floor remembers every fall.", "The fort's defenders train here day in, day out, waiting for the next thing to come out of the caverns.", "Sweat, steel and shouting. Every forgotten beast that came calling met these dwarves."], "Pasture": ["The fort's herds graze here, safe from the weather and from anyone who looks hungry.", "Livestock wander, chew and breed. The butcher visits on a schedule nobody tells them about.", "Food, wool, milk and the occasional escape attempt."], "Trade Depot": ["Caravans unload here, and the broker haggles over the value of a stone mug like it's an artifact.", "Goods arrive from the far corners of the world. Fort trinkets leave, often at a surprising markup.", "The fort's front desk. Every merchant, diplomat and elf with an opinion comes through here first."], "Mist Generator": ["Windmills on the roof drive the pumps, the pumps throw water into the air, and the mist falls here. Dwarves walk through it and come out happier.", "Engineering in the service of contentment: a fine drizzle that lifts the mood of anyone passing through.", "Few forts can say they built their own weather. This one did, and the dwarves love it."], "Entrance": ["The way in. Also, regrettably, the way in for everything else.", "Every migrant, merchant and monster starts its visit right here.", "The fort's front door. The guards here have seen everything walk through it, and have opinions about most of it."], "Hall": ["A gathering place with a purpose only the dwarves fully understand.", "One of the fort's public halls, busy at all hours with dwarves who should probably be working."], "Workshop": ["Where the fort makes things, some of them on purpose.", "Sawdust, stone chips and a craftsdwarf who insists the last one was a prototype."], "Furnace": ["Hot work. Mind the beard.", "Fire, fuel and a dwarf who hasn't felt cold in years."], "The Windmills": ["Up top, the sails turn in the wind and drive the axles that power the mist generator below.", "Free power from the sky. The dwarves are suspicious of anything free, but they keep the windmills anyway."], "The Execution Tower": ["Convicted criminals are dropped from the top. Justice in this fort is swift and mostly downhill.", "The fort's most direct form of law. Residents tend to behave after the first visit."], "The Execution Pit": ["A hatch in the floor, a shaft cut eleven levels into the rock, and no way back up. Caged invaders take the short way down.", "Justice, dwarf-style: quiet, final, and entirely underground. Nobody has ever climbed out, and nobody goes down to check.", "The guards keep the cages lined up by the hatch. The prisoners can hear how deep it is."], "The Refuse Chute": ["Bones, shells and ruined socks go down the hole and stay down. Out of sight, out of mind, out of reach.", "The fort's garbage falls into a sealed pit that no dwarf will ever have to walk into again.", "Toss it in, listen for the thud, get back to work."], "The Cistern": ["The fort's water reserve, deep and cold. If the river freezes or the caverns go dry, this keeps everyone drinking.", "Still water in the dark, waiting for the day the fort needs it."], "The Catacombs": ["Row on row of tombs. The fort buries its dead here so that they stay where they're put.", "Every name carved here was once a dwarf with a favourite mug and an opinion about cheese.", "Quiet and well tended. The fort learned the hard way what happens when the dead are left lying around."], "The Jail": ["Cells for the lawless. The captain of the guard keeps the keys, and the inmates keep their complaints.", "Rule-breakers wait out their sentences here, nursing grudges and the occasional bruise."], "The Garbage Dump": ["Where the fort's refuse ends up. Not the stop on the tour anyone asked for, but it's honest.", "Bones, shells, scraps and ruined socks. A history of the fort, if you read it in the right order."], "The Underground Farms": ["Muddy fields under the mountain, growing plump helmets, cave wheat and the fort's future drinks.", "Most of what the fort eats and nearly all of what it drinks starts life in these plots."], "The Still": ["Plants go in, booze comes out. The most important workshop in the fort, and the dwarves will tell you so.", "Without this room the fort would have a very different, and much shorter, history."], "The Kitchen": ["Roasts, biscuits and stews come out of here, along with the cook's strong opinions about seasoning.", "Lavish meals keep dwarves happy, and this is where the happiness gets cooked."], "The Forge": ["Hammers ring, sparks fly, and raw metal becomes weapons, armour and the occasional masterwork bucket.", "The fort's soldiers are only as good as what comes off this anvil."], "The Craftsdwarf's Workshop": ["Mugs, figurines, rings and trinkets: the things caravans pay too much for.", "Bone, stone and wood become crafts here. Much of the fort's trade wealth started on this bench."], "The Mason's Workshop": ["Raw stone goes in, tables, doors, coffins and statues come out. The fort is furnished one block at a time.", "Chip by chip, the mountain becomes furniture."], "The Carpenter's Workshop": ["Logs become beds, barrels, bins and buckets. Every elf in the world disapproves of this room.", "The smell of sawdust and the sound of a dwarf swearing at a splinter."], "The Jeweler's Workshop": ["Rough gems are cut and set here, turning dull stones into the fort's finest sparkle.", "Precision work in a fort of hammers. The jewelers treat every gem like a long-lost relative."], "The Butcher's Shop": ["Livestock come in, and meat, fat, bones and leather go out. Best not to linger.", "Grim work, but it keeps the dining hall in roasts."], "The Fishery": ["The day's catch is cleaned and prepared here. The smell gets everywhere, and so does the fish.", "River fish become dinner. Whatever came up in the net is the fort's problem now."], "The Loom": ["Thread becomes cloth, and cloth becomes clothes, bandages and the occasional artifact sock.", "Steady, patient work. The weavers keep the fort dressed, and its doctors stocked."], "The Farmer's Workshop": ["Plants are processed, threshed and spun here. Not glamorous, but the fort would starve without it.", "Where harvests become thread, flour, dyes and paper."], "The Bowyer's Workshop": ["Crossbows and bolts are made here for the fort's marksdwarves.", "Wood and bone are carved into something that can stop a goblin at fifty paces."], "The Siege Workshop": ["Ballistae, catapults and the bolts to go with them. Overkill, by dwarven standards, is a starting point.", "Engineers dream big here, usually in the direction of the enemy."], "The Mechanic's Workshop": ["Gears, levers and mechanisms: everything that makes the fort's traps, doors and pumps work.", "Small parts, big consequences. Most of the fort's clever tricks start on this bench."], "The Smelter": ["Ore goes in red-hot and comes out as bars of metal. The forge depends on this furnace.", "Rock becomes metal, metal becomes everything else."], "The Magma Smelter": ["Powered by the heat of the earth itself. No fuel needed, just nerve.", "The mountain's own fire smelts the ore here. The dwarves call it efficient; visitors call it terrifying."], "The Glass Furnace": ["Sand becomes glass: windows, vials and the occasional crystal goblet.", "Molten glass and very careful dwarves."], "The Wood Furnace": ["Logs are burned down to charcoal and ash for the forges and soap makers.", "The fort's fuel supply starts here, one smoky log at a time."], "The Kiln": ["Clay becomes pottery, and ash becomes something useful. The heat here never really leaves.", "Pots, jugs and the fort's supply of glaze."]};
 let blurbFor = '', blurbText = '';
 function roomBlurb(t) {   // one line per visit, a different one on the next visit
   const key = t.name + '|' + t.kind;
   if (key !== blurbFor) {
     const RB = LIB.room_blurbs || {}, pool = [...(ROOMBLURBS[t.name] || ROOMBLURBS[t.kind] || []), ...(RB[t.name] || (ROOMBLURBS[t.name] ? [] : RB[t.kind]) || [])];
-    blurbFor = key; blurbText = pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+    const keep = ((S.fort || {}).keepers || 0) > 0, ok = pool.filter(x => keep || !keeperLine(x)), pl = ok.length ? ok : pool;
+    blurbFor = key; blurbText = pl.length ? pl[Math.floor(Math.random() * pl.length)] : '';
   }
   return blurbText;
 }
@@ -3337,6 +3403,106 @@ function renderFollow() {
   }
   if (html !== followHtml) { followHtml = html; el.innerHTML = houseNames(html); }
 }
+// ---------- BREAKING NEWS crawl ----------
+// User request (event focus mode): while a big fight or threat is on, the paper runs an old-school cable-news
+// crawl - red bar, scrolling ticker, live updates - in the Late Edition's place, then ALL CLEAR for a minute.
+// The state feed's `alert` says what the stream camera is fighting over (dfai-overlay-state.lua); the words
+// come from LIB.crawl[kind] {heads, updates, clear}; live facts (invaders, the fallen, fresh announcements) are
+// added by code. ?crawl=beast|siege|fight|brawl|were fakes one for testing.
+const CRAWL_CLEAR_SECS = 60, CRAWL_TEXT_SECS = 75;
+let CR = {key: null, kind: null, head: '', items: [], built: 0, clearUntil: 0, sl: null};
+function crawlKind(A) {
+  if (!A) return null;
+  const F = A.fight, foe = A.foe || {};
+  if (A.were) return 'were';
+  if (foe.beast) return 'beast';
+  if (A.invaders > 0 && (A.threat || F)) return 'siege';
+  if (F && !foe.name) return 'brawl';   // citizens on every side: a tavern brawl, a tantrum, a grudge
+  if (F && /Lethal|NoQuarter/.test(F.level || '')) return 'fight';
+  if (A.threat && foe.name) return foe.invader ? 'siege' : 'fight';
+  return null;
+}
+function crawlSlots(A, kind) {
+  const foe = A.foe || {}, F = A.fight || {}, f = S.fort || {};
+  const nm = foe.name ? cap(clean(foe.name)) : null, race = foe.race ? clean(foe.race).toLowerCase() : null;
+  return {foe: nm || (kind === 'siege' && A.invader_race ? 'the ' + racePlural(clean(A.invader_race)) : null),
+    foe_kind: foe.beast || race || (A.invader_race ? clean(A.invader_race).toLowerCase() : null),
+    invaders_n: A.invaders > 0 ? A.invaders : null, fallen_n: A.invaders_fallen > 0 ? A.invaders_fallen : null,
+    soldiers_n: (PO && PO.squads && PO.squads.length) ? PO.squads.reduce((a, q) => a + (q.members || []).filter(m => m.here !== false).length, 0) || null : null,
+    fighter: A.fighter ? cap(clean(A.fighter)) : null,
+    sides: Array.isArray(F.sides) && F.sides.length >= 2 ? F.sides.join(' vs ') : null,
+    squad: null, fort: f.name || null, pop: f.population || null, season: S.weather ? S.weather.season : null};
+}
+function crawlLive(A, kind) {   // facts the library can't know: counts and the latest real announcements
+  const out = [];
+  if (A.invaders > 0) out.push(`${A.invaders} invader${A.invaders === 1 ? '' : 's'} on the map` + (A.invaders_fallen ? `, ${A.invaders_fallen} fallen` : ''));
+  if (A.fight && Array.isArray(A.fight.sides) && A.fight.sides.length >= 2) out.push(`On camera: ${A.fight.sides.join(' against ')}${A.fighter ? `, ${cap(clean(A.fighter))} in the thick of it` : ''}`);
+  const hot = /DEATH|KILL|SIEGE|AMBUSH|MEGABEAST|BEAST|CURSE|WERE|ATTACK|INJUR|ARRIVAL/;
+  for (const e of (S.events || []).filter(e => hot.test(e.type || '')).slice(0, 3)) { const t = newsText(e.text); if (t) out.push(t); }
+  return out;
+}
+function crawlBuild(A, kind, fresh) {
+  const r = rng(Math.floor(Date.now() / 1000)), ctx = context(r), L = (LIB.crawl || {})[kind] || {}, sl = crawlSlots(A, kind), ids = [];
+  if (fresh || !CR.head || CR.headFallback) {
+    const h = choose1(L.heads, ctx, r, sl);
+    CR.head = h ? T(h) : (sl.foe ? `${sl.foe} at ${sl.fort || 'the fort'}` : `Trouble at ${sl.fort || 'the fort'}`);
+    CR.headFallback = !h;
+    if (h) ids.push(h.id);
+  }
+  const ups = choose(L.updates, ctx, r, 3, sl);
+  ups.forEach(u => ids.push(u.id));
+  const live = crawlLive(A, kind), items = [CR.head.toUpperCase()];
+  for (let i = 0; i < Math.max(ups.length, live.length); i++) { if (ups[i]) items.push(T(ups[i])); if (live[i]) items.push(live[i]); }
+  // the library can arrive after the first poll: until it has, rebuild on every poll instead of every 75 s
+  CR.items = items; CR.built = L.heads ? Date.now() : 0; CR.sl = sl;
+  if (ids.length) markSeen(ids);
+}
+function crawlPaint(cls) {
+  const el = document.getElementById('crawl'), run = document.getElementById('crawl-run'), hd = document.getElementById('crawl-head');
+  if (!el) return;
+  const late = document.querySelector('.late');
+  if (!cls) { el.className = 'crawl'; if (late) late.style.display = ''; return; }
+  const html = houseNames(CR.items.map(t => `<span>${esc(t)}</span>`).join(''));
+  if (run.innerHTML !== html) {
+    run.innerHTML = html;
+    // about 9 characters a second, the pace of a real crawl; never faster than 25 s a lap
+    run.style.animationDuration = Math.max(25, Math.round(run.textContent.length / 9)) + 's';
+  }
+  const h = houseNames(esc(CR.head));
+  if (hd.innerHTML !== h) hd.innerHTML = h;
+  el.className = 'crawl on' + (cls === 'clear' ? ' clear' : '');
+  if (late) late.style.display = 'none';
+}
+function renderCrawl() {
+  try {
+    const A = S.alert, kind = crawlKind(A), now = Date.now();
+    if (kind) {
+      const key = kind + '|' + ((A.foe || {}).name || '');
+      const fresh = key !== CR.key;
+      if (fresh || now - CR.built > CRAWL_TEXT_SECS * 1000) crawlBuild(A, kind, fresh);
+      CR.key = key; CR.kind = kind; CR.clearUntil = 0;
+      return crawlPaint('on');
+    }
+    if (CR.kind) {   // it just ended: ALL CLEAR for a minute
+      const L = (LIB.crawl || {})[CR.kind] || {}, r = rng(now), c = choose1(L.clear, context(r), r, CR.sl || {});
+      CR.items = ['ALL CLEAR', c ? T(c) : 'The fighting is over. Back to work.'];
+      if (c) markSeen([c.id]);
+      CR.head = 'All clear at ' + ((S.fort || {}).name || 'the fort');
+      CR.kind = null; CR.key = null; CR.clearUntil = now + CRAWL_CLEAR_SECS * 1000;
+      return crawlPaint('clear');
+    }
+    if (CR.clearUntil && now < CR.clearUntil) return crawlPaint('clear');
+    CR.clearUntil = 0; crawlPaint(null);
+  } catch (e) { crawlPaint(null); }
+}
+function fakeAlert(kind) {   // ?crawl=<kind>: a made-up event, for checking the look (TESTPAGE: nothing is saved)
+  const nm = (S.names || [])[0] || 'Urist McTest';
+  return {beast: {threat: true, foe: {name: 'Gopet Plaguehollow', race: 'forgotten beast', beast: 'forgotten beast'}, fighter: nm, invaders: 0},
+    siege: {threat: true, foe: {name: 'Snodub Gutsnatcher', race: 'goblin', invader: true}, invaders: 23, invaders_fallen: 4, invader_race: 'goblin', fighter: nm},
+    fight: {fight: {level: 'Lethal', sides: [2, 1]}, foe: {name: 'Giant Mole', race: 'giant mole'}, fighter: nm, invaders: 0},
+    brawl: {fight: {level: 'Brawl', sides: [3, 2]}, fighter: nm, invaders: 0},
+    were: {fight: {level: 'Lethal', sides: [4, 1]}, were: true, foe: {name: nm, race: 'werewombat'}, invaders: 0}}[kind] || null;
+}
 // ---------- data ----------
 const get = async u => (await fetch(u, {cache: 'no-store'})).json();
 async function pollState() {
@@ -3344,6 +3510,8 @@ async function pollState() {
   // ?breaking=SIEGE (or any announcement type) fakes a fresh big event, for testing the artwork
   if (params.has('breaking') && seenBig) (S.big = S.big || []).unshift({id: 999999, type: params.get('breaking'), text: params.get('text') || 'Urist McTest has done something newsworthy.', year: 105});
   masthead(); checkBig(); trackStories(); renderFollow();
+  if (params.has('crawl')) S.alert = fakeAlert(params.get('crawl'));
+  renderCrawl();
   holTrack(); holBar();
 }
 let RR = {};   // the rolling last-4-hours card (overlay.py /recent.json)

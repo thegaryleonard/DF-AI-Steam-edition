@@ -1,0 +1,2427 @@
+{
+ "followon": {
+  "caravan_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-car-h-01",
+     "text": "THE {caravan_civ} WAGONS: A WEEK ON"
+    },
+    {
+     "id": "hw-cv-fo-car-h-02",
+     "text": "DEPOT QUIET AGAIN AFTER {caravan_civ} VISIT"
+    },
+    {
+     "id": "hw-cv-fo-car-h-03",
+     "text": "TRADE SENTIMENTS: FANTASTIC, AGAIN"
+    },
+    {
+     "id": "hw-cv-fo-car-h-04",
+     "text": "BROKER STILL SMILING; NOBODY KNOWS WHY"
+    },
+    {
+     "id": "hw-cv-fo-car-h-05",
+     "text": "WHAT THE MERCHANTS SAID ABOUT {fort}"
+    },
+    {
+     "id": "hw-cv-fo-car-h-06",
+     "text": "FAIR PRICES, FULL PURSES, HAPPY MULES"
+    },
+    {
+     "id": "hw-cv-fo-car-h-07",
+     "text": "THE OVERSEER PAYS, AND PAYS WELL"
+    },
+    {
+     "id": "hw-cv-fo-car-h-08",
+     "text": "AFTER THE FAIR: AN ACCOUNTING"
+    },
+    {
+     "id": "hw-cv-fo-car-h-09",
+     "text": "STOCKPILES SWELL WITH FOREIGN GOODS"
+    },
+    {
+     "id": "hw-cv-fo-car-h-10",
+     "text": "MERCHANTS PROMISE TO RETURN"
+    },
+    {
+     "id": "hw-cv-fo-car-h-11",
+     "text": "THE CARAVAN, IN THE TAVERN'S MEMORY"
+    },
+    {
+     "id": "hw-cv-fo-car-h-12",
+     "text": "{caravan_civ} TRADERS LEAVE WELL PLEASED"
+    },
+    {
+     "id": "hw-cv-fo-car-h-13",
+     "text": "NO GOODS LEFT OUT OF REACH THIS TIME"
+    },
+    {
+     "id": "hw-cv-fo-car-h-14",
+     "text": "HAULERS REST THEIR BACKS AT LAST"
+    },
+    {
+     "id": "hw-cv-fo-car-h-15",
+     "text": "THE DEPOT LEDGER, EXAMINED"
+    },
+    {
+     "id": "hw-cv-fo-car-h-16",
+     "text": "GOSSIP FROM THE ROAD, STILL ARRIVING"
+    },
+    {
+     "id": "hw-cv-fo-car-h-17",
+     "text": "A GOOD TRADE, AND HOW WE KNOW IT"
+    },
+    {
+     "id": "hw-cv-fo-car-h-18",
+     "text": "THE MULES HAVE GONE; THE SMELL HAS NOT"
+    },
+    {
+     "id": "hw-cv-fo-car-h-19",
+     "text": "NEXT YEAR'S CARAVAN ALREADY DISCUSSED"
+    },
+    {
+     "id": "hw-cv-fo-car-h-20",
+     "text": "WHAT {fort} SOLD, AND WHY IT MATTERS"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-car-b-01",
+     "text": "The {caravan_civ} merchants have gone, or are going, and the depot is returning to its natural state of one bored hauler and a broom. The broker's report is short: the traders were pleased, the goods changed hands, and nobody had to carry anything up from a stockpile at the last minute."
+    },
+    {
+     "id": "hw-cv-fo-car-b-02",
+     "text": "There was a time, the older haulers remember, when every caravan arrived with trade sentiments described as 'terrible'. The goods sat out of reach and nobody was paid. That was at Chantedink, before the Overseer learned. These days the merchants arrive in a fantastic mood and leave in a better one."
+    },
+    {
+     "id": "hw-cv-fo-car-b-03",
+     "text": "The Overseer's policy on merchants is simple and, the broker admits, expensive: pay generously. A trader who leaves happy comes back next year, and a trader who comes back next year brings more. The ledger will recover. The goodwill, the Overseer says, is worth more."
+    },
+    {
+     "id": "hw-cv-fo-car-b-04",
+     "text": "Readers asking what the fort bought from the {caravan_civ} traders are directed to the stockpiles, where most of it now sits. Readers asking what the fort paid are directed to the broker, who has gone for a lie-down."
+    },
+    {
+     "id": "hw-cv-fo-car-b-05",
+     "text": "Merchants talk, and the ones who just left {fort} talked a great deal. Their gossip about distant towns, rival forts and the price of everything is still circulating in the tavern, growing slightly more dramatic with each retelling."
+    },
+    {
+     "id": "hw-cv-fo-car-b-06",
+     "text": "A caravan is a test of a fort's haulers more than its goods. This season the haulers passed: everything meant for sale reached the depot before the merchants did, which is more than could be said in the bad old days at Chantedink."
+    },
+    {
+     "id": "hw-cv-fo-car-b-07",
+     "text": "The broker reports that bargaining this season was 'brief and friendly', which old hands will recognise as the Overseer's influence. The Overseer has never seen the point of haggling a merchant down to tears when a fair price brings them back smiling."
+    },
+    {
+     "id": "hw-cv-fo-car-b-08",
+     "text": "Several citizens have asked whether the fort overpaid. The Herald put the question to the broker, who replied that the fort could afford it, the merchants deserved it, and the next caravan would hear about it. The Herald considers this an answer."
+    },
+    {
+     "id": "hw-cv-fo-car-b-09",
+     "text": "The wagons left ruts in the road outside {fort} that the children are now using as a racecourse. Parents are asked to note that the next caravan will want the road back."
+    },
+    {
+     "id": "hw-cv-fo-car-b-10",
+     "text": "Every caravan leaves a little of itself behind: a strange coin in a stockpile, a foreign song in the tavern, a mule nobody remembers buying. The {caravan_civ} visit was no different."
+    },
+    {
+     "id": "hw-cv-fo-car-b-11",
+     "text": "The trade depot has been swept, the counting table put away and the broker's voice is slowly returning. By all accounts the {caravan_civ} traders were among the most cheerful visitors {fort} has had, and the Overseer intends to keep it that way."
+    },
+    {
+     "id": "hw-cv-fo-car-b-12",
+     "text": "A merchant, asked on the way out what she thought of {fort}, said the prices were good and the welcome was better. The Herald has framed this remark and hung it in the meeting hall."
+    },
+    {
+     "id": "hw-cv-fo-car-b-13",
+     "text": "The lesson of Chantedink, as the broker likes to tell it: a fort that cannot reach its own goods on trading day does not trade at all, and a merchant who is not paid does not smile. Both mistakes are now firmly in the past."
+    },
+    {
+     "id": "hw-cv-fo-car-b-14",
+     "text": "Readers will be glad to hear that nothing of real value was traded away by accident this time. Readers who suspect otherwise are invited to check the stockpiles themselves and then stop worrying."
+    },
+    {
+     "id": "hw-cv-fo-car-b-15",
+     "text": "The traders' animals have been fed, watered and sent on their way. The fort's own animals have been watching the road ever since, in case any more show up."
+    },
+    {
+     "id": "hw-cv-fo-car-b-16",
+     "text": "Haulers who carried goods to the depot this season are owed a drink, the broker says, and a long sit. The Herald agrees and suggests the tavern."
+    },
+    {
+     "id": "hw-cv-fo-car-b-17",
+     "text": "Trading with the {caravan_civ} is not only about goods, the diplomats insist. Every friendly visit makes the next war a little less likely. The broker insists it is mostly about goods."
+    },
+    {
+     "id": "hw-cv-fo-car-b-18",
+     "text": "The caravan has gone, but its effect on morale lingers. New goods mean new things to admire, new things to complain about and, for a lucky few, new things to sleep on."
+    },
+    {
+     "id": "hw-cv-fo-car-b-19",
+     "text": "There is an old rule among merchants: never trade with a fort that makes you wait. {fort} did not make anyone wait this season, and the merchants noticed."
+    },
+    {
+     "id": "hw-cv-fo-car-b-20",
+     "text": "Talk in the tavern has turned to what the fort should make for next year's caravan. Suggestions range from sensible to alarming. The Overseer is said to be listening to the sensible ones."
+    },
+    {
+     "id": "hw-cv-fo-car-b-21",
+     "text": "The broker has completed the season's accounts and declares them 'generous, but sound'. The Overseer, informed, is said to have nodded once, which in the counting office counts as high praise."
+    },
+    {
+     "id": "hw-cv-fo-car-b-22",
+     "text": "Caravans come once a year, if a fort is lucky and well liked. {fort} appears to be both, and the merchants have said they will be back."
+    },
+    {
+     "id": "hw-cv-fo-car-b-23",
+     "text": "A small number of citizens spent the caravan's visit standing near the depot pretending to have business there. They have now returned to work, slightly poorer and considerably happier."
+    },
+    {
+     "id": "hw-cv-fo-car-b-24",
+     "text": "The {caravan_civ} traders asked after the fort's health, its harvest and its army before they left. The broker told them all three were fine, which was mostly true."
+    },
+    {
+     "id": "hw-cv-fo-car-b-25",
+     "text": "The week after a caravan is the quietest of the year at the depot. The broker recommends enjoying it. The haulers recommend never mentioning stairs again."
+    }
+   ]
+  },
+  "beast_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-bst-h-01",
+     "text": "THE BEAST: WHAT WE KNOW NOW"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-02",
+     "text": "MILITIA DEBRIEF CONTINUES"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-03",
+     "text": "AFTER THE MONSTER, THE MOPPING"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-04",
+     "text": "SQUADS STILL TALKING ABOUT IT"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-05",
+     "text": "WAS IT BIG? WITNESSES DISAGREE"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-06",
+     "text": "GATES INSPECTED, GUARDS DOUBLED"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-07",
+     "text": "THE CAVERNS, AND WHAT CAME UP THEM"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-08",
+     "text": "{fort} COUNTS ITS BLESSINGS"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-09",
+     "text": "A MONSTER'S VISIT, REMEMBERED"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-10",
+     "text": "THE OVERSEER REVIEWS THE DEFENCES"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-11",
+     "text": "DRILL SERGEANTS: 'TOLD YOU SO'"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-12",
+     "text": "HOW THE FORT HELD"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-13",
+     "text": "FEAR FADES; STORIES GROW"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-14",
+     "text": "THE BEAST SKETCH CONTROVERSY RETURNS"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-15",
+     "text": "MEDICS TALLY THE WEEK"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-16",
+     "text": "WHY MONSTERS COME TO {fort}"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-17",
+     "text": "BARRACKS BUSIER THAN EVER"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-18",
+     "text": "CIVILIANS RETURN TO WORK"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-19",
+     "text": "THE NEXT ONE: ARE WE READY?"
+    },
+    {
+     "id": "hw-cv-fo-bst-h-20",
+     "text": "THE TAVERN RE-FIGHTS THE BATTLE NIGHTLY"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-bst-b-01",
+     "text": "A week on from the creature's visit, {fort} is still taking stock. The militia has filed its reports, the medics have filed theirs, and the tavern has filed a third, much more exciting version that bears little relation to either."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-02",
+     "text": "Every soldier in {fort} now has a story about the beast, and every story has the teller standing a little closer to it than the last. The Herald has stopped taking statements."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-03",
+     "text": "The Overseer has ordered a review of the fort's defences. Readers may remember that at Chantedink almost every citizen ended up in a squad, which the Overseer considers the right number of soldiers for a fort that keeps attracting monsters."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-04",
+     "text": "Scholars explain that great beasts are drawn to wealth and noise. {fort} has both in abundance. The Herald suggests that citizens continue to be wealthy, but perhaps a little quieter."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-05",
+     "text": "The medics report a busy week and ask that anyone still limping come and see them rather than describing the limp in the tavern."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-06",
+     "text": "There is no shame in being frightened of a monster, the drill sergeants say. There is some shame in being frightened of a monster that has already left. Civilians are asked to come out now."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-07",
+     "text": "Questions are being asked about how the creature got as close as it did. The Overseer is asking them too, more quietly and with a map."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-08",
+     "text": "The squads have returned to their regular rotation. Soldiers who earned a rest are resting; soldiers who did not are drilling, and have been told why."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-09",
+     "text": "A brief word to the children of {fort}: the monster is not coming back for you specifically. Please stop leaving it notes."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-10",
+     "text": "The beast's visit has done wonders for recruitment. Several dwarves who had never shown an interest in the military are now asking about axes. The Overseer has welcomed them all."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-11",
+     "text": "In the season since the attack, the fort has learned three things: where the weak points are, who runs fastest, and who runs toward the danger. The Overseer has noted all three."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-12",
+     "text": "The cavern entrances have been inspected. The surface gates have been inspected. The inspectors have been inspected, at their own request, for nerves."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-13",
+     "text": "Not every monster is a disaster. Some are merely a lesson. The Herald trusts that {fort} has learned whatever this one came to teach, and that the next one will find the doors shut."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-14",
+     "text": "Old soldiers say a monster is never really gone until the last story about it has been told. By that measure, this one will be with us for years."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-15",
+     "text": "The fort's sketch artist has completed a new drawing of the creature, from memory and with fewer teeth than the original. It has been approved for display."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-16",
+     "text": "Readers have asked whether the fort was ever truly in danger. The militia says no. The medics say yes. The Overseer has declined to choose between them."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-17",
+     "text": "A hunter who saw the creature from a distance describes it as 'about the size of an opinion'. The Herald has no idea what this means and has printed it anyway."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-18",
+     "text": "The Overseer's standing rule since Chantedink holds: a squad never leaves its post to chase a story. The squads held their posts this time, and the fort is still here to read about it."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-19",
+     "text": "Somewhere out in the dark, the scholars warn, there are more like it. The militia has asked the scholars to stop saying this at mealtimes."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-20",
+     "text": "Repairs are under way where the creature passed. Masons describe the damage as 'considerable, but honest work'. The masons are being paid by the block."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-21",
+     "text": "The barracks has never been fuller. Training dummies across {fort} have been replaced twice this week. The dummies' families have not been informed."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-22",
+     "text": "Citizens are reminded that the safest place in any fort during an attack is indoors, behind a locked door, away from the excitement. The tavern is not, strictly speaking, away from the excitement."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-23",
+     "text": "It has been a week, and the fort is calmer. The doors are open, the farms are tended and the soldiers have stopped jumping at loud noises. Mostly."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-24",
+     "text": "The beast left, one way or another, and {fort} remained. In the Herald's experience, that is the only result that matters."
+    },
+    {
+     "id": "hw-cv-fo-bst-b-25",
+     "text": "Talk in the meeting hall has moved from the monster itself to whose fault it was. This is, the Herald notes, a sure sign that the danger has passed."
+    }
+   ]
+  },
+  "birth_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-brt-h-01",
+     "text": "A NEW CITIZEN SETTLES IN"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-02",
+     "text": "{newborn_parent}: TIRED BUT PROUD"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-03",
+     "text": "NURSERY REPORT: ALL WELL"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-04",
+     "text": "THE CRADLE BRIGADE MEETS AGAIN"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-05",
+     "text": "BABY OUTSHOUTS THE FORGE"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-06",
+     "text": "WHO DOES THE CHILD TAKE AFTER?"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-07",
+     "text": "{fort} GROWS BY ONE"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-08",
+     "text": "SMALL CITIZEN, BIG OPINIONS"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-09",
+     "text": "NEIGHBOURS REQUEST THICKER WALLS"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-10",
+     "text": "THE NEWEST DWARF: A PROFILE"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-11",
+     "text": "FIRST WEEK SURVIVED"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-12",
+     "text": "A NAME FOR THE RECORDS"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-13",
+     "text": "BLANKETS NEEDED, SAYS {newborn_parent}"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-14",
+     "text": "THE FUTURE, IN SWADDLING"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-15",
+     "text": "QUIET HOURS SUSPENDED INDEFINITELY"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-16",
+     "text": "PROUD PARENT REFUSES TO STOP TALKING"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-17",
+     "text": "THE FORT'S YOUNGEST, ONE WEEK ON"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-18",
+     "text": "NO, IT CANNOT HAVE AN AXE YET"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-19",
+     "text": "NURSERY SCHEDULE: NONE"
+    },
+    {
+     "id": "hw-cv-fo-brt-h-20",
+     "text": "A BIRTH, AND A PROMISE"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-brt-b-01",
+     "text": "{newborn_parent} reports that the fort's newest citizen is eating, sleeping and shouting on schedule, though the schedule appears to change every few hours without notice."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-02",
+     "text": "A new citizen of {fort} has completed their first week, and by all accounts has spent it unimpressed. The child has been shown the stockpiles, the great hall and the farms, and has slept through all three."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-03",
+     "text": "The nursery committee wishes to remind the fort that a baby is carried everywhere by its mother. If you see a dwarf at the forge with a small bundle, please mind the sparks."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-04",
+     "text": "{newborn_parent} has asked the Herald to correct an earlier rumour: the child is not 'the loudest in the history of the fort'. It is merely the loudest this year."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-05",
+     "text": "Births are a sign of a settled fort, say the old ones. {fort}, with {pop} souls and one more on the way to adulthood, would seem to qualify."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-06",
+     "text": "Gifts for the newest citizen have been arriving all week, mostly toys, mostly from dwarves who have no idea what a baby can do with a toy. The child has chewed most of them."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-07",
+     "text": "The Herald asked {newborn_parent} what the child would grow up to be. The answer was 'asleep, I hope'. The Herald wishes the family well."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-08",
+     "text": "The newest citizen has been officially entered in the fort's records. The record-keeper notes that this is the first entry in some time not involving a complaint."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-09",
+     "text": "The fort's soldiers have taken a keen interest in the new arrival, some of them asking when the child will be old enough to train. The Overseer has asked them to wait at least until it can walk."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-10",
+     "text": "A dwarf child grows quickly and remembers everything. The Herald advises the fort to behave accordingly for the next few years."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-11",
+     "text": "{newborn_parent} has been seen walking the halls at all hours with the baby. Those who meet them are asked to nod sympathetically and keep their voices down."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-12",
+     "text": "Every child born in {fort} is a citizen who never had to walk here. The migrants, who did walk here, have mixed feelings about this."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-13",
+     "text": "The nursery is warm, the cradle is solid and the newest citizen is in excellent health. Everything else, {newborn_parent} says, is a matter of sleep."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-14",
+     "text": "The baby has met the fort's cats. The cats have not yet decided what they think. The baby has decided, loudly."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-15",
+     "text": "There is a tradition, the elders say, that a child born in {season} will be stubborn. The elders say this about every season."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-16",
+     "text": "Visitors to the nursery are reminded to wash their hands, lower their voices and resist the urge to teach the baby any words they learned from the miners."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-17",
+     "text": "The fort's newest citizen will never know the troubles of earlier years, the floods or the spring brawls of Chantedink. The Overseer intends to keep it that way."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-18",
+     "text": "A week in, the child has already been carried through more of the fort than many citizens ever see. {newborn_parent} calls it 'an education'. The child calls it nap time."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-19",
+     "text": "The Herald's medical correspondent confirms that the baby is healthy, strong and very good at being awake at the wrong time."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-20",
+     "text": "A new life in {fort} is a reason for quiet celebration. The parents ask that the celebration be very quiet, and somewhere else."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-21",
+     "text": "Asked about the newest arrival, the Overseer is said to have added one to the count of mouths, one to the count of beds and one to the count of reasons to keep the fort safe."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-22",
+     "text": "The child's first visitor was a soldier who brought a small carved figure and stood awkwardly in the doorway for some time. It was, everyone agreed, a lovely thought."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-23",
+     "text": "The newest citizen of {fort} has a strong grip, healthy lungs and no respect at all for the fort's sleeping hours. A true dwarf, the elders say."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-24",
+     "text": "The nursery has asked for more blankets, more cradles and more patience. The first two are being made. The third is in short supply everywhere."
+    },
+    {
+     "id": "hw-cv-fo-brt-b-25",
+     "text": "Births do not make headlines for long, but they make the fort. The Herald wishes the youngest citizen a long life and a short list of grievances."
+    }
+   ]
+  },
+  "marriage_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-mar-h-01",
+     "text": "THE NEWLYWEDS, ONE WEEK IN"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-02",
+     "text": "{bride}: 'NO REGRETS SO FAR'"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-03",
+     "text": "TWO BEDROOMS BECOME ONE"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-04",
+     "text": "THE WEDDING, STILL TALKED ABOUT"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-05",
+     "text": "MARRIED LIFE: AN EARLY REPORT"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-06",
+     "text": "LOVE IN {fort}: IT HAPPENS"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-07",
+     "text": "THE COUPLE ARGUE ABOUT FURNITURE"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-08",
+     "text": "WEDDING GUESTS RECOVER"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-09",
+     "text": "A UNION FOR THE RECORDS"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-10",
+     "text": "ROMANCE, DWARF-STYLE"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-11",
+     "text": "THE HOUSING OFFICE RE-ALLOCATES"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-12",
+     "text": "FRIENDS SAY 'ABOUT TIME'"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-13",
+     "text": "THE MARRIAGE HOLDS"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-14",
+     "text": "NEIGHBOURS ADJUST"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-15",
+     "text": "{bride} AND SPOUSE SETTLE IN"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-16",
+     "text": "WHO GETS THE GOOD CHAIR?"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-17",
+     "text": "WEDDING TOASTS, REVIEWED"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-18",
+     "text": "THE FORT'S NEWEST PAIR"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-19",
+     "text": "ONE BED, TWO OPINIONS"
+    },
+    {
+     "id": "hw-cv-fo-mar-h-20",
+     "text": "A QUIET WEDDING, A LOUD WEEK"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-mar-b-01",
+     "text": "{bride} and spouse have now been married a full week, and report that the hardest part so far has been agreeing where the cabinet goes. The housing office has offered no opinion."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-02",
+     "text": "Dwarven romance is slow, practical and very sure of itself. The couple were friends long before they were lovers, which their neighbours say explains why the wedding felt more like a formality than a surprise."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-03",
+     "text": "A marriage in {fort} frees up one bedroom and fills one with twice the furniture. The Overseer, who counts rooms carefully, has noted the change with approval."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-04",
+     "text": "The wedding guests have mostly recovered. A few are still telling the story of the toast, which grows longer every time it is retold."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-05",
+     "text": "{bride} has asked the Herald to say that married life is 'fine, thank you', and to stop asking. The Herald will respect this, after printing it."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-06",
+     "text": "Friends of the couple say they always knew. Friends of the couple say this about every couple, but this time they insist they mean it."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-07",
+     "text": "There were no fights at the wedding, which in a fort that remembers the spring brawls of Chantedink counts as a resounding success."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-08",
+     "text": "The newlyweds have been seen sharing meals, sharing chores and, once, sharing an opinion. The fort is watching this development closely."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-09",
+     "text": "Marriage, the elders say, is two dwarves deciding to complain to each other instead of to everybody else. {fort} wishes the couple a long and well-directed lifetime of complaints."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-10",
+     "text": "Married couples in {fort} are given a single room and expected to make it work. The couple in question have made it work by putting the bed in the middle and declaring both sides 'mine'."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-11",
+     "text": "The fort's population has not changed, but the fort's gossip has grown by a considerable amount. The tavern has had a very good week."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-12",
+     "text": "A wedding is the fort promising to put up with two dwarves together, and the two dwarves promising to put up with each other. The Herald considers this a fair deal."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-13",
+     "text": "The couple are said to be planning nothing in particular, which the elders recognise as the surest sign of a happy marriage."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-14",
+     "text": "{bride} is reported to have kept the wedding flowers, the wedding mug and the wedding grudge against whoever ate the last of the cake. All three are being treasured."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-15",
+     "text": "Marriage does not exempt anyone from their duties. Both newlyweds were back at work the next day, though witnesses say they were humming."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-16",
+     "text": "The Herald's social correspondent describes the newlyweds as 'unbearably content'. The correspondent has been sent on a long errand to recover."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-17",
+     "text": "A married dwarf, the drill sergeants note, fights harder for the fort. The couple have not yet been asked to prove this and hope they never are."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-18",
+     "text": "Readers asking how the couple met are referred to the couple, who will tell the story at length, separately and with different endings."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-19",
+     "text": "The newlyweds have already had their first disagreement, over who left the door open. It was resolved peacefully. The door is now shut."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-20",
+     "text": "In {season}, the fort is mostly work. It is pleasant, the Herald thinks, to report something that is mostly happiness."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-21",
+     "text": "Children may follow, or may not. The couple say it is too soon to say. The nursery has quietly set aside a cradle, just in case."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-22",
+     "text": "Marriages in {fort} have a good record. The couples tend to stay together, work together and, in a siege, stand together. The Herald expects nothing less from this one."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-23",
+     "text": "The newlyweds' neighbours ask that the couple remember the walls are stone, which carries sound remarkably well."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-24",
+     "text": "A week on, the marriage is holding, the furniture is arranged and the gossip is slowing. The Herald wishes {bride} and spouse a long and quiet life together."
+    },
+    {
+     "id": "hw-cv-fo-mar-b-25",
+     "text": "Weddings are rare enough in any fort that each one feels like a festival. The Overseer, the Herald is told, was pleased: a settled couple is a settled fort."
+    }
+   ]
+  },
+  "migrants_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-mig-h-01",
+     "text": "THE NEW ARRIVALS: A WEEK ON"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-02",
+     "text": "MIGRANTS FIND THEIR FEET"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-03",
+     "text": "WELCOME TO {fort}, NOW GET TO WORK"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-04",
+     "text": "WHO ARE THE NEWCOMERS?"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-05",
+     "text": "BEDROOMS FOUND FOR ALL"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-06",
+     "text": "THE OVERSEER ASSIGNS, THE MIGRANTS OBEY"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-07",
+     "text": "NEW FACES IN THE DINING HALL"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-08",
+     "text": "{pop} SOULS AND COUNTING"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-09",
+     "text": "OLD HANDS SIZE UP NEWCOMERS"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-10",
+     "text": "MIGRANT SKILLS: A SURVEY"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-11",
+     "text": "THE ROAD WAS LONG, THE BEDS ARE SOFT"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-12",
+     "text": "MIGRANTS LEARN THE RULES"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-13",
+     "text": "A FORT GROWS ONE WAVE AT A TIME"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-14",
+     "text": "NEWCOMERS ASK ABOUT THE TAVERN"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-15",
+     "text": "SQUADS WELCOME NEW RECRUITS"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-16",
+     "text": "THE GREAT SETTLING-IN"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-17",
+     "text": "MIGRANTS: 'WE HEARD GOOD THINGS'"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-18",
+     "text": "WHERE WILL THEY ALL SLEEP?"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-19",
+     "text": "THE FORT'S NEWEST CITIZENS SPEAK"
+    },
+    {
+     "id": "hw-cv-fo-mig-h-20",
+     "text": "ONE WEEK OF WORK, ONE LIFETIME TO GO"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-mig-b-01",
+     "text": "The latest migrants have been in {fort} for a week now, and most have found a bed, a job and somebody to complain to. The rest are still looking for the dining hall."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-02",
+     "text": "New arrivals are reminded that drink in this fort is self-serve. Nobody will bring it to you. The owner made this rule after the spring brawls of Chantedink, and nobody has died in the tavern since."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-03",
+     "text": "The Overseer has assigned the newcomers to work according to their skills, with the usual results: the skilled are delighted, and the rest have become haulers."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-04",
+     "text": "Migrants come to a fort because they have heard it is doing well. The Herald is pleased to report that the newcomers have now seen {fort} for themselves, and most of them stayed."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-05",
+     "text": "The housing office reports that every new arrival has been given a bedroom. Some are smaller than others. Complaints are welcome, in writing, and will be read eventually."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-06",
+     "text": "There are now {pop} citizens in {fort}. The old hands remember when the whole fort fit around one table. They do not say this fondly."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-07",
+     "text": "Most of the newcomers have been asked to join a squad. In {fort}, as at Chantedink before it, a dwarf who can swing a pick can usually learn to swing an axe."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-08",
+     "text": "A word of advice to the new arrivals from the Herald: learn where the hospital is, learn where the stairs are, and never stand near the edge of anything."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-09",
+     "text": "The migrants brought little with them besides their skills, their clothes and their opinions. The skills are being put to use. The opinions are being heard in the tavern."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-10",
+     "text": "Several newcomers have already asked about the strange old rules: why the tavern has no keeper, why doors near the cistern lock themselves. The old hands tell them: it was learned the hard way, at Chantedink."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-11",
+     "text": "The fort's records have been updated to include the new arrivals. The record-keeper has requested more paper and a stronger lamp."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-12",
+     "text": "Migrants are the lifeblood of a young fort and the headache of an old one. {fort}, the Herald judges, is somewhere in the middle."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-13",
+     "text": "The newcomers have been shown the farms, the workshops and the meeting hall. They have not yet been shown the deepest parts of the fort, on the advice of the medics."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-14",
+     "text": "A migrant wave tests a fort's beds, tables and patience. The beds and tables held. The patience is under review."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-15",
+     "text": "Old citizens and new are slowly learning each other's names. Until then, the Herald recommends 'you there', said politely."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-16",
+     "text": "Each migrant is a story the fort has not yet heard. The tavern is hearing all of them, one mug at a time."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-17",
+     "text": "The Overseer has taken the measure of the newcomers and found work for every pair of hands. Idle hands, the Overseer believes, are only hands that have not yet been assigned."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-18",
+     "text": "The new arrivals have asked the Herald to say that they are grateful for the welcome. The Herald has also been asked, by the old hands, to say that the welcome is over."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-19",
+     "text": "Some of the migrants came from far away, and some from nearby. All of them came on foot, and all of them would like to sit down."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-20",
+     "text": "Within a season, the elders say, the newcomers will be indistinguishable from the rest of {fort}. Within a year, they will be complaining about the next wave."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-21",
+     "text": "The tavern has never been busier. The newcomers have discovered that the drink is free and self-served, and are making up for the long road."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-22",
+     "text": "A newcomer was overheard asking why there are so many soldiers in {fort}. The answer, which every old hand can give, is that a fort with this many soldiers rarely needs them."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-23",
+     "text": "The fort grows. The halls grow louder. The Overseer, by all reports, is quietly pleased."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-24",
+     "text": "Migrants who wish to change their job may speak to the Overseer. Migrants who wish to change the Overseer's mind are wished the very best of luck."
+    },
+    {
+     "id": "hw-cv-fo-mig-b-25",
+     "text": "A week on, the migrants are no longer guests. They are citizens of {fort}, and the Herald looks forward to printing their complaints."
+    }
+   ]
+  },
+  "mood_open": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-mdo-h-01",
+     "text": "{moody} STILL BEHIND THE DOOR"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-02",
+     "text": "THE MOOD: DAY {moody_days} REPORT"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-03",
+     "text": "WHAT DOES {moody} WANT NOW?"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-04",
+     "text": "FETCH-RUNNERS ON STANDBY"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-05",
+     "text": "THE {moody_shop}: DO NOT DISTURB"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-06",
+     "text": "A {moody_prof} POSSESSED"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-07",
+     "text": "THE FORT WAITS ON {moody}"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-08",
+     "text": "SKETCHES, MUTTERING, NO SLEEP"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-09",
+     "text": "MATERIALS HUNT GOES ON"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-10",
+     "text": "STRANGE LIGHTS IN THE {moody_shop}"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-11",
+     "text": "{moody}: THE STORY SO FAR"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-12",
+     "text": "STOCKPILES SEARCHED FOR {moody}"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-13",
+     "text": "HUSH NEAR THE {moody_shop}, PLEASE"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-14",
+     "text": "MOOD VIGIL ENTERS DAY {moody_days}"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-15",
+     "text": "WILL IT BE A MASTERWORK?"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-16",
+     "text": "NO MEALS, NO NAPS, ONLY WORK"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-17",
+     "text": "THE OVERSEER CLEARS THE WAY"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-18",
+     "text": "FORT HOLDS DOOR, AND ITS TONGUE"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-19",
+     "text": "{moody} DEMANDS, WE DELIVER"
+    },
+    {
+     "id": "hw-cv-fo-mdo-h-20",
+     "text": "INSPIRATION STRIKES {fort}"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-mdo-b-01",
+     "text": "{moody} has now spent {moody_days} days in the {moody_shop}, and the fort has spent them tiptoeing. Messengers sent to ask whether anything is needed come back with lists, drawings and, once, a very firm 'go away'."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-02",
+     "text": "A {moody_prof} in a mood is a {moody_prof} no longer, the elders say, but something closer to a force of nature. {moody} has stopped answering to their name and started answering only to good materials."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-03",
+     "text": "The Overseer has ordered that whatever {moody} asks for, {moody} gets. Haulers have been placed on standby. Stockpiles have been searched. Nobody wants to be the dwarf who did not deliver."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-04",
+     "text": "Day {moody_days}. The {moody_shop} door remains shut. Sounds from within include scraping, tapping and what one passer-by described as 'humming in a language I almost recognised'."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-05",
+     "text": "A dwarf in a strange mood does not eat, does not drink and does not rest until the work is done. The Herald urges the fort to make sure {moody} has every chance of finishing it."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-06",
+     "text": "The fort's {moody_prof}s have been quiet about {moody}'s seizure of the {moody_shop}. Some are envious. Some are nervous. All of them are very glad it is not them."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-07",
+     "text": "Nobody knows what {moody} is making. Nobody is allowed to look. The Herald's attempt to slip a reporter in with a delivery ended in a polite but final eviction."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-08",
+     "text": "Moods are rare, and the fort treats each one with the respect owed to a birth or a funeral. Conversations stop when {moody} is mentioned, and start again in whispers."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-09",
+     "text": "There is an old saying that a mood is the gods borrowing a dwarf's hands. If so, the gods have now borrowed {moody}'s for {moody_days} days, and show no sign of handing them back."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-10",
+     "text": "The Overseer has taken a personal interest in {moody}'s progress, rearranging the haulers' work so that any request is answered at once. A dwarf left waiting in a mood, the Overseer knows, is a dwarf in danger."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-11",
+     "text": "Citizens passing the {moody_shop} report that {moody} has been staring at a single wall for some time. The medics say this is normal. The medics are not entirely convincing."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-12",
+     "text": "If {moody} finishes the work, the fort gains a treasure and {moody} gains a lifetime of skill. If not, the story ends badly. The Herald is printing only the first possibility."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-13",
+     "text": "A mood cannot be rushed, ordered or bargained with. It can only be supplied. The fort's stockpiles have never been searched so thoroughly."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-14",
+     "text": "The {moody_shop} has become something of a shrine. Dwarves pause outside it on their way to work, nod at the door and walk on. {moody} has not noticed."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-15",
+     "text": "Day {moody_days}, and the fort's patience is holding. {moody} is said to have demanded something specific. The haulers are said to be looking very hard for it."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-16",
+     "text": "Friends of {moody} say the change came suddenly: one moment a {moody_prof} at work, the next a dwarf with a faraway look heading for the nearest free workshop."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-17",
+     "text": "The Herald reminds readers not to stand in the doorway of the {moody_shop}. {moody} will not move around you, and has been known to walk straight through conversations."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-18",
+     "text": "What {moody} is making will belong to the fort for as long as the fort stands. No pressure, the Herald adds, from a respectful distance."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-19",
+     "text": "The Overseer has learned over many years, and in more than one fort, that a strange mood is not a crisis but an opportunity. It becomes a crisis only if the materials run out."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-20",
+     "text": "Somewhere inside the {moody_shop}, {moody} is either on the edge of greatness or on the edge of something else. The fort, as one, is hoping for greatness."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-21",
+     "text": "The tavern has opened a betting book on {moody}'s work. Current favourites include a crown, a statue and 'something with too many spikes'. The book is not endorsed by the Herald."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-22",
+     "text": "For {moody_days} days {moody} has worked without rest. The rest of the fort has worked, rested, eaten and complained as usual, and feels slightly guilty about it."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-23",
+     "text": "Old hands remember moods that ended in wonders, and moods that ended in silence. They do not talk about the second kind, and they are hoping {moody} gives them nothing to talk about."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-24",
+     "text": "A mood is the only time a dwarf in {fort} is excused from every duty. {moody} has taken full advantage of this and also of the {moody_shop}."
+    },
+    {
+     "id": "hw-cv-fo-mdo-b-25",
+     "text": "The vigil goes on. The door stays shut. The fort, for once, is united in a single hope: that {moody} comes out with something wonderful."
+    }
+   ]
+  },
+  "mood_done": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-mdd-h-01",
+     "text": "{artifact_new}: THE FORT REACTS"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-02",
+     "text": "{artifact_maker} RESTS AT LAST"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-03",
+     "text": "A TREASURE FOR {fort}"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-04",
+     "text": "ARTIFACT GOES ON SHOW"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-05",
+     "text": "THE {artifact_new_item} EVERYONE IS TALKING ABOUT"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-06",
+     "text": "AFTER {mood_took} DAYS, A MARVEL"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-07",
+     "text": "WHERE WILL {artifact_new} BE KEPT?"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-08",
+     "text": "{artifact_maker}: A NEW LEGEND"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-09",
+     "text": "THE MOOD IS OVER; THE STORY BEGINS"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-10",
+     "text": "CROWDS GATHER FOR {artifact_new}"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-11",
+     "text": "THE {moody_shop} RETURNED TO NORMAL USE"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-12",
+     "text": "WHAT IT TAKES TO MAKE A WONDER"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-13",
+     "text": "NOBLES EYE THE NEW ARTIFACT"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-14",
+     "text": "{artifact_new} NAMED, AND NAMED WELL"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-15",
+     "text": "THE FORT'S NEWEST HEIRLOOM"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-16",
+     "text": "FROM MOOD TO MASTERY"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-17",
+     "text": "{artifact_maker} SAYS LITTLE"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-18",
+     "text": "A WORK FOR THE AGES"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-19",
+     "text": "THE OVERSEER INSPECTS {artifact_new}"
+    },
+    {
+     "id": "hw-cv-fo-mdd-h-20",
+     "text": "ONE WEEK WITH {artifact_new}"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-mdd-b-01",
+     "text": "{artifact_new} has been in the world for a week, and the fort has not stopped talking about it. {artifact_maker} has stopped talking altogether and is catching up on a great deal of sleep."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-02",
+     "text": "Those who have seen {artifact_new} describe a {artifact_new_item} unlike any other. Those who have not seen it describe it anyway, with growing confidence."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-03",
+     "text": "{artifact_maker} worked {mood_took} days on {artifact_new} without food, rest or company. The fort has since provided all three, in large quantities."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-04",
+     "text": "An artifact belongs to the fort, not the maker, the elders say. {artifact_maker} has been heard to disagree with this, quietly and often."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-05",
+     "text": "The {moody_shop} has been returned to ordinary use. Workers who go in now find it oddly quiet, and say there is still something in the air."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-06",
+     "text": "Artifacts outlast forts. {artifact_new} will be remembered long after the halls of {fort} have fallen silent, which is a comfort to some and a worry to others."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-07",
+     "text": "Nobles have begun to ask where {artifact_new} will be displayed. The Overseer is said to be considering the matter, along with the risk of the nobles asking to borrow it."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-08",
+     "text": "A completed mood brings a lifetime of skill in a single season. {artifact_maker} is now among the finest in {fort}, and has been told so by everybody, several times."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-09",
+     "text": "The Herald asked {artifact_maker} how it felt to finish. The answer was a long yawn, which the Herald has decided to print as 'deeply moving'."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-10",
+     "text": "{artifact_new} has drawn crowds since its unveiling. The guards have asked visitors to look, admire and move along, and above all not to touch."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-11",
+     "text": "Scholars have started writing about {artifact_new}, which means the fort will soon be reading about it, and then arguing about it, in that order."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-12",
+     "text": "The Overseer inspected {artifact_new} and is said to have stood in front of it for some time without moving, which in the Overseer's case is very high praise."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-13",
+     "text": "Every artifact has a story, and the story of {artifact_new} has a happy ending: a dwarf seized a workshop, demanded materials, worked for {mood_took} days and made something that will outlive us all."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-14",
+     "text": "The {artifact_new_item} known as {artifact_new} is now the most valuable object in {fort}. The guards have been told. The thieves, the Herald hopes, have not."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-15",
+     "text": "Moods end in one of two ways. This one ended in the good way, and the fort is very glad of it."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-16",
+     "text": "{artifact_maker} has been offered several drinks, a feast and a statue. So far {artifact_maker} has accepted the drinks and asked for the statue to be postponed.",
+     "fit": ["statue", "n_statue"]
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-17",
+     "text": "Merchants who hear of {artifact_new} will come asking. The Overseer's position is that a fort's artifacts are not for sale, at any price, to anyone."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-18",
+     "text": "A week ago, {artifact_maker} was simply a dwarf in a strange mood. Now {artifact_maker} is the maker of {artifact_new}, and will be for the rest of their life."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-19",
+     "text": "The haulers who fetched materials during the mood have asked for a share of the credit. The Herald gives it to them here, in print, which is all the credit there is."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-20",
+     "text": "Artifacts are named by their makers, and {artifact_maker} has chosen well. {artifact_new} sounds, the fort agrees, like something that should have existed all along."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-21",
+     "text": "Visitors to {artifact_new} report feeling small, proud and slightly underdressed. This, the elders say, is the correct reaction."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-22",
+     "text": "{fort} has its wonder. {artifact_maker} has their rest. The Herald has its headline. A good week all round."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-23",
+     "text": "The question of whether {artifact_new} should be displayed, carried or locked away is now being argued in every corner of the fort. {artifact_maker} would like everyone to stop arguing and let them sleep."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-24",
+     "text": "Somewhere in the fort's records, a scribe has written the name {artifact_new} for the first time. It will not be the last."
+    },
+    {
+     "id": "hw-cv-fo-mdd-b-25",
+     "text": "A strange mood is the fort's gamble with fate, and this time {fort} won. {artifact_new} is proof, and the fort intends to keep it safe."
+    }
+   ]
+  },
+  "death_week": {
+   "heads": [
+    {
+     "id": "hw-cv-fo-dth-h-01",
+     "text": "{lastdead}: THE FORT MOURNS"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-02",
+     "text": "A {lastdead_prof} LAID TO REST"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-03",
+     "text": "WHO WILL TAKE UP {lastdead}'S WORK?"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-04",
+     "text": "REMEMBERING {lastdead}"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-05",
+     "text": "A QUIET WEEK IN {fort}"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-06",
+     "text": "THE SLAB IS CARVED"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-07",
+     "text": "FRIENDS OF {lastdead} SPEAK"
+    },
+    {
+     "id": "hw-cv-fo-dth-h-08",
+     "text": "{fort} LOWERS ITS VOICE"
+    }
+   ],
+   "bodies": [
+    {
+     "id": "hw-cv-fo-dth-b-01",
+     "text": "The fort is still quieter than it should be. {lastdead}, {lastdead_prof}, is gone, and those who worked alongside them say the workshop does not sound right without them."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-02",
+     "text": "The Herald asks once more that {lastdead} be given a coffin or a slab. The restless dead return to the places they fell, and {fort} would rather remember {lastdead} than meet them again."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-03",
+     "text": "Every death in a fort is a lesson. The Overseer keeps them all. At Chantedink, a spring of tavern brawls taught the Overseer to send every tavern keeper home, and the next spring nobody died."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-04",
+     "text": "Friends of {lastdead} have been meeting in the tavern to tell stories. The stories grow kinder with each telling, which the Herald considers entirely appropriate."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-05",
+     "text": "{lastdead}'s work has been passed to others, as it must be. Those who took it up say they will try to do it as well, and know they will not, not for a while."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-06",
+     "text": "Grief in a dwarven fort is quiet and long. {fort} is not making a show of it, but the Herald has noticed fewer jokes in the dining hall this week."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-07",
+     "text": "The Overseer has reviewed how {lastdead} died, as it reviews every death, and will change whatever can be changed. It is not much comfort. It is what can be done."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-08",
+     "text": "A week has passed since {lastdead} {lastdead_cause}. The slab is carved, the work goes on and the fort remembers. That is all a fort can do, and {fort} is doing it."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-09",
+     "text": "Old hands say a fort is built from stone and the memory of those it lost. {fort} is a little more built this week than it would have wished."
+    },
+    {
+     "id": "hw-cv-fo-dth-b-10",
+     "text": "The Herald will not print a long obituary for {lastdead}. Those who knew them do not need one, and those who did not should ask someone who did."
+    }
+   ]
+  }
+ },
+ "room_blurbs": {
+  "Tavern": [
+   "Drink here is self-serve: walk up, fill your own mug and sit down. Nobody pours for anybody, which is how the owner wants it and how the peace is kept.",
+   "There are no tavern keepers in this fort, by the owner's rule. At Chantedink a keeper's busy evening turned into the Spring Brawls; the next spring, with the keepers gone, nobody died.",
+   "Performers still come, stories still flow and mugs still clink. The only thing missing is a dwarf behind the counter, and nobody has missed one yet.",
+   "A self-serve tavern is a quieter tavern. Fewer dwarves drunk all at once means fewer arguments, and fewer arguments means fewer choke holds between the tables.",
+   "Soldiers drink here too, which is why the room is kept calm. When most of a fort has trained to wrestle, a tavern quarrel can end the way it did at Chantedink.",
+   "The rule is simple and posted by the door: help yourself, mind your neighbour, and settle arguments outside. Most patrons manage two out of three.",
+   "Visiting bards say this is one of the few taverns where nobody shouts for service. There is no service. There is a stack of mugs and an honest welcome.",
+   "No well has been dug in this tavern, and none ever will be. The Overseer learned at Chantedink what a hole in a tavern above deep water can do."
+  ],
+  "Meeting Hall": [
+   "Dwarves gather here to talk, idle and wait for something to happen. At Chantedink something happened: the deep fort's meeting hall saw most of the first spring's brawl deaths.",
+   "A meeting hall is the fort's front room: tables, chairs, gossip and the occasional speech from a noble nobody asked to speak.",
+   "Idle dwarves drift here between jobs. The Overseer would rather they drifted to work, but even an Overseer accepts that a fort needs somewhere to sit.",
+   "Migrants are welcomed here, news is shared here and complaints are aired here, loudly. It is the noisiest room in any fort that is not on fire."
+  ],
+  "The Cistern": [
+   "Deep water stored for dry days. Bars cross the tap tunnel now: at Chantedink three farmers drowned through the cistern tap before anyone thought to stop them.",
+   "Doors from dry corridors into flooded rooms stay locked until the water drains. A cistern is a gift to a thirsty fort and a trap to a careless one.",
+   "No loose goods are left in deep water here. The old hands call them drowning bait: a dwarf will always wade in to fetch something that is not worth a life.",
+   "The hatch above the cistern unlocks whenever anyone is below. Two farmers once fell into a drained cistern under a locked hatch, and nobody came."
+  ],
+  "Hospital": [
+   "The beds here filled after every spring brawl at Chantedink: bruises, broken arms and worse. The doctors were glad, the next year, to have nothing to set.",
+   "A hospital needs water close by. It does not need a well over deep water, as the Overseer learned in more than one fort and at the cost of more than one life.",
+   "Wrestling injuries, drowning scares and the occasional bite at the full moon: the doctors have seen it all, and would like to see less of it.",
+   "Patients are fed, washed, stitched and set. When the fort gets the chance, they are also left alone to sleep. The doctors consider sleep the best medicine."
+  ],
+  "The Execution Pit": [
+   "A dark hole for the fort's enemies. At Chantedink seven dwarves were shut in under one and died of thirst, the chief medical dwarf and the mayor among them.",
+   "One captive bushtit sealed in a pit once kept a whole fort on alert for a year: the longest siege in that fort's history, waged by a bird nobody could reach.",
+   "The pit is for captives, never for citizens. The Overseer checks that the way out is open before anyone goes in, a rule written after a very quiet funeral."
+  ],
+  "The Refuse Chute": [
+   "Waste goes down, and nothing else should. At Chantedink a planter fell eleven levels down the chute carrying an armful of withered plump helmets.",
+   "The chute keeps the halls clean and the smell somewhere else. Haulers are reminded to let go of the refuse before they reach the edge, not after.",
+   "A refuse chute is a long drop with a bad smell at the bottom. Everybody in the fort knows exactly where it is, and nobody stands near it for fun."
+  ]
+ },
+ "crawl": {
+  "beast": {
+   "heads": [
+    {
+     "id": "hw-cv-cr-beast-h-01",
+     "text": "{foe_kind} SIGHTED NEAR {fort}"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-02",
+     "text": "{foe} AT THE GATES"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-03",
+     "text": "MONSTER IN THE CAVERNS: SQUADS SCRAMBLE"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-04",
+     "text": "CIVILIAN ALERT: {foe} ON THE MOVE"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-05",
+     "text": "{foe} BREACHES THE OUTER HALLS"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-06",
+     "text": "{fighter} FACES {foe}"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-07",
+     "text": "BEAST ATTACK UNDER WAY"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-08",
+     "text": "{foe_kind} LOOSE IN {fort}"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-09",
+     "text": "MILITIA ENGAGES {foe}"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-10",
+     "text": "STAY INDOORS: {foe} REPORTED CLOSE"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-11",
+     "text": "THE {foe_kind} HAS ARRIVED"
+    },
+    {
+     "id": "hw-cv-cr-beast-h-12",
+     "text": "ALL SQUADS TO THE {foe_kind}"
+    }
+   ],
+   "updates": [
+    {
+     "id": "hw-cv-cr-beast-u-01",
+     "text": "SQUADS CONVERGING ON {foe}"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-02",
+     "text": "{fighter} REPORTED IN CLOSE COMBAT WITH THE {foe_kind}"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-03",
+     "text": "Civilians urged to stay behind locked doors"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-04",
+     "text": "Medics standing by at the hospital"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-05",
+     "text": "Witnesses describe {foe} as 'larger than the door'"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-06",
+     "text": "The Overseer has called every squad to arms"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-07",
+     "text": "Farm crews ordered in from the fields"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-08",
+     "text": "{fighter} has struck a blow; the {foe_kind} still standing"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-09",
+     "text": "Haulers abandon their loads and run for cover"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-10",
+     "text": "Cavern approaches being sealed"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-11",
+     "text": "Reports of smoke, screaming and a very loud roar"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-12",
+     "text": "{foe} last seen heading deeper into {fort}"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-13",
+     "text": "Doctors request clean cloth and steady hands"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-14",
+     "text": "Do not approach {foe}. Repeat: do not approach {foe}"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-15",
+     "text": "Soldiers form a line; the {foe_kind} circles"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-16",
+     "text": "{fighter} holding ground as the {foe_kind} presses in"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-17",
+     "text": "Children reported safe in the inner halls"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-18",
+     "text": "The tavern has emptied; patrons reported hiding under tables"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-19",
+     "text": "More soldiers en route from the barracks"
+    },
+    {
+     "id": "hw-cv-cr-beast-u-20",
+     "text": "The fight goes on. The Herald will report as news arrives"
+    }
+   ],
+   "clear": [
+    {
+     "id": "hw-cv-cr-beast-c-01",
+     "text": "ALL CLEAR: {foe} IS DOWN"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-02",
+     "text": "The {foe_kind} has fallen. Squads standing down"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-03",
+     "text": "ALL CLEAR. Civilians may return to work"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-04",
+     "text": "{fighter} credited with the final blow. The fort cheers"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-05",
+     "text": "The beast is gone. Masons called to repair the damage"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-06",
+     "text": "ALL CLEAR in {fort}. Medics tending the wounded"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-07",
+     "text": "The danger has passed. The tavern reopens to a full house"
+    },
+    {
+     "id": "hw-cv-cr-beast-c-08",
+     "text": "THE MONSTER IS SLAIN. The Herald will have the full story"
+    }
+   ]
+  },
+  "siege": {
+   "heads": [
+    {
+     "id": "hw-cv-cr-siege-h-01",
+     "text": "SIEGE: {invaders_n} INVADERS ON THE MAP"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-02",
+     "text": "{foe_kind} ARMY AT THE GATE"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-03",
+     "text": "{fort} UNDER SIEGE"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-04",
+     "text": "ENEMY SIGHTED: SQUADS TO THE WALLS"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-05",
+     "text": "INVADERS MARCH ON {fort}"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-06",
+     "text": "{soldiers_n} SOLDIERS DEFEND THE GATE"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-07",
+     "text": "THE {foe_kind} HAVE COME"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-08",
+     "text": "CIVILIAN ALERT: SIEGE IN PROGRESS"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-09",
+     "text": "BATTLE AT THE GATES"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-10",
+     "text": "{invaders_n} {foe_kind} ON THE ROAD"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-11",
+     "text": "FORT DOORS SHUT AS ENEMY ADVANCES"
+    },
+    {
+     "id": "hw-cv-cr-siege-h-12",
+     "text": "WAR COMES TO {fort}"
+    }
+   ],
+   "updates": [
+    {
+     "id": "hw-cv-cr-siege-u-01",
+     "text": "SQUADS ENGAGING AT THE GATE"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-02",
+     "text": "{invaders_n} invaders counted on the approach"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-03",
+     "text": "{fallen_n} invaders down so far"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-04",
+     "text": "{soldiers_n} soldiers in the field"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-05",
+     "text": "Marksdwarves report full quivers this time"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-06",
+     "text": "The drawbridge is up; the doors are barred"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-07",
+     "text": "Civilians ordered inside; the fields are empty"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-08",
+     "text": "Medics report the first wounded arriving"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-09",
+     "text": "The {foe_kind} line is wavering"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-10",
+     "text": "Every squad has been called to the gate"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-11",
+     "text": "Flasks filled before the march, the squads report"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-12",
+     "text": "Haulers told to leave the depot and get indoors"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-13",
+     "text": "{fallen_n} of the enemy have fallen; the rest press on"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-14",
+     "text": "Reinforcements marching from the barracks"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-15",
+     "text": "Archers report targets in plenty"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-16",
+     "text": "The {foe_kind} are regrouping beyond the walls"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-17",
+     "text": "The Overseer holds the army at the gate"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-18",
+     "text": "Doctors ask for more splints and more cloth"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-19",
+     "text": "The fighting continues outside {fort}"
+    },
+    {
+     "id": "hw-cv-cr-siege-u-20",
+     "text": "Enemy reported retreating. Squads holding position"
+    }
+   ],
+   "clear": [
+    {
+     "id": "hw-cv-cr-siege-c-01",
+     "text": "ALL CLEAR: THE SIEGE IS BROKEN"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-02",
+     "text": "The {foe_kind} have fled. {fallen_n} invaders lie on the field"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-03",
+     "text": "ALL CLEAR. Gates reopening, haulers to the battlefield"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-04",
+     "text": "The enemy is gone. {soldiers_n} soldiers stand down"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-05",
+     "text": "VICTORY AT THE GATE. Civilians may return to work"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-06",
+     "text": "The siege is over. The medics are not done yet"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-07",
+     "text": "ALL CLEAR in {fort}. The tavern expects a long night"
+    },
+    {
+     "id": "hw-cv-cr-siege-c-08",
+     "text": "The invaders have left the map. The Herald will report in full"
+    }
+   ]
+  },
+  "fight": {
+   "heads": [
+    {
+     "id": "hw-cv-cr-fight-h-01",
+     "text": "FIGHT TO THE DEATH IN {fort}"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-02",
+     "text": "DEADLY CLASH: {sides}"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-03",
+     "text": "BLOOD SPILLED IN THE HALLS"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-04",
+     "text": "{fighter} IN A FIGHT FOR THEIR LIFE"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-05",
+     "text": "LETHAL STRUGGLE UNDER WAY"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-06",
+     "text": "VIOLENCE IN {fort}: STAY CLEAR"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-07",
+     "text": "COMBAT REPORTED, {sides}"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-08",
+     "text": "WEAPONS DRAWN"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-09",
+     "text": "A FIGHT THAT MAY NOT END WELL"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-10",
+     "text": "CLEAR THE AREA: FIGHT IN PROGRESS"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-11",
+     "text": "{fighter} ENGAGED"
+    },
+    {
+     "id": "hw-cv-cr-fight-h-12",
+     "text": "DANGER IN {fort}: ARMED CLASH"
+    }
+   ],
+   "updates": [
+    {
+     "id": "hw-cv-cr-fight-u-01",
+     "text": "Combat reported, {sides}"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-02",
+     "text": "{fighter} is in the thick of it"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-03",
+     "text": "Medics on the way"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-04",
+     "text": "Bystanders urged to clear the area"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-05",
+     "text": "Doors being shut along the corridor"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-06",
+     "text": "Squads called to the scene"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-07",
+     "text": "Witnesses report a terrible noise"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-08",
+     "text": "The fight is now {sides}"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-09",
+     "text": "{fighter} still standing"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-10",
+     "text": "Doctors preparing the hospital"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-11",
+     "text": "No word yet on the wounded"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-12",
+     "text": "The Overseer is watching closely"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-13",
+     "text": "The corridor has been cleared"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-14",
+     "text": "One side reported to be weakening"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-15",
+     "text": "{fighter} calls for help"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-16",
+     "text": "Civilians sheltering in the nearest rooms"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-17",
+     "text": "Reinforcements arriving"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-18",
+     "text": "The fighting continues"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-19",
+     "text": "Blood reported on the stairs"
+    },
+    {
+     "id": "hw-cv-cr-fight-u-20",
+     "text": "The Herald will name no names until it is over"
+    }
+   ],
+   "clear": [
+    {
+     "id": "hw-cv-cr-fight-c-01",
+     "text": "ALL CLEAR: The fight is over"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-02",
+     "text": "The fighting has stopped. Medics are at work"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-03",
+     "text": "ALL CLEAR. The corridor reopens"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-04",
+     "text": "It is over. The Herald will report the toll"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-05",
+     "text": "{fighter} has survived. The fort breathes again"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-06",
+     "text": "ALL CLEAR in {fort}. Squads return to post"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-07",
+     "text": "The clash is ended. Doctors ask for quiet"
+    },
+    {
+     "id": "hw-cv-cr-fight-c-08",
+     "text": "Calm restored. Witnesses are asked to report to the Herald"
+    }
+   ]
+  },
+  "brawl": {
+   "heads": [
+    {
+     "id": "hw-cv-cr-brawl-h-01",
+     "text": "TAVERN BRAWL: {sides}"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-02",
+     "text": "FISTS FLY IN {fort}"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-03",
+     "text": "WRESTLING MATCH BREAKS OUT"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-04",
+     "text": "BRAWL IN PROGRESS: STAND BACK"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-05",
+     "text": "{fighter} IN A SCRAP"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-06",
+     "text": "CHOKE HOLD REPORTED"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-07",
+     "text": "ARGUMENT TURNS PHYSICAL"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-08",
+     "text": "DRINK, WORDS, THEN FISTS"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-09",
+     "text": "BRAWL WATCH: {sides}"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-10",
+     "text": "THE SPRING BRAWLS RETURN?"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-11",
+     "text": "FISTICUFFS IN THE HALLS"
+    },
+    {
+     "id": "hw-cv-cr-brawl-h-12",
+     "text": "CITIZENS GRAPPLING: {sides}"
+    }
+   ],
+   "updates": [
+    {
+     "id": "hw-cv-cr-brawl-u-01",
+     "text": "Brawl now {sides}"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-02",
+     "text": "{fighter} has a neighbour in a headlock"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-03",
+     "text": "Mugs reported flying"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-04",
+     "text": "Somebody said something about somebody's beard"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-05",
+     "text": "Bystanders urged NOT to join in"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-06",
+     "text": "Soldiers trained to wrestle: please let go"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-07",
+     "text": "Medics on standby in case it turns serious"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-08",
+     "text": "Remember Chantedink: release the choke hold"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-09",
+     "text": "{fighter} taken down, gets back up"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-10",
+     "text": "No keeper to blame this time; drink is self-serve"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-11",
+     "text": "Tables overturned, chairs in pieces"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-12",
+     "text": "The bard has stopped playing"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-13",
+     "text": "{fighter} reported winning, loudly"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-14",
+     "text": "Peacemakers dragged in; peacemakers dragged down"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-15",
+     "text": "Witnesses unclear who started it"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-16",
+     "text": "Doctors ask everyone to keep their hands off throats"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-17",
+     "text": "The cats have left the room"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-18",
+     "text": "Spectators placing bets"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-19",
+     "text": "One combatant has given up; the other has not noticed"
+    },
+    {
+     "id": "hw-cv-cr-brawl-u-20",
+     "text": "Somebody fetch a bucket of water"
+    }
+   ],
+   "clear": [
+    {
+     "id": "hw-cv-cr-brawl-c-01",
+     "text": "ALL CLEAR: The brawl is over"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-02",
+     "text": "Combatants separated. Bruises reported, nobody choked"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-03",
+     "text": "ALL CLEAR. The tavern reopens; please behave"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-04",
+     "text": "Brawl ends. Everyone still breathing, the Herald is glad to say"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-05",
+     "text": "{fighter} declared winner, nobody agrees"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-06",
+     "text": "Peace restored. Remember: help yourselves, mind your neighbours"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-07",
+     "text": "ALL CLEAR in {fort}. Chairs to the carpenter"
+    },
+    {
+     "id": "hw-cv-cr-brawl-c-08",
+     "text": "It is over. The Spring Brawls stay in the history books"
+    }
+   ]
+  },
+  "were": {
+   "heads": [
+    {
+     "id": "hw-cv-cr-were-h-01",
+     "text": "FULL MOON: CITIZEN TURNS"
+    },
+    {
+     "id": "hw-cv-cr-were-h-02",
+     "text": "NIGHT CREATURE IN {fort}"
+    },
+    {
+     "id": "hw-cv-cr-were-h-03",
+     "text": "{foe} HAS TRANSFORMED"
+    },
+    {
+     "id": "hw-cv-cr-were-h-04",
+     "text": "WERE-ALERT: STAY INDOORS"
+    },
+    {
+     "id": "hw-cv-cr-were-h-05",
+     "text": "THE MOON IS UP AND SO IS {foe}"
+    },
+    {
+     "id": "hw-cv-cr-were-h-06",
+     "text": "CITIZEN BECOMES {foe_kind}"
+    },
+    {
+     "id": "hw-cv-cr-were-h-07",
+     "text": "{foe_kind} ON THE LOOSE"
+    },
+    {
+     "id": "hw-cv-cr-were-h-08",
+     "text": "DO NOT GET BITTEN"
+    },
+    {
+     "id": "hw-cv-cr-were-h-09",
+     "text": "FULL MOON EMERGENCY"
+    },
+    {
+     "id": "hw-cv-cr-were-h-10",
+     "text": "{fighter} FACES {foe}"
+    },
+    {
+     "id": "hw-cv-cr-were-h-11",
+     "text": "BITE WARNING IN EFFECT"
+    },
+    {
+     "id": "hw-cv-cr-were-h-12",
+     "text": "THE CURSE STRIKES {fort}"
+    }
+   ],
+   "updates": [
+    {
+     "id": "hw-cv-cr-were-u-01",
+     "text": "Citizens urged: do not get bitten"
+    },
+    {
+     "id": "hw-cv-cr-were-u-02",
+     "text": "{foe} last seen in the halls"
+    },
+    {
+     "id": "hw-cv-cr-were-u-03",
+     "text": "Squads moving to contain the {foe_kind}"
+    },
+    {
+     "id": "hw-cv-cr-were-u-04",
+     "text": "{fighter} engaging {foe}"
+    },
+    {
+     "id": "hw-cv-cr-were-u-05",
+     "text": "Doors are being shut and barred"
+    },
+    {
+     "id": "hw-cv-cr-were-u-06",
+     "text": "Medics standing by for bite wounds"
+    },
+    {
+     "id": "hw-cv-cr-were-u-07",
+     "text": "Anyone bitten: report to the hospital and say so"
+    },
+    {
+     "id": "hw-cv-cr-were-u-08",
+     "text": "Remember Chantedink: one bite became a dozen werewombats"
+    },
+    {
+     "id": "hw-cv-cr-were-u-09",
+     "text": "The {foe_kind} is fast and angry"
+    },
+    {
+     "id": "hw-cv-cr-were-u-10",
+     "text": "Civilians ordered to the inner rooms"
+    },
+    {
+     "id": "hw-cv-cr-were-u-11",
+     "text": "Reports of howling near the farms"
+    },
+    {
+     "id": "hw-cv-cr-were-u-12",
+     "text": "{fighter} holds the corridor"
+    },
+    {
+     "id": "hw-cv-cr-were-u-13",
+     "text": "The Overseer orders the creature fought, not hunted"
+    },
+    {
+     "id": "hw-cv-cr-were-u-14",
+     "text": "When it turns back, it is a citizen again: let it be"
+    },
+    {
+     "id": "hw-cv-cr-were-u-15",
+     "text": "Unarmed civilians asked to stay out of it this time"
+    },
+    {
+     "id": "hw-cv-cr-were-u-16",
+     "text": "The moon is still up"
+    },
+    {
+     "id": "hw-cv-cr-were-u-17",
+     "text": "No sign yet of the creature tiring"
+    },
+    {
+     "id": "hw-cv-cr-were-u-18",
+     "text": "{foe} cornered, still fighting"
+    },
+    {
+     "id": "hw-cv-cr-were-u-19",
+     "text": "Doctors request clean cloth and courage"
+    },
+    {
+     "id": "hw-cv-cr-were-u-20",
+     "text": "The dawn cannot come soon enough"
+    }
+   ],
+   "clear": [
+    {
+     "id": "hw-cv-cr-were-c-01",
+     "text": "ALL CLEAR: {foe} has turned back"
+    },
+    {
+     "id": "hw-cv-cr-were-c-02",
+     "text": "The moon has set. The citizen is forgiven"
+    },
+    {
+     "id": "hw-cv-cr-were-c-03",
+     "text": "ALL CLEAR. Bite victims to the hospital, please"
+    },
+    {
+     "id": "hw-cv-cr-were-c-04",
+     "text": "The {foe_kind} is gone; a tired dwarf remains"
+    },
+    {
+     "id": "hw-cv-cr-were-c-05",
+     "text": "ALL CLEAR in {fort}. Squads stand down"
+    },
+    {
+     "id": "hw-cv-cr-were-c-06",
+     "text": "Dawn breaks. The curse sleeps until the next full moon"
+    },
+    {
+     "id": "hw-cv-cr-were-c-07",
+     "text": "{fighter} thanked for restraint. The citizen lives"
+    },
+    {
+     "id": "hw-cv-cr-were-c-08",
+     "text": "It is over. No grudges: that is the Overseer's rule"
+    }
+   ]
+  }
+ },
+ "counters": {
+  "death": [
+   {
+    "id": "hw-cv-cn-death-01",
+    "text": "Days since our last funeral (no keepers, no brawls, so far): {days}"
+   },
+   {
+    "id": "hw-cv-cn-death-02",
+    "text": "Days without a death (Chantedink once went a whole spring): {days}"
+   },
+   {
+    "id": "hw-cv-cn-death-03",
+    "text": "Days since anyone drowned, choked or was otherwise mourned: {days}"
+   }
+  ],
+  "tantrum": [
+   {
+    "id": "hw-cv-cn-tantrum-01",
+    "text": "Days since the last choke hold over a mug: {days}"
+   },
+   {
+    "id": "hw-cv-cn-tantrum-02",
+    "text": "Days without a tavern brawl: {days}"
+   },
+   {
+    "id": "hw-cv-cn-tantrum-03",
+    "text": "Days since anyone wrestled a neighbour for fun: {days}"
+   },
+   {
+    "id": "hw-cv-cn-tantrum-04",
+    "text": "BRAWL-FREE DAYS: {days} (SELF-SERVE WORKS)"
+   }
+  ],
+  "caravan": [
+   {
+    "id": "hw-cv-cn-caravan-01",
+    "text": "Days since merchants called our welcome 'fantastic': {days}"
+   },
+   {
+    "id": "hw-cv-cn-caravan-02",
+    "text": "Days since the broker paid generously: {days}"
+   }
+  ],
+  "siege": [
+   {
+    "id": "hw-cv-cn-siege-01",
+    "text": "Days since the gates were shut in anger: {days}"
+   },
+   {
+    "id": "hw-cv-cn-siege-02",
+    "text": "Days since a bird in a pit held the fort hostage: {days}"
+   }
+  ],
+  "migrants": [
+   {
+    "id": "hw-cv-cn-migrants-01",
+    "text": "Days since new arrivals asked where the tavern keeper is: {days}"
+   },
+   {
+    "id": "hw-cv-cn-migrants-02",
+    "text": "Days since the last wave of migrants: {days}"
+   }
+  ],
+  "birth": [
+   {
+    "id": "hw-cv-cn-birth-01",
+    "text": "Days since a baby out-shouted the forge: {days}"
+   },
+   {
+    "id": "hw-cv-cn-birth-02",
+    "text": "Days since the nursery's last arrival: {days}"
+   }
+  ]
+ },
+ "followups": {
+  "heads": [
+   {
+    "id": "hw-cv-fu-h-01",
+    "text": "{topic}: THE CHANTEDINK PRECEDENT"
+   },
+   {
+    "id": "hw-cv-fu-h-02",
+    "text": "{topic} AGAIN, DAY {days}"
+   },
+   {
+    "id": "hw-cv-fu-h-03",
+    "text": "{topic}: NOW SELF-SERVE?"
+   },
+   {
+    "id": "hw-cv-fu-h-04",
+    "text": "STILL NO KEEPER, STILL {topic}"
+   },
+   {
+    "id": "hw-cv-fu-h-05",
+    "text": "{topic}: VOLUME {n} OF THE WATER FILES"
+   },
+   {
+    "id": "hw-cv-fu-h-06",
+    "text": "{topic} RAISED AT THE MEETING HALL"
+   },
+   {
+    "id": "hw-cv-fu-h-07",
+    "text": "THE {topic} QUESTION, YEAR ROUND"
+   },
+   {
+    "id": "hw-cv-fu-h-08",
+    "text": "{topic}: THE OVERSEER HAS NOTED IT"
+   },
+   {
+    "id": "hw-cv-fu-h-09",
+    "text": "{topic}, PART {n}: HARD LESSONS"
+   },
+   {
+    "id": "hw-cv-fu-h-10",
+    "text": "{topic} SINCE {since}"
+   }
+  ],
+  "decks": [
+   {
+    "id": "hw-cv-fu-d-01",
+    "text": "{nick} raised {topic} with the Herald on {since} and again today, interview number {n}. At Chantedink, {nick} reminds us, it took a spring of brawls before anyone listened."
+   },
+   {
+    "id": "hw-cv-fu-d-02",
+    "text": "{nick} has now spent {days} days on the subject of {topic}. The Overseer is said to have heard. The Overseer, {nick} notes, also took six hours to answer one question about a barony."
+   },
+   {
+    "id": "hw-cv-fu-d-03",
+    "text": "This is installment {n} of {nick}'s concerns about {topic}. The Herald notes that the fort's tavern has no keeper, so {nick} has nobody to complain to there."
+   },
+   {
+    "id": "hw-cv-fu-d-04",
+    "text": "{nick} wishes it known that {topic} was a problem on {since} and is a problem still. Some lessons, {nick} says, are learned at Chantedink speed."
+   },
+   {
+    "id": "hw-cv-fu-d-05",
+    "text": "Readers may recall {nick}'s remarks about {topic}. {nick} certainly does, and has asked us to print them a {n}th time, with the water level noted."
+   },
+   {
+    "id": "hw-cv-fu-d-06",
+    "text": "{nick} first brought up {topic} {days} days ago. {nick} points out that the Overseer fixed the wells eventually, and sees no reason {topic} should be different."
+   },
+   {
+    "id": "hw-cv-fu-d-07",
+    "text": "The Herald's file on {nick} and {topic} now runs to {n} entries. The archivist has asked for a bigger box and a dry room to keep it in."
+   },
+   {
+    "id": "hw-cv-fu-d-08",
+    "text": "{nick} has asked once more about {topic}. The Herald listened, nodded and printed it, as it has every time since {since}."
+   },
+   {
+    "id": "hw-cv-fu-d-09",
+    "text": "In {nick}'s view, {topic} is the fort's next Spring Brawl waiting to happen. The Herald hopes {nick} is wrong, and records it here in case {nick} is right."
+   },
+   {
+    "id": "hw-cv-fu-d-10",
+    "text": "{nick}, on {topic}, interview {n}: 'We learned about the wells. We learned about the keepers. We can learn about this.'"
+   }
+  ]
+ }
+}

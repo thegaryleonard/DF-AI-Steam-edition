@@ -1,0 +1,1364 @@
+{
+ "gossip": [
+  {
+   "id": "hw-ft-gs-001",
+   "text": "They say a tavern keeper was seen asking for work at the depot. The broker asked what kind. The keeper said, 'Pouring.' The broker said, 'Not here,' and the whole queue nodded."
+  },
+  {
+   "id": "hw-ft-gs-002",
+   "text": "Overheard by the tap: nobody has poured anybody a drink in {fort} since the management's ruling, and nobody has been choked either. Two old soldiers are trying to decide whether this is related."
+  },
+  {
+   "id": "hw-ft-gs-003",
+   "text": "Rumour in the barracks says {citizen} has wrestled nobody since spring and is 'getting soft'. {citizen} says the word is 'alive'.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-gs-004",
+   "text": "Talk in the corridors: at Chantedink, the most common words written in the fort's log were 'has returned'. The second most common, we are told, were 'has returned' again, by a different captain."
+  },
+  {
+   "id": "hw-ft-gs-005",
+   "text": "Somebody at Chantedink is said to have counted the dye. The somebody then counted the empty bags: twenty-eight. The somebody has not been the same since."
+  },
+  {
+   "id": "hw-ft-gs-006",
+   "text": "They say the bird in the Chantedink pit outlasted two mayors, a chief medical dwarf and the patience of the entire militia. The bird, asked to comment, said nothing, at length."
+  },
+  {
+   "id": "hw-ft-gs-007",
+   "text": "A whisper from the farms: {citizen} keeps a seed in each pocket 'in case the plot flips again'. The plot has not flipped since the management learned to count seeds. The pockets remain full."
+  },
+  {
+   "id": "hw-ft-gs-008",
+   "text": "Gossip from the bedrooms: {citizen} returned from a trip off the map, found the bed, the cabinet and the door exactly where they were left, and burst into tears. Old Chantedink hands understand."
+  },
+  {
+   "id": "hw-ft-gs-009",
+   "text": "They say a liaison once asked the Overseer a single question and the whole world stood still for six hours. The liaison, we hear, has since learned to ask about weather."
+  },
+  {
+   "id": "hw-ft-gs-010",
+   "text": "Word at the depot is that our caravans are now described as 'fantastic'. The merchants were asked what changed. 'We got paid,' said one, and would not elaborate."
+  },
+  {
+   "id": "hw-ft-gs-011",
+   "text": "It is said in {fort} that nobody fetches drink from a well any more, and nobody asks why. The ones who know are not telling, and the ones who don't know are alive."
+  },
+  {
+   "id": "hw-ft-gs-012",
+   "text": "Rumour has it that {citizen} keeps a full flask on the march, a full flask in the barracks and a full flask under the pillow. Ask about Chantedink's dry wells and you will hear why.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-gs-013",
+   "text": "Gossip among the miners: one of them still dreams of a stair at '1 of 42 to go'. In the dream, it is always one more."
+  },
+  {
+   "id": "hw-ft-gs-014",
+   "text": "A dwarf in the dining hall swears that at Chantedink the deep shaft stood seven-sevenths full of water and was reported as a dry hall for years. A second dwarf at the table says it was a very dry report."
+  },
+  {
+   "id": "hw-ft-gs-015",
+   "text": "Overheard: '{citizen2} bit me.' 'Was it a full moon?' 'No.' 'Then it's just {citizen2}.' The hospital has been notified, and so has {citizen2}'s mother."
+  },
+  {
+   "id": "hw-ft-gs-016",
+   "text": "They say the hammerer's chair in {fort} stays empty on purpose. The management will not fill it, and the dwarves who remember why have stopped offering."
+  },
+  {
+   "id": "hw-ft-gs-017",
+   "text": "Whispers from the jail: a prisoner went hungry, and the sentence was simply cut short. The prisoner is said to be the most grateful dwarf in {fort}, and the cook a close second.",
+   "when": [
+    "has_jail"
+   ]
+  },
+  {
+   "id": "hw-ft-gs-018",
+   "text": "Rumour has it a planter once fell eleven levels down a refuse chute holding a basket of withered plump helmets. They say the helmets were in worse shape than when they started, and so was the planter."
+  },
+  {
+   "id": "hw-ft-gs-019",
+   "text": "Barracks talk: back at Chantedink, half the barracks were only archery ranges, and nobody could find a bed in them. 'We slept on the targets,' an old marksdwarf claims. Nobody believes it. Nobody disproves it."
+  },
+  {
+   "id": "hw-ft-gs-020",
+   "text": "They say {citizen} was offered the broker's post, declined it, and was offered it again the next morning. Veterans of Chantedink, where a bedridden dwarf got it sixty-eight times in a year, call this 'a light courtship'."
+  },
+  {
+   "id": "hw-ft-gs-021",
+   "text": "A rumour among the nobles: the new barony went to a civilian with no post, no squad and very few demands. The nobles with many demands have demanded to know why."
+  },
+  {
+   "id": "hw-ft-gs-022",
+   "text": "It is said the owner of the Chantedink taverns heard the spring's toll, put down a mug and said four words: 'No tavern keepers. Ever.' The mug, we are told, poured itself after that."
+  }
+ ],
+ "announcements": [
+  {
+   "id": "hw-ft-an-001",
+   "kind": "Tavern",
+   "text": "Reminder: drink in this tavern is self-serve. There is no keeper. Do not wait for one. Do not apply to be one.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-an-002",
+   "kind": "Tavern",
+   "text": "The management reminds patrons that disagreements in the tavern are to be settled by talking, then by sulking, and under no circumstances by wrestling holds learned in the barracks.",
+   "when": [
+    "has_tavern",
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-an-003",
+   "kind": "Spring",
+   "text": "It is spring. Last time this happened at Chantedink, the meeting halls filled up with drunk soldiers who had all been taught to wrestle. Please drink sitting down, and keep your hands where your squadmates can see them.",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-ft-an-004",
+   "kind": "Waterworks",
+   "text": "No well will be dug over deep water in a tavern. No well will be dug over deep water in a tavern. The management has written this twice because the first time cost about thirty dwarves."
+  },
+  {
+   "id": "hw-ft-an-005",
+   "kind": "Waterworks",
+   "text": "Doors into rooms standing four or more deep in water are locked until the water goes away. If you find one locked, that is the door doing its job. Please stop knocking.",
+   "when": [
+    "caverns"
+   ]
+  },
+  {
+   "id": "hw-ft-an-006",
+   "kind": "Waterworks",
+   "text": "Items left lying in deep water will be removed on sight. A dropped mug at the bottom of a cistern is not litter. It is bait, and something always goes in after it."
+  },
+  {
+   "id": "hw-ft-an-007",
+   "kind": "Waterworks",
+   "text": "The cistern tap tunnel is barred. The bars are not a challenge. Three farmers once treated the tunnel as a shortcut, and the shortcut worked, in the wrong direction."
+  },
+  {
+   "id": "hw-ft-an-008",
+   "kind": "Waterworks",
+   "text": "Notice to all hatch-keepers: any hatch with a dwarf below it stays unlocked until that dwarf comes out. Two Chantedink farmers waited a very long time under a locked one, and the management has not forgotten them."
+  },
+  {
+   "id": "hw-ft-an-009",
+   "kind": "Waterworks",
+   "text": "The mist generator may not be placed over a drain. Mist is for morale. A drain is for water. The two are not to be introduced."
+  },
+  {
+   "id": "hw-ft-an-010",
+   "kind": "Militia",
+   "text": "All squads now carry drink in their flasks: wine, rum, mead, whatever is to hand. Soldiers are not to fill flasks at a well, dry or otherwise. Chantedink found out what happens at dry wells.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-an-011",
+   "kind": "Militia",
+   "text": "Off-duty soldiers may sleep in beds. Not on mud. Not on grass. Beds. The management regrets the previous arrangement and the state of everyone's backs.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-an-012",
+   "kind": "Housing",
+   "text": "Captains travelling off the map keep their bedrooms while away. Their furniture will not be removed, re-made and re-installed every few days. The carpenters have asked us to print this in large letters.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-an-013",
+   "kind": "Justice",
+   "text": "Petty crimes will not be pursued this season. Please continue to commit as few of them as you can, out of courtesy."
+  },
+  {
+   "id": "hw-ft-an-014",
+   "kind": "Holidays",
+   "text": "During any long holiday, a care crew stays on duty with the wounded. A 28-day Spring Break at Chantedink parked everyone, carers included, with fourteen patients in bed. It will not happen twice.",
+   "when": [
+    "has_hospital"
+   ]
+  },
+  {
+   "id": "hw-ft-an-015",
+   "kind": "Lost and Found",
+   "text": "Found at Chantedink, and still unclaimed: one bushtit, agitated, sealed in a pit. Owner may collect in person. Owner is advised that the bird does not want to be collected."
+  },
+  {
+   "id": "hw-ft-an-016",
+   "kind": "Farms",
+   "text": "No more plots will be planted than there are seeds to plant them. Farmers wishing to plant a plot with nothing are asked to plant nothing somewhere else."
+  }
+ ],
+ "sports": [
+  {
+   "id": "hw-ft-sp-001",
+   "head": "SPRING WRESTLING SEASON CANCELLED, PERMANENTLY",
+   "body": "The Chantedink Spring Brawls ran two seasons: eleven dead the first year, twenty-two the next, nineteen of them choked. The league has been dissolved by order of the owner. No keepers, no wrestling, no rematch. Spectators are asked to take up darts."
+  },
+  {
+   "id": "hw-ft-sp-002",
+   "head": "ONE BIRD HOLDS FORT TO A YEAR-LONG DRAW",
+   "body": "In the longest siege in Chantedink history, one agitated bushtit sealed in the execution pit kept the entire fort on civilian alert all year. Nobody could reach it; nobody could leave alert. Officials have ruled it a draw, and the bird has ruled itself undefeated."
+  },
+  {
+   "id": "hw-ft-sp-003",
+   "head": "CAPTAIN SETS ALL-TIME RETURNS RECORD",
+   "body": "A Chantedink militia captain has now 'returned' 2,589 times. Each return was cheered by nobody, because it happened every few days. The record is considered unbreakable, mostly because nobody else wants it."
+  },
+  {
+   "id": "hw-ft-sp-004",
+   "head": "CARPENTERS RETIRE AFTER 200-ROOM SEASON",
+   "body": "Chantedink carpenters furnished the same captains' bedrooms about two hundred times in a single year as the captains came and went. They have been awarded the season trophy, which they built, took down, and built again out of habit."
+  },
+  {
+   "id": "hw-ft-sp-005",
+   "head": "UNARMED CIVILIANS DEFEAT WEREWOMBAT, THEN ANOTHER, THEN ANOTHER",
+   "body": "A tavern keeper turned at the full moon and bit two planters, who turned and bit more. The civilian side, carrying nothing heavier than a mug, brawled each one to the ground. Afterwards the wombats turned back and were forgiven. Final score unclear; everyone has stitches."
+  },
+  {
+   "id": "hw-ft-sp-006",
+   "head": "DIG CREW POSTS NEW STAIR RECORD: STILL ONE TO GO",
+   "body": "The deep-stair team at Chantedink held the position '1 of 42 to go' for years, the longest final stretch in the history of digging. Commentators called it 'the last step that never was'. The management now hurries any dig left alone for a day."
+  },
+  {
+   "id": "hw-ft-sp-007",
+   "head": "ROOFTOP ENDURANCE: TWO STRANDED, TWO HELD OUT",
+   "body": "Two Chantedink dwarves spent an unscheduled stay on the bolt-thrower roof after the stair was built on the top level only. Judges awarded them points for position and deducted all of them for planning."
+  },
+  {
+   "id": "hw-ft-sp-008",
+   "head": "TAVERN SEASON ENDS WITH ZERO FATALITIES",
+   "body": "For the first spring in three, nobody in the Chantedink taverns died. Analysts credit the absence of keepers. The keepers, now off duty, credit themselves too.",
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-ft-sp-009",
+   "head": "MARKSDWARVES CLAIM 'TOTAL SHOTS FIRED: ZERO'",
+   "body": "Fifty-eight of sixty Chantedink marksdwarves carried no bolts at all, while 50,038 lay loose around the fort. The squad describes its season as 'perfect accuracy, technically'. The quartermaster has issued quivers to everyone and stern looks to the rest."
+  },
+  {
+   "id": "hw-ft-sp-010",
+   "head": "PRE-SEASON SPARRING: GENTLE, BY REQUEST",
+   "body": "With {soldiers} soldiers on the books, the {fort} sparring coach has asked everyone to keep holds below the neck. Last time the soldiers outnumbered everyone else, the spring tavern became a stadium.",
+   "when": [
+    "has_military",
+    "army_big"
+   ]
+  },
+  {
+   "id": "hw-ft-sp-011",
+   "head": "FLASK RELAY WON BY SQUAD THAT FILLED UP FIRST",
+   "body": "The {fort} flask relay was decided before it started: the winning squad brought wine. The losing squad went looking for a well and was called back by the referee, who remembered Chantedink.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-sp-012",
+   "head": "DUKE PROMOTED FROM COUNT IN STRAIGHT SETS",
+   "body": "Chantedink's land-holder rose from count to duke without lifting a pick. The barony was handed to a civilian with no post, no squad and the fewest demands. Experts call it the quietest promotion in the history of the sport."
+  }
+ ],
+ "scores": [
+  {
+   "id": "hw-ft-sc-001",
+   "text": "Spring Brawls 22, Tavern Keepers 0 (league dissolved)"
+  },
+  {
+   "id": "hw-ft-sc-002",
+   "text": "Bushtit 1, Entire Fort 0 (after a full year)"
+  },
+  {
+   "id": "hw-ft-sc-003",
+   "text": "Captains 2,589 returns, Carpenters 200 rooms a year"
+  },
+  {
+   "id": "hw-ft-sc-004",
+   "text": "Dimple Cups 6,472, Empty Bags 28"
+  },
+  {
+   "id": "hw-ft-sc-005",
+   "text": "Wells 60, Swimmers 0"
+  },
+  {
+   "id": "hw-ft-sc-006",
+   "text": "Loose Bolts 50,038, Marksdwarves Carrying Any 2"
+  },
+  {
+   "id": "hw-ft-sc-007",
+   "text": "Stair 41, Final Step 0 (match abandoned)"
+  },
+  {
+   "id": "hw-ft-sc-008",
+   "text": "Fallow Plots 1,500, Seeds 0"
+  },
+  {
+   "id": "hw-ft-sc-009",
+   "text": "Liaison 1 Question, World 6 Hours Frozen"
+  },
+  {
+   "id": "hw-ft-sc-010",
+   "text": "Werewombats 0, Civilians with Mugs 1"
+  },
+  {
+   "id": "hw-ft-sc-011",
+   "text": "Caravans 'Fantastic', Trade Sentiment 'Terrible' (rematch won)"
+  },
+  {
+   "id": "hw-ft-sc-012",
+   "text": "Broker's Post 68, Bedridden Dwarf 68 Refusals"
+  },
+  {
+   "id": "hw-ft-sc-013",
+   "text": "Dig Jobs 177, Diggers 0"
+  },
+  {
+   "id": "hw-ft-sc-014",
+   "text": "Spring Break 28 Days, Wounded 14, Carers 0 (rule changed)"
+  },
+  {
+   "id": "hw-ft-sc-015",
+   "text": "No Keepers 1, Choke Holds 0",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-sc-016",
+   "text": "Squads with Drink 1, Dry Wells 0",
+   "when": [
+    "has_military"
+   ]
+  }
+ ],
+ "polls": [
+  {
+   "id": "hw-ft-pl-001",
+   "q": "Should {fort} ever hire a tavern keeper again?",
+   "options": [
+    "Never",
+    "Only one, and watched",
+    "Only in autumn",
+    "Ask Chantedink"
+   ],
+   "pct": [
+    54,
+    9,
+    7,
+    30
+   ],
+   "note": "The tavern remains self-serve. The question was asked at the tap, by the tap.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-pl-002",
+   "q": "What should be done about the bird in the pit?",
+   "options": [
+    "Leave it",
+    "Reason with it",
+    "Stay on alert forever",
+    "Fill the pit with forgiveness"
+   ],
+   "pct": [
+    18,
+    6,
+    49,
+    27
+   ],
+   "note": "Results reflect Chantedink opinion. The bird was not polled. The bird would have refused."
+  },
+  {
+   "id": "hw-ft-pl-003",
+   "q": "What would you do with 6,472 bags of dimple dye?",
+   "options": [
+    "Dye everything blue",
+    "Sell it",
+    "Grind wheat instead",
+    "Buy more bags"
+   ],
+   "pct": [
+    21,
+    26,
+    33,
+    20
+   ]
+  },
+  {
+   "id": "hw-ft-pl-004",
+   "q": "Where should a soldier fill a flask?",
+   "options": [
+    "The stores",
+    "A well",
+    "A dry well",
+    "Do not ask, it's already full"
+   ],
+   "pct": [
+    38,
+    3,
+    1,
+    58
+   ],
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-pl-005",
+   "q": "How should a werewombat be treated once it turns back?",
+   "options": [
+    "Forgiven",
+    "Forgiven, but watched",
+    "Moved to the far bedrooms",
+    "Asked to apologise to the planters"
+   ],
+   "pct": [
+    41,
+    33,
+    10,
+    16
+   ]
+  },
+  {
+   "id": "hw-ft-pl-006",
+   "q": "Who should hold the land?",
+   "options": [
+    "The best talker",
+    "Someone with no squad",
+    "Whoever wants it least",
+    "Ask the liaison, but quickly"
+   ],
+   "pct": [
+    29,
+    24,
+    31,
+    16
+   ],
+   "note": "No dwarf may take more than six hours to vote."
+  },
+  {
+   "id": "hw-ft-pl-007",
+   "q": "How many times should a captain 'return' before it stops being news?",
+   "options": [
+    "Once",
+    "Ten times",
+    "2,589 times",
+    "It was never news"
+   ],
+   "pct": [
+    12,
+    8,
+    19,
+    61
+   ],
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-pl-008",
+   "q": "Your bedroom is being torn down because you went on a trip. Do you:",
+   "options": [
+    "Stay home forever",
+    "Take the bed with you",
+    "Write to the management",
+    "Thank them; it no longer happens"
+   ],
+   "pct": [
+    17,
+    22,
+    15,
+    46
+   ]
+  },
+  {
+   "id": "hw-ft-pl-009",
+   "q": "What is the most dangerous room in a fort?",
+   "options": [
+    "The tavern in spring",
+    "Anywhere with a well",
+    "The pit",
+    "The barony question"
+   ],
+   "pct": [
+    34,
+    38,
+    19,
+    9
+   ]
+  },
+  {
+   "id": "hw-ft-pl-010",
+   "q": "Should petty crimes be punished?",
+   "options": [
+    "No, says the management",
+    "Only big petty ones",
+    "With a stern look",
+    "Never with a hammer"
+   ],
+   "pct": [
+    31,
+    14,
+    22,
+    33
+   ]
+  }
+ ],
+ "toplists": [
+  {
+   "id": "hw-ft-tl-001",
+   "head": "CHANTEDINK'S WATER RULES, IN THE ORDER THEY WERE LEARNED",
+   "items": [
+    "No well over deep water in a tavern",
+    "Take down the overflowing well",
+    "Bars across the cistern tap",
+    "Lock doors to flooded rooms",
+    "Squads carry drink",
+    "Nothing loose in deep water",
+    "Unlock the hatch while someone is below",
+    "Mist never over a drain"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-002",
+   "head": "FIVE THINGS THAT HELD CHANTEDINK ON ALERT",
+   "items": [
+    "Goblins, occasionally",
+    "Beasts, rarely",
+    "Werewombats, monthly",
+    "One bushtit, all year",
+    "The barony question, for six hours"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-003",
+   "head": "THE CHANTEDINK SPRING, BY THE NUMBERS",
+   "items": [
+    "11 dead in the first spring",
+    "22 dead in the second",
+    "19 of those choked",
+    "94 of 149 drunk at once",
+    "133 of 149 trained to wrestle",
+    "0 dead the spring after the keepers went"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-004",
+   "head": "THE FORT'S BIGGEST PILES, CHANTEDINK EDITION",
+   "items": [
+    "125,000 bolts (and orders for more)",
+    "60,995 plants",
+    "31,427 units of dimple dye",
+    "19,145 prepared meals",
+    "6,472 bags of the dye",
+    "297 masterpieces",
+    "28 empty bags"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-005",
+   "head": "POSTS THE MANAGEMENT WILL NOT FILL",
+   "items": [
+    "Tavern keeper",
+    "Hammerer",
+    "Broker, if the candidate is in bed",
+    "Baron, if the candidate is busy",
+    "Anyone's bedroom, twice"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-006",
+   "head": "WAYS TO LEAVE A WELL, RANKED",
+   "items": [
+    "By the rope, carefully",
+    "Through the tavern, sadly",
+    "Through the cistern tap, never again",
+    "Down into a drained cistern, under a locked hatch",
+    "Not at all: do not go in"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-007",
+   "head": "THINGS THE OVERSEER NOW CHECKS BEFORE BELIEVING",
+   "items": [
+    "Whether the 'dry' hall is dry",
+    "Whether the stair reaches the roof",
+    "Whether anyone is digging",
+    "Whether the marksdwarves have bolts",
+    "Whether the farmers have seeds"
+   ]
+  },
+  {
+   "id": "hw-ft-tl-008",
+   "head": "THE SIXTEEN CAPTAINS' FAVOURITE WORDS",
+   "items": [
+    "Returned",
+    "Has returned",
+    "Returned again",
+    "Is that my bed?",
+    "It is! Thank you."
+   ],
+   "when": [
+    "has_military"
+   ]
+  }
+ ],
+ "voxpops": [
+  {
+   "id": "hw-ft-vp-001",
+   "q": "How do you feel about a tavern with no keeper?",
+   "answers": [
+    "Safer. Thirstier, but safer.",
+    "I pour my own and I pour it well.",
+    "I miss being asked 'another?'",
+    "Nobody has choked me all year. Five stars.",
+    "I'd keep the tavern, I'd lose the wrestling."
+   ],
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-vp-002",
+   "q": "What do you think of when you hear 'spring'?",
+   "answers": [
+    "Sweet pods.",
+    "Choke holds, honestly.",
+    "Staying in my room.",
+    "The year nobody died. That was a good one.",
+    "Elves, and then choke holds."
+   ],
+   "when": [
+    "spring"
+   ]
+  },
+  {
+   "id": "hw-ft-vp-003",
+   "q": "Would you go near a well?",
+   "answers": [
+    "Near, yes. Over, no.",
+    "Only with a friend and a rope.",
+    "Not since Chantedink.",
+    "I fill my flask from the stores like a sensible dwarf.",
+    "I walk around them. Wide."
+   ]
+  },
+  {
+   "id": "hw-ft-vp-004",
+   "q": "Is there anything left in the pit?",
+   "answers": [
+    "The bird.",
+    "Still the bird.",
+    "I don't look. It looks back.",
+    "My nerves, from that year.",
+    "Ask the alert bell. It never stopped."
+   ]
+  },
+  {
+   "id": "hw-ft-vp-005",
+   "q": "What would you do if you were offered the barony?",
+   "answers": [
+    "Ask for nothing. That's how you get it.",
+    "Decline, then accept quietly.",
+    "Hope it takes less than six hours.",
+    "Become a duke, apparently.",
+    "Talk a lot. It's in the rules now."
+   ]
+  },
+  {
+   "id": "hw-ft-vp-006",
+   "q": "Have you ever been bitten by a neighbour at the full moon?",
+   "answers": [
+    "Once. We're friends now.",
+    "No, but I've been brawled by a planter.",
+    "I bit someone. I was forgiven. It was lovely.",
+    "I keep a mug handy. For defence.",
+    "Only by the cat."
+   ]
+  },
+  {
+   "id": "hw-ft-vp-007",
+   "q": "Where do you keep your bolts?",
+   "answers": [
+    "In my quiver, now.",
+    "There were 50,038 of them lying about, and I was told to stop counting.",
+    "Somebody ordered more.",
+    "In a quiver I was issued and never asked for.",
+    "I'm a miner. Leave me out of this."
+   ],
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-vp-008",
+   "q": "What's in your flask right now?",
+   "answers": [
+    "Wine.",
+    "Rum. Squad rules.",
+    "Something from the stores, not a well.",
+    "Mead, borrowed.",
+    "It's full, that's all I'll say."
+   ],
+   "when": [
+    "has_military"
+   ]
+  }
+ ],
+ "reviews": [
+  {
+   "id": "hw-ft-rv-001",
+   "kind": "Taverns",
+   "head": "The Self-Serve Tavern",
+   "stars": 4,
+   "body": "No keeper, no queue, no choke holds. You walk to the cask, you fill your mug, you sit down. Service is exactly as fast as your legs. One star off for the lingering silence where the wrestling used to be.",
+   "by": "Kadol Tapfinder",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-rv-002",
+   "kind": "Taverns",
+   "head": "The Deep Meeting Hall at Chantedink, Spring Edition",
+   "stars": 1,
+   "body": "Ninety-four drunk at once, a hundred and thirty-three trained to wrestle, and one argument about a stool. Atmosphere: lively. Outcome: eleven funerals. We do not recommend the springtime menu.",
+   "by": "Ast Mugwarden"
+  },
+  {
+   "id": "hw-ft-rv-003",
+   "kind": "Waterworks",
+   "head": "The Library Hall Well, Chantedink",
+   "stars": 1,
+   "body": "Overflowed for years. Thirty readers drowned between the shelves. The books are said to have fared better. The well was taken down, which our reviewer considers its finest feature.",
+   "by": "Lokum Inkdamp"
+  },
+  {
+   "id": "hw-ft-rv-004",
+   "kind": "Lodging",
+   "head": "A Captain's Bedroom, Kept While Away",
+   "stars": 5,
+   "body": "For two hundred trips a year this room was demolished and refurnished. Now it waits. Same bed, same cabinet, same dent in the pillow. Our reviewer, a captain, wept on arrival and recommends it highly.",
+   "by": "Captain Domas Comesback"
+  },
+  {
+   "id": "hw-ft-rv-005",
+   "kind": "Attractions",
+   "head": "The Execution Pit, Chantedink",
+   "stars": 2,
+   "body": "Seven dwarves died of thirst under it, including a mayor and a chief medical dwarf. Its one resident, a bushtit, kept the whole fort on alert for a year. Historic, certainly. Bring water, a friend and a key.",
+   "by": "Urist Pitwary"
+  },
+  {
+   "id": "hw-ft-rv-006",
+   "kind": "Trade",
+   "head": "The Home Caravan, Now",
+   "stars": 5,
+   "body": "Used to arrive 'terrible', with the goods out of reach and nobody paid. Now arrives 'fantastic' every year. The management pays generously and our reviewer was given a sweet. Recommended.",
+   "by": "Morul Depotward"
+  },
+  {
+   "id": "hw-ft-rv-007",
+   "kind": "Industry",
+   "head": "The Surplus Mill",
+   "stars": 2,
+   "body": "Ground every dimple cup at Chantedink into dye: 6,472 bags, twenty-eight left empty in the whole fort. Has since learned to grind wheat and sweet pods once the dye is stocked. Improving. Still very blue.",
+   "by": "Edem Flourtrue"
+  },
+  {
+   "id": "hw-ft-rv-008",
+   "kind": "Furniture",
+   "head": "A Bed, Instead of Mud",
+   "stars": 5,
+   "body": "Our soldier-reviewer spent several off-duty months asleep on mud and grass before the management allowed beds. The bed is soft, dry and contains no worms. Five stars, and a long nap.",
+   "by": "Rith Slumbershield",
+   "when": [
+    "has_military"
+   ]
+  }
+ ],
+ "travel": [
+  {
+   "id": "hw-ft-tr-001",
+   "head": "CHANTEDINK: A WATERFRONT GETAWAY (NOT RECOMMENDED)",
+   "body": "Wells in the taverns, wells in the libraries, a cistern with a tap and a hatch that once locked from above. Chantedink offers every kind of water view and several kinds of water ending. Our writer stayed on the dry side of every door and recommends the same."
+  },
+  {
+   "id": "hw-ft-tr-002",
+   "head": "THE DEEP HALL, 144 LEVELS DOWN",
+   "body": "Advertised as dry. Found, on inspection, to be seven-sevenths water. Chantedink's deep fort sits about 144 levels under the gate, down a stair that spent years at '1 of 42 to go'. Pack patience. Pack a second stair."
+  },
+  {
+   "id": "hw-ft-tr-003",
+   "head": "A NIGHT ON THE BOLT-THROWER ROOF",
+   "body": "Two Chantedink dwarves discovered this exclusive retreat when the stair to it was built on the top level only. Views are excellent; exits are not included. Bring food, and a dwarf who knows how to build stairs."
+  },
+  {
+   "id": "hw-ft-tr-004",
+   "head": "THE PIT TOUR, BY APPOINTMENT ONLY",
+   "body": "Visitors to Chantedink's execution pit may view, from a respectful height, the home of the bird that kept a whole fort on alert for a year. Do not go down. Seven dwarves went down. Do not go down."
+  },
+  {
+   "id": "hw-ft-tr-005",
+   "head": "OFF THE MAP WITH THE CAPTAINS",
+   "body": "Join any of {fort}'s militia captains on their regular trip off the edge of the world and back. Where they go is a mystery; that they return is guaranteed and, at Chantedink, was logged 2,589 times by one captain alone. Your bedroom will be waiting.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-tr-006",
+   "head": "THE CHANTEDINK SPRING BREAK, 28 DAYS",
+   "body": "Everyone off. Every job parked. Fourteen wounded in bed with no one to bring water. Our writer enjoyed the break and did not enjoy the hospital. Next time, says the management, a care crew stays behind."
+  }
+ ],
+ "recipes": [
+  {
+   "id": "hw-ft-rc-001",
+   "title": "Self-Serve Tavern Cup",
+   "ingredients": [
+    "one mug",
+    "any drink in the stores",
+    "your own two hands",
+    "no keeper"
+   ],
+   "method": "Walk to the cask. Pour. Do not offer to pour for anyone else; that is how keepers start. Sit down before drinking, and sit far from the soldiers.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-ft-rc-002",
+   "title": "Dimple Cup Dye, The Long Way",
+   "ingredients": [
+    "one dimple cup",
+    "a mill",
+    "a bag",
+    "6,471 more of each"
+   ],
+   "method": "Grind each dimple cup at the mill. Bag the dye. Repeat until there are 28 bags left in the fort and nobody can carry seeds. Then stop, and grind some wheat for a change."
+  },
+  {
+   "id": "hw-ft-rc-003",
+   "title": "Squad Flask, Filled Properly",
+   "ingredients": [
+    "one flask",
+    "wine, rum or mead from the stores",
+    "a squad that refuses to visit the well"
+   ],
+   "method": "Fill the flask from the stores. Never from a well. Never from a dry well, which is the worst kind. Cork and march.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-ft-rc-004",
+   "title": "Withered Plump Helmets, Eleven Levels Down",
+   "ingredients": [
+    "a basket of withered plump helmets",
+    "a refuse chute",
+    "a planter (not recommended)"
+   ],
+   "method": "Do not make this. A Chantedink planter made it once, by accident, by falling eleven levels with the basket. The helmets did not improve, and neither did the planter."
+  },
+  {
+   "id": "hw-ft-rc-005",
+   "title": "Wheat and Sweet Pod Flour, Once the Dye Is Done",
+   "ingredients": [
+    "cave wheat",
+    "sweet pods",
+    "a mill that has finally been told about them"
+   ],
+   "method": "Grind the wheat into flour and the pods into sugar. This is the mill's job when it is not grinding the fort's entire dimple crop into blue."
+  },
+  {
+   "id": "hw-ft-rc-006",
+   "title": "Commuter's Pie, Kept Warm",
+   "ingredients": [
+    "flour",
+    "meat if there is any",
+    "a captain due back any day"
+   ],
+   "method": "Bake and leave on the captain's table, in the captain's bedroom, which is still there. At Chantedink it would have been torn down and rebuilt twice by the time the pie cooled."
+  }
+ ],
+ "quiz": [
+  {
+   "id": "hw-ft-qz-001",
+   "q": "How many bags of dimple dye did Chantedink's surplus mill produce?",
+   "options": [
+    "472",
+    "6,472",
+    "64,720"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-002",
+   "q": "How many empty bags were left in Chantedink once the dye was ground?",
+   "options": [
+    "28",
+    "280",
+    "None"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "hw-ft-qz-003",
+   "q": "What did the owner rule after Chantedink's second Spring Brawl?",
+   "options": [
+    "No wrestling lessons",
+    "No tavern keepers at all",
+    "No springs"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-004",
+   "q": "How many died in Chantedink's second spring brawl season?",
+   "options": [
+    "11",
+    "22",
+    "94"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-005",
+   "q": "Of the second spring's dead at Chantedink, how many were choked?",
+   "options": [
+    "7",
+    "19",
+    "22"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-006",
+   "q": "What kept Chantedink on civilian alert for a whole year?",
+   "options": [
+    "A goblin army",
+    "A dragon in the caverns",
+    "One agitated bushtit in the execution pit"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "hw-ft-qz-007",
+   "q": "How many times has one Chantedink militia captain 'returned'?",
+   "options": [
+    "68",
+    "2,589",
+    "50,038"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-008",
+   "q": "How long did the world stand frozen on the barony question?",
+   "options": [
+    "About six minutes",
+    "About six hours",
+    "About six days"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-009",
+   "q": "How many loose bolts lay around Chantedink while 58 marksdwarves carried none?",
+   "options": [
+    "5,038",
+    "50,038",
+    "125,000"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-010",
+   "q": "How many times in one year was a bedridden dwarf handed the broker's post?",
+   "options": [
+    "6",
+    "68",
+    "200"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-011",
+   "q": "Which post does the Overseer never appoint?",
+   "options": [
+    "Hammerer",
+    "Bookkeeper",
+    "Manager"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "hw-ft-qz-012",
+   "q": "How long was Chantedink's Spring Break?",
+   "options": [
+    "7 days",
+    "14 days",
+    "28 days"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "hw-ft-qz-013",
+   "q": "Roughly how many levels below the gate does Chantedink's deep fort run?",
+   "options": [
+    "44",
+    "144",
+    "1,440"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "hw-ft-qz-014",
+   "q": "What did the Chantedink deep stair report for years?",
+   "options": [
+    "'1 of 42 to go'",
+    "'Complete'",
+    "'42 of 1 to go'"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "hw-ft-qz-015",
+   "q": "How do Chantedink's home caravans describe trade now?",
+   "options": [
+    "Terrible",
+    "Tolerable",
+    "Fantastic"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "hw-ft-qz-016",
+   "q": "How many militia captains at Chantedink commute off the map?",
+   "options": [
+    "4",
+    "16",
+    "176"
+   ],
+   "answer": 1
+  }
+ ],
+ "riddles": [
+  {
+   "id": "hw-ft-rd-001",
+   "q": "I have no keeper, no queue and no wrestling, and every spring I am quieter than the last. What am I?",
+   "a": "The self-serve tavern."
+  },
+  {
+   "id": "hw-ft-rd-002",
+   "q": "I am small, I am angry, I am sealed in a pit, and I held a whole fort for a year. What am I?",
+   "a": "The Chantedink bushtit."
+  },
+  {
+   "id": "hw-ft-rd-003",
+   "q": "I go away every few days and always come back, and my bed is finally waiting. What am I?",
+   "a": "A militia captain."
+  },
+  {
+   "id": "hw-ft-rd-004",
+   "q": "I filled 6,472 bags and left 28. What am I?",
+   "a": "The surplus mill, on dimple cups."
+  },
+  {
+   "id": "hw-ft-rd-005",
+   "q": "I am one question, and I stopped the world for six hours. What am I?",
+   "a": "'Who should hold the land?'"
+  },
+  {
+   "id": "hw-ft-rd-006",
+   "q": "I stood seven-sevenths full and was reported dry. What am I?",
+   "a": "The Chantedink deep shaft."
+  },
+  {
+   "id": "hw-ft-rd-007",
+   "q": "I am always one step from done and never done. What am I?",
+   "a": "The stair at '1 of 42 to go'."
+  },
+  {
+   "id": "hw-ft-rd-008",
+   "q": "By day I plant helmets; at the full moon I bite planters. What am I?",
+   "a": "A werewombat, later forgiven."
+  },
+  {
+   "id": "hw-ft-rd-009",
+   "q": "I lie loose by the fifty thousand while the quivers stay empty. What am I?",
+   "a": "A Chantedink bolt."
+  },
+  {
+   "id": "hw-ft-rd-010",
+   "q": "Lock me and two farmers starve below; leave me open while they're down and they climb home. What am I?",
+   "a": "The cistern hatch."
+  }
+ ],
+ "jumble": [
+  {
+   "id": "hw-ft-jb-001",
+   "word": "KEEPER",
+   "clue": "The tavern post nobody holds any more"
+  },
+  {
+   "id": "hw-ft-jb-002",
+   "word": "BUSHTIT",
+   "clue": "Held the fort on alert all year"
+  },
+  {
+   "id": "hw-ft-jb-003",
+   "word": "WOMBAT",
+   "clue": "What the keeper became at the full moon"
+  },
+  {
+   "id": "hw-ft-jb-004",
+   "word": "FALLOW",
+   "clue": "A plot with no seed, 1,500 times"
+  },
+  {
+   "id": "hw-ft-jb-005",
+   "word": "WRESTLER",
+   "clue": "133 of 149 were trained as one"
+  },
+  {
+   "id": "hw-ft-jb-006",
+   "word": "COMMUTE",
+   "clue": "What sixteen captains do every few days"
+  },
+  {
+   "id": "hw-ft-jb-007",
+   "word": "DROWNING",
+   "clue": "What loose items in deep water are bait for"
+  },
+  {
+   "id": "hw-ft-jb-008",
+   "word": "SELFSERVE",
+   "clue": "How the tavern pours now"
+  }
+ ],
+ "horoscopes": {
+  "Granite": [
+   {
+    "id": "hw-ft-hs-001",
+    "text": "The year begins, Granite. A captain will return. So will another. Then the first one again. Your bed, at least, stays put."
+   }
+  ],
+  "Slate": [
+   {
+    "id": "hw-ft-hs-002",
+    "text": "Slate, the month of the Spring Brawls. Pour your own drink, keep your hands to yourself, and remember the spring when nobody died. Be that spring."
+   }
+  ],
+  "Felsite": [
+   {
+    "id": "hw-ft-hs-003",
+    "text": "Felsite brings sweet pods and the last of spring's tempers. If someone offers to teach you a hold, decline, and offer them a seat."
+   }
+  ],
+  "Hematite": [
+   {
+    "id": "hw-ft-hs-004",
+    "text": "Summer finds you thirsty, Hematite. Fill your flask from the stores. The well is not your friend, however friendly it looks."
+   }
+  ],
+  "Malachite": [
+   {
+    "id": "hw-ft-hs-005",
+    "text": "A question will be put to you, Malachite. Answer it within six hours. The world is watching, and the world has been known to stop."
+   }
+  ],
+  "Galena": [
+   {
+    "id": "hw-ft-hs-006",
+    "text": "The stars show a stair, Galena, one step from done. Take the step. Then check whether it was the last one."
+   }
+  ],
+  "Limestone": [
+   {
+    "id": "hw-ft-hs-007",
+    "text": "Autumn and the caravan, Limestone. Trade sentiments are fantastic. Be generous; it is how the management got them that way."
+   }
+  ],
+  "Sandstone": [
+   {
+    "id": "hw-ft-hs-008",
+    "text": "You will be offered a post, Sandstone, possibly sixty-eight times. If you are in bed, you may say no each time."
+   }
+  ],
+  "Timber": [
+   {
+    "id": "hw-ft-hs-009",
+    "text": "Timber, a small creature will try your patience this month. It cannot be reached. It cannot be reasoned with. Go about your day."
+   }
+  ],
+  "Moonstone": [
+   {
+    "id": "hw-ft-hs-010",
+    "text": "Winter, Moonstone, and a full moon. If a neighbour turns, brawl them down kindly. When they turn back, forgive them. They will bring you a drink."
+   }
+  ],
+  "Opal": [
+   {
+    "id": "hw-ft-hs-011",
+    "text": "Opal, stay out of pits, chutes and cisterns. If you must go below, make sure someone knows the hatch is unlocked."
+   }
+  ],
+  "Obsidian": [
+   {
+    "id": "hw-ft-hs-012",
+    "text": "The year ends, Obsidian. Count your seeds before you count your plots. Count your bags before you grind anything blue."
+   }
+  ]
+ },
+ "world_ads": [
+  {
+   "id": "hw-ft-wa-001",
+   "lines": [
+    [
+     "bk",
+     "Pour-It-Yourself Taps"
+    ],
+    [
+     "big",
+     "NO KEEPER NEEDED"
+    ],
+    [
+     "eng",
+     "SERVE YOURSELF, SURVIVE YOURSELF"
+    ],
+    [
+     "fine",
+     "Fits any cask in any tavern. Pours at the speed of your own arm. Not tested on wrestlers, but wrestlers find it calming."
+    ]
+   ]
+  },
+  {
+   "id": "hw-ft-wa-002",
+   "inv": true,
+   "lines": [
+    [
+     "bk",
+     "Chantedink Dye Works"
+    ],
+    [
+     "big",
+     "6,472 BAGS"
+    ],
+    [
+     "eng",
+     "ALL BLUE, ALL READY"
+    ],
+    [
+     "fine",
+     "Dimple dye in quantity. Bring your own bag; we have twenty-eight and are keeping them. Wheat flour available on request, eventually."
+    ]
+   ]
+  },
+  {
+   "id": "hw-ft-wa-003",
+   "lines": [
+    [
+     "bk",
+     "Well Covers of {town}"
+    ],
+    [
+     "big",
+     "PAVE THE HOLE"
+    ],
+    [
+     "eng",
+     "BEFORE THE HOLE PAVES YOU"
+    ],
+    [
+     "fine",
+     "Sturdy stone lids for any well over deep water. Especially the one in your tavern. Especially that one."
+    ]
+   ]
+  },
+  {
+   "id": "hw-ft-wa-004",
+   "lines": [
+    [
+     "bk",
+     "Hatch-Wise Locksmiths"
+    ],
+    [
+     "big",
+     "IS ANYONE DOWN THERE?"
+    ],
+    [
+     "eng",
+     "OUR LOCKS ASK FIRST"
+    ],
+    [
+     "fine",
+     "Every hatch we fit stays open while a dwarf is below it. Developed after a regrettable incident with two farmers and a drained cistern."
+    ]
+   ]
+  },
+  {
+   "id": "hw-ft-wa-005",
+   "inv": true,
+   "lines": [
+    [
+     "bk",
+     "Return-Ready Bedrooms"
+    ],
+    [
+     "big",
+     "LEAVE. COME BACK."
+    ],
+    [
+     "eng",
+     "YOUR BED IS STILL HERE"
+    ],
+    [
+     "fine",
+     "For captains who travel. Furniture guaranteed not to be torn out and re-made 200 times a year. Ask any of our 2,589-time customers."
+    ]
+   ]
+  },
+  {
+   "id": "hw-ft-wa-006",
+   "lines": [
+    [
+     "bk",
+     "Quiver & Co."
+    ],
+    [
+     "big",
+     "BOLTS GO IN HERE"
+    ],
+    [
+     "eng",
+     "NOT ON THE GROUND"
+    ],
+    [
+     "fine",
+     "Fifty thousand loose bolts are a stockpile. Fifty thousand bolts in quivers are an army. Free quiver with every marksdwarf."
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4403 @@
+{
+ "strips": [
+  {
+   "id": "hw-cm-self-serve",
+   "title": "Pour Your Own",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "mug",
+       "say": "Who pours around here?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Nobody. Overseer's orders."
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Why no tavern keeper?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "The last ones poured brawls."
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Then who do I shout at?"
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "The barrel. It takes it well."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-cm-spring-fever",
+   "title": "Spring Fever",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sun",
+      "tree"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "armsUp",
+       "say": "Spring! Flowers! Birdsong!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "At Chantedink, spring meant wrestling."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ],
+     "sign": "SLATE"
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Wrestling?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "133 of 149 were trained to choke."
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "mug",
+       "think": "I'll have my spring in here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-trained",
+   "title": "Well Trained",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "You spilled my ale!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "Make something of it!"
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "armsUp",
+       "say": "I am trained for this!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "armsUp",
+       "say": "So am I!"
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "We all were. That was the trouble."
+      }
+     ],
+     "caption": "Chantedink, spring: 94 of 149 drunk at once."
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "table",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "ghost",
+       "pos": "center",
+       "pose": "sad",
+       "say": "I only wanted a refill."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-will-pour",
+   "title": "Will Pour for Food",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad"
+      }
+     ],
+     "sign": "WILL POUR",
+     "caption": "A former tavern keeper of Chantedink."
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Can't hire you. No keepers."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "What if I just stand near it?"
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy"
+      }
+     ],
+     "caption": "He has stood near the barrel for three springs. Nobody has died."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-floor-well",
+   "title": "The Handy Well",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "well",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "mug",
+       "say": "A well in the tavern! Handy!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "It's over the deep cistern."
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "What's the worst that could—"
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "ghost",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Handy, he said."
+      },
+      {
+       "who": "ghost",
+       "pos": "right",
+       "pose": "sad",
+       "say": "About thirty of us said it."
+      }
+     ],
+     "caption": "The Overseer has since floored the hole."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-library-well",
+   "title": "Silence in the Stacks",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "well",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Why is the floor wet?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "The well overflows."
+      }
+     ],
+     "sign": "QUIET"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "well",
+      "rain"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Since when?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Years."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "well",
+      "rain"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "And nobody said anything?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Shh. It's a library."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-tap-bars",
+   "title": "The Shortcut",
+   "panels": [
+    {
+     "bg": "farm",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Shortcut through the cistern tap!"
+      }
+     ]
+    },
+    {
+     "bg": "farm",
+     "props": [
+      "door",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Bars? Since when?"
+      }
+     ],
+     "sign": "BARRED"
+    },
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Did the shortcut save them time?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "All of it."
+      }
+     ],
+     "sign": "BARRED",
+     "caption": "Three farmers took it first."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-four-deep",
+   "title": "Room for One",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "door",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "My bedroom is behind that door!"
+      }
+     ],
+     "sign": "LOCKED: 4 DEEP"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "I'll swim."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "That's why it's locked."
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "carp",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Occupied."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-flask-duty",
+   "title": "Bring Your Own",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "New rule: soldiers carry any drink."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Even ale?"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Even ale."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Why the change?"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Too many drowned filling flasks."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "mug",
+       "say": "Best war ever."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-cm-drowning-bait",
+   "title": "The Bait Sock",
+   "panels": [
+    {
+     "bg": "cavern",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "A sock! Out in the deep water!"
+      }
+     ]
+    },
+    {
+     "bg": "cavern",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Forbidden. Drowning bait."
+      }
+     ]
+    },
+    {
+     "bg": "cavern",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "think": "It is a very nice sock..."
+      }
+     ]
+    },
+    {
+     "bg": "cavern",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "carp",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Come and get it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-hatch",
+   "title": "Surely Someone Checks",
+   "panels": [
+    {
+     "bg": "none",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Drained cistern below."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Locked hatch above."
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Someone will check."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Surely."
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [],
+     "sign": "UNLOCKED NOW",
+     "caption": "The new rule at Chantedink."
+    },
+    {
+     "bg": "none",
+     "props": [
+      "well"
+     ],
+     "cast": [
+      {
+       "who": "ghost",
+       "pos": "left",
+       "pose": "angry",
+       "say": "NOW they tell us."
+      },
+      {
+       "who": "ghost",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-under-pit",
+   "title": "Committee of Seven",
+   "panels": [
+    {
+     "bg": "none",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "angry",
+       "say": "As mayor, I demand water!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ],
+     "caption": "Under the Execution Pit, seven dwarves."
+    },
+    {
+     "bg": "none",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Doctor, is thirst bad?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Medically speaking, yes."
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "armsUp",
+       "say": "I shall form a committee!"
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "ghost",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Meeting adjourned."
+      },
+      {
+       "who": "ghost",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-eleven-levels",
+   "title": "Long Way Down",
+   "panels": [
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Just dumping these old helmets."
+      }
+     ],
+     "sign": "REFUSE CHUTE"
+    },
+    {
+     "bg": "none",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "AAAAAA"
+      }
+     ],
+     "caption": "Level 4."
+    },
+    {
+     "bg": "none",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "AAAAAA"
+      }
+     ],
+     "caption": "Level 11."
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "The plump helmets are fine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-bird-siege",
+   "title": "The One-Bird Siege",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "armsUp",
+       "say": "ALERT! Everyone inside!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Goblins?"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "A bird."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "How many?"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "One. Sealed in the pit."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sleep"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ],
+     "sign": "DAY 300",
+     "caption": "The longest siege in Chantedink's history."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-bird-report",
+   "title": "Battle Protocol",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Report on the siege!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "It sang this morning."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Casualties?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "My nerves."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Can it reach us?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "No. We can't reach it either."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Then why is everyone running?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Protocol."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-bird-talks",
+   "title": "Tweet Diplomacy",
+   "panels": [
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Will you surrender?"
+      },
+      {
+       "who": "beast",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Tweet."
+      }
+     ],
+     "sign": "PIT"
+    },
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Will you leave?"
+      },
+      {
+       "who": "beast",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Tweet tweet."
+      }
+     ],
+     "sign": "PIT"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Well?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Talks broke down. Fort stays on alert."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-full-moon-service",
+   "title": "Hairy Bartender",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "What'll it be?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Ale. You look hairy."
+      }
+     ]
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "beast",
+       "pos": "center",
+       "pose": "angry"
+      }
+     ],
+     "sign": "FULL MOON"
+    },
+    {
+     "bg": "farm",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "It bit me."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "It bit me too."
+      }
+     ],
+     "caption": "Two planters, by morning."
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "mug",
+       "say": "And that's why I pour my own."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-forgiven",
+   "title": "Morning After",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Last night you bit me."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "I was a wombat."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "The Overseer says you're forgiven."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Until the next full moon."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Fair."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-fists",
+   "title": "Bare-Knuckle Defense",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "beast",
+       "pos": "left",
+       "pose": "angry"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "armsUp",
+       "say": "Werewombat! Get it!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "With what?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Fists. We had practice."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Finally, the Spring Brawls pay off."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-drafted",
+   "title": "Natural Talent",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "I'm a scholar, not a wrestler."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Tonight you're a wrestler."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "beast",
+       "pos": "center",
+       "pose": "angry"
+      }
+     ],
+     "sign": "FULL MOON"
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Tonight he's a wombat."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Natural talent, though."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-has-returned",
+   "title": "Has Returned",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Off on squad business!"
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "I'm back!"
+      }
+     ],
+     "sign": "HAS RETURNED"
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Off again!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "2,589 times. I've stopped waving."
+      }
+     ],
+     "sign": "HAS RETURNED"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-bedroom-again",
+   "title": "Two Hundred Rooms",
+   "panels": [
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Home at last!"
+      }
+     ],
+     "caption": "A Chantedink captain."
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Where is my room?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "You left. We tore it down."
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed",
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Rebuilt! Lovely. Off again!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry"
+      }
+     ]
+    },
+    {
+     "bg": "workshop",
+     "props": [
+      "bed",
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "think": "That's 200 this year."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-keep-room",
+   "title": "Room Kept",
+   "panels": [
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Leaving on business!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "pick"
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Room kept? While he's away?"
+      }
+     ],
+     "sign": "ROOM KEPT"
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "But I was so good at tearing it down."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-mud-mattress",
+   "title": "Mud Mattress",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "rain"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sleep"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Comfy?"
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "rain"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Off months. No beds for us."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Says who?"
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sleep"
+      }
+     ],
+     "caption": "The Overseer has since let soldiers sleep in bed."
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "Can't sleep. Too dry."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-range-day",
+   "title": "Home on the Range",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Where do we sleep?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "The range."
+      }
+     ],
+     "sign": "BARRACKS"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Where do we train?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "The range."
+      }
+     ],
+     "sign": "BARRACKS"
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "angry",
+       "say": "Why is there a target on my bed?"
+      }
+     ],
+     "sign": "TARGET"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-no-bolts",
+   "title": "Bolts Everywhere",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Sir, I have no bolts."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Nor do 57 others."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Where are the bolts?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Everywhere."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "rocks",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "Can I pick one up?"
+      }
+     ],
+     "sign": "50,038 BOLTS"
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Not without an order."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-more-bolts",
+   "title": "Round Numbers",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "stand",
+       "say": "Bolt count: 125,000."
+      }
+     ],
+     "sign": "MORE BOLTS"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "MORE?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "The Overseer likes round numbers."
+      }
+     ],
+     "sign": "MORE BOLTS"
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "rocks"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Where do we store them?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Floor. With the others."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-full-militia",
+   "title": "Everyone Serves",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Who's the cook?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Soldier."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "The brewer?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Soldier."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Who isn't a soldier?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Eight of us."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "baby",
+       "pos": "center",
+       "pose": "axe",
+       "say": "Reporting for duty."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "army_big"
+   ]
+  },
+  {
+   "id": "hw-cm-issued",
+   "title": "Standard Issue",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Quiver. Flask. Backpack."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "I'm a cook."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Quiver. Flask. Backpack."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "cat",
+       "pos": "center",
+       "pose": "happy",
+       "think": "I have a backpack now."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-cm-dimple-dye",
+   "title": "Feeling Blue",
+   "panels": [
+    {
+     "bg": "workshop",
+     "props": [
+      "workshop"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Grinding dimple cups!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Bags so far?"
+      }
+     ]
+    },
+    {
+     "bg": "workshop",
+     "props": [
+      "workshop"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "6,472."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Empty bags left?"
+      }
+     ]
+    },
+    {
+     "bg": "workshop",
+     "props": [
+      "workshop"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "28."
+      }
+     ]
+    },
+    {
+     "bg": "farm",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Where do I put the flour?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "It's very blue in here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-amber-only",
+   "title": "Amber Alert",
+   "panels": [
+    {
+     "bg": "workshop",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Any dye but amber?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Orders say amber."
+      }
+     ],
+     "sign": "AMBER ONLY"
+    },
+    {
+     "bg": "workshop",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "We have 6,472 bags of blue!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Amber."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Amber is very slimming."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad"
+      }
+     ],
+     "caption": "Chantedink fashion, any given year."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-hair-thread",
+   "title": "Hair Today",
+   "panels": [
+    {
+     "bg": "workshop",
+     "props": [
+      "workshop"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Hair thread? On my loom?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Spun it fresh."
+      }
+     ]
+    },
+    {
+     "bg": "workshop",
+     "props": [
+      "workshop"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "The loom says no."
+      }
+     ]
+    },
+    {
+     "bg": "workshop",
+     "props": [],
+     "cast": [
+      {
+       "who": "dog",
+       "pos": "center",
+       "pose": "sad",
+       "think": "I want my fur back."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-fallow",
+   "title": "Crop, Fallow, Crop",
+   "panels": [
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "Plant!"
+      }
+     ],
+     "sign": "CROP"
+    },
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "No seed."
+      }
+     ],
+     "sign": "FALLOW"
+    },
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "Plant!"
+      }
+     ],
+     "sign": "CROP"
+    },
+    {
+     "bg": "farm",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sleep",
+       "say": "Planted nothing 1,500 times."
+      }
+     ],
+     "sign": "FALLOW"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-records",
+   "title": "Record Year",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "60,995 plants!"
+      }
+     ],
+     "sign": "RECORDS"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "19,145 meals! 297 masterpieces!"
+      }
+     ],
+     "sign": "RECORDS"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "And empty bags?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "...28."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-sentiments",
+   "title": "Trade Sentiments",
+   "panels": [
+    {
+     "bg": "depot",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "How's trade?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "Terrible. As every visit."
+      }
+     ]
+    },
+    {
+     "bg": "depot",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Why?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "Your goods are over THERE."
+      }
+     ]
+    },
+    {
+     "bg": "depot",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "And nobody ever paid me."
+      }
+     ]
+    },
+    {
+     "bg": "depot",
+     "props": [
+      "wagon",
+      "gem"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Now we just pay."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Fantastic!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-overpaid",
+   "title": "Generous Terms",
+   "panels": [
+    {
+     "bg": "depot",
+     "props": [
+      "wagon",
+      "gem"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "For you. And this. And this."
+      },
+      {
+       "who": "elf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "That's too much."
+      }
+     ]
+    },
+    {
+     "bg": "depot",
+     "props": [
+      "wagon",
+      "gem"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "The Overseer insists."
+      }
+     ]
+    },
+    {
+     "bg": "depot",
+     "props": [
+      "wagon"
+     ],
+     "cast": [
+      {
+       "who": "elf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "See you next year. And the year after."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "recent_caravan"
+   ]
+  },
+  {
+   "id": "hw-cm-barony-question",
+   "title": "The Six-Hour Question",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "table",
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Who shall hold the barony?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "table",
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "stand"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand"
+      }
+     ],
+     "caption": "One hour later."
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "table",
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "sleep"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sleep"
+      }
+     ],
+     "caption": "Six hours later. The world held its breath."
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "table"
+     ],
+     "cast": [
+      {
+       "who": "cat",
+       "pos": "center",
+       "pose": "happy"
+      }
+     ],
+     "caption": "The Overseer has an answer ready now. It is not the cat."
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-duke",
+   "title": "Count Up",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "center",
+       "pose": "happy",
+       "say": "I'm a count!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "crown",
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "center",
+       "pose": "armsUp",
+       "say": "I'm a duke!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Why were you picked?"
+      },
+      {
+       "who": "noble",
+       "pos": "right",
+       "pose": "happy",
+       "say": "I asked for nothing."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Now I'd like a throne."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-no-hammerer",
+   "title": "Hammer Time",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "crown"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Appoint a hammerer!"
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "noble",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Why not?"
+      }
+     ],
+     "sign": "NO"
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "coffin"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Last time, the beating won."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-broker",
+   "title": "Broker in Bed",
+   "panels": [
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sleep"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "You're the new broker!"
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "I can't stand up."
+      }
+     ]
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "You're the new broker!"
+      }
+     ],
+     "caption": "68 times in one year."
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Can I at least trade the bed?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-petty",
+   "title": "Petty Larceny",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "I stole a sock!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Too petty."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sock",
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Two socks!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Still petty."
+      }
+     ]
+    },
+    {
+     "bg": "hall",
+     "props": [
+      "sock"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "And this one's yours."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "Now it's personal."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-one-of-42",
+   "title": "Step One",
+   "panels": [
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "pick",
+       "say": "Stair progress?"
+      }
+     ],
+     "sign": "1 OF 42"
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "stand"
+      }
+     ],
+     "sign": "1 OF 42",
+     "caption": "A year later."
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sleep"
+      }
+     ],
+     "sign": "1 OF 42",
+     "caption": "Three winters later."
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "We're very thorough with step one."
+      }
+     ],
+     "sign": "1 OF 42"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-dry-hall",
+   "title": "Dry Report",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Deep Hall: dry and spacious!"
+      }
+     ],
+     "sign": "REPORT"
+    },
+    {
+     "bg": "cavern",
+     "props": [
+      "rain"
+     ],
+     "cast": [
+      {
+       "who": "carp",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Very spacious."
+      }
+     ],
+     "caption": "The Deep Hall: flooded 7/7."
+    },
+    {
+     "bg": "cavern",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Who wrote that report?"
+      },
+      {
+       "who": "carp",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Me."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-roof",
+   "title": "Room with a View",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Lovely view up here."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "How do we get down?"
+      }
+     ],
+     "caption": "The bolt-thrower roof."
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Stairs?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Only built on this level."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "rain",
+      "cloud"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Well. Lovely view."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-zero-of-177",
+   "title": "Not Personally",
+   "panels": [
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "Why is nobody digging?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sleep"
+      }
+     ],
+     "sign": "0 OF 177"
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Nobody asked me."
+      }
+     ],
+     "sign": "0 OF 177"
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "angry",
+       "say": "177 jobs asked you!"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Not personally."
+      }
+     ],
+     "sign": "0 OF 177"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-deep-commute",
+   "title": "The Long Commute",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "door"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Off to the deep fort!"
+      }
+     ]
+    },
+    {
+     "bg": "mine",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "stand",
+       "think": "Halfway."
+      }
+     ],
+     "sign": "LEVEL 72"
+    },
+    {
+     "bg": "cavern",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "Forgot my mug."
+      }
+     ],
+     "sign": "LEVEL 144"
+    }
+   ],
+   "when": [
+    "deep"
+   ]
+  },
+  {
+   "id": "hw-cm-spring-break",
+   "title": "Spring Break",
+   "panels": [
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "Water, please?"
+      }
+     ],
+     "caption": "One of 14 wounded."
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "mug",
+       "say": "Spring Break!"
+      }
+     ],
+     "caption": "His carer."
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "sad",
+       "say": "...Water?"
+      }
+     ],
+     "sign": "DAY 28"
+    },
+    {
+     "bg": "bedroom",
+     "props": [
+      "bed"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Care crew. We stay now."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-great-rewind",
+   "title": "Deja Morning",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Good morning, Chantedink!"
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "cloud"
+     ],
+     "cast": [],
+     "caption": "The Great Rewind."
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "happy",
+       "say": "Good morning, Chantedink!"
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "center",
+       "pose": "stand",
+       "think": "Why do I feel I've said that?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-older-world",
+   "title": "Younger Again",
+   "panels": [
+    {
+     "bg": "none",
+     "props": [
+      "cloud"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "The world fell over again."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Third time this hour."
+      }
+     ]
+    },
+    {
+     "bg": "none",
+     "props": [
+      "cloud"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "The keeper gave up last time."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Now it wakes an older world."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "I'm younger!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-mist-drain",
+   "title": "Mist Placement",
+   "panels": [
+    {
+     "bg": "outside",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Mist generator goes here!"
+      }
+     ],
+     "sign": "DRAIN"
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "angry",
+       "say": "Not over a drain."
+      }
+     ],
+     "sign": "DRAIN"
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "cloud"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Why not?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Ask Chantedink's wells."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-keeperless-spring",
+   "title": "A Quiet Spring",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel",
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Spring again. Brace yourselves."
+      }
+     ],
+     "sign": "SLATE"
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "mug"
+      }
+     ],
+     "caption": "No keepers this year."
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "barrel"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Nobody died."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Felt odd, honestly."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-well-refused",
+   "title": "Well Refused",
+   "panels": [
+    {
+     "bg": "tavern",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "happy",
+       "say": "Let's dig a well right here!"
+      }
+     ],
+     "sign": "DEEP WATER"
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Refused. Overseer's rule."
+      }
+     ],
+     "sign": "DEEP WATER"
+    },
+    {
+     "bg": "tavern",
+     "props": [
+      "table",
+      "mug"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Where do we drink, then?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "mug",
+       "say": "Barrel. Nobody drowns in one."
+      }
+     ]
+    }
+   ],
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-cm-pit-check",
+   "title": "Count First",
+   "panels": [
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Closing the pit!"
+      }
+     ],
+     "sign": "PIT"
+    },
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "Count first."
+      }
+     ],
+     "sign": "PIT"
+    },
+    {
+     "bg": "none",
+     "props": [
+      "sign"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "sad",
+       "say": "Seven under it."
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "stand",
+       "say": "That's why we count."
+      }
+     ],
+     "sign": "PIT"
+    }
+   ]
+  },
+  {
+   "id": "hw-cm-werewombat-target",
+   "title": "Kill Order Cancelled",
+   "panels": [
+    {
+     "bg": "hall",
+     "props": [],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "armsUp",
+       "say": "Werewombat! Kill order!"
+      },
+      {
+       "who": "beast",
+       "pos": "right",
+       "pose": "angry"
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "sad",
+       "say": "Morning. It's me again."
+      }
+     ]
+    },
+    {
+     "bg": "outside",
+     "props": [
+      "sun"
+     ],
+     "cast": [
+      {
+       "who": "dwarf",
+       "pos": "left",
+       "pose": "stand",
+       "say": "Order cancelled. Coffee?"
+      },
+      {
+       "who": "dwarf",
+       "pos": "right",
+       "pose": "happy",
+       "say": "Ale."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "gags": [
+  {
+   "id": "hw-cm-g-tavern-credit",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "barrel",
+     "mug"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "mug"
+     }
+    ]
+   },
+   "caption": "Self-serve tavern marks a spring without a single death. The barrel declines all credit.",
+   "when": [
+    "has_tavern"
+   ]
+  },
+  {
+   "id": "hw-cm-g-pour-own",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "barrel",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "happy"
+     }
+    ],
+    "sign": "POUR YOUR OWN"
+   },
+   "caption": "Tavern sign at Chantedink, the spring after the keepers went."
+  },
+  {
+   "id": "hw-cm-g-keepers-off",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "barrel"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "sad"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "mug"
+     }
+    ]
+   },
+   "caption": "The Overseer took every tavern keeper off duty. The brawls took the hint."
+  },
+  {
+   "id": "hw-cm-g-drunk-94",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "mug",
+     "mug",
+     "mug"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "mug"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "mug"
+     }
+    ]
+   },
+   "caption": "94 of 149 drunk at once. The other 55 were working on it."
+  },
+  {
+   "id": "hw-cm-g-choke",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "table"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "angry"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "angry"
+     }
+    ]
+   },
+   "caption": "133 of 149 citizens trained to wrestle. At Chantedink, 'step outside' was a short walk."
+  },
+  {
+   "id": "hw-cm-g-floored",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "table",
+     "mug"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "The tavern well has been floored over. Regulars say the place has lost its edge."
+  },
+  {
+   "id": "hw-cm-g-library-quiet",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "well",
+     "rain",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "QUIET"
+   },
+   "caption": "The library well overflowed for years. Nobody complained. It was a library."
+  },
+  {
+   "id": "hw-cm-g-tap-bars",
+   "panel": {
+    "bg": "farm",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ],
+    "sign": "BARRED"
+   },
+   "caption": "Bars now cross the cistern tap tunnel. Farmers call them 'three funerals late.'"
+  },
+  {
+   "id": "hw-cm-g-four-deep",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "door",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "LOCKED: 4 DEEP"
+   },
+   "caption": "This door stays locked until the room behind it stops being a lake."
+  },
+  {
+   "id": "hw-cm-g-bait",
+   "panel": {
+    "bg": "cavern",
+    "props": [
+     "sock"
+    ],
+    "cast": [
+     {
+      "who": "carp",
+      "pos": "center",
+      "pose": "happy"
+     }
+    ]
+   },
+   "caption": "Forbidden: one sock, lying in deep water. Bait, says the Overseer. Bait, agrees the carp."
+  },
+  {
+   "id": "hw-cm-g-any-drink",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "mug"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "mug"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "mug"
+     }
+    ]
+   },
+   "caption": "Soldiers may now carry any drink into the field. Morale has never been higher, or wobblier.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-cm-g-dry-well-flask",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "well"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "Chantedink soldiers drowned filling flasks at a dry well. Nobody can explain it. Everyone is now issued ale."
+  },
+  {
+   "id": "hw-cm-g-hatch",
+   "panel": {
+    "bg": "none",
+    "props": [
+     "well"
+    ],
+    "cast": [
+     {
+      "who": "ghost",
+      "pos": "left",
+      "pose": "sad"
+     },
+     {
+      "who": "ghost",
+      "pos": "right",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "New rule: the cistern hatch unlocks while anyone is below. Two farmers would have liked to know sooner."
+  },
+  {
+   "id": "hw-cm-g-mist-drain",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "cloud",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "NO MIST"
+   },
+   "caption": "The mist generator may never stand over a drain. The drain is said to be relieved."
+  },
+  {
+   "id": "hw-cm-g-bird-day",
+   "panel": {
+    "bg": "none",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "beast",
+      "pos": "center",
+      "pose": "happy"
+     }
+    ],
+    "sign": "DAY 211"
+   },
+   "caption": "Day 211 of the Siege of the Bushtit. The bird remains in the pit, unreachable and unbothered."
+  },
+  {
+   "id": "hw-cm-g-bird-alert",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "door",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "sad"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad"
+     }
+    ],
+    "sign": "ALERT"
+   },
+   "caption": "Civilian alert: still on. Threat: one small bird. Status: chirping."
+  },
+  {
+   "id": "hw-cm-g-chute",
+   "panel": {
+    "bg": "mine",
+    "props": [
+     "rocks"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "A planter fell eleven levels down the refuse chute. His withered plump helmets got there first."
+  },
+  {
+   "id": "hw-cm-g-pit-mayor",
+   "panel": {
+    "bg": "none",
+    "props": [
+     "rocks"
+    ],
+    "cast": [
+     {
+      "who": "noble",
+      "pos": "left",
+      "pose": "sad"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "The mayor and the chief medical dwarf, shut under the pit with five others. The meeting ran long."
+  },
+  {
+   "id": "hw-cm-g-moon-planters",
+   "panel": {
+    "bg": "farm",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "FULL MOON"
+   },
+   "caption": "Full moon tonight. Planters are asked to bite nobody before the harvest."
+  },
+  {
+   "id": "hw-cm-g-wombat-door",
+   "panel": {
+    "bg": "tavern",
+    "props": [
+     "door"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "Werewombat forgiven after turning back. He has been asked to sit nearer the door next month."
+  },
+  {
+   "id": "hw-cm-g-returned",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "wagon",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "armsUp"
+     }
+    ],
+    "sign": "HAS RETURNED"
+   },
+   "caption": "Captain has returned. (2,589th printing. Type kept set.)"
+  },
+  {
+   "id": "hw-cm-g-mason-200",
+   "panel": {
+    "bg": "bedroom",
+    "props": [
+     "bed"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "angry"
+     }
+    ]
+   },
+   "caption": "The mason rebuilt a captain's bedroom 200 times in one year. He has applied to be a captain."
+  },
+  {
+   "id": "hw-cm-g-log-line",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ],
+    "sign": "HAS RETURNED"
+   },
+   "caption": "The most common line in Chantedink's records. The scribe has had it carved into a stamp."
+  },
+  {
+   "id": "hw-cm-g-mud",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "rain"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "sleep"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sleep"
+     }
+    ]
+   },
+   "caption": "Off-duty soldiers slept in the mud for a season. They now have beds, and fresh complaints."
+  },
+  {
+   "id": "hw-cm-g-bolts-match",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "rocks",
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ],
+    "sign": "50,038"
+   },
+   "caption": "58 of 60 marksdwarves without bolts. 50,038 bolts without marksdwarves. A perfect match, never made."
+  },
+  {
+   "id": "hw-cm-g-bolts-more",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "125,000"
+   },
+   "caption": "The Overseer has ordered more bolts. The floor has asked for a raise."
+  },
+  {
+   "id": "hw-cm-g-baby-quiver",
+   "panel": {
+    "bg": "hall",
+    "props": [],
+    "cast": [
+     {
+      "who": "baby",
+      "pos": "center",
+      "pose": "happy",
+      "think": "Where are my bolts?"
+     }
+    ]
+   },
+   "caption": "Everyone lacking a quiver has been issued one.",
+   "when": [
+    "has_military"
+   ]
+  },
+  {
+   "id": "hw-cm-g-dye-bags",
+   "panel": {
+    "bg": "workshop",
+    "props": [
+     "workshop"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "6,472 bags of dimple dye. 28 empty bags. Flour is now carried by hand."
+  },
+  {
+   "id": "hw-cm-g-amber",
+   "panel": {
+    "bg": "workshop",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "angry"
+     }
+    ],
+    "sign": "AMBER ONLY"
+   },
+   "caption": "Dye orders specified amber only. The 6,472 bags of blue have filed a grievance."
+  },
+  {
+   "id": "hw-cm-g-hair",
+   "panel": {
+    "bg": "workshop",
+    "props": [
+     "workshop"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "angry"
+     }
+    ]
+   },
+   "caption": "Hair thread: spun, measured, and refused by every loom at Chantedink. The barber is under review."
+  },
+  {
+   "id": "hw-cm-g-rested-field",
+   "panel": {
+    "bg": "farm",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ],
+    "sign": "FALLOW"
+   },
+   "caption": "A plot flipped crop to fallow and back 1,500 times. It is now the best-rested field in the mountains."
+  },
+  {
+   "id": "hw-cm-g-records",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "happy"
+     }
+    ],
+    "sign": "60,995 PLANTS"
+   },
+   "caption": "Chantedink's records: 60,995 plants, 19,145 meals, 297 masterpieces, and one well with a reputation."
+  },
+  {
+   "id": "hw-cm-g-fantastic",
+   "panel": {
+    "bg": "depot",
+    "props": [
+     "wagon",
+     "gem"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "happy"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "happy"
+     }
+    ]
+   },
+   "caption": "Caravan arrives 'fantastic.' Previous visits: 'terrible.' Difference: we pay them now."
+  },
+  {
+   "id": "hw-cm-g-six-hours",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "crown"
+    ],
+    "cast": [
+     {
+      "who": "noble",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ]
+   },
+   "caption": "Who shall hold the barony? The whole world waited six hours for an answer."
+  },
+  {
+   "id": "hw-cm-g-wants-nothing",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "crown"
+    ],
+    "cast": [
+     {
+      "who": "noble",
+      "pos": "center",
+      "pose": "happy"
+     }
+    ]
+   },
+   "caption": "The count is now a duke. He was chosen for wanting nothing. He would now like something."
+  },
+  {
+   "id": "hw-cm-g-hammerer",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "noble",
+      "pos": "center",
+      "pose": "angry"
+     }
+    ],
+    "sign": "NO HAMMERER"
+   },
+   "caption": "Hammerer applications are closed. Permanently."
+  },
+  {
+   "id": "hw-cm-g-broker-68",
+   "panel": {
+    "bg": "bedroom",
+    "props": [
+     "bed"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ]
+   },
+   "caption": "A bedridden dwarf was made broker 68 times in one year. His trading record: unbeaten."
+  },
+  {
+   "id": "hw-cm-g-sock-thief",
+   "panel": {
+    "bg": "hall",
+    "props": [
+     "sock"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "angry"
+     }
+    ]
+   },
+   "caption": "Petty crime is no longer pursued. The sock thief is furious."
+  },
+  {
+   "id": "hw-cm-g-stair-42",
+   "panel": {
+    "bg": "mine",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "pick"
+     }
+    ],
+    "sign": "1 OF 42"
+   },
+   "caption": "Deep stair: 1 of 42 to go. It has said this through three winters."
+  },
+  {
+   "id": "hw-cm-g-roof-pair",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "cloud",
+     "sun"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "left",
+      "pose": "sad"
+     },
+     {
+      "who": "dwarf",
+      "pos": "right",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "Two dwarves on the bolt-thrower roof. The stair was built on the top level only. They wave at caravans."
+  },
+  {
+   "id": "hw-cm-g-pause-177",
+   "panel": {
+    "bg": "mine",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sleep"
+     }
+    ],
+    "sign": "0 OF 177"
+   },
+   "caption": "0 of 177 dig jobs being worked. The miners called it a strategic pause."
+  },
+  {
+   "id": "hw-cm-g-deep-144",
+   "panel": {
+    "bg": "cavern",
+    "props": [
+     "sign"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "stand"
+     }
+    ],
+    "sign": "LEVEL 144"
+   },
+   "caption": "Chantedink's deep fort, 144 levels down. Residents describe the gate as 'a rumour.'"
+  },
+  {
+   "id": "hw-cm-g-spring-break",
+   "panel": {
+    "bg": "outside",
+    "props": [
+     "sun",
+     "mug"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "mug"
+     }
+    ]
+   },
+   "caption": "Spring Break ran 28 days, carers included. A care crew now stays behind."
+  },
+  {
+   "id": "hw-cm-g-rewind",
+   "panel": {
+    "bg": "none",
+    "props": [
+     "cloud"
+    ],
+    "cast": [
+     {
+      "who": "dwarf",
+      "pos": "center",
+      "pose": "sad"
+     }
+    ]
+   },
+   "caption": "The world fell over every time it woke. The keeper of the world now wakes an older one instead."
+  }
+ ]
+}

@@ -24,6 +24,9 @@ LORE |= ARC
 # the desks (Health & Waterworks, the War Office, Public Works) and the Overseer's Notebook (desks.json)
 DESK = set("patient wounded_n thirsty_n invaders_n soldiers_n approach dry_n all_n army_n best_n sent_n squad who shop days post "
            "group building job place n".split())
+# the BREAKING NEWS crawl (crawl.json-style section "crawl": {kind: {heads, updates, clear}}; filled by crawlText() in overlay.html)
+CRAWL = set("foe foe_kind invaders_n fallen_n soldiers_n fighter sides squad fort pop season".split())
+CRAWLKINDS = {"beast", "siege", "fight", "brawl", "were"}
 BASE |= LORE; DESK |= BASE; IV |= LORE; BK |= LORE; RUMOR |= LORE; POL |= LORE; OG |= LORE
 # the topic-keyed Society Pages interview (library qa/qa_decks; filled by ivFacts() in overlay.html)
 QA = IV | set("a_prof a_prof_cap pop doing squad milskill trade_level skill_noun trade_title a_trade_title a_trade_title_cap deity2 kin2 child kids kids_cap "
@@ -35,7 +38,7 @@ CONDS = set("has_past_fort at_war no_meat drinks_high drinks_low rain snow clear
             "recent_mood recent_masterpiece recent_strike recent_promotion recent_migrants recent_caravan spring summer autumn winter "
             "peace food_low food_ok food_high drinks_ok has_meat meat_low no_fish has_eggs cats_many herd_big herd_small thread_glut cloth_ok "
             "seeds_many gems_many bars_low bars_many wood_ok caverns deep caravan_here no_caravan_here has_military army_big no_military "
-            "has_tavern has_temple has_library has_hospital has_catacombs has_jail pop_mid young_fort old_fort "
+            "has_tavern has_keepers no_keepers has_temple has_library has_hospital has_catacombs has_jail pop_mid young_fort old_fort "
             "death_week mood_open mood_long artifact_week mood_done migrants_week birth_week masterpiece_week marriage_week beast_week caravan_week".split())
 ARCKEYS = {"mood_done", "death_week", "mood_open", "artifact_week", "beast_week", "birth_week", "marriage_week", "migrants_week", "masterpiece_week", "caravan_week"}
 BG = set("hall mine outside farm tavern depot bedroom workshop cavern none".split())
@@ -99,12 +102,18 @@ def check_panel(p, sid):
 
 
 for k, v in lib.items():
-    allowed = QA if k in ("qa", "qa_decks") else IV if k in ("thoughts", "questions", "answers", "decks", "idle_decks") else BK if k in ("kinds", "scenes") else RUMOR if k in ("rumors", "briefs", "depot_gossip", "pouch", "pouch_heads") else POL if k in ("order_ads", "recruit_ads", "vacancy_ads", "local", "military", "world", "columns") else OG if k in ("stories", "counters", "followups") else DESK if k in ("infirmary", "waroffice", "publicworks", "notebook") else BASE
+    allowed = QA if k in ("qa", "qa_decks") else IV if k in ("thoughts", "questions", "answers", "decks", "idle_decks") else BK if k in ("kinds", "scenes") else RUMOR if k in ("rumors", "briefs", "depot_gossip", "pouch", "pouch_heads") else POL if k in ("order_ads", "recruit_ads", "vacancy_ads", "local", "military", "world", "columns") else OG if k in ("stories", "counters", "followups") else DESK if k in ("infirmary", "waroffice", "publicworks", "notebook") else CRAWL if k == "crawl" else BASE
     walk(v, k, allowed)
 for k in lib.get("followon", {}):
     if k not in ARCKEYS: problems.append(f"followon: unknown storyline {k}")
     for part in ("heads", "bodies"):
         if not lib["followon"][k].get(part): problems.append(f"followon.{k}: no {part}")
+for k, v in lib.get("crawl", {}).items():
+    if k not in CRAWLKINDS: problems.append(f"crawl: unknown kind {k}")
+    for part, lim in (("heads", 80), ("updates", 120), ("clear", 120)):
+        if not v.get(part): problems.append(f"crawl.{k}: no {part}")
+        for e in v.get(part, []):
+            if len(e.get("text", "")) > lim: problems.append(f"crawl.{k}.{part} {e.get('id')}: longer than {lim}")
 for k, v in lib.get("room_blurbs", {}).items():
     if not isinstance(v, list) or not all(isinstance(x, str) and 20 < len(x) < 260 for x in v): problems.append(f"room_blurbs.{k}: bad lines")
     for x in v:
