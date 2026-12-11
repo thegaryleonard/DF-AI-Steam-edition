@@ -67,6 +67,10 @@ probe that shows it, and what "fixed" looks like.
    line, depot trader-flag items 2056 -> ~0; at the next home caravan
    (~234): sold items carry ref ent 13 and leave the map with it, the
    MERCHANT event's goods_value_end, and the arrival line after.
+   Run 122: SWAPPED 16:50 (md5 c8142c96, with runs 117/119); first pass
+   233-08-24 "[trade] Released 2056 of our own items left in the depot";
+   trader-flag items on the map 2056 -> 0. Caravan part waits for the next
+   home caravan (~234).
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
@@ -697,6 +701,9 @@ probe that shows it, and what "fixed" looks like.
   patients -> 17 carers picked. Verify at the next holiday (Harvest Fest,
   ~136 game days after 233-128k): `dfai-holiday status` shows the care
   line and GiveWater/DiagnosePatient jobs get workers while it runs.
+  Run 122: Harvest Fest began ~233-302k with 0 patients (1 earlier in
+  the run), so no care line and nothing to test; waits for a holiday with
+  someone wounded (next: Spring Break 234).
 
 - **The surplus mill ground every dimple cup into dye and ate every bag
   (run 119, system conflict; C++ built md5 cbd3c60b with runs 117/118, NOT
@@ -735,6 +742,10 @@ probe that shows it, and what "fixed" looks like.
   stocked) the dimple plots should drift to thread plants as seeds run
   out. After the swap also check `seed-check.lua`: dimple tiles falling,
   no "Plant seeds: Needs dimple cup spawn" cancels.
+  Run 122: SWAPPED 16:50 (md5 c8142c96). First pass 233-08-24 "stocks:
+  mill order #10096 pinned to GRASS_WHEAT_CAVE: 32150 dye on hand"; mill
+  jobs on dimple cups 1 -> 0, empty bags 4 -> 5. Next: empty bags rising
+  over game months, 0 "Needs empty bag" cancels.
 
 - **df-ai forgot every ore vein after a reload (run 117, system not doing
   its job; owner's Q11 answer "mine and smelt bars if that is needed";
@@ -757,6 +768,10 @@ probe that shows it, and what "fixed" looks like.
   bars > 0 and the held steel order #9651 released. Watch fuel: 102
   charcoal bars, no wood in reach and no coal veins, so the 100-coal gate
   lets only ~2 smelts through (see RALPH Q12).
+  Run 122: SWAPPED 16:50 (md5 c8142c96). Load line 233-08-24 "[Plan]
+  mineral veins after load: 154 kinds in 20303 blocks". Next: dig_vein
+  lines and iron ore boulders > 2. No dig_vein line in the first ~38000
+  ticks after the swap.
 
 - **Metal-bar orders posted jobs with the bars gone (run 115, system not
   doing its job; C++ built md5 2a84560f with runs 113/114, NOT swapped:
