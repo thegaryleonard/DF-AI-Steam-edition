@@ -47,8 +47,53 @@ if not d.open then
     print('IDLE')
   end
 elseif d.selecting_land_holder_position then
-  -- land holder (baron etc.) appointment: not handled yet; leave it for a human
-  print('NEEDS-HUMAN land holder selection: ' .. said())
+  -- land holder (baron etc.) appointment ("Elevate whom?"). Pick a civilian
+  -- adult with no post and no squad, best social skills, fewest item demands
+  -- (a noble's liked items become mandates), least stressed. Scroll them to
+  -- the top of the list, then (next run, once drawn) click their name row;
+  -- one click assigns and the meeting moves on. Verified 2026-12-11 (Barony).
+  local SOCIAL = {'PERSUASION', 'NEGOTIATION', 'LEADERSHIP', 'CONVERSATION',
+    'FLATTERY', 'CONSOLE', 'PACIFY', 'JUDGING_INTENT', 'INTIMIDATION',
+    'COMEDY', 'LYING', 'RECORD_KEEPING', 'APPRAISAL'}
+  local pos = -1
+  for i = 0, #d.land_holder_assigned_hfid - 1 do
+    if d.land_holder_assigned_hfid[i] == -1 then pos = i break end
+  end
+  if pos >= 0 and d.land_holder_selected_pos ~= pos then d.land_holder_selected_pos = pos end
+  local taken = {}
+  for i = 0, #d.land_holder_assigned_hfid - 1 do taken[d.land_holder_assigned_hfid[i]] = true end
+  local bi, bs, bu
+  for i = 0, #d.land_holder_avail_hfid - 1 do
+    local id = d.land_holder_avail_hfid[i]
+    local hf = not taken[id] and df.historical_figure.find(id)
+    local u = hf and df.unit.find(hf.unit_id)
+    if u and not dfhack.units.isDead(u) and dfhack.units.isAdult(u)
+       and u.military.squad_id == -1 and not dfhack.units.getNoblePositions(u) then
+      local s = 0
+      for _, k in ipairs(SOCIAL) do s = s + dfhack.units.getEffectiveSkill(u, df.job_skill[k]) end
+      local soul = u.status.current_soul
+      for _, pr in ipairs(soul and soul.preferences or {}) do
+        if pr.type == df.unitpref_type.LikeItem then s = s - 10 end
+      end
+      s = s - dfhack.units.getStressCategory(u)
+      if not bs or s > bs then bi, bs, bu = i, s, u end
+    end
+  end
+  if not bi then bi = 0 end -- nobody fits: take the first in the list rather than freeze
+  local who = bu and dfhack.df2utf(dfhack.units.getReadableName(bu)) or ('hf ' .. d.land_holder_avail_hfid[bi])
+  -- the name as drawn: DF (CP437) bytes, non-ASCII shows as ' ' in row()
+  local key
+  if bu then
+    key = dfhack.translation.translateName(bu.name, false):gsub('[\128-\255]', ' ') .. ','
+  end
+  if d.scroll_position_land_holder_hf ~= bi then
+    d.scroll_position_land_holder_hf = bi
+    print('LANDHOLDER scrolling to ' .. who .. ' for: ' .. said())
+  elseif key and click_text(key) then
+    print('LANDHOLDER chose ' .. who .. ' for: ' .. said())
+  else
+    print('STUCK land holder selection (' .. who .. ' not on screen): ' .. said())
+  end
 elseif d.taking_requests then
   -- ask for something every time (user: "just request something, anything.
   -- meat is good since were always short"): meat first, then fish and cheese
