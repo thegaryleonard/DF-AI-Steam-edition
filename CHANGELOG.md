@@ -1,5 +1,6 @@
 # Unreleased
 
+- Stream supervisor: a save that crashes the game while it loads is no longer retried forever. After it has crashed the game twice, the supervisor loads the newest older save of the same fort instead and says so (one swap's save crashed the game on every load and took the stream down until it was loaded by hand).
 - A dwarf who ends up inside a locked cistern (for example knocked down the well during a brawl) is let out: df-ai now unlocks the cistern hatch while someone is below and locks it again once they have left. Before, it only ever locked it, and two farmers starved down there.
 - No more tavern keepers by default (new df-ai.json option `tavern_keepers`, false): df-ai fills no keeper post and takes every keeper at the fort off duty. Dwarves still drink from barrels; this is meant to cut the drunk brawls that turned lethal in full-militia forts.
 - Full-militia forts no longer recruit and dismiss the same dwarves every few days: the army is trimmed only when it is clearly over its target, so dismissed dwarves stop walking off with a weapon each round.

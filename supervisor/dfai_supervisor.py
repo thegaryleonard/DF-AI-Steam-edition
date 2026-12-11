@@ -156,6 +156,90 @@ def newest_save():
     return best[1] if best else None
 
 
+# Saves that crashed DF while (or soon after) loading. 2026-12-10 the swap's
+# quicksave crashed DF 3 times ~17 s into the load and the supervisor kept
+# retrying it; an older autosave loaded fine. A save that crashed
+# load_crash_limit times is skipped for the next-newest whole save of the
+# same fort. Keyed by folder + newest-file mtime, so a fresh save in the same
+# slot starts clean.
+LOAD_CRASHES = Path(__file__).parent / "logs" / "load_crashes.json"
+LOAD_STATE = {"save": None, "at": 0.0, "crashed": False}
+
+
+def save_mtime(name):
+    p = Path(CFG["save_dir"]) / name
+    return int(max((f.stat().st_mtime for f in p.iterdir()), default=0))
+
+
+def load_crash_book():
+    try:
+        return json.loads(LOAD_CRASHES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def note_load_crash(save):
+    """DF died while loading `save`, or within load_crash_window_s of it."""
+    try:
+        m = save_mtime(save)
+    except OSError:
+        return
+    book = load_crash_book()
+    e = book.get(save) or {}
+    n = (e.get("n", 0) if e.get("mtime") == m else 0) + 1
+    book[save] = {"mtime": m, "n": n}
+    try:
+        LOAD_CRASHES.parent.mkdir(exist_ok=True)
+        LOAD_CRASHES.write_text(json.dumps(book), encoding="utf-8")
+    except OSError as ex:
+        log(f"could not write {LOAD_CRASHES}: {ex}")
+    log(f"load crash {n} on {save}")
+
+
+def save_site(p):
+    try:
+        return json.loads((p / "df-ai-plan.dat").read_text(encoding="utf-8")).get("site_id")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def pick_save():
+    """The newest save, unless it keeps crashing DF on load: then the newest
+    whole save of the same fort (file count >= 80% of that fort's biggest)
+    that hasn't. Only called while DF is down (never reads a save DF writes)."""
+    newest = newest_save()
+    if not newest:
+        return None
+    book = load_crash_book()
+    limit = CFG.get("load_crash_limit", 2)
+
+    def bad(name):
+        e = book.get(name)
+        try:
+            return bool(e) and e.get("mtime") == save_mtime(name) and e.get("n", 0) >= limit
+        except OSError:
+            return True
+    if not bad(newest):
+        return newest
+    root = Path(CFG["save_dir"])
+    site = save_site(root / newest)
+    cands = []
+    for p in root.iterdir():
+        if not p.is_dir() or p.name in ("current", newest) or p.name.endswith("_tmp") or not any(p.glob("world.*")):
+            continue
+        if site is not None and save_site(p) != site:
+            continue
+        files = [f for f in p.iterdir() if f.is_file()]
+        cands.append((max((f.stat().st_mtime for f in files), default=0), len(files), p.name))
+    if not cands:
+        return newest
+    big = max(c for _, c, _ in cands)
+    for _, c, name in sorted(cands, reverse=True):
+        if c >= 0.8 * big and not bad(name):
+            return name
+    return newest
+
+
 def wait_for(pred, timeout, step=5):
     end = time.time() + timeout
     while time.time() < end:
@@ -287,7 +371,12 @@ def unsupported_df():
 
 def launch_and_load(save=None):
     """Start DF via Steam, load a save, enable df-ai. Returns True on success."""
-    save = save or newest_save()
+    newest = newest_save()
+    save = save or pick_save()
+    LOAD_STATE["crashed"] = False
+    if save and newest and save != newest:
+        notify(f"The newest save ({newest}) crashed the game every time it loaded, so I'm loading the "
+               f"older {save} instead. Play since that save is lost.", ping=True)
     guard_plugin()
     log(f"launching DF, will load {save}")
     os.startfile(f"steam://rungameid/{CFG['steam_app_id']}")
@@ -302,15 +391,44 @@ def launch_and_load(save=None):
     time.sleep(5)
     place_window()
     if not load_save(save):
+        if not df_running():
+            LOAD_STATE["crashed"] = True
+            note_load_crash(save)
         return False
-    st = wait_for(lambda: (s := status()) and s.get("map") and s, CFG["load_timeout_s"], step=10)
+
+    def loaded():
+        if not df_running():
+            return "dead"
+        s = status()
+        return s if s and s.get("map") else None
+    st = wait_for(loaded, CFG["load_timeout_s"], step=10)
+    if st == "dead" or (not st and not df_running()):
+        log(f"DF died while loading {save}")
+        LOAD_STATE["crashed"] = True
+        note_load_crash(save)
+        return False
     if not st:
         log("save did not finish loading")
         return False
     time.sleep(10)
     dfhack("enable", "df-ai")
     log(f"loaded {save}; df-ai enabled")
+    LOAD_STATE.update(save=save, at=time.time())
     return True
+
+
+def relaunch():
+    """launch_and_load(), retried while DF dies during the load, so a save
+    that crashes on load falls back to an older one (pick_save)."""
+    ok = launch_and_load()
+    tries = 1
+    while not ok and LOAD_STATE["crashed"] and tries < CFG.get("load_crash_limit", 2) + 1:
+        tries += 1
+        log(f"DF died during the load; relaunching (try {tries})")
+        if df_running():
+            kill_df()
+        ok = launch_and_load()
+    return ok
 
 
 class Supervisor:
@@ -334,6 +452,10 @@ class Supervisor:
 
     def restart(self, reason):
         now = time.time()
+        if (LOAD_STATE["save"] and now - LOAD_STATE["at"] < CFG.get("load_crash_window_s", 600)
+                and not df_running()):
+            note_load_crash(LOAD_STATE["save"])
+            LOAD_STATE["save"] = None
         # a planned restart (swap-plugin.sh installing a new build) is not a
         # crash: it doesn't count against the hourly limit and pings nobody
         planned = Path(__file__).parent / "logs" / "planned-restart"
@@ -342,7 +464,7 @@ class Supervisor:
             log(f"planned restart ({reason}): relaunching")
             if df_running():
                 kill_df()
-            ok = launch_and_load()
+            ok = relaunch()
             self.last_progress = time.time()
             self.last_tick = None
             self.unresponsive_since = None
@@ -363,7 +485,7 @@ class Supervisor:
         notify(f"{reason}{extra}. Restarting the game...", ping=True)
         if df_running():
             kill_df()
-        ok = launch_and_load()
+        ok = relaunch()
         self.last_progress = time.time()
         self.last_tick = None
         self.unresponsive_since = None
@@ -654,6 +776,7 @@ if __name__ == "__main__":
         install_scripts()
         print("loaded:", load_save(sys.argv[sys.argv.index("--load") + 1]))
     elif "--once" in sys.argv:
-        print("running:", df_running(), "status:", status(), "newest save:", newest_save())
+        print("running:", df_running(), "status:", status(), "newest save:", newest_save(),
+              "would load:", pick_save())
     else:
         Supervisor().run()
