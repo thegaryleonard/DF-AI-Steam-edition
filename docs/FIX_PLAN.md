@@ -772,6 +772,24 @@ probe that shows it, and what "fixed" looks like.
   mineral veins after load: 154 kinds in 20303 blocks". Next: dig_vein
   lines and iron ore boulders > 2. No dig_vein line in the first ~38000
   ticks after the swap.
+  Run 123 (234-01-25, ~5 game months after the swap): still 0 dig_vein
+  lines. Why: df-ai digs a vein only from its OWN stock needs
+  (queue_need_forge -> may_forge_bars, coal/gypsum needs), and `ai report`
+  lists no metal need; the bars are wanted by the owner's standing orders
+  (keep-10 steel armour #9832-9838, pig iron #9829, steel #9830/#9651,
+  copper chain #9790), which df-ai never reads. Live: IRON 0 / STEEL 0 /
+  COPPER 0 free bars; iron ore boulders in reach 2 (limonite), copper ore 0.
+  Changed (C++ stocks_forge.cpp `mine_for_bar_orders`, once a game day after
+  hold_bar_orders): any open order (one-time or repeating) whose recipe
+  needs bars of a metal with none free in reach asks for its ores (steel /
+  alloys: the bar reagents of a reaction making it, 3 steps deep; steel ->
+  iron ores); while < 10 such boulders are in reach and no vein of them is
+  still queued, the nearest vein is marked; logs "stocks: mining X for N
+  order(s) that need Y bars". Plan::vein_queued() added. Built md5
+  80404689, NOT swapped (window after ~22:50). Probe after the swap: the
+  mining line for hematite/magnetite/limonite and a copper ore, Dig jobs on
+  those tiles, iron ore boulders in reach 2 -> 10, then no new vein while
+  >= 10 sit unsmelted (fuel, Q12).
 
 - **Metal-bar orders posted jobs with the bars gone (run 115, system not
   doing its job; C++ built md5 2a84560f with runs 113/114, NOT swapped:

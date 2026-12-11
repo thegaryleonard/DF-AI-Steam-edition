@@ -34,6 +34,8 @@
 #include "df/workquota_frequency_type.h"
 #include "df/items_other_id.h"
 
+REQUIRE_GLOBAL(cur_year);
+REQUIRE_GLOBAL(cur_year_tick);
 REQUIRE_GLOBAL(world);
 
 static bool select_most_abundant_metal(const std::map<int32_t, int32_t> & potential_bars, const std::map<int32_t, int32_t> & actual_bars, int32_t & chosen_type)
@@ -822,6 +824,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     }
 
     hold_bar_orders(out, fg);
+    mine_for_bar_orders(out, fg);
 }
 
 // The metal bars an order's own recipe names: each BAR reagent of a
@@ -964,6 +967,126 @@ void Stocks::hold_bar_orders(color_ostream & out, uint16_t fg)
     }
     if (released)
         ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need metal bars: free bars in reach again", released));
+}
+
+// Ore for the bars open orders wait on (owner, RALPH Q11: "mine and smelt
+// bars if that is needed. via manager orders is best"). df-ai mines a vein
+// only when one of its OWN stock needs reaches may_forge_bars; the player's
+// standing orders (keep-10 steel armour, copper chain) never do, so at
+// Chantedink 233-234 eleven steel/iron/copper orders waited on 0 bars with
+// 2 iron ore and 0 copper ore boulders in reach while thousands of vein tiles
+// sat in the rock, and no vein was dug for a game year after the vein list
+// came back on load. Once a game day: every open order (one-time or
+// repeating) whose recipe needs bars of a metal with none free in reach asks
+// for that metal's ore (an alloy or steel: the bar reagents of a reaction
+// that makes it, up to 3 steps down); while fewer than 10 boulders of those
+// ores are free in reach and no vein of them is still being dug, the nearest
+// vein of the first ore the map has is marked. Smelting stays with the
+// orders (they smelt from the boulders).
+static void ores_for_metal(Stocks & st, int32_t metal, int depth, std::set<int32_t> & seen, std::vector<int32_t> & ores)
+{
+    if (depth > 3 || !seen.insert(metal).second)
+        return;
+    if (metal >= 0 && size_t(metal) < st.simple_metal_ores.size() && !st.simple_metal_ores.at(metal).empty())
+    {
+        for (auto o : st.simple_metal_ores.at(metal))
+            ores.push_back(o);
+        return;
+    }
+    for (auto r : world->raws.reactions.reactions)
+    {
+        bool makes = false;
+        for (auto rp : r->products)
+        {
+            auto rpi = virtual_cast<df::reaction_product_itemst>(rp);
+            if (rpi && rpi->item_type == item_type::BAR && rpi->mat_type == 0 && rpi->mat_index == metal)
+            {
+                makes = true;
+                break;
+            }
+        }
+        if (!makes)
+            continue;
+        for (auto rr : r->reagents)
+        {
+            auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (ri && ri->item_type == item_type::BAR && ri->mat_type == 0 && ri->mat_index != -1)
+                ores_for_metal(st, ri->mat_index, depth + 1, seen, ores);
+        }
+    }
+}
+
+void Stocks::mine_for_bar_orders(color_ostream & out, uint16_t fg)
+{
+    if (!ai.plan.should_search_for_metal || ai.plan.map_veins.empty())
+        return;
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_mine_for_orders)
+        return;
+    last_mine_for_orders = day;
+
+    auto in_reach = [fg](df::item *i) -> bool
+    {
+        return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
+    };
+    std::map<int32_t, int32_t> usable;
+    for (auto i : world->items.other[items_other_id::BAR])
+    {
+        if (i->getMaterial() == 0 && is_item_free(i) && in_reach(i))
+            usable[i->getMaterialIndex()] += i->getStackSize();
+    }
+    std::map<int32_t, int32_t> short_metals; // metal -> orders waiting on it
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || (mo->frequency == workquota_frequency_type::OneTime && mo->amount_left <= 0))
+            continue;
+        for (auto m : order_bar_metals(mo))
+        {
+            if (usable[m] <= 0)
+                short_metals[m]++;
+        }
+    }
+    if (short_metals.empty())
+        return;
+
+    std::map<int32_t, int32_t> boulders;
+    for (auto i : world->items.other[items_other_id::BOULDER])
+    {
+        if (i->getMaterial() == 0 && is_metal_ore(i) && is_item_free(i) && in_reach(i))
+            boulders[i->getMaterialIndex()]++;
+    }
+
+    for (auto & sm : short_metals)
+    {
+        std::set<int32_t> seen;
+        std::vector<int32_t> ores;
+        ores_for_metal(*this, sm.first, 0, seen, ores);
+        if (ores.empty())
+            continue;
+        int32_t have = 0;
+        bool digging = false;
+        for (auto o : ores)
+        {
+            have += boulders[o];
+            if (ai.plan.vein_queued(o))
+                digging = true;
+        }
+        if (digging || have >= 10)
+            continue;
+        for (auto o : ores)
+        {
+            if (!ai.plan.map_veins.count(o))
+                continue;
+            size_t before = ai.plan.map_veins.at(o).size();
+            int32_t got = ai.plan.dig_vein(out, o, 10 - have);
+            size_t after = ai.plan.map_veins.count(o) ? ai.plan.map_veins.at(o).size() : 0;
+            if (after < before)
+            {
+                ai.debug(out, stl_sprintf("stocks: mining %s for %d order(s) that need %s bars: %d boulder(s) of its ores in reach, ~%d expected from the vein", MaterialInfo(0, o).toString().c_str(), sm.second, MaterialInfo(0, sm.first).toString().c_str(), have, got));
+                break;
+            }
+        }
+    }
 }
 
 // smelt metal ores

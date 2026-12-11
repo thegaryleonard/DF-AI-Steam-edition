@@ -88,6 +88,13 @@ private:
     size_t trycistern_count;
     std::map<int32_t, std::vector<std::pair<df::coord, df::tile_dig_designation>>> map_vein_queue;
     std::set<df::coord> dug_veins;
+public:
+    bool vein_queued(int32_t mat) const
+    {
+        auto it = map_vein_queue.find(mat);
+        return it != map_vein_queue.end() && !it->second.empty();
+    }
+private:
     int32_t noblesuite;
     int16_t cavern_max_level;
     int32_t last_idle_year;
