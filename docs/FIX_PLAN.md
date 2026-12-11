@@ -7,23 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-33. **Two planters starved inside the sealed, drained well cistern (run
-   125, fort harm, cause not found; likely ours).** Chantedink 234:
-   Rimtar Ralikthag (Planter) HUNGER at 29,31,163 (234-06-20, t191257)
-   and Likot Stukosmostib (Planter) HUNGER at 20,32,163 (234-11-19,
-   t358380): both on the floor of the drained cistern (18..30,30..32,
-   163..165, 2/7), the sealed pocket where the 77 dogs live, under hatch
-   13154 (17,31,166), which reads closed AND forbidden. A forbidden hatch
-   over a dwarf below is a trap: suspects plan_cistern's hatch lock (runs
-   25/98: locks only while no person is below; does its test see a dwarf
-   on the cistern floor, or only the stair column?), the yearly unforbid
-   (lets them in, then the lock shuts them in), a fall through a well
-   (wells 16553/17433 at 28,31 stand over this cistern). Next: gamelog
-   lines for both names before death (last jobs, "Dangerous terrain"),
-   replicate the lock's below-test on 20,32,163, and list every way in
-   (hatch, wells, ramps). Fixed = no dwarf can end up below a locked
-   hatch (lock opens when one is below), 0 HUNGER deaths in the cistern.
-
 34. **Owner Q12 answer: "mine up some coal and such, keep digging, it's
    there somewhere" (run 125, queued).** Smelting waits on fuel (100-coal
    gate, 102 charcoal, no wood). Extend run 123's mine_for_bar_orders to
@@ -732,6 +715,56 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Citizens shut in the drained well cistern starved (was Open 33; run
+  126, system not doing its job, C++ built md5 7064792e with runs
+  123-125, NOT swapped; window ~22:50).** Chantedink 234: Rimtar
+  (29,31,163, died 06-20) and Likot (20,32,163, 11-19) starved on the
+  cistern floor (walk group = exactly the 42-tile cistern box 17..30,
+  30..32, 163..165, nothing else). Run 126 found a THIRD live: Besmar
+  (Farmer) standing at the stair foot 17,31,165 under hatch 13154,
+  hunger_timer 430970 (~a year), HuntVermin. Entry was NOT the hatch: no
+  "locked the hatch" line in this fort's df-ai.log ever (the hatch was
+  never unlocked), and all three were in the 234-02 brawl in the well
+  room right above (gamelog: "Interrupted by a farmer", "I was
+  attacked", then "Give food: No food available" within ~2000 lines);
+  the open well hole 28,31,166 drops 3 z into the cistern and Rimtar lay
+  under it. So: knocked/fell down the well, then the lock (which only
+  ever LOCKS, skipping a hatch already forbidden) kept them in. Fix
+  (plan_cistern.cpp): the lock pass now unlocks the hatch while a person
+  is below ("cistern: unlocked the hatch ... someone is shut in below")
+  and re-locks once nobody is. Live, same rule by hand at 235-85944:
+  hatch unforbidden -> Besmar left within ~650 ticks (group 164 -> 1),
+  ate, hunger 432405 -> 33726 by 91100. Probe after the swap: the
+  re-lock line once nobody is below (hatch 13154 forbidden again), and
+  at the next person below, the unlock line + them leaving. Seen after
+  the hand unlock: a rush in, ~20 DumpItem jobs for stray dog skeletons
+  (dump_rotten skipped them while the pocket was cut off), drink
+  deliveries and a pot haul; 6 people below at 92k, 2 at 94649, 0 deaths,
+  cistern 2/7 and can't refill (item 24), so the hatch stays open until
+  the last one leaves (old plugin re-locks then: check its lock line).
+  Risk for other forts: the refill path (monitor_cistern opening the
+  inlet) does not check for people below; look at it if a cistern that
+  CAN refill ever gets this unlock. Open idea
+  (not built): keep brawlers from falling down wells (a grate/floor bars
+  under a well isn't possible; maybe bars around the well tile).
+  Old notes:
+  33. **Two planters starved inside the sealed, drained well cistern (run
+     125, fort harm, cause not found; likely ours).** Chantedink 234:
+     Rimtar Ralikthag (Planter) HUNGER at 29,31,163 (234-06-20, t191257)
+     and Likot Stukosmostib (Planter) HUNGER at 20,32,163 (234-11-19,
+     t358380): both on the floor of the drained cistern (18..30,30..32,
+     163..165, 2/7), the sealed pocket where the 77 dogs live, under hatch
+     13154 (17,31,166), which reads closed AND forbidden. A forbidden hatch
+     over a dwarf below is a trap: suspects plan_cistern's hatch lock (runs
+     25/98: locks only while no person is below; does its test see a dwarf
+     on the cistern floor, or only the stair column?), the yearly unforbid
+     (lets them in, then the lock shuts them in), a fall through a well
+     (wells 16553/17433 at 28,31 stand over this cistern). Next: gamelog
+     lines for both names before death (last jobs, "Dangerous terrain"),
+     replicate the lock's below-test on 20,32,163, and list every way in
+     (hatch, wells, ramps). Fixed = no dwarf can end up below a locked
+     hatch (lock opens when one is below), 0 HUNGER deaths in the cistern.
+
 - **No tavern keepers (owner Q13 answer "B turn off tavern keepers";
   run 125, C++ built md5 4e504de9 with runs 123/124, NOT swapped: window
   ~22:50).** Chantedink 234 had 6 TAVERN_KEEPER posts filled over 3
@@ -748,6 +781,10 @@ probe that shows it, and what "fixed" looks like.
   then the outcome: own-civ SUFFOCATE/brawl deaths at the next early-Slate
   (235-02) vs 11 (233) and 22 (234), and inebriated citizens (94 of 149
   at 234-206k).
+  Run 126 (235-76630, early Felsite, so 235's Slate is past): 0 own-civ
+  deaths in 235 (vs 11 / 22 in Slate 233 / 234), 171 citizens; 4 keeper
+  posts filled (old plugin still refills). Encouraging, not yet the new
+  code's doing: judge again after the swap and at 236-Slate.
 
 - **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
   swapped).** Chantedink 234-01-20..02-23: the same least-skilled dwarves

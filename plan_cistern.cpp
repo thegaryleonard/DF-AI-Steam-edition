@@ -273,7 +273,12 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
     // room) leads into deep water: dwarves who walk down it while the level
     // is low drown when the inlet refills it (Chantedink 186: two dwarves
     // drowned on that stair, under an unlocked hatch). Lock the well room's
-    // and the cistern's hatches, only while closed and nobody is below.
+    // and the cistern's hatches, only while closed and nobody is below, and
+    // UNLOCK them while a person is below: people end up in a drained
+    // cistern without passing the hatch (Chantedink 234: three farmers
+    // brawling in the well room above fell down the well hole; two starved
+    // behind the locked hatch, the third waited at the stair foot with a
+    // year's hunger until the hatch was opened).
     if (m_c_cistern && m_c_cistern->channeled)
     {
         std::vector<room *> rs{m_c_cistern};
@@ -286,8 +291,7 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
                 if (f->type != layout_type::hatch || f->bld_id == -1)
                     continue;
                 auto hatch = virtual_cast<df::building_hatchst>(df::building::find(f->bld_id));
-                if (!hatch || hatch->door_flags.bits.forbidden || !hatch->door_flags.bits.closed ||
-                    hatch->getBuildStage() < hatch->getMaxBuildStage())
+                if (!hatch || hatch->getBuildStage() < hatch->getMaxBuildStage())
                     continue;
                 df::coord hp(hatch->x1, hatch->y1, hatch->z);
                 bool below = false;
@@ -315,6 +319,15 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
                     }
                 }
                 if (below)
+                {
+                    if (hatch->door_flags.bits.forbidden)
+                    {
+                        hatch->door_flags.bits.forbidden = 0;
+                        ai.debug(out, stl_sprintf("cistern: unlocked the hatch over the cistern stair at (%d, %d, %d): someone is shut in below", hp.x, hp.y, hp.z));
+                    }
+                    continue;
+                }
+                if (hatch->door_flags.bits.forbidden || !hatch->door_flags.bits.closed)
                     continue;
                 hatch->door_flags.bits.forbidden = 1;
                 ai.debug(out, stl_sprintf("cistern: locked the hatch over the cistern stair at (%d, %d, %d): the cistern holds water", hp.x, hp.y, hp.z));
