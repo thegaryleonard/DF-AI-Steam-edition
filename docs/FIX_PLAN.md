@@ -17,6 +17,25 @@ probe that shows it, and what "fixed" looks like.
    a drunk brawl, a vampire?) and whether a system of ours put the crowd
    there (deep camp tavern, holiday parties, hospital steering); count
    suffocations by wound (throat/lung) and the first attacker's name.
+   Run 124: it happened AGAIN, bigger: 234-02-12..02-22 (ticks
+   46950-58990) 22 dead (19 SUFFOCATE, 2 STRUCK_DOWN/BLEED, 1 DROWN), plus
+   1 SUFFOCATE at 115730 and 1 HUNGER at 191257: 24 own-civ deaths in 234,
+   citizens 175 -> 149. Bodies in MeetingHall zones at z77 (deep fort),
+   z166-173 (main fort) and down the 16,20 stairwell; killers are
+   planters, tavern keepers, performers, a weaver: dwarf on dwarf,
+   civ 13. NOT the civilian alert: none of the 19 spots is in the Safety
+   burrow and the 233 brawl (02-09..02-14) fell between alerts. NOT stress:
+   7 of 149 at 25k+ now. What fits: drunk tavern brawls (wiki Tavern,
+   "Alcohol problems": drunk dwarves brawl, friends and family join,
+   trained soldiers escalate them; tavern keepers over-serve): 94 of 149
+   citizens inebriated at 234-206k, 133 of 149 are soldiers (full_militia)
+   with wrestling training (suffocation = chokes), and 9 of the 16
+   civilians still hold a weapon (dismissed soldiers; see Waiting
+   "recruit/dismiss churn"). Same month both years (Slate 9-22): unknown.
+   Next: what's yearly in early Slate (training rotation month, a
+   brewing burst, the yearly unforbid); count inebriation by
+   soldier/civilian and by tavern keeper service; a generic brake is the
+   owner's call (fewer tavern keepers/mugs? -> Q13).
 
 31. **Home caravans arrive with "trade sentiments are terrible" every visit
    (run 112, system not doing its job, NEW, top).** Chantedink gamelog: 30
@@ -685,6 +704,20 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
+  swapped).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
+  (Minkot 6x, Doren, Urist, Ilral, Erib) were recruited, then dismissed
+  hours or days later ("army of 158 is over its 154 best fighters", 10
+  dismiss lines in a game month), each time given a weapon that then
+  stayed in their hands (36 "gave iron war hammer" to one dwarf; 9 of 16
+  civilians wield a weapon). full_militia's target moves by 1-6 between
+  passes; drafting up to it and dismissing down to it flips the same
+  dwarves. Changed (population_military.cpp): dismiss only when over the
+  target by max(6, 4% of citizens); drafting unchanged. Built md5 see
+  runs.md, waits for the swap window (~22:50). Verify: "over its ... best
+  fighters" lines per game month ~10 -> 0-1, and no name both recruited
+  and dismissed twice in a month.
 
 - **Holidays parked the wounded's carers (run 121, system conflict, Lua,
   DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared

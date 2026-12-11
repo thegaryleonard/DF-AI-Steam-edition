@@ -2466,7 +2466,14 @@ void Population::update_military(color_ostream & out)
             auto mid = draft_pool.begin() + std::min(target - citizen_military, draft_pool.size());
             want_draft.insert(want_draft.end(), draft_pool.begin(), mid);
         }
-        else if (citizen_military > target && !under_attack && !battle_mode && !soldiers.empty())
+        // Hysteresis: the target moves by a few every pass (draft pool and
+        // tool crew shift with alerts, holidays and labor changes), and
+        // drafting up to it then dismissing down to it flipped the same
+        // least-skilled dwarves in and out of squads every few game days
+        // (Chantedink 234: Minkot recruited and dismissed 6 times in a game
+        // month), each time handing out and dropping a weapon. Draft up to
+        // the target, but dismiss only when the army is over it by a band.
+        else if (citizen_military > target + std::max<size_t>(6, citizen.size() * 4 / 100) && !under_attack && !battle_mode && !soldiers.empty())
         {
             std::sort(soldiers.begin(), soldiers.end(), [&](df::unit *a, df::unit *b) { return combat(a) < combat(b); });
             auto mid = soldiers.begin() + std::min(std::min(citizen_military - target, soldiers.size()), size_t(4));

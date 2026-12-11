@@ -46,6 +46,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   caravans for wood/charcoal, or (d) leave it? Meanwhile (d).
   Answer:
 
+- **Q13** Drunk brawls killed 11 dwarves last spring and 22 this spring
+  (choked in the taverns and meeting halls, mid-spring both years). About
+  two in three dwarves are drunk at any moment, and almost everyone is a
+  trained soldier, so a punch-up turns lethal. Should I: (a) leave taverns
+  as they are, (b) take the tavern keepers off duty so nobody serves
+  extra drinks in mugs (dwarves still drink from barrels), (c) cap how
+  many dwarves are in the militia so fewer brawlers are trained
+  fighters, or (d) something else? Meanwhile (a), and I keep digging
+  into why it happens in the same month every year.
+  Answer:
+
 ### Answered
 
 - **Q11** (your keep-10 wood and steel orders have no input check: add

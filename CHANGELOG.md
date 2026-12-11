@@ -1,5 +1,6 @@
 # Unreleased
 
+- Full-militia forts no longer recruit and dismiss the same dwarves every few days: the army is trimmed only when it is clearly over its target, so dismissed dwarves stop walking off with a weapon each round.
 - df-ai now mines ore for the player's own manager orders: when an order (one-time or repeating) waits on metal bars with none free, it marks a vein of that metal's ore (steel and alloys: the ores of their ingredients) until 10 boulders are on hand.
 
 - Holidays: dwarves who give water and food, carry the wounded and doctor them keep those jobs while anyone lies wounded (a 28-day holiday had left 14 patients with nobody to bring them water).
