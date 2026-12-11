@@ -1,5 +1,6 @@
 # Unreleased
 
+- The cistern's stair hatch is now locked and unlocked by df-ai even when the plan puts the stair in its own small corridor room beside the well room (the generic01 well layout). Before, df-ai only looked at hatches inside the cistern and the well room, so that hatch was never locked while the cistern held water, and never opened for a dwarf who had fallen in.
 - df-ai now mines bituminous coal or lignite for manager orders that wait on fuel: when an order is held until the fort has N coal bars and it has fewer, the nearest coal vein is marked until 10 boulders of it are on hand (they are turned into coke). Before, df-ai dug coal only for its own small fuel need, so the player's smelt orders could stop for good with thousands of coal tiles in the rock.
 - Stream supervisor: after three restarts in an hour it now holds further restarts until the hour is up and keeps watching the game (saves, helper pages, diplomats), instead of shutting itself down. When the game is stuck on a diplomat meeting only a human can answer, it waits and pings rather than reloading a save, since the same meeting would just come back (a baron meeting once caused five reloads and then seven unwatched hours).
 

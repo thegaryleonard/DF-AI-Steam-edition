@@ -13,6 +13,8 @@
 #include "df/caste_raw.h"
 #include "df/creature_raw.h"
 #include "df/building_hatchst.h"
+
+#include <algorithm>
 #include "df/building_trapst.h"
 #include "df/general_ref_building_holderst.h"
 #include "df/general_ref_building_triggertargetst.h"
@@ -281,11 +283,27 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
     // year's hunger until the hatch was opened).
     if (m_c_cistern && m_c_cistern->channeled)
     {
+        // The stair down can also be its own little corridor room on the
+        // well room's access path (generic01_well: a 1-tile corridor holding
+        // the hatch), which this pass never looked at: Chantedink's cistern
+        // hatch was never locked nor unlocked by df-ai in 50 game years.
+        // Rooms on the cistern's and the well room's access paths count too,
+        // for a hatch sitting right on top of the cistern's edge.
         std::vector<room *> rs{m_c_cistern};
         if (m_c_cistern->workshop)
             rs.push_back(m_c_cistern->workshop);
-        for (auto rr : rs)
+        const size_t own = rs.size();
+        for (size_t i = 0; i < own; i++)
         {
+            for (auto ar : rs[i]->accesspath)
+            {
+                if (ar && std::find(rs.begin(), rs.end(), ar) == rs.end())
+                    rs.push_back(ar);
+            }
+        }
+        for (size_t ri = 0; ri < rs.size(); ri++)
+        {
+            room *rr = rs[ri];
             for (auto f : rr->layout)
             {
                 if (f->type != layout_type::hatch || f->bld_id == -1)
@@ -294,6 +312,10 @@ void Plan::monitor_cistern(color_ostream & out, std::ostream & reason)
                 if (!hatch || hatch->getBuildStage() < hatch->getMaxBuildStage())
                     continue;
                 df::coord hp(hatch->x1, hatch->y1, hatch->z);
+                if (ri >= own && !(hp.z == m_c_cistern->max.z + 1 &&
+                    m_c_cistern->min.x - 1 <= hp.x && hp.x <= m_c_cistern->max.x + 1 &&
+                    m_c_cistern->min.y - 1 <= hp.y && hp.y <= m_c_cistern->max.y + 1))
+                    continue;
                 bool below = false;
                 for (auto u : world->units.active)
                 {

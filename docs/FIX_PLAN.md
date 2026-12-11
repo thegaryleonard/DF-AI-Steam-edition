@@ -722,6 +722,22 @@ probe that shows it, and what "fixed" looks like.
   CAN refill ever gets this unlock. Open idea
   (not built): keep brawlers from falling down wells (a grate/floor bars
   under a well isn't possible; maybe bars around the well tile).
+  Run 131 (236-361k, ~8 game months after the swap): NO lock/unlock line
+  yet, hatch 13154 closed and NOT forbidden (since run 126's hand unlock),
+  0 citizens below. Cause: 13154 is not in the cistern's or the well
+  room's layout: generic01_well puts the stair hatch in its own 1-tile
+  corridor room (plan room 877 at 17,31,166, on the well room's
+  accesspath), and monitor_cistern only read hatches of the cistern and
+  its workshop, so df-ai never locked or unlocked it in this fort (that is
+  also why run 126 found no lock line ever). Fixed (plan_cistern.cpp):
+  the pass also takes hatches of rooms on the cistern's and the well
+  room's accesspaths when the hatch sits at the cistern's max z + 1
+  within 1 tile of its x/y box (checked against the saved plan: only
+  13154 qualifies; the tap hatch 16541 is not on those paths). Built md5
+  797f54c6 (dll-keep/r131, includes run 130's coal change), NOT swapped:
+  window after ~16:30. Probe after the swap: "cistern: locked the hatch
+  over the cistern stair at (17, 31, 166)" within a game day while nobody
+  is below, hatch forbidden; later an unlock line if anyone falls in.
   Old notes:
   33. **Two planters starved inside the sealed, drained well cistern (run
      125, fort harm, cause not found; likely ours).** Chantedink 234:
@@ -768,23 +784,6 @@ probe that shows it, and what "fixed" looks like.
   Run 130 (236-222k, ~4 game months after the swap): 0 TAVERN_KEEPER posts
   filled at the site, the took-off line logged once only. Keeper part
   CONFIRMED; the brawl outcome waits for 237-Slate.
-
-- **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
-  swapped; run 129: SWAPPED 10:27, md5 d3cb06da).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
-  (Minkot 6x, Doren, Urist, Ilral, Erib) were recruited, then dismissed
-  hours or days later ("army of 158 is over its 154 best fighters", 10
-  dismiss lines in a game month), each time given a weapon that then
-  stayed in their hands (36 "gave iron war hammer" to one dwarf; 9 of 16
-  civilians wield a weapon). full_militia's target moves by 1-6 between
-  passes; drafting up to it and dismissing down to it flips the same
-  dwarves. Changed (population_military.cpp): dismiss only when over the
-  target by max(6, 4% of citizens); drafting unchanged. Built md5 see
-  runs.md, waits for the swap window (~22:50). Verify: "over its ... best
-  fighters" lines per game month ~10 -> 0-1, and no name both recruited
-  and dismissed twice in a month.
-  Run 130: 0 "over its ... best fighters" lines in 236-03-16..07-17 (~4
-  game months after the swap; ~10 a game month before), 2 recruit lines.
-  Looks fixed; close after one more quiet read.
 
 - **Holidays parked the wounded's carers (run 121, system conflict, Lua,
   DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared
@@ -1530,6 +1529,26 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
+  swapped; run 129: SWAPPED 10:27, md5 d3cb06da).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
+  (Minkot 6x, Doren, Urist, Ilral, Erib) were recruited, then dismissed
+  hours or days later ("army of 158 is over its 154 best fighters", 10
+  dismiss lines in a game month), each time given a weapon that then
+  stayed in their hands (36 "gave iron war hammer" to one dwarf; 9 of 16
+  civilians wield a weapon). full_militia's target moves by 1-6 between
+  passes; drafting up to it and dismissing down to it flips the same
+  dwarves. Changed (population_military.cpp): dismiss only when over the
+  target by max(6, 4% of citizens); drafting unchanged. Built md5 see
+  runs.md, waits for the swap window (~22:50). Verify: "over its ... best
+  fighters" lines per game month ~10 -> 0-1, and no name both recruited
+  and dismissed twice in a month.
+  Run 130: 0 "over its ... best fighters" lines in 236-03-16..07-17 (~4
+  game months after the swap; ~10 a game month before), 2 recruit lines.
+  Looks fixed; close after one more quiet read.
+  Run 131 (236-11-23, ~8 game months after the swap): still 0 "over its
+  ... best fighters" lines since the swap (last one 235-04-01).
+  CONFIRMED -> Done.
 
 - **Home caravans arrived "trade sentiments are terrible" every visit (was
   Open 31, runs 112-118 -> swap run 122 -> run 130):** every MERCHANT event
