@@ -434,6 +434,9 @@ def relaunch():
 class Supervisor:
     def __init__(self):
         self.restarts = []
+        self.restart_held = False      # hit max_restarts_per_hour: waiting, not exiting
+        self.needs_human_at = 0        # last time dfai-diplomacy said NEEDS-HUMAN/STUCK
+        self.human_wait_alerted = False
         self.last_tick = None          # (year, tick)
         self.last_progress = time.time()
         self.popups_closed_at = None
@@ -475,9 +478,21 @@ class Supervisor:
             return
         self.restarts = [t for t in self.restarts if now - t < 3600]
         if len(self.restarts) >= CFG["max_restarts_per_hour"]:
-            notify(f"{reason}. Already restarted {len(self.restarts)} times this hour, so I'm "
-                   "stopping auto-restarts until a human looks.", ping=True)
-            raise SystemExit(2)
+            # hold restarts until the oldest one leaves the hour window, but
+            # keep running (quicksaves, helpers, diplomacy, crash watch): on
+            # 2026-12-11 an exit here left the fort unwatched for 7 hours
+            until = min(self.restarts) + 3600
+            if not self.restart_held:
+                self.restart_held = True
+                notify(f"{reason}. Already restarted {len(self.restarts)} times this hour, so I'm "
+                       f"holding restarts until {datetime.fromtimestamp(until):%H:%M} "
+                       "(still watching the game).", ping=True)
+            elif now - getattr(self, "held_logged", 0) > 600:
+                log(f"restart held until {datetime.fromtimestamp(until):%H:%M}: {reason}")
+            if now - getattr(self, "held_logged", 0) > 600:
+                self.held_logged = now
+            return
+        self.restart_held = False
         self.restarts.append(now)
         new_logs = self.crashlogs() - self.seen_crashlogs
         self.seen_crashlogs |= new_logs
@@ -491,9 +506,8 @@ class Supervisor:
         self.unresponsive_since = None
         self.paused_since = None
         notify("Back up and df-ai is running again." if ok else
-               "Restart FAILED; the game needs a human.", ping=not ok)
-        if not ok:
-            raise SystemExit(3)
+               "Restart FAILED; the game needs a human (I keep watching and retry within the hourly limit).",
+               ping=not ok)
 
     def check_save(self):
         """A finished save is a whole folder. 2026-12-01: the 00:30 save stuck as
@@ -558,6 +572,7 @@ class Supervisor:
                 return
             log(f"diplomacy: {out[:300]}")
             if out.startswith("NEEDS-HUMAN") or out.startswith("STUCK"):
+                self.needs_human_at = time.time()
                 if not getattr(self, "dip_alerted", False):
                     notify(f"a diplomat meeting needs a human: {out[:200]}", ping=True)
                     self.dip_alerted = True
@@ -701,6 +716,7 @@ class Supervisor:
             self.last_tick = cur
             self.last_progress = now
             self.popups_closed_at = None
+            self.human_wait_alerted = False
         if st.get("paused"):
             self.last_progress = now   # paused isn't frozen
             self.paused_since = self.paused_since or now
@@ -718,6 +734,15 @@ class Supervisor:
                     out = dfhack("lua", CLOSE_POPUPS_LUA) or ""
                     self.popups_closed_at = now
                     log(f"frozen {int(stalled)}s on {st.get('focus')}, popups={st.get('popups')}: {out.strip()}")
+                elif now - self.needs_human_at < 120:
+                    # a reload brings the same meeting straight back (2026-12-11:
+                    # 5 reloads, each losing play, then the restart cap): wait
+                    if not self.human_wait_alerted:
+                        self.human_wait_alerted = True
+                        notify(f"the game is waiting on a screen only a human can answer ({st.get('focus')}); "
+                               "not reloading, since the same meeting would come back. Answer it in the game.",
+                               ping=True)
+                        log(f"frozen on a needs-human screen ({st.get('focus')}): waiting, no restart")
                 elif now - self.popups_closed_at > 2 * CFG["freeze_s"]:
                     self.restart(f"game clock frozen for {int(stalled)}s on screen {st.get('focus')}")
                     return
@@ -736,7 +761,8 @@ class Supervisor:
             except Exception as e:
                 log(f"poi refresh failed: {e!r}")
 
-        if now - self.last_quicksave > CFG["quicksave_every_s"] and not st.get("paused"):
+        if (now - self.last_quicksave > CFG["quicksave_every_s"] and not st.get("paused")
+                and now - self.last_progress < CFG["freeze_s"]):
             self.last_quicksave = now
             self.save_checked = False
             out = (dfhack("quicksave", timeout=120) or "").strip()

@@ -7,8 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-36. **The supervisor quits for good after 3 restarts in an hour, leaving the fort unwatched (run 128, system not doing its job; supervisor).** 2026-12-11 00:16-02:07 a land holder (baron) meeting froze the game on dwarfmode/Diplomacy/ElevateLandHolder (dfai-diplomacy answered "NEEDS-HUMAN"); the supervisor's freeze path killed DF and reloaded an autosave 5 times (00:25, 00:48, 01:08, 01:29, 01:48; each reload threw away play and the meeting came straight back), then hit max_restarts_per_hour and `raise SystemExit(2)`. From 02:07 to 09:18 no supervisor ran: no quicksaves (newest save stayed 01:51 while the game played 08:19-09:18 after the owner's 08:16 session answered the meeting, commit 649bc4c), no helper keeper, no diplomacy, no crash recovery. Run 128 restarted it via dfai-supervisor-restart. Fix (generic): on the cap, stop RESTARTING but keep running (quicksaves while the clock moves, helpers, diplomacy, ping once), and retry restarts after the hour window; and a freeze on a known "needs a human" screen should ping and wait rather than reload (a reload can't answer a meeting). Needs care: the cap exists so a crash loop doesn't thrash; keep it.
-
 34. **Owner Q12 answer: "mine up some coal and such, keep digging, it's
    there somewhere" (run 125, queued).** Smelting waits on fuel (100-coal
    gate, 102 charcoal, no wood). Extend run 123's mine_for_bar_orders to
@@ -717,12 +715,15 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The supervisor no longer quits at the restart cap; waits on needs-human screens (was Open 36; run 129, supervisor, deployed 10:29, md5 800536f4).** **The supervisor quits for good after 3 restarts in an hour, leaving the fort unwatched (run 128, system not doing its job; supervisor).** 2026-12-11 00:16-02:07 a land holder (baron) meeting froze the game on dwarfmode/Diplomacy/ElevateLandHolder (dfai-diplomacy answered "NEEDS-HUMAN"); the supervisor's freeze path killed DF and reloaded an autosave 5 times (00:25, 00:48, 01:08, 01:29, 01:48; each reload threw away play and the meeting came straight back), then hit max_restarts_per_hour and `raise SystemExit(2)`. From 02:07 to 09:18 no supervisor ran: no quicksaves (newest save stayed 01:51 while the game played 08:19-09:18 after the owner's 08:16 session answered the meeting, commit 649bc4c), no helper keeper, no diplomacy, no crash recovery. Run 128 restarted it via dfai-supervisor-restart. Fix (generic): on the cap, stop RESTARTING but keep running (quicksaves while the clock moves, helpers, diplomacy, ping once), and retry restarts after the hour window; and a freeze on a known "needs a human" screen should ping and wait rather than reload (a reload can't answer a meeting). Needs care: the cap exists so a crash loop doesn't thrash; keep it.
+  Run 129: changed (dfai_supervisor.py): at max_restarts_per_hour `restart()` returns instead of `SystemExit(2)`: one ping "holding restarts until HH:MM (still watching the game)", a log line every 10 min, and the next restart goes through once the oldest leaves the hour window; a failed relaunch no longer exits either. While the clock is frozen and dfai-diplomacy said NEEDS-HUMAN/STUCK in the last 2 min, the freeze path pings once ("waiting on a screen only a human can answer") and never reloads; the alert re-arms when the clock moves. No quicksave while the clock is frozen. Offline mock test (scratch r129test.py): cap held 5 polls with 1 ping, then restarted after the window; 27 frozen minutes on ElevateLandHolder with NEEDS-HUMAN: 0 reloads, 1 ping, 0 quicksaves; without NEEDS-HUMAN the normal restart still fires. Live: restarted via dfai-supervisor-restart 10:29:45, one supervisor process. Verify at the next real freeze, needs-human meeting or crash loop: the held/waiting lines and the process still alive after.
+
 - **Supervisor falls back to an older save after load crashes (was Open 35; run 128, supervisor, deployed 09:21, md5 43d7e430).** **A quicksave that crashed DF on every load; the supervisor has no fallback save (run 127, system not doing its job; supervisor).** 2026-12-10 23:10 the swap's quicksave (autosave 2, 117 files, written 23:10:38-23:11:11; tick ~205k) crashed DF 3 times in a row ~17 s into the load (crash_2026-12-10-23-12-30 / 23-21-30 / 23-28-27, identical stack: Dwarf_Fortress+0x110809D null read <- DF+0x7D690A <- dfhack.dll (symbolized as Textures::getTexposByHandle+0xA52) <- overlay_plug render; no df-ai frame, no Lua, before any onMapLoad line). NOT the new plugin: the third load ran a rebuild of the pre-run-123 code (md5 10ec7ee1, kept in C:/Users/dad/dfai-stream/dll-keep/) and crashed the same way. autosave 3 (22:38, tick 159779) loaded fine with that dll at 23:38 through a one-off `launch_and_load("autosave 3")` run in the desktop session (temp schtask, deleted). Lost ~46k ticks (235-159779..205634); the 4 goblin-raid deaths at t127k are before it. autosave 1 (23:06 save) untested. The supervisor only ever loads newest_save(): after a crash DURING load it retries the same save until max_restarts_per_hour, then quits ("needs a human"). Fix (generic, supervisor): count crashes before "loaded <save>" per save; after 2, load the next-newest whole save and log it. Blocked this run: dfai_supervisor.py holds another session's uncommitted edits (launch_via_steam); do it once those are committed. Also open: why the save crashes (DFHack overlay render during load?); if it recurs, read the crash with the overlay disabled.
   Run 128: the other session's launch_via_steam edits are still uncommitted (live on the laptop since 12-10 23:00); committed ONLY this fix by staging a HEAD-based copy (their hunks stay in the working tree). Changed (dfai_supervisor.py): `launch_and_load` notices DF dying during the load (polls df_running while waiting for the map) and records it in logs/load_crashes.json per save folder + newest-file mtime; a crash within 10 min after "loaded" counts too (restart()); `pick_save()` skips a save with 2 load crashes for the newest whole save of the same fort (df-ai-plan.dat site_id, file count >= 80% of that fort's biggest) and pings the owner which save it loaded; restarts go through `relaunch()`, which retries up to 3 launches while DF keeps dying during the load (23:12 case: newest, newest, then the older save). Offline test with mocks (scratch r128test.py): loads autosave 2 (crash) x2, then autosave 1, book n=2, a fresh save in the slot is eligible again. Live: `--once` prints "would load: autosave 1" (= newest); supervisor restarted 09:21 on it. Verify at the next real load crash: "load crash N on <save>" lines and the fallback load; until then, normal restarts must still log "loaded <newest>".
 
 - **Citizens shut in the drained well cistern starved (was Open 33; run
   126, system not doing its job, C++ built md5 7064792e with runs
-  123-125; run 127: swapped 23:11, but the swap's save crashed DF on every load (item 35, not this code), so the game runs a pre-123 rebuild again; HEAD rebuilt md5 5df81ee7, NOT installed, next swap window after ~05:15).** Chantedink 234: Rimtar
+  123-125; run 127: swapped 23:11, but the swap's save crashed DF on every load (item 35, not this code), so the game runs a pre-123 rebuild again; HEAD rebuilt md5 5df81ee7, NOT installed, next swap window after ~05:15; run 129: SWAPPED 10:27, md5 d3cb06da, no unlock/lock line yet).** Chantedink 234: Rimtar
   (29,31,163, died 06-20) and Likot (20,32,163, 11-19) starved on the
   cistern floor (walk group = exactly the 42-tile cistern box 17..30,
   30..32, 163..165, nothing else). Run 126 found a THIRD live: Besmar
@@ -790,9 +791,14 @@ probe that shows it, and what "fixed" looks like.
   deaths in 235 (vs 11 / 22 in Slate 233 / 234), 171 citizens; 4 keeper
   posts filled (old plugin still refills). Encouraging, not yet the new
   code's doing: judge again after the swap and at 236-Slate.
+  Run 129: SWAPPED 10:27 (md5 d3cb06da, laptop matches, Planning complete
+  8 unchanged, no crashlog). 236-03-17 "[LOCATIONS] took 3 tavern keeper(s)
+  off duty (no tavern keepers: drunk brawls)". 236's Slate passed under the
+  old plugin with 0 own-civ deaths (only 4 tame animals of old age), 183
+  citizens. Next: 0 keepers on later passes (no repeat line), 237-Slate.
 
 - **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
-  swapped).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
+  swapped; run 129: SWAPPED 10:27, md5 d3cb06da).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
   (Minkot 6x, Doren, Urist, Ilral, Erib) were recruited, then dismissed
   hours or days later ("army of 158 is over its 154 best fighters", 10
   dismiss lines in a game month), each time given a weapon that then
@@ -891,6 +897,12 @@ probe that shows it, and what "fixed" looks like.
   mineral veins after load: 154 kinds in 20303 blocks". Next: dig_vein
   lines and iron ore boulders > 2. No dig_vein line in the first ~38000
   ticks after the swap.
+  Run 129: run 123's mine_for_bar_orders SWAPPED 10:27 (md5 d3cb06da) and
+  acted in the first game day: 236-03-16 "stocks: mining hematite for 2
+  order(s) that need iron bars: 2 boulder(s) ... in reach" (7 dig_vein
+  HEMATITE) and "mining malachite for 1 order(s) that need copper bars"
+  (2 dig_vein MALACHITE). Next: Dig jobs worked, iron ore boulders 2 -> 10,
+  then bars.
   Run 123 (234-01-25, ~5 game months after the swap): still 0 dig_vein
   lines. Why: df-ai digs a vein only from its OWN stock needs
   (queue_need_forge -> may_forge_bars, coal/gypsum needs), and `ai report`
