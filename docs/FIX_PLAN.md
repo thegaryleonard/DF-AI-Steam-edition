@@ -7,15 +7,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-34. **Owner Q12 answer: "mine up some coal and such, keep digging, it's
-   there somewhere" (run 125, queued).** Smelting waits on fuel (100-coal
-   gate, 102 charcoal, no wood). Extend run 123's mine_for_bar_orders to
-   fuel: when coal bars are short for the smelt/forge orders, mark the
-   nearest LIGNITE / BITUMINOUS_COAL vein (Plan::map_veins), and if none is
-   known, have df-ai keep exploring (deeper exploratory digs / the deep-dig
-   galleries) until one turns up. First: count coal veins in map_veins
-   after the swap (`[Plan] mineral veins after load` kinds), since run 117
-   saw none near the fort. C++, after the ~22:50 swap.
+37. **DFHack 53.17-r2rc1 is out (2026-12-11, a PRE-release; run 130 daily
+   sweep).** Fixes a use-after-free in DFHack's Textures module when DF
+   clears dynamic textures during world load (issue #6045): very likely the
+   run-127 load crash (3/3 loads of one save died ~17 s in, DF+0x110809D
+   under overlay_plug render, symbolized Textures::getTexposByHandle). Also:
+   getWalkableGroup now returns 32-bit group ids (ids > 65535 were cut to 16
+   bits; our scripts compare groups a lot), `dead-noble` (a dead baron's
+   successor is brought to the fort), `fix/repause`, a stuck-invasion
+   notifier. Updating is the OWNER's call (and it is an rc): when the owner
+   updates, rebuild df-ai, dfai_missions and dfai_portrait against the new
+   tag (remote-host.md Steam-update checklist; DF itself is unchanged, so the
+   hard-coded DF addresses stay valid) and swap. Asked in RALPH Q14.
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -46,60 +49,6 @@ probe that shows it, and what "fixed" looks like.
    brewing burst, the yearly unforbid); count inebriation by
    soldier/civilian and by tavern keeper service; a generic brake is the
    owner's call (fewer tavern keepers/mugs? -> Q13).
-
-31. **Home caravans arrive with "trade sentiments are terrible" every visit
-   (run 112, system not doing its job, NEW, top).** Chantedink gamelog: 30
-   "terrible" + 7 "great riches. However ... terrible" arrivals of Ineth
-   Iseth (our civ, The City of Questing), and they come only every 3 game
-   years (trade logs 195, 198 ... 225, 228). The owner's trade rule is that
-   traders leave happy; df-ai gives them ~3x (228: 11633 for 3390). DF's
-   history keeps a MERCHANT event per visit: all 12 since 195 read
-   `goods_value_initial` = exactly the value df-ai bought (it buys ALL their
-   goods: 228 3390, 216 401) and `goods_value_end` = 0, flags none. On DF's
-   books every caravan went home with nothing. Wiki Caravan: a visit where
-   "the value of the caravan's goods when they left was less than when they
-   arrived" (missing goods) makes the civ unhappy. Suspect: df-ai's barter
-   (trade_manager.cpp PerformTradeExclusive) only flips item trader flags and
-   never fills DF's caravan bookkeeping (`caravan_state.export_value_total`
-   = goodsvalue_end, `export_value_personal`, `offer_value`, `mood`), which
-   DF's own trade screen would. Not proven: whether DF fills goods_value_end
-   at departure or only through its trade screen. Built (Lua, read-only,
-   deployed + onMapLoad): `dfai-caravan-watch` logs every change of those
-   fields while a caravan is on the map, then the MERCHANT event DF writes
-   (`dfai-caravan-watch log`, file dfhack-config/dfai-caravan-watch.log;
-   tested on the 228 event). Next caravan ~231-07 (after ~08:00 today).
-   Run 116: it is HERE: caravan 13 from The City of Questing logged
-   from 231-225200 (state 2, import 2965, export_total 0, mood 50), broker
-   en route at 231-08-02. Read `dfai-caravan-watch log` after it leaves.
-   Then: if export_value_total stays 0 after our barter through departure,
-   write it (and offer_value/mood) in trade_manager the way DF's trade does
-   (C++, next swap), and judge by the next MERCHANT event's
-   goods_value_end > 0 and the arrival line after that. Also seen: "the
-   trade depot is not marked as wagon-accessible" (228), so no wagons.
-   Run 118: caravan 13 left at 231-245344 (state 2 -> 4, then gone);
-   df-ai traded NOTHING this time ("Nothing we want and can afford" over
-   1887 "trader goods"), yet the MERCHANT event again reads initial 2965 /
-   end 0, so goods_value_end is not just "what df-ai bought" (old idea
-   wrong; 24 events since 168, only 168/170/191 have end = initial).
-   Found instead: the depot holds 2056 trader-flag items, ALL ours (1425
-   totems, 420 prepared meals, 80 barrels, 64 tools ...; value 176k), none
-   with an ENTITY_ITEMOWNER ref, ages up to 6 years: every item df-ai ever
-   "sold" stayed behind. Caravan goods are trader flag + ENTITY_ITEMOWNER
-   ref to the civ (DFHack #6051; our 110 bought items still carry ref ent 13).
-   df-ai flipped only the flag, so the merchants never owned or packed what
-   we gave, and df-ai's next barter scanned its own old totems as the
-   caravan's goods. Changed (C++ trade_manager.cpp: sold items get the
-   caravan civ's owner ref, bought items lose it; with no caravan on the
-   map, ownerless trader-flag items in depots go back to the fort, logged
-   "[trade] Released N of our own items"), built md5 892a2405 with run
-   117, NOT swapped (window ~15:38). Verify after the swap: the release
-   line, depot trader-flag items 2056 -> ~0; at the next home caravan
-   (~234): sold items carry ref ent 13 and leave the map with it, the
-   MERCHANT event's goods_value_end, and the arrival line after.
-   Run 122: SWAPPED 16:50 (md5 c8142c96, with runs 117/119); first pass
-   233-08-24 "[trade] Released 2056 of our own items left in the depot";
-   trader-flag items on the map 2056 -> 0. Caravan part waits for the next
-   home caravan (~234).
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
@@ -715,6 +664,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Coal mined for the orders that wait on fuel (was Open 34, owner Q12
+  "mine up some coal and such, keep digging, it's there somewhere"; run 130,
+  C++ built md5 051ab330 (kept in dll-keep/r130), NOT swapped: window after
+  ~16:30).** Run 117's "no coal seams on the map" was WRONG: a block_events
+  count finds 9581 coal vein tiles still in rock at Chantedink (bituminous
+  coal z152-173, lignite z153-173, the fort's own levels), all in df-ai's
+  vein list (list_map_veins takes every mineral). df-ai mined raw coke only
+  from its own small coal need, while the owner's 18 smelt orders wait on
+  "at least 100 coal bars". Changed (stocks_forge.cpp
+  `mine_for_fuel_orders`, daily after mine_for_bar_orders): when any open
+  order's AtLeast/GreaterThan BAR COAL condition is above the free coal bars
+  in reach, fewer than 10 raw coke boulders are in reach and no raw coke vein
+  is queued, mark the nearest raw coke vein; logs "stocks: mining <coal> for
+  N order(s) waiting on fuel ..." (or, at most monthly, "no raw coke vein is
+  left to mine"). queue_use_raw_coke turns the boulders into coke. Live
+  now: 158 free coal bars in reach vs a max gate of 100 (18 gated orders, 0
+  short), so the new code will do nothing until coal drops under 100.
+  Probe after the swap, once coal < 100: the mining line, Dig jobs on
+  coal tiles, raw coke boulders up, then coke bars and smelt jobs.
+
 - **The supervisor no longer quits at the restart cap; waits on needs-human screens (was Open 36; run 129, supervisor, deployed 10:29, md5 800536f4).** **The supervisor quits for good after 3 restarts in an hour, leaving the fort unwatched (run 128, system not doing its job; supervisor).** 2026-12-11 00:16-02:07 a land holder (baron) meeting froze the game on dwarfmode/Diplomacy/ElevateLandHolder (dfai-diplomacy answered "NEEDS-HUMAN"); the supervisor's freeze path killed DF and reloaded an autosave 5 times (00:25, 00:48, 01:08, 01:29, 01:48; each reload threw away play and the meeting came straight back), then hit max_restarts_per_hour and `raise SystemExit(2)`. From 02:07 to 09:18 no supervisor ran: no quicksaves (newest save stayed 01:51 while the game played 08:19-09:18 after the owner's 08:16 session answered the meeting, commit 649bc4c), no helper keeper, no diplomacy, no crash recovery. Run 128 restarted it via dfai-supervisor-restart. Fix (generic): on the cap, stop RESTARTING but keep running (quicksaves while the clock moves, helpers, diplomacy, ping once), and retry restarts after the hour window; and a freeze on a known "needs a human" screen should ping and wait rather than reload (a reload can't answer a meeting). Needs care: the cap exists so a crash loop doesn't thrash; keep it.
   Run 129: changed (dfai_supervisor.py): at max_restarts_per_hour `restart()` returns instead of `SystemExit(2)`: one ping "holding restarts until HH:MM (still watching the game)", a log line every 10 min, and the next restart goes through once the oldest leaves the hour window; a failed relaunch no longer exits either. While the clock is frozen and dfai-diplomacy said NEEDS-HUMAN/STUCK in the last 2 min, the freeze path pings once ("waiting on a screen only a human can answer") and never reloads; the alert re-arms when the clock moves. No quicksave while the clock is frozen. Offline mock test (scratch r129test.py): cap held 5 polls with 1 ping, then restarted after the window; 27 frozen minutes on ElevateLandHolder with NEEDS-HUMAN: 0 reloads, 1 ping, 0 quicksaves; without NEEDS-HUMAN the normal restart still fires. Live: restarted via dfai-supervisor-restart 10:29:45, one supervisor process. Verify at the next real freeze, needs-human meeting or crash loop: the held/waiting lines and the process still alive after.
 
@@ -796,6 +765,9 @@ probe that shows it, and what "fixed" looks like.
   off duty (no tavern keepers: drunk brawls)". 236's Slate passed under the
   old plugin with 0 own-civ deaths (only 4 tame animals of old age), 183
   citizens. Next: 0 keepers on later passes (no repeat line), 237-Slate.
+  Run 130 (236-222k, ~4 game months after the swap): 0 TAVERN_KEEPER posts
+  filled at the site, the took-off line logged once only. Keeper part
+  CONFIRMED; the brawl outcome waits for 237-Slate.
 
 - **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
   swapped; run 129: SWAPPED 10:27, md5 d3cb06da).** Chantedink 234-01-20..02-23: the same least-skilled dwarves
@@ -810,6 +782,9 @@ probe that shows it, and what "fixed" looks like.
   runs.md, waits for the swap window (~22:50). Verify: "over its ... best
   fighters" lines per game month ~10 -> 0-1, and no name both recruited
   and dismissed twice in a month.
+  Run 130: 0 "over its ... best fighters" lines in 236-03-16..07-17 (~4
+  game months after the swap; ~10 a game month before), 2 recruit lines.
+  Looks fixed; close after one more quiet read.
 
 - **Holidays parked the wounded's carers (run 121, system conflict, Lua,
   DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared
@@ -1555,6 +1530,15 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Home caravans arrived "trade sentiments are terrible" every visit (was
+  Open 31, runs 112-118 -> swap run 122 -> run 130):** every MERCHANT event
+  since the swap has goods_value_end > 0 (234: 2925 -> 11730, 235: 14220 ->
+  42663; all 24 before read end 0), the home caravan now comes every year
+  (234, 235, 236; before every 3) and its arrival lines read "very good" and
+  then "fantastic" (gamelog; 30 "terrible" before). 236-07-15 trade: 214
+  stacks worth 59091 for 600 worth 18430; all 575 trader-flag items on the
+  map carry the ENTITY_ITEMOWNER ref to civ 13. Caravan-watch stays on.
 
 - **Pasture ping-pong and every animal read as an owned pet (runs 113/114
   -> swap run 116 -> run 119):** "Rest: In Custody" cancels per ~60000

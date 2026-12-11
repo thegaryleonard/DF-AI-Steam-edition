@@ -825,6 +825,7 @@ void Stocks::hold_input_orders(color_ostream & out)
 
     hold_bar_orders(out, fg);
     mine_for_bar_orders(out, fg);
+    mine_for_fuel_orders(out, fg);
 }
 
 // The metal bars an order's own recipe names: each BAR reagent of a
@@ -1086,6 +1087,97 @@ void Stocks::mine_for_bar_orders(color_ostream & out, uint16_t fg)
                 break;
             }
         }
+    }
+}
+
+// Fuel for the orders that wait on it (owner, RALPH Q12: "mine up some coal
+// and such. keep digging. its there somewhere"). The owner's smelt orders
+// (and df-ai's own fuel holds) wait on an "at least N coal bars" condition,
+// but df-ai mined bituminous coal / lignite only from its OWN small coal
+// need, so once the charcoal ran low the smelters stopped for good while
+// Chantedink had ~9600 coal vein tiles at the fort's own levels (z152-173).
+// Once a game day: if any open order's AtLeast/GreaterThan BAR COAL condition
+// is above the free coal bars in reach, fewer than 10 raw coke boulders are
+// free in reach and no raw coke vein is still queued, mark the nearest raw
+// coke vein. queue_use_raw_coke turns the boulders into coke.
+void Stocks::mine_for_fuel_orders(color_ostream & out, uint16_t fg)
+{
+    if (ai.plan.map_veins.empty())
+        return;
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_mine_for_fuel)
+        return;
+    last_mine_for_fuel = day;
+
+    auto in_reach = [fg](df::item *i) -> bool
+    {
+        return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
+    };
+    int32_t coal = 0;
+    for (auto i : world->items.other[items_other_id::BAR])
+    {
+        if (i->getMaterial() == builtin_mats::COAL && is_item_free(i) && in_reach(i))
+            coal += i->getStackSize();
+    }
+    int32_t need = 0, orders = 0;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || (mo->frequency == workquota_frequency_type::OneTime && mo->amount_left <= 0))
+            continue;
+        for (auto c : mo->item_conditions)
+        {
+            if (c->item_type != item_type::BAR || c->mat_type != builtin_mats::COAL)
+                continue;
+            int32_t v;
+            if (c->compare_type == logic_condition_type::AtLeast)
+                v = c->compare_val;
+            else if (c->compare_type == logic_condition_type::GreaterThan)
+                v = c->compare_val + 1;
+            else
+                continue;
+            if (coal < v)
+            {
+                need = std::max(need, v);
+                orders++;
+                break;
+            }
+        }
+    }
+    if (!orders)
+        return;
+
+    is_raw_coke(0); // populate raw_coke / raw_coke_inv
+    for (auto & rc : raw_coke)
+    {
+        if (ai.plan.vein_queued(rc.first))
+            return; // still digging one
+    }
+    int32_t have = 0;
+    for (auto i : world->items.other[items_other_id::BOULDER])
+    {
+        if (i->getMaterial() == 0 && !is_raw_coke(i).empty() && is_item_free(i) && in_reach(i))
+            have++;
+    }
+    if (have >= 10)
+        return;
+    for (auto & rc : raw_coke)
+    {
+        if (!ai.plan.map_veins.count(rc.first))
+            continue;
+        size_t before = ai.plan.map_veins.at(rc.first).size();
+        int32_t got = ai.plan.dig_vein(out, rc.first, 10 - have);
+        size_t after = ai.plan.map_veins.count(rc.first) ? ai.plan.map_veins.at(rc.first).size() : 0;
+        if (after < before)
+        {
+            ai.debug(out, stl_sprintf("stocks: mining %s for %d order(s) waiting on fuel: %d coal bar(s) in reach, they want %d; %d raw coke boulder(s) in reach, ~%d expected from the vein", MaterialInfo(0, rc.first).toString().c_str(), orders, coal, need, have, got));
+            return;
+        }
+    }
+    static int32_t last_none_day = -1000;
+    if (day - last_none_day >= 28)
+    {
+        last_none_day = day;
+        ai.debug(out, stl_sprintf("stocks: %d order(s) wait on fuel (%d coal bar(s) in reach, they want %d) and no raw coke vein is left to mine", orders, coal, need));
     }
 }
 

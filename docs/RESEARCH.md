@@ -185,3 +185,16 @@ facts.
   carry ref ent 13. Also: the run-112 note "goods_value_initial = what
   df-ai bought" was a coincidence of 228 (df-ai bought everything); 231
   traded nothing and still reads initial 2965 = import value, end 0.
+- 2026-12-11 daily sweep (run 130): DFHack 53.17-r2rc1 (pre-release, today;
+  https://github.com/DFHack/dfhack/releases/tag/53.17-r2rc1). Fixes: Textures
+  use-after-free when DF clears dynamic texture slots during world load
+  (issue #6045, PR #6047: handles kept across DF's texture clear go stale);
+  getWalkableGroup widened to uint32 (group ids > 65535 were truncated);
+  new `dead-noble` (a dead landholder's successor never migrates; Bay12
+  disabled it), `fix/repause`, stuck-invasion notifier (a stuck invasion
+  blocks caravans, migrants, diplomats); tailor plans clothes per body plan
+  and counts pending orders. Verified on our fort: NO (not installed). Our
+  run-127 load crash (DF+0x110809D under overlay_plug render, symbolized
+  Textures::getTexposByHandle) fits #6045; unproven until the update.
+  DFHack issue #2679 (open): locate-ore can't find coal - irrelevant, df-ai
+  reads block_events itself.

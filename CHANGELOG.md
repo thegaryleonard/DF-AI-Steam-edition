@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai now mines bituminous coal or lignite for manager orders that wait on fuel: when an order is held until the fort has N coal bars and it has fewer, the nearest coal vein is marked until 10 boulders of it are on hand (they are turned into coke). Before, df-ai dug coal only for its own small fuel need, so the player's smelt orders could stop for good with thousands of coal tiles in the rock.
 - Stream supervisor: after three restarts in an hour it now holds further restarts until the hour is up and keeps watching the game (saves, helper pages, diplomats), instead of shutting itself down. When the game is stuck on a diplomat meeting only a human can answer, it waits and pings rather than reloading a save, since the same meeting would just come back (a baron meeting once caused five reloads and then seven unwatched hours).
 
 - Stream supervisor: a save that crashes the game while it loads is no longer retried forever. After it has crashed the game twice, the supervisor loads the newest older save of the same fort instead and says so (one swap's save crashed the game on every load and took the stream down until it was loaded by hand).

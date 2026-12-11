@@ -212,6 +212,7 @@ public:
 private:
     int32_t last_managerstall;
     int32_t last_mine_for_orders;
+    int32_t last_mine_for_fuel;
     df::job_type last_managerorder;
     bool updating_seeds;
     bool updating_plants;
@@ -291,6 +292,7 @@ public:
     void hold_input_orders(color_ostream & out);
     void hold_bar_orders(color_ostream & out, uint16_t fg);
     void mine_for_bar_orders(color_ostream & out, uint16_t fg);
+    void mine_for_fuel_orders(color_ostream & out, uint16_t fg);
     void queue_use_raw_coke(color_ostream & out, int32_t amount, std::ostream & reason);
 
     std::set<df::coord, std::function<bool(df::coord, df::coord)>> tree_list();

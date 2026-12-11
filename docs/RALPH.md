@@ -37,7 +37,15 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none open)
+- **Q14** DFHack has a new test version out today (53.17-r2rc1, a release
+  candidate). It fixes a crash in DFHack's texture handling during save
+  loading that looks exactly like the one that broke the plugin swap on the
+  night of Dec 10 (one save crashed the game on every load). Updating is
+  your call: do you want it (a) now, as a release candidate, (b) when the
+  final 53.17-r2 comes out, or (c) not yet? Either way, after you update in
+  Steam the loop rebuilds and swaps the plugins to match. Meanwhile (b):
+  nothing changes.
+  Answer:
 
 ### Answered
 

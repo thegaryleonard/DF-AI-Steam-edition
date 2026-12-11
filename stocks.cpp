@@ -374,6 +374,7 @@ Stocks::Stocks(AI & ai) :
     last_unforbidall_year(*cur_year),
     last_managerstall(*cur_year_tick / 28 / 1200),
     last_mine_for_orders(-1),
+    last_mine_for_fuel(-1),
     last_managerorder(job_type::NONE),
     updating_seeds(false),
     updating_plants(false),
