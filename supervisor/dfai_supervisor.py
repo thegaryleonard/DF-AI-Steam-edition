@@ -455,6 +455,16 @@ class Supervisor:
 
     def restart(self, reason):
         now = time.time()
+        # swap-plugin.sh holds relaunches while it copies files into the
+        # stopped game (a DFHack update unzips ~1800 files): a relaunch 5 s
+        # after the stop once started DF on half-copied files
+        hold = Path(__file__).parent / "logs" / "swap-hold"
+        if hold.exists() and now - hold.stat().st_mtime < 600:
+            if not getattr(self, "hold_logged", False):
+                log(f"swap in progress ({reason}): not relaunching until it's done")
+                self.hold_logged = True
+            return
+        self.hold_logged = False
         if (LOAD_STATE["save"] and now - LOAD_STATE["at"] < CFG.get("load_crash_window_s", 600)
                 and not df_running()):
             note_load_crash(LOAD_STATE["save"])

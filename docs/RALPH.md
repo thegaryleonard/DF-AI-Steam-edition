@@ -55,6 +55,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   The install needs one short game stop (DFHack and our three plugins
   together) and waits for a quiet moment: another session was building the
   plugin this afternoon, and two installs at once would clash.
+  Run 142: DONE. The game now runs DFHack 53.17-r2rc1 with our three
+  plugins rebuilt for it (and the last four nights' df-ai fixes); the stream
+  was down about 7 minutes (04:10-04:17) because the game manager restarted
+  the game too early once; fixed so it waits next time. The old DFHack is kept
+  on the game PC in case the test version misbehaves.
 
 - **Q13** Drunk brawls killed 11 dwarves last spring and 22 this spring
   (choked in the taverns and meeting halls, mid-spring both years). About

@@ -7,59 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-37. **DFHack 53.17-r2rc1 is out (2026-12-11, a PRE-release; run 130 daily
-   sweep).** Fixes a use-after-free in DFHack's Textures module when DF
-   clears dynamic textures during world load (issue #6045): very likely the
-   run-127 load crash (3/3 loads of one save died ~17 s in, DF+0x110809D
-   under overlay_plug render, symbolized Textures::getTexposByHandle). Also:
-   getWalkableGroup now returns 32-bit group ids (ids > 65535 were cut to 16
-   bits; our scripts compare groups a lot), `dead-noble` (a dead baron's
-   successor is brought to the fort), `fix/repause`, a stuck-invasion
-   notifier. Updating is the OWNER's call (and it is an rc): when the owner
-   updates, rebuild df-ai, dfai_missions and dfai_portrait against the new
-   tag (remote-host.md Steam-update checklist; DF itself is unchanged, so the
-   hard-coded DF addresses stay valid) and swap. Asked in RALPH Q14.
-   Run 132: the owner said yes (Q14, "ya update please"). Staged, nothing
-   installed yet: build tree C:/dfbuild/dfhack-5317r2rc1 (tag 53.17-r2rc1,
-   submodules; DFHack core built with ninja target `dfhack` only, no df-ai
-   junction yet) and the official release zip
-   (dfhack-53.17-r2rc1-Windows-64bit.zip, md5 8f1bc9f2..., 1834 files:
-   hack/ + dfhooks.dll + dfhooks_dfhack.ini at the DF root, nothing of ours)
-   copied to the game PC at C:/Users/thega/dfhack-r2rc1/. Not done this run
-   because another session (branch fix-plan-save, uncommitted plan-save
-   C++ in the main clone) built the plugin at 15:37 and may swap: never two
-   swaps at once. Next (one game stop, at a swap window, no other session
-   building): (1) worktree of test-build-wd4062 (the main clone may hold
-   another session's files), junction plugins/external/df-ai in the new
-   tree to it, build df-ai dfai_portrait dfai_missions with
-   DFHACK=C:/dfbuild/dfhack-5317r2rc1; (2) back up the laptop's hack/ folder
-   and dfhooks*; (3) quicksave + wait for the finished save, stop DF,
-   unzip the release over the DF folder, copy the 3 plugins+pdbs, write
-   logs/dfai_plugin.json (else guard_plugin restores the old dll); (4) check
-   `plug df-ai` on, the clock moving, portrait status ok, no crashlog, and
-   the new version string in hack/dfhack.dll. Steam stays closed (a later
-   Steam DFHack update may overwrite this; the final r2 is wanted anyway).
-   Run 133: not done: the other session swapped its plan-save build (md5
-   2ba07539, built from this clone's HEAD, so it also carries runs 130-131)
-   at 16:11, so the next swap window opens ~22:11 (state.json last_swap).
-   Run 137: NOT done at the 22:11 window on purpose: a df-ai crash
-   (21:45, tag_enemies null tile) came first, and its fix plus runs
-   133/134/136 were swapped on the known DFHack r1 so a new crash can be
-   told apart from the rc. Next window ~04:09 (state.json): needs a
-   `DFHACK_ZIP` step in swap-plugin.sh (unzip between Stop-Process and the
-   plugin copy, while `logs/planned-restart` holds the supervisor) and the
-   3 plugins built in the r2rc1 tree (`DFHACK=C:/dfbuild/dfhack-5317r2rc1
-   bash supervisor/build-local.sh`, which junctions the main clone).
-   Run 138: the r2rc1 df-ai build will also carry run 138's alert fix
-   (HEAD); if crash-isolation matters more, swap r138 on r1 first
-   (dll-keep/r138) and do r2rc1 at the following window.
-   Run 139: HEAD now also carries run 139's mood/alert threshold (r1 build
-   md5 a4463bc6 in dll-keep/r139).
-   Run 140: HEAD also carries run 140's smelt-hold fix (r1 build md5
-   eb3248be in dll-keep/r140).
-   Run 141: HEAD also carries run 141's vein-box fix (r1 build md5
-   60f34d9a in dll-keep/r141).
-
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
    the holiday): 10 SUFFOCATE + 1 STRUCK_DOWN, bodies at 24-31,14-18,77
@@ -704,6 +651,84 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **DFHack 53.17-r2rc1 installed with every df-ai fix since run 137 (was
+  Open 37; owner Q14 "ya update please"; run 142, SWAPPED 04:10-04:17).**
+  df-ai, dfai_missions and dfai_portrait built in C:/dfbuild/dfhack-5317r2rc1
+  (md5 f65439ce / bfcc1670 / 5e6ee0da, all read "53.17-r2rc1"; kept in
+  dll-keep/r142-r2rc1), DFHack unzipped from the official release zip by
+  swap-plugin.sh's new DFHACK_ZIP step (old hack/ + dfhooks* kept on the
+  laptop in C:/Users/thega/dfhack-backup-20261212-041050 for a rollback).
+  Carries runs 138-141 (marauder alert, mood threshold, smelt hold, vein box).
+  Hiccup: the supervisor relaunched DF 5 s after the stop, during the
+  backup/unzip, so DF came up with the new DFHack and the OLD r1 df-ai and
+  hung at "loading plugin df-ai" (DFHack port never opened); a second stop
+  + copy fixed it and the supervisor's own retry loaded autosave 2 (the
+  swap's save) at 04:17 with everything new. Fixed for next time: the
+  supervisor holds relaunches while logs/swap-hold exists (< 10 min old),
+  swap-plugin.sh holds around stop + copy (offline test: 0 relaunches with
+  the hold, relaunch right after). Live at 04:24: dfhack.dll 53.17-r2rc1
+  (md5 fec15763), `plug` df-ai enabled + missions + portrait loaded,
+  portrait status ok, missions status ok, Planning complete 8 (no re-plan),
+  clock 241-12604 -> 13974, no new crashlog, first pass logged "keeping
+  bars ... 5 iron, 5 pig iron" and the pitted thief's pocket line. Probe:
+  no crashlog for ~24 h; the next reload (crash recovery or swap) loads
+  with no Textures crash (the run-127 signature); `dfai-foreign-office`
+  still sends messengers; getWalkableGroup ids above 65535 now come back
+  whole (scripts that compare groups: no change expected).
+  Old notes:
+  37. **DFHack 53.17-r2rc1 is out (2026-12-11, a PRE-release; run 130 daily
+     sweep).** Fixes a use-after-free in DFHack's Textures module when DF
+     clears dynamic textures during world load (issue #6045): very likely the
+     run-127 load crash (3/3 loads of one save died ~17 s in, DF+0x110809D
+     under overlay_plug render, symbolized Textures::getTexposByHandle). Also:
+     getWalkableGroup now returns 32-bit group ids (ids > 65535 were cut to 16
+     bits; our scripts compare groups a lot), `dead-noble` (a dead baron's
+     successor is brought to the fort), `fix/repause`, a stuck-invasion
+     notifier. Updating is the OWNER's call (and it is an rc): when the owner
+     updates, rebuild df-ai, dfai_missions and dfai_portrait against the new
+     tag (remote-host.md Steam-update checklist; DF itself is unchanged, so the
+     hard-coded DF addresses stay valid) and swap. Asked in RALPH Q14.
+     Run 132: the owner said yes (Q14, "ya update please"). Staged, nothing
+     installed yet: build tree C:/dfbuild/dfhack-5317r2rc1 (tag 53.17-r2rc1,
+     submodules; DFHack core built with ninja target `dfhack` only, no df-ai
+     junction yet) and the official release zip
+     (dfhack-53.17-r2rc1-Windows-64bit.zip, md5 8f1bc9f2..., 1834 files:
+     hack/ + dfhooks.dll + dfhooks_dfhack.ini at the DF root, nothing of ours)
+     copied to the game PC at C:/Users/thega/dfhack-r2rc1/. Not done this run
+     because another session (branch fix-plan-save, uncommitted plan-save
+     C++ in the main clone) built the plugin at 15:37 and may swap: never two
+     swaps at once. Next (one game stop, at a swap window, no other session
+     building): (1) worktree of test-build-wd4062 (the main clone may hold
+     another session's files), junction plugins/external/df-ai in the new
+     tree to it, build df-ai dfai_portrait dfai_missions with
+     DFHACK=C:/dfbuild/dfhack-5317r2rc1; (2) back up the laptop's hack/ folder
+     and dfhooks*; (3) quicksave + wait for the finished save, stop DF,
+     unzip the release over the DF folder, copy the 3 plugins+pdbs, write
+     logs/dfai_plugin.json (else guard_plugin restores the old dll); (4) check
+     `plug df-ai` on, the clock moving, portrait status ok, no crashlog, and
+     the new version string in hack/dfhack.dll. Steam stays closed (a later
+     Steam DFHack update may overwrite this; the final r2 is wanted anyway).
+     Run 133: not done: the other session swapped its plan-save build (md5
+     2ba07539, built from this clone's HEAD, so it also carries runs 130-131)
+     at 16:11, so the next swap window opens ~22:11 (state.json last_swap).
+     Run 137: NOT done at the 22:11 window on purpose: a df-ai crash
+     (21:45, tag_enemies null tile) came first, and its fix plus runs
+     133/134/136 were swapped on the known DFHack r1 so a new crash can be
+     told apart from the rc. Next window ~04:09 (state.json): needs a
+     `DFHACK_ZIP` step in swap-plugin.sh (unzip between Stop-Process and the
+     plugin copy, while `logs/planned-restart` holds the supervisor) and the
+     3 plugins built in the r2rc1 tree (`DFHACK=C:/dfbuild/dfhack-5317r2rc1
+     bash supervisor/build-local.sh`, which junctions the main clone).
+     Run 138: the r2rc1 df-ai build will also carry run 138's alert fix
+     (HEAD); if crash-isolation matters more, swap r138 on r1 first
+     (dll-keep/r138) and do r2rc1 at the following window.
+     Run 139: HEAD now also carries run 139's mood/alert threshold (r1 build
+     md5 a4463bc6 in dll-keep/r139).
+     Run 140: HEAD also carries run 140's smelt-hold fix (r1 build md5
+     eb3248be in dll-keep/r140).
+     Run 141: HEAD also carries run 141's vein-box fix (r1 build md5
+     60f34d9a in dll-keep/r141).
+
 - **df-ai marked open cavern air for mining inside a vein's box (run 141,
   system not doing its job: Plan::do_dig_vein; C++ built md5 60f34d9a
   (dll-keep/r141), NOT swapped: window ~04:09).** Gamelog 240 (11590 lines
@@ -722,11 +747,16 @@ probe that shows it, and what "fixed" looks like.
   dig square" after gamelog byte 1599733452 (was 11 per 11590 lines) ~0;
   after the swap no Default mark on an Open tile in the designated-block scan
   (scratch r141dig.lua logic) after the next dig_vein line.
+  Run 142: 0 "Inappropriate dig square" in the 26146 gamelog lines after
+  byte 1599733452 (was 11 per 11590; the hand clear, old plugin). SWAPPED
+  run 142 04:17 (md5 f65439ce, DFHack r2rc1). Next: the Open-mark scan after
+  the next dig_vein line.
 
 - **df-ai's smelt hold ate the owner's ore gates; steel gear orders posted
   jobs with no steel (run 140, system conflict: Stocks queue_use_metal_ore vs
   dfai-standing-orders; C++ built md5 eb3248be (dll-keep/r140), NOT swapped:
-  window ~04:09; Lua DEPLOYED 02:05).** All 16 of the owner's Daily smelt
+  window ~04:09; Lua DEPLOYED 02:05) SWAPPED run 142 04:17 in md5 f65439ce
+  (DFHack r2rc1 build).** All 16 of the owner's Daily smelt
   orders had lost their "AtLeast 5 <ore> boulders" gate (4 had no boulder
   condition, 12 read "AtLeast 1"): the smelt hold (held one-time orders
   whose ore is out of reach since run 63) had no frequency check, took the
@@ -760,7 +790,8 @@ probe that shows it, and what "fixed" looks like.
 - **A strange mood held the civilian alert off through a siege (run 139,
   system not doing its job; the unexplained half of run 138; C++ built md5
   a4463bc6 (dll-keep/r139, includes run 138), NOT swapped: window ~04:09,
-  rides with item 37).** At 239-07-09:0025 df-ai put every squad on battle
+  rides with item 37) SWAPPED run 142 04:17 in md5 f65439ce
+  (DFHack r2rc1 build).** At 239-07-09:0025 df-ai put every squad on battle
   stations with no "mustering ... invaders approach" suffix, so great_danger
   was true (old rule: a great beast or active_invader), yet no alert line.
   civilian_alert's only silent return for a great danger is the mood hold
@@ -783,7 +814,8 @@ probe that shows it, and what "fixed" looks like.
 
 - **Raids and sieges of marauders never raised the civilian alert (run 138,
   system not doing its job; C++ built md5 caf310d6, dll-keep/r138, NOT
-  swapped; window ~04:09, rides with item 37).** "The Squeezing Siege"
+  swapped; window ~04:09, rides with item 37) SWAPPED run 142 04:17 in md5 f65439ce
+  (DFHack r2rc1 build).** "The Squeezing Siege"
   239-07-08: 78 goblins in the fort, every squad got murder-ball orders at
   07-08:1093, but battle stations only came at 07-09:0025 and the civilian
   alert never (no raise line since 235-04-22, through raids in 237, 238 x2

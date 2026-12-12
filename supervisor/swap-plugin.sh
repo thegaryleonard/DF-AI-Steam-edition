@@ -3,6 +3,9 @@
 # on a big fort): quicksave, wait for the save, stop DF, copy the plugin, and
 # let the supervisor relaunch the game and load that save.
 # Usage: bash supervisor/swap-plugin.sh   (run build-local.sh first, no "install")
+# DFHACK_ZIP=<path of an official DFHack Windows zip ON THE GAME HOST> also
+# installs that DFHack while the game is stopped (backup of hack/ and dfhooks*
+# first); build the plugins against the same tag (DFHACK=<tree> build-local.sh).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DF="/c/Program Files (x86)/Steam/steamapps/common/Dwarf Fortress"
@@ -14,10 +17,16 @@ if [ -z "${DFAI_ON_HOST:-}" ] && [ -s "$HERE/remote_host.txt" ]; then
   read -r RH RREPO < "$HERE/remote_host.txt"
   ssh -o BatchMode=yes "$RH" "if not exist \"${RREPO//\//\\}\\build-drop\" mkdir \"${RREPO//\//\\}\\build-drop\"" >/dev/null
   scp -q "$B"/df-ai.plug.dll "$B"/df-ai.plug.pdb "$B"/dfai_missions.plug.dll "$B"/dfai_portrait.plug.dll "$RH:$RREPO/build-drop/" && scp -q "$HERE/df-ai-plugin.lua" "$HERE/swap-plugin.sh" "$RH:$RREPO/supervisor/" || { echo "copy to $RH failed"; exit 1; }
-  exec ssh -o BatchMode=yes "$RH" "set DFAI_ON_HOST=1&& set DFAI_PLUGIN_DIR=$RREPO/build-drop&& \"C:\\Program Files\\Git\\bin\\bash.exe\" \"$RREPO/supervisor/swap-plugin.sh\""
+  ZIPSET=""; [ -n "${DFHACK_ZIP:-}" ] && ZIPSET="set DFHACK_ZIP=$DFHACK_ZIP&& "
+  exec ssh -o BatchMode=yes "$RH" "set DFAI_ON_HOST=1&& set DFAI_PLUGIN_DIR=$RREPO/build-drop&& $ZIPSET\"C:\\Program Files\\Git\\bin\\bash.exe\" \"$RREPO/supervisor/swap-plugin.sh\""
 fi
 SUP="$HERE/logs/supervisor.log"
 cd "$DF" || exit 1
+if [ -n "${DFHACK_ZIP:-}" ]; then
+  ZIP="$(cygpath -u "$DFHACK_ZIP" 2>/dev/null || echo "$DFHACK_ZIP")"
+  unzip -tq "$ZIP" >/dev/null 2>&1 || { echo "DFHACK_ZIP $ZIP is missing or broken: not swapping"; exit 1; }
+  unzip -l "$ZIP" | awk 'NR>3 {print $4}' | grep -v -E '^(hack/|dfhooks|$|-)' | grep -q . && { echo "DFHACK_ZIP holds files outside hack/ and dfhooks*: not swapping"; exit 1; }
+fi
 timeout 60 ./hack/dfhack-run.exe lua "print(dfhack.isMapLoaded() and 'fort loaded' or 'NO MAP')" | grep -q "fort loaded" || { echo "no fort loaded: not swapping"; exit 1; }
 # DF writes the save in the background: a 45 s wait once closed the game
 # before world.sav was written (85 s on a 110-dwarf fort) and the reload
@@ -41,15 +50,23 @@ done
 [ -n "$saved" ] || { echo "the quicksave was not finished within 9 minutes: not swapping"; exit 1; }
 echo "saved: $(basename "$(dirname "$done_sav")")"
 sleep 5
-touch "$HERE/logs/planned-restart"
+touch "$HERE/logs/swap-hold" "$HERE/logs/planned-restart"
 powershell.exe -NoProfile -Command "Stop-Process -Name 'Dwarf Fortress' -Force" >/dev/null 2>&1
 sleep 5
-cp "$B/df-ai.plug.dll" "$B/df-ai.plug.pdb" "$DF/hack/plugins/" || exit 1
+if [ -n "${DFHACK_ZIP:-}" ]; then
+  # the game is stopped: keep the old DFHack, then unzip the new one over it
+  BK="$HOME/dfhack-backup-$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$BK" && cp -r "$DF/hack" "$BK/" && cp "$DF"/dfhooks* "$BK/" || { echo "backup of hack/ failed: DFHack not updated"; rm -f "$HERE/logs/swap-hold"; exit 1; }
+  unzip -o -q "$ZIP" -d "$DF" || { echo "unzip failed: restore from $BK"; rm -f "$HERE/logs/swap-hold"; exit 1; }
+  echo "DFHack installed from $(basename "$ZIP") (old copy in $BK)"
+fi
+cp "$B/df-ai.plug.dll" "$B/df-ai.plug.pdb" "$DF/hack/plugins/" || { rm -f "$HERE/logs/swap-hold"; exit 1; }
 # the helper plugins built alongside (portraits for the broadsheet, missions)
 for p in dfai_missions dfai_portrait; do [ -f "$B/$p.plug.dll" ] && cp "$B/$p.plug.dll" "$DF/hack/plugins/"; done
 # what was installed, for the supervisor's check before each launch
 printf '{"dll": "%s", "dfhack": "%s"}\n' "$(md5sum "$B/df-ai.plug.dll" | cut -c1-32)" "$(md5sum "$DF/hack/dfhack.dll" | cut -c1-32)" > "$HERE/logs/dfai_plugin.json"
 cp "$HERE/df-ai-plugin.lua" "$DF/hack/lua/plugins/df-ai.lua"
+rm -f "$HERE/logs/swap-hold"   # the supervisor relaunches the game now
 sleep 60
 for i in $(seq 1 30); do
   sleep 10
