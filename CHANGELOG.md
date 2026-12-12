@@ -1,5 +1,7 @@
 # Unreleased
 
+- A dwarf in a strange mood no longer keeps the whole fort out of shelter during a siege: df-ai skips the civilian alert while a mood is gathering its materials (a moody dwarf shut out of them goes mad), but it counted a moody dwarf as "in danger" from ordinary hunger a few days into any mood, so one possessed planter kept every civilian out working through a 78-goblin siege. Sieges, raid parties and megabeasts now raise the alert unless a moody dwarf is truly close to dying of thirst or hunger.
+
 - Raids and sieges now sound the civilian alert: DF 53 sends its goblin raids, ambushes and sieges as marauders, which df-ai's danger check didn't count, so a 78-goblin siege fought through the fort with civilians still out working and the squads on battle stations only a day later. Three or more reachable marauders now count as an invasion (a lone thief still doesn't), and a strange mood that holds the alert back now says so in the log.
 
 - Fixed a game crash: df-ai's threat check read the map tile under every creature, and a creature standing where the map has no tile (a flier above the top level or one stepping off the map edge) crashed the game. Such a creature is now treated as out of sight.

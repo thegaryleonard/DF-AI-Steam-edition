@@ -53,6 +53,8 @@ probe that shows it, and what "fixed" looks like.
    Run 138: the r2rc1 df-ai build will also carry run 138's alert fix
    (HEAD); if crash-isolation matters more, swap r138 on r1 first
    (dll-keep/r138) and do r2rc1 at the following window.
+   Run 139: HEAD now also carries run 139's mood/alert threshold (r1 build
+   md5 a4463bc6 in dll-keep/r139).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -698,6 +700,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A strange mood held the civilian alert off through a siege (run 139,
+  system not doing its job; the unexplained half of run 138; C++ built md5
+  a4463bc6 (dll-keep/r139, includes run 138), NOT swapped: window ~04:09,
+  rides with item 37).** At 239-07-09:0025 df-ai put every squad on battle
+  stations with no "mustering ... invaders approach" suffix, so great_danger
+  was true (old rule: a great beast or active_invader), yet no alert line.
+  civilian_alert's only silent return for a great danger is the mood hold
+  with `urgent`: Olon Vucaravuz (Planter) was possessed at 07-03 and still
+  gathering (gamelog: possessed line 128808, siege "An ambush!" 134506,
+  "began a mysterious construction" 135607), and `urgent` meant thirst >
+  30000 or hunger > 50000. Dwarves eat at ~45000 and moody dwarves neither
+  eat nor drink (wiki Strange mood), so nearly every mood passes 50000
+  hunger a few days in; one moody planter kept 185 citizens out of the
+  Safety burrow for the whole siege. Her timers at the time can't be read
+  now (mood over), so the cause is the only silent path, not a measured
+  value. Fix (population_military.cpp civilian_alert): urgent = thirst >
+  60000 or hunger > 90000 (wiki: thirst death 75000, starving 75000, fat
+  burnt from 100000), i.e. the mood wins over a great danger only when the
+  moody dwarf has ~12 game days left; harmless dangers keep the mood hold.
+  The hold log line now says how many moods are near death and whether the
+  danger is great. Live: 0 moody citizens now. Probe after the swap: at the
+  next siege/raid during a mood, "danger on the map: civilian alert" (or
+  the hold line with "great danger: yes" and N near death > 0).
+
 - **Raids and sieges of marauders never raised the civilian alert (run 138,
   system not doing its job; C++ built md5 caf310d6, dll-keep/r138, NOT
   swapped; window ~04:09, rides with item 37).** "The Squeezing Siege"
@@ -786,39 +812,11 @@ probe that shows it, and what "fixed" looks like.
   Run 137: SWAPPED 22:09; first pass 239-06-09 "stocks: keeping bars for
   repeating orders that wait on them: 5 iron, 5 pig iron". Free iron bars
   4 just before the swap. Next: iron 5 -> pig iron -> steel.
-
-- **Melt orders never melted anything: df-ai flagged items for melting
-  without DF's melt list (run 134, system not doing its job; C++ built md5
-  d984e87a (dll-keep/r134), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window after ~22:11).** Top-5
-  gamelog cancel: "Melt a metal object: Needs melt-designated item" 97 in
-  the last ~84500 lines (6 MB), spread over the whole slice. Live: order
-  #10356 (MeltMetalObject, OneTime, 30 left, active) at smelter 13323; 19
-  melt-flagged items (goblin iron/copper bows and arrows from the 238
-  raid), all loose, unforbidden, in the fort's walk group, no alert; but
-  `world.items.other.ANY_MELT_DESIGNATED` held 0 of them. DF's melt job
-  searches only that list (DFHack's Items::markForMelting and the stocks
-  plugin both insert into it). Writer: Stocks' goblinite predicate
-  (stocks_find.cpp) set `flags.melt` with uncategorize()/categorize(),
-  which does not add the item to the list; arrows and bows are exactly
-  what it picks (ammo we can't use, ranged weapons we can't make). Not the
-  foreign flag: clearing it on one arrow (1289233) left the cancels going
-  (5 in the next 154 gamelog lines). Fix: the predicate marks through
-  Items::markForMelting, and any melt-flagged item it meets is inserted
-  into ANY_MELT_DESIGNATED (insert_into_vector, no duplicates), which
-  also repairs items flagged before. Live hand test: 1289233 inserted at
-  238-215689 (gamelog byte 1593040524): 0 melt cancels in the next 217
-  lines (5 per 154 before); the item not yet taken (the smelter was busy
-  smelting ore). Probe after the swap: ANY_MELT_DESIGNATED size equals
-  the melt-flagged count, "Needs melt-designated item" cancels ~0 after
-  the swap's gamelog byte, melt-flagged items falling, smelter 13323's
-  `melt_remainder` growing.
-  Run 137: SWAPPED 22:09: ANY_MELT_DESIGNATED 0 -> 19 = the 19 melt-flagged
-  items within ~2 min; 0 "Needs melt-designated item" in the first 159
-  gamelog lines. Next: flagged count falling.
-  Run 135: hand test CONFIRMED the mechanism: arrow 1289233 (the one put
-  into the list by hand) is gone, melt order #10356 30 -> 29 left, smelter
-  13323 melt_remainder holds a fraction; melt-flagged 19 -> 18, list still
-  0 for the rest. The C++ fix still waits for the swap (~22:11).
+  Run 139 (240-9100): free iron bars 8, pig iron 1, steel 1 (all 0 at run
+  135); pig iron order #9829 active, steel #9830 waiting; 15 iron ore
+  boulders; "Forge iron spear" cancels 0 after the swap. Steel forge
+  cancels go on (~460 per 16k gamelog lines) until steel bars pile up.
+  Next: steel bars > 5 and the steel forge cancels falling.
 
 - **Whole army mustered at the gate every few days for a goblin shut in the
   pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
@@ -844,6 +842,10 @@ probe that shows it, and what "fixed" looks like.
   Run 137: SWAPPED 22:09; 239-06-09 "Amxu ... Goblin Thief at 20,15,157 is
   shut in a pocket it can't leave: no muster, no kill orders". Next: 0
   battle-stations lines over the next game weeks.
+  Run 139 (240-01): 2 battle-stations lines since the swap (was ~1 per 3
+  game days): 07-09 (the siege) and 10-24 "1 invaders approach", 2 days,
+  with a fresh "Thief!" gamelog line in that stretch (a new thief, not
+  Amxu). Holding; close after another quiet game month.
 
 - **Coal mined for the orders that wait on fuel (was Open 34, owner Q12
   "mine up some coal and such, keep digging, it's there somewhere"; run 130,
@@ -1686,6 +1688,43 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Melt orders never melted anything: df-ai flagged items for melting
+  without DF's melt list (run 134, system not doing its job; C++ built md5
+  d984e87a (dll-keep/r134), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window after ~22:11).** Top-5
+  gamelog cancel: "Melt a metal object: Needs melt-designated item" 97 in
+  the last ~84500 lines (6 MB), spread over the whole slice. Live: order
+  #10356 (MeltMetalObject, OneTime, 30 left, active) at smelter 13323; 19
+  melt-flagged items (goblin iron/copper bows and arrows from the 238
+  raid), all loose, unforbidden, in the fort's walk group, no alert; but
+  `world.items.other.ANY_MELT_DESIGNATED` held 0 of them. DF's melt job
+  searches only that list (DFHack's Items::markForMelting and the stocks
+  plugin both insert into it). Writer: Stocks' goblinite predicate
+  (stocks_find.cpp) set `flags.melt` with uncategorize()/categorize(),
+  which does not add the item to the list; arrows and bows are exactly
+  what it picks (ammo we can't use, ranged weapons we can't make). Not the
+  foreign flag: clearing it on one arrow (1289233) left the cancels going
+  (5 in the next 154 gamelog lines). Fix: the predicate marks through
+  Items::markForMelting, and any melt-flagged item it meets is inserted
+  into ANY_MELT_DESIGNATED (insert_into_vector, no duplicates), which
+  also repairs items flagged before. Live hand test: 1289233 inserted at
+  238-215689 (gamelog byte 1593040524): 0 melt cancels in the next 217
+  lines (5 per 154 before); the item not yet taken (the smelter was busy
+  smelting ore). Probe after the swap: ANY_MELT_DESIGNATED size equals
+  the melt-flagged count, "Needs melt-designated item" cancels ~0 after
+  the swap's gamelog byte, melt-flagged items falling, smelter 13323's
+  `melt_remainder` growing.
+  Run 137: SWAPPED 22:09: ANY_MELT_DESIGNATED 0 -> 19 = the 19 melt-flagged
+  items within ~2 min; 0 "Needs melt-designated item" in the first 159
+  gamelog lines. Next: flagged count falling.
+  Run 135: hand test CONFIRMED the mechanism: arrow 1289233 (the one put
+  into the list by hand) is gone, melt order #10356 30 -> 29 left, smelter
+  13323 melt_remainder holds a fraction; melt-flagged 19 -> 18, list still
+  0 for the rest. The C++ fix still waits for the swap (~22:11).
+  Run 139: CONFIRMED. Gamelog "Needs melt-designated item" per 16k lines:
+  21/19/16/39/11/7/51/8 before the 22:09 swap (load line 124066), 0 and 0
+  in the ~33000 lines after; melt-flagged 29 = ANY_MELT_DESIGNATED 29 (new
+  goblin gear flagged and listed), melt order #10356 30 -> 26 left.
 
 - **No tavern keepers (owner Q13 answer "B turn off tavern keepers";
   run 125, C++ built md5 4e504de9 with runs 123/124, NOT swapped: window

@@ -1629,7 +1629,8 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
     // inside a civilian alert for a harmless danger, and when the glass was
     // made outside the Safety burrow he cancelled "Strange mood: Forbidden
     // area" and went stark raving mad. No alert while a mood is gathering,
-    // unless the danger is great and the moody dwarf is not yet thirsty.
+    // unless the danger is great (siege, raid party, megabeast) and no moody
+    // dwarf is close to dying of thirst or hunger.
     {
         size_t gathering = 0, urgent = 0;
         for (auto id : citizen)
@@ -1655,7 +1656,15 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
                     continue;
             }
             gathering++;
-            if (u->counters2.thirst_timer > 30000 || u->counters2.hunger_timer > 50000)
+            // Near death only: a moody dwarf neither eats nor drinks (wiki
+            // Strange mood), and dies of thirst at 75000 / starves past
+            // 100000 (wiki Thirst, Food). The old 30000 / 50000 marks were
+            // passed by nearly every mood a few days in (dwarves eat at
+            // ~45000), so one possessed planter gathering wood held the
+            // alert off through "The Squeezing Siege" (Chantedink 239-07-09:
+            // battle stations for every squad, no alert, 3 civilians killed
+            // outside). Above 60000 thirst the dwarf has ~12 game days left.
+            if (u->counters2.thirst_timer > 60000 || u->counters2.hunger_timer > 90000)
                 urgent++;
         }
         if (gathering && (!great_danger || urgent))
@@ -1663,7 +1672,7 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
             // never silent: a siege once came with no alert line at all
             static bool mood_hold_logged = false;
             if (danger && alerts.civ_alert_idx <= 0 && !mood_hold_logged)
-                ai.debug(out, stl_sprintf("[MILITARY] danger on the map, but %zu strange mood(s) still gathering items: no civilian alert yet", gathering));
+                ai.debug(out, stl_sprintf("[MILITARY] danger on the map, but %zu strange mood(s) still gathering items (%zu near death of thirst or hunger, great danger: %s): no civilian alert yet", gathering, urgent, great_danger ? "yes" : "no"));
             mood_hold_logged = danger;
             if (alerts.civ_alert_idx > 0)
             {
