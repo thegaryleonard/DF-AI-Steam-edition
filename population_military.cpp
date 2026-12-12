@@ -1660,6 +1660,11 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
         }
         if (gathering && (!great_danger || urgent))
         {
+            // never silent: a siege once came with no alert line at all
+            static bool mood_hold_logged = false;
+            if (danger && alerts.civ_alert_idx <= 0 && !mood_hold_logged)
+                ai.debug(out, stl_sprintf("[MILITARY] danger on the map, but %zu strange mood(s) still gathering items: no civilian alert yet", gathering));
+            mood_hold_logged = danger;
             if (alerts.civ_alert_idx > 0)
             {
                 alerts.civ_alert_idx = 0;
@@ -2354,6 +2359,14 @@ void Population::update_military(color_ostream & out)
     // behind solid rock are unreachable and don't count.)
     bool under_attack = false;
     bool great_danger = false;
+    // DF 53 raids, ambushes and sieges arrive as marauders: Chantedink's
+    // 235-239 attackers (152 dead goblins) all carried flags1.marauder and
+    // none active_invader, so 78 of them fought in the fort at 239-07-08
+    // with no civilian alert and no battle stations for a game day, and 4
+    // dwarves died (3 civilians caught outside). A party of 3+ reachable,
+    // revealed marauders is an invasion too; a lone thief is not (the
+    // murder ball still hunts it).
+    size_t raiders = 0;
     df::unit *anchor = nullptr;
     for (auto id : citizen)
     {
@@ -2369,6 +2382,11 @@ void Population::update_military(color_ostream & out)
                 Maps::canWalkBetween(anchor->pos, u->pos))
             {
                 under_attack = true;
+                if (u->flags1.bits.marauder && !u->flags1.bits.hidden_in_ambush && ++raiders >= 3)
+                {
+                    great_danger = true;
+                    break;
+                }
                 if (Units::isGreatDanger(u) || u->flags1.bits.active_invader)
                 {
                     great_danger = true;

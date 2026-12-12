@@ -50,6 +50,9 @@ probe that shows it, and what "fixed" looks like.
    plugin copy, while `logs/planned-restart` holds the supervisor) and the
    3 plugins built in the r2rc1 tree (`DFHACK=C:/dfbuild/dfhack-5317r2rc1
    bash supervisor/build-local.sh`, which junctions the main clone).
+   Run 138: the r2rc1 df-ai build will also carry run 138's alert fix
+   (HEAD); if crash-isolation matters more, swap r138 on r1 first
+   (dll-keep/r138) and do r2rc1 at the following window.
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -694,6 +697,31 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Raids and sieges of marauders never raised the civilian alert (run 138,
+  system not doing its job; C++ built md5 caf310d6, dll-keep/r138, NOT
+  swapped; window ~04:09, rides with item 37).** "The Squeezing Siege"
+  239-07-08: 78 goblins in the fort, every squad got murder-ball orders at
+  07-08:1093, but battle stations only came at 07-09:0025 and the civilian
+  alert never (no raise line since 235-04-22, through raids in 237, 238 x2
+  and this siege). 4 dwarves died, 3 of them civilians (squad -1) at the
+  west map edge x1-5 z174-175. Cause: Population's danger scan counted only
+  `isGreatDanger || flags1.active_invader`; every dead goblin of 235-239
+  (152) carries `marauder`, none `active_invader` (the flag may clear on
+  death, but the day-long gap after the murder-ball orders shows the scan
+  missed them live). Fix (population_military.cpp): 3+ reachable, revealed
+  (`!hidden_in_ambush`) marauders count as great danger (alert + every
+  squad on Ready); a lone thief still doesn't. Also the strange-mood
+  carve-out now logs "danger on the map, but N strange mood(s) still
+  gathering items: no civilian alert yet" instead of returning silently
+  (still unexplained why 07-09's battle stations raised no alert). Live
+  replica now: 3 dangers (pitted thief, bushtit, nematode fiend), 0
+  reachable raiders, great_danger false (no false alert). Probe after the
+  swap: at the next raid/siege, df-ai.log shows "danger on the map:
+  civilian alert" within a game hour of the first murder-ball order, and
+  battle stations on the same tick range; civilians dead outside the
+  Safety burrow drop.
+
 
 - **df-ai crashed DF in its threat check (run 137, crash; C++ SWAPPED
   22:09 in md5 597c063c with runs 133/134/136).** crash_2026-12-11-21-45-49
