@@ -71,6 +71,11 @@ probe that shows it, and what "fixed" looks like.
    848 at the top of the window): the 1 free steel bar lies outside the
    fort's walk group (run 141), so AtLeast 1 BAR STEEL gates still pass;
    a reach-aware gate needs a different lever (the condition counts the map).
+   Run 149 (243-~97000): 26 free limestone boulders in reach (53 total: 10
+   built in, 17 unreachable), so flux itself is there; 0 "Needs flux
+   boulders" in the last 1 MB of gamelog (16 were in one older slice only).
+   Pig iron #9829 / steel #9830 are inactive on their own gates (AtLeast 100
+   coal bars is the likely one: fuel, Q12/item 34). Downgraded to watch.
 
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
@@ -686,6 +691,28 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Ore reaction orders outlived their boulders (run 149, system not doing
+  its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
+  carries 148), NOT swapped: window ~16:10).** Gamelog "Make bronze bars
+  (use ore): Needs tin-bearing boulders" per 3.3 MB slice (oldest ->
+  newest): 2, 4, 2, 28, 2, 52. Live 243-~97000: one-time order #10666
+  BRONZE_MAKING (placed 238-09-25 x8, 1 left) with 0 tin-bearing boulders
+  on the map; the placer sized it from free boulders (no reach rule) and
+  nothing shrank it once they went to other jobs. Changed: new
+  `Stocks::trim_ore_reaction_orders` (stocks_forge.cpp, every
+  hold_input_orders pass) cuts one-time CustomReaction orders with BOULDER
+  reagents, oldest first, to matching boulders (free or in a job) in the
+  fort's walk group, logging "stocks: trimmed boulder reaction orders to
+  the boulders in reach: #id <reaction> a -> b"; may_forge_bars now counts
+  boulders in the fort's walk group only (same rule, no order/trim churn).
+  Live: same trim by hand (scratch r149t.lua replica, agrees: only #10666,
+  1 -> 0) at 243-~97000, gamelog byte 1616528081; the order sat at 0 a
+  minute later (not yet retired, unlike the melt orders). Probe: "tin-bearing"
+  cancels after byte 1616528081 ~0; after the swap, r149t.lua dry run
+  shows no order above "can", and the trimmed line only when boulders vanish.
+  Run 149 also: run 148's melt hand trim holds (0 "Needs melt-designated
+  item" in 1 MB of gamelog after byte 1615492421, was ~50 per slice).
 
 - **Melt orders outlived the items they were for (run 148, system not doing
   its job: Stocks queue_use goblinite; C++ built md5 324f576a

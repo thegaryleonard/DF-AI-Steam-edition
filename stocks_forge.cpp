@@ -367,6 +367,7 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
         }
 
         bool all = true;
+        uint16_t fg = ai.plan.fort_group();
         int32_t can_reaction = dry_run ? std::numeric_limits<int32_t>::max() : 30;
         bool future = false;
         for (auto rr : r->reagents)
@@ -395,6 +396,10 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
                 if (rri->mat_index != -1 && i->getMaterialIndex() != rri->mat_index)
                     continue;
                 if (!is_item_free(i))
+                    continue;
+                // a boulder outside the fort's walk group is never fetched
+                // (trim_ore_reaction_orders cuts orders with the same rule)
+                if (rri->item_type == item_type::BOULDER && fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
                     continue;
 
                 if (!rri->reaction_class.empty())
@@ -892,6 +897,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     mine_for_bar_orders(out, fg);
     mine_for_fuel_orders(out, fg);
     trim_melt_orders(out, fg);
+    trim_ore_reaction_orders(out, fg);
 }
 
 // Melt orders are sized by the melt-designated items counted when they were
@@ -937,6 +943,126 @@ void Stocks::trim_melt_orders(color_ostream & out, uint16_t fg)
         excess -= cut;
     }
     ai.debug(out, stl_sprintf("stocks: trimmed melt orders to the %d melt-designated item(s) in reach:%s", usable, trimmed.str().c_str()));
+}
+
+// One-time smelter reactions that take boulders ("make bronze bars (use
+// ore)": a tin-bearing and a copper-bearing boulder; flux for pig iron and
+// steel) are sized by the boulders may_forge_bars counted when it placed
+// them, and nothing shrank them when the boulders went to other jobs.
+// Chantedink 238-242: order #10666 "Make bronze bars (use ore)" x8, 1 left,
+// with 0 tin-bearing boulders on the map; DF posted its job every game day
+// and it cancelled "Needs tin-bearing boulders" (2-4 per 3.3 MB of gamelog,
+// 52 in the newest slice). Cut one-time boulder reactions, oldest order
+// first, to the matching boulders in the fort's walk group (free or already
+// in a job); an order left at 0 is retired by the runaway-order pass, and
+// may_forge_bars places a new one (or marks a vein) once the ore is back.
+static bool reagent_boulder_matches(df::reaction_reagent_itemst *rri, df::item *i)
+{
+    if (rri->mat_type != -1 && i->getMaterial() != rri->mat_type)
+        return false;
+    if (rri->mat_index != -1 && i->getMaterialIndex() != rri->mat_index)
+        return false;
+    if (!rri->reaction_class.empty())
+    {
+        MaterialInfo mi(i);
+        if (!mi.material)
+            return false;
+        bool found = false;
+        for (auto c : mi.material->reaction_class)
+        {
+            if (*c == rri->reaction_class)
+            {
+                found = true;
+                break;
+            }
+        }
+        if (!found)
+            return false;
+    }
+    if (rri->metal_ore != -1)
+    {
+        if (i->getMaterial() != 0)
+            return false;
+        auto & mis = world->raws.inorganics.all[i->getMaterialIndex()]->metal_ore.mat_index;
+        if (std::find(mis.begin(), mis.end(), rri->metal_ore) == mis.end())
+            return false;
+    }
+    return true;
+}
+
+void Stocks::trim_ore_reaction_orders(color_ostream & out, uint16_t fg)
+{
+    std::vector<df::item *> boulders;
+    bool any_order = false;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (mo && mo->job_type == job_type::CustomReaction && mo->frequency == workquota_frequency_type::OneTime && mo->amount_left > 0)
+        {
+            any_order = true;
+            break;
+        }
+    }
+    if (!any_order)
+        return;
+    for (auto i : world->items.other[items_other_id::BOULDER])
+    {
+        if (!i || !(is_item_free(i) || i->flags.bits.in_job))
+            continue;
+        if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+            continue;
+        boulders.push_back(i);
+    }
+    // boulders left per reagent for the orders further down the list
+    std::map<df::reaction_reagent_itemst *, int32_t> budget;
+    std::ostringstream trimmed;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->job_type != job_type::CustomReaction || mo->frequency != workquota_frequency_type::OneTime || mo->amount_left <= 0)
+            continue;
+        df::reaction *r = nullptr;
+        for (auto rx : world->raws.reactions.reactions)
+        {
+            if (rx->code == mo->reaction_name)
+            {
+                r = rx;
+                break;
+            }
+        }
+        if (!r)
+            continue;
+        int32_t can = mo->amount_left;
+        std::vector<df::reaction_reagent_itemst *> used;
+        for (auto rr : r->reagents)
+        {
+            auto rri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (!rri || rri->item_type != item_type::BOULDER)
+                continue;
+            auto b = budget.find(rri);
+            if (b == budget.end())
+            {
+                int32_t n = 0;
+                for (auto i : boulders)
+                {
+                    if (reagent_boulder_matches(rri, i))
+                        n++;
+                }
+                b = budget.emplace(rri, n).first;
+            }
+            can = std::min(can, std::max(int32_t(0), b->second) / std::max(int32_t(1), int32_t(rri->quantity)));
+            used.push_back(rri);
+        }
+        if (used.empty())
+            continue;
+        for (auto rri : used)
+            budget[rri] -= can * std::max(int32_t(1), int32_t(rri->quantity));
+        if (can < mo->amount_left)
+        {
+            trimmed << " #" << mo->id << " " << mo->reaction_name << " " << mo->amount_left << " -> " << can;
+            mo->amount_left = can;
+        }
+    }
+    if (!trimmed.str().empty())
+        ai.debug(out, "stocks: trimmed boulder reaction orders to the boulders in reach:" + trimmed.str());
 }
 
 // The metal bars an order's own recipe names: each BAR reagent of a
