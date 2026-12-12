@@ -638,7 +638,13 @@ probe that shows it, and what "fixed" looks like.
   unclaimed empties; claimed containers no longer count as loose. Live, same
   link by hand (17434 takes from 14920, 241-255909): in ~6000 ticks 66
   empties got StoreItemInStockpile jobs to 17434 and 0 full barrels (fulls
-  only went to other drink piles). Probe: empties on 14920 81 -> ~0 and full
+  only went to other drink piles). BUT none of those jobs got a worker: at
+  241-265069 (~9000 ticks after the link) 0 jobs to 17434 left, 81 empties
+  still on 14920, 0 "Store item" cancels; same walk group (1); only 2 idle
+  civilians (full militia), and 17434 is ~85 tiles off at z173. NOT proven
+  yet: check before the ~10:10 swap; if the empties haven't moved in a few
+  game days, find why the haul jobs drop (nearer pile? hauler labor?) and
+  hold this change out of the swap. Probe: empties on 14920 81 -> ~0 and full
   drink barrels there rising; after the swap the "clutter food stockpile"
   line for any other pile and the daily "no furniture stockpile left" line
   gone or far below 160.
