@@ -198,3 +198,15 @@ facts.
   Textures::getTexposByHandle) fits #6045; unproven until the update.
   DFHack issue #2679 (open): locate-ore can't find coal - irrelevant, df-ai
   reads block_events itself.
+- 2026-12-12 daily sweep (run 150): newest DFHack is still 53.17-r2rc1
+  (installed since run 142); no new DF build. New on GitHub since run 130,
+  nothing that touches us: #6056 Maps API `levelmap` is 32-bit in DF (merged
+  to develop, a DFHack-side fix), #6058 Units::teleport special cases, #6057
+  dfhack-run no longer crashes when DF isn't running, #6053 faster Lua object
+  pushes. Verified on our fort: n/a.
+- 2026-12-12 (run 150) DF manager-order item conditions count ITEMS, not
+  size: "AtLeast 5 THREAD" passes on leftover scraps while WeaveCloth needs
+  one thread of dimension 15000 (job_item quantity 15000; wiki Thread lists
+  dimension 1-15000). DFHack `orders import`/export carry `min_dimension`
+  (plugins/orders.cpp 53.17-r2rc1). Verified on our fort: yes (7 yarn items,
+  5 under 15000; 20 weave cancels in half a game year).

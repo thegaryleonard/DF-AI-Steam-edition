@@ -1,5 +1,6 @@
 # Unreleased
 
+- The standing weave orders (silk, plant and yarn cloth) now count only whole threads. Before, leftover thread scraps met their "at least 5 thread" check and the looms got jobs that were cancelled with "Needs 1 unused collected yarn thread".
 - Smelter orders that take ore boulders ("make bronze bars (use ore)", flux for pig iron and steel) are now cut back to the boulders the fort can reach, and new ones are sized only from reachable boulders. Before, an order whose ore was used up kept posting a job every day that was cancelled with "Needs tin-bearing boulders".
 - Melt orders are now cut back when the items they were placed for are gone (melted under an older order, traded, carried off). Before, leftover melt orders posted a job every day that was cancelled with "Needs melt-designated item".
 - A siege that arrives while migrants (or a returning militia captain) are still settling in now gets battle stations and the civilian alert; before, df-ai skipped its whole danger check until every newcomer had settled.

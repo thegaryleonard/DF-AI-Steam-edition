@@ -723,7 +723,8 @@
       "silk"
      ],
      "item_type": "THREAD",
-     "value": 5
+     "value": 5,
+     "min_dimension": 15000
     },
     {
      "condition": "AtMost",
@@ -754,7 +755,8 @@
       "plant"
      ],
      "item_type": "THREAD",
-     "value": 5
+     "value": 5,
+     "min_dimension": 15000
     },
     {
      "condition": "AtMost",
@@ -785,7 +787,8 @@
       "yarn"
      ],
      "item_type": "THREAD",
-     "value": 5
+     "value": 5,
+     "min_dimension": 15000
     },
     {
      "condition": "AtMost",

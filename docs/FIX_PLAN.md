@@ -692,6 +692,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Weave orders fired on leftover thread scraps (run 150, system not
+  doing its job: dfai-standing-orders, Lua deployed 243-226929).** Gamelog
+  after byte 1616528081 (28368 lines, spring-autumn 243): "Weave yarn into
+  cloth: Needs 1 unused collected yarn thread" 12, "Weave thread into
+  cloth: Needs 1 unused collected plant thread" 8, from 4 WeaveCloth jobs
+  posted at once on 4 looms. The owner's "cloth (yarn/plant/silk)" Daily
+  orders gate on "AtLeast 5 collected THREAD"; DF counts every thread item,
+  and the fort held 7 yarn items of which 5 were scraps under the 15000 a
+  weave needs (plant: 1 whole, 7 scraps). Changed: standing-orders.json
+  gives the three weave conditions `min_dimension: 15000` (DF's own field,
+  `orders import` reads it; silver bolts already used 150), and the
+  script's drift signature now compares min_dimension, so live orders are
+  re-imported once (9802-9804 -> 11617-11619, all min_dim 15000; next
+  pass "0 kept order(s) differ"). Probe: "Weave (yarn|thread) into cloth:
+  Needs" after gamelog byte 1619071930 ~0 over a game season, and woven
+  cloth still made when 5 whole threads exist (WeaveCloth jobs worked).
+
 - **Ore reaction orders outlived their boulders (run 149, system not doing
   its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
   carries 148), NOT swapped: window ~16:10).** Gamelog "Make bronze bars
@@ -713,6 +730,11 @@ probe that shows it, and what "fixed" looks like.
   shows no order above "can", and the trimmed line only when boulders vanish.
   Run 149 also: run 148's melt hand trim holds (0 "Needs melt-designated
   item" in 1 MB of gamelog after byte 1615492421, was ~50 per slice).
+  Run 150 (243-216539): #10666 is gone from the order list; 9 more
+  "tin-bearing" cancels after byte 1616528081, the last at slice line 24590
+  of 28368 (just before "Autumn has come"), so the order retired late in
+  that slice. Melt: still 0. Probe next run: 0 "tin-bearing" after byte
+  1619071930.
 
 - **Melt orders outlived the items they were for (run 148, system not doing
   its job: Stocks queue_use goblinite; C++ built md5 324f576a
