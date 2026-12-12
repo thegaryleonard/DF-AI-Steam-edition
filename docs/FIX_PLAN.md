@@ -39,6 +39,9 @@ probe that shows it, and what "fixed" looks like.
    `plug df-ai` on, the clock moving, portrait status ok, no crashlog, and
    the new version string in hack/dfhack.dll. Steam stays closed (a later
    Steam DFHack update may overwrite this; the final r2 is wanted anyway).
+   Run 133: not done: the other session swapped its plan-save build (md5
+   2ba07539, built from this clone's HEAD, so it also carries runs 130-131)
+   at 16:11, so the next swap window opens ~22:11 (state.json last_swap).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -684,6 +687,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Whole army mustered at the gate every few days for a goblin shut in the
+  pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
+  invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), NOT swapped: window
+  after ~22:11).** df-ai.log since the 237-11-09 swap: 28 "[MILITARY]
+  battle stations: every squad on the Ready routine ... mustering at the gate
+  while 1 invaders approach" lines and 25 "stand down" (237-11-16 ..
+  238-03-04, one every 2-4 game days), starting a week after "pop: marked
+  Amxu ... Goblin Thief for pitting" (237-11-09). The thief (unit 6984,
+  marauder) stands at 20,15,157 in the pit pen: walk group 190 (25 tiles
+  within 15/3) vs the fort's 216, "pit: 2 in the pen alive". tag_enemies'
+  invader branch counted it in invaders_far ("still far off"), which sets
+  all_hands -> battle_stations for every squad. Fix (military.cpp
+  `shut_in_pocket`): an invader/marauder that is not a flier, whose walk
+  group is not the fort's and has < 100 tiles within 15 tiles / 3 levels,
+  gets no muster and no kill orders (logged once per unit: "... is shut in
+  a pocket it can't leave: no muster, no kill orders"). A siege outside a
+  raised gate stands in the big surface group, so it still counts. Replica
+  on the live map (same box count): the thief reads 25 tiles -> shut in.
+  Probe after the swap: the pocket line for unit 6984, then 0 "battle
+  stations" lines while no other invader is on the map (was ~1 per 3 game
+  days), and at the next real siege battle stations still fire.
+
 - **Coal mined for the orders that wait on fuel (was Open 34, owner Q12
   "mine up some coal and such, keep digging, it's there somewhere"; run 130,
   C++ built md5 051ab330 (kept in dll-keep/r130), NOT swapped: window after
@@ -758,6 +783,11 @@ probe that shows it, and what "fixed" looks like.
   window after ~16:30. Probe after the swap: "cistern: locked the hatch
   over the cistern stair at (17, 31, 166)" within a game day while nobody
   is below, hatch forbidden; later an unlock line if anyone falls in.
+  Run 133: LOCK PART CONFIRMED: after the other session's 16:11 swap (md5
+  2ba07539, includes run 131) df-ai.log 237-11-09 "cistern: locked the
+  hatch over the cistern stair at (17, 31, 166): the cistern holds water";
+  hatch 13154 reads closed + forbidden. The unlock part waits for someone
+  falling in.
   Old notes:
   33. **Two planters starved inside the sealed, drained well cistern (run
      125, fort harm, cause not found; likely ours).** Chantedink 234:
@@ -804,6 +834,10 @@ probe that shows it, and what "fixed" looks like.
   Run 130 (236-222k, ~4 game months after the swap): 0 TAVERN_KEEPER posts
   filled at the site, the took-off line logged once only. Keeper part
   CONFIRMED; the brawl outcome waits for 237-Slate.
+  Run 133 (238-62929, late Slate): 237 had 2 own-civ deaths, both shot by
+  a goblin raid in early summer (none in Slate); 238 so far 0. Slate deaths
+  233/234/235/236/237: 11/22/0/0/0. Brawl outcome holds; move to Done if
+  238-Slate ends clean.
 
 - **Holidays parked the wounded's carers (run 121, system conflict, Lua,
   DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared

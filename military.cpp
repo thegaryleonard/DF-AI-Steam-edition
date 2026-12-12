@@ -18,6 +18,7 @@ REQUIRE_GLOBAL(cur_year_tick);
 #include "df/creature_raw.h"
 #include "df/historical_entity.h"
 #include "df/job.h"
+#include "df/map_block.h"
 #include "df/squad.h"
 #include "df/squad_order_kill_listst.h"
 #include "df/plotinfost.h"
@@ -153,6 +154,45 @@ static bool is_flier(df::unit *u)
 {
     auto craw = df::creature_raw::find(u->race);
     return craw && size_t(u->caste) < craw->caste.size() && craw->caste[u->caste]->flags.is_set(caste_raw_flags::FLIER);
+}
+
+// A hostile shut in a small pocket it can't walk out of (a captive df-ai
+// dropped into the pit pen, an invader trapped under a cave-in) is no threat:
+// no muster at the gate, no kill orders. At Chantedink 237-238 a goblin thief
+// pitted by update_caged stood in the 25-tile pen below the pit (walk group
+// 190, the fort's 216) and counted as an invader "still far off": every squad
+// went to the Ready routine and mustered at the gate 28 times in four game
+// months, standing down each time after 8 quiet checks. A pocket = the unit's
+// walk group is not the fort's and has fewer than 100 tiles within 15 tiles
+// and 3 levels of it; a siege outside a raised gate stands in the huge surface
+// group, so it still counts. Fliers, and units on an unwalkable tile (group 0,
+// e.g. swimming), never count as shut in.
+static bool shut_in_pocket(AI & ai, df::unit *u)
+{
+    if (is_flier(u))
+        return false;
+    df::coord p = Units::getPosition(u);
+    auto b = Maps::getTileBlock(p);
+    if (!b)
+        return false;
+    uint16_t g = b->walkable[p.x & 0xf][p.y & 0xf];
+    uint16_t fg = ai.plan.fort_group();
+    if (!g || !fg || g == fg)
+        return false;
+    int n = 0;
+    for (int16_t z = p.z - 3; z <= p.z + 3; z++)
+    {
+        for (int16_t y = p.y - 15; y <= p.y + 15; y++)
+        {
+            for (int16_t x = p.x - 15; x <= p.x + 15; x++)
+            {
+                auto tb = Maps::getTileBlock(x, y, z);
+                if (tb && tb->walkable[x & 0xf][y & 0xf] == g && ++n >= 100)
+                    return false;
+            }
+        }
+    }
+    return true;
 }
 
 static bool agitated_over_fort(AI & ai, df::unit *u)
@@ -500,6 +540,17 @@ bool AI::tag_enemies(color_ostream & out)
             }
             else if (u->flags1.bits.active_invader || u->flags1.bits.marauder)
             {
+                if (shut_in_pocket(*this, u))
+                {
+                    static std::set<int32_t> pocket_logged;
+                    if (pocket_logged.insert(u->id).second)
+                    {
+                        df::coord p = Units::getPosition(u);
+                        debug(out, "[MILITARY] " + AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d is shut in a pocket it can't leave: no muster, no kill orders", p.x, p.y, p.z));
+                    }
+                    found = pop.military_cancel_attack_order(out, u, "shut in a pocket it can't leave") || found;
+                    continue;
+                }
                 // Siege doctrine: hold the gate. Out past the curtain wall
                 // the squads only go when they clearly outnumber the invaders
                 // (2 to 1); otherwise they stand just inside the gate and
