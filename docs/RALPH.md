@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q14** DFHack has a new test version out today (53.17-r2rc1, a release
   candidate). It fixes a crash in DFHack's texture handling during save
   loading that looks exactly like the one that broke the plugin swap on the
@@ -45,9 +49,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   final 53.17-r2 comes out, or (c) not yet? Either way, after you update in
   Steam the loop rebuilds and swaps the plugins to match. Meanwhile (b):
   nothing changes.
-  Answer:
-
-### Answered
+  Answer: ya update please thanks
+  Run 132: getting it ready. The new DFHack is downloaded to the game PC and
+  a build setup for it is prepared here; nothing changed in the game yet.
+  The install needs one short game stop (DFHack and our three plugins
+  together) and waits for a quiet moment: another session was building the
+  plugin this afternoon, and two installs at once would clash.
 
 - **Q13** Drunk brawls killed 11 dwarves last spring and 22 this spring
   (choked in the taverns and meeting halls, mid-spring both years). About

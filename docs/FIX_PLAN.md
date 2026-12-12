@@ -19,6 +19,26 @@ probe that shows it, and what "fixed" looks like.
    updates, rebuild df-ai, dfai_missions and dfai_portrait against the new
    tag (remote-host.md Steam-update checklist; DF itself is unchanged, so the
    hard-coded DF addresses stay valid) and swap. Asked in RALPH Q14.
+   Run 132: the owner said yes (Q14, "ya update please"). Staged, nothing
+   installed yet: build tree C:/dfbuild/dfhack-5317r2rc1 (tag 53.17-r2rc1,
+   submodules; DFHack core built with ninja target `dfhack` only, no df-ai
+   junction yet) and the official release zip
+   (dfhack-53.17-r2rc1-Windows-64bit.zip, md5 8f1bc9f2..., 1834 files:
+   hack/ + dfhooks.dll + dfhooks_dfhack.ini at the DF root, nothing of ours)
+   copied to the game PC at C:/Users/thega/dfhack-r2rc1/. Not done this run
+   because another session (branch fix-plan-save, uncommitted plan-save
+   C++ in the main clone) built the plugin at 15:37 and may swap: never two
+   swaps at once. Next (one game stop, at a swap window, no other session
+   building): (1) worktree of test-build-wd4062 (the main clone may hold
+   another session's files), junction plugins/external/df-ai in the new
+   tree to it, build df-ai dfai_portrait dfai_missions with
+   DFHACK=C:/dfbuild/dfhack-5317r2rc1; (2) back up the laptop's hack/ folder
+   and dfhooks*; (3) quicksave + wait for the finished save, stop DF,
+   unzip the release over the DF folder, copy the 3 plugins+pdbs, write
+   logs/dfai_plugin.json (else guard_plugin restores the old dll); (4) check
+   `plug df-ai` on, the clock moving, portrait status ok, no crashlog, and
+   the new version string in hack/dfhack.dll. Steam stays closed (a later
+   Steam DFHack update may overwrite this; the final r2 is wanted anyway).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
