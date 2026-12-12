@@ -252,6 +252,17 @@ static bool own_were_transformed(df::unit *u)
     return u && Units::isOwnCiv(u) && u->enemy.normal_race != -1 && u->race != u->enemy.normal_race;
 }
 
+// A unit can stand on a valid position with no map block under it (a flier
+// above the top level or one stepping past the map edge as it leaves), and
+// Maps::getTileDesignation then returns null. tag_enemies read ->bits.hidden
+// on it and crashed DF (Chantedink 239, 2026-12-11 21:45, military.cpp
+// tag_enemies). Such a unit counts as hidden: not on the map for us.
+static bool unit_tile_hidden(df::unit *u)
+{
+    auto des = Maps::getTileDesignation(Units::getPosition(u));
+    return !des || des->bits.hidden;
+}
+
 static bool ordinary_target(df::unit *t)
 {
     return !Units::isGreatDanger(t) && !Units::isAgitated(t) && !t->flags1.bits.active_invader && !t->flags1.bits.marauder &&
@@ -471,7 +482,7 @@ bool AI::tag_enemies(color_ostream & out)
         df::creature_raw *race = df::creature_raw::find(u->race);
         if (!Units::isDead(u) && Units::getPosition(u).isValid() &&
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
-            !Maps::getTileDesignation(Units::getPosition(u))->bits.hidden)
+            !unit_tile_hidden(u))
         {
             if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
             {
@@ -646,7 +657,7 @@ void AI::describe_threats(std::ostream & os)
     int32_t n = 0;
     for (auto u : world->units.active)
     {
-        if (Units::isDead(u) || Units::isOwnCiv(u) || !Units::getPosition(u).isValid() || Maps::getTileDesignation(Units::getPosition(u))->bits.hidden)
+        if (Units::isDead(u) || Units::isOwnCiv(u) || !Units::getPosition(u).isValid() || unit_tile_hidden(u))
             continue;
         bool fl = hostile_flier_over_fort(*this, u), ct = !fl && close_threat(*this, u);
         bool danger = !harmless_guest(u) && dangerous_creature(u);

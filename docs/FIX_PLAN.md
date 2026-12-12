@@ -42,6 +42,14 @@ probe that shows it, and what "fixed" looks like.
    Run 133: not done: the other session swapped its plan-save build (md5
    2ba07539, built from this clone's HEAD, so it also carries runs 130-131)
    at 16:11, so the next swap window opens ~22:11 (state.json last_swap).
+   Run 137: NOT done at the 22:11 window on purpose: a df-ai crash
+   (21:45, tag_enemies null tile) came first, and its fix plus runs
+   133/134/136 were swapped on the known DFHack r1 so a new crash can be
+   told apart from the rc. Next window ~04:09 (state.json): needs a
+   `DFHACK_ZIP` step in swap-plugin.sh (unzip between Stop-Process and the
+   plugin copy, while `logs/planned-restart` holds the supervisor) and the
+   3 plugins built in the r2rc1 tree (`DFHACK=C:/dfbuild/dfhack-5317r2rc1
+   bash supervisor/build-local.sh`, which junctions the main clone).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -687,6 +695,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **df-ai crashed DF in its threat check (run 137, crash; C++ SWAPPED
+  22:09 in md5 597c063c with runs 133/134/136).** crash_2026-12-11-21-45-49
+  (dll 2ba07539, its own pdb, symcrash.py): AI::tag_enemies military.cpp
+  (782b0a6 line 433) - the unit loop's `!Maps::getTileDesignation(
+  Units::getPosition(u))->bits.hidden` on a unit whose valid position has no
+  map block (null designation; a flier above the top z or a unit past the
+  map edge are the cases that fit). The supervisor reloaded autosave 3
+  (21:35) at 21:47, ~10 real minutes lost; 0 deaths since. Fix
+  (military.cpp `unit_tile_hidden`): a null designation counts as hidden;
+  the same pattern in `ai threats` fixed too (the only other unit-position
+  `getTileDesignation(...)->` in the C++; plant/room ones left). Probe: no
+  new crashlog with a tag_enemies frame for ~24 h (the old code ran ~6 h
+  after its 16:11 swap before this crash, so a quiet day is the bar).
+
 - **The owner's steel chain never ran: dfai-armory had moved the standing
   "keep 10 steel spears" order to iron (run 135, system conflict: dfai-armory
   retarget vs dfai-standing-orders; Lua, DEPLOYED 19:58).** Gamelog last
@@ -721,7 +743,7 @@ probe that shows it, and what "fixed" looks like.
 - **df-ai's iron gear ate the iron the owner's pig iron/steel orders wait
   for (run 136, system conflict: Stocks queue_need_forge / hold_bar_orders
   vs dfai-standing-orders' gated reactions; C++ built md5 46799e4d
-  (dll-keep/r136), NOT swapped: window after ~22:11).** New
+  (dll-keep/r136), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window after ~22:11).** New
   `repeating_bar_reserve()` (stocks_forge.cpp): per metal, the highest
   AtLeast (GreaterThan+1) BAR condition of an open repeating CustomReaction
   order whose recipe uses that metal, skipped when its AtMost/LessThan BAR
@@ -733,10 +755,13 @@ probe that shows it, and what "fixed" looks like.
   iron 5 (#9829, #9830), pig iron 5 (#9830). Probe after the swap: the
   keeping line, no new df-ai iron forge orders while iron < 5, free iron
   bars reaching 5, then pig iron and steel bars, steel forge cancels falling.
+  Run 137: SWAPPED 22:09; first pass 239-06-09 "stocks: keeping bars for
+  repeating orders that wait on them: 5 iron, 5 pig iron". Free iron bars
+  4 just before the swap. Next: iron 5 -> pig iron -> steel.
 
 - **Melt orders never melted anything: df-ai flagged items for melting
   without DF's melt list (run 134, system not doing its job; C++ built md5
-  d984e87a (dll-keep/r134), NOT swapped: window after ~22:11).** Top-5
+  d984e87a (dll-keep/r134), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window after ~22:11).** Top-5
   gamelog cancel: "Melt a metal object: Needs melt-designated item" 97 in
   the last ~84500 lines (6 MB), spread over the whole slice. Live: order
   #10356 (MeltMetalObject, OneTime, 30 left, active) at smelter 13323; 19
@@ -759,6 +784,9 @@ probe that shows it, and what "fixed" looks like.
   the melt-flagged count, "Needs melt-designated item" cancels ~0 after
   the swap's gamelog byte, melt-flagged items falling, smelter 13323's
   `melt_remainder` growing.
+  Run 137: SWAPPED 22:09: ANY_MELT_DESIGNATED 0 -> 19 = the 19 melt-flagged
+  items within ~2 min; 0 "Needs melt-designated item" in the first 159
+  gamelog lines. Next: flagged count falling.
   Run 135: hand test CONFIRMED the mechanism: arrow 1289233 (the one put
   into the list by hand) is gone, melt order #10356 30 -> 29 left, smelter
   13323 melt_remainder holds a fraction; melt-flagged 19 -> 18, list still
@@ -766,7 +794,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **Whole army mustered at the gate every few days for a goblin shut in the
   pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
-  invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), NOT swapped: window
+  invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window
   after ~22:11).** df-ai.log since the 237-11-09 swap: 28 "[MILITARY]
   battle stations: every squad on the Ready routine ... mustering at the gate
   while 1 invaders approach" lines and 25 "stand down" (237-11-16 ..
@@ -785,6 +813,9 @@ probe that shows it, and what "fixed" looks like.
   Probe after the swap: the pocket line for unit 6984, then 0 "battle
   stations" lines while no other invader is on the map (was ~1 per 3 game
   days), and at the next real siege battle stations still fire.
+  Run 137: SWAPPED 22:09; 239-06-09 "Amxu ... Goblin Thief at 20,15,157 is
+  shut in a pocket it can't leave: no muster, no kill orders". Next: 0
+  battle-stations lines over the next game weeks.
 
 - **Coal mined for the orders that wait on fuel (was Open 34, owner Q12
   "mine up some coal and such, keep digging, it's there somewhere"; run 130,

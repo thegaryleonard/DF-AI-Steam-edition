@@ -1,5 +1,7 @@
 # Unreleased
 
+- Fixed a game crash: df-ai's threat check read the map tile under every creature, and a creature standing where the map has no tile (a flier above the top level or one stepping off the map edge) crashed the game. Such a creature is now treated as out of sight.
+
 - The steel chain gets its iron: df-ai no longer spends the last iron bars on its own iron helmets, gauntlets and bolts while a repeating pig iron or steel order is waiting for 5 iron bars on hand. Before, every iron bar was forged into iron gear the moment it was smelted, so the pig iron order never saw 5 bars at once and no steel was ever made. Waits for the next plugin install.
 
 - The steel chain runs again: the weapon helper used to move a standing "keep 10 steel spears" order to iron whenever steel ran out, and that order then turned every new iron bar into iron spears, so no pig iron or steel was ever made. The helper now leaves repeating orders alone, and the standing orders put back any material another script changed.
