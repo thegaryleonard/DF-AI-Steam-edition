@@ -329,17 +329,14 @@ void Plan::assign_barrack_squad(color_ostream &, df::building *bld, int32_t squa
     // barracks too; DF lets squads share one.
     if (zone->type != civzone_type::Barracks)
     {
-        for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
+        // the least crowded one (Population::least_loaded_barracks), not
+        // the first: every range-only squad used to pile into one barracks
+        if (auto z = ai.pop.least_loaded_barracks())
         {
-            auto z = virtual_cast<df::building_civzonest>(b);
-            if (z && z->type == civzone_type::Barracks && z->spec_sub_flag.bits.active)
-            {
-                // a shared barracks has beds for its own squad only
-                df::squad_use_flags shared = flags;
-                shared.bits.sleep = 0;
-                Military::updateRoomAssignments(squad_id, z->id, shared);
-                break;
-            }
+            // a shared barracks has beds for its own squad only
+            df::squad_use_flags shared = flags;
+            shared.bits.sleep = 0;
+            Military::updateRoomAssignments(squad_id, z->id, shared);
         }
     }
 }

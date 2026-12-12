@@ -2062,6 +2062,110 @@ void Population::schedule_training(color_ostream & out)
 // for the barracks' own planned squad, and for others only while they fit
 // the built beds left; the others keep train and gear rights
 // and sleep in their bedrooms or a dormitory. Never adds Sleep back.
+// Squads with no barracks of their own train in a shared one. Both share
+// paths (this file's "had no barracks" loop and Plan::assign_barrack_squad
+// for a squad whose room is only an archery range) used to take the FIRST
+// active barracks, so at Chantedink 15 of 18 squads trained and kept gear in
+// one 7x8 barracks while three others held one squad each. One owner for the
+// shares: balance_shared_barracks (one change per game day, logged).
+static int32_t barracks_load(df::building_civzonest *z)
+{
+    int32_t n = 0;
+    for (auto sq : world->squads.all)
+    {
+        if (!sq || sq->entity_id != plotinfo->group_id)
+            continue;
+        for (auto r : sq->rooms)
+        {
+            if (r->building_id == z->id && r->mode.bits.train)
+                n++;
+        }
+    }
+    return n;
+}
+
+df::building_civzonest *Population::least_loaded_barracks(int32_t except_id)
+{
+    df::building_civzonest *best = nullptr;
+    int32_t best_load = 0;
+    for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || z->id == except_id || z->type != civzone_type::Barracks || !z->spec_sub_flag.bits.active)
+            continue;
+        int32_t load = barracks_load(z);
+        if (!best || load < best_load)
+        {
+            best = z;
+            best_load = load;
+        }
+    }
+    return best;
+}
+
+static void balance_shared_barracks(AI & ai, color_ostream & out)
+{
+    static int32_t last_year = -1, last_tick = -1;
+    if (last_year == *cur_year && *cur_year_tick - last_tick < 1200 && *cur_year_tick >= last_tick)
+        return;
+
+    for (auto sq : world->squads.all)
+    {
+        if (!sq || sq->entity_id != plotinfo->group_id || !sq->orders.empty())
+            continue;
+        bool own = false;
+        std::vector<std::pair<df::building_civzonest *, df::squad_barracks_infost *>> shares;
+        for (auto r : sq->rooms)
+        {
+            auto z = virtual_cast<df::building_civzonest>(df::building::find(r->building_id));
+            if (!z || z->type != civzone_type::Barracks)
+                continue;
+            if (r->mode.bits.sleep)
+                own = true;
+            else if (r->mode.bits.train)
+                shares.push_back(std::make_pair(z, r));
+        }
+        if (shares.empty())
+            continue;
+
+        if (own)
+        {
+            // it sleeps and trains in its own barracks now: the share it got
+            // while it had only an archery range just crowds another squad's
+            auto z = shares.front().first;
+            df::squad_use_flags none;
+            none.whole = 0;
+            Military::updateRoomAssignments(sq->id, z->id, none);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d has its own barracks; dropped its share of barracks zone %d (%d squads train there now)", sq->id, z->id, barracks_load(z)));
+            last_year = *cur_year;
+            last_tick = *cur_year_tick;
+            return;
+        }
+
+        if (shares.size() != 1)
+            continue;
+        auto cur = shares.front().first;
+        int32_t cur_load = barracks_load(cur);
+        auto best = ai.pop.least_loaded_barracks(cur->id);
+        if (!best)
+            continue;
+        int32_t best_load = barracks_load(best);
+        // hysteresis: move only when it leaves both sides more even
+        if (cur_load <= best_load + 1)
+            continue;
+        df::squad_use_flags flags = shares.front().second->mode;
+        flags.bits.sleep = 0;
+        df::squad_use_flags none;
+        none.whole = 0;
+        Military::updateRoomAssignments(sq->id, cur->id, none);
+        Military::updateRoomAssignments(sq->id, best->id, flags);
+        ai.debug(out, stl_sprintf("[MILITARY] squad %d moved from shared barracks zone %d (%d squads) to zone %d (%d squads)", sq->id, cur->id, cur_load, best->id, best_load));
+        last_year = *cur_year;
+        last_tick = *cur_year_tick;
+        return;
+    }
+}
+
 static void fit_barracks_sleep(AI & ai, color_ostream & out)
 {
     for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
@@ -2541,7 +2645,6 @@ void Population::update_military(color_ostream & out)
             if (z && z->type == civzone_type::Barracks && z->spec_sub_flag.bits.active)
                 barracks.push_back(z);
         }
-        size_t i = 0;
         for (auto squad : world->squads.all)
         {
             if (barracks.empty())
@@ -2557,7 +2660,9 @@ void Population::update_military(color_ostream & out)
             }
             if (has)
                 continue;
-            auto z = barracks[i++ % barracks.size()];
+            auto z = least_loaded_barracks();
+            if (!z)
+                break;
             // Train and keep gear here, but sleep at home: a shared barracks
             // has beds for its own squad only (fit_barracks_sleep).
             df::squad_use_flags flags;
@@ -2612,6 +2717,7 @@ void Population::update_military(color_ostream & out)
         return false;
     });
 
+    balance_shared_barracks(ai, out);
     fit_barracks_sleep(ai, out);
 
     // Check barracks construction status.

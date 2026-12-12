@@ -7,36 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
-   harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
-   the holiday): 10 SUFFOCATE + 1 STRUCK_DOWN, bodies at 24-31,14-18,77
-   (MeetingHall zone 20157, location 16) and two at 16,19-20,97/120/125;
-   gamelog shows planters, performers, scholars punching, grabbing,
-   biting (~1000 blows in 4000 lines), "is enraged and has been taken off
-   duty" lines, then "found dead". Next: what started it (a tantrum,
-   a drunk brawl, a vampire?) and whether a system of ours put the crowd
-   there (deep camp tavern, holiday parties, hospital steering); count
-   suffocations by wound (throat/lung) and the first attacker's name.
-   Run 124: it happened AGAIN, bigger: 234-02-12..02-22 (ticks
-   46950-58990) 22 dead (19 SUFFOCATE, 2 STRUCK_DOWN/BLEED, 1 DROWN), plus
-   1 SUFFOCATE at 115730 and 1 HUNGER at 191257: 24 own-civ deaths in 234,
-   citizens 175 -> 149. Bodies in MeetingHall zones at z77 (deep fort),
-   z166-173 (main fort) and down the 16,20 stairwell; killers are
-   planters, tavern keepers, performers, a weaver: dwarf on dwarf,
-   civ 13. NOT the civilian alert: none of the 19 spots is in the Safety
-   burrow and the 233 brawl (02-09..02-14) fell between alerts. NOT stress:
-   7 of 149 at 25k+ now. What fits: drunk tavern brawls (wiki Tavern,
-   "Alcohol problems": drunk dwarves brawl, friends and family join,
-   trained soldiers escalate them; tavern keepers over-serve): 94 of 149
-   citizens inebriated at 234-206k, 133 of 149 are soldiers (full_militia)
-   with wrestling training (suffocation = chokes), and 9 of the 16
-   civilians still hold a weapon (dismissed soldiers; see Waiting
-   "recruit/dismiss churn"). Same month both years (Slate 9-22): unknown.
-   Next: what's yearly in early Slate (training rotation month, a
-   brewing burst, the yearly unforbid); count inebriation by
-   soldier/civilian and by tavern keeper service; a generic brake is the
-   owner's call (fewer tavern keepers/mugs? -> Q13).
-
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
    `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
@@ -650,6 +620,28 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **15 of 18 squads trained in ONE shared barracks (run 143, system not
+  doing its job: both share paths took the first active barracks; C++ built
+  md5 835f5395 (dll-keep/r143), NOT swapped: window opens ~10:10).**
+  Chantedink 241-04: 6 Barracks zones (7x8 each, 8 beds/cabinets/chests);
+  zone 13282 had train rights for 15 squads, 13318 for 5, the other four 1
+  each. Plan::assign_barrack_squad gives a squad whose room is only an
+  archery range a share of `the first active barracks` and never takes it
+  back once the squad gets its own (34, 35, 37, 39, 40 kept it), and
+  update_military's "had no barracks" loop restarts its round robin at the
+  first barracks every pass. df-ai.log "[ERROR] no free barracks" (102 in
+  one burst on 241-01-11) = more squads than planned barracks, not harm by
+  itself. Changed (population_military.cpp): `least_loaded_barracks()`
+  (fewest squads with train) for both share paths; `balance_shared_barracks`
+  (once a game day, one change, squads with no orders only): a squad with
+  its own (sleep) barracks drops its extra shares; a squad with one share
+  moves to the least loaded barracks when its own share is 2+ squads busier.
+  Lua dry run on the live rooms: 15 changes -> 3 squads in each of the 6.
+  Probe after the swap: df-ai.log "[MILITARY] squad N moved from shared
+  barracks" / "dropped its share" lines, one a game day, then none (no
+  ping-pong); r143b-style count of train rights per zone reads 3/3/3/3/3/3;
+  soldiers inside 13282 at a read (16 at run 143) down.
 
 - **DFHack 53.17-r2rc1 installed with every df-ai fix since run 137 (was
   Open 37; owner Q14 "ya update please"; run 142, SWAPPED 04:10-04:17).**
@@ -1777,6 +1769,37 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Drunk tavern brawls (was Open 32; owner Q13 "turn off tavern keepers", run 125) CONFIRMED run 143.** Own-civ SUFFOCATE deaths: 233 10, 234 19, then 235 0, 236 0, 237 2, 238 1, 239 1, 240-241 0 (incident death_cause per year); 0 tavern keepers at our site (the 1 filled TAVERN_KEEPER occupation is at another site of the world). 102 of 186 citizens drunk now, so drink still flows from barrels. Old notes:
+  32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
+     harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
+     the holiday): 10 SUFFOCATE + 1 STRUCK_DOWN, bodies at 24-31,14-18,77
+     (MeetingHall zone 20157, location 16) and two at 16,19-20,97/120/125;
+     gamelog shows planters, performers, scholars punching, grabbing,
+     biting (~1000 blows in 4000 lines), "is enraged and has been taken off
+     duty" lines, then "found dead". Next: what started it (a tantrum,
+     a drunk brawl, a vampire?) and whether a system of ours put the crowd
+     there (deep camp tavern, holiday parties, hospital steering); count
+     suffocations by wound (throat/lung) and the first attacker's name.
+     Run 124: it happened AGAIN, bigger: 234-02-12..02-22 (ticks
+     46950-58990) 22 dead (19 SUFFOCATE, 2 STRUCK_DOWN/BLEED, 1 DROWN), plus
+     1 SUFFOCATE at 115730 and 1 HUNGER at 191257: 24 own-civ deaths in 234,
+     citizens 175 -> 149. Bodies in MeetingHall zones at z77 (deep fort),
+     z166-173 (main fort) and down the 16,20 stairwell; killers are
+     planters, tavern keepers, performers, a weaver: dwarf on dwarf,
+     civ 13. NOT the civilian alert: none of the 19 spots is in the Safety
+     burrow and the 233 brawl (02-09..02-14) fell between alerts. NOT stress:
+     7 of 149 at 25k+ now. What fits: drunk tavern brawls (wiki Tavern,
+     "Alcohol problems": drunk dwarves brawl, friends and family join,
+     trained soldiers escalate them; tavern keepers over-serve): 94 of 149
+     citizens inebriated at 234-206k, 133 of 149 are soldiers (full_militia)
+     with wrestling training (suffocation = chokes), and 9 of the 16
+     civilians still hold a weapon (dismissed soldiers; see Waiting
+     "recruit/dismiss churn"). Same month both years (Slate 9-22): unknown.
+     Next: what's yearly in early Slate (training rotation month, a
+     brewing burst, the yearly unforbid); count inebriation by
+     soldier/civilian and by tavern keeper service; a generic brake is the
+     owner's call (fewer tavern keepers/mugs? -> Q13).
 
 - **Melt orders never melted anything: df-ai flagged items for melting
   without DF's melt list (run 134, system not doing its job; C++ built md5
