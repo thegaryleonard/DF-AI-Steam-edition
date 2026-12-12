@@ -55,6 +55,8 @@ probe that shows it, and what "fixed" looks like.
    (dll-keep/r138) and do r2rc1 at the following window.
    Run 139: HEAD now also carries run 139's mood/alert threshold (r1 build
    md5 a4463bc6 in dll-keep/r139).
+   Run 140: HEAD also carries run 140's smelt-hold fix (r1 build md5
+   eb3248be in dll-keep/r140).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -699,6 +701,32 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **df-ai's smelt hold ate the owner's ore gates; steel gear orders posted
+  jobs with no steel (run 140, system conflict: Stocks queue_use_metal_ore vs
+  dfai-standing-orders; C++ built md5 eb3248be (dll-keep/r140), NOT swapped:
+  window ~04:09; Lua DEPLOYED 02:05).** All 16 of the owner's Daily smelt
+  orders had lost their "AtLeast 5 <ore> boulders" gate (4 had no boulder
+  condition, 12 read "AtLeast 1"): the smelt hold (held one-time orders
+  whose ore is out of reach since run 63) had no frequency check, took the
+  owner's gate as its own condition and deleted it whenever a boulder was in
+  reach, or rewrote it to all + 1. Separately the 10 keep-10 steel gear
+  orders + copper chains had no bar gate: ~1000 "Forge steel X: Needs N steel
+  bars" cancels per 40000 gamelog lines (top 9 cancels). Changed: (C++
+  stocks_forge.cpp) the smelt hold skips repeating orders (they still count
+  as "already smelting"); (library) each metal gear/chain entry gets AtLeast
+  N BAR <metal>, N = max(1, material_size // 3); (Lua dfai-standing-orders)
+  kept orders whose conditions differ from the library are retired (OneTime,
+  0 left) and re-imported, backing off 28 game days after 2 drifts in 7;
+  `drift` = dry run; the library cache is keyed on its text (a redeploy kept
+  the old entries in _G). Live: dry run listed exactly 27 (16 smelt + 11
+  gated), deploy re-imported all 27 (e.g. #10954 smelt hematite AtLeast 5
+  BOULDER again, #10966 steel breastplates AtLeast 3 BAR STEEL), old ids
+  gone or at 0 left. Until the swap the OLD plugin will strip the smelt gates
+  again (expect one more re-import, then "left alone" in `status` for 28
+  days). Probe: "Forge steel" cancels after gamelog byte 1598645944 (was
+  ~25 per 1000 lines) near 0 while steel bars < 3; after the swap
+  `dfai-standing-orders drift` reads 0 and stays 0.
 
 - **A strange mood held the civilian alert off through a siege (run 139,
   system not doing its job; the unexplained half of run 138; C++ built md5

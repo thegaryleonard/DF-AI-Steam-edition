@@ -1300,6 +1300,23 @@ void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostre
     {
         if (mo->job_type != job_type::SmeltOre || mo->amount_left <= 0)
             continue;
+        // A repeating smelt order is the player's (or dfai-standing-orders'
+        // copy of the player's library): it carries its own ore gate
+        // ("at least 5 hematite boulders") and DF re-checks it every day.
+        // The hold below finds that gate as "its" AtLeast BOULDER condition
+        // and deleted it whenever a boulder was in reach (or rewrote it to
+        // all + 1): at Chantedink 240 all 16 of the owner's Daily smelt
+        // orders had lost their 5-boulder gate (4 had none, 12 read
+        // "at least 1"). Like hold_bar_orders and hold_input_orders, hold
+        // only one-time orders; a repeating one still counts as smelting so
+        // df-ai doesn't queue a second smelt beside the player's.
+        if (mo->frequency != workquota_frequency_type::OneTime)
+        {
+            if (!smelting)
+                reason << "already smelting ore: " << AI::describe_job(mo) << " (repeating order)";
+            smelting = true;
+            continue;
+        }
         if (mo->mat_type != 0 || mo->mat_index < 0)
         {
             if (!smelting)

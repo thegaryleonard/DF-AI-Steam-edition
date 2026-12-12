@@ -435,6 +435,12 @@
      "item_type": "CHAIN",
      "material": "INORGANIC:COPPER",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:COPPER",
+     "value": 1
     }
    ],
    "job": "MakeChain",
@@ -1560,6 +1566,12 @@
      "item_type": "ARMOR",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 3
     }
    ],
    "item_subtype": "ITEM_ARMOR_BREASTPLATE",
@@ -1580,6 +1592,12 @@
      "item_type": "ARMOR",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 2
     }
    ],
    "item_subtype": "ITEM_ARMOR_MAIL_SHIRT",
@@ -1600,6 +1618,12 @@
      "item_type": "HELM",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "item_subtype": "ITEM_HELM_HELM",
@@ -1620,6 +1644,12 @@
      "item_type": "GLOVES",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "item_subtype": "ITEM_GLOVES_GAUNTLETS",
@@ -1640,6 +1670,12 @@
      "item_type": "PANTS",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 2
     }
    ],
    "item_subtype": "ITEM_PANTS_GREAVES",
@@ -1660,6 +1696,12 @@
      "item_type": "PANTS",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "item_subtype": "ITEM_PANTS_LEGGINGS",
@@ -1680,6 +1722,12 @@
      "item_type": "SHOES",
      "material": "INORGANIC:STEEL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "item_subtype": "ITEM_SHOES_BOOTS",
@@ -1703,6 +1751,12 @@
      "item_type": "SHIELD",
      "item_subtype": "ITEM_SHIELD_SHIELD",
      "material": "INORGANIC:STEEL"
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "amount_left": 10
@@ -1723,6 +1777,12 @@
      "item_type": "WEAPON",
      "item_subtype": "ITEM_WEAPON_SPEAR",
      "material": "INORGANIC:STEEL"
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "amount_left": 10
@@ -1743,6 +1803,12 @@
      "item_type": "WEAPON",
      "item_subtype": "ITEM_WEAPON_HAMMER_WAR",
      "material": "INORGANIC:STEEL"
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "BAR",
+     "material": "INORGANIC:STEEL",
+     "value": 1
     }
    ],
    "amount_left": 10
