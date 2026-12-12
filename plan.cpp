@@ -185,6 +185,15 @@ void AI::dig_tile(df::coord t, df::tile_dig_designation dig)
             des->bits.dig = tile_dig_designation::No;
             return;
         }
+        // A mine mark on open air (a cavern ceiling level inside a vein's
+        // box) is just as doomed: every miner who takes it walks over and
+        // cancels "Inappropriate dig square".
+        if (dig == tile_dig_designation::Default &&
+            ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *Maps::getTileType(t))) == tiletype_shape_basic::Open)
+        {
+            des->bits.dig = tile_dig_designation::No;
+            return;
+        }
     }
     if (dig != tile_dig_designation::No && des->bits.dig == tile_dig_designation::No)
     {
@@ -740,6 +749,14 @@ int32_t Plan::do_dig_vein(color_ostream & out, int32_t mat, df::coord b, bool pl
         {
             df::coord t = b + df::coord(dx, dy, 0);
             if (!Maps::isValidTilePos(t) || disallow_tile.count(t))
+            {
+                continue;
+            }
+
+            // Only rock is mined: the vein's bounding box can take in open
+            // cavern air or floor, and a mark there only posts doomed jobs
+            // (and the queue's re-check would floor open tiles over a cavern).
+            if (ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *Maps::getTileType(t))) != tiletype_shape_basic::Wall)
             {
                 continue;
             }

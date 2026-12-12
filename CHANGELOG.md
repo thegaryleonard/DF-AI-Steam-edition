@@ -1,4 +1,5 @@
 # Unreleased
+- Ore digging no longer marks open cavern air for mining: a vein near a cavern ceiling used to get the whole box around it marked, so miners kept walking over to tiles they could never dig ("Inappropriate dig square"), and df-ai would try to build floors over the cavern there.
 
 - Smelting no longer strips your standing smelt orders' "at least 5 ore" check, steel armour and weapon orders wait until there are enough steel bars instead of cancelling every day, and standing orders another system edited are put back as written.
 

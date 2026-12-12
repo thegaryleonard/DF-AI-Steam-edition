@@ -57,6 +57,8 @@ probe that shows it, and what "fixed" looks like.
    md5 a4463bc6 in dll-keep/r139).
    Run 140: HEAD also carries run 140's smelt-hold fix (r1 build md5
    eb3248be in dll-keep/r140).
+   Run 141: HEAD also carries run 141's vein-box fix (r1 build md5
+   60f34d9a in dll-keep/r141).
 
 32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort
    harm, cause not found yet).** Chantedink 233 ticks 44670-50761 (before
@@ -702,6 +704,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **df-ai marked open cavern air for mining inside a vein's box (run 141,
+  system not doing its job: Plan::do_dig_vein; C++ built md5 60f34d9a
+  (dll-keep/r141), NOT swapped: window ~04:09).** Gamelog 240 (11590 lines
+  after byte 1598645944): "Dig: Inappropriate dig square" 11, in bursts of
+  3-5 dwarves at once. A bounded scan of designated blocks found 6 Default
+  (mine) marks on OpenSpace at 56-58,51-52,122 (the cavern-1 ceiling level)
+  inside a 5x4 box of wall marks: do_dig_vein marks EVERY tile of a vein's
+  bounding box that has no mark yet, checking only that open neighbours are
+  revealed, never that the tile itself is rock (240-03-26 "mining
+  cassiterite for 1 order(s) that need tin bars" is the only dig_vein of the
+  year). Its queue re-check also tries to construct a FLOOR on any queued
+  open tile, i.e. floors hanging over a cavern. Changed (plan.cpp):
+  do_dig_vein skips tiles that are not Wall; AI::dig_tile refuses (and
+  clears) a Default mark on an Open-shape tile, for every caller. Live: the 6
+  marks cleared by hand (no building on them). Probe: "Dig: Inappropriate
+  dig square" after gamelog byte 1599733452 (was 11 per 11590 lines) ~0;
+  after the swap no Default mark on an Open tile in the designated-block scan
+  (scratch r141dig.lua logic) after the next dig_vein line.
+
 - **df-ai's smelt hold ate the owner's ore gates; steel gear orders posted
   jobs with no steel (run 140, system conflict: Stocks queue_use_metal_ore vs
   dfai-standing-orders; C++ built md5 eb3248be (dll-keep/r140), NOT swapped:
@@ -727,6 +748,14 @@ probe that shows it, and what "fixed" looks like.
   days). Probe: "Forge steel" cancels after gamelog byte 1598645944 (was
   ~25 per 1000 lines) near 0 while steel bars < 3; after the swap
   `dfai-standing-orders drift` reads 0 and stays 0.
+  Run 141 (240-256k): GEAR PART CONFIRMED: 88 steel forge cancels in the
+  11590 gamelog lines after byte 1598645944, all in the first ~4700 lines
+  (before the 02:05 re-import), 0 in the ~6900 since; the 10 gear orders
+  read AtLeast 1-3 BAR STEEL, inactive (1 free steel bar, in walk group 0).
+  Smelt part as expected: the old plugin stripped all 16 smelt gates again
+  (12 "AtLeast 1", 4 none) and the script now leaves them alone for 28
+  days ("another system keeps editing it"); after the swap they come back
+  once the back-off ends. Bars: iron 15, pig iron 2, steel 1.
 
 - **A strange mood held the civilian alert off through a siege (run 139,
   system not doing its job; the unexplained half of run 138; C++ built md5
