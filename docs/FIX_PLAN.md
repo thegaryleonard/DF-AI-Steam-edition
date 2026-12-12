@@ -46,6 +46,11 @@ probe that shows it, and what "fixed" looks like.
    'no instant-building cheats' line? ask the owner before shipping it), or
    let brewing use them (drink orders keep <100). Probe: empties on the
    tavern pile 77 -> falling, full drink barrels there rising.
+   Run 147 (accounting part swapped at 10:10): the daily "[LOCATIONS] N
+   empty barrels lying loose and no furniture stockpile left to dig" line
+   (144-148 a day through 242-08-09) stopped after the swap (none 08-10..15):
+   with claimed containers left out, free furniture space covers the loose
+   count. The tavern pile's empties are still the open part.
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
@@ -663,8 +668,8 @@ probe that shows it, and what "fixed" looks like.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;
-  C++ built md5 da51669d (dll-keep/r146), NOT swapped: window ~10:09, and
-  never while invaders are on the map).** "A vile force of darkness"
+  C++ md5 da51669d (dll-keep/r146), SWAPPED run 147 at 10:10 with runs 143/145,
+  no invaders on the map).** "A vile force of darkness"
   (Chantedink 242-04-06, 106 goblins + 9 trolls + 5 cave swallows): df-ai.log
   logged "151 soldiers against 120 invaders: holding the gate" (tag_enemies)
   and murder-ball kill orders from 04-07, but NO "battle stations" and NO
@@ -687,10 +692,16 @@ probe that shows it, and what "fixed" looks like.
   Also watch: how often the settling line shows - returning captains get
   the trait every few game days, so drafting may be held much of the time
   (open a new item if Recruiting/Dismissed lines stop for game months).
+  Run 147 (after the swap, 242-08-09..15): the new path runs: "new
+  arrivals still settling in: drafting waits (danger checks still run)"
+  logged once at 08-09:0385, and the danger scan now reaches the pitted
+  goblin thief ("shut in a pocket it can't leave: no muster, no kill
+  orders"). The alert/battle-stations part still waits for a real raid.
 
 - **15 of 18 squads trained in ONE shared barracks (run 143, system not
   doing its job: both share paths took the first active barracks; C++ built
-  md5 835f5395 (dll-keep/r143), NOT swapped: window opens ~10:10).**
+  md5 835f5395 (dll-keep/r143); SWAPPED run 147 10:10 inside r146
+  da51669d).**
   Chantedink 241-04: 6 Barracks zones (7x8 each, 8 beds/cabinets/chests);
   zone 13282 had train rights for 15 squads, 13318 for 5, the other four 1
   each. Plan::assign_barrack_squad gives a squad whose room is only an
@@ -709,6 +720,15 @@ probe that shows it, and what "fixed" looks like.
   barracks" / "dropped its share" lines, one a game day, then none (no
   ping-pong); r143b-style count of train rights per zone reads 3/3/3/3/3/3;
   soldiers inside 13282 at a read (16 at run 143) down.
+  Run 147 (6 game days after the swap): one change a game day as designed
+  (08-09 squad 34, 08-10 35, 08-11 37 dropped shares of 13282; 08-12 squad
+  38 moved 13282 -> 14264; 08-13 39; 08-14 39 dropped 13318; 08-15 40);
+  train rights 13282 15 -> 10 -> 9, 13318 5, 14264 2, three others 1. Not
+  settled yet. Side effect to watch: schedule_training regroups squads
+  whose barracks changed (~10 "training rotation" lines a game day since
+  the swap, none in this fort's log before); it should stop when the
+  balancer stops. Reopen if rotation lines keep coming after the last
+  barracks line.
 
 - **DFHack 53.17-r2rc1 installed with every df-ai fix since run 137 (was
   Open 37; owner Q14 "ya update please"; run 142, SWAPPED 04:10-04:17).**
