@@ -687,6 +687,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Melt orders never melted anything: df-ai flagged items for melting
+  without DF's melt list (run 134, system not doing its job; C++ built md5
+  d984e87a (dll-keep/r134), NOT swapped: window after ~22:11).** Top-5
+  gamelog cancel: "Melt a metal object: Needs melt-designated item" 97 in
+  the last ~84500 lines (6 MB), spread over the whole slice. Live: order
+  #10356 (MeltMetalObject, OneTime, 30 left, active) at smelter 13323; 19
+  melt-flagged items (goblin iron/copper bows and arrows from the 238
+  raid), all loose, unforbidden, in the fort's walk group, no alert; but
+  `world.items.other.ANY_MELT_DESIGNATED` held 0 of them. DF's melt job
+  searches only that list (DFHack's Items::markForMelting and the stocks
+  plugin both insert into it). Writer: Stocks' goblinite predicate
+  (stocks_find.cpp) set `flags.melt` with uncategorize()/categorize(),
+  which does not add the item to the list; arrows and bows are exactly
+  what it picks (ammo we can't use, ranged weapons we can't make). Not the
+  foreign flag: clearing it on one arrow (1289233) left the cancels going
+  (5 in the next 154 gamelog lines). Fix: the predicate marks through
+  Items::markForMelting, and any melt-flagged item it meets is inserted
+  into ANY_MELT_DESIGNATED (insert_into_vector, no duplicates), which
+  also repairs items flagged before. Live hand test: 1289233 inserted at
+  238-215689 (gamelog byte 1593040524): 0 melt cancels in the next 217
+  lines (5 per 154 before); the item not yet taken (the smelter was busy
+  smelting ore). Probe after the swap: ANY_MELT_DESIGNATED size equals
+  the melt-flagged count, "Needs melt-designated item" cancels ~0 after
+  the swap's gamelog byte, melt-flagged items falling, smelter 13323's
+  `melt_remainder` growing.
+
 - **Whole army mustered at the gate every few days for a goblin shut in the
   pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
   invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), NOT swapped: window
@@ -805,39 +831,6 @@ probe that shows it, and what "fixed" looks like.
      replicate the lock's below-test on 20,32,163, and list every way in
      (hatch, wells, ramps). Fixed = no dwarf can end up below a locked
      hatch (lock opens when one is below), 0 HUNGER deaths in the cistern.
-
-- **No tavern keepers (owner Q13 answer "B turn off tavern keepers";
-  run 125, C++ built md5 4e504de9 with runs 123/124, NOT swapped: window
-  ~22:50).** Chantedink 234 had 6 TAVERN_KEEPER posts filled over 3
-  taverns (loc 2: 1, loc 11: 2, loc 12: 3), most of them soldiers.
-  df-ai only ever filled its own first tavern (4 per 200 citizens, min 1).
-  Changed (config.h/.cpp `tavern_keepers`, default false;
-  population_occupations.cpp update_locations): need 0, and every
-  TAVERN_KEEPER occupation at the site is vacated each pass (unit's
-  occupations entry erased, slot unit/histfig -1), logged "[LOCATIONS]
-  took N tavern keeper(s) off duty". Live (Lua, same steps, 234-360214):
-  6 vacated, no error; the OLD plugin re-filled 1 at loc 12 within ~170
-  ticks (its need is 2), expected until the swap. Verify after the swap:
-  the took-off line once, 0 keepers at the site on later passes, no crash;
-  then the outcome: own-civ SUFFOCATE/brawl deaths at the next early-Slate
-  (235-02) vs 11 (233) and 22 (234), and inebriated citizens (94 of 149
-  at 234-206k).
-  Run 126 (235-76630, early Felsite, so 235's Slate is past): 0 own-civ
-  deaths in 235 (vs 11 / 22 in Slate 233 / 234), 171 citizens; 4 keeper
-  posts filled (old plugin still refills). Encouraging, not yet the new
-  code's doing: judge again after the swap and at 236-Slate.
-  Run 129: SWAPPED 10:27 (md5 d3cb06da, laptop matches, Planning complete
-  8 unchanged, no crashlog). 236-03-17 "[LOCATIONS] took 3 tavern keeper(s)
-  off duty (no tavern keepers: drunk brawls)". 236's Slate passed under the
-  old plugin with 0 own-civ deaths (only 4 tame animals of old age), 183
-  citizens. Next: 0 keepers on later passes (no repeat line), 237-Slate.
-  Run 130 (236-222k, ~4 game months after the swap): 0 TAVERN_KEEPER posts
-  filled at the site, the took-off line logged once only. Keeper part
-  CONFIRMED; the brawl outcome waits for 237-Slate.
-  Run 133 (238-62929, late Slate): 237 had 2 own-civ deaths, both shot by
-  a goblin raid in early summer (none in Slate); 238 so far 0. Slate deaths
-  233/234/235/236/237: 11/22/0/0/0. Brawl outcome holds; move to Done if
-  238-Slate ends clean.
 
 - **Holidays parked the wounded's carers (run 121, system conflict, Lua,
   DEPLOYED).** Chantedink 233: dfai-holiday's 28-day Spring Break cleared
@@ -1583,6 +1576,43 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **No tavern keepers (owner Q13 answer "B turn off tavern keepers";
+  run 125, C++ built md5 4e504de9 with runs 123/124, NOT swapped: window
+  ~22:50).** Chantedink 234 had 6 TAVERN_KEEPER posts filled over 3
+  taverns (loc 2: 1, loc 11: 2, loc 12: 3), most of them soldiers.
+  df-ai only ever filled its own first tavern (4 per 200 citizens, min 1).
+  Changed (config.h/.cpp `tavern_keepers`, default false;
+  population_occupations.cpp update_locations): need 0, and every
+  TAVERN_KEEPER occupation at the site is vacated each pass (unit's
+  occupations entry erased, slot unit/histfig -1), logged "[LOCATIONS]
+  took N tavern keeper(s) off duty". Live (Lua, same steps, 234-360214):
+  6 vacated, no error; the OLD plugin re-filled 1 at loc 12 within ~170
+  ticks (its need is 2), expected until the swap. Verify after the swap:
+  the took-off line once, 0 keepers at the site on later passes, no crash;
+  then the outcome: own-civ SUFFOCATE/brawl deaths at the next early-Slate
+  (235-02) vs 11 (233) and 22 (234), and inebriated citizens (94 of 149
+  at 234-206k).
+  Run 126 (235-76630, early Felsite, so 235's Slate is past): 0 own-civ
+  deaths in 235 (vs 11 / 22 in Slate 233 / 234), 171 citizens; 4 keeper
+  posts filled (old plugin still refills). Encouraging, not yet the new
+  code's doing: judge again after the swap and at 236-Slate.
+  Run 129: SWAPPED 10:27 (md5 d3cb06da, laptop matches, Planning complete
+  8 unchanged, no crashlog). 236-03-17 "[LOCATIONS] took 3 tavern keeper(s)
+  off duty (no tavern keepers: drunk brawls)". 236's Slate passed under the
+  old plugin with 0 own-civ deaths (only 4 tame animals of old age), 183
+  citizens. Next: 0 keepers on later passes (no repeat line), 237-Slate.
+  Run 130 (236-222k, ~4 game months after the swap): 0 TAVERN_KEEPER posts
+  filled at the site, the took-off line logged once only. Keeper part
+  CONFIRMED; the brawl outcome waits for 237-Slate.
+  Run 133 (238-62929, late Slate): 237 had 2 own-civ deaths, both shot by
+  a goblin raid in early summer (none in Slate); 238 so far 0. Slate deaths
+  233/234/235/236/237: 11/22/0/0/0. Brawl outcome holds; move to Done if
+  238-Slate ends clean.
+  Run 134 (238-200k): CONFIRMED -> Done. 238's Slate ended with 0 own-civ
+  deaths (238 deaths so far: 2 to a goblin crossbow raid 03-14, 1 to an
+  ettin 04-17, none a brawl). Slate deaths 233-238: 11/22/0/0/0/0.
+
 
 - **Squad recruit/dismiss churn (run 124, system conflict, C++ built NOT
   swapped; run 129: SWAPPED 10:27, md5 d3cb06da).** Chantedink 234-01-20..02-23: the same least-skilled dwarves

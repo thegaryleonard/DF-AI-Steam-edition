@@ -4,6 +4,7 @@
 
 #include "Error.h"
 
+#include "MiscUtils.h"
 #include "modules/Items.h"
 #include "modules/Materials.h"
 #include "modules/Units.h"
@@ -499,6 +500,13 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
         {
             if (i->flags.bits.melt)
             {
+                // DF's melt jobs look for items ONLY in
+                // items.other.ANY_MELT_DESIGNATED, never by the flag: a
+                // flagged item missing from that list is never melted, and
+                // every MeltMetalObject job cancels "Needs melt-designated
+                // item" (19 goblin arrows and bows for 4 game months at
+                // Chantedink 238). Repair the list for any such item.
+                insert_into_vector(world->items.other[items_other_id::ANY_MELT_DESIGNATED], &df::item::id, i);
                 return true;
             }
 
@@ -555,11 +563,9 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
                 return false;
             }
 
-            i->uncategorize();
-            i->flags.bits.melt = 1;
-            i->categorize(true);
-
-            return true;
+            // markForMelting sets the flag AND adds the item to
+            // ANY_MELT_DESIGNATED; categorize() does not add it to that list.
+            return Items::markForMelting(i);
         });
     }
     case stock_item::gypsum:

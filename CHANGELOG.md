@@ -1,5 +1,7 @@
 # Unreleased
 
+- Melt orders work again: df-ai marked invaders' arrows and bows for melting in a way the game never saw, so every "Melt a metal object" job cancelled with "Needs melt-designated item" and nothing was ever melted. df-ai now marks them the game's way and repairs items marked the old way.
+
 - An enemy shut in a small pocket it can't walk out of (for example a goblin df-ai dropped into the pit pen) no longer calls the whole army to battle stations. Before, one pitted goblin thief made every squad stop training and muster at the gate every few game days for months.
 - The cistern's stair hatch is now locked and unlocked by df-ai even when the plan puts the stair in its own small corridor room beside the well room (the generic01 well layout). Before, df-ai only looked at hatches inside the cistern and the well room, so that hatch was never locked while the cistern held water, and never opened for a dwarf who had fallen in.
 - df-ai now mines bituminous coal or lignite for manager orders that wait on fuel: when an order is held until the fort has N coal bars and it has fewer, the nearest coal vein is marked until 10 boulders of it are on hand (they are turned into coke). Before, df-ai dug coal only for its own small fuel need, so the player's smelt orders could stop for good with thousands of coal tiles in the rock.
