@@ -671,7 +671,11 @@ static void barrel_overflow(AI & ai, color_ostream & out)
         return; // daily
     last = *cur_year_tick;
 
-    int loose = -link_barrel_clutter(ai, out);
+    // Held out (run 145): live, a take-from link made DF post only a few
+    // haul jobs for the empties, none got a worker, and 130000 ticks later
+    // 77 of 81 still lay on the tavern pile. Kept for a better lever.
+    static const bool link_clutter = false;
+    int loose = link_clutter ? -link_barrel_clutter(ai, out) : 0;
     for (auto item : world->items.other[items_other_id::BARREL])
     {
         auto & f = item->flags.bits;

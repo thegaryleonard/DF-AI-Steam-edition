@@ -7,6 +7,46 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+38. **Empty barrels clog a tavern's booze pile (run 144; run 145: the link
+   lever FAILED live, held out of the swap).** df-ai.log logged "[LOCATIONS] ~160 empty barrels lying loose and no
+  furniture stockpile left to dig" every game day for years. Probe (241-249k):
+  of 157 "loose" empties, 70 were food piles' claimed next containers
+  (`item_barrelst.stockpile.id`, where they belong), and 81 lay unclaimed on
+  The Fell Sewer tavern's 5-tile booze pile 14920 (1 full barrel; 28 empties
+  on one tile), 6 on The Trampled King's. DF counts an empty barrel on a food
+  pile that allows barrels as stored, so no hauler moves it, while 12
+  furniture piles that take barrels had 149 free tiles: digging more storage
+  (the old fallback) could never help. Changed (population_occupations.cpp):
+  `link_barrel_clutter` (daily) links the nearest barrel-taking furniture
+  pile (not links-only, room for them) to TAKE FROM any food pile with 3+
+  unclaimed empties; claimed containers no longer count as loose. Live, same
+  link by hand (17434 takes from 14920, 241-255909): in ~6000 ticks 66
+  empties got StoreItemInStockpile jobs to 17434 and 0 full barrels (fulls
+  only went to other drink piles). BUT none of those jobs got a worker: at
+  241-265069 (~9000 ticks after the link) 0 jobs to 17434 left, 81 empties
+  still on 14920, 0 "Store item" cancels; same walk group (1); only 2 idle
+  civilians (full militia), and 17434 is ~85 tiles off at z173. NOT proven
+  yet: check before the ~10:10 swap; if the empties haven't moved in a few
+  game days, find why the haul jobs drop (nearer pile? hauler labor?) and
+  hold this change out of the swap. Probe: empties on 14920 81 -> ~0 and full
+  drink barrels there rising; after the swap the "clutter food stockpile"
+  line for any other pile and the daily "no furniture stockpile left" line
+  gone or far below 160.
+   Run 145 (241-386k, ~130000 ticks after the hand link): 77 empty (0
+   claimed) + 2 full on 14920, 0 barrels on 17434; a 6000-tick watcher saw
+   ONE barrel haul job to 17434, never worked, then gone. 9 off-duty soldiers
+   + 1 civilian idle, 26 StoreItemInBarrel jobs worked: haulers exist, DF
+   just posts almost no link jobs for items it already counts as stored.
+   The 4 that left were most likely taken by brew jobs. Changed: the link
+   call is off (`link_clutter = false` in barrel_overflow; claimed-container
+   accounting kept), built md5 fd848320 (dll-keep/r145, carries 143);
+   the hand link was removed live (2 refs). Next lever to test BY HAND
+   first, on a few barrels: a dwarf-carried move (a StoreItemInStockpile
+   job made from Lua for one empty barrel to a furniture pile; is that the
+   'no instant-building cheats' line? ask the owner before shipping it), or
+   let brewing use them (drink orders keep <100). Probe: empties on the
+   tavern pile 77 -> falling, full drink barrels there rising.
+
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
    `uniform.uniforms[CLOTHING]` (index 0) 13994 ids over 186 citizens, 57
@@ -620,34 +660,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **82 empty barrels clogged a tavern's booze pile (run 144, system not doing
-  its job: Population barrel_overflow; C++ built md5 2b7a5c72 (dll-keep/r144,
-  carries run 143), NOT swapped: window ~10:10; live link added by hand).**
-  df-ai.log logged "[LOCATIONS] ~160 empty barrels lying loose and no
-  furniture stockpile left to dig" every game day for years. Probe (241-249k):
-  of 157 "loose" empties, 70 were food piles' claimed next containers
-  (`item_barrelst.stockpile.id`, where they belong), and 81 lay unclaimed on
-  The Fell Sewer tavern's 5-tile booze pile 14920 (1 full barrel; 28 empties
-  on one tile), 6 on The Trampled King's. DF counts an empty barrel on a food
-  pile that allows barrels as stored, so no hauler moves it, while 12
-  furniture piles that take barrels had 149 free tiles: digging more storage
-  (the old fallback) could never help. Changed (population_occupations.cpp):
-  `link_barrel_clutter` (daily) links the nearest barrel-taking furniture
-  pile (not links-only, room for them) to TAKE FROM any food pile with 3+
-  unclaimed empties; claimed containers no longer count as loose. Live, same
-  link by hand (17434 takes from 14920, 241-255909): in ~6000 ticks 66
-  empties got StoreItemInStockpile jobs to 17434 and 0 full barrels (fulls
-  only went to other drink piles). BUT none of those jobs got a worker: at
-  241-265069 (~9000 ticks after the link) 0 jobs to 17434 left, 81 empties
-  still on 14920, 0 "Store item" cancels; same walk group (1); only 2 idle
-  civilians (full militia), and 17434 is ~85 tiles off at z173. NOT proven
-  yet: check before the ~10:10 swap; if the empties haven't moved in a few
-  game days, find why the haul jobs drop (nearer pile? hauler labor?) and
-  hold this change out of the swap. Probe: empties on 14920 81 -> ~0 and full
-  drink barrels there rising; after the swap the "clutter food stockpile"
-  line for any other pile and the daily "no furniture stockpile left" line
-  gone or far below 160.
 
 - **15 of 18 squads trained in ONE shared barracks (run 143, system not
   doing its job: both share paths took the first active barracks; C++ built
