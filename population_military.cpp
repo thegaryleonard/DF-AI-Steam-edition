@@ -2330,6 +2330,15 @@ void Population::update_military(color_ostream & out)
     std::vector<df::unit *> want_draft;
     std::vector<df::unit *> draft_pool;
 
+    // New arrivals (migrants, and every returning militia captain: DF gives
+    // them the Migrant trait for a while) hold the draft and dismiss work
+    // below until they settle, but NEVER the danger scan, the civilian alert
+    // and battle stations: this used to be a plain `return`, and at
+    // Chantedink 242-04-06 a 120-goblin siege fought for a game day with no
+    // alert and no battle stations (4 dwarves dead) because 9 citizens,
+    // mostly returning captains, still carried the trait.
+    bool arrivals_pending = false;
+
     for (auto u : world->units.active)
     {
         if (Units::isCitizen(u))
@@ -2338,9 +2347,13 @@ void Population::update_military(color_ostream & out)
             {
                 if (trait->id == misc_trait_type::Migrant)
                 {
-                    // wait until new arrival status is cleared to do next update.
-                    return;
+                    arrivals_pending = true;
+                    break;
                 }
+            }
+            if (arrivals_pending)
+            {
+                break;
             }
             if (u->military.squad_id == -1)
             {
@@ -2528,6 +2541,17 @@ void Population::update_military(color_ostream & out)
     battle_stations(out, all_hands || close_threat, full_militia && !all_hands ? best_fighters : 0);
     ranged_squads_to_ranges(ai, out);
     invaders_far = 0;
+
+    // wait until new arrival status is cleared to draft or dismiss
+    static bool arrivals_logged = false;
+    if (arrivals_pending)
+    {
+        if (!arrivals_logged)
+            ai.debug(out, "[MILITARY] new arrivals still settling in: drafting waits (danger checks still run)");
+        arrivals_logged = true;
+        return;
+    }
+    arrivals_logged = false;
 
     // A grown fort is a militia (user: "ensure everyone is in a squad and
     // gets rotated through training regularly" - Divedfountain was about to

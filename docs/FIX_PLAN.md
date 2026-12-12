@@ -661,6 +661,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A siege got no civilian alert and no battle stations because migrants
+  were still settling in (run 146, fort-killing, system not doing its job;
+  C++ built md5 da51669d (dll-keep/r146), NOT swapped: window ~10:09, and
+  never while invaders are on the map).** "A vile force of darkness"
+  (Chantedink 242-04-06, 106 goblins + 9 trolls + 5 cave swallows): df-ai.log
+  logged "151 soldiers against 120 invaders: holding the gate" (tag_enemies)
+  and murder-ball kill orders from 04-07, but NO "battle stations" and NO
+  "civilian alert" line in the whole fight; 8 dwarves died (2 shot, 6
+  struck down), 18 attackers killed by name; by 242-115794 3 hostiles were
+  left. Run 138's marauder rule was live (swapped run 142) and a Lua replica
+  of its scan read great danger (37 revealed marauders, 30 reachable from
+  the anchor citizen, the queen, in fort group 1). Cause: update_military
+  `return`ed at the top whenever ANY citizen carried the Migrant misc trait
+  ("wait until new arrival status is cleared"), before the danger scan,
+  civilian_alert and battle_stations; 9 citizens carried it (e.g. a militia
+  captain just back from the RALPH Q7 off-map loop, value 2500). Changed
+  (population_military.cpp): the trait only sets `arrivals_pending`; the
+  danger scan, alert and battle stations always run, and only the draft /
+  dismiss part after them waits (logged once: "[MILITARY] new arrivals
+  still settling in: drafting waits (danger checks still run)"). Probe after
+  the swap: at the next raid/siege, "battle stations" and "danger on the
+  map: civilian alert" lines within a game hour of the first murder-ball
+  order, even with a Migrant-trait citizen on the map (r146m.lua count).
+  Also watch: how often the settling line shows - returning captains get
+  the trait every few game days, so drafting may be held much of the time
+  (open a new item if Recruiting/Dismissed lines stop for game months).
+
 - **15 of 18 squads trained in ONE shared barracks (run 143, system not
   doing its job: both share paths took the first active barracks; C++ built
   md5 835f5395 (dll-keep/r143), NOT swapped: window opens ~10:10).**
