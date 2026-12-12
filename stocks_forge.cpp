@@ -891,6 +891,52 @@ void Stocks::hold_input_orders(color_ostream & out)
     hold_bar_orders(out, fg);
     mine_for_bar_orders(out, fg);
     mine_for_fuel_orders(out, fg);
+    trim_melt_orders(out, fg);
+}
+
+// Melt orders are sized by the melt-designated items counted when they were
+// placed (queue_use goblinite, merged into the open order), and nothing
+// shrank them when those items went another way: melted by an older melt
+// order, traded, carried off, unmarked. Chantedink 240-242: one-time orders
+// #10924 (3 left) and #11422 (13 left) with 0 items in ANY_MELT_DESIGNATED;
+// DF posted a melt job every game day that cancelled "Melt a metal object:
+// Needs melt-designated item" (~50 per 41000 gamelog lines, rising). Trim
+// one-time melt orders, newest first, down to the designated items in the
+// fort's reach (the same items the goblinite count takes); an order left at
+// 0 is retired by the runaway-order pass once no job uses it.
+void Stocks::trim_melt_orders(color_ostream & out, uint16_t fg)
+{
+    int32_t usable = 0;
+    for (auto i : world->items.other[items_other_id::ANY_MELT_DESIGNATED])
+    {
+        if (!i || !i->flags.bits.melt || i->flags.bits.forbid || i->flags.bits.garbage_collect || i->flags.bits.removed)
+            continue;
+        if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+            continue;
+        usable++;
+    }
+    std::vector<df::manager_order *> melt;
+    int32_t queued = 0;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->job_type != job_type::MeltMetalObject || mo->frequency != workquota_frequency_type::OneTime || mo->amount_left <= 0)
+            continue;
+        melt.push_back(mo);
+        queued += mo->amount_left;
+    }
+    if (queued <= usable)
+        return;
+    int32_t excess = queued - usable;
+    std::ostringstream trimmed;
+    for (auto it = melt.rbegin(); it != melt.rend() && excess > 0; ++it)
+    {
+        auto mo = *it;
+        int32_t cut = std::min(excess, int32_t(mo->amount_left));
+        trimmed << " #" << mo->id << " " << mo->amount_left << " -> " << (mo->amount_left - cut);
+        mo->amount_left -= cut;
+        excess -= cut;
+    }
+    ai.debug(out, stl_sprintf("stocks: trimmed melt orders to the %d melt-designated item(s) in reach:%s", usable, trimmed.str().c_str()));
 }
 
 // The metal bars an order's own recipe names: each BAR reagent of a

@@ -1,3 +1,4 @@
+#include "ai.h"
 #include "stocks.h"
 
 #include <algorithm>
@@ -6,6 +7,7 @@
 
 #include "MiscUtils.h"
 #include "modules/Items.h"
+#include "modules/Maps.h"
 #include "modules/Materials.h"
 #include "modules/Units.h"
 
@@ -507,7 +509,10 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
                 // item" (19 goblin arrows and bows for 4 game months at
                 // Chantedink 238). Repair the list for any such item.
                 insert_into_vector(world->items.other[items_other_id::ANY_MELT_DESIGNATED], &df::item::id, i);
-                return true;
+                // only what the furnaces can reach is worth a melt order
+                // (Stocks::trim_melt_orders cuts orders to the same count)
+                uint16_t fg = ai.plan.fort_group();
+                return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
             }
 
             if (!i->flags.bits.foreign || i->flags.bits.artifact || i->flags.bits.artifact_mood)

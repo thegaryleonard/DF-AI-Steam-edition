@@ -1,5 +1,6 @@
 # Unreleased
 
+- Melt orders are now cut back when the items they were placed for are gone (melted under an older order, traded, carried off). Before, leftover melt orders posted a job every day that was cancelled with "Needs melt-designated item".
 - A siege that arrives while migrants (or a returning militia captain) are still settling in now gets battle stations and the civilian alert; before, df-ai skipped its whole danger check until every newcomer had settled.
 - The daily "empty barrels lying loose" check no longer counts barrels that a stockpile has already claimed as its next container (about 70 of the ~160 it reported). Empty barrels piling up on tavern booze stockpiles are still open: linking a furniture stockpile to collect them didn't get them hauled in a live test.
 - Squads without a barracks of their own now share the least crowded barracks instead of all piling into the first one (one fort had 15 of 18 squads training in a single room), and squads that got their own barracks give up the shared one.

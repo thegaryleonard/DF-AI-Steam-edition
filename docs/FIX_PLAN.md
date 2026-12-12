@@ -51,6 +51,27 @@ probe that shows it, and what "fixed" looks like.
    (144-148 a day through 242-08-09) stopped after the swap (none 08-10..15):
    with claimed containers left out, free furniture space covers the loose
    count. The tavern pile's empties are still the open part.
+   Run 148 (242-373930): 73 empty (0 claimed) + 0 full on 14920: the
+   tavern has no booze at all. Both remaining levers need the owner
+   (RALPH Q15: a short barrel-allowance flush breaks the skill's "never
+   max_barrels 0" rule; a Lua-made haul job is borderline "cheat").
+   Waiting on the answer.
+
+39. **The owner's steel chain waits on flux (run 148, system not doing its
+   job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
+   #9829 and steel #9830 (Daily) inactive, 0 jobs; gamelog "Make pig iron
+   bars: Needs flux boulders" 16 in one 3.3 MB slice. The orders' third
+   condition prints as "AtLeast 5 BOULDER" with no material (likely a
+   FLUX reaction class), so DF judged 5 flux boulders on hand while the job
+   found none it could use (reach? forbidden? in a bin?). Next: count
+   limestone/dolomite/calcite/chalk/marble boulders by state and walk group;
+   if none usable, df-ai mines a flux vein like mine_for_fuel_orders does
+   coal (owner Q11/Q12: "mine and smelt bars ... keep digging").
+   Also: "Forge steel X: Needs 1 steel bars" 32 in the newest slice (was
+   848 at the top of the window): the 1 free steel bar lies outside the
+   fort's walk group (run 141), so AtLeast 1 BAR STEEL gates still pass;
+   a reach-aware gate needs a different lever (the condition counts the map).
+
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
    triaged run 105: DF's lists, low harm).** Chantedink 227-248k: soldiers'
@@ -666,6 +687,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Melt orders outlived the items they were for (run 148, system not doing
+  its job: Stocks queue_use goblinite; C++ built md5 324f576a
+  (dll-keep/r148), NOT swapped: window ~16:10).** Gamelog "Melt a metal
+  object: Needs melt-designated item" per 3.3 MB slice (oldest -> newest):
+  0, 0, 3, 34, 54, 53. Live 242-373930: one-time melt orders #10924 (3 of
+  25 left, placed 240-02-13 and merged 5 more four times) and #11422 (13 of
+  13, placed 242-01-01 + 02-28) with ANY_MELT_DESIGNATED empty and 0 items
+  flagged melt: the goblinite count sized each order by the items marked
+  that day, and nothing shrank an order once its items went another way
+  (melted under the older order, traded, carried off). Changed: new
+  `Stocks::trim_melt_orders` (stocks_forge.cpp, every hold_input_orders
+  pass) cuts one-time melt orders, newest first, to the melt-designated
+  items in the fort's walk group and logs "stocks: trimmed melt orders to
+  the N melt-designated item(s) in reach: #id a -> b"; the runaway pass
+  retires an order at 0. The goblinite count now takes a flagged item only
+  when it is in reach (same rule, so no order/trim churn). Live: the same
+  trim by hand (scratch r148t.lua, replica) at 242-~374000 set both to 0;
+  the running plugin's runaway pass removed them within a minute (0 melt
+  orders, 0 melt jobs). Probe: "Needs melt-designated item" after gamelog
+  byte 1615492421 ~0; after the swap, at the next goblinite melt, the
+  trimmed line only when items vanish and no melt order with amount_left
+  above the designated items in reach (r148t.lua dry run).
+
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;
   C++ md5 da51669d (dll-keep/r146), SWAPPED run 147 at 10:10 with runs 143/145,
@@ -697,38 +741,6 @@ probe that shows it, and what "fixed" looks like.
   logged once at 08-09:0385, and the danger scan now reaches the pitted
   goblin thief ("shut in a pocket it can't leave: no muster, no kill
   orders"). The alert/battle-stations part still waits for a real raid.
-
-- **15 of 18 squads trained in ONE shared barracks (run 143, system not
-  doing its job: both share paths took the first active barracks; C++ built
-  md5 835f5395 (dll-keep/r143); SWAPPED run 147 10:10 inside r146
-  da51669d).**
-  Chantedink 241-04: 6 Barracks zones (7x8 each, 8 beds/cabinets/chests);
-  zone 13282 had train rights for 15 squads, 13318 for 5, the other four 1
-  each. Plan::assign_barrack_squad gives a squad whose room is only an
-  archery range a share of `the first active barracks` and never takes it
-  back once the squad gets its own (34, 35, 37, 39, 40 kept it), and
-  update_military's "had no barracks" loop restarts its round robin at the
-  first barracks every pass. df-ai.log "[ERROR] no free barracks" (102 in
-  one burst on 241-01-11) = more squads than planned barracks, not harm by
-  itself. Changed (population_military.cpp): `least_loaded_barracks()`
-  (fewest squads with train) for both share paths; `balance_shared_barracks`
-  (once a game day, one change, squads with no orders only): a squad with
-  its own (sleep) barracks drops its extra shares; a squad with one share
-  moves to the least loaded barracks when its own share is 2+ squads busier.
-  Lua dry run on the live rooms: 15 changes -> 3 squads in each of the 6.
-  Probe after the swap: df-ai.log "[MILITARY] squad N moved from shared
-  barracks" / "dropped its share" lines, one a game day, then none (no
-  ping-pong); r143b-style count of train rights per zone reads 3/3/3/3/3/3;
-  soldiers inside 13282 at a read (16 at run 143) down.
-  Run 147 (6 game days after the swap): one change a game day as designed
-  (08-09 squad 34, 08-10 35, 08-11 37 dropped shares of 13282; 08-12 squad
-  38 moved 13282 -> 14264; 08-13 39; 08-14 39 dropped 13318; 08-15 40);
-  train rights 13282 15 -> 10 -> 9, 13318 5, 14264 2, three others 1. Not
-  settled yet. Side effect to watch: schedule_training regroups squads
-  whose barracks changed (~10 "training rotation" lines a game day since
-  the swap, none in this fort's log before); it should stop when the
-  balancer stops. Reopen if rotation lines keep coming after the last
-  barracks line.
 
 - **DFHack 53.17-r2rc1 installed with every df-ai fix since run 137 (was
   Open 37; owner Q14 "ya update please"; run 142, SWAPPED 04:10-04:17).**
@@ -807,29 +819,6 @@ probe that shows it, and what "fixed" looks like.
      eb3248be in dll-keep/r140).
      Run 141: HEAD also carries run 141's vein-box fix (r1 build md5
      60f34d9a in dll-keep/r141).
-
-- **df-ai marked open cavern air for mining inside a vein's box (run 141,
-  system not doing its job: Plan::do_dig_vein; C++ built md5 60f34d9a
-  (dll-keep/r141), NOT swapped: window ~04:09).** Gamelog 240 (11590 lines
-  after byte 1598645944): "Dig: Inappropriate dig square" 11, in bursts of
-  3-5 dwarves at once. A bounded scan of designated blocks found 6 Default
-  (mine) marks on OpenSpace at 56-58,51-52,122 (the cavern-1 ceiling level)
-  inside a 5x4 box of wall marks: do_dig_vein marks EVERY tile of a vein's
-  bounding box that has no mark yet, checking only that open neighbours are
-  revealed, never that the tile itself is rock (240-03-26 "mining
-  cassiterite for 1 order(s) that need tin bars" is the only dig_vein of the
-  year). Its queue re-check also tries to construct a FLOOR on any queued
-  open tile, i.e. floors hanging over a cavern. Changed (plan.cpp):
-  do_dig_vein skips tiles that are not Wall; AI::dig_tile refuses (and
-  clears) a Default mark on an Open-shape tile, for every caller. Live: the 6
-  marks cleared by hand (no building on them). Probe: "Dig: Inappropriate
-  dig square" after gamelog byte 1599733452 (was 11 per 11590 lines) ~0;
-  after the swap no Default mark on an Open tile in the designated-block scan
-  (scratch r141dig.lua logic) after the next dig_vein line.
-  Run 142: 0 "Inappropriate dig square" in the 26146 gamelog lines after
-  byte 1599733452 (was 11 per 11590; the hand clear, old plugin). SWAPPED
-  run 142 04:17 (md5 f65439ce, DFHack r2rc1). Next: the Open-mark scan after
-  the next dig_vein line.
 
 - **df-ai's smelt hold ate the owner's ore gates; steel gear orders posted
   jobs with no steel (run 140, system conflict: Stocks queue_use_metal_ore vs
@@ -988,35 +977,6 @@ probe that shows it, and what "fixed" looks like.
   cancels go on (~460 per 16k gamelog lines) until steel bars pile up.
   Next: steel bars > 5 and the steel forge cancels falling.
 
-- **Whole army mustered at the gate every few days for a goblin shut in the
-  pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
-  invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window
-  after ~22:11).** df-ai.log since the 237-11-09 swap: 28 "[MILITARY]
-  battle stations: every squad on the Ready routine ... mustering at the gate
-  while 1 invaders approach" lines and 25 "stand down" (237-11-16 ..
-  238-03-04, one every 2-4 game days), starting a week after "pop: marked
-  Amxu ... Goblin Thief for pitting" (237-11-09). The thief (unit 6984,
-  marauder) stands at 20,15,157 in the pit pen: walk group 190 (25 tiles
-  within 15/3) vs the fort's 216, "pit: 2 in the pen alive". tag_enemies'
-  invader branch counted it in invaders_far ("still far off"), which sets
-  all_hands -> battle_stations for every squad. Fix (military.cpp
-  `shut_in_pocket`): an invader/marauder that is not a flier, whose walk
-  group is not the fort's and has < 100 tiles within 15 tiles / 3 levels,
-  gets no muster and no kill orders (logged once per unit: "... is shut in
-  a pocket it can't leave: no muster, no kill orders"). A siege outside a
-  raised gate stands in the big surface group, so it still counts. Replica
-  on the live map (same box count): the thief reads 25 tiles -> shut in.
-  Probe after the swap: the pocket line for unit 6984, then 0 "battle
-  stations" lines while no other invader is on the map (was ~1 per 3 game
-  days), and at the next real siege battle stations still fire.
-  Run 137: SWAPPED 22:09; 239-06-09 "Amxu ... Goblin Thief at 20,15,157 is
-  shut in a pocket it can't leave: no muster, no kill orders". Next: 0
-  battle-stations lines over the next game weeks.
-  Run 139 (240-01): 2 battle-stations lines since the swap (was ~1 per 3
-  game days): 07-09 (the siege) and 10-24 "1 invaders approach", 2 days,
-  with a fresh "Thief!" gamelog line in that stretch (a new thief, not
-  Amxu). Holding; close after another quiet game month.
-
 - **Coal mined for the orders that wait on fuel (was Open 34, owner Q12
   "mine up some coal and such, keep digging, it's there somewhere"; run 130,
   C++ built md5 051ab330 (kept in dll-keep/r130), NOT swapped: window after
@@ -1132,48 +1092,6 @@ probe that shows it, and what "fixed" looks like.
   Run 122: Harvest Fest began ~233-302k with 0 patients (1 earlier in
   the run), so no care line and nothing to test; waits for a holiday with
   someone wounded (next: Spring Break 234).
-
-- **The surplus mill ground every dimple cup into dye and ate every bag
-  (run 119, system conflict; C++ built md5 cbd3c60b with runs 117/118, NOT
-  swapped: window after ~15:38).** Chantedink 232: 6633 bags, 6605 full,
-  6472 of them holding dimple dye (31427 units; `ai report` dye 31717 / 10)
-  and 64 redroot dye; only 28 empty, 1 free in reach. Cause: WatchStock
-  mill_plant 4 sends every surplus millable plant (5168 free, 4326 of them
-  dye plants: 21282 dimple cup units vs 2118 cave wheat, 1967 sweet pods)
-  to queue_use, whose MillPlants order is unpinned, so DF grinds dimple cups
-  (all 4 live mill jobs); each takes a bag, the bag shortage queue_needs
-  cloth bags ("Make cloth bag" 91 order lines in the last 8000 df-ai.log
-  lines), which the mill takes next. Gamelog last slice: "Mill plants:
-  Needs empty bag" 39 (0 in the 5 slices before), "Store item in bag: Job
-  item misplaced" 30; 1231 seed stacks lie loose. Fix (stocks_queue.cpp
-  best_mill_plant): once dye is stocked the surplus path pins its order to
-  the most plentiful free NON-dye millable plant (none: "have enough dye")
-  and pins older unpinned one-time MillPlants orders to it (log "stocks:
-  mill order #N pinned to X: N dye on hand"); the dye / dye_seeds need
-  path pins to a dye plant. Live test: order #9975 pinned by hand to cave
-  wheat (419/175) at 232-270160; #9979 (unpinned, df-ai's, 27) left as the
-  control; at 232-278010 neither validated yet. Probe: #9975 validated and
-  a MillPlants job with mat 419/175 worked, wheat flour bags 3 -> more
-  (scratch r119m.lua lists mill jobs and free mill plants); if a pinned
-  order never validates while #9979 does, unpin it and drop the pinning
-  before the swap. After the swap: the pinned line, 0 MillPlants jobs on
-  dimple cups while dye > 10, "Needs empty bag" cancels ~0, empty bags rising.
-  Run 120 (233-01-01): the hand pin WORKS: #9975 (cave wheat 419/175)
-  and the control #9979 both ran to completion and left the order list;
-  dwarven wheat (cave wheat) flour now 105 units, sugar 35. The unpinned
-  orders since (#10007, #10018) still grind dimple cups (2 of 4 live mill
-  jobs hold a dimple cup; dimple dye 31611); empty bags 20 of 6683. Also
-  found: 0 free dimple cup seeds while 198 tiles in spring and 198 in
-  winter are dimple (cloth plots: thread OR dye plants once the first plot
-  has its thread crop). Dimple cups can't be eaten or brewed, so milling
-  is their only seed source; with the fix (no dye milling while dye is
-  stocked) the dimple plots should drift to thread plants as seeds run
-  out. After the swap also check `seed-check.lua`: dimple tiles falling,
-  no "Plant seeds: Needs dimple cup spawn" cancels.
-  Run 122: SWAPPED 16:50 (md5 c8142c96). First pass 233-08-24 "stocks:
-  mill order #10096 pinned to GRASS_WHEAT_CAVE: 32150 dye on hand"; mill
-  jobs on dimple cups 1 -> 0, empty bags 4 -> 5. Next: empty bags rising
-  over game months, 0 "Needs empty bag" cancels.
 
 - **df-ai forgot every ore vein after a reload (run 117, system not doing
   its job; owner's Q11 answer "mine and smelt bars if that is needed";
@@ -1858,6 +1776,136 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **15 of 18 squads trained in ONE shared barracks (run 143, system not
+  doing its job: both share paths took the first active barracks; C++ built
+  md5 835f5395 (dll-keep/r143); SWAPPED run 147 10:10 inside r146
+  da51669d).**
+  Chantedink 241-04: 6 Barracks zones (7x8 each, 8 beds/cabinets/chests);
+  zone 13282 had train rights for 15 squads, 13318 for 5, the other four 1
+  each. Plan::assign_barrack_squad gives a squad whose room is only an
+  archery range a share of `the first active barracks` and never takes it
+  back once the squad gets its own (34, 35, 37, 39, 40 kept it), and
+  update_military's "had no barracks" loop restarts its round robin at the
+  first barracks every pass. df-ai.log "[ERROR] no free barracks" (102 in
+  one burst on 241-01-11) = more squads than planned barracks, not harm by
+  itself. Changed (population_military.cpp): `least_loaded_barracks()`
+  (fewest squads with train) for both share paths; `balance_shared_barracks`
+  (once a game day, one change, squads with no orders only): a squad with
+  its own (sleep) barracks drops its extra shares; a squad with one share
+  moves to the least loaded barracks when its own share is 2+ squads busier.
+  Lua dry run on the live rooms: 15 changes -> 3 squads in each of the 6.
+  Probe after the swap: df-ai.log "[MILITARY] squad N moved from shared
+  barracks" / "dropped its share" lines, one a game day, then none (no
+  ping-pong); r143b-style count of train rights per zone reads 3/3/3/3/3/3;
+  soldiers inside 13282 at a read (16 at run 143) down.
+  Run 147 (6 game days after the swap): one change a game day as designed
+  (08-09 squad 34, 08-10 35, 08-11 37 dropped shares of 13282; 08-12 squad
+  38 moved 13282 -> 14264; 08-13 39; 08-14 39 dropped 13318; 08-15 40);
+  train rights 13282 15 -> 10 -> 9, 13318 5, 14264 2, three others 1. Not
+  settled yet. Side effect to watch: schedule_training regroups squads
+  whose barracks changed (~10 "training rotation" lines a game day since
+  the swap, none in this fort's log before); it should stop when the
+  balancer stops. Reopen if rotation lines keep coming after the last
+  barracks line.
+  Run 148 CONFIRMED: train rights per Barracks zone 3/3/3/3/3/3 (13282 15 -> 3); last balancer line 242-08-24 (squad 48), "training rotation" lines stopped after 08-23 (none 08-24..12-02); 0 ping-pong.
+
+- **Whole army mustered at the gate every few days for a goblin shut in the
+  pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'
+  invader rule; C++ built md5 ab3d8c67 (dll-keep/r133), SWAPPED run 137 22:09 as md5 597c063c; was NOT swapped: window
+  after ~22:11).** df-ai.log since the 237-11-09 swap: 28 "[MILITARY]
+  battle stations: every squad on the Ready routine ... mustering at the gate
+  while 1 invaders approach" lines and 25 "stand down" (237-11-16 ..
+  238-03-04, one every 2-4 game days), starting a week after "pop: marked
+  Amxu ... Goblin Thief for pitting" (237-11-09). The thief (unit 6984,
+  marauder) stands at 20,15,157 in the pit pen: walk group 190 (25 tiles
+  within 15/3) vs the fort's 216, "pit: 2 in the pen alive". tag_enemies'
+  invader branch counted it in invaders_far ("still far off"), which sets
+  all_hands -> battle_stations for every squad. Fix (military.cpp
+  `shut_in_pocket`): an invader/marauder that is not a flier, whose walk
+  group is not the fort's and has < 100 tiles within 15 tiles / 3 levels,
+  gets no muster and no kill orders (logged once per unit: "... is shut in
+  a pocket it can't leave: no muster, no kill orders"). A siege outside a
+  raised gate stands in the big surface group, so it still counts. Replica
+  on the live map (same box count): the thief reads 25 tiles -> shut in.
+  Probe after the swap: the pocket line for unit 6984, then 0 "battle
+  stations" lines while no other invader is on the map (was ~1 per 3 game
+  days), and at the next real siege battle stations still fire.
+  Run 137: SWAPPED 22:09; 239-06-09 "Amxu ... Goblin Thief at 20,15,157 is
+  shut in a pocket it can't leave: no muster, no kill orders". Next: 0
+  battle-stations lines over the next game weeks.
+  Run 139 (240-01): 2 battle-stations lines since the swap (was ~1 per 3
+  game days): 07-09 (the siege) and 10-24 "1 invaders approach", 2 days,
+  with a fresh "Thief!" gamelog line in that stretch (a new thief, not
+  Amxu). Holding; close after another quiet game month.
+  Run 148 CONFIRMED: "battle stations" lines in this fort 238 37, 239 7 (siege + thieves), 240 2 (lone thieves), 241 0, 242 0 while the pitted thief stayed on the map (was ~1 per 3 game days).
+
+- **df-ai marked open cavern air for mining inside a vein's box (run 141,
+  system not doing its job: Plan::do_dig_vein; C++ built md5 60f34d9a
+  (dll-keep/r141), NOT swapped: window ~04:09).** Gamelog 240 (11590 lines
+  after byte 1598645944): "Dig: Inappropriate dig square" 11, in bursts of
+  3-5 dwarves at once. A bounded scan of designated blocks found 6 Default
+  (mine) marks on OpenSpace at 56-58,51-52,122 (the cavern-1 ceiling level)
+  inside a 5x4 box of wall marks: do_dig_vein marks EVERY tile of a vein's
+  bounding box that has no mark yet, checking only that open neighbours are
+  revealed, never that the tile itself is rock (240-03-26 "mining
+  cassiterite for 1 order(s) that need tin bars" is the only dig_vein of the
+  year). Its queue re-check also tries to construct a FLOOR on any queued
+  open tile, i.e. floors hanging over a cavern. Changed (plan.cpp):
+  do_dig_vein skips tiles that are not Wall; AI::dig_tile refuses (and
+  clears) a Default mark on an Open-shape tile, for every caller. Live: the 6
+  marks cleared by hand (no building on them). Probe: "Dig: Inappropriate
+  dig square" after gamelog byte 1599733452 (was 11 per 11590 lines) ~0;
+  after the swap no Default mark on an Open tile in the designated-block scan
+  (scratch r141dig.lua logic) after the next dig_vein line.
+  Run 142: 0 "Inappropriate dig square" in the 26146 gamelog lines after
+  byte 1599733452 (was 11 per 11590; the hand clear, old plugin). SWAPPED
+  run 142 04:17 (md5 f65439ce, DFHack r2rc1). Next: the Open-mark scan after
+  the next dig_vein line.
+  Run 148 CONFIRMED: 0 dig marks on Open tiles in the 21 designated blocks at 242-373930; "Inappropriate dig square" 18/42 in the two oldest of six 3.3 MB gamelog slices, 0 in the four newest. No dig_vein line since the swap, so the code's own refusal is untested; reopen on a new burst.
+
+- **The surplus mill ground every dimple cup into dye and ate every bag
+  (run 119, system conflict; C++ built md5 cbd3c60b with runs 117/118, NOT
+  swapped: window after ~15:38).** Chantedink 232: 6633 bags, 6605 full,
+  6472 of them holding dimple dye (31427 units; `ai report` dye 31717 / 10)
+  and 64 redroot dye; only 28 empty, 1 free in reach. Cause: WatchStock
+  mill_plant 4 sends every surplus millable plant (5168 free, 4326 of them
+  dye plants: 21282 dimple cup units vs 2118 cave wheat, 1967 sweet pods)
+  to queue_use, whose MillPlants order is unpinned, so DF grinds dimple cups
+  (all 4 live mill jobs); each takes a bag, the bag shortage queue_needs
+  cloth bags ("Make cloth bag" 91 order lines in the last 8000 df-ai.log
+  lines), which the mill takes next. Gamelog last slice: "Mill plants:
+  Needs empty bag" 39 (0 in the 5 slices before), "Store item in bag: Job
+  item misplaced" 30; 1231 seed stacks lie loose. Fix (stocks_queue.cpp
+  best_mill_plant): once dye is stocked the surplus path pins its order to
+  the most plentiful free NON-dye millable plant (none: "have enough dye")
+  and pins older unpinned one-time MillPlants orders to it (log "stocks:
+  mill order #N pinned to X: N dye on hand"); the dye / dye_seeds need
+  path pins to a dye plant. Live test: order #9975 pinned by hand to cave
+  wheat (419/175) at 232-270160; #9979 (unpinned, df-ai's, 27) left as the
+  control; at 232-278010 neither validated yet. Probe: #9975 validated and
+  a MillPlants job with mat 419/175 worked, wheat flour bags 3 -> more
+  (scratch r119m.lua lists mill jobs and free mill plants); if a pinned
+  order never validates while #9979 does, unpin it and drop the pinning
+  before the swap. After the swap: the pinned line, 0 MillPlants jobs on
+  dimple cups while dye > 10, "Needs empty bag" cancels ~0, empty bags rising.
+  Run 120 (233-01-01): the hand pin WORKS: #9975 (cave wheat 419/175)
+  and the control #9979 both ran to completion and left the order list;
+  dwarven wheat (cave wheat) flour now 105 units, sugar 35. The unpinned
+  orders since (#10007, #10018) still grind dimple cups (2 of 4 live mill
+  jobs hold a dimple cup; dimple dye 31611); empty bags 20 of 6683. Also
+  found: 0 free dimple cup seeds while 198 tiles in spring and 198 in
+  winter are dimple (cloth plots: thread OR dye plants once the first plot
+  has its thread crop). Dimple cups can't be eaten or brewed, so milling
+  is their only seed source; with the fix (no dye milling while dye is
+  stocked) the dimple plots should drift to thread plants as seeds run
+  out. After the swap also check `seed-check.lua`: dimple tiles falling,
+  no "Plant seeds: Needs dimple cup spawn" cancels.
+  Run 122: SWAPPED 16:50 (md5 c8142c96). First pass 233-08-24 "stocks:
+  mill order #10096 pinned to GRASS_WHEAT_CAVE: 32150 dye on hand"; mill
+  jobs on dimple cups 1 -> 0, empty bags 4 -> 5. Next: empty bags rising
+  over game months, 0 "Needs empty bag" cancels.
+  Run 148 CONFIRMED: empty bags 5 (run 122) -> 39 at 242-373930; no new mill-pin line needed in 242.
 
 - **Drunk tavern brawls (was Open 32; owner Q13 "turn off tavern keepers", run 125) CONFIRMED run 143.** Own-civ SUFFOCATE deaths: 233 10, 234 19, then 235 0, 236 0, 237 2, 238 1, 239 1, 240-241 0 (incident death_cause per year); 0 tavern keepers at our site (the 1 filled TAVERN_KEEPER occupation is at another site of the world). 102 of 186 citizens drunk now, so drink still flows from barrels. Old notes:
   32. **A brawl at the deep fort's meeting hall killed 11 (run 121, fort

@@ -37,7 +37,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q15** The busiest tavern's drink stockpile is full of EMPTY barrels (73
+  empty, 0 full on its 5 tiles), so no booze gets delivered there. The game
+  counts an empty barrel on a drink stockpile as "stored" and never hauls
+  it away; linking a furniture stockpile to collect them did nothing in a
+  live test. Two ways left, both bend a rule, so your call: (a) every few
+  game days, briefly set that stockpile to take no barrels (a few minutes),
+  so haulers carry the empties to storage, then set it back (the skill
+  says "never set it to 0 barrels", written for a permanent setting);
+  (b) have df-ai post a normal haul job for each empty barrel (a dwarf
+  still carries it; nothing is teleported); (c) leave it. Meanwhile (c).
+  Answer:
 
 ### Answered
 
