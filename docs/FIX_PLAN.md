@@ -687,6 +687,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The owner's steel chain never ran: dfai-armory had moved the standing
+  "keep 10 steel spears" order to iron (run 135, system conflict: dfai-armory
+  retarget vs dfai-standing-orders; Lua, DEPLOYED 19:58).** Gamelog last
+  ~60000 lines: ~1100 "Forge steel <armour/weapon>: Needs N steel bars"
+  cancels (top 9 of the list) plus 49 "Forge iron spear: Needs N iron bars".
+  Live 238-343k: 0 iron, 0 pig iron, 0 steel bars free in reach while 11
+  hematite + 6 magnetite boulders, 15 limestone (flux) and 126 coal bars
+  (114 charcoal + 12 coke) are in reach; the hematite/magnetite smelt orders
+  are active. Daily order #9840 (standing-orders entry "steel spears", its
+  condition LessThan 10 STEEL weapons) read material INORGANIC:IRON:
+  dfai-armory's retarget() moves any unstarted MakeWeapon order on an
+  over-promised metal to another metal, and a Daily order resets to
+  unstarted every day, so with 0 steel bars it moved the owner's steel spear
+  order to iron. The order can never meet its steel condition, so it forged
+  iron spears from every iron bar smelted, and pig iron (needs 5 iron) and
+  steel (5 iron + 5 pig iron) never started. Fix: retarget() only touches
+  OneTime orders; dfai-standing-orders puts back the entry's material on any
+  kept order whose material another script changed (log "material restored:
+  <name>", status line). Deploy restored "steel spears" at once (#9840 back
+  to STEEL, still STEEL after an armory pass). Probe: "Forge iron spear"
+  cancels after gamelog byte 1593248457 ~0; free iron bars rising above 0,
+  then a pig iron and a steel bar; steel forge cancels falling.
+
 - **Melt orders never melted anything: df-ai flagged items for melting
   without DF's melt list (run 134, system not doing its job; C++ built md5
   d984e87a (dll-keep/r134), NOT swapped: window after ~22:11).** Top-5
@@ -712,6 +735,10 @@ probe that shows it, and what "fixed" looks like.
   the melt-flagged count, "Needs melt-designated item" cancels ~0 after
   the swap's gamelog byte, melt-flagged items falling, smelter 13323's
   `melt_remainder` growing.
+  Run 135: hand test CONFIRMED the mechanism: arrow 1289233 (the one put
+  into the list by hand) is gone, melt order #10356 30 -> 29 left, smelter
+  13323 melt_remainder holds a fraction; melt-flagged 19 -> 18, list still
+  0 for the rest. The C++ fix still waits for the swap (~22:11).
 
 - **Whole army mustered at the gate every few days for a goblin shut in the
   pit pen (run 133, system conflict: update_caged's pitting vs tag_enemies'

@@ -259,11 +259,17 @@ KIND_METALS.ITEM_WEAPON_PICK = TOOL_METALS
 KIND_METALS.ITEM_WEAPON_AXE_BATTLE = TOOL_METALS
 -- an unstarted weapon order whose metal is over-promised moves to another
 -- metal of its kind that has the bars (the order is changed, never erased);
--- with none, it waits for smelting
+-- with none, it waits for smelting. ONE-TIME orders only: a repeating order
+-- belongs to whoever placed it (dfai-standing-orders' Daily "keep 10 steel
+-- spears" counts STEEL weapons in its condition, so moved to iron it never
+-- meets its own goal and forges iron spears every day from the iron bars the
+-- steel chain is waiting for; Chantedink 238: 0 iron/pig iron/steel bars,
+-- ~1100 "Forge steel ...: Needs steel bars" cancels per 60000 gamelog lines)
 local function retarget(b, dry)
     local moved, waiting = 0, 0
     for _, mo in ipairs(df.global.world.manager_orders.all) do
-        local m = mo.job_type == df.job_type.MakeWeapon and mo.amount_left > 0 and mo.amount_left == mo.amount_total and metal_of(mo)
+        local m = mo.job_type == df.job_type.MakeWeapon and mo.frequency == df.workquota_frequency_type.OneTime
+            and mo.amount_left > 0 and mo.amount_left == mo.amount_total and metal_of(mo)
         local d = m and df.itemdef_weaponst.find(mo.item_subtype)
         local metals = d and KIND_METALS[d.id]
         if metals and (b[m] or 0) < 0 then

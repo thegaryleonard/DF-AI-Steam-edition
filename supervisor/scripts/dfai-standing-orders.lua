@@ -157,12 +157,21 @@ function step()
     for _, mo in ipairs(df.global.world.manager_orders.all) do
         if mo.frequency ~= df.workquota_frequency_type.OneTime then live[sig_of_order(mo)] = mo.id end
     end
-    local added, adopted, kept = {}, 0, 0
+    local added, adopted, kept, restored = {}, 0, 0, {}
     S.skipped = {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
-        if id and order_by_id(id) then
+        local mo = id and order_by_id(id)
+        if mo then
             kept = kept + 1
+            -- an order is the owner's as written: put back a material another
+            -- script changed (dfai-armory once moved "steel spears" to iron,
+            -- and the keep-10-steel condition then forged iron every day)
+            local mt, mx = mat_of(e.order.material)
+            if mt and mx >= 0 and (mo.mat_type ~= mt or mo.mat_index ~= mx) then
+                mo.mat_type, mo.mat_index = mt, mx
+                restored[#restored + 1] = e.name
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -188,6 +197,10 @@ function step()
     dfhack.persistent.saveSiteData(KEY, data)
     S.last = ('y%d d%d: %d kept, %d adopted, %d added, %d skipped'):format(df.global.cur_year,
         df.global.cur_year_tick // 1200, kept, adopted, #added, #S.skipped)
+    if #restored > 0 then
+        S.restored = ('y%d d%d: %s'):format(df.global.cur_year, df.global.cur_year_tick // 1200, table.concat(restored, ', '))
+        print('[dfai-standing-orders] material restored: ' .. table.concat(restored, ', '))
+    end
     if #added > 0 then
         print('[dfai-standing-orders] added: ' .. table.concat(added, ', '))
         dfhack.run_command_silent('orders', 'sort')
@@ -222,6 +235,7 @@ elseif cmd == 'status' then
     end
     print(('%d of %d standing orders present'):format(n, #entries()))
     for _, s in ipairs(S.skipped or {}) do print('  skipped: ' .. s) end
+    if S.restored then print('  last material restore: ' .. S.restored) end
 else
     print('usage: dfai-standing-orders start|now|status|stop')
 end

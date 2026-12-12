@@ -1,5 +1,7 @@
 # Unreleased
 
+- The steel chain runs again: the weapon helper used to move a standing "keep 10 steel spears" order to iron whenever steel ran out, and that order then turned every new iron bar into iron spears, so no pig iron or steel was ever made. The helper now leaves repeating orders alone, and the standing orders put back any material another script changed.
+
 - Melt orders work again: df-ai marked invaders' arrows and bows for melting in a way the game never saw, so every "Melt a metal object" job cancelled with "Needs melt-designated item" and nothing was ever melted. df-ai now marks them the game's way and repairs items marked the old way.
 
 - An enemy shut in a small pocket it can't walk out of (for example a goblin df-ai dropped into the pit pen) no longer calls the whole army to battle stations. Before, one pitted goblin thief made every squad stop training and muster at the gate every few game days for months.
