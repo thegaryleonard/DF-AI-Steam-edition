@@ -9,6 +9,11 @@
      "condition": "LessThan",
      "item_type": "BED",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "WOOD",
+     "value": 50
     }
    ],
    "job": "ConstructBed",
@@ -31,6 +36,11 @@
      ],
      "item_type": "BARREL",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "WOOD",
+     "value": 50
     }
    ],
    "job": "MakeBarrel",
@@ -54,6 +64,11 @@
      ],
      "item_type": "BIN",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "WOOD",
+     "value": 50
     }
    ],
    "job": "ConstructBin",
@@ -335,6 +350,11 @@
      ],
      "item_type": "BUCKET",
      "value": 10
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "WOOD",
+     "value": 50
     }
    ],
    "job": "MakeBucket",
@@ -531,6 +551,11 @@
      "item_type": "BAR",
      "material": "COAL",
      "value": 120
+    },
+    {
+     "condition": "AtLeast",
+     "item_type": "WOOD",
+     "value": 50
     }
    ],
    "job": "MakeCharcoal",

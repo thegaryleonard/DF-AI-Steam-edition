@@ -692,22 +692,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Weave orders fired on leftover thread scraps (run 150, system not
-  doing its job: dfai-standing-orders, Lua deployed 243-226929).** Gamelog
-  after byte 1616528081 (28368 lines, spring-autumn 243): "Weave yarn into
-  cloth: Needs 1 unused collected yarn thread" 12, "Weave thread into
-  cloth: Needs 1 unused collected plant thread" 8, from 4 WeaveCloth jobs
-  posted at once on 4 looms. The owner's "cloth (yarn/plant/silk)" Daily
-  orders gate on "AtLeast 5 collected THREAD"; DF counts every thread item,
-  and the fort held 7 yarn items of which 5 were scraps under the 15000 a
-  weave needs (plant: 1 whole, 7 scraps). Changed: standing-orders.json
-  gives the three weave conditions `min_dimension: 15000` (DF's own field,
-  `orders import` reads it; silver bolts already used 150), and the
-  script's drift signature now compares min_dimension, so live orders are
-  re-imported once (9802-9804 -> 11617-11619, all min_dim 15000; next
-  pass "0 kept order(s) differ"). Probe: "Weave (yarn|thread) into cloth:
-  Needs" after gamelog byte 1619071930 ~0 over a game season, and woven
-  cloth still made when 5 whole threads exist (WeaveCloth jobs worked).
+- **Wood standing orders posted jobs with no logs (run 151, system not
+  doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**
+  Top gamelog cancels in the 30432 lines after byte 1619071930: "Make
+  charcoal: Needs logs" 40, "Make wooden bin: Needs logs" 28 (then weave 13,
+  ash 3). Logs on the map: 95, of which 63 forbidden in 7/7 water
+  (dfai-floodguard, correct), 26 built in, 3 in jobs, 3 free (1 in the fort's
+  walk group). The owner's library already gates ash, splints and crutches
+  on "AtLeast 50 WOOD" (and that gate held: ash order inactive with 0 ash
+  bars, so DF's count leaves the forbidden logs out), but charcoal (<120
+  coal bars), beds, barrels, bins and buckets had no wood condition, so the
+  Daily orders posted a job every day and the carpenter/wood burner walked
+  to it and cancelled. Changed: standing-orders.json appends the owner's
+  own gate, AtLeast 50 WOOD, to those five (appended last so the order's
+  first condition, which identifies it, stays the same); deploy re-imported
+  them once (old 9770/9772/9795/... retired, new 11654-11658 carry it),
+  `drift` 0. df-ai's own Stocks still orders barrels/beds/bins when short
+  (its one-time orders have the log hold), so drink barrels don't depend on
+  these. Probe: "Make charcoal|wooden bin|wooden barrel|bed|bucket: Needs
+  logs" after gamelog byte 1621625070 ~0 over a game season, and the five
+  orders active again once 50+ usable logs exist (saplings grow back).
+  The threshold 50 copies the owner's; lower it if the owner wants.
 
 - **Ore reaction orders outlived their boulders (run 149, system not doing
   its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
@@ -735,6 +740,9 @@ probe that shows it, and what "fixed" looks like.
   of 28368 (just before "Autumn has come"), so the order retired late in
   that slice. Melt: still 0. Probe next run: 0 "tin-bearing" after byte
   1619071930.
+  Run 151 (243-338084): 0 "tin-bearing" and 0 "melt-designated" in the
+  30432 gamelog lines after byte 1619071930: both hand trims hold. The C++
+  trims still wait for the swap (window ~16:10).
 
 - **Melt orders outlived the items they were for (run 148, system not doing
   its job: Stocks queue_use goblinite; C++ built md5 324f576a
@@ -1825,6 +1833,32 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Weave orders fired on leftover thread scraps (run 150, system not
+  doing its job: dfai-standing-orders, Lua deployed 243-226929).** Gamelog
+  after byte 1616528081 (28368 lines, spring-autumn 243): "Weave yarn into
+  cloth: Needs 1 unused collected yarn thread" 12, "Weave thread into
+  cloth: Needs 1 unused collected plant thread" 8, from 4 WeaveCloth jobs
+  posted at once on 4 looms. The owner's "cloth (yarn/plant/silk)" Daily
+  orders gate on "AtLeast 5 collected THREAD"; DF counts every thread item,
+  and the fort held 7 yarn items of which 5 were scraps under the 15000 a
+  weave needs (plant: 1 whole, 7 scraps). Changed: standing-orders.json
+  gives the three weave conditions `min_dimension: 15000` (DF's own field,
+  `orders import` reads it; silver bolts already used 150), and the
+  script's drift signature now compares min_dimension, so live orders are
+  re-imported once (9802-9804 -> 11617-11619, all min_dim 15000; next
+  pass "0 kept order(s) differ"). Probe: "Weave (yarn|thread) into cloth:
+  Needs" after gamelog byte 1619071930 ~0 over a game season, and woven
+  cloth still made when 5 whole threads exist (WeaveCloth jobs worked).
+  Run 151 (243-338084): ORDERS PART CONFIRMED -> Done. The three weave
+  orders (11617-11619) read active false (gate unmet: 1 whole yarn, 2 whole
+  plant thread on the map), and all 4 live WeaveCloth jobs carry no order:
+  they are DF's auto_loom standing order (value 2, "weave all thread"),
+  the same source run 96 found. 13 weave cancels in the 30432 gamelog lines
+  after byte 1619071930 (was 20 per 28368), all from those auto-loom jobs.
+  Left as DF's (auto_loom also weaves the odd whole thread; switching it off
+  is the owner's call if it ever grows). Low.
+
 
 - **15 of 18 squads trained in ONE shared barracks (run 143, system not
   doing its job: both share paths took the first active barracks; C++ built
