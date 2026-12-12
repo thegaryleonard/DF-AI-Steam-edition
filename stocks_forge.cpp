@@ -86,6 +86,65 @@ void Stocks::queue_need_cage(color_ostream & out, std::ostream & reason)
     queue_need_forge(out, material_flags::ITEMS_METAL, 3, stock_item::cage_metal, job_type::MakeCage, &select_most_abundant_metal, reason);
 }
 
+static std::vector<int32_t> order_bar_metals(df::manager_order *mo);
+
+// Bars kept for the player's REPEATING orders that wait until enough bars of
+// a metal are on hand (owner's standing orders: pig iron waits for 5 iron
+// bars, steel for 5 iron + 5 pig iron). df-ai's own forge needs (iron caps,
+// gauntlets, bolts) took every iron bar as soon as it was smelted, so the
+// gate never saw 5 at once and the steel chain never started (Chantedink
+// 238-239: 0 iron bars, ~580 "Needs steel bars" cancels in ~100 game days; ralph
+// run 136). Per metal: the highest AtLeast (or GreaterThan + 1) BAR condition
+// of an open non-OneTime order whose own recipe uses that metal, skipped when
+// one of the order's AtMost/LessThan BAR caps is already reached (it won't run
+// then anyway). Only reactions (alloys, pig iron, steel) reserve: a forge
+// order gated "more than 10 silver bars" spends a surplus and must not lock
+// the first 10 away from df-ai. OneTime orders are left out: their AtLeast
+// BAR conditions are df-ai's own holds (hold_bar_orders).
+static std::map<int32_t, int32_t> repeating_bar_reserve()
+{
+    std::map<int32_t, int32_t> total, reserve;
+    for (auto i : world->items.other[items_other_id::BAR])
+    {
+        if (i->getMaterial() == 0)
+            total[i->getMaterialIndex()] += i->getStackSize();
+    }
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->amount_left <= 0 || mo->frequency == workquota_frequency_type::OneTime ||
+            mo->job_type != job_type::CustomReaction)
+            continue;
+        bool capped = false;
+        for (auto c : mo->item_conditions)
+        {
+            if (c->item_type != item_type::BAR || c->mat_type != 0 || c->mat_index == -1)
+                continue;
+            int32_t have = total.count(c->mat_index) ? total.at(c->mat_index) : 0;
+            if ((c->compare_type == logic_condition_type::AtMost && have > c->compare_val) ||
+                (c->compare_type == logic_condition_type::LessThan && have >= c->compare_val))
+                capped = true;
+        }
+        if (capped)
+            continue;
+        auto metals = order_bar_metals(mo);
+        for (auto c : mo->item_conditions)
+        {
+            if (c->item_type != item_type::BAR || c->mat_type != 0 || c->mat_index == -1 || c->reaction_id != -1)
+                continue;
+            int32_t want = 0;
+            if (c->compare_type == logic_condition_type::AtLeast)
+                want = c->compare_val;
+            else if (c->compare_type == logic_condition_type::GreaterThan)
+                want = c->compare_val + 1;
+            if (want <= 0 || std::find(metals.begin(), metals.end(), int32_t(c->mat_index)) == metals.end())
+                continue;
+            int32_t & r = reserve[c->mat_index];
+            r = std::max(r, want);
+        }
+    }
+    return reserve;
+}
+
 bool Stocks::queue_need_forge(color_ostream & out, df::material_flags preference, int32_t bars_per_item, stock_item::item item, df::job_type job, std::function<bool(const std::map<int32_t, int32_t> & potential_bars, const std::map<int32_t, int32_t> & current_bars, int32_t & chosen_type)> decide, std::ostream & reason, df::item_type item_type, int16_t item_subtype, int32_t items_created_per_job)
 {
     int32_t coal_bars = count_free.at(stock_item::coal);
@@ -147,6 +206,12 @@ bool Stocks::queue_need_forge(color_ostream & out, df::material_flags preference
         }
         return false;
     });
+
+    for (auto & r : repeating_bar_reserve())
+    {
+        if (bars.count(r.first))
+            bars[r.first] -= r.second;
+    }
 
     std::map<int32_t, int32_t> potential_bars = bars;
     if (ai.plan.should_search_for_metal)
@@ -884,6 +949,18 @@ void Stocks::hold_bar_orders(color_ostream & out, uint16_t fg)
             usable[m]++;
     }
     std::map<int32_t, int32_t> budget = usable;
+    auto reserve = repeating_bar_reserve();
+    for (auto & r : reserve)
+        budget[r.first] -= r.second;
+    static std::map<int32_t, int32_t> last_reserve;
+    if (reserve != last_reserve)
+    {
+        std::string names;
+        for (auto & r : reserve)
+            names += stl_sprintf("%s%d %s", names.empty() ? "" : ", ", r.second, MaterialInfo(0, r.first).toString().c_str());
+        ai.debug(out, "stocks: keeping bars for repeating orders that wait on them: " + (names.empty() ? std::string("none") : names));
+        last_reserve = reserve;
+    }
     int32_t held = 0, released = 0;
     std::set<std::string> held_names;
     for (auto mo : world->manager_orders.all)

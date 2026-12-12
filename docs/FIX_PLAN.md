@@ -709,6 +709,30 @@ probe that shows it, and what "fixed" looks like.
   to STEEL, still STEEL after an armory pass). Probe: "Forge iron spear"
   cancels after gamelog byte 1593248457 ~0; free iron bars rising above 0,
   then a pig iron and a steel bar; steel forge cancels falling.
+  Run 136 (239-62k): the armory part CONFIRMED (1 "Forge iron spear"
+  cancel after byte 1593248457, was 49 per 60k lines; #9840 still STEEL),
+  but iron bars still 0 and the steel cancels go on (~580 in ~100 game
+  days). Second writer found: df-ai's own forge needs (queue_need_forge:
+  "Forge iron cap" #10731, "pair of iron gauntlets" #10692, iron bolts)
+  forged every iron bar as it was smelted (last ~3000 items: 33 iron
+  pieces), so the pig iron order (AtLeast 5 iron bars) never saw 5 at once.
+  See the next item (C++, waits for the swap).
+
+- **df-ai's iron gear ate the iron the owner's pig iron/steel orders wait
+  for (run 136, system conflict: Stocks queue_need_forge / hold_bar_orders
+  vs dfai-standing-orders' gated reactions; C++ built md5 46799e4d
+  (dll-keep/r136), NOT swapped: window after ~22:11).** New
+  `repeating_bar_reserve()` (stocks_forge.cpp): per metal, the highest
+  AtLeast (GreaterThan+1) BAR condition of an open repeating CustomReaction
+  order whose recipe uses that metal, skipped when its AtMost/LessThan BAR
+  cap is already reached; queue_need_forge subtracts it from the bars it
+  plans with, hold_bar_orders from its budget (holds df-ai's one-time orders
+  below it). Logs "stocks: keeping bars for repeating orders that wait on
+  them: 5 iron, 5 pig iron" on change. Forge orders' surplus gates ("silver
+  bolts when > 10 silver") reserve nothing. Lua replica on the live orders:
+  iron 5 (#9829, #9830), pig iron 5 (#9830). Probe after the swap: the
+  keeping line, no new df-ai iron forge orders while iron < 5, free iron
+  bars reaching 5, then pig iron and steel bars, steel forge cancels falling.
 
 - **Melt orders never melted anything: df-ai flagged items for melting
   without DF's melt list (run 134, system not doing its job; C++ built md5
