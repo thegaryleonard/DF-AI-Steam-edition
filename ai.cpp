@@ -251,7 +251,7 @@ command_result AI::onupdate_unregister(color_ostream & out)
     return res;
 }
 
-command_result AI::persist(color_ostream & out)
+command_result AI::persist(color_ostream & out, bool for_game_save)
 {
     command_result res = CR_OK;
     if (skip_persist)
@@ -268,7 +268,7 @@ command_result AI::persist(color_ostream & out)
     }
 
     if (res == CR_OK)
-        res = plan.persist(out);
+        res = plan.persist(out, for_game_save);
     return res;
 }
 

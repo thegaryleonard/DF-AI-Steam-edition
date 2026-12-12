@@ -7,21 +7,41 @@
 #include "modules/Filesystem.h"
 #include "modules/World.h"
 
-std::string Plan::save_path()
+std::string Plan::save_path(bool for_game_save)
 {
     // DF v50+ keeps saves in <DF folder>/save/<world folder>/
-    return (Filesystem::getBaseDir() / "save" / World::ReadWorldFolder() / "df-ai-plan.dat").string();
+    auto saves = Filesystem::getBaseDir() / "save";
+    if (for_game_save)
+    {
+        // While the game saves, DF 53 writes the new save into save/current
+        // and moves it into the save's own folder when done; DFHack's own
+        // persistence writes its files there too. The loaded folder
+        // (cur_savegame.save_dir) is the PREVIOUS save: writing there changed
+        // an older save's plan and left the new save with a stale copy.
+        auto current = saves / "current";
+        if (std::filesystem::is_directory(current))
+            return (current / "df-ai-plan.dat").string();
+    }
+    return (saves / World::ReadWorldFolder() / "df-ai-plan.dat").string();
 }
 
-command_result Plan::persist(color_ostream &)
+command_result Plan::persist(color_ostream & out, bool for_game_save)
 {
     if (rooms_and_corridors.empty())
     {
         // we haven't initialized yet.
         return CR_OK;
     }
-    std::ofstream f(save_path(), std::ofstream::trunc);
+    std::string path = save_path(for_game_save);
+    std::ofstream f(path, std::ofstream::trunc);
     save(f);
+    f.close();
+    if (!f)
+    {
+        ai.debug(out, "could not save the plan to " + path);
+        return CR_FAILURE;
+    }
+    ai.debug(out, "plan saved to " + path);
     return CR_OK;
 }
 

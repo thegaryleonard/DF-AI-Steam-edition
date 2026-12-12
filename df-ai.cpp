@@ -27,6 +27,8 @@
 DFHACK_PLUGIN("df-ai");
 DFHACK_PLUGIN_IS_ENABLED(enabled);
 
+static bool plugin_unloading = false;
+
 REQUIRE_GLOBAL(pause_state);
 REQUIRE_GLOBAL(plotinfo);
 REQUIRE_GLOBAL(world);
@@ -556,8 +558,12 @@ DFhackCExport command_result plugin_onstatechange(color_ostream & out, state_cha
     if (!check_enabled(out))
         return CR_OK;
 
+    // SC_BEGIN_UNLOAD means the PLUGIN is being unloaded (DFHack 53 sends it
+    // from Plugin::unload only, never when the game saves or quits). Keep the
+    // plan in the loaded save's folder so loading df-ai again picks it up.
     if (event == SC_BEGIN_UNLOAD)
     {
+        plugin_unloading = true;
         command_result res = dwarfAI->persist(out);
         if (res != CR_OK)
             return res;
@@ -590,16 +596,21 @@ DFhackCExport command_result plugin_onupdate(color_ostream & out)
     if (!check_enabled(out))
         return CR_OK;
 
-    static bool was_autosave_request = false;
-    bool autosave_request = plotinfo->main.autosave_request;
-    if (autosave_request && !was_autosave_request)
-    {
-        command_result res = dwarfAI->persist(out);
-        if (res != CR_OK)
-            return res;
-    }
-    was_autosave_request = autosave_request;
-
     events.onupdate(out);
     return CR_OK;
+}
+
+// DFHack calls this every time the game saves: the menu's Save, save and
+// quit, autosaves and quicksave. df-ai used to save its plan only on autosave
+// and on SC_BEGIN_UNLOAD (which DFHack 53 sends only when the plugin itself
+// unloads), so a fort saved from the menu kept the plan of its last autosave,
+// or none at all, and the next `enable df-ai` planned the fort from scratch on
+// top of everything already built.
+DFhackCExport command_result plugin_save_site_data(color_ostream & out)
+{
+    if (plugin_unloading || !enabled || !dwarfAI)
+        return CR_OK;
+    if (!World::isFortressMode() || !Maps::IsValid())
+        return CR_OK;
+    return dwarfAI->persist(out, true);
 }
