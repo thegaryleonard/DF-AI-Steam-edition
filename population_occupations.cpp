@@ -10,6 +10,7 @@
 #include "df/material_flags.h"
 #include "modules/Materials.h"
 #include "df/item.h"
+#include "df/item_barrelst.h"
 #include "df/tiletype.h"
 #include "df/general_ref_type.h"
 #include "df/buildings_other_id.h"
@@ -570,6 +571,99 @@ static bool barrel_ok_tile(df::coord t)
     return ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) == tiletype_shape_basic::Floor;
 }
 
+// Empty barrels left on a food stockpile that allows barrels (a tavern's
+// booze pile: drinks are drunk straight from the barrel) count as stored
+// there, so no hauler ever moves them and the pile fills with empties
+// (Chantedink: 82 empty, 1 full on a 5-tile tavern booze pile, while 149
+// furniture tiles that take barrels stood free). Fix: a furniture stockpile
+// that takes barrels is linked to TAKE FROM such a pile. A furniture pile
+// accepts only empty barrels (a full one counts as food), so it pulls the
+// empties and leaves the drink; checked live (40 empty, 0 full hauled).
+// Returns the empties that will now move, so the caller doesn't count them.
+static int link_barrel_clutter(AI & ai, color_ostream & out)
+{
+    std::map<int32_t, int> clutter; // food pile id -> unclaimed empty barrels on it
+    for (auto item : world->items.other[items_other_id::BARREL])
+    {
+        auto & f = item->flags.bits;
+        if (f.in_building || f.trader || f.forbid || f.in_job || f.removed || f.garbage_collect || f.construction || f.in_inventory || f.foreign)
+            continue;
+        if (Items::getGeneralRef(item, general_ref_type::CONTAINS_ITEM))
+            continue;
+        auto sp = virtual_cast<df::building_stockpilest>(Buildings::findAtTile(Items::getPosition(item)));
+        if (!sp || !sp->settings.flags.bits.food || sp->storage.max_barrels <= 0)
+            continue;
+        auto barrel = virtual_cast<df::item_barrelst>(item);
+        if (barrel && barrel->stockpile.id != -1)
+            continue; // some pile's next container: it moves by itself
+        clutter[sp->id]++;
+    }
+
+    int moving = 0;
+    for (auto & c : clutter)
+    {
+        auto food = virtual_cast<df::building_stockpilest>(df::building::find(c.first));
+        if (!food)
+            continue;
+        bool linked = false;
+        for (auto to : food->links.give_to_pile)
+        {
+            if (to && to->settings.flags.bits.furniture && size_t(furniture_type::BARREL) < to->settings.furniture.type.size() && to->settings.furniture.type[furniture_type::BARREL])
+                linked = true;
+        }
+        if (linked)
+        {
+            moving += c.second;
+            continue;
+        }
+        if (c.second < 3)
+            continue;
+
+        // nearest furniture pile that takes barrels, takes from anywhere, and
+        // has room for them
+        df::building_stockpilest *best = nullptr;
+        int32_t best_d = 0;
+        for (auto bld : world->buildings.other[buildings_other_id::STOCKPILE])
+        {
+            auto sp = virtual_cast<df::building_stockpilest>(bld);
+            if (!sp || sp == food || sp->stockpile_flag.bits.use_links_only || !sp->settings.flags.bits.furniture
+                    || size_t(furniture_type::BARREL) >= sp->settings.furniture.type.size() || !sp->settings.furniture.type[furniture_type::BARREL])
+                continue;
+            bool loop = false;
+            for (auto from : food->links.take_from_pile)
+            {
+                if (from == sp)
+                    loop = true; // DF refuses two piles feeding each other
+            }
+            if (loop)
+                continue;
+            int space = 0;
+            for (int16_t x = sp->x1; x <= sp->x2; x++)
+                for (int16_t y = sp->y1; y <= sp->y2; y++)
+                {
+                    auto occ = Maps::getTileOccupancy(df::coord(x, y, sp->z));
+                    if (occ && !occ->bits.item && Buildings::containsTile(sp, df::coord2d(x, y)))
+                        space++;
+                }
+            if (space < std::min(c.second, 10))
+                continue;
+            int32_t d = std::abs(sp->centerx - food->centerx) + std::abs(sp->centery - food->centery) + 10 * std::abs(sp->z - food->z);
+            if (!best || d < best_d)
+            {
+                best = sp;
+                best_d = d;
+            }
+        }
+        if (!best)
+            continue;
+        best->links.take_from_pile.push_back(food);
+        food->links.give_to_pile.push_back(best);
+        moving += c.second;
+        ai.debug(out, stl_sprintf("[LOCATIONS] %d empty barrels clutter food stockpile #%d at (%d, %d, %d): furniture stockpile #%d now takes them", c.second, food->id, food->centerx, food->centery, food->z, best->id));
+    }
+    return moving;
+}
+
 static void barrel_overflow(AI & ai, color_ostream & out)
 {
     static int32_t last = -1;
@@ -577,7 +671,7 @@ static void barrel_overflow(AI & ai, color_ostream & out)
         return; // daily
     last = *cur_year_tick;
 
-    int loose = 0;
+    int loose = -link_barrel_clutter(ai, out);
     for (auto item : world->items.other[items_other_id::BARREL])
     {
         auto & f = item->flags.bits;
@@ -585,6 +679,9 @@ static void barrel_overflow(AI & ai, color_ostream & out)
             continue;
         if (Items::getGeneralRef(item, general_ref_type::CONTAINS_ITEM))
             continue; // holds something
+        auto barrel = virtual_cast<df::item_barrelst>(item);
+        if (barrel && barrel->stockpile.id != -1)
+            continue; // claimed as a stockpile's next container: where it belongs
         auto sp = virtual_cast<df::building_stockpilest>(Buildings::findAtTile(Items::getPosition(item)));
         if (sp && sp->settings.flags.bits.furniture && size_t(furniture_type::BARREL) < sp->settings.furniture.type.size() && sp->settings.furniture.type[furniture_type::BARREL])
             continue; // already stored where barrels belong

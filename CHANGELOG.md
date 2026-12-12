@@ -1,4 +1,5 @@
 # Unreleased
+- Empty barrels no longer pile up on tavern booze stockpiles: a furniture stockpile that takes barrels now collects the empties from any food stockpile they clutter (one tavern's 5-tile booze pile held 82 empty barrels and 1 full one).
 - Squads without a barracks of their own now share the least crowded barracks instead of all piling into the first one (one fort had 15 of 18 squads training in a single room), and squads that got their own barracks give up the shared one.
 
 - Updated to DFHack 53.17-r2rc1 (test release; fixes a DFHack texture crash while loading saves). The game manager no longer restarts the game while a plugin or DFHack install is still copying files: once it started the game on half-installed files and it hung at startup.

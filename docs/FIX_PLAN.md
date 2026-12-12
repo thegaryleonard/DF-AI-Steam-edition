@@ -621,6 +621,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **82 empty barrels clogged a tavern's booze pile (run 144, system not doing
+  its job: Population barrel_overflow; C++ built md5 2b7a5c72 (dll-keep/r144,
+  carries run 143), NOT swapped: window ~10:10; live link added by hand).**
+  df-ai.log logged "[LOCATIONS] ~160 empty barrels lying loose and no
+  furniture stockpile left to dig" every game day for years. Probe (241-249k):
+  of 157 "loose" empties, 70 were food piles' claimed next containers
+  (`item_barrelst.stockpile.id`, where they belong), and 81 lay unclaimed on
+  The Fell Sewer tavern's 5-tile booze pile 14920 (1 full barrel; 28 empties
+  on one tile), 6 on The Trampled King's. DF counts an empty barrel on a food
+  pile that allows barrels as stored, so no hauler moves it, while 12
+  furniture piles that take barrels had 149 free tiles: digging more storage
+  (the old fallback) could never help. Changed (population_occupations.cpp):
+  `link_barrel_clutter` (daily) links the nearest barrel-taking furniture
+  pile (not links-only, room for them) to TAKE FROM any food pile with 3+
+  unclaimed empties; claimed containers no longer count as loose. Live, same
+  link by hand (17434 takes from 14920, 241-255909): in ~6000 ticks 66
+  empties got StoreItemInStockpile jobs to 17434 and 0 full barrels (fulls
+  only went to other drink piles). Probe: empties on 14920 81 -> ~0 and full
+  drink barrels there rising; after the swap the "clutter food stockpile"
+  line for any other pile and the daily "no furniture stockpile left" line
+  gone or far below 160.
+
 - **15 of 18 squads trained in ONE shared barracks (run 143, system not
   doing its job: both share paths took the first active barracks; C++ built
   md5 835f5395 (dll-keep/r143), NOT swapped: window opens ~10:10).**
@@ -770,6 +792,8 @@ probe that shows it, and what "fixed" looks like.
   days). Probe: "Forge steel" cancels after gamelog byte 1598645944 (was
   ~25 per 1000 lines) near 0 while steel bars < 3; after the swap
   `dfai-standing-orders drift` reads 0 and stays 0.
+  Run 144 (241-249k): SMELT PART CONFIRMED after the swap: `drift` reads 0
+  kept orders differing (last restore y241 d10, before the swap took).
   Run 141 (240-256k): GEAR PART CONFIRMED: 88 steel forge cancels in the
   11590 gamelog lines after byte 1598645944, all in the first ~4700 lines
   (before the 02:05 re-import), 0 in the ~6900 since; the 10 gear orders
