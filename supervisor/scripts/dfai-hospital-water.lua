@@ -32,6 +32,13 @@
 --      patient in it. They are switched back on when their own water returns,
 --      when the wet beds are full, or when no wet hospital is left (a frozen
 --      lake): any hospital beats none. 'restore' switches them all back on.
+--   7. wildlife: a wet hospital with wild creatures in view (WILD_XY tiles,
+--      WILD_Z levels; seen within WILD_HOLD ticks) is not steered to and is
+--      closed while empty, like a dry one. Run 168: Chantedink's only wet
+--      hospital sat 2-8 levels above a cavern lake whose crundles climbed into
+--      its well shaft; a wounded planter on the 40-level stair down to it had
+--      ~60 rests in a row "Interrupted by a crundle" and died of thirst on the
+--      stair with 8089 drinks in the fort.
 --   dfai-hospital-water start | now | status | wells | restore
 --@module = true
 
@@ -41,6 +48,8 @@ local KEY = 'dfai-hospital-water'
 local REACH = 40
 local BUCKETS_PER = 5
 local FREEZE_BELOW = 60      -- region temperature; new_fort.py's default too
+local WILD_XY, WILD_Z = 15, 8  -- wildlife this close to a hospital zone scares its patients
+local WILD_HOLD = 8400         -- ticks (7 game days) a sighting keeps a hospital unsafe
 
 local function load() return dfhack.persistent.getSiteData(KEY, {ordered = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -436,6 +445,45 @@ local function park_undoctored(s, hosps)
     end
     return keep, n
 end
+-- A wild creature (no civ, not tame, not caged or chained, alive, on a
+-- revealed tile) or any unit DF calls a danger, within WILD_XY/WILD_Z of the
+-- zone. Returns the first one found.
+local function wild_near(zn)
+    for _, u in ipairs(df.global.world.units.active) do
+        local p = u.pos
+        if p.z >= zn.z - WILD_Z and p.z <= zn.z + WILD_Z
+            and p.x >= zn.x1 - WILD_XY and p.x <= zn.x2 + WILD_XY
+            and p.y >= zn.y1 - WILD_XY and p.y <= zn.y2 + WILD_XY
+            and not dfhack.units.isDead(u) and not u.flags1.caged and not u.flags1.chained
+            and not dfhack.units.isCitizen(u) then
+            local wild = u.civ_id == -1 and not dfhack.units.isTame(u)
+            if wild or dfhack.units.isDanger(u) then
+                local f = dfhack.maps.getTileFlags(p)
+                if f and not f.hidden then return u end
+            end
+        end
+    end
+end
+-- Mark h.wild on wet hospitals with wildlife seen near them lately (sightings
+-- kept in s.wild[zone id] = absolute tick, so a creature stepping out of view
+-- for a moment doesn't reopen the hospital).
+local function mark_wild(s, hosps)
+    s.wild = s.wild or {}
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local n = 0
+    for _, h in ipairs(hosps) do
+        local key = tostring(h.zone.id)
+        local u = h.served and wild_near(h.zone)
+        if u then
+            s.wild[key] = now
+            s.wild_what = dfhack.df2utf(dfhack.units.getReadableName(u))
+        end
+        local t = s.wild[key]
+        if t and (now < t or now - t > WILD_HOLD) then s.wild[key] = nil t = nil end
+        if t and h.served then h.wild = true n = n + 1 end
+    end
+    return n
+end
 local function steer_patients(s, hosps, cits)
     s.parked = s.parked or {}
     -- forget zones that are gone or were switched back on by someone else
@@ -444,6 +492,30 @@ local function steer_patients(s, hosps, cits)
         if not zn or not df.building_civzonest:is_instance(zn) or zn.spec_sub_flag.active then s.parked[id] = nil end
     end
     local keep, nodoc = park_undoctored(s, hosps)
+    local wildn = mark_wild(s, hosps)
+    -- wet hospitals with wildlife near: closed like a dry one while empty,
+    -- and unpark_all must not reopen them (pass them as kept closed)
+    local keepw = {}
+    for k, v in pairs(keep) do keepw[k] = v end
+    local wildnote = ''
+    if wildn > 0 then
+        local closed = 0
+        for _, h in ipairs(hosps) do
+            if h.wild and h.doc then
+                local key = tostring(h.zone.id)
+                if h.zone.spec_sub_flag.active and patients_in(h.zone, cits) == 0 then
+                    h.zone.spec_sub_flag.active = false
+                    s.parked[key] = df.global.cur_year
+                    closed = closed + 1
+                end
+                if s.parked[key] then keepw[key] = true end
+            end
+        end
+        if closed > 0 then
+            dfhack.gui.showAnnouncement(('%d hospital%s closed for now: wild creatures about (%s). The wounded go elsewhere.'):format(closed, closed == 1 and '' or 's', s.wild_what or '?'), COLOR_LIGHTCYAN, false)
+        end
+        wildnote = ('; %d wet hospital%s unsafe, wildlife near (%s)'):format(wildn, wildn == 1 and '' or 's', s.wild_what or '?')
+    end
     if nodoc > 0 then
         dfhack.gui.showAnnouncement(('%d hospital%s with no doctor closed for now: the wounded go where a doctor works.'):format(nodoc, nodoc == 1 and '' or 's'), COLOR_LIGHTCYAN, false)
     end
@@ -454,25 +526,27 @@ local function steer_patients(s, hosps, cits)
     for _, h in ipairs(hosps) do
         -- (a wet hospital the alert keeps civilians out of serves nobody
         -- now: with none left, the dry ones inside the shelter reopen)
-        if h.served and h.doc and not h.out then
+        if h.served and h.doc and not h.out and not h.wild then
             local b = beds_in(h.zone)
             wet_beds = wet_beds + b
             wet_free = wet_free + math.max(0, b - patients_in(h.zone, cits))
         end
     end
     if wet_free == 0 then
-        local n = unpark_all(s, keep)
+        local n = unpark_all(s, keepw)
         if n > 0 then
             dfhack.gui.showAnnouncement('No free bed with a doctor beside lasting water: the dry hospitals take patients again.', COLOR_LIGHTCYAN, false)
-            return ('no free bed with a doctor beside lasting water: %d dry hospital%s back in use%s'):format(n, n == 1 and '' or 's', docnote)
+            return ('no free bed with a doctor beside lasting water: %d dry hospital%s back in use%s%s'):format(n, n == 1 and '' or 's', docnote, wildnote)
         end
-        return nkeep > 0 and ('no free bed with a doctor beside lasting water' .. docnote) or nil
+        return (nkeep > 0 or wildn > 0) and ('no free bed with a doctor beside lasting water' .. docnote .. wildnote) or nil
     end
     local parked, back, busy = 0, 0, 0
     for _, h in ipairs(hosps) do
         local key = tostring(h.zone.id)
         if not h.doc then
             -- park_undoctored has it
+        elseif h.wild then
+            -- closed above while empty; reopens once the wildlife is gone
         elseif h.served then
             if s.parked[key] then
                 h.zone.spec_sub_flag.active = true      -- its water is back
@@ -493,9 +567,9 @@ local function steer_patients(s, hosps, cits)
         dfhack.gui.showAnnouncement(('%d hospital%s without lasting water closed for now: the wounded go to the beds beside the water.'):format(parked, parked == 1 and '' or 's'), COLOR_LIGHTCYAN, false)
     end
     local n = 0
-    for id in pairs(s.parked) do if not keep[id] then n = n + 1 end end
-    if n == 0 and busy == 0 and back == 0 then return nkeep > 0 and docnote:sub(3) or nil end
-    return ('%d dry hospital%s closed (%d free bed%s by water)%s%s%s'):format(n, n == 1 and '' or 's', wet_free, wet_free == 1 and '' or 's', docnote,
+    for id in pairs(s.parked) do if not keepw[id] then n = n + 1 end end
+    if n == 0 and busy == 0 and back == 0 then return (nkeep > 0 or wildn > 0) and (docnote .. wildnote):sub(3) or nil end
+    return ('%d dry hospital%s closed (%d free bed%s by water)%s%s%s%s'):format(n, n == 1 and '' or 's', wet_free, wet_free == 1 and '' or 's', docnote, wildnote,
         busy > 0 and ('; %d dry one%s kept open for the patients in it'):format(busy, busy == 1 and '' or 's') or '',
         back > 0 and ('; %d reopened, its water is back'):format(back) or '')
 end

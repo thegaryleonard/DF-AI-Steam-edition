@@ -7,6 +7,38 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+42. **2958 profession flips in ~77000 gamelog lines: soldiers turn "Planter"
+   and back dozens of times (run 168, conflict candidate, cause unknown).**
+   Gamelog last 6 MB (248 autumn-winter): "<name> has become a <X>" 2958
+   lines, 159 citizens with 6+ flips (top: Kikrost Oshoshsodel 26, Zan 24,
+   Avuz 24; Planter 868, Wrestler 315, Spearmaster 310, Hammer Lord 215).
+   Kel Amostvathsith (died run 168) flipped Planter <-> Swordmaster ~14 times
+   in ~12000 lines before he was wounded. df-ai.log has NO recruit/dismiss
+   line for these names (Kikrost: only old crime lines), so it is not
+   full_militia drafting. Suspects: squad on/off duty switching (DF shows the
+   military profession only on duty) driven by battle_stations Ready /
+   stand-down, the training rotation, dfai-holiday parking labors, or the
+   war office; or DF's own profession recompute when labors change. Next:
+   pick 2 flippers, sample every 200 ticks for ~5000 ticks: squad id,
+   squad routine index + this month's orders, labors count, profession;
+   match each flip to the writer. Harm unknown (a flip per change of duty is
+   harmless; a flip per labor write is churn).
+
+43. **Crundles under the deep well interrupt the only lasting water (run
+   168).** 7 wild crundles at z70-75 below Chantedink's deep hospital
+   (zone 20157, 24..32,14..18,77): one stands in the well shaft at
+   29,20,75 (walk group 182), the rest on the cavern floor under it (z72,
+   group 0), all on revealed tiles, danger false. Gamelog: "Give water:
+   Interrupted by a crundle" (a carrier at the well), Clean self / Store
+   item cancels by the same crundles. The well at 28,20,77 is the fort's
+   only usable well (3 upper wells dry, item 24), so water carriers for the
+   upper hospitals walk ~90 levels down to it and can be scared off. Run
+   168 only closed the hospital (Waiting "Wet hospital with wildlife").
+   Ideas: df-ai hunts non-dangerous wildlife that stands within a few tiles
+   of a well or hospital (near_fort only takes dangerous creatures?), or a
+   grate/bars across the well's open shaft below the well tile. Read
+   tag_enemies' wildlife filter first.
+
 40. **~13800 products sit inside 29 workshops, never hauled out (run 166:
    fort-wide, not only cloth; cause unknown).** Run 166 (248-122k..140k):
    every workshop's `contained_items` with use_mode 0 and not in_job:
@@ -717,29 +749,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Dye cloth orders placed daily and trimmed the same day (run 165,
-  system conflict inside Stocks; C++ built md5 20d4ff64 (dll-keep/r165,
-  carries r163/r164), NOT swapped: window after ~10:19).** df-ai.log
-  247-03..248-01: 59 "add_manager_order Dye cloth" (5-10 each), 95
-  "trimmed order(s) that need undyed cloth" (5 -> 1 the same game day),
-  74 held / 73 released; live 16 open one-time DyeCloth orders, 27 left,
-  2 jobs, 0 worked. Two counts of the same thing: the surplus path
-  (WatchStock cloth_nodye 10, queue_use) counted every free undyed whole
-  bolt, 171 of them lying fresh on looms (DF never gives a bolt in a
-  building to another workshop's job), while hold_input_orders
-  (undyed_whole_bolt) counts only bolts not held by a building: 35 in bins,
-  5 in jobs. Changed: the cloth_nodye stock skips bolts held by a building
-  unless in a job (stocks_find.cpp), the same rule as the hold. Expected:
-  count ~40 -> wish (40-10)/4 = 7 < 27 queued, so no new order until the
-  open ones run down. Probe after the swap (from the second game day):
-  "add_manager_order(N) Dye cloth" lines per game month ~6 -> <= 1 and
-  "trimmed ... undyed cloth" ~10 -> ~0; open DyeCloth orders 16 -> a few
-  (scratch r165c.lua). The 1000 bolts on workshops are Open 40.
-  Run 167: SWAPPED 10:22 (rebuilt HEAD md5 88d99558, dll-keep/r167, with
-  runs 163/164); the swap save crashed on load, the game came back on
-  autosave 3 at 248-258434 with this dll (FIX_PLAN 41). Before-numbers at
-  248-245k: 16 open DyeCloth orders, 31 left, 11 active; df-ai.log line
-  3481332 = the load. Judge from 248-08-22 on.
+- **Wet hospital with wildlife in view: the wounded walked to it and died
+  on the way (run 168, fort harm -> dfai-hospital-water steering; Lua
+  DEPLOYED ~12:00).** Kel Amostvathsith (Planter, ex-Swordmaster) died of
+  THIRST 248-337185 on the stair 16,20,84 (shaft z77-118, fort walk group),
+  the only way down to the deep hospital (zone 20157 at level 77, the one
+  hospital beside lasting water: well 28,20,77 over a cavern lake at 69).
+  Gamelog: ~60 "Kel ... cancels Rest: Interrupted by a crundle" after he
+  was wounded (kobold thief fight), then "found dead, dehydrated" with
+  8089 drinks in stock. 7 wild crundles at z70-75 under that hospital, one
+  in its well shaft. dfai-hospital-water closed the dry upper hospitals
+  (owner Q10) and so steered the wounded down 90 levels to a hospital whose
+  patients could not rest. Changed: `wild_near`/`mark_wild` - a wet hospital
+  with a wild creature (civ -1, not tame/caged/chained, revealed tile) or
+  any DF danger within 15 tiles / 8 levels counts as unsafe for 8400 ticks
+  after the last sighting: not counted as a wet bed, closed while empty,
+  kept closed by unpark_all; the dry hospitals reopen through the existing
+  "no free bed beside lasting water" path. Live at 248-~371000: status
+  "1 wet hospital unsafe, wildlife near (Crundle)", zone 20157 Active
+  false, the 4 upper zones Active true, gamelog "1 hospital closed for now:
+  wild creatures about (Crundle)" then "the dry hospitals take patients
+  again". Probe: no wounded citizen on the z77-118 stair (`r168b.lua`), 0
+  THIRST deaths of patients, and when the crundles leave/die the zone comes
+  back (status loses the wildlife note within 7 game days). Carriers' water
+  trips are item 43.
 
 - **Farm plots took a crop with 0 seeds when their tiles held last
   season's plants (run 164, from item 15; C++ built md5 ee583114
@@ -767,38 +800,10 @@ probe that shows it, and what "fixed" looks like.
   tick ~100800) and ends ~134400; compare there.
   Run 167: SWAPPED 10:22 (md5 88d99558). Spring Break 248 ended under the
   old plugin; the next holiday end is the probe (Harvest Fest 248 end).
-
-- **23 owned bedrooms with no bed, no zone and no furnish task; every load
-  asked the empty plan for 191 bedrooms (run 163, system not doing its job,
-  C++ built md5 51dbeed3 (dll-keep/r163), NOT swapped: window after ~10:19).**
-  df-ai.log: "[ERROR] AI can't getbedroom" 191 at ONE tick (247-02-13:0774,
-  the 04:19 swap's load; same burst at every load: 241, 242, 244, 245) plus
-  "no free barracks" 101: AI::startup ran pop.update_citizenlist (game
-  labors) BEFORE plan.startup, so Plan::new_citizen looked every citizen up
-  in an empty plan. Live (247-161k): 101 adult citizens own a Bedroom zone,
-  85 don't (66 soldiers, 19 civilians). Copied autosave-3 plan: 132 bedrooms,
-  all finished and owned; 23 of them (owners all living citizens, e.g. unit
-  17421, 13397, 10568) have bed bld_id -1, zone_id -1 and NO furnish task,
-  while 32 free beds sit in stock and a keep-10 bed order exists. checkroom
-  only re-queued furniture whose building vanished (bld_id set), so a room
-  left with bld_id -1 and no task stays bare forever. Changed: ai.cpp fills
-  the citizen list after plan.startup (getbedroom then finds each owner's
-  room and furnish_room re-queues it); plan_task.cpp checkroom re-queues any
-  non-ignored furniture of an OWNED bedroom/nobleroom with bld_id -1 and no
-  furnish task (log "refurnish N missing piece(s) ... in bedroom (owned by
-  ...)"); unowned (freed) bedrooms stay bare as before. Probe after the
-  swap: "can't getbedroom" at the load tick ~62 (the citizens the plan has
-  no room for) not 191; refurnish lines; then Bedroom zones assigned
-  115 -> ~138 and adults without one 85 -> ~62 (scratch r163b/r163z.lua,
-  plan rooms r163q.py). The remaining ~62 (mostly soldiers) are a plan
-  capacity question, not this bug.
-  Run 167: SWAPPED 10:22 (md5 88d99558), load at df-ai.log line 3481332
-  (248-08-20). "can't getbedroom" at the load tick 191 -> 54 (now logged
-  after the plan load, as intended). Within ~5000 ticks: Bedroom zones
-  117 -> 122 (assigned 115 -> 120), built beds 306 -> 321, adults without
-  a bedroom zone 81 -> 75 (pop 181 active: captains off-map after the
-  load). No "refurnish" line yet (startup's getbedroom re-queued them
-  first). Re-probe r163b/r163z.lua next run for ~62 without.
+  Run 168: Harvest Fest 248 ended (new plugin): 0 "Plant seeds" cancels
+  in the ~12800 gamelog lines after it (0 in the last 3 MB at all); but the
+  247 Harvest Fest end was 0 too (winter), so this proves little. The real
+  probe is the Spring Break 249 end (247's had 40 within 80 lines).
 
 - **One steel bar woke all ten steel gear orders: full-kit gate (run 161,
   system not doing its job, Lua DEPLOYED).** Gamelog (last 6 MB, 74823
@@ -2020,6 +2025,70 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Dye cloth orders placed daily and trimmed the same day (run 165,
+  system conflict inside Stocks; C++ built md5 20d4ff64 (dll-keep/r165,
+  carries r163/r164), NOT swapped: window after ~10:19).** df-ai.log
+  247-03..248-01: 59 "add_manager_order Dye cloth" (5-10 each), 95
+  "trimmed order(s) that need undyed cloth" (5 -> 1 the same game day),
+  74 held / 73 released; live 16 open one-time DyeCloth orders, 27 left,
+  2 jobs, 0 worked. Two counts of the same thing: the surplus path
+  (WatchStock cloth_nodye 10, queue_use) counted every free undyed whole
+  bolt, 171 of them lying fresh on looms (DF never gives a bolt in a
+  building to another workshop's job), while hold_input_orders
+  (undyed_whole_bolt) counts only bolts not held by a building: 35 in bins,
+  5 in jobs. Changed: the cloth_nodye stock skips bolts held by a building
+  unless in a job (stocks_find.cpp), the same rule as the hold. Expected:
+  count ~40 -> wish (40-10)/4 = 7 < 27 queued, so no new order until the
+  open ones run down. Probe after the swap (from the second game day):
+  "add_manager_order(N) Dye cloth" lines per game month ~6 -> <= 1 and
+  "trimmed ... undyed cloth" ~10 -> ~0; open DyeCloth orders 16 -> a few
+  (scratch r165c.lua). The 1000 bolts on workshops are Open 40.
+  Run 167: SWAPPED 10:22 (rebuilt HEAD md5 88d99558, dll-keep/r167, with
+  runs 163/164); the swap save crashed on load, the game came back on
+  autosave 3 at 248-258434 with this dll (FIX_PLAN 41). Before-numbers at
+  248-245k: 16 open DyeCloth orders, 31 left, 11 active; df-ai.log line
+  3481332 = the load. Judge from 248-08-22 on.
+  Run 168 (248-370k): CONFIRMED. df-ai.log "add_manager_order ... Dye
+  cloth" 248-09..12: 1 (was 4-19 a month in 247-248); "trimmed ...
+  undyed" 0 since 248-08 (was 4-31 a month); open DyeCloth orders 16 -> 2
+  (4 left, 1 active). Undyed whole bolts: 190 held on workshops (item 40),
+  14 in bins, 10 in jobs.
+
+- **23 owned bedrooms with no bed, no zone and no furnish task; every load
+  asked the empty plan for 191 bedrooms (run 163, system not doing its job,
+  C++ built md5 51dbeed3 (dll-keep/r163), NOT swapped: window after ~10:19).**
+  df-ai.log: "[ERROR] AI can't getbedroom" 191 at ONE tick (247-02-13:0774,
+  the 04:19 swap's load; same burst at every load: 241, 242, 244, 245) plus
+  "no free barracks" 101: AI::startup ran pop.update_citizenlist (game
+  labors) BEFORE plan.startup, so Plan::new_citizen looked every citizen up
+  in an empty plan. Live (247-161k): 101 adult citizens own a Bedroom zone,
+  85 don't (66 soldiers, 19 civilians). Copied autosave-3 plan: 132 bedrooms,
+  all finished and owned; 23 of them (owners all living citizens, e.g. unit
+  17421, 13397, 10568) have bed bld_id -1, zone_id -1 and NO furnish task,
+  while 32 free beds sit in stock and a keep-10 bed order exists. checkroom
+  only re-queued furniture whose building vanished (bld_id set), so a room
+  left with bld_id -1 and no task stays bare forever. Changed: ai.cpp fills
+  the citizen list after plan.startup (getbedroom then finds each owner's
+  room and furnish_room re-queues it); plan_task.cpp checkroom re-queues any
+  non-ignored furniture of an OWNED bedroom/nobleroom with bld_id -1 and no
+  furnish task (log "refurnish N missing piece(s) ... in bedroom (owned by
+  ...)"); unowned (freed) bedrooms stay bare as before. Probe after the
+  swap: "can't getbedroom" at the load tick ~62 (the citizens the plan has
+  no room for) not 191; refurnish lines; then Bedroom zones assigned
+  115 -> ~138 and adults without one 85 -> ~62 (scratch r163b/r163z.lua,
+  plan rooms r163q.py). The remaining ~62 (mostly soldiers) are a plan
+  capacity question, not this bug.
+  Run 167: SWAPPED 10:22 (md5 88d99558), load at df-ai.log line 3481332
+  (248-08-20). "can't getbedroom" at the load tick 191 -> 54 (now logged
+  after the plan load, as intended). Within ~5000 ticks: Bedroom zones
+  117 -> 122 (assigned 115 -> 120), built beds 306 -> 321, adults without
+  a bedroom zone 81 -> 75 (pop 181 active: captains off-map after the
+  load). No "refurnish" line yet (startup's getbedroom re-queued them
+  first). Re-probe r163b/r163z.lua next run for ~62 without.
+  Run 168 (248-370k): CONFIRMED. Adults owning a bedroom zone 120, without
+  60 (was 85 before the swap; the ~62 the plan has no room for, mostly
+  soldiers); 56 "refurnish" lines in df-ai.log since the swap.
 
 - **Livestock starving (was Open 13, run 16) CONFIRMED run 165.** 0 tame
   HUNGER deaths in all of 247 (tame deaths 247: old age 3, bleed 2,

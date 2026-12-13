@@ -1,4 +1,9 @@
 # Unreleased
+- The wounded are no longer sent to a hospital with wild creatures about:
+  a hospital beside water counts only while no wild animal is in view of
+  it, and the other hospitals take patients meanwhile. A wounded dwarf had
+  died of thirst on the long stair down to a hospital whose patients kept
+  being scared off their rest by crundles from the cavern below.
 - Dye cloth orders no longer pile up: df-ai stops counting fresh bolts still
   lying on the looms as ready to dye, so it no longer places a new dye
   order nearly every day that it then has to cut back.
