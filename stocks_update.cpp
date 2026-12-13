@@ -113,6 +113,13 @@ void Stocks::update(color_ostream & out)
                 if (!hold_forbidden_by.empty() && held_forbidden(i->pos))
                     continue;
             }
+            // Items built into a construction stay forbidden:
+            // dfai-standing-orders forbids them so manager-order conditions
+            // (which count built-in items but skip forbidden ones) see only
+            // usable stock. Deconstructing clears the flag, so a freed item
+            // is unforbidden by the next yearly pass.
+            if (i->flags.bits.forbid && i->flags.bits.construction)
+                continue;
             i->flags.bits.forbid = 0;
         }
         if (wet)

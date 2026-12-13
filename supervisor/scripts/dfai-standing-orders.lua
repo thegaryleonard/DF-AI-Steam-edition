@@ -205,8 +205,42 @@ local function import_one(o)
     return mo.id
 end
 
+-- DF's item conditions count items BUILT INTO constructions (walls, floors,
+-- pillars made of bars, blocks or boulders) as stock, but they skip forbidden
+-- items. Chantedink's only steel bar was the material of a constructed pillar,
+-- so the steel gear orders' "AtLeast 1 steel bar" gate passed every day and
+-- the forge took and cancelled ~117 jobs per 100k gamelog lines ("Needs N
+-- steel bars"). Keep every built-in item of a type the library's conditions
+-- count forbidden, so the gates count only stock a dwarf can use. (df-ai's
+-- yearly unforbid leaves built-in items alone; a deconstructed item loses
+-- the construction flag and is freed by that yearly pass.)
+local function forbid_built_inputs()
+    local types = {}
+    for _, e in ipairs(entries()) do
+        for _, c in ipairs(e.order.item_conditions or {}) do
+            if c.item_type and df.items_other_id[c.item_type] then types[c.item_type] = true end
+        end
+    end
+    local n, total = 0, 0
+    for t in pairs(types) do
+        for _, it in ipairs(df.global.world.items.other[df.items_other_id[t]]) do
+            if it.flags.construction then
+                total = total + 1
+                if not it.flags.forbid then
+                    it.flags.forbid = true
+                    n = n + 1
+                end
+            end
+        end
+    end
+    S.built = ('y%d d%d: %d built-in item(s) kept forbidden (%d new) so order gates count usable stock only'):format(
+        df.global.cur_year, df.global.cur_year_tick // 1200, total, n)
+    return n
+end
+
 function step()
     if not dfhack.isMapLoaded() or not dfhack.world.isFortressMode() then return end
+    forbid_built_inputs()
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     data.ids = data.ids or {}
     local live = {}
@@ -314,6 +348,7 @@ elseif cmd == 'now' then
     print('dfai-standing-orders: queued for the next tick; run status')
 elseif cmd == 'status' then
     print('last: ' .. tostring(S.last))
+    if S.built then print('built-in inputs: ' .. S.built) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do

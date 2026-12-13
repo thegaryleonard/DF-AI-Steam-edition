@@ -26,6 +26,9 @@ probe that shows it, and what "fixed" looks like.
    boulders" in the last 1 MB of gamelog (16 were in one older slice only).
    Pig iron #9829 / steel #9830 are inactive on their own gates (AtLeast 100
    coal bars is the likely one: fuel, Q12/item 34). Downgraded to watch.
+   Run 156: the "Forge steel X: Needs 1 steel bars" part is explained: the
+   1 steel bar is built into a pillar (flags.construction), see Waiting
+   "Order gates counted items built into walls".
 
 
 29. (watch, low) **Soldiers' clothing lists hold 150-195 shoes (run 103;
@@ -642,6 +645,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Order gates counted items built into walls (run 156, system not doing
+  its job: DF's item conditions vs the owner's library gates; Lua DEPLOYED
+  245-~131500, C++ built md5 3ae23318 (dll-keep/r156, carries 152+153+155),
+  NOT swapped: window ~22:16).** Top gamelog cancels after the wood gates
+  (8 MB tail, 99688 lines): "Forge steel mail shirt/shield/spear/war hammer:
+  Needs N steel bars" 117 (plus weave 106 = DF auto_loom, run 151). The
+  fort's ONLY steel bar (item 604773) carries `flags.construction`: it is
+  the material of a ConstructedPillar at 27,31,169 (walk group 0). DF's
+  condition count takes built-in items, so "AtLeast 1 BAR STEEL" passed and
+  the Daily gear orders posted jobs that cancelled (amount_left 6-9 of 10 on
+  4 of them). Items with the construction flag: 1097 blocks, 79 boulders, 3
+  bars (so "LessThan 10 BLOCKS" could never fire either). Changed:
+  dfai-standing-orders forbids every built-in item of a type its library's
+  conditions name, each daily pass (status "built-in inputs: N kept
+  forbidden"); DF's count skips forbidden items (run 151: the WOOD gate held
+  with 63 forbidden logs). C++ stocks_update.cpp: df-ai's yearly unforbid
+  leaves forbidden built-in items alone (else one day a year of churn).
+  Live: 1179 built-in items forbidden at 245-~131500, gamelog byte
+  1630009702 (bar 604773 by hand at 245-128934). Probe: "Needs N steel
+  bars" after that byte ~0 over a game season (was ~117 per 100k lines),
+  the steel gear orders stay inactive with amount_left 10/10 while no
+  usable steel bar exists; status keeps "0 new" except after new
+  constructions; after the swap, the next new year leaves them forbidden.
+
 - **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
   (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
   take care of itself"; run 153, Lua DEPLOYED + C++ built md5 a1d419e6
@@ -694,6 +721,9 @@ probe that shows it, and what "fixed" looks like.
   full drink barrels there rising; after the swap a "[LOCATIONS] ...
   furniture stockpile #N now takes them" line only for OTHER clutter
   piles (14920 is already linked by hand).
+  Run 156 (245-123159): tavern pile 14920 19 -> 16 empty, 0 full (was 1);
+  storeroom 21038 17 -> 19 empty. Still falling; full drink barrels there
+  not up yet. C++ link still waits for the ~22:16 swap.
 
 - **Wood standing orders posted jobs with no logs (run 151, system not
   doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**

@@ -1,5 +1,6 @@
 # Unreleased
 
+- The standing work orders' "only with N bars/logs/stone" checks no longer count items built into walls, floors and pillars: those items are kept forbidden (and df-ai's yearly unforbid leaves them so). Before, one steel bar built into a pillar let the steel armour and weapon orders post forge jobs every day that were all cancelled with "Needs steel bars".
 - When empty barrels have nowhere to go (every furniture storeroom full, none left in the plan), df-ai now has a storeroom dug just for empty barrels (up to 4 per fort). Before, tavern booze stockpiles filled up with empties and no booze could be delivered there.
 - A booze stockpile cluttered with empty barrels is now linked to a storeroom for barrels that has room, so haulers carry the empties there (slowly: about a dozen per game season in one fort). The live test that had ruled this out had a full storeroom and too short a wait.
 - Charcoal, ash, wooden furniture, dyeing and brewing orders that df-ai holds while their input runs out are now let go only for the inputs that are actually free, and cut down to that many. Before, the last log already in use by one ash job let a whole 5-job order go, and the other jobs were cancelled with "Needs logs".
