@@ -50,6 +50,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   for a moment so haulers clear it (bends your "never 0 barrels" rule,
   which was about a lasting setting), or (c) leave it? Meanwhile (c):
   nothing changes, the storeroom keeps taking barrels.
+  Run 162 note: the pots have started to move after all (33 -> 24 on the
+  tavern pile, 6 now in the second storeroom), just slower than barrels.
+  If that keeps up, (c) is the answer and I'll drop this question.
   Answer:
 
 

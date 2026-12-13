@@ -772,6 +772,14 @@ probe that shows it, and what "fixed" looks like.
   for pots / brief no-containers toggle / leave). r158/r159 C++ (pots in
   the count, link only to a target with room) still rides the next swap:
   harmless, and right for barrels. Fort drink 8238 units.
+  Run 162 (247-10360, ~220000 ticks after run 159's hand link): run 160's
+  "FAILED" was too early (the run-154 mistake again): tavern pile 14920
+  33 -> 24 empty pots (0 full) + 1 empty / 3 full barrels; storeroom 21044
+  2 -> 6 pots and 3 -> 13 barrels, 26 of 45 tiles free; 21038 39 barrels,
+  6 free; 0 brew jobs. So pots DO leave by the link, just slower than
+  barrels. r158/r159 C++ (pots counted, link only to a target with room)
+  swapped this run (see runs.md). Probe next: pots on 14920 24 -> falling
+  and full drink containers there rising.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;
