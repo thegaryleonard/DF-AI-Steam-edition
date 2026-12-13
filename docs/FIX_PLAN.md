@@ -7,21 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-43. **Crundles under the deep well interrupt the only lasting water (run
-   168).** 7 wild crundles at z70-75 below Chantedink's deep hospital
-   (zone 20157, 24..32,14..18,77): one stands in the well shaft at
-   29,20,75 (walk group 182), the rest on the cavern floor under it (z72,
-   group 0), all on revealed tiles, danger false. Gamelog: "Give water:
-   Interrupted by a crundle" (a carrier at the well), Clean self / Store
-   item cancels by the same crundles. The well at 28,20,77 is the fort's
-   only usable well (3 upper wells dry, item 24), so water carriers for the
-   upper hospitals walk ~90 levels down to it and can be scared off. Run
-   168 only closed the hospital (Waiting "Wet hospital with wildlife").
-   Ideas: df-ai hunts non-dangerous wildlife that stands within a few tiles
-   of a well or hospital (near_fort only takes dangerous creatures?), or a
-   grate/bars across the well's open shaft below the well tile. Read
-   tag_enemies' wildlife filter first.
-
 40. **~13800 products sit inside 29 workshops, never hauled out (run 166:
    fort-wide, not only cloth; cause unknown).** Run 166 (248-122k..140k):
    every workshop's `contained_items` with use_mode 0 and not in_job:
@@ -71,6 +56,18 @@ probe that shows it, and what "fixed" looks like.
    which df-ai orders feed the tanner/butchers (df-ai.log add_manager_order
    Tan/Butcher per game month). Probes: scratch r167j.lua (haul jobs
    worked/idle by source), r167d.lua (who hauls), r167u.lua (dump jobs).
+   Run 170 (249-234759): no df-ai order feeds the tanner or butchers: the
+   df-ai.log add_manager_order lines for 248-249 hold no tan, butcher or
+   leather order (top: Dye cloth 37, lavish meals 33, ash 31, totems 31,
+   potash 26, cloth bags 24). DF's own standing orders do it
+   (standing_orders_auto_tan 1, auto_butcher 1, auto_slaughter 1), fed
+   by autobutcher culls. SKIN_TANNED 3921: 3229 inside buildings, 618 in
+   bins, 74 loose; only 81 have ids in the last 20000 items (next id
+   1510315), so the pile is an old backlog growing slowly, not a live
+   flood. Nothing in df-ai uses surplus leather (Stocks counts it, only
+   bags may take it). Next: is it worth a leather consumer (queue_use
+   leather -> leather goods for trade, the owner's "give traders
+   surplus" rule), or only haul supply? Probe r170t.lua (scratch).
 
 41. (watch) **The swap's own quicksave crashed DF on every load again, now
    on DFHack 53.17-r2rc1 (run 167).** 10:22 swap (r167 build md5 88d99558):
@@ -755,38 +752,17 @@ probe that shows it, and what "fixed" looks like.
   again". Probe: no wounded citizen on the z77-118 stair (`r168b.lua`), 0
   THIRST deaths of patients, and when the crundles leave/die the zone comes
   back (status loses the wildlife note within 7 game days). Carriers' water
-  trips are item 43.
-
-- **Farm plots took a crop with 0 seeds when their tiles held last
-  season's plants (run 164, from item 15; C++ built md5 ee583114
-  (dll-keep/r164, carries r163), NOT swapped: window after ~10:19).**
-  Gamelog (43405 lines after byte 1643500000): top cancel "Plant seeds:
-  Needs pig tail seeds" 51, 40 of them within 80 lines right after
-  "Spring Break! is over" (line 4662; run 157 saw the same burst after
-  the 246 one). Both holidays start on a season's first day (Hematite 1,
-  Moonstone 1) and park PLANT labor for 28 days, so last season's crops
-  stay unharvested in the plots. Stocks::farm_seed_need_of counted EVERY
-  planted seed as covering a tile, so a plot full of old crops read need 0
-  and kept/took a crop with no seeds (`left >= 0`, keep rule `need == 0`);
-  once harvested, each tile posted a doomed PlantSeeds job. Live
-  (247-287244, autumn): dimple cup 8 plots, 56 own + 16 old-crop tiles, need
-  read 0, 0 free spawn; pig tail 3 plots, 2 own + 8 old, need 17 (real 25),
-  15 free. Changed: farm_seed_need_of(bld, season, pid) counts only seeds
-  of that crop; the picker judges each candidate by its own need. Probe
-  after the swap: "Plant seeds: Needs" cancels in the ~200 gamelog lines
-  after the next holiday end (Spring Break 248, ~40 before) and per 10000
-  lines between; r164p.lua (scratch) per crop need_new vs free seeds. The
-  Harvest Fest 247 end (old plugin) is the before-number.
-  Run 165: before-number taken: 0 "Plant seeds" cancels in the ~18800
-  gamelog lines after "Harvest Fest! is over" (winter: little planted),
-  vs 40 after Spring Break 247. Spring Break 248 starts Hematite 1 (248
-  tick ~100800) and ends ~134400; compare there.
-  Run 167: SWAPPED 10:22 (md5 88d99558). Spring Break 248 ended under the
-  old plugin; the next holiday end is the probe (Harvest Fest 248 end).
-  Run 168: Harvest Fest 248 ended (new plugin): 0 "Plant seeds" cancels
-  in the ~12800 gamelog lines after it (0 in the last 3 MB at all); but the
-  247 Harvest Fest end was 0 too (winter), so this proves little. The real
-  probe is the Spring Break 249 end (247's had 40 within 80 lines).
+  trips were item 43 (merged here, run 170).
+  Run 170 (249-234759): holds. Deep hospital still closed for crundles,
+  5 wounded down, 0 thirsty, 0 citizen deaths in 249. Item 43 merged
+  here: gamelog (last 6 MB, 77356 lines) "Interrupted by a crundle" 105
+  (Give water 14, Store item in location 16, Clean self 11, stockpile 3)
+  in lines 5000-40000 and 0 in the ~37000 lines since (Give water: last at
+  31749): with no patients down there, no carrier walks to the deep well.
+  The 6 crundles now stand at z70-72 in walk group 0 (the cavern lake
+  under the well, none in the shaft), so a squad could not reach them
+  anyway: hunting is no lever. Reopen if crundle interruptions come back
+  while the hospital is closed.
 
 - **One steel bar woke all ten steel gear orders: full-kit gate (run 161,
   system not doing its job, Lua DEPLOYED).** Gamelog (last 6 MB, 74823
@@ -2008,6 +1984,43 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Farm plots took a crop with 0 seeds when their tiles held last
+  season's plants (run 164, from item 15; C++ built md5 ee583114
+  (dll-keep/r164, carries r163), NOT swapped: window after ~10:19).**
+  Gamelog (43405 lines after byte 1643500000): top cancel "Plant seeds:
+  Needs pig tail seeds" 51, 40 of them within 80 lines right after
+  "Spring Break! is over" (line 4662; run 157 saw the same burst after
+  the 246 one). Both holidays start on a season's first day (Hematite 1,
+  Moonstone 1) and park PLANT labor for 28 days, so last season's crops
+  stay unharvested in the plots. Stocks::farm_seed_need_of counted EVERY
+  planted seed as covering a tile, so a plot full of old crops read need 0
+  and kept/took a crop with no seeds (`left >= 0`, keep rule `need == 0`);
+  once harvested, each tile posted a doomed PlantSeeds job. Live
+  (247-287244, autumn): dimple cup 8 plots, 56 own + 16 old-crop tiles, need
+  read 0, 0 free spawn; pig tail 3 plots, 2 own + 8 old, need 17 (real 25),
+  15 free. Changed: farm_seed_need_of(bld, season, pid) counts only seeds
+  of that crop; the picker judges each candidate by its own need. Probe
+  after the swap: "Plant seeds: Needs" cancels in the ~200 gamelog lines
+  after the next holiday end (Spring Break 248, ~40 before) and per 10000
+  lines between; r164p.lua (scratch) per crop need_new vs free seeds. The
+  Harvest Fest 247 end (old plugin) is the before-number.
+  Run 165: before-number taken: 0 "Plant seeds" cancels in the ~18800
+  gamelog lines after "Harvest Fest! is over" (winter: little planted),
+  vs 40 after Spring Break 247. Spring Break 248 starts Hematite 1 (248
+  tick ~100800) and ends ~134400; compare there.
+  Run 167: SWAPPED 10:22 (md5 88d99558). Spring Break 248 ended under the
+  old plugin; the next holiday end is the probe (Harvest Fest 248 end).
+  Run 168: Harvest Fest 248 ended (new plugin): 0 "Plant seeds" cancels
+  in the ~12800 gamelog lines after it (0 in the last 3 MB at all); but the
+  247 Harvest Fest end was 0 too (winter), so this proves little. The real
+  probe is the Spring Break 249 end (247's had 40 within 80 lines).
+  Run 170: CONFIRMED (weakly). Spring Break 249 ended (gamelog "Spring
+  Break! is over" ~18200 lines before the end of the 12 MB window, new
+  plugin): 0 "Plant seeds: Needs" cancels after it, vs 40 within 80
+  lines after Spring Break 247. Caveat: the 248 one (old plugin) also had
+  0 (only 1 "Too depressed"), so the burst may need conditions that
+  didn't recur. Moved to Done; reopen on a post-holiday burst.
 
 - **(was Open 42) 2958 "has become a <profession>" lines: soldiers flip
   Planter <-> Hammer Lord (run 169, CLOSED: DF's own duty display, not a
