@@ -681,6 +681,19 @@ probe that shows it, and what "fixed" looks like.
   Blocked on the owner: RALPH Q16 (brief "no barrels" toggle on a booze
   pile that holds no full drink). The C++ ensure call still rides the
   ~22:16 swap (harmless: space 45 > 32 loose, so no 2nd room).
+  Run 155 (245-14149, ~117000 ticks after the link): tavern pile 14920
+  32 -> 19 empty (+1 full), storeroom 21038 0 -> 17 empty, 0 full: the
+  link DOES haul, about one barrel per 6000-8000 ticks (run 145 saw ~one
+  link job per 6000 ticks too, but its target had 1 free tile; run 154's
+  15500-tick window was too short). Q16 dropped. Changed: C++
+  barrel_overflow turns link_barrel_clutter back on (link_clutter =
+  true; it links a booze pile with 3+ unclaimed empties to the nearest
+  barrel-taking furniture pile that has room, skips piles already linked),
+  built md5 fe818547 (dll-keep/r155, carries 152+153), NOT swapped
+  (window ~22:16). Probe: tavern empties keep falling toward 0-3 and
+  full drink barrels there rising; after the swap a "[LOCATIONS] ...
+  furniture stockpile #N now takes them" line only for OTHER clutter
+  piles (14920 is already linked by hand).
 
 - **Wood standing orders posted jobs with no logs (run 151, system not
   doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**

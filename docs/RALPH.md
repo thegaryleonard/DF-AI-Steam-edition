@@ -37,6 +37,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+
+### Answered
+
 - **Q16** The empty-barrel storeroom you asked for (Q15) is built: 45 free
   spots, set to take empty barrels only. But the game won't carry the
   empties out of the tavern's booze stockpile into it: tested with a direct
@@ -49,9 +52,13 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   to the new storeroom; nothing drinkable leaves), then set it back. Should
   I: (a) do that, for every fort, (b) leave it, or (c) something else?
   Meanwhile (b): the storeroom stays, nothing else changes.
-  Answer:
-
-### Answered
+  Answer: (none needed)
+  Run 155: dropped, your Q15 answer was right. Given time, the empties
+  DO move: by the new year the tavern pile was down from 32 to 19 empty
+  barrels and the new storeroom held 17 (my test had only watched for a
+  game week or so; the game hauls them slowly). df-ai now makes that
+  storeroom link by itself in every fort (from tonight's plugin update).
+  No "no barrels" toggle.
 
 - **Q15** The busiest tavern's drink stockpile is full of EMPTY barrels (73
   empty, 0 full on its 5 tiles), so no booze gets delivered there. The game

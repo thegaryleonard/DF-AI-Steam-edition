@@ -672,10 +672,13 @@ static void barrel_overflow(AI & ai, color_ostream & out)
         return; // daily
     last = *cur_year_tick;
 
-    // Held out (run 145): live, a take-from link made DF post only a few
-    // haul jobs for the empties, none got a worker, and 130000 ticks later
-    // 77 of 81 still lay on the tavern pile. Kept for a better lever.
-    static const bool link_clutter = false;
+    // On again (run 155). Run 145 saw a link move nothing, but its target
+    // had 1 free tile; run 154 judged a link to a fresh 45-tile barrels-only
+    // storeroom after only 15500 ticks (0 hauls). Over ~100000 ticks that
+    // same link moved the tavern pile 32 -> 19 empties and the storeroom
+    // 0 -> 17: DF hauls them slowly (about one per 6000-8000 ticks), and
+    // only while the target has room, which link_barrel_clutter checks.
+    static const bool link_clutter = true;
     int loose = link_clutter ? -link_barrel_clutter(ai, out) : 0;
     for (auto item : world->items.other[items_other_id::BARREL])
     {
