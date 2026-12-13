@@ -617,6 +617,12 @@ probe that shows it, and what "fixed" looks like.
   citizens' chests (owned? hauled there?) and get it to a pile. Next: "Dump
   item: Drop-off inaccessible" 43, stray duckling slaughter 42, "Carve
   downward staircase: Inappropriate dig square" 38 (item 16's mark?).
+   Run 157 (25574 gamelog lines after byte 1630009702): top cancel "Plant
+   seeds: Needs pig tail seeds" 71, 70 of them in ONE burst of 2000 lines
+   right after "Spring Break! is over" (holiday labors back), 1 since; seed-
+   check: pig tail 72 summer / 27 autumn tiles with 0 free seeds. Likely the
+   known after-harvest replant burst (daily-review.md); check at the next
+   holiday end whether plots with 0 seeds go fallow first.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -644,30 +650,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **Order gates counted items built into walls (run 156, system not doing
-  its job: DF's item conditions vs the owner's library gates; Lua DEPLOYED
-  245-~131500, C++ built md5 3ae23318 (dll-keep/r156, carries 152+153+155),
-  NOT swapped: window ~22:16).** Top gamelog cancels after the wood gates
-  (8 MB tail, 99688 lines): "Forge steel mail shirt/shield/spear/war hammer:
-  Needs N steel bars" 117 (plus weave 106 = DF auto_loom, run 151). The
-  fort's ONLY steel bar (item 604773) carries `flags.construction`: it is
-  the material of a ConstructedPillar at 27,31,169 (walk group 0). DF's
-  condition count takes built-in items, so "AtLeast 1 BAR STEEL" passed and
-  the Daily gear orders posted jobs that cancelled (amount_left 6-9 of 10 on
-  4 of them). Items with the construction flag: 1097 blocks, 79 boulders, 3
-  bars (so "LessThan 10 BLOCKS" could never fire either). Changed:
-  dfai-standing-orders forbids every built-in item of a type its library's
-  conditions name, each daily pass (status "built-in inputs: N kept
-  forbidden"); DF's count skips forbidden items (run 151: the WOOD gate held
-  with 63 forbidden logs). C++ stocks_update.cpp: df-ai's yearly unforbid
-  leaves forbidden built-in items alone (else one day a year of churn).
-  Live: 1179 built-in items forbidden at 245-~131500, gamelog byte
-  1630009702 (bar 604773 by hand at 245-128934). Probe: "Needs N steel
-  bars" after that byte ~0 over a game season (was ~117 per 100k lines),
-  the steel gear orders stay inactive with amount_left 10/10 while no
-  usable steel bar exists; status keeps "0 new" except after new
-  constructions; after the swap, the next new year leaves them forbidden.
 
 - **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
   (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
@@ -724,113 +706,9 @@ probe that shows it, and what "fixed" looks like.
   Run 156 (245-123159): tavern pile 14920 19 -> 16 empty, 0 full (was 1);
   storeroom 21038 17 -> 19 empty. Still falling; full drink barrels there
   not up yet. C++ link still waits for the ~22:16 swap.
-
-- **Wood standing orders posted jobs with no logs (run 151, system not
-  doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**
-  Top gamelog cancels in the 30432 lines after byte 1619071930: "Make
-  charcoal: Needs logs" 40, "Make wooden bin: Needs logs" 28 (then weave 13,
-  ash 3). Logs on the map: 95, of which 63 forbidden in 7/7 water
-  (dfai-floodguard, correct), 26 built in, 3 in jobs, 3 free (1 in the fort's
-  walk group). The owner's library already gates ash, splints and crutches
-  on "AtLeast 50 WOOD" (and that gate held: ash order inactive with 0 ash
-  bars, so DF's count leaves the forbidden logs out), but charcoal (<120
-  coal bars), beds, barrels, bins and buckets had no wood condition, so the
-  Daily orders posted a job every day and the carpenter/wood burner walked
-  to it and cancelled. Changed: standing-orders.json appends the owner's
-  own gate, AtLeast 50 WOOD, to those five (appended last so the order's
-  first condition, which identifies it, stays the same); deploy re-imported
-  them once (old 9770/9772/9795/... retired, new 11654-11658 carry it),
-  `drift` 0. df-ai's own Stocks still orders barrels/beds/bins when short
-  (its one-time orders have the log hold), so drink barrels don't depend on
-  these. Probe: "Make charcoal|wooden bin|wooden barrel|bed|bucket: Needs
-  logs" after gamelog byte 1621625070 ~0 over a game season, and the five
-  orders active again once 50+ usable logs exist (saplings grow back).
-  The threshold 50 copies the owner's; lower it if the owner wants.
-  Run 152 (244-~55000, 23338 gamelog lines after byte 1621625070):
-  "Make charcoal: Needs logs" 40 -> 0, all five Daily orders inactive on
-  the gate. Left: "Make ash: Needs logs" 11 and "Make wooden bin" 9, both
-  from df-ai's OWN one-time orders (#11596 ash 5 left, active, no
-  condition; #11603 bins 6, held at AtLeast 93 WOOD). Cause:
-  Stocks::hold_input_orders counted inputs "free OR in a job" as its
-  release budget, and released an order for any budget > 0: the fort's
-  only log in reach sat in #11596's own ash job, so the 5-left order was
-  released and DF posted its other jobs (df-ai.log: ~100 "released" vs
-  ~850 "held" log lines in 400k, one release per pass). Changed
-  (stocks_forge.cpp): the budget counts FREE inputs only, and a released
-  order bigger than the budget is cut to it ("stocks: trimmed order(s)
-  that need <x> to the N free in reach: #id a -> b"). Built md5 f9a513f6
-  (dll-keep/r152b), NOT swapped (window ~22:16). Live replica by hand:
-  #11596 5 -> 1 (its running job's log) at 244-70984, gamelog byte
-  1623646523. Probe: "Make ash|wooden bin: Needs logs" after that byte
-  ~0; after the swap, the trimmed line when logs trickle in, no
-  "Needs logs" cancels.
-
-- **Ore reaction orders outlived their boulders (run 149, system not doing
-  its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
-  carries 148), NOT swapped: window ~16:10).** Gamelog "Make bronze bars
-  (use ore): Needs tin-bearing boulders" per 3.3 MB slice (oldest ->
-  newest): 2, 4, 2, 28, 2, 52. Live 243-~97000: one-time order #10666
-  BRONZE_MAKING (placed 238-09-25 x8, 1 left) with 0 tin-bearing boulders
-  on the map; the placer sized it from free boulders (no reach rule) and
-  nothing shrank it once they went to other jobs. Changed: new
-  `Stocks::trim_ore_reaction_orders` (stocks_forge.cpp, every
-  hold_input_orders pass) cuts one-time CustomReaction orders with BOULDER
-  reagents, oldest first, to matching boulders (free or in a job) in the
-  fort's walk group, logging "stocks: trimmed boulder reaction orders to
-  the boulders in reach: #id <reaction> a -> b"; may_forge_bars now counts
-  boulders in the fort's walk group only (same rule, no order/trim churn).
-  Live: same trim by hand (scratch r149t.lua replica, agrees: only #10666,
-  1 -> 0) at 243-~97000, gamelog byte 1616528081; the order sat at 0 a
-  minute later (not yet retired, unlike the melt orders). Probe: "tin-bearing"
-  cancels after byte 1616528081 ~0; after the swap, r149t.lua dry run
-  shows no order above "can", and the trimmed line only when boulders vanish.
-  Run 149 also: run 148's melt hand trim holds (0 "Needs melt-designated
-  item" in 1 MB of gamelog after byte 1615492421, was ~50 per slice).
-  Run 150 (243-216539): #10666 is gone from the order list; 9 more
-  "tin-bearing" cancels after byte 1616528081, the last at slice line 24590
-  of 28368 (just before "Autumn has come"), so the order retired late in
-  that slice. Melt: still 0. Probe next run: 0 "tin-bearing" after byte
-  1619071930.
-  Run 151 (243-338084): 0 "tin-bearing" and 0 "melt-designated" in the
-  30432 gamelog lines after byte 1619071930: both hand trims hold. The C++
-  trims still wait for the swap (window ~16:10).
-  Run 152: SWAPPED at 16:16 (rebuilt md5 75ad044e, dll-keep/r152, runs
-  148+149), laptop md5 matches, Planning complete 8, clock 244-55357 ->
-  67919 -> 70984, no crashlog; caged/pitted goblins only on the map. 0
-  "tin-bearing" / "melt-designated" in 23338 gamelog lines after byte
-  1621625070. The new code acted at once: "trimmed melt orders to the 12
-  melt-designated item(s) in reach: #11639 14 -> 12" (244-02-27). Ash
-  #11596 (hand-cut to 1) finished and left the list; 1 ash cancel in the
-  next 22 gamelog lines (a job posted before the cut).
-  Done once a season passes with 0 of both and the trimmed
-  lines appear only when items vanish.
-  Run 153 (244-185889, 11573 gamelog lines after byte 1623646523): 0
-  "tin-bearing", 0 "melt-designated", charcoal "Needs logs" 0, ash 1;
-  "Make wooden bin: Needs logs" 17 (df-ai's one-time bin order: run 152's
-  free-input budget waits for the ~22:16 swap).
-
-- **Melt orders outlived the items they were for (run 148, system not doing
-  its job: Stocks queue_use goblinite; C++ built md5 324f576a
-  (dll-keep/r148), NOT swapped: window ~16:10).** Gamelog "Melt a metal
-  object: Needs melt-designated item" per 3.3 MB slice (oldest -> newest):
-  0, 0, 3, 34, 54, 53. Live 242-373930: one-time melt orders #10924 (3 of
-  25 left, placed 240-02-13 and merged 5 more four times) and #11422 (13 of
-  13, placed 242-01-01 + 02-28) with ANY_MELT_DESIGNATED empty and 0 items
-  flagged melt: the goblinite count sized each order by the items marked
-  that day, and nothing shrank an order once its items went another way
-  (melted under the older order, traded, carried off). Changed: new
-  `Stocks::trim_melt_orders` (stocks_forge.cpp, every hold_input_orders
-  pass) cuts one-time melt orders, newest first, to the melt-designated
-  items in the fort's walk group and logs "stocks: trimmed melt orders to
-  the N melt-designated item(s) in reach: #id a -> b"; the runaway pass
-  retires an order at 0. The goblinite count now takes a flagged item only
-  when it is in reach (same rule, so no order/trim churn). Live: the same
-  trim by hand (scratch r148t.lua, replica) at 242-~374000 set both to 0;
-  the running plugin's runaway pass removed them within a minute (0 melt
-  orders, 0 melt jobs). Probe: "Needs melt-designated item" after gamelog
-  byte 1615492421 ~0; after the swap, at the next goblinite melt, the
-  trimmed line only when items vanish and no melt order with amount_left
-  above the designated items in reach (r148t.lua dry run).
+  Run 157: C++ (ensure barrels + link_clutter) SWAPPED 22:17 in md5
+  408adeb8 (dll-keep/r157); 0 "[LOCATIONS]" lines in the last 2000
+  df-ai.log lines after the load. Probe next: tavern 14920 empties/full.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;
@@ -1906,6 +1784,152 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Order gates counted items built into walls (run 156, system not doing
+  its job: DF's item conditions vs the owner's library gates; Lua DEPLOYED
+  245-~131500, C++ built md5 3ae23318 (dll-keep/r156, carries 152+153+155),
+  NOT swapped: window ~22:16).** Top gamelog cancels after the wood gates
+  (8 MB tail, 99688 lines): "Forge steel mail shirt/shield/spear/war hammer:
+  Needs N steel bars" 117 (plus weave 106 = DF auto_loom, run 151). The
+  fort's ONLY steel bar (item 604773) carries `flags.construction`: it is
+  the material of a ConstructedPillar at 27,31,169 (walk group 0). DF's
+  condition count takes built-in items, so "AtLeast 1 BAR STEEL" passed and
+  the Daily gear orders posted jobs that cancelled (amount_left 6-9 of 10 on
+  4 of them). Items with the construction flag: 1097 blocks, 79 boulders, 3
+  bars (so "LessThan 10 BLOCKS" could never fire either). Changed:
+  dfai-standing-orders forbids every built-in item of a type its library's
+  conditions name, each daily pass (status "built-in inputs: N kept
+  forbidden"); DF's count skips forbidden items (run 151: the WOOD gate held
+  with 63 forbidden logs). C++ stocks_update.cpp: df-ai's yearly unforbid
+  leaves forbidden built-in items alone (else one day a year of churn).
+  Live: 1179 built-in items forbidden at 245-~131500, gamelog byte
+  1630009702 (bar 604773 by hand at 245-128934). Probe: "Needs N steel
+  bars" after that byte ~0 over a game season (was ~117 per 100k lines),
+  the steel gear orders stay inactive with amount_left 10/10 while no
+  usable steel bar exists; status keeps "0 new" except after new
+  constructions; after the swap, the next new year leaves them forbidden.
+  Run 157: CONFIRMED (245-236284, 25574 gamelog lines after byte
+  1630009702, ~105000 ticks = a season): "steel bars" cancels 0 (old rate
+  ~30 per that many lines); status "1179 built-in item(s) kept forbidden
+  (0 new)". C++ yearly-unforbid skip SWAPPED 22:17 (md5 408adeb8,
+  dll-keep/r157); its proof comes at the next new year (245 -> 246): the
+  status count stays ~1179 with 0 re-forbids.
+
+- **Wood standing orders posted jobs with no logs (run 151, system not
+  doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**
+  Top gamelog cancels in the 30432 lines after byte 1619071930: "Make
+  charcoal: Needs logs" 40, "Make wooden bin: Needs logs" 28 (then weave 13,
+  ash 3). Logs on the map: 95, of which 63 forbidden in 7/7 water
+  (dfai-floodguard, correct), 26 built in, 3 in jobs, 3 free (1 in the fort's
+  walk group). The owner's library already gates ash, splints and crutches
+  on "AtLeast 50 WOOD" (and that gate held: ash order inactive with 0 ash
+  bars, so DF's count leaves the forbidden logs out), but charcoal (<120
+  coal bars), beds, barrels, bins and buckets had no wood condition, so the
+  Daily orders posted a job every day and the carpenter/wood burner walked
+  to it and cancelled. Changed: standing-orders.json appends the owner's
+  own gate, AtLeast 50 WOOD, to those five (appended last so the order's
+  first condition, which identifies it, stays the same); deploy re-imported
+  them once (old 9770/9772/9795/... retired, new 11654-11658 carry it),
+  `drift` 0. df-ai's own Stocks still orders barrels/beds/bins when short
+  (its one-time orders have the log hold), so drink barrels don't depend on
+  these. Probe: "Make charcoal|wooden bin|wooden barrel|bed|bucket: Needs
+  logs" after gamelog byte 1621625070 ~0 over a game season, and the five
+  orders active again once 50+ usable logs exist (saplings grow back).
+  The threshold 50 copies the owner's; lower it if the owner wants.
+  Run 152 (244-~55000, 23338 gamelog lines after byte 1621625070):
+  "Make charcoal: Needs logs" 40 -> 0, all five Daily orders inactive on
+  the gate. Left: "Make ash: Needs logs" 11 and "Make wooden bin" 9, both
+  from df-ai's OWN one-time orders (#11596 ash 5 left, active, no
+  condition; #11603 bins 6, held at AtLeast 93 WOOD). Cause:
+  Stocks::hold_input_orders counted inputs "free OR in a job" as its
+  release budget, and released an order for any budget > 0: the fort's
+  only log in reach sat in #11596's own ash job, so the 5-left order was
+  released and DF posted its other jobs (df-ai.log: ~100 "released" vs
+  ~850 "held" log lines in 400k, one release per pass). Changed
+  (stocks_forge.cpp): the budget counts FREE inputs only, and a released
+  order bigger than the budget is cut to it ("stocks: trimmed order(s)
+  that need <x> to the N free in reach: #id a -> b"). Built md5 f9a513f6
+  (dll-keep/r152b), NOT swapped (window ~22:16). Live replica by hand:
+  #11596 5 -> 1 (its running job's log) at 244-70984, gamelog byte
+  1623646523. Probe: "Make ash|wooden bin: Needs logs" after that byte
+  ~0; after the swap, the trimmed line when logs trickle in, no
+  "Needs logs" cancels.
+  Run 157: CONFIRMED: "Needs logs" 0 and "Make wooden bin" 0 in the
+  25574 gamelog lines after byte 1630009702 (a season); after the 22:17
+  swap (md5 408adeb8) run 152's trim acted within a minute: "trimmed
+  order(s) that need ash to the 24 free in reach: #11828 20 -> 12" and
+  "undyed cloth ... #11863 27 -> 6".
+
+- **Ore reaction orders outlived their boulders (run 149, system not doing
+  its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
+  carries 148), NOT swapped: window ~16:10).** Gamelog "Make bronze bars
+  (use ore): Needs tin-bearing boulders" per 3.3 MB slice (oldest ->
+  newest): 2, 4, 2, 28, 2, 52. Live 243-~97000: one-time order #10666
+  BRONZE_MAKING (placed 238-09-25 x8, 1 left) with 0 tin-bearing boulders
+  on the map; the placer sized it from free boulders (no reach rule) and
+  nothing shrank it once they went to other jobs. Changed: new
+  `Stocks::trim_ore_reaction_orders` (stocks_forge.cpp, every
+  hold_input_orders pass) cuts one-time CustomReaction orders with BOULDER
+  reagents, oldest first, to matching boulders (free or in a job) in the
+  fort's walk group, logging "stocks: trimmed boulder reaction orders to
+  the boulders in reach: #id <reaction> a -> b"; may_forge_bars now counts
+  boulders in the fort's walk group only (same rule, no order/trim churn).
+  Live: same trim by hand (scratch r149t.lua replica, agrees: only #10666,
+  1 -> 0) at 243-~97000, gamelog byte 1616528081; the order sat at 0 a
+  minute later (not yet retired, unlike the melt orders). Probe: "tin-bearing"
+  cancels after byte 1616528081 ~0; after the swap, r149t.lua dry run
+  shows no order above "can", and the trimmed line only when boulders vanish.
+  Run 149 also: run 148's melt hand trim holds (0 "Needs melt-designated
+  item" in 1 MB of gamelog after byte 1615492421, was ~50 per slice).
+  Run 150 (243-216539): #10666 is gone from the order list; 9 more
+  "tin-bearing" cancels after byte 1616528081, the last at slice line 24590
+  of 28368 (just before "Autumn has come"), so the order retired late in
+  that slice. Melt: still 0. Probe next run: 0 "tin-bearing" after byte
+  1619071930.
+  Run 151 (243-338084): 0 "tin-bearing" and 0 "melt-designated" in the
+  30432 gamelog lines after byte 1619071930: both hand trims hold. The C++
+  trims still wait for the swap (window ~16:10).
+  Run 152: SWAPPED at 16:16 (rebuilt md5 75ad044e, dll-keep/r152, runs
+  148+149), laptop md5 matches, Planning complete 8, clock 244-55357 ->
+  67919 -> 70984, no crashlog; caged/pitted goblins only on the map. 0
+  "tin-bearing" / "melt-designated" in 23338 gamelog lines after byte
+  1621625070. The new code acted at once: "trimmed melt orders to the 12
+  melt-designated item(s) in reach: #11639 14 -> 12" (244-02-27). Ash
+  #11596 (hand-cut to 1) finished and left the list; 1 ash cancel in the
+  next 22 gamelog lines (a job posted before the cut).
+  Done once a season passes with 0 of both and the trimmed
+  lines appear only when items vanish.
+  Run 153 (244-185889, 11573 gamelog lines after byte 1623646523): 0
+  "tin-bearing", 0 "melt-designated", charcoal "Needs logs" 0, ash 1;
+  "Make wooden bin: Needs logs" 17 (df-ai's one-time bin order: run 152's
+  free-input budget waits for the ~22:16 swap).
+  Run 157: CONFIRMED: 0 "tin-bearing" in the 25574 gamelog lines after
+  byte 1630009702 (a season, C++ live since run 152).
+
+- **Melt orders outlived the items they were for (run 148, system not doing
+  its job: Stocks queue_use goblinite; C++ built md5 324f576a
+  (dll-keep/r148), NOT swapped: window ~16:10).** Gamelog "Melt a metal
+  object: Needs melt-designated item" per 3.3 MB slice (oldest -> newest):
+  0, 0, 3, 34, 54, 53. Live 242-373930: one-time melt orders #10924 (3 of
+  25 left, placed 240-02-13 and merged 5 more four times) and #11422 (13 of
+  13, placed 242-01-01 + 02-28) with ANY_MELT_DESIGNATED empty and 0 items
+  flagged melt: the goblinite count sized each order by the items marked
+  that day, and nothing shrank an order once its items went another way
+  (melted under the older order, traded, carried off). Changed: new
+  `Stocks::trim_melt_orders` (stocks_forge.cpp, every hold_input_orders
+  pass) cuts one-time melt orders, newest first, to the melt-designated
+  items in the fort's walk group and logs "stocks: trimmed melt orders to
+  the N melt-designated item(s) in reach: #id a -> b"; the runaway pass
+  retires an order at 0. The goblinite count now takes a flagged item only
+  when it is in reach (same rule, so no order/trim churn). Live: the same
+  trim by hand (scratch r148t.lua, replica) at 242-~374000 set both to 0;
+  the running plugin's runaway pass removed them within a minute (0 melt
+  orders, 0 melt jobs). Probe: "Needs melt-designated item" after gamelog
+  byte 1615492421 ~0; after the swap, at the next goblinite melt, the
+  trimmed line only when items vanish and no melt order with amount_left
+  above the designated items in reach (r148t.lua dry run).
+  Run 157: CONFIRMED: 0 "melt-designated" in the 25574 gamelog lines
+  after byte 1630009702 (a season), trims logged only when items vanish.
 
 - **Weave orders fired on leftover thread scraps (run 150, system not
   doing its job: dfai-standing-orders, Lua deployed 243-226929).** Gamelog
