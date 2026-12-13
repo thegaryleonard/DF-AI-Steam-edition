@@ -654,6 +654,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Farm plots took a crop with 0 seeds when their tiles held last
+  season's plants (run 164, from item 15; C++ built md5 ee583114
+  (dll-keep/r164, carries r163), NOT swapped: window after ~10:19).**
+  Gamelog (43405 lines after byte 1643500000): top cancel "Plant seeds:
+  Needs pig tail seeds" 51, 40 of them within 80 lines right after
+  "Spring Break! is over" (line 4662; run 157 saw the same burst after
+  the 246 one). Both holidays start on a season's first day (Hematite 1,
+  Moonstone 1) and park PLANT labor for 28 days, so last season's crops
+  stay unharvested in the plots. Stocks::farm_seed_need_of counted EVERY
+  planted seed as covering a tile, so a plot full of old crops read need 0
+  and kept/took a crop with no seeds (`left >= 0`, keep rule `need == 0`);
+  once harvested, each tile posted a doomed PlantSeeds job. Live
+  (247-287244, autumn): dimple cup 8 plots, 56 own + 16 old-crop tiles, need
+  read 0, 0 free spawn; pig tail 3 plots, 2 own + 8 old, need 17 (real 25),
+  15 free. Changed: farm_seed_need_of(bld, season, pid) counts only seeds
+  of that crop; the picker judges each candidate by its own need. Probe
+  after the swap: "Plant seeds: Needs" cancels in the ~200 gamelog lines
+  after the next holiday end (Spring Break 248, ~40 before) and per 10000
+  lines between; r164p.lua (scratch) per crop need_new vs free seeds. The
+  Harvest Fest 247 end (old plugin) is the before-number.
+
 - **23 owned bedrooms with no bed, no zone and no furnish task; every load
   asked the empty plan for 191 bedrooms (run 163, system not doing its job,
   C++ built md5 51dbeed3 (dll-keep/r163), NOT swapped: window after ~10:19).**
@@ -822,6 +843,8 @@ probe that shows it, and what "fixed" looks like.
   pots and 13 -> 21 barrels (12 free tiles), 21038 39 barrels (6 free).
   RALPH Q17 dropped ((c): the link does it). Next: full drink containers on
   14920 rising once the empties are under ~5.
+  Run 164 (247-282569): tavern pile 14920 18 -> 17 empty pots, 5 empty
+  barrels, and FULL drink barrels 0 -> 4 (first rise since run 154).
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;

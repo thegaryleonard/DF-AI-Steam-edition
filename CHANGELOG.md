@@ -1,4 +1,8 @@
 # Unreleased
+- Farm plots no longer take a crop with no seeds in stock just because
+  their tiles still hold last season's plants: only seeds of the plot's own
+  crop count as planted (fewer "Plant seeds: Needs ... seeds" cancels,
+  especially after a holiday over a season change).
 - Owned bedrooms whose bed was never rebuilt (no furniture task left) get
   furnished again, and df-ai now loads its plan before it looks up each
   citizen's bedroom on load (it used to log "can't getbedroom" for every

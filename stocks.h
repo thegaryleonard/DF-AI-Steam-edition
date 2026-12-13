@@ -363,7 +363,7 @@ public:
     find_item_info find_item_helper_tool(df::tool_uses use, std::function<bool(df::itemdef_toolst *)> pred = [](df::itemdef_toolst *) -> bool { return true; });
 
     void farmplot(color_ostream & out, room *r, bool initial = true);
-    static int32_t farm_seed_need_of(df::building_farmplotst *bld, uint8_t season);
+    static int32_t farm_seed_need_of(df::building_farmplotst *bld, uint8_t season, int32_t pid);
     void queue_slab(color_ostream & out, int32_t histfig_id);
 
     bool need_more(stock_item::item type);

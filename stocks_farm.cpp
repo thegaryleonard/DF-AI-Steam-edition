@@ -17,9 +17,15 @@
 REQUIRE_GLOBAL(cur_season);
 REQUIRE_GLOBAL(world);
 
-// Farm tiles of this plot that still need a seed in that season: the whole
-// plot, minus the seeds already planted in it for the season under way.
-int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season)
+// Farm tiles of this plot that still need a seed of crop `pid` in that
+// season: the whole plot, minus the seeds OF THAT CROP already planted in it
+// for the season under way. A tile still growing last season's crop (another
+// plant) needs a seed of the new crop as soon as it is harvested: counting
+// it as covered let a fully planted plot take a crop with 0 seeds in stock
+// (Chantedink 247: 8 dimple cup plots, 16 tiles of older crops, 0 dimple
+// spawn; a holiday over the season turn kept the old crops unharvested and
+// ~40 "Plant seeds: Needs pig tail seeds" cancels came at its end, twice).
+int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season, int32_t pid)
 {
     int32_t area = (bld->x2 - bld->x1 + 1) * (bld->y2 - bld->y1 + 1);
     if (season != uint8_t(*cur_season))
@@ -27,7 +33,7 @@ int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season)
     int32_t planted = 0;
     for (auto ci : bld->contained_items)
     {
-        if (ci->item && ci->item->getType() == item_type::SEEDS)
+        if (ci->item && ci->item->getType() == item_type::SEEDS && (pid < 0 || ci->item->getMaterialIndex() == pid))
             planted++;
     }
     return std::max(0, area - planted);
@@ -75,7 +81,7 @@ void Stocks::count_seeds(color_ostream &)
         {
             farmplots[std::make_pair(season, bld->plant_id[season])]++;
             if (bld->plant_id[season] >= 0)
-                farm_seed_need[std::make_pair(season, int32_t(bld->plant_id[season]))] += farm_seed_need_of(bld, season);
+                farm_seed_need[std::make_pair(season, int32_t(bld->plant_id[season]))] += farm_seed_need_of(bld, season, bld->plant_id[season]);
         }
 
         return false; // search all farm plots
@@ -272,9 +278,13 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
             // then pick the best-ranked crop whose seeds cover the plot,
             // else the one with the most seeds left, else leave it fallow.
             int32_t old_pid = bld->plant_id[season];
-            int32_t need = farm_seed_need_of(bld, season);
+            int32_t need = farm_seed_need_of(bld, season, old_pid);
             if (old_pid >= 0)
                 farm_seed_need[std::make_pair(season, old_pid)] -= need;
+            auto need_of = [bld, season](int32_t pid) -> int32_t
+            {
+                return farm_seed_need_of(bld, uint8_t(season), pid);
+            };
             auto left = [this, season](int32_t pid) -> int32_t
             {
                 auto s = seeds.find(pid);
@@ -306,7 +316,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
             {
                 for (auto pid : pids)
                 {
-                    if (left(pid) >= need)
+                    if (left(pid) >= need_of(pid))
                     {
                         pick = pid;
                         break;
@@ -326,7 +336,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
             {
                 // a plot with no crop takes a partly covered one only when a
                 // few seeds are left over (hysteresis against the flip above)
-                int32_t best = old_pid >= 0 ? 0 : std::min(need, 5) - 1;
+                int32_t best = old_pid >= 0 ? 0 : std::min(need_of(-1), 5) - 1;
                 for (auto pid : pids)
                 {
                     if (left(pid) > best)
@@ -338,7 +348,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
             }
             if (pick >= 0)
             {
-                farm_seed_need[std::make_pair(season, pick)] += need;
+                farm_seed_need[std::make_pair(season, pick)] += need_of(pick);
                 fallow_plots.erase(std::make_pair(bld->id, uint8_t(season)));
             }
             else if (fallow_plots.insert(std::make_pair(bld->id, uint8_t(season))).second)
