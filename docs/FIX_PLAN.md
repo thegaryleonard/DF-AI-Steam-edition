@@ -668,6 +668,19 @@ probe that shows it, and what "fixed" looks like.
   weeks; after the swap the daily line carries dfai-build's reply instead of
   repeating. If the empties don't leave once the room has space, the next
   lever is the take-from link (link_barrel_clutter) toward THIS pile.
+  Run 154 (244-297549..315569): the storeroom is DONE (pile 21038, 45 tiles
+  dug, furniture/BARREL only, every wood and stone and quality on, 0 bins or
+  barrels of its own, walk group = fort's) and holds 0 barrels (7 dig
+  boulders only). Tavern pile 14920: 32 empty (31 unclaimed: no refs, not
+  in a job, not forbidden) + 1 full barrel + 3 full large pots; the fort has
+  8437 drink units. Link test (21038 takes from 14920, at 244-300059,
+  gamelog byte 1626850121): 0 haul jobs into 21038 over 15500 ticks. So DF
+  never moves an empty barrel off a pile that accepts barrels, with or
+  without a link; the storeroom only catches barrels that land elsewhere.
+  The link is left in place (harmless; remove it if the owner picks (c)).
+  Blocked on the owner: RALPH Q16 (brief "no barrels" toggle on a booze
+  pile that holds no full drink). The C++ ensure call still rides the
+  ~22:16 swap (harmless: space 45 > 32 loose, so no 2nd room).
 
 - **Wood standing orders posted jobs with no logs (run 151, system not
   doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**
