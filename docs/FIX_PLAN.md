@@ -7,56 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-38. **Empty barrels clog a tavern's booze pile (run 144; run 145: the link
-   lever FAILED live, held out of the swap).** df-ai.log logged "[LOCATIONS] ~160 empty barrels lying loose and no
-  furniture stockpile left to dig" every game day for years. Probe (241-249k):
-  of 157 "loose" empties, 70 were food piles' claimed next containers
-  (`item_barrelst.stockpile.id`, where they belong), and 81 lay unclaimed on
-  The Fell Sewer tavern's 5-tile booze pile 14920 (1 full barrel; 28 empties
-  on one tile), 6 on The Trampled King's. DF counts an empty barrel on a food
-  pile that allows barrels as stored, so no hauler moves it, while 12
-  furniture piles that take barrels had 149 free tiles: digging more storage
-  (the old fallback) could never help. Changed (population_occupations.cpp):
-  `link_barrel_clutter` (daily) links the nearest barrel-taking furniture
-  pile (not links-only, room for them) to TAKE FROM any food pile with 3+
-  unclaimed empties; claimed containers no longer count as loose. Live, same
-  link by hand (17434 takes from 14920, 241-255909): in ~6000 ticks 66
-  empties got StoreItemInStockpile jobs to 17434 and 0 full barrels (fulls
-  only went to other drink piles). BUT none of those jobs got a worker: at
-  241-265069 (~9000 ticks after the link) 0 jobs to 17434 left, 81 empties
-  still on 14920, 0 "Store item" cancels; same walk group (1); only 2 idle
-  civilians (full militia), and 17434 is ~85 tiles off at z173. NOT proven
-  yet: check before the ~10:10 swap; if the empties haven't moved in a few
-  game days, find why the haul jobs drop (nearer pile? hauler labor?) and
-  hold this change out of the swap. Probe: empties on 14920 81 -> ~0 and full
-  drink barrels there rising; after the swap the "clutter food stockpile"
-  line for any other pile and the daily "no furniture stockpile left" line
-  gone or far below 160.
-   Run 145 (241-386k, ~130000 ticks after the hand link): 77 empty (0
-   claimed) + 2 full on 14920, 0 barrels on 17434; a 6000-tick watcher saw
-   ONE barrel haul job to 17434, never worked, then gone. 9 off-duty soldiers
-   + 1 civilian idle, 26 StoreItemInBarrel jobs worked: haulers exist, DF
-   just posts almost no link jobs for items it already counts as stored.
-   The 4 that left were most likely taken by brew jobs. Changed: the link
-   call is off (`link_clutter = false` in barrel_overflow; claimed-container
-   accounting kept), built md5 fd848320 (dll-keep/r145, carries 143);
-   the hand link was removed live (2 refs). Next lever to test BY HAND
-   first, on a few barrels: a dwarf-carried move (a StoreItemInStockpile
-   job made from Lua for one empty barrel to a furniture pile; is that the
-   'no instant-building cheats' line? ask the owner before shipping it), or
-   let brewing use them (drink orders keep <100). Probe: empties on the
-   tavern pile 77 -> falling, full drink barrels there rising.
-   Run 147 (accounting part swapped at 10:10): the daily "[LOCATIONS] N
-   empty barrels lying loose and no furniture stockpile left to dig" line
-   (144-148 a day through 242-08-09) stopped after the swap (none 08-10..15):
-   with claimed containers left out, free furniture space covers the loose
-   count. The tavern pile's empties are still the open part.
-   Run 148 (242-373930): 73 empty (0 claimed) + 0 full on 14920: the
-   tavern has no booze at all. Both remaining levers need the owner
-   (RALPH Q15: a short barrel-allowance flush breaks the skill's "never
-   max_barrels 0" rule; a Lua-made haul job is borderline "cheat").
-   Waiting on the answer.
-
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
    #9829 and steel #9830 (Daily) inactive, 0 jobs; gamelog "Make pig iron
@@ -692,6 +642,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
+  (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
+  take care of itself"; run 153, Lua DEPLOYED + C++ built md5 a1d419e6
+  (dll-keep/r153, carries run 152), NOT swapped: window ~22:16).** Run 153
+  probe (244-185889): tavern pile 14920 holds 33 empty (1 claimed) + 1 full
+  barrel; every adult has HAUL_FURNITURE; the 12 barrel-taking furniture
+  piles have 23 free tiles in all (0-5 each, 17656 has 12): the empties have
+  nowhere to go, which is also why run 145's link moved nothing (its target
+  17434 has 1 free tile). Run 144's "149 free tiles" was wrong. df-ai.log
+  still logs "[LOCATIONS] 26-35 empty barrels lying loose and no furniture
+  stockpile left to dig" daily (619 lines this fort; run 147's "stopped"
+  was temporary). Changed: dfai-build kind `barrels` ("Empty barrel
+  storeroom", 5x9 furniture pile, type BARREL only, all materials and
+  qualities, no bins/barrels/wheelbarrows of its own; max 4 built) and
+  `dfai-build ensure <kind>` (orders one only if none is on order or being
+  built); barrel_overflow (C++, population_occupations.cpp) calls
+  `dfai-build ensure barrels` where it used to only log "no furniture
+  stockpile left to dig" (logs the reply on change). Live, through the same
+  command: ordered at 244-~186000, site 59,76..63,84 z168 (door 58,80, ~28
+  tiles from the tavern pile, same level), digging 0 of 45 at run end; a
+  second `ensure` answered "already on order". Probe: `dfai-build status`
+  ready; pile settings = furniture, BARREL on, BED off; then empties on
+  14920 33 -> falling and full drink barrels there rising over a few game
+  weeks; after the swap the daily line carries dfai-build's reply instead of
+  repeating. If the empties don't leave once the room has space, the next
+  lever is the take-from link (link_barrel_clutter) toward THIS pile.
+
 - **Wood standing orders posted jobs with no logs (run 151, system not
   doing its job: dfai-standing-orders library; Lua DEPLOYED 243-~346000).**
   Top gamelog cancels in the 30432 lines after byte 1619071930: "Make
@@ -771,6 +748,10 @@ probe that shows it, and what "fixed" looks like.
   next 22 gamelog lines (a job posted before the cut).
   Done once a season passes with 0 of both and the trimmed
   lines appear only when items vanish.
+  Run 153 (244-185889, 11573 gamelog lines after byte 1623646523): 0
+  "tin-bearing", 0 "melt-designated", charcoal "Needs logs" 0, ash 1;
+  "Make wooden bin: Needs logs" 17 (df-ai's one-time bin order: run 152's
+  free-input budget waits for the ~22:16 swap).
 
 - **Melt orders outlived the items they were for (run 148, system not doing
   its job: Stocks queue_use goblinite; C++ built md5 324f576a
@@ -826,6 +807,14 @@ probe that shows it, and what "fixed" looks like.
   logged once at 08-09:0385, and the danger scan now reaches the pitted
   goblin thief ("shut in a pocket it can't leave: no muster, no kill
   orders"). The alert/battle-stations part still waits for a real raid.
+  Run 153: CONFIRMED by a real ambush (8 goblins, marauders, 244-03-12)
+  with "new arrivals still settling in" logged the same week: "danger on
+  the map: civilian alert", "160 soldiers against 8 invaders" and
+  "battle stations" all at 03-12:1025, the first murder-ball order at
+  03-12:1045 (20 ticks later); alert lifted 03-15:0175. Deaths: 2 Axe
+  Lords (soldiers) killed by a goblin crossbowman (one SHOT at 46,10,176
+  on the surface, one SUFFOCATE at 44,38,169), 0 civilians. Also confirms
+  run 138's marauder rule.
 
 - **DFHack 53.17-r2rc1 installed with every df-ai fix since run 137 (was
   Open 37; owner Q14 "ya update please"; run 142, SWAPPED 04:10-04:17).**

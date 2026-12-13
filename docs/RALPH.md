@@ -37,6 +37,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+### Answered
+
 - **Q15** The busiest tavern's drink stockpile is full of EMPTY barrels (73
   empty, 0 full on its 5 tiles), so no booze gets delivered there. The game
   counts an empty barrel on a drink stockpile as "stored" and never hauls
@@ -47,9 +49,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   says "never set it to 0 barrels", written for a permanent setting);
   (b) have df-ai post a normal haul job for each empty barrel (a dwarf
   still carries it; nothing is teleported); (c) leave it. Meanwhile (c).
-  Answer:
-
-### Answered
+  Answer: make a stockpile for empty barrels and it will take care of itself.
+  Run 153: doing it. df-ai's own storerooms for furniture were all full
+  (23 free spots in 12 rooms), so the empties had nowhere to go. A new
+  storeroom just for empty barrels is being dug on the tavern's level, and
+  from tonight's plugin update df-ai orders one by itself whenever empty
+  barrels have no room (at most 4 per fort).
 
 - **Q14** DFHack has a new test version out today (53.17-r2rc1, a release
   candidate). It fixes a crash in DFHack's texture handling during save

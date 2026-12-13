@@ -1,4 +1,5 @@
 #include "ai.h"
+#include <sstream>
 #include "population.h"
 #include "room.h"
 
@@ -733,7 +734,25 @@ static void barrel_overflow(AI & ai, color_ostream & out)
     });
     if (!next)
     {
-        ai.debug(out, stl_sprintf("[LOCATIONS] %d empty barrels lying loose and no furniture stockpile left to dig", loose));
+        // Owner (RALPH Q15): "make a stockpile for empty barrels and it will
+        // take care of itself". With the plan's furniture storerooms all dug
+        // and full, ask dfai-build (the supervisor's room builder) for a
+        // barrels-only storeroom; `ensure` orders one only when none is on
+        // order or being built and fewer than 4 stand, so a daily call is
+        // safe. Forts without the supervisor scripts just log as before.
+        std::ostringstream discard;
+        color_ostream_wrapper discard_wrapper(discard);
+        bool asked = Core::getInstance().runCommand(discard_wrapper, "dfai-build ensure barrels") == CR_OK;
+        discard_wrapper.flush();
+        std::string reply = discard.str();
+        while (!reply.empty() && (reply.back() == '\n' || reply.back() == '\r'))
+            reply.pop_back();
+        static std::string last_reply;
+        if (!asked)
+            ai.debug(out, stl_sprintf("[LOCATIONS] %d empty barrels lying loose and no furniture stockpile left to dig", loose));
+        else if (reply != last_reply)
+            ai.debug(out, stl_sprintf("[LOCATIONS] %d empty barrels lying loose and no furniture stockpile left to dig: ", loose) + reply);
+        last_reply = reply;
         return;
     }
     ai.debug(out, stl_sprintf("[LOCATIONS] %d empty barrels had nowhere to go: digging the next furniture stockpile", loose));

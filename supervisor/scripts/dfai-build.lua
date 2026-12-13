@@ -72,6 +72,14 @@ local PILES = {f = 'Food', s = 'Stone', w = 'Wood', g = 'Finished goods', b = 'B
 for k, name in pairs(PILES) do
     K['stockpile-' .. k] = {label = name .. ' storeroom', L = 9, S = 5, pile = k, group = 'Storerooms', help = 'a 5x9 stockpile room'}
 end
+-- owner (RALPH Q15): "make a stockpile for empty barrels and it will take
+-- care of itself". Drinks are drunk straight from the barrel, so a tavern's
+-- booze pile fills with empties once every furniture pile is full (Chantedink
+-- 244: 12 barrel-taking piles, 23 free tiles, 33 empties on a 5-tile booze
+-- pile). df-ai's barrel_overflow orders this room (`ensure barrels`) when its
+-- plan has no furniture storeroom left to dig.
+K.barrels = {label = 'Empty barrel storeroom', L = 9, S = 5, pile = 'u', barrels = true, group = 'Storerooms',
+    max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels only'}
 
 local function load() return dfhack.persistent.getSiteData(KEY, {queue = {}, built = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -467,6 +475,19 @@ local function setup_instrument_pile(w)
     pile.storage.max_bins, pile.storage.max_barrels, pile.storage.max_wheelbarrows = 0, 0, 0
     return true
 end
+-- barrels only (furniture type BARREL, every material and quality), no
+-- containers or wheelbarrows of its own
+local function setup_barrel_pile(w)
+    local pile = at_box(w, function(b) return b:getType() == df.building_type.Stockpile end)
+    if not pile then return false end
+    local id = tostring(pile.id)
+    dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id)
+    dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id, '-m', 'disable', '-f', 'type/')
+    dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id, '-m', 'enable', '-f', 'type/BARREL')
+    pile.storage.max_bins, pile.storage.max_barrels, pile.storage.max_wheelbarrows = 0, 0, 0
+    local t = pile.settings.furniture.type
+    return pile.settings.flags.furniture and t[df.furniture_type.BARREL] ~= 0 and t[df.furniture_type.BED] == 0
+end
 -- make the room's zone part of the public tavern (as quickfort's own
 -- location=tavern/label does for zones in one blueprint), on the game's tick
 local function attach_to_tavern(w)
@@ -596,6 +617,7 @@ local function step(s)
         s.last = ('furnishing the new %s: %d of %d'):format(kind.label:lower(), n, of)
         w.waits = (w.waits or 0) + 1
         if kind.instruments and not w.pile_set then w.pile_set = setup_instrument_pile(w) or nil end
+        if kind.barrels and not w.pile_set then w.pile_set = setup_barrel_pile(w) or nil end
         if w.waits % 20 == 0 then qf(kind, w, 'build') end   -- re-place anything cancelled
         if n >= of then w.phase = 'zone' end
     elseif w.phase == 'zone' then
@@ -653,6 +675,22 @@ elseif cmd == 'new' then
     repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
     dfhack.timeout(1, 'ticks', tick)
     print(('build: %d %s ordered'):format(n, K[kind].label:lower()))
+elseif cmd == 'ensure' then
+    -- order one room of a kind unless one is already on order or being
+    -- built, or max_built of them stand (for callers that check daily)
+    local kind = K[args[2] or '']
+    if not kind then qerror('unknown kind; see dfai-build kinds') end
+    if pending(args[2]) then print('build: a ' .. kind.label:lower() .. ' is already on order') return end
+    local s, built = load(), 0
+    for _, b in ipairs(s.built) do if b.kind == args[2] then built = built + 1 end end
+    if kind.max_built and built >= kind.max_built then
+        print(('build: %d %s(s) already built, no more'):format(built, kind.label:lower())) return
+    end
+    s.queue[#s.queue + 1] = args[2]
+    save(s)
+    repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
+    dfhack.timeout(1, 'ticks', tick)
+    print(('build: 1 %s ordered'):format(kind.label:lower()))
 elseif cmd == 'find' then
     local kind = K[args[2] or '']
     if not kind then qerror('unknown kind') end

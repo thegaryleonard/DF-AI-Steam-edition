@@ -1,5 +1,6 @@
 # Unreleased
 
+- When empty barrels have nowhere to go (every furniture storeroom full, none left in the plan), df-ai now has a storeroom dug just for empty barrels (up to 4 per fort). Before, tavern booze stockpiles filled up with empties and no booze could be delivered there.
 - Charcoal, ash, wooden furniture, dyeing and brewing orders that df-ai holds while their input runs out are now let go only for the inputs that are actually free, and cut down to that many. Before, the last log already in use by one ash job let a whole 5-job order go, and the other jobs were cancelled with "Needs logs".
 - The standing orders for charcoal, beds, barrels, bins and buckets now wait for at least 50 usable logs, like the ash, splint and crutch orders already did. Before, with no wood in reach they posted a job every day that was cancelled with "Needs logs".
 - The standing weave orders (silk, plant and yarn cloth) now count only whole threads. Before, leftover thread scraps met their "at least 5 thread" check and the looms got jobs that were cancelled with "Needs 1 unused collected yarn thread".
