@@ -737,6 +737,19 @@ probe that shows it, and what "fixed" looks like.
   after ~04:17). Live, same rule by hand: 21044 takes from 14920 since
   246-81215. Probe: empty pots on 14920 30 -> falling and pots in 21044
   2 -> rising over ~100000 ticks; then full drink containers on 14920 up.
+  Run 160 (246-193226, ~112000 ticks after the hand link): POTS PART
+  FAILED. Tavern pile 14920: 33 empty pots (all unclaimed but 1, not
+  forbidden, not in jobs) + 4 empty barrels + 3 full barrels (31 drink
+  units; was 1 barrel + 3 pots, 65), 0 free tiles; storeroom 21044 37 of 45
+  free, 3 barrels (+2 since run 159), 2 pots (+0); 21038 39 barrels, 5 free.
+  Both storerooms: furniture types BARREL(26)+FOOD_STORAGE(29), 311/311
+  mats, 15/15 other, 7 qualities; 17434 (all types) holds 33 pots, so piles
+  do store pots. 0 jobs of any kind touch the 45 items on 14920; HAUL_ITEM
+  183/184 citizens. So the link moves barrels, never pots. Barrel part
+  stands (32 -> 4 empties). Needs the owner: RALPH Q17 (df-ai haul jobs
+  for pots / brief no-containers toggle / leave). r158/r159 C++ (pots in
+  the count, link only to a target with room) still rides the next swap:
+  harmless, and right for barrels. Fort drink 8238 units.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;

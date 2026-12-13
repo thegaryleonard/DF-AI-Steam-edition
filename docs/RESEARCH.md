@@ -210,3 +210,8 @@ facts.
   dimension 1-15000). DFHack `orders import`/export carry `min_dimension`
   (plugins/orders.cpp 53.17-r2rc1). Verified on our fort: yes (7 yarn items,
   5 under 15000; 20 weave cancels in half a game year).
+- 2026-12-13 Large pots are hauled under the Haul Item labor and stored in the
+  furniture stockpile's "Large Pots/Food Storage" entry (barrels have their own).
+  https://dwarffortresswiki.org/index.php/Large_pot - verified on our fort: partly
+  (run 160: piles with FOOD_STORAGE on do hold pots; a take-from link moved 2
+  barrels and 0 pots in ~112000 ticks with 183/184 citizens on Haul Item).

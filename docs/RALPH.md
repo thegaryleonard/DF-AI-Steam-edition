@@ -37,6 +37,21 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q17** The empty-barrel storeroom works for barrels (the tavern's booze
+  stockpile went from 32 empty barrels to 4), but not for empty large
+  pots, the stone jars drinks also come in. 33 empty pots now fill the
+  tavern pile's 5 spots, so almost no new booze can be put there (3 full
+  barrels left). Over about 4 game months with a storeroom that has 37
+  free spots and is set to take pots, the game moved 2 barrels and 0 pots;
+  it never even made a job to carry a pot. Should I: (a) have df-ai make
+  ordinary carry jobs for empty pots on a full booze stockpile, to the
+  storeroom (a dwarf walks and carries each one; nothing is teleported),
+  (b) once in a while switch the booze stockpile to take no containers
+  for a moment so haulers clear it (bends your "never 0 barrels" rule,
+  which was about a lasting setting), or (c) leave it? Meanwhile (c):
+  nothing changes, the storeroom keeps taking barrels.
+  Answer:
+
 
 ### Answered
 
