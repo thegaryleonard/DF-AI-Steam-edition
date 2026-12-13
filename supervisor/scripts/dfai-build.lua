@@ -77,9 +77,11 @@ end
 -- booze pile fills with empties once every furniture pile is full (Chantedink
 -- 244: 12 barrel-taking piles, 23 free tiles, 33 empties on a 5-tile booze
 -- pile). df-ai's barrel_overflow orders this room (`ensure barrels`) when its
--- plan has no furniture storeroom left to dig.
+-- plan has no furniture storeroom left to dig. Empty large pots clog the
+-- booze pile the same way (run 158: 29 on Chantedink's 5-tile tavern pile
+-- once the barrels had left), so it takes empty pots too (FOOD_STORAGE).
 K.barrels = {label = 'Empty barrel storeroom', L = 9, S = 5, pile = 'u', barrels = true, group = 'Storerooms',
-    max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels only'}
+    max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels and large pots only'}
 
 local function load() return dfhack.persistent.getSiteData(KEY, {queue = {}, built = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -475,8 +477,9 @@ local function setup_instrument_pile(w)
     pile.storage.max_bins, pile.storage.max_barrels, pile.storage.max_wheelbarrows = 0, 0, 0
     return true
 end
--- barrels only (furniture type BARREL, every material and quality), no
--- containers or wheelbarrows of its own
+-- empty drink containers only (furniture types BARREL and FOOD_STORAGE =
+-- large pots, every material and quality), no containers or wheelbarrows of
+-- its own; a full barrel or pot counts as food, so only empties come
 local function setup_barrel_pile(w)
     local pile = at_box(w, function(b) return b:getType() == df.building_type.Stockpile end)
     if not pile then return false end
@@ -484,9 +487,25 @@ local function setup_barrel_pile(w)
     dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id)
     dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id, '-m', 'disable', '-f', 'type/')
     dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id, '-m', 'enable', '-f', 'type/BARREL')
+    dfhack.run_command_silent('stockpiles', 'import', 'cat_furniture', '-s', id, '-m', 'enable', '-f', 'type/FOOD_STORAGE')
     pile.storage.max_bins, pile.storage.max_barrels, pile.storage.max_wheelbarrows = 0, 0, 0
     local t = pile.settings.furniture.type
-    return pile.settings.flags.furniture and t[df.furniture_type.BARREL] ~= 0 and t[df.furniture_type.BED] == 0
+    return pile.settings.flags.furniture and t[df.furniture_type.BARREL] ~= 0
+        and t[df.furniture_type.FOOD_STORAGE] ~= 0 and t[df.furniture_type.BED] == 0
+end
+-- storerooms built before they took pots (run 158) get the pot setting too;
+-- `ensure barrels` (df-ai's daily call) runs it. Returns how many changed.
+local function refresh_barrel_piles(s)
+    local n = 0
+    for _, b in ipairs(s.built) do
+        if K[b.kind] and K[b.kind].barrels then
+            local pile = at_box(b, function(x) return x:getType() == df.building_type.Stockpile end)
+            if pile and pile.settings.furniture.type[df.furniture_type.FOOD_STORAGE] == 0 then
+                if setup_barrel_pile(b) then n = n + 1 end
+            end
+        end
+    end
+    return n
 end
 -- make the room's zone part of the public tavern (as quickfort's own
 -- location=tavern/label does for zones in one blueprint), on the game's tick
@@ -680,6 +699,10 @@ elseif cmd == 'ensure' then
     -- built, or max_built of them stand (for callers that check daily)
     local kind = K[args[2] or '']
     if not kind then qerror('unknown kind; see dfai-build kinds') end
+    if kind.barrels then
+        local n = refresh_barrel_piles(load())
+        if n > 0 then print(('build: %d empty barrel storeroom(s) now take empty large pots too'):format(n)) end
+    end
     if pending(args[2]) then print('build: a ' .. kind.label:lower() .. ' is already on order') return end
     local s, built = load(), 0
     for _, b in ipairs(s.built) do if b.kind == args[2] then built = built + 1 end end

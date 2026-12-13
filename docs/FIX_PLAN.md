@@ -709,6 +709,21 @@ probe that shows it, and what "fixed" looks like.
   Run 157: C++ (ensure barrels + link_clutter) SWAPPED 22:17 in md5
   408adeb8 (dll-keep/r157); 0 "[LOCATIONS]" lines in the last 2000
   df-ai.log lines after the load. Probe next: tavern 14920 empties/full.
+  Run 158 (245-371030): barrels CONFIRMED gone from the tavern pile (16 ->
+  2 empty), storeroom 21038 19 -> 38 empty barrels (5 of 45 tiles free).
+  But 0 full drink barrels there: its 5 tiles now hold 29 EMPTY LARGE POTS
+  (unclaimed, not in jobs) + 3 pots with 34 drink units; fort 7918 drink
+  units. Pots clog the pile the same way and nothing of ours counted them
+  (barrel_overflow/link_barrel_clutter read items.other.BARREL only; the
+  storeroom took furniture type BARREL only). Changed: dfai-build's barrel
+  storeroom also takes FOOD_STORAGE (empty large pots; a full one is food),
+  and `ensure barrels` upgrades built ones (21038 now BARREL,FOOD_STORAGE,
+  DEPLOYED); live `ensure barrels` ordered a 2nd storeroom (digging, level
+  168). C++ (population_occupations.cpp): empty_food_container/pile_takes:
+  link and overflow count empty pots against FOOD_STORAGE piles; built md5
+  9cb4d819 (dll-keep/r158), NOT swapped (window after ~04:17). Probe: empty
+  pots on 14920 29 -> falling, pots in 21038 0 -> rising, then drink
+  containers on 14920 rising; the 2nd storeroom ready.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;
