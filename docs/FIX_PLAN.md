@@ -672,6 +672,11 @@ probe that shows it, and what "fixed" looks like.
   next passes, items made vs cancels in that burst (was ~11 items to ~190
   cancels). If steel never reaches 14 because something else eats it, list
   what new steel items became (r161i-style probe).
+  Run 162 (247-10360): 0 steel cancels in the 29672 gamelog lines after
+  byte 1640114145 (top cancel now "Weave yarn" 19); the 10 gear orders and
+  steel making read inactive, steel 0 free (1 built in, still forbidden
+  after the 247 new year), iron 16 free, pig iron 6. The burst comparison
+  waits for 14 steel bars.
 
 - **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
   (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
@@ -778,7 +783,8 @@ probe that shows it, and what "fixed" looks like.
   2 -> 6 pots and 3 -> 13 barrels, 26 of 45 tiles free; 21038 39 barrels,
   6 free; 0 brew jobs. So pots DO leave by the link, just slower than
   barrels. r158/r159 C++ (pots counted, link only to a target with room)
-  swapped this run (see runs.md). Probe next: pots on 14920 24 -> falling
+  SWAPPED 04:19 (md5 71e29751, dll-keep/r162,
+  Planning complete 8, clock moving). Probe next: pots on 14920 24 -> falling
   and full drink containers there rising.
 
 - **A siege got no civilian alert and no battle stations because migrants
