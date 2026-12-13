@@ -7,23 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-42. **2958 profession flips in ~77000 gamelog lines: soldiers turn "Planter"
-   and back dozens of times (run 168, conflict candidate, cause unknown).**
-   Gamelog last 6 MB (248 autumn-winter): "<name> has become a <X>" 2958
-   lines, 159 citizens with 6+ flips (top: Kikrost Oshoshsodel 26, Zan 24,
-   Avuz 24; Planter 868, Wrestler 315, Spearmaster 310, Hammer Lord 215).
-   Kel Amostvathsith (died run 168) flipped Planter <-> Swordmaster ~14 times
-   in ~12000 lines before he was wounded. df-ai.log has NO recruit/dismiss
-   line for these names (Kikrost: only old crime lines), so it is not
-   full_militia drafting. Suspects: squad on/off duty switching (DF shows the
-   military profession only on duty) driven by battle_stations Ready /
-   stand-down, the training rotation, dfai-holiday parking labors, or the
-   war office; or DF's own profession recompute when labors change. Next:
-   pick 2 flippers, sample every 200 ticks for ~5000 ticks: squad id,
-   squad routine index + this month's orders, labors count, profession;
-   match each flip to the writer. Harm unknown (a flip per change of duty is
-   harmless; a flip per labor write is churn).
-
 43. **Crundles under the deep well interrupt the only lasting water (run
    168).** 7 wild crundles at z70-75 below Chantedink's deep hospital
    (zone 20157, 24..32,14..18,77): one stands in the well shaft at
@@ -2025,6 +2008,22 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(was Open 42) 2958 "has become a <profession>" lines: soldiers flip
+  Planter <-> Hammer Lord (run 169, CLOSED: DF's own duty display, not a
+  conflict).** A 40-tick watcher of every citizen's `getProfessionName`
+  (249-119684..136279) saw 0 changes mid-month and 73 in ONE tick at the
+  month turn (134410, month 3 -> 4): squads 37/41/45/49 (trained months
+  3/7/11) went off duty and took their civilian profession, squads
+  34/38/42/48/50 (months 0/4/8) went on duty and showed their military one.
+  `u.profession` itself never changes (PLANTER stays; the military title is
+  derived from on-duty state). schedule_training's rotation (each squad trains
+  every 4th month, `m % groups == group`) gives 2 flips per soldier per 4
+  months, ~80 lines per month turn, plus 2 per battle stations/stand down;
+  gamelog bursts sit exactly on month turns (squad 36, months 2/6/10: Avuz
+  Wrestler at the month-2 turn, Planter at the month-3 turn). No df-ai labor
+  or draft writes involved. Harm: a soldier going on duty drops his current
+  job once a month (by design of the owner's rotation). Nothing to change.
 
 - **Dye cloth orders placed daily and trimmed the same day (run 165,
   system conflict inside Stocks; C++ built md5 20d4ff64 (dll-keep/r165,
