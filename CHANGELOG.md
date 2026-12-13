@@ -1,4 +1,8 @@
 # Unreleased
+- Workshops stuffed with finished goods get emptied: a new helper hurries
+  the haul jobs out of any workshop holding 75 or more products (the game
+  makes such a workshop work 2 to 10 times slower). In the stream fort a
+  tanner's shop held over 3000 tanned skins that nobody ever carried out.
 - The wounded are no longer sent to a hospital with wild creatures about:
   a hospital beside water counts only while no wild animal is in view of
   it, and the other hospitals take patients meanwhile. A wounded dwarf had

@@ -7,68 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-40. **~13800 products sit inside 29 workshops, never hauled out (run 166:
-   fort-wide, not only cloth; cause unknown).** Run 166 (248-122k..140k):
-   every workshop's `contained_items` with use_mode 0 and not in_job:
-   13756 items in 29 workshops (tanner's 14624: 3121 tanned skins;
-   butcher's 14559/14630/14445/12868: 1116/1392/907/556 corpse pieces and
-   fat; craftsdwarf's 13064/14674/14469/14682: 817/949/503/411; querns
-   ~300 each; dyers 449/312 dyed bolts; looms 83/77/20 undyed). By type:
-   CORPSEPIECE 3413, SKIN_TANNED 3151, AMMO 1436, GLOB 1172, BAG 988, CLOTH
-   942, SEEDS 752, crafts ~1300. Ruled out for cloth: pile settings (all
-   21 cloth piles take every material, dyed+undyed, all colours), links-only
-   (`stockpile_flag.use_links_only` false on all), reach (piles and shops in
-   walk group 1), permitted workers (0 on every workshop), idle haulers (24-113
-   citizens with no job). DF DOES post the hauls: 5-9 StoreItemInBin jobs
-   from these shops (to workshop piles 13343/13347, whose single bins hold
-   ~330 bolts each, and to main pile 13743) in 7 samples over ~2500 ticks,
-   every one with NO worker, re-posted and dropped; held counts unchanged
-   for ~128000 ticks (loom 13339 83 -> 83). Same shape as run 102's
-   workerless StoreSquadEquipmentItem jobs. Hand test (left in place, live):
-   main cloth pile 13743 (14 tiles, 13 free, 1 empty bin) set to take from
-   dyer's 13445 at 248-131174: StoreItemInBin jobs to it appeared, 0 worked,
-   0 bolts moved in 9500 ticks. Next: (1) is it bins? compare a pile with
-   max_bins 0 (the showcase pile of a kind) vs bin piles: do StoreItemInStockpile
-   jobs (no bin) get workers where StoreItemInBin don't? Test: set 13743's
-   max_bins 0 for a few thousand ticks and count bolts arriving; (2) read
-   one idle job's flags (`j.flags`, `j.items[*].role`, the bin's in_job /
-   `item.flags`), whether the bin is already in another job; (3) research
-   DF 53 "store item in bin" never taken. If bins are the lever, df-ai's
-   stockpile_containers (population.cpp, bins on every non-first pile) is
-   the suspect system. Probes: scratch r166g.lua (held by type), r166e.lua
-   (haul jobs from/to, worked/idle), r166f.lua (bins + held cloth). Was:
-   ~1000 cloth bolts on 5 workshops (run 165).
-   Run 167 (248-245k..249k): NOT a DF stall, the haulers are saturated.
-   Run 166's "24-113 idle haulers" counted soldiers: adults 188 = 27
-   civilians + 126 off-duty soldiers + 35 on-duty (on-duty soldiers never
-   haul); only 3 civilians and 8 off-duty soldiers had no job. Working:
-   37 of 37 DumpItem jobs (rotten plants 24, animal corpses/pieces 13; 195
-   more dump-marked items waiting: 92 corpses, 31 plants, 31 pieces), ~38
-   on Store* jobs. Waiting with no worker: StoreItemInBin 56 from shops +
-   61 others, StoreItemInBag 25, StoreItemInStockpile 24. Every adult has
-   every HAUL_* labor. 1 wheelbarrow, 0 of 362 piles use one. So the item
-   is haul DEMAND vs SUPPLY: candidates (a) surplus production nobody
-   uses (3121 tanned skins, ~4000 butcher pieces/fat: which Stocks paths
-   order tanning/rendering?), (b) harvested plants rotting before hauling
-   (24 rotten-plant dumps at farm levels z165-170), (c) haul supply: full
-   militia leaves 27 civilians. Next: count where held items came from
-   (newest item ids per shop vs item_next_id = still being produced?) and
-   which df-ai orders feed the tanner/butchers (df-ai.log add_manager_order
-   Tan/Butcher per game month). Probes: scratch r167j.lua (haul jobs
-   worked/idle by source), r167d.lua (who hauls), r167u.lua (dump jobs).
-   Run 170 (249-234759): no df-ai order feeds the tanner or butchers: the
-   df-ai.log add_manager_order lines for 248-249 hold no tan, butcher or
-   leather order (top: Dye cloth 37, lavish meals 33, ash 31, totems 31,
-   potash 26, cloth bags 24). DF's own standing orders do it
-   (standing_orders_auto_tan 1, auto_butcher 1, auto_slaughter 1), fed
-   by autobutcher culls. SKIN_TANNED 3921: 3229 inside buildings, 618 in
-   bins, 74 loose; only 81 have ids in the last 20000 items (next id
-   1510315), so the pile is an old backlog growing slowly, not a live
-   flood. Nothing in df-ai uses surplus leather (Stocks counts it, only
-   bags may take it). Next: is it worth a leather consumer (queue_use
-   leather -> leather goods for trade, the owner's "give traders
-   surplus" rule), or only haul supply? Probe r170t.lua (scratch).
-
 41. (watch) **The swap's own quicksave crashed DF on every load again, now
    on DFHack 53.17-r2rc1 (run 167).** 10:22 swap (r167 build md5 88d99558):
    swap-plugin's quicksave "autosave 1" (128 files, whole) crashed DF twice
@@ -728,6 +666,92 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Cluttered workshops: haul jobs out of them posted but never worked
+  (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):
+   every workshop's `contained_items` with use_mode 0 and not in_job:
+   13756 items in 29 workshops (tanner's 14624: 3121 tanned skins;
+   butcher's 14559/14630/14445/12868: 1116/1392/907/556 corpse pieces and
+   fat; craftsdwarf's 13064/14674/14469/14682: 817/949/503/411; querns
+   ~300 each; dyers 449/312 dyed bolts; looms 83/77/20 undyed). By type:
+   CORPSEPIECE 3413, SKIN_TANNED 3151, AMMO 1436, GLOB 1172, BAG 988, CLOTH
+   942, SEEDS 752, crafts ~1300. Ruled out for cloth: pile settings (all
+   21 cloth piles take every material, dyed+undyed, all colours), links-only
+   (`stockpile_flag.use_links_only` false on all), reach (piles and shops in
+   walk group 1), permitted workers (0 on every workshop), idle haulers (24-113
+   citizens with no job). DF DOES post the hauls: 5-9 StoreItemInBin jobs
+   from these shops (to workshop piles 13343/13347, whose single bins hold
+   ~330 bolts each, and to main pile 13743) in 7 samples over ~2500 ticks,
+   every one with NO worker, re-posted and dropped; held counts unchanged
+   for ~128000 ticks (loom 13339 83 -> 83). Same shape as run 102's
+   workerless StoreSquadEquipmentItem jobs. Hand test (left in place, live):
+   main cloth pile 13743 (14 tiles, 13 free, 1 empty bin) set to take from
+   dyer's 13445 at 248-131174: StoreItemInBin jobs to it appeared, 0 worked,
+   0 bolts moved in 9500 ticks. Next: (1) is it bins? compare a pile with
+   max_bins 0 (the showcase pile of a kind) vs bin piles: do StoreItemInStockpile
+   jobs (no bin) get workers where StoreItemInBin don't? Test: set 13743's
+   max_bins 0 for a few thousand ticks and count bolts arriving; (2) read
+   one idle job's flags (`j.flags`, `j.items[*].role`, the bin's in_job /
+   `item.flags`), whether the bin is already in another job; (3) research
+   DF 53 "store item in bin" never taken. If bins are the lever, df-ai's
+   stockpile_containers (population.cpp, bins on every non-first pile) is
+   the suspect system. Probes: scratch r166g.lua (held by type), r166e.lua
+   (haul jobs from/to, worked/idle), r166f.lua (bins + held cloth). Was:
+   ~1000 cloth bolts on 5 workshops (run 165).
+   Run 167 (248-245k..249k): NOT a DF stall, the haulers are saturated.
+   Run 166's "24-113 idle haulers" counted soldiers: adults 188 = 27
+   civilians + 126 off-duty soldiers + 35 on-duty (on-duty soldiers never
+   haul); only 3 civilians and 8 off-duty soldiers had no job. Working:
+   37 of 37 DumpItem jobs (rotten plants 24, animal corpses/pieces 13; 195
+   more dump-marked items waiting: 92 corpses, 31 plants, 31 pieces), ~38
+   on Store* jobs. Waiting with no worker: StoreItemInBin 56 from shops +
+   61 others, StoreItemInBag 25, StoreItemInStockpile 24. Every adult has
+   every HAUL_* labor. 1 wheelbarrow, 0 of 362 piles use one. So the item
+   is haul DEMAND vs SUPPLY: candidates (a) surplus production nobody
+   uses (3121 tanned skins, ~4000 butcher pieces/fat: which Stocks paths
+   order tanning/rendering?), (b) harvested plants rotting before hauling
+   (24 rotten-plant dumps at farm levels z165-170), (c) haul supply: full
+   militia leaves 27 civilians. Next: count where held items came from
+   (newest item ids per shop vs item_next_id = still being produced?) and
+   which df-ai orders feed the tanner/butchers (df-ai.log add_manager_order
+   Tan/Butcher per game month). Probes: scratch r167j.lua (haul jobs
+   worked/idle by source), r167d.lua (who hauls), r167u.lua (dump jobs).
+   Run 170 (249-234759): no df-ai order feeds the tanner or butchers: the
+   df-ai.log add_manager_order lines for 248-249 hold no tan, butcher or
+   leather order (top: Dye cloth 37, lavish meals 33, ash 31, totems 31,
+   potash 26, cloth bags 24). DF's own standing orders do it
+   (standing_orders_auto_tan 1, auto_butcher 1, auto_slaughter 1), fed
+   by autobutcher culls. SKIN_TANNED 3921: 3229 inside buildings, 618 in
+   bins, 74 loose; only 81 have ids in the last 20000 items (next id
+   1510315), so the pile is an old backlog growing slowly, not a live
+   flood. Nothing in df-ai uses surplus leather (Stocks counts it, only
+   bags may take it). Next: is it worth a leather consumer (queue_use
+   leather -> leather goods for trade, the owner's "give traders
+   surplus" rule), or only haul supply? Probe r170t.lua (scratch).
+   Run 171 (249-345k..381k): FOUND THE LEVER. Wiki Clutter: a workshop
+   holding 75+ items works 2x slower, 275+ 10x (12 shops here are at 10x).
+   Products piling up: CORPSEPIECE 3521, SKIN_TANNED 3165, AMMO 1433, GLOB
+   1249, BAG 1062, CLOTH 1027, SEEDS 718 (430 recent: querns/stills), bone
+   crafts ~1600 (the owner's Daily "bone crafts" order #9812 - his, left
+   alone). Leather piles: 13936/15811 have 13 free tiles each, 69 empty
+   bins in the fort, all in walk group 1. StoreItemInBin jobs from shops
+   (items[0] = the BIN, role 6; goods role 7): 47 posted, 3 worked; one
+   bin is named by up to 8 jobs. Hand test 1 (do_now on jobs whose
+   items[0] sat in a shop, i.e. the wrong item for bin jobs): tanner's
+   original 3247 skins: 0 left in ~6400 ticks. Hand test 2 (do_now on
+   StoreItemIn* jobs whose GOODS sit in a shop with 75+): worked 4 ->
+   15-40 per sample, tanner original items 3249 -> 2995 and crafts 14469
+   681 -> 616 in ~7100 ticks; butcher 14630 (corpse pieces/fat, refuse) 0
+   moved: no store jobs posted for it. Changed: new loop
+   `dfai-declutter` (every 600 ticks; marks do_now on store jobs whose
+   goods come out of a workshop/furnace holding 75+ products, at most 25
+   marked at once, fullest first; status line with the clutter census),
+   in dfai-helpers + onMapLoad (live file edited, .bak-r171). First pass
+   249-381344: 27 cluttered workshops, 13432 products. Probe: `dfai-
+   declutter status` total falling over game weeks (tanner #14624 2980
+   at start), DumpItem jobs still worked (side effect watch), no rotten
+   food pile-up. Not covered: butcher refuse (corpse pieces, fat) gets no
+   store job at all - check refuse piles next if the census stalls there.
 
 - **Wet hospital with wildlife in view: the wounded walked to it and died
   on the way (run 168, fort harm -> dfai-hospital-water steering; Lua

@@ -17,6 +17,15 @@ facts.
 
 ## Findings
 
+- 2026-12-13 (run 171) A workshop holding 75+ items (by volume, max 1200
+  units each) works 2x slower, each further 25 items one step more, 10x
+  at 275+; the fix is stockpile space and haulers, or new workshops.
+  https://dwarffortresswiki.org/index.php/Clutter (v53.17, migrated
+  section marked "verify"). Verified on our fort: partly - the clutter
+  is real (12 shops over 275), and hurrying the haul jobs (do_now) moved
+  254 skins out of one tanner's in ~7100 ticks where 0 moved before; the
+  slowdown itself was not measured.
+
 - 2026-12-08 (run 79) DF marks items dumped at a garbage dump forbidden by
   itself ("Dumped items are automatically marked as forbidden"), so
   df-ai's daily unforbid at the dump's foot is what makes dumped corpses
