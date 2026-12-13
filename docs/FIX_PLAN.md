@@ -724,6 +724,19 @@ probe that shows it, and what "fixed" looks like.
   9cb4d819 (dll-keep/r158), NOT swapped (window after ~04:17). Probe: empty
   pots on 14920 29 -> falling, pots in 21038 0 -> rising, then drink
   containers on 14920 rising; the 2nd storeroom ready.
+  Run 159 (246-75820, ~97000 ticks later): tavern 14920 empty pots 31 ->
+  30 (29 unclaimed), full drink containers 1 barrel + 3 pots (65 units),
+  storeroom 21038 39 barrels, 0 pots, 5 of 45 tiles free; the 2nd storeroom
+  21044 is DONE (45 tiles, BARREL+FOOD_STORAGE, 39 free, 2 pots + 1 barrel
+  arrived unlinked, 2 more barrel hauls posted). Cause: link_barrel_clutter
+  counted 14920 as "linked" to 21038 although 21038 was nearly full (other
+  barrels fill its last tiles), so the empty 21044 never got a link. Changed
+  (C++): a link counts only while its target has 3+ free tiles; otherwise
+  the next storeroom with room gets an extra link (pile_free_tiles helper);
+  built md5 d8af4c8a (dll-keep/r159, carries r158), NOT swapped (window
+  after ~04:17). Live, same rule by hand: 21044 takes from 14920 since
+  246-81215. Probe: empty pots on 14920 30 -> falling and pots in 21044
+  2 -> rising over ~100000 ticks; then full drink containers on 14920 up.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;

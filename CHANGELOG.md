@@ -1,5 +1,7 @@
 # Unreleased
 
+- A booze stockpile linked to a full storeroom now also gets a link to the next storeroom with room, so its empty barrels and pots keep leaving.
+
 - Empty large pots are now cleared off tavern booze stockpiles the same way as empty barrels: the empty-barrel storeroom takes empty pots too, and df-ai counts them when it decides a storeroom is needed. Before, once the barrels had gone, 29 empty pots filled a tavern's 5-tile booze pile.
 
 - The standing work orders' "only with N bars/logs/stone" checks no longer count items built into walls, floors and pillars: those items are kept forbidden (and df-ai's yearly unforbid leaves them so). Before, one steel bar built into a pillar let the steel armour and weapon orders post forge jobs every day that were all cancelled with "Needs steel bars".

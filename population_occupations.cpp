@@ -610,6 +610,20 @@ static bool pile_takes(df::building_stockpilest *sp, int ft)
     return sp && ft >= 0 && sp->settings.flags.bits.furniture && size_t(ft) < sp->settings.furniture.type.size() && sp->settings.furniture.type[ft];
 }
 
+// unoccupied tiles of a stockpile (no item on them)
+static int pile_free_tiles(df::building_stockpilest *sp)
+{
+    int space = 0;
+    for (int16_t x = sp->x1; x <= sp->x2; x++)
+        for (int16_t y = sp->y1; y <= sp->y2; y++)
+        {
+            auto occ = Maps::getTileOccupancy(df::coord(x, y, sp->z));
+            if (occ && !occ->bits.item && Buildings::containsTile(sp, df::coord2d(x, y)))
+                space++;
+        }
+    return space;
+}
+
 template<typename F>
 static void each_food_container(F f)
 {
@@ -641,10 +655,14 @@ static int link_barrel_clutter(AI & ai, color_ostream & out)
         auto food = virtual_cast<df::building_stockpilest>(df::building::find(c.first.first));
         if (!food)
             continue;
+        // A link only counts while its target still has room: run 159 found
+        // the tavern pile linked to a storeroom with 5 free tiles that other
+        // barrels were filling, so 29 empty pots sat there ~100000 ticks
+        // (0 moved) while a second, empty storeroom had no link at all.
         bool linked = false;
         for (auto to : food->links.give_to_pile)
         {
-            if (pile_takes(to, ft))
+            if (pile_takes(to, ft) && pile_free_tiles(to) >= 3)
                 linked = true;
         }
         if (linked)
@@ -670,16 +688,14 @@ static int link_barrel_clutter(AI & ai, color_ostream & out)
                 if (from == sp)
                     loop = true; // DF refuses two piles feeding each other
             }
+            for (auto to : food->links.give_to_pile)
+            {
+                if (to == sp)
+                    loop = true; // already linked (and full, see above)
+            }
             if (loop)
                 continue;
-            int space = 0;
-            for (int16_t x = sp->x1; x <= sp->x2; x++)
-                for (int16_t y = sp->y1; y <= sp->y2; y++)
-                {
-                    auto occ = Maps::getTileOccupancy(df::coord(x, y, sp->z));
-                    if (occ && !occ->bits.item && Buildings::containsTile(sp, df::coord2d(x, y)))
-                        space++;
-                }
+            int space = pile_free_tiles(sp);
             if (space < std::min(c.second, 10))
                 continue;
             int32_t d = std::abs(sp->centerx - food->centerx) + std::abs(sp->centery - food->centery) + 10 * std::abs(sp->z - food->z);
@@ -734,13 +750,7 @@ static void barrel_overflow(AI & ai, color_ostream & out)
         auto sp = virtual_cast<df::building_stockpilest>(bld);
         if (!pile_takes(sp, int(furniture_type::BARREL)) && !pile_takes(sp, int(furniture_type::FOOD_STORAGE)))
             continue;
-        for (int16_t x = sp->x1; x <= sp->x2; x++)
-            for (int16_t y = sp->y1; y <= sp->y2; y++)
-            {
-                auto occ = Maps::getTileOccupancy(df::coord(x, y, sp->z));
-                if (occ && !occ->bits.item && Buildings::containsTile(sp, df::coord2d(x, y)))
-                    space++;
-            }
+        space += pile_free_tiles(sp);
     }
     if (space >= loose)
         return;
