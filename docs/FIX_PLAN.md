@@ -7,18 +7,37 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-40. **~1000 cloth bolts sit on 5 workshops, unhauled (run 165, system not
-   doing its job? or DF hauling).** Chantedink 248-1769: 826 bolts on the
-   two dyer's workshops (13445 @31,45,170: 488; 14644 @35,45,170: 338) and
-   171 undyed whole bolts on three looms (14730 @19,55,166: 83; 13339: 78;
-   14612: 10), while 21 cloth piles show 95 free tiles and 27 cloth
-   StoreItemInBin jobs exist (12 worked, 15 idle). 2317 cloth on the map in
-   all. Next: per workshop, list the items' state (in_job, forbid, dyed or
-   not, a StoreItem job pointing at it) and which piles' settings take
-   them (dyed vs undyed, material); check whether the free pile tiles are
-   reachable and whether bins are short. Probe: bolts held by workshops
-   (scratch r165e.lua), weekly. A cluttered workshop also slows its own
-   jobs.
+40. **~13800 products sit inside 29 workshops, never hauled out (run 166:
+   fort-wide, not only cloth; cause unknown).** Run 166 (248-122k..140k):
+   every workshop's `contained_items` with use_mode 0 and not in_job:
+   13756 items in 29 workshops (tanner's 14624: 3121 tanned skins;
+   butcher's 14559/14630/14445/12868: 1116/1392/907/556 corpse pieces and
+   fat; craftsdwarf's 13064/14674/14469/14682: 817/949/503/411; querns
+   ~300 each; dyers 449/312 dyed bolts; looms 83/77/20 undyed). By type:
+   CORPSEPIECE 3413, SKIN_TANNED 3151, AMMO 1436, GLOB 1172, BAG 988, CLOTH
+   942, SEEDS 752, crafts ~1300. Ruled out for cloth: pile settings (all
+   21 cloth piles take every material, dyed+undyed, all colours), links-only
+   (`stockpile_flag.use_links_only` false on all), reach (piles and shops in
+   walk group 1), permitted workers (0 on every workshop), idle haulers (24-113
+   citizens with no job). DF DOES post the hauls: 5-9 StoreItemInBin jobs
+   from these shops (to workshop piles 13343/13347, whose single bins hold
+   ~330 bolts each, and to main pile 13743) in 7 samples over ~2500 ticks,
+   every one with NO worker, re-posted and dropped; held counts unchanged
+   for ~128000 ticks (loom 13339 83 -> 83). Same shape as run 102's
+   workerless StoreSquadEquipmentItem jobs. Hand test (left in place, live):
+   main cloth pile 13743 (14 tiles, 13 free, 1 empty bin) set to take from
+   dyer's 13445 at 248-131174: StoreItemInBin jobs to it appeared, 0 worked,
+   0 bolts moved in 9500 ticks. Next: (1) is it bins? compare a pile with
+   max_bins 0 (the showcase pile of a kind) vs bin piles: do StoreItemInStockpile
+   jobs (no bin) get workers where StoreItemInBin don't? Test: set 13743's
+   max_bins 0 for a few thousand ticks and count bolts arriving; (2) read
+   one idle job's flags (`j.flags`, `j.items[*].role`, the bin's in_job /
+   `item.flags`), whether the bin is already in another job; (3) research
+   DF 53 "store item in bin" never taken. If bins are the lever, df-ai's
+   stockpile_containers (population.cpp, bins on every non-first pile) is
+   the suspect system. Probes: scratch r166g.lua (held by type), r166e.lua
+   (haul jobs from/to, worked/idle), r166f.lua (bins + held cloth). Was:
+   ~1000 cloth bolts on 5 workshops (run 165).
 
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
