@@ -38,6 +38,44 @@ probe that shows it, and what "fixed" looks like.
    the suspect system. Probes: scratch r166g.lua (held by type), r166e.lua
    (haul jobs from/to, worked/idle), r166f.lua (bins + held cloth). Was:
    ~1000 cloth bolts on 5 workshops (run 165).
+   Run 167 (248-245k..249k): NOT a DF stall, the haulers are saturated.
+   Run 166's "24-113 idle haulers" counted soldiers: adults 188 = 27
+   civilians + 126 off-duty soldiers + 35 on-duty (on-duty soldiers never
+   haul); only 3 civilians and 8 off-duty soldiers had no job. Working:
+   37 of 37 DumpItem jobs (rotten plants 24, animal corpses/pieces 13; 195
+   more dump-marked items waiting: 92 corpses, 31 plants, 31 pieces), ~38
+   on Store* jobs. Waiting with no worker: StoreItemInBin 56 from shops +
+   61 others, StoreItemInBag 25, StoreItemInStockpile 24. Every adult has
+   every HAUL_* labor. 1 wheelbarrow, 0 of 362 piles use one. So the item
+   is haul DEMAND vs SUPPLY: candidates (a) surplus production nobody
+   uses (3121 tanned skins, ~4000 butcher pieces/fat: which Stocks paths
+   order tanning/rendering?), (b) harvested plants rotting before hauling
+   (24 rotten-plant dumps at farm levels z165-170), (c) haul supply: full
+   militia leaves 27 civilians. Next: count where held items came from
+   (newest item ids per shop vs item_next_id = still being produced?) and
+   which df-ai orders feed the tanner/butchers (df-ai.log add_manager_order
+   Tan/Butcher per game month). Probes: scratch r167j.lua (haul jobs
+   worked/idle by source), r167d.lua (who hauls), r167u.lua (dump jobs).
+
+41. (watch) **The swap's own quicksave crashed DF on every load again, now
+   on DFHack 53.17-r2rc1 (run 167).** 10:22 swap (r167 build md5 88d99558):
+   swap-plugin's quicksave "autosave 1" (128 files, whole) crashed DF twice
+   ~25 s into loading (crash_2026-12-13-10-23-48 / 10-24-51: SIGABRT,
+   MSVCP140 std::_Xlength_error <- DF+0x71F41 <- DF+0x1105F9D <- DF+0x7A4B9F
+   <- DF+0x7D690A <- dfhack (getTexposByHandle+0xCA2, nearest export) <-
+   overlay_plug+0x1B7EE render; no df-ai frame). The supervisor's load-crash
+   fallback (run 128) worked: it loaded autosave 3 (10:16 quicksave) at
+   10:26 with the NEW dll, which runs fine, so the plugin is not the cause.
+   Lost ~8000 ticks (248-266344 -> 258434) and ~4 min of stream. Same
+   shape as 2026-12-10 23:12 (also a swap quicksave, DF+0x7D690A under
+   overlay render, then on r1); RESEARCH/remote-host said r2rc1's #6045 fix
+   might end it: it did not. 2 of ~8 swap saves so far, 0 known periodic
+   saves (but those are rarely loaded). Ideas, none tested: the swap stops
+   DF ~15 s after the save settles - something written later (art images,
+   region snapshot)? Compare the crashing save's files with the next good
+   one (sizes per file) on the next repeat; try disabling the overlay
+   plugin's render during load. Keep watching; report to DFHack only with
+   the owner's OK (never post ourselves).
 
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
@@ -697,6 +735,11 @@ probe that shows it, and what "fixed" looks like.
   "add_manager_order(N) Dye cloth" lines per game month ~6 -> <= 1 and
   "trimmed ... undyed cloth" ~10 -> ~0; open DyeCloth orders 16 -> a few
   (scratch r165c.lua). The 1000 bolts on workshops are Open 40.
+  Run 167: SWAPPED 10:22 (rebuilt HEAD md5 88d99558, dll-keep/r167, with
+  runs 163/164); the swap save crashed on load, the game came back on
+  autosave 3 at 248-258434 with this dll (FIX_PLAN 41). Before-numbers at
+  248-245k: 16 open DyeCloth orders, 31 left, 11 active; df-ai.log line
+  3481332 = the load. Judge from 248-08-22 on.
 
 - **Farm plots took a crop with 0 seeds when their tiles held last
   season's plants (run 164, from item 15; C++ built md5 ee583114
@@ -722,6 +765,8 @@ probe that shows it, and what "fixed" looks like.
   gamelog lines after "Harvest Fest! is over" (winter: little planted),
   vs 40 after Spring Break 247. Spring Break 248 starts Hematite 1 (248
   tick ~100800) and ends ~134400; compare there.
+  Run 167: SWAPPED 10:22 (md5 88d99558). Spring Break 248 ended under the
+  old plugin; the next holiday end is the probe (Harvest Fest 248 end).
 
 - **23 owned bedrooms with no bed, no zone and no furnish task; every load
   asked the empty plan for 191 bedrooms (run 163, system not doing its job,
@@ -747,6 +792,13 @@ probe that shows it, and what "fixed" looks like.
   115 -> ~138 and adults without one 85 -> ~62 (scratch r163b/r163z.lua,
   plan rooms r163q.py). The remaining ~62 (mostly soldiers) are a plan
   capacity question, not this bug.
+  Run 167: SWAPPED 10:22 (md5 88d99558), load at df-ai.log line 3481332
+  (248-08-20). "can't getbedroom" at the load tick 191 -> 54 (now logged
+  after the plan load, as intended). Within ~5000 ticks: Bedroom zones
+  117 -> 122 (assigned 115 -> 120), built beds 306 -> 321, adults without
+  a bedroom zone 81 -> 75 (pop 181 active: captains off-map after the
+  load). No "refurnish" line yet (startup's getbedroom re-queued them
+  first). Re-probe r163b/r163z.lua next run for ~62 without.
 
 - **One steel bar woke all ten steel gear orders: full-kit gate (run 161,
   system not doing its job, Lua DEPLOYED).** Gamelog (last 6 MB, 74823
