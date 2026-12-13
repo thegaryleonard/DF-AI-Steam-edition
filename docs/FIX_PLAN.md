@@ -713,6 +713,24 @@ probe that shows it, and what "fixed" looks like.
   logs" after gamelog byte 1621625070 ~0 over a game season, and the five
   orders active again once 50+ usable logs exist (saplings grow back).
   The threshold 50 copies the owner's; lower it if the owner wants.
+  Run 152 (244-~55000, 23338 gamelog lines after byte 1621625070):
+  "Make charcoal: Needs logs" 40 -> 0, all five Daily orders inactive on
+  the gate. Left: "Make ash: Needs logs" 11 and "Make wooden bin" 9, both
+  from df-ai's OWN one-time orders (#11596 ash 5 left, active, no
+  condition; #11603 bins 6, held at AtLeast 93 WOOD). Cause:
+  Stocks::hold_input_orders counted inputs "free OR in a job" as its
+  release budget, and released an order for any budget > 0: the fort's
+  only log in reach sat in #11596's own ash job, so the 5-left order was
+  released and DF posted its other jobs (df-ai.log: ~100 "released" vs
+  ~850 "held" log lines in 400k, one release per pass). Changed
+  (stocks_forge.cpp): the budget counts FREE inputs only, and a released
+  order bigger than the budget is cut to it ("stocks: trimmed order(s)
+  that need <x> to the N free in reach: #id a -> b"). Built md5 f9a513f6
+  (dll-keep/r152b), NOT swapped (window ~22:16). Live replica by hand:
+  #11596 5 -> 1 (its running job's log) at 244-70984, gamelog byte
+  1623646523. Probe: "Make ash|wooden bin: Needs logs" after that byte
+  ~0; after the swap, the trimmed line when logs trickle in, no
+  "Needs logs" cancels.
 
 - **Ore reaction orders outlived their boulders (run 149, system not doing
   its job: Stocks may_forge_bars; C++ built md5 4344025d (dll-keep/r149,
@@ -743,6 +761,16 @@ probe that shows it, and what "fixed" looks like.
   Run 151 (243-338084): 0 "tin-bearing" and 0 "melt-designated" in the
   30432 gamelog lines after byte 1619071930: both hand trims hold. The C++
   trims still wait for the swap (window ~16:10).
+  Run 152: SWAPPED at 16:16 (rebuilt md5 75ad044e, dll-keep/r152, runs
+  148+149), laptop md5 matches, Planning complete 8, clock 244-55357 ->
+  67919 -> 70984, no crashlog; caged/pitted goblins only on the map. 0
+  "tin-bearing" / "melt-designated" in 23338 gamelog lines after byte
+  1621625070. The new code acted at once: "trimmed melt orders to the 12
+  melt-designated item(s) in reach: #11639 14 -> 12" (244-02-27). Ash
+  #11596 (hand-cut to 1) finished and left the list; 1 ash cancel in the
+  next 22 gamelog lines (a job posted before the cut).
+  Done once a season passes with 0 of both and the trimmed
+  lines appear only when items vanish.
 
 - **Melt orders outlived the items they were for (run 148, system not doing
   its job: Stocks queue_use goblinite; C++ built md5 324f576a

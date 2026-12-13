@@ -778,7 +778,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     uint16_t fg = ai.plan.fort_group();
     for (auto & h : input_holds())
     {
-        int32_t total = 0, usable = 0;
+        int32_t total = 0, usable = 0, free_usable = 0;
         auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
             h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
             h.item_type == item_type::BARREL ? items_other_id::BARREL : items_other_id::BAR;
@@ -800,9 +800,14 @@ void Stocks::hold_input_orders(color_ostream & out)
                 continue;
             if (!h.count_all)
                 total++;
-            if ((is_item_free(i) || i->flags.bits.in_job) &&
+            bool free_i = is_item_free(i);
+            if ((free_i || i->flags.bits.in_job) &&
                 (!fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg))
+            {
                 usable++;
+                if (free_i)
+                    free_usable++;
+            }
         }
         auto is_hold = [&h](df::manager_order_condition_item *c) -> bool
         {
@@ -810,8 +815,16 @@ void Stocks::hold_input_orders(color_ostream & out)
                 c->mat_type == h.mat_type && c->mat_index == -1 && c->reaction_id == -1;
         };
         int32_t held = 0, released = 0;
-        // inputs left for orders further down the list (oldest first)
-        int32_t budget = usable;
+        std::ostringstream trimmed;
+        // inputs left for orders further down the list (oldest first). Only
+        // FREE inputs can start a new job: an input already in a job (the
+        // ash order's own job holding the fort's last log) was counted
+        // here too, so a 5-left order was released for that one log and DF
+        // posted its other jobs, which cancelled "Needs logs" (Onshenlikot
+        // 244: one-time ash #11596, 5 left, 1 log in reach and in its job;
+        // 11 "Make ash: Needs logs" + 9 "Make wooden bin" in 23000
+        // gamelog lines).
+        int32_t budget = free_usable;
         for (auto mo : world->manager_orders.all)
         {
             if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
@@ -835,6 +848,14 @@ void Stocks::hold_input_orders(color_ostream & out)
             if (needs && budget > 0)
             {
                 release = true;
+                // an order larger than the inputs in reach is cut to them,
+                // so it posts no job that can only cancel; Stocks places a
+                // new order when more inputs (and the need) come back
+                if (int32_t(mo->amount_left) > budget)
+                {
+                    trimmed << " #" << mo->id << " " << mo->amount_left << " -> " << budget;
+                    mo->amount_left = budget;
+                }
                 budget -= std::max(int32_t(1), int32_t(mo->amount_left));
             }
             if (release)
@@ -891,6 +912,8 @@ void Stocks::hold_input_orders(color_ostream & out)
             ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: none in reach (%d on the map)", held, h.what, total));
         if (released)
             ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need %s: %d in reach again", released, h.what, usable));
+        if (!trimmed.str().empty())
+            ai.debug(out, stl_sprintf("stocks: trimmed order(s) that need %s to the %d free in reach:%s", h.what, free_usable, trimmed.str().c_str()));
     }
 
     hold_bar_orders(out, fg);
