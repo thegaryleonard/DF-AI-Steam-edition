@@ -651,6 +651,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **One steel bar woke all ten steel gear orders: full-kit gate (run 161,
+  system not doing its job, Lua DEPLOYED).** Gamelog (last 6 MB, 74823
+  lines): ~190 "Forge steel X: Needs N steel bars" cancels, ~170 of them in
+  one spring burst (lines 22500-30000) and 0 in the ~37000 lines since;
+  11 steel items were made over the same stretch (2 armor, 2 pants, 2
+  shields, 2 shoes, 3 weapons). The owner's ten keep-10 steel gear orders each
+  gated on their OWN bars (AtLeast 1-3 steel bars), and DF checks every
+  Daily order's gate on its own, so each fresh bar or two activated all ten
+  at once and every forge but the first cancelled until the next day's
+  check. Wiki "Work orders" (Make Full Suits of Armor): gate on a full kit
+  to avoid the spam. Changed: standing-orders.json entries carry
+  `bar_need` (bars per item); gen_standing_orders.py sets every gear
+  order's bar gate to the metal's kit sum (steel 14) and raises any
+  producer's cap of that metal to the kit (steel making AtMost 10 -> 14, or
+  it would stop below the gate for good). Deployed 246-d258: 11 orders
+  re-imported (#12167-#12177), drift 0. Steel bars now 0 free (1 built in,
+  forbidden); steel making waits on its coal gate. Probe: "Needs N steel
+  bars" cancels after gamelog byte 1640114145 ~0, and when the kit gate
+  next passes, items made vs cancels in that burst (was ~11 items to ~190
+  cancels). If steel never reaches 14 because something else eats it, list
+  what new steel items became (r161i-style probe).
+
 - **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
   (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
   take care of itself"; run 153, Lua DEPLOYED + C++ built md5 a1d419e6

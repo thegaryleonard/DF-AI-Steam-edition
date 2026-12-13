@@ -1584,6 +1584,7 @@
  },
  {
   "name": "steel breastplates",
+  "bar_need": 3,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1610,6 +1611,7 @@
  },
  {
   "name": "steel mail shirts",
+  "bar_need": 2,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1636,6 +1638,7 @@
  },
  {
   "name": "steel helms",
+  "bar_need": 1,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1662,6 +1665,7 @@
  },
  {
   "name": "steel gauntlets",
+  "bar_need": 1,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1688,6 +1692,7 @@
  },
  {
   "name": "steel greaves",
+  "bar_need": 2,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1714,6 +1719,7 @@
  },
  {
   "name": "steel leggings",
+  "bar_need": 1,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1740,6 +1746,7 @@
  },
  {
   "name": "steel boots",
+  "bar_need": 1,
   "order": {
    "amount_total": 10,
    "frequency": "Daily",
@@ -1766,6 +1773,7 @@
  },
  {
   "name": "steel shields",
+  "bar_need": 1,
   "order": {
    "job": "MakeShield",
    "item_subtype": "ITEM_SHIELD_SHIELD",
@@ -1792,6 +1800,7 @@
  },
  {
   "name": "steel spears",
+  "bar_need": 1,
   "order": {
    "job": "MakeWeapon",
    "item_subtype": "ITEM_WEAPON_SPEAR",
@@ -1818,6 +1827,7 @@
  },
  {
   "name": "steel war hammers",
+  "bar_need": 1,
   "order": {
    "job": "MakeWeapon",
    "item_subtype": "ITEM_WEAPON_HAMMER_WAR",

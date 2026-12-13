@@ -16,6 +16,34 @@ for e in lib:
     o = e['order']
     assert o.get('frequency') == 'Daily', e['name']
     assert o.get('item_conditions'), e['name'] + ': a standing order needs a stock condition'
+# Full-kit bar gates (wiki "Work orders", Make Full Suits of Armor: "adjust the
+# trigger amount to at least cover a full kit; this will avoid cancellation
+# spam"). DF checks each Daily order's gate on its own, so with per-item gates
+# one fresh steel bar activated all ten gear orders at once and ~170 forge
+# jobs cancelled "Needs N steel bars" (run 161). An entry's `bar_need` is the
+# bars ONE item takes; every gear order of that metal gates on the sum.
+kit = {}
+for e in lib:
+    if 'bar_need' in e:
+        kit[e['order']['material']] = kit.get(e['order']['material'], 0) + e['bar_need']
+for e in lib:
+    if 'bar_need' not in e:
+        continue
+    gates = [c for c in e['order']['item_conditions']
+             if c.get('item_type') == 'BAR' and c.get('condition') == 'AtLeast'
+             and c.get('material') == e['order']['material']]
+    assert len(gates) == 1, e['name'] + ': bar_need needs exactly one AtLeast BAR gate of its metal'
+    gates[0]['value'] = kit[e['order']['material']]
+# A producer capped below the kit (steel making "AtMost 10 steel bars") would
+# stop before the gear orders' kit gate ever passes: raise such caps to the kit.
+for e in lib:
+    if 'bar_need' in e:
+        continue
+    for c in e['order']['item_conditions']:
+        if (c.get('item_type') == 'BAR' and c.get('condition') in ('AtMost', 'LessThan')
+                and c.get('material') in kit):
+            need = kit[c['material']] + (1 if c['condition'] == 'LessThan' else 0)
+            c['value'] = max(c['value'], need)
 body = json.dumps(lib, separators=(',', ':'))
 assert ']==]' not in body
 lua_path = SUP / 'scripts' / 'dfai-standing-orders.lua'

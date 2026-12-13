@@ -1,4 +1,8 @@
 # Unreleased
+- The steel armour and weapon standing orders now wait for a full kit of
+  steel (14 bars) instead of each waking on 1-3 bars, so one new bar no
+  longer sends ten forge jobs that all but one cancel; steel making now
+  runs up to that kit.
 
 - A booze stockpile linked to a full storeroom now also gets a link to the next storeroom with room, so its empty barrels and pots keep leaving.
 

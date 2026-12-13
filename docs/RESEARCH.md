@@ -215,3 +215,10 @@ facts.
   https://dwarffortresswiki.org/index.php/Large_pot - verified on our fort: partly
   (run 160: piles with FOOD_STORAGE on do hold pots; a take-from link moved 2
   barrels and 0 pots in ~112000 ticks with 183/184 citizens on Haul Item).
+- 2026-12-13 (run 161) Several keep-N forge orders that each gate on their
+  own bar need (AtLeast 1-3 steel bars) all activate on the same bars, since
+  DF checks every order's conditions separately; the wiki's armour-suit recipe
+  says to gate on a full kit's worth of bars "to avoid cancellation spam".
+  https://dwarffortresswiki.org/index.php/Work_orders (Make Full Suits of
+  Armor). Verified on our fort: the cause yes (~190 steel forge cancels for 11
+  items in one spring); the kit gate's effect waits (FIX_PLAN Waiting).
