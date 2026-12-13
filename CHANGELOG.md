@@ -1,4 +1,8 @@
 # Unreleased
+- Owned bedrooms whose bed was never rebuilt (no furniture task left) get
+  furnished again, and df-ai now loads its plan before it looks up each
+  citizen's bedroom on load (it used to log "can't getbedroom" for every
+  citizen at every load).
 - The steel armour and weapon standing orders now wait for a full kit of
   steel (14 bars) instead of each waking on 1-3 bars, so one new bar no
   longer sends ten forge jobs that all but one cancel; steel making now

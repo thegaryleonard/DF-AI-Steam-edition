@@ -120,13 +120,18 @@ command_result AI::startup(color_ostream & out)
     }
     if (res == CR_OK)
         res = pop.startup(out);
+    if (res == CR_OK)
+        res = plan.startup(out);
+    // After the plan is loaded: filling the citizen list calls new_citizen
+    // for everyone, which looks up their bedroom and dining seat in the plan.
+    // Run before plan.startup it found an empty plan and logged "AI can't
+    // getbedroom" for every citizen on each load (191 at once at Chantedink,
+    // ralph run 163), and nobody was asked again once the plan was there.
     if (res == CR_OK && config.manage_labors == "game")
     {
         pop.update_citizenlist(out); // fills the citizen list
         pop.game_labors_startup(out);
     }
-    if (res == CR_OK)
-        res = plan.startup(out);
     if (res == CR_OK)
         res = stocks.startup(out);
     if (res == CR_OK)

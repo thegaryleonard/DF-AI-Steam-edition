@@ -540,6 +540,9 @@ probe that shows it, and what "fixed" looks like.
    a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
    assigned grazers per Pen zone (livestock.md), dfai-pastures status.
    Fixed: no tame HUNGER deaths in a year.
+   Run 163: 0 tame HUNGER deaths among the newest ~600 incidents
+   (246-102k..247-161k); the tame deaths there are old age and goblin raids
+   on the surface pasture (44-50,33-41,175). Close if 247 ends the same.
 14. **Nest boxes and hives in df-ai's rooms vanish (run 23, cause unknown).**
    df-ai.log 180: 10 "fix furniture nest_box" + 5 "fix furniture hive" (the
    furniture's building id no longer exists), each re-furnished at once;
@@ -651,6 +654,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **23 owned bedrooms with no bed, no zone and no furnish task; every load
+  asked the empty plan for 191 bedrooms (run 163, system not doing its job,
+  C++ built md5 51dbeed3 (dll-keep/r163), NOT swapped: window after ~10:19).**
+  df-ai.log: "[ERROR] AI can't getbedroom" 191 at ONE tick (247-02-13:0774,
+  the 04:19 swap's load; same burst at every load: 241, 242, 244, 245) plus
+  "no free barracks" 101: AI::startup ran pop.update_citizenlist (game
+  labors) BEFORE plan.startup, so Plan::new_citizen looked every citizen up
+  in an empty plan. Live (247-161k): 101 adult citizens own a Bedroom zone,
+  85 don't (66 soldiers, 19 civilians). Copied autosave-3 plan: 132 bedrooms,
+  all finished and owned; 23 of them (owners all living citizens, e.g. unit
+  17421, 13397, 10568) have bed bld_id -1, zone_id -1 and NO furnish task,
+  while 32 free beds sit in stock and a keep-10 bed order exists. checkroom
+  only re-queued furniture whose building vanished (bld_id set), so a room
+  left with bld_id -1 and no task stays bare forever. Changed: ai.cpp fills
+  the citizen list after plan.startup (getbedroom then finds each owner's
+  room and furnish_room re-queues it); plan_task.cpp checkroom re-queues any
+  non-ignored furniture of an OWNED bedroom/nobleroom with bld_id -1 and no
+  furnish task (log "refurnish N missing piece(s) ... in bedroom (owned by
+  ...)"); unowned (freed) bedrooms stay bare as before. Probe after the
+  swap: "can't getbedroom" at the load tick ~62 (the citizens the plan has
+  no room for) not 191; refurnish lines; then Bedroom zones assigned
+  115 -> ~138 and adults without one 85 -> ~62 (scratch r163b/r163z.lua,
+  plan rooms r163q.py). The remaining ~62 (mostly soldiers) are a plan
+  capacity question, not this bug.
+
 - **One steel bar woke all ten steel gear orders: full-kit gate (run 161,
   system not doing its job, Lua DEPLOYED).** Gamelog (last 6 MB, 74823
   lines): ~190 "Forge steel X: Needs N steel bars" cancels, ~170 of them in
@@ -677,6 +705,9 @@ probe that shows it, and what "fixed" looks like.
   steel making read inactive, steel 0 free (1 built in, still forbidden
   after the 247 new year), iron 16 free, pig iron 6. The burst comparison
   waits for 14 steel bars.
+  Run 163 (247-161189): still 0 steel cancels in 54634 gamelog lines after
+  byte 1640114145; top cancels now pig tail seeds 50 (one burst right after
+  Spring Break ended, item 15) and auto_loom yarn 46.
 
 - **Empty barrels clog a tavern's booze pile: an empty-barrel storeroom
   (was Open 38; owner Q15 "make a stockpile for empty barrels and it will
@@ -786,6 +817,11 @@ probe that shows it, and what "fixed" looks like.
   SWAPPED 04:19 (md5 71e29751, dll-keep/r162,
   Planning complete 8, clock moving). Probe next: pots on 14920 24 -> falling
   and full drink containers there rising.
+  Run 163 (247-161189): pots keep leaving: tavern pile 14920 24 -> 18 empty
+  pots (+2 full pots, 6 empty barrels, 0 free tiles), storeroom 21044 6 -> 12
+  pots and 13 -> 21 barrels (12 free tiles), 21038 39 barrels (6 free).
+  RALPH Q17 dropped ((c): the link does it). Next: full drink containers on
+  14920 rising once the empties are under ~5.
 
 - **A siege got no civilian alert and no battle stations because migrants
   were still settling in (run 146, fort-killing, system not doing its job;

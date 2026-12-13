@@ -615,11 +615,24 @@ void Plan::checkroom(color_ostream & out, room *r)
     if (r->status == room_status::dug || r->status == room_status::finished)
     {
         // tantrumed furniture
+        // An owned bedroom whose furniture has no building and no furnish
+        // task is never furnished again: Chantedink had 23 finished, owned
+        // bedrooms with no bed, no zone and no task (ralph run 163) while 32
+        // beds sat in stock, so their owners slept without a room. Freed
+        // (unowned) bedrooms stay bare on purpose until someone gets them.
+        bool owned_room = (r->type == room_type::bedroom || r->type == room_type::nobleroom) && r->owner != -1;
+        int32_t requeued = 0;
         for (auto it = r->layout.begin(); it != r->layout.end(); it++)
         {
             furniture *f = *it;
             if (f->ignore)
                 continue;
+            if (owned_room && f->bld_id == -1 && f->type != layout_type::none && f->construction == construction_type::NONE &&
+                !std::any_of(tasks_furniture.begin(), tasks_furniture.end(), [r, f](task *t) -> bool { return t->type == task_type::furnish && t->r == r && t->f == f; }))
+            {
+                add_task(task_type::furnish, r, f);
+                requeued++;
+            }
             // a well that was never built (its cistern was dry when the room
             // was furnished) gets built once there is water: the furnish task
             // waits for it (add_task keeps one per well)
@@ -644,6 +657,10 @@ void Plan::checkroom(color_ostream & out, room *r)
                 std::ostringstream discard;
                 try_furnish_construction(out, f->construction, t, discard);
             }
+        }
+        if (requeued)
+        {
+            ai.debug(out, stl_sprintf("refurnish %d missing piece(s) of furniture with no furnish task in ", requeued) + AI::describe_room(r));
         }
         // tantrumed building
         if (r->bld_id != -1 && !r->dfbuilding())
