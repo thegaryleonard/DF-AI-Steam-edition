@@ -7,6 +7,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+40. **~1000 cloth bolts sit on 5 workshops, unhauled (run 165, system not
+   doing its job? or DF hauling).** Chantedink 248-1769: 826 bolts on the
+   two dyer's workshops (13445 @31,45,170: 488; 14644 @35,45,170: 338) and
+   171 undyed whole bolts on three looms (14730 @19,55,166: 83; 13339: 78;
+   14612: 10), while 21 cloth piles show 95 free tiles and 27 cloth
+   StoreItemInBin jobs exist (12 worked, 15 idle). 2317 cloth on the map in
+   all. Next: per workshop, list the items' state (in_job, forbid, dyed or
+   not, a StoreItem job pointing at it) and which piles' settings take
+   them (dyed vs undyed, material); check whether the free pile tiles are
+   reachable and whether bins are short. Probe: bolts held by workshops
+   (scratch r165e.lua), weekly. A cluttered workshop also slows its own
+   jobs.
+
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
    #9829 and steel #9830 (Daily) inactive, 0 jobs; gamelog "Make pig iron
@@ -536,13 +549,6 @@ probe that shows it, and what "fixed" looks like.
    queue_need_forge counts free bars minus 4 x open same-metal orders, so
    likely bars taken by other orders before the forge got them; not fixed.
    The lashed-case cancels (68) were dfai-instruments (see Waiting).
-13. **Livestock starving (run 16).** Year 174 at Chantedink: a yak cow and
-   a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
-   assigned grazers per Pen zone (livestock.md), dfai-pastures status.
-   Fixed: no tame HUNGER deaths in a year.
-   Run 163: 0 tame HUNGER deaths among the newest ~600 incidents
-   (246-102k..247-161k); the tame deaths there are old age and goblin raids
-   on the surface pasture (44-50,33-41,175). Close if 247 ends the same.
 14. **Nest boxes and hives in df-ai's rooms vanish (run 23, cause unknown).**
    df-ai.log 180: 10 "fix furniture nest_box" + 5 "fix furniture hive" (the
    furniture's building id no longer exists), each re-furnished at once;
@@ -654,6 +660,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Dye cloth orders placed daily and trimmed the same day (run 165,
+  system conflict inside Stocks; C++ built md5 20d4ff64 (dll-keep/r165,
+  carries r163/r164), NOT swapped: window after ~10:19).** df-ai.log
+  247-03..248-01: 59 "add_manager_order Dye cloth" (5-10 each), 95
+  "trimmed order(s) that need undyed cloth" (5 -> 1 the same game day),
+  74 held / 73 released; live 16 open one-time DyeCloth orders, 27 left,
+  2 jobs, 0 worked. Two counts of the same thing: the surplus path
+  (WatchStock cloth_nodye 10, queue_use) counted every free undyed whole
+  bolt, 171 of them lying fresh on looms (DF never gives a bolt in a
+  building to another workshop's job), while hold_input_orders
+  (undyed_whole_bolt) counts only bolts not held by a building: 35 in bins,
+  5 in jobs. Changed: the cloth_nodye stock skips bolts held by a building
+  unless in a job (stocks_find.cpp), the same rule as the hold. Expected:
+  count ~40 -> wish (40-10)/4 = 7 < 27 queued, so no new order until the
+  open ones run down. Probe after the swap (from the second game day):
+  "add_manager_order(N) Dye cloth" lines per game month ~6 -> <= 1 and
+  "trimmed ... undyed cloth" ~10 -> ~0; open DyeCloth orders 16 -> a few
+  (scratch r165c.lua). The 1000 bolts on workshops are Open 40.
+
 - **Farm plots took a crop with 0 seeds when their tiles held last
   season's plants (run 164, from item 15; C++ built md5 ee583114
   (dll-keep/r164, carries r163), NOT swapped: window after ~10:19).**
@@ -674,6 +699,10 @@ probe that shows it, and what "fixed" looks like.
   after the next holiday end (Spring Break 248, ~40 before) and per 10000
   lines between; r164p.lua (scratch) per crop need_new vs free seeds. The
   Harvest Fest 247 end (old plugin) is the before-number.
+  Run 165: before-number taken: 0 "Plant seeds" cancels in the ~18800
+  gamelog lines after "Harvest Fest! is over" (winter: little planted),
+  vs 40 after Spring Break 247. Spring Break 248 starts Hematite 1 (248
+  tick ~100800) and ends ~134400; compare there.
 
 - **23 owned bedrooms with no bed, no zone and no furnish task; every load
   asked the empty plan for 191 bedrooms (run 163, system not doing its job,
@@ -1920,6 +1949,16 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Livestock starving (was Open 13, run 16) CONFIRMED run 165.** 0 tame
+  HUNGER deaths in all of 247 (tame deaths 247: old age 3, bleed 2,
+  suffocate 1, struck down 5; incidents by death_cause). Old notes:
+  a mule died of HUNGER (incident death_cause). Probe: grass tiles vs
+  assigned grazers per Pen zone (livestock.md), dfai-pastures status.
+  Fixed: no tame HUNGER deaths in a year.
+  Run 163: 0 tame HUNGER deaths among the newest ~600 incidents
+  (246-102k..247-161k); the tame deaths there are old age and goblin raids
+  on the surface pasture (44-50,33-41,175). Close if 247 ends the same.
 
 - **Order gates counted items built into walls (run 156, system not doing
   its job: DF's item conditions vs the owner's library gates; Lua DEPLOYED

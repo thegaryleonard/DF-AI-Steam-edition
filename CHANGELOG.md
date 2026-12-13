@@ -1,4 +1,7 @@
 # Unreleased
+- Dye cloth orders no longer pile up: df-ai stops counting fresh bolts still
+  lying on the looms as ready to dye, so it no longer places a new dye
+  order nearly every day that it then has to cut back.
 - Farm plots no longer take a crop with no seeds in stock just because
   their tiles still hold last season's plants: only seeds of the plot's own
   crop count as planted (fewer "Plant seeds: Needs ... seeds" cancels,

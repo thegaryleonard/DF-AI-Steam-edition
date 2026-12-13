@@ -324,6 +324,18 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
             {
                 return false;
             }
+            // A bolt lying in a building (fresh on a loom, in a citizen's
+            // chest) is not taken by another workshop's job: the same rule
+            // as the dye hold (stocks_forge.cpp undyed_whole_bolt). Counting
+            // them made this surplus path place a Dye cloth order of 5-10
+            // nearly every game day that the hold trimmed back to 1 the
+            // same day (Chantedink 247: 171 undyed bolts on looms, 35
+            // usable in bins; 16 open orders, 59 new orders and ~240
+            // hold/release/trim lines in 10 game months).
+            if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+            {
+                return false;
+            }
             for (auto imp : c->improvements)
             {
                 // Woven cloth carries a THREAD improvement of its own fibre
