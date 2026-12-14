@@ -693,6 +693,19 @@ probe that shows it, and what "fixed" looks like.
    StoreItemInBin/StoreItemInStockpile jobs whose destination lies outside
    the Safety burrow, release on lift.
 
+- **Descending invader fliers re-muster the army outside (run 185, found
+  after the r183 swap; C++, next swap >= 13:34).** Chantedink 253-09-13 and
+  09-18: battle stations "mustering at the gate while 2 / 7 invaders
+  approach" with only riderless giant cave swallows (and one caged-area
+  bushtit) left hostile; 18 squad MOVE orders back, 32-55 soldiers
+  outside. invader_flier_out_of_reach `continue`s before invaders_far, so
+  these swallows must have failed it: likely shootable (within 15) or
+  reachable once they sank to z181-187 near the edge on their way out.
+  Probe next time: `ai threats` + per-swallow military_target_reachable /
+  shootable while a muster is up. Fix idea (unproven): an invader flier
+  that is not over_fort_yard and not inside the defenses never counts as
+  invaders_far (it is leaving or circling, not approaching).
+
 ## Waiting to verify
 
 - **Riderless invader fliers over the yard: 33 citizens died of thirst
@@ -729,6 +742,19 @@ probe that shows it, and what "fixed" looks like.
   swallows are now marauder only (active_invader false; the fix's branch
   takes both). battle_stations re-adds a muster order to any squad without
   one, so no Lua lever holds. Swap still blocked; second ping sent.
+  Run 185: owner said "Yes swap" (Q18); swapped 07:34 (md5 6f7f30c0 on the
+  laptop, Planning complete count unchanged, clock running). df-ai.log
+  253-09-11: "invader flier no squad can reach or shoot" once for each of
+  9 swallows, "civilian alert, everyone into the Safety burrow", "33 of 92
+  ... no drink break". Probes t281494 / 289079 / 298484 / 300739:
+  alert 1/1/1/1, thirsty 24/22/10/8, citizens outside 75/37/55/32, squad
+  MOVE orders 0/0/17/18. "Drink: Interrupted by a giant cave swallow" per
+  1000 gamelog lines: 20.6 in the 2.9 MB before the swap, 8.6 in the slice
+  07:41-07:46. THIRST deaths since load: 3 (t280375, 280810, 287295), none
+  in the 13k ticks after. Left open: the muster came back ("7 invaders
+  approach" 253-09-18, stand down 09-26) as swallows dropped to z181-187
+  and drifted to the map edge (new Open item). Keep watching thirsty and
+  THIRST [RIP] next run; move to Done if no new thirst death.
 
 - **Siege kill orders flipped order/cancel every pass (run 182, system
   conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush

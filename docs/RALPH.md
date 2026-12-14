@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+
+
+### Answered
+
 - **Q18** (urgent) The fort is dying of thirst: 33 dwarves died in the
   last game season beside 5800 drinks. After the goblin ambush, 11 of their
   giant cave swallows lost their riders and now circle high over the fort
@@ -56,11 +60,15 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   change from a script, df-ai puts back within moments; only the swap
   fixes it. The build is ready; a "yes" here or on Discord and the next
   run installs it. Second ping sent.
-  Answer:
-
-
-
-### Answered
+  Answer: Yes swap (owner, on Discord, 2026-12-14 07:30)
+  Run 185 (07:34): DONE. The fix is installed (the game was down about
+  2 minutes). Within moments df-ai raised the civilian alert and held it,
+  and the army's outdoor muster orders were gone. Over the next ~16 game
+  days the thirsty went from 24 to 8 and dwarves outside from 75 to 32;
+  3 more died of thirst right after the swap (already badly dry), none
+  since. One gap left: when the swallows drift off toward the map edge,
+  df-ai briefly counted some as invaders approaching and mustered the army
+  outside again; that goes in the next plugin update.
 
 - **Q17** (empty large pots clog the tavern's booze pile: carry jobs /
   brief no-containers toggle / leave?) Answer: (none needed)
