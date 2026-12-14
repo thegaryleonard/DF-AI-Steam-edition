@@ -21,7 +21,17 @@
 -- a few at a time (workshop clutter first, then the piles' own tiles), which
 -- frees pile room for bones. Wool, bones and remains of people are never
 -- marked. Needs an active garbage dump zone.
---   dfai-declutter start | stop | status | once | hair (dry run)
+-- Food that has no use: when every food stockpile is full, DF posts no store
+-- job for new food (run 174: 42 fat-taking piles, 1182 tiles, 0 free; 982
+-- fat globs stuck in butchers), and a third of the piles' containers held
+-- dye plants and bags of dye (34000 dye units against a need of 10) from
+-- before the farm fix. On every full food pile (fewer than 2 free tiles),
+-- large pots (stone, cheap) and then barrels (only while 20+ empty ones are
+-- spare) whose WHOLE contents are dye, bags of dye or inedible dye plants
+-- are marked for the dump, a few at a time, keeping a reserve of each. One hauler carries a
+-- whole container with its contents to the dump (hand test: two pots with
+-- 60 and 15 bags left in under 4600 ticks).
+--   dfai-declutter start | stop | status | once | hair (dry run) | surplus (dry run)
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -33,6 +43,12 @@ local EVERY = 600
 local HAIR_RESERVE = 50 -- plain hair pieces always kept (suture thread, books)
 local HAIR_CAP = 40 -- hair marked for the dump and not yet dumped, at most
 local PILES_FULL = 5 -- bone/hair piles count as full below this many free tiles
+local FOOD_FULL = 2 -- a food pile counts as full below this many free tiles
+local SURPLUS_EVERY = 4 -- the surplus pass runs every 4th pass (~200 ms)
+local SURPLUS_CAP = 6 -- food containers marked for the dump and not yet dumped
+local DYE_KEEP = 500 -- dye units always kept (cloth dyeing)
+local DYE_PLANT_KEEP = 100 -- dye plant units always kept
+local SPARE_BARRELS = 20 -- barrels are dumped only while this many empty ones exist
 
 state = state or {passes = 0, marked = 0, first = nil, last = 'not run yet'}
 
@@ -154,6 +170,170 @@ function hair_pass(dry)
     return r
 end
 
+-- food stockpiles with fewer than FOOD_FULL free tiles: set of ids
+local function full_food_piles()
+    local full, n, piles = {}, 0, 0
+    for _, b in ipairs(df.global.world.buildings.other.STOCKPILE) do
+        if b.settings.flags.food then
+            piles = piles + 1
+            local free = 0
+            for x = b.x1, b.x2 do for y = b.y1, b.y2 do
+                if free < FOOD_FULL and dfhack.buildings.containsTile(b, x, y) then
+                    local _, occ = dfhack.maps.getTileFlags(xyz2pos(x, y, b.z))
+                    if occ and not occ.item then free = free + 1 end
+                end
+            end end
+            if free < FOOD_FULL then full[b.id] = true; n = n + 1 end
+        end
+    end
+    return full, n, piles
+end
+
+local function has_product(m, id)
+    for _, r in ipairs(m.reaction_product.id) do
+        if r.value == id then return true end
+    end
+    return false
+end
+
+-- plants whose only use is dye: millable into a dye, not edible, no drink
+local dye_plant_cache
+local function dye_plants()
+    if dye_plant_cache then return dye_plant_cache end
+    local set = {}
+    for i, p in ipairs(df.global.world.raws.plants.all) do
+        if p.flags.MILL then
+            local defs = p.material_defs
+            local mill = dfhack.matinfo.decode(defs.type[df.plant_material_def.mill], defs.idx[df.plant_material_def.mill])
+            local basic = dfhack.matinfo.decode(defs.type[df.plant_material_def.basic_mat], defs.idx[df.plant_material_def.basic_mat])
+            if mill and basic and mill.material.flags.IS_DYE
+                and not basic.material.flags.EDIBLE_RAW and not basic.material.flags.EDIBLE_COOKED then
+                local drink = false
+                for _, m in ipairs(p.material) do
+                    if has_product(m, 'DRINK_MAT') then drink = true end
+                end
+                if not drink then set[i] = basic.type end
+            end
+        end
+    end
+    dye_plant_cache = set
+    return set
+end
+
+local dye_mat = {}
+local function dye_powder(it)
+    if it:getType() ~= df.item_type.POWDER_MISC then return false end
+    local k = it:getMaterial() * 1000000 + it:getMaterialIndex()
+    local v = dye_mat[k]
+    if v == nil then
+        local mi = dfhack.matinfo.decode(it)
+        v = mi ~= nil and mi.material.flags.IS_DYE or false
+        dye_mat[k] = v
+    end
+    return v
+end
+
+-- units of surplus in one item: kind 'dye' or 'plant', or nil
+local function surplus_units(it, out)
+    local t = it:getType()
+    if dye_powder(it) then
+        out.dye = out.dye + it.stack_size
+        return true
+    elseif t == df.item_type.PLANT then
+        local dp = dye_plants()[it.mat_index]
+        if dp and dp == it:getMaterial() then
+            out.plant = out.plant + it.stack_size
+            return true
+        end
+    elseif t == df.item_type.BAG then
+        local inner = dfhack.items.getContainedItems(it)
+        if #inner == 0 then return false end
+        for _, x in ipairs(inner) do
+            if not dye_powder(x) then return false end
+            out.dye = out.dye + x.stack_size
+        end
+        return true
+    end
+    return false
+end
+
+local function container_ok(it)
+    local f = it.flags
+    if f.in_job or f.forbid or f.dump or f.owned or f.artifact or f.in_inventory or f.trader
+        or f.construction or f.removed or f.garbage_collect or not f.on_ground then return false end
+    return dfhack.items.getHolderBuilding(it) == nil
+end
+
+-- on full food piles: mark containers holding only surplus dye and dye
+-- plants for the dump
+function surplus_pass(dry)
+    local full, nfull, piles = full_food_piles()
+    local r = {full = nfull, piles = piles, marked = 0, pending = 0, dye = 0, plant = 0, units_dye = 0, units_plant = 0}
+    if piles == 0 then r.why = 'no food pile'; return r end
+    if nfull == 0 then r.why = 'food piles have room'; return r end
+    if not dump_zone() then r.why = 'no garbage dump zone'; return r end
+    -- totals of each surplus kind anywhere, for the reserve
+    local total = {dye = 0, plant = 0}
+    for _, it in ipairs(df.global.world.items.other.POWDER_MISC) do
+        if dye_powder(it) then total.dye = total.dye + it.stack_size end
+    end
+    local dp = dye_plants()
+    for _, it in ipairs(df.global.world.items.other.PLANT) do
+        local m = dp[it.mat_index]
+        if m and m == it:getMaterial() then total.plant = total.plant + it.stack_size end
+    end
+    r.units_dye, r.units_plant = total.dye, total.plant
+    local spare_barrels = 0
+    local cand = {}
+    for _, it in ipairs(df.global.world.items.other.FOOD_STORAGE) do
+        local inner = dfhack.items.getContainedItems(it)
+        if it.flags.dump then
+            if #inner > 0 then r.pending = r.pending + 1 end
+        elseif #inner == 0 then
+            if it:getType() == df.item_type.BARREL and not it.flags.in_job then spare_barrels = spare_barrels + 1 end
+        elseif container_ok(it) then
+            local pile = dfhack.buildings.findAtTile(it.pos)
+            if not (pile and full[pile.id]) then goto next end
+            local u = {dye = 0, plant = 0}
+            local all = true
+            for _, x in ipairs(inner) do
+                if not surplus_units(x, u) then all = false; break end
+            end
+            if all then
+                local pot = it:getType() ~= df.item_type.BARREL
+                cand[#cand + 1] = {it = it, pot = pot, u = u, n = #inner, id = it.id}
+            end
+        end
+        ::next::
+    end
+    r.cand = #cand
+    local room = SURPLUS_CAP - r.pending
+    if room <= 0 then r.why = 'enough on the way to the dump'; return r end
+    table.sort(cand, function(a, b)
+        if a.pot ~= b.pot then return a.pot end
+        if a.n ~= b.n then return a.n > b.n end
+        return a.id < b.id
+    end)
+    local left = {dye = total.dye, plant = total.plant}
+    for _, c in ipairs(cand) do
+        if r.marked >= room then break end
+        if not c.pot and spare_barrels < SPARE_BARRELS then
+            r.why = ('barrels kept: only %d empty ones spare'):format(spare_barrels)
+            break
+        end
+        if left.dye - c.u.dye >= DYE_KEEP and left.plant - c.u.plant >= DYE_PLANT_KEEP then
+            left.dye = left.dye - c.u.dye
+            left.plant = left.plant - c.u.plant
+            if not dry then c.it.flags.dump = true end
+            r.marked = r.marked + 1
+            r.dye = r.dye + c.u.dye
+            r.plant = r.plant + c.u.plant
+        end
+    end
+    if r.marked == 0 and not r.why then r.why = 'only the reserve left' end
+    return r
+end
+
 function tick()
     local ok, err = pcall(function()
         state.passes = state.passes + 1
@@ -186,6 +366,12 @@ function tick()
         state.hair = (state.hair or 0) + h.marked
         state.hair_last = ('hair: %d marked for the dump now (%d in all), %d on the way, %d plain hair left (reserve %d), bone/hair piles %d free tile(s)%s')
             :format(h.marked, state.hair, h.pending, h.plain - h.marked, HAIR_RESERVE, h.free, h.why and ('; ' .. h.why) or '')
+        if state.passes % SURPLUS_EVERY == 1 then
+            local sp = surplus_pass(false)
+            state.surplus = (state.surplus or 0) + sp.marked
+            state.surplus_last = ('food surplus: %d container(s) marked for the dump now (%d in all; %d dye, %d dye plant units), %d on the way, %d candidate(s) on %d full food pile(s), dye %d / plants %d units in the fort%s')
+                :format(sp.marked, state.surplus, sp.dye, sp.plant, sp.pending, sp.cand or 0, sp.full, sp.units_dye, sp.units_plant, sp.why and ('; ' .. sp.why) or '')
+        end
         -- clutter census over every workshop/furnace (cheap: ~60 buildings)
         local shops, total, worst, wid = 0, 0, 0, -1
         for _, b in ipairs(df.global.world.buildings.other.IN_PLAY) do
@@ -208,7 +394,7 @@ end
 function status()
     local f = state.first
     local since = f and (' (first pass %d-%d: %d workshop(s), %d products)'):format(f.year, f.tick, f.shops, f.total) or ''
-    return ('declutter: %d pass(es), %d haul job(s) hurried in all%s; last: %s; %s'):format(state.passes, state.marked, since, state.last, state.hair_last or 'hair: not run yet')
+    return ('declutter: %d pass(es), %d haul job(s) hurried in all%s; last: %s; %s; %s'):format(state.passes, state.marked, since, state.last, state.hair_last or 'hair: not run yet', state.surplus_last or 'food surplus: not run yet')
 end
 
 if dfhack_flags.module then return end
@@ -224,6 +410,10 @@ elseif cmd == 'hair' then
     local h = hair_pass(true)
     print(('hair (dry run): would mark %d; %d on the way, %d plain hair, piles %d free tile(s) in %d pile(s)%s')
         :format(h.marked, h.pending, h.plain, h.free, h.piles, h.why and ('; ' .. h.why) or ''))
+elseif cmd == 'surplus' then
+    local sp = surplus_pass(true)
+    print(('food surplus (dry run): would mark %d container(s) (%d dye, %d dye plant units); %d on the way, %d candidate(s) on %d full of %d food pile(s), dye %d / plants %d units in the fort%s')
+        :format(sp.marked, sp.dye, sp.plant, sp.pending, sp.cand or 0, sp.full, sp.piles, sp.units_dye, sp.units_plant, sp.why and ('; ' .. sp.why) or ''))
 elseif cmd == 'once' then
     tick()
     print(status())

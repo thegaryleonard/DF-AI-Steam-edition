@@ -694,6 +694,20 @@ probe that shows it, and what "fixed" looks like.
   20760 in stock with 12 seeds (winter plump tiles 144 -> 36 by the seed
   rule): seeds only come back when plants are eaten/brewed; low, food is
   plentiful.
+  Run 174 (250-282k..299k): the surplus part, Lua DEPLOYED (dfai-declutter
+  food surplus pass). 1582 food containers: 138 barrels (4883 contents) and
+  56 pots (2440) hold ONLY dye powder, bags of dye or dimple cups; 68 of
+  146 food piles full (all 42 glob piles 0 free); 1287 GLOB items in
+  workshops. Hand test: 2 pots marked dump (60 and 15 bags) were carried
+  whole to the dump zone 17,17,169 within ~4600 ticks (contents went
+  along). Changed: every 4th pass (~140 ms), containers on a full food pile
+  (< 2 free tiles) whose whole contents are dye / dye bags / inedible,
+  undrinkable dye plants are dump-marked, pots first, barrels only while
+  20+ empty barrels are spare, max 6 outstanding, reserve 500 dye / 100
+  dye-plant units; `dfai-declutter surplus` = dry run. First live pass: 6
+  pots marked (1749 dye units), 212 candidates. Probe (scratch r174a.lua):
+  glob piles' free tiles 0 -> rising, GLOB in workshops 1287 -> falling,
+  dye 34289 / dimple plants 23981 units falling to the reserve.
 
 - **Cluttered workshops: haul jobs out of them posted but never worked
   (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):

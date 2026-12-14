@@ -1,4 +1,9 @@
 # Unreleased
+- Full food stockpiles get room again: when a food stockpile is full,
+  large pots (and barrels, while plenty of empty ones are spare) holding
+  nothing but dye, bags of dye or inedible dye plants are taken to the
+  garbage dump a few at a time, keeping a reserve. Fat and fresh harvests
+  had nowhere to go while old dye surplus filled the piles.
 - Cloth farm plots stop growing dimple cups (dye only) while the fort has
   plenty of dye: with no thread crop for the season the plot lies fallow
   instead. One fort had 34000 dye and 24000 dimple cups filling every
