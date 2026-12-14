@@ -1,4 +1,8 @@
 # Unreleased
+- Guilds and religions stop re-petitioning for halls and temples the fort
+  already has: df-ai now accepts such a petition against the existing
+  location (the game marks it fulfilled at once), or raises the hall's value
+  when it is not grand enough yet, instead of rejecting it for "no space".
 - df-ai now finishes decorating rooms that must reach a value (guildhalls,
   temples, noble rooms): a single smoothing job anywhere in the fort used to
   keep every such room waiting on "smoothing" forever, so none was ever

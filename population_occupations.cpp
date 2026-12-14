@@ -32,6 +32,8 @@
 #include "modules/World.h"
 #include "df/abstract_building_libraryst.h"
 #include "df/abstract_building_templest.h"
+#include "df/abstract_building_guildhallst.h"
+#include "df/building_civzonest.h"
 #include "df/agreement.h"
 #include "df/agreement_details.h"
 #include "df/agreement_details_data_citizenship.h"
@@ -510,6 +512,41 @@ private:
         return true;
     }
 
+    // The site's existing guildhall for the petition's profession, or temple
+    // for its deity/religion; the highest tier one if there are several.
+    static df::abstract_building *existing_location(df::agreement_details_data_location *loc)
+    {
+        auto site = df::world_site::find(World::GetCurrentSiteId());
+        if (!site)
+            return nullptr;
+        df::abstract_building *best = nullptr;
+        int32_t best_tier = -1;
+        for (auto b : site->buildings)
+        {
+            bool match = false;
+            if (loc->type == abstract_building_type::GUILDHALL)
+            {
+                auto hall = virtual_cast<df::abstract_building_guildhallst>(b);
+                match = hall && hall->contents.profession == loc->profession;
+            }
+            else if (loc->type == abstract_building_type::TEMPLE)
+            {
+                auto temple = virtual_cast<df::abstract_building_templest>(b);
+                match = temple && temple->deity_type == loc->deity_type && temple->deity_data.practice_id == loc->deity_data.practice_id;
+            }
+            if (!match)
+                continue;
+            auto contents = b->getContents();
+            int32_t tier = contents ? contents->location_tier : 0;
+            if (tier > best_tier)
+            {
+                best = b;
+                best_tier = tier;
+            }
+        }
+        return best;
+    }
+
     bool answer_location(color_ostream & out, df::agreement *petition, df::agreement_details_data_location *loc, const std::string & what)
     {
         auto & difficulty = plotinfo->main.custom_difficulty;
@@ -534,6 +571,48 @@ private:
                 ai.debug(out, "[Population] rejecting " + what + ": don't know how to construct this location for a petition");
                 reject(petition);
                 return true;
+        }
+
+        // The hall or temple asked for may already stand: DF drops an
+        // agreement that is not met within a year, and the guild or
+        // religion then petitions again for as long as it has no open
+        // agreement, even after the hall reaches the tier it wants.
+        // Rejecting those ("no remaining space") kept 3 guilds and 2
+        // religions petitioning ~6 times a game month for 80 years at
+        // Chantedink. Accepting one against an existing location that meets
+        // the tier is fulfilled by DF at once (agreement 16570: left
+        // continuing_agreement_id with convicted_accepted ~1850 ticks after
+        // a hand accept); one that is still under value gets its df-ai room
+        // a value goal, and is accepted only if df-ai can raise it.
+        if (auto existing = existing_location(loc))
+        {
+            auto contents = existing->getContents();
+            int32_t tier = contents ? contents->location_tier : 0;
+            if (tier >= loc->tier)
+            {
+                ai.debug(out, stl_sprintf("[Population] accepting %s: location #%d already stands at tier %d", what.c_str(), existing->id, tier));
+                approve(petition);
+                insert_into_vector(plotinfo->continuing_agreement_id, petition->id);
+                return true;
+            }
+            int32_t loc_id = existing->id;
+            room *own = ai.find_room(room_type::location, [loc_id](room *r) -> bool
+            {
+                if (r->status != room_status::finished || r->zone_id == -1)
+                    return false;
+                auto zone = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
+                return zone && zone->location_id == loc_id;
+            });
+            if (own)
+            {
+                ai.debug(out, stl_sprintf("[Population] accepting %s: location #%d stands at tier %d; raising it to value %d", what.c_str(), loc_id, tier, required_value));
+                approve(petition);
+                insert_into_vector(plotinfo->continuing_agreement_id, petition->id);
+                if (own->required_value < required_value)
+                    own->required_value = required_value;
+                ai.plan.add_task(task_type::monitor_room_value, own);
+                return true;
+            }
         }
 
         auto found_room = ai.find_room(room_type::location, [type](room *r) -> bool { return r->status == room_status::plan && !r->queue_dig && r->location_type == type; });

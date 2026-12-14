@@ -736,6 +736,31 @@ probe that shows it, and what "fixed" looks like.
   Splattered Zealot (8) 1019 -> 1159; 444 smooth/detail jobs left. Still to
   see: the "rejecting petition" lines stop (or thin out) for the halls now
   at tier 1, then move to Done.
+  Run 179 (252-77k..85k): VALUE PART CONFIRMED: all 7 halls/temples at
+  tier 1 (2570-7056; the 520 ranger hall -> 2570). PETITION PART FAILED:
+  "rejecting petition" lines went on at the old rate (251-10..252-03: 7, 7,
+  5, 13, 7, 4 a game month; 6 a month before), every one asking tier 1 for
+  a profession/deity whose hall is now tier 1 (FARMER guild 106 x14,
+  PLANTER 108 x23, CRAFTSMAN 105 x7, religions 36/37 in the last 60
+  agreements). Cause: plotinfo.continuing_agreement_id is EMPTY - the
+  171-173 accepted agreements (5702-5708) were dropped unmet (tier 0 for a
+  year; no flag), and a guild with no open agreement keeps petitioning;
+  df-ai's answer_location only looks for a free PLANNED room, so it
+  rejected them all. Hand test (same steps as approve()): FARMER petition
+  16570 accepted at 252-83629 -> by 252-85484 DF had removed it from
+  continuing_agreement_id and set convicted_accepted (= fulfilled; the old
+  106/137 craftsman agreements carry the same flag). Changed (C++
+  population_occupations.cpp answer_location + existing_location): a
+  petition for a guildhall/temple that already stands at the asked tier is
+  accepted (DF fulfils it); one under value is accepted only when its
+  df-ai room can be raised (required_value + monitor_room_value task);
+  else the old planned-room path. Built md5 b108cad7 (dll-keep/r179,
+  carries 175-177), NOT swapped: window after ~06:26 (state.json
+  last_swap + 6 h). Probe: FARMER petitions stop after 252-83629 (hand
+  test, before the swap); after the swap "accepting petition ... already
+  stands at tier" lines, 0 "rejecting petition" for these 5 parties, and
+  continuing_agreement_id empties again within a few thousand ticks
+  (fulfilled, convicted_accepted).
 
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
