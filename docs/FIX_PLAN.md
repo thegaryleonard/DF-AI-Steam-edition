@@ -741,77 +741,6 @@ probe that shows it, and what "fixed" looks like.
   N invaders approach" with only mounts left; civ_alert_idx steady 1 until
   the last one leaves; squad MOVE orders 0.
 
-- **Siege kill orders flipped order/cancel every pass (run 182, system
-  conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
-  of ~160 goblins/trolls (132 soldiers, so no charge): tag_enemies gave
-  murder-ball kill orders to invaders inside invader_close's box (25 tiles
-  of the gate / 10 of a citizen) and cancelled them "invader still far off:
-  holding at the muster point" once outside it, with no hysteresis; the
-  chasing soldiers are citizens too, so a goblin and its chaser moved the
-  box. df-ai.log: 2808 orders vs 558 cancels in ~1.5 game days; for one
-  squad (Kel's) 29 of 130 invaders flipped 2-5 times; the same tick held
-  order and cancel bursts for different invaders. Churn ended when two
-  soldiers died (26231/26360: dwarves_dying latches the charge). Changed
-  (military.cpp invader_keep): an invader already on a squad's kill list
-  is kept (no new squads, no cancel) while a soldier is within 3 tiles, or
-  it is within 40 tiles / 10 levels of the gate, or 20 / 4 of a citizen.
-  Built md5 e3d9592c (dll-keep/r182, carries 175-181). Verify after the
-  swap at the next siege: "Cancelling squad ... still far off" lines per
-  invader (expect at most 1 flip each), count per game day vs 558.
-
-- **Every food pile is full; dye plants hold a third of them (run 173,
-  system not doing its job: Stocks::farmplot cloth plots; C++ built md5
-  6d452b08, dll-keep/r173).** 250-185k: all 42 glob-taking food piles
-  (1182 tiles) 0 free, 0 empty containers; DF posts no store job for the
-  982 fat globs in butchers. Contents: PLANT 50512 units in 761 containers
-  (dimple cup 20261, plump helmet 20112, pig tail 5074), dye bags 6539 (dimple
-  dye 31426), tallow 14095 / fat 10277 units. `ai report`: dye 34194 / 10,
-  dye_plant 4881, dimple cups 23994 with 63 of 279 summer tiles still
-  planted. Cause: non-first cloth plots always took thread OR dye plants and
-  the seed rule picked dimple cups when pig tail seeds ran short; a plot
-  with no legal crop kept its old crop. Changed (stocks_farm.cpp): dye plants
-  only while need_more(dye) and < 20 dye plants free; a plot whose list is
-  empty goes fallow for this/next season ("[FARM] farm plot N left fallow
-  ... nothing it may grow is needed (was MUSHROOM_CUP_DIMPLE)"). Probe
-  (scratch r173p.lua): season-1/2 MUSHROOM_CUP_DIMPLE tiles 63/9 -> 0 after
-  the swap; dimple cups stop rising in `ai report`. Not done: the existing
-  stock (24k dimple cups, 31k dye in 6539 bags) still fills the piles; next
-  step is a bounded dump/trade of surplus dye plants and dye (like the hair
-  pass) so fat and harvests get room - needs a haul-load check first.
-  SWAPPED 18:23 (laptop md5 6d452b08, Planning complete 8, clock moving, no
-  crashlog). Acts at once: season 2 (autumn, now) dimple tiles 9 -> 0,
-  season 3 63 -> 0 ("farm plot 18601 left fallow for season 3: nothing it
-  may grow is needed (was MUSHROOM_CUP_DIMPLE)" + normal re-picks). Season 1
-  (past) still reads 72 and is left alone by design. Seen too: plump helmet
-  20760 in stock with 12 seeds (winter plump tiles 144 -> 36 by the seed
-  rule): seeds only come back when plants are eaten/brewed; low, food is
-  plentiful.
-  Run 174 (250-282k..299k): the surplus part, Lua DEPLOYED (dfai-declutter
-  food surplus pass). 1582 food containers: 138 barrels (4883 contents) and
-  56 pots (2440) hold ONLY dye powder, bags of dye or dimple cups; 68 of
-  146 food piles full (all 42 glob piles 0 free); 1287 GLOB items in
-  workshops. Hand test: 2 pots marked dump (60 and 15 bags) were carried
-  whole to the dump zone 17,17,169 within ~4600 ticks (contents went
-  along). Changed: every 4th pass (~140 ms), containers on a full food pile
-  (< 2 free tiles) whose whole contents are dye / dye bags / inedible,
-  undrinkable dye plants are dump-marked, pots first, barrels only while
-  20+ empty barrels are spare, max 6 outstanding, reserve 500 dye / 100
-  dye-plant units; `dfai-declutter surplus` = dry run. First live pass: 6
-  pots marked (1749 dye units), 212 candidates. Probe (scratch r174a.lua):
-  glob piles' free tiles 0 -> rising, GLOB in workshops 1287 -> falling,
-  dye 34289 / dimple plants 23981 units falling to the reserve.
-  Run 175 (251-8060): FARM PART CONFIRMED for every season: 0 dimple cup
-  tiles in spring/summer/autumn/winter (spring was 18 at run 174, the
-  first season the new rule picked for). Surplus part moving: 38
-  containers dump-marked in all, dye 34289 -> 27262 units, glob piles
-  0 -> 2 free tiles, GLOB in workshops 1287 -> 1234; dimple plant units
-  23981 -> 23906 (the pass reached plant barrels only lately). 177
-  candidates left at max 6 outstanding: judge again in a few real hours.
-  Run 176 (251-115k): dye 27262 -> 16141 units, dimple plant units
-  22816, GLOB in workshops 1234 -> 1151, glob piles 2 -> 0 free; 6
-  containers marked and waiting with 0 DumpItem jobs because Spring Break
-  (holiday, 185 partying, 10.6 days left) parks hauling - not a stall.
-
 - **Cluttered workshops: haul jobs out of them posted but never worked
   (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):
    every workshop's `contained_items` with use_mode 0 and not in_job:
@@ -2176,6 +2105,92 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Siege kill orders flipped order/cancel every pass (run 182, system
+  conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
+  of ~160 goblins/trolls (132 soldiers, so no charge): tag_enemies gave
+  murder-ball kill orders to invaders inside invader_close's box (25 tiles
+  of the gate / 10 of a citizen) and cancelled them "invader still far off:
+  holding at the muster point" once outside it, with no hysteresis; the
+  chasing soldiers are citizens too, so a goblin and its chaser moved the
+  box. df-ai.log: 2808 orders vs 558 cancels in ~1.5 game days; for one
+  squad (Kel's) 29 of 130 invaders flipped 2-5 times; the same tick held
+  order and cancel bursts for different invaders. Churn ended when two
+  soldiers died (26231/26360: dwarves_dying latches the charge). Changed
+  (military.cpp invader_keep): an invader already on a squad's kill list
+  is kept (no new squads, no cancel) while a soldier is within 3 tiles, or
+  it is within 40 tiles / 10 levels of the gate, or 20 / 4 of a citizen.
+  Built md5 e3d9592c (dll-keep/r182, carries 175-181). Verify after the
+  swap at the next siege: "Cancelling squad ... still far off" lines per
+  invader (expect at most 1 flip each), count per game day vs 558.
+
+  Run 190 CONFIRMED (first siege since the r183 swap): 254-10-18 a
+  "vile force of darkness" came as an ambush, 143 invaders vs 111
+  soldiers. df-ai.log 254-10/11: 3124 murder-ball orders, only 36
+  "still far off" cancels in the whole siege (was 558 in 1.5 game days);
+  per squad and invader 2324 pairs never flipped, 32 flipped once, 2
+  read twice (two squads share the name "Urdim's Squad"). Siege won:
+  48 goblins caged, 7 dwarves dead (6 soldiers on the surface, 1 lye
+  maker inside), alert raised the tick the ambush showed.
+
+- **Every food pile is full; dye plants hold a third of them (run 173,
+  system not doing its job: Stocks::farmplot cloth plots; C++ built md5
+  6d452b08, dll-keep/r173).** 250-185k: all 42 glob-taking food piles
+  (1182 tiles) 0 free, 0 empty containers; DF posts no store job for the
+  982 fat globs in butchers. Contents: PLANT 50512 units in 761 containers
+  (dimple cup 20261, plump helmet 20112, pig tail 5074), dye bags 6539 (dimple
+  dye 31426), tallow 14095 / fat 10277 units. `ai report`: dye 34194 / 10,
+  dye_plant 4881, dimple cups 23994 with 63 of 279 summer tiles still
+  planted. Cause: non-first cloth plots always took thread OR dye plants and
+  the seed rule picked dimple cups when pig tail seeds ran short; a plot
+  with no legal crop kept its old crop. Changed (stocks_farm.cpp): dye plants
+  only while need_more(dye) and < 20 dye plants free; a plot whose list is
+  empty goes fallow for this/next season ("[FARM] farm plot N left fallow
+  ... nothing it may grow is needed (was MUSHROOM_CUP_DIMPLE)"). Probe
+  (scratch r173p.lua): season-1/2 MUSHROOM_CUP_DIMPLE tiles 63/9 -> 0 after
+  the swap; dimple cups stop rising in `ai report`. Not done: the existing
+  stock (24k dimple cups, 31k dye in 6539 bags) still fills the piles; next
+  step is a bounded dump/trade of surplus dye plants and dye (like the hair
+  pass) so fat and harvests get room - needs a haul-load check first.
+  SWAPPED 18:23 (laptop md5 6d452b08, Planning complete 8, clock moving, no
+  crashlog). Acts at once: season 2 (autumn, now) dimple tiles 9 -> 0,
+  season 3 63 -> 0 ("farm plot 18601 left fallow for season 3: nothing it
+  may grow is needed (was MUSHROOM_CUP_DIMPLE)" + normal re-picks). Season 1
+  (past) still reads 72 and is left alone by design. Seen too: plump helmet
+  20760 in stock with 12 seeds (winter plump tiles 144 -> 36 by the seed
+  rule): seeds only come back when plants are eaten/brewed; low, food is
+  plentiful.
+  Run 174 (250-282k..299k): the surplus part, Lua DEPLOYED (dfai-declutter
+  food surplus pass). 1582 food containers: 138 barrels (4883 contents) and
+  56 pots (2440) hold ONLY dye powder, bags of dye or dimple cups; 68 of
+  146 food piles full (all 42 glob piles 0 free); 1287 GLOB items in
+  workshops. Hand test: 2 pots marked dump (60 and 15 bags) were carried
+  whole to the dump zone 17,17,169 within ~4600 ticks (contents went
+  along). Changed: every 4th pass (~140 ms), containers on a full food pile
+  (< 2 free tiles) whose whole contents are dye / dye bags / inedible,
+  undrinkable dye plants are dump-marked, pots first, barrels only while
+  20+ empty barrels are spare, max 6 outstanding, reserve 500 dye / 100
+  dye-plant units; `dfai-declutter surplus` = dry run. First live pass: 6
+  pots marked (1749 dye units), 212 candidates. Probe (scratch r174a.lua):
+  glob piles' free tiles 0 -> rising, GLOB in workshops 1287 -> falling,
+  dye 34289 / dimple plants 23981 units falling to the reserve.
+  Run 175 (251-8060): FARM PART CONFIRMED for every season: 0 dimple cup
+  tiles in spring/summer/autumn/winter (spring was 18 at run 174, the
+  first season the new rule picked for). Surplus part moving: 38
+  containers dump-marked in all, dye 34289 -> 27262 units, glob piles
+  0 -> 2 free tiles, GLOB in workshops 1287 -> 1234; dimple plant units
+  23981 -> 23906 (the pass reached plant barrels only lately). 177
+  candidates left at max 6 outstanding: judge again in a few real hours.
+  Run 176 (251-115k): dye 27262 -> 16141 units, dimple plant units
+  22816, GLOB in workshops 1234 -> 1151, glob piles 2 -> 0 free; 6
+  containers marked and waiting with 0 DumpItem jobs because Spring Break
+  (holiday, 185 partying, 10.6 days left) parks hauling - not a stall.
+
+  Run 190 CONFIRMED (255-11644): dye 16141 -> 4959 units, dimple cup
+  plants 22816 -> 7213 units, GLOB items held in buildings 529 (1151 at
+  run 176, a slightly different count: in_building or holder building).
+  The 42 glob-taking piles still read 0 free tiles: the room went to new
+  harvests and fat; reopen only if fat in workshops climbs again.
 
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
