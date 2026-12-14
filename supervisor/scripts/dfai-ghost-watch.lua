@@ -183,7 +183,8 @@ function outside_spot()
     end, {min_dist = 3, max_dist = 12, levels = {0}})
     return p and {p.x1, p.y1, p.z}
 end
-local function set_slabs(ghost_hf)
+local function set_slabs(ghost_hf, unburied)
+    unburied = unburied or {}
     local okb, B = pcall(reqscript, 'dfai-build')
     if not okb or not B.memorial_spots then return 0, 0, 'no room builder' end
     local free = {}
@@ -194,15 +195,22 @@ local function set_slabs(ghost_hf)
             free[#free + 1] = it
         end
     end
-    table.sort(free, function(a, b) return (ghost_hf[a.topic] and 1 or 0) > (ghost_hf[b.topic] and 1 or 0) end)
+    -- ghosts first, then dead lying in no coffin (ghosts in the making),
+    -- then the rest: the loop below stops at the first slab with no spot
+    local function rank(it) return ghost_hf[it.topic] and 2 or unburied[it.topic] and 1 or 0 end
+    table.sort(free, function(a, b) return rank(a) > rank(b) end)
     local spots = {}
     for _, p in ipairs(B.memorial_spots()) do
         local a = df.tiletype.attrs[dfhack.maps.getTileType(p[1], p[2], p[3]) or 0]
         if a and a.shape == df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p[1], p[2], p[3])) then spots[#spots + 1] = p end
     end
     -- no hall spot free (owner: "slap them engraved slabs outside if
-    -- necessary"): a ghost's slab, or any slab during a holiday (nobody digs
-    -- a new hall then), is set on open ground near the gate instead
+    -- necessary"): a ghost's slab, the slab of anyone whose body lies in no
+    -- coffin (they rise if they wait: Chantedink 253, a thirst victim's
+    -- ghost scared a swordmaster to death while 13 engraved slabs sat in
+    -- storage for a hall still being dug), or any slab during a holiday
+    -- (nobody digs a new hall then), is set on open ground near the gate.
+    -- Slabs of dwarves already in a coffin wait for a hall.
     local okh, H = pcall(reqscript, 'dfai-holiday')
     local holiday = okh and H.is_active and H.is_active()
     local set, outside = 0, 0
@@ -210,7 +218,7 @@ local function set_slabs(ghost_hf)
         if i > SET_PER_DAY then break end
         local p = table.remove(spots, 1)
         local out = false
-        if not p and (ghost_hf[it.topic] or holiday) then p = outside_spot() out = p ~= nil end
+        if not p and (ghost_hf[it.topic] or unburied[it.topic] or holiday) then p = outside_spot() out = p ~= nil end
         if not p then break end
         local ok = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Slab, pos = xyz2pos(p[1], p[2], p[3]), items = {it}})
         if ok then set = set + 1 if out then outside = outside + 1 end end
@@ -324,7 +332,9 @@ local function step()
     local waiting, held = prioritise_slabs(ghost_hf, I.blank)
     G.held = held
     engravers(waiting)
-    local okset, nset, nleft, sord = pcall(set_slabs, ghost_hf)
+    local unburied = {}
+    for _, r in ipairs(rows) do if not r.ghost and not I.coffin[r.hf] then unburied[r.hf] = true end end
+    local okset, nset, nleft, sord = pcall(set_slabs, ghost_hf, unburied)
     local setnote = okset and ((nset > 0 and ('; set %d slab%s in a memorial hall'):format(nset, nset > 1 and 's' or '') or '')
         .. (nleft > 0 and ('; %d engraved slab%s waiting for a spot'):format(nleft, nleft > 1 and 's' or '') or '') .. (sord or ''))
         or ('; slab setting error: ' .. tostring(nset))

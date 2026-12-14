@@ -7,6 +7,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+43. **dfai-build's memorial hall dig sits at 0 of 45 for 18+ game days (run
+   187, system not doing its job).** Chantedink build-15, box 23..27,67..75
+   z168, door 28,71 (MineralWall, visible) beside corridor 29,71 (reachable).
+   253-t380459 and t402910: 45 box tiles designated but hidden, 3 Dig jobs
+   in the whole fort (door 28,71 do_now false; 28,70 and 28,72 do_now
+   true), none taken; 8 citizens hold MINE (skill 0-4, none carrying a
+   pick, all hauling: StoreItemInBarrel), 52 free picks in reach;
+   `autolabor list` says the plugin is not enabled in legacy mode. Next:
+   why no miner takes a reachable Dig job (pick pickup? work details vs
+   labors on DF 53? another script's burrow?); compare with the last dig
+   that DID progress. Ghost-watch's outside slabs cover the dead meanwhile.
+
 42. **Six citizens strangled by other citizens in 5 game days, five of them
    lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
    Chantedink 251-09-28..10-03 (ticks 301470-305725), all SUFFOCATE, each
@@ -694,6 +706,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Engraved memorial slabs sat in storage while their dead rose as ghosts
+  (run 187, system not doing its job; Lua).** Chantedink 253-12: Uzol
+  "Papersword" (Poet, died of thirst at the swallow wave) rose as a ghost
+  and scared Edem "Lancerrhymed" (Swordmaster) to death (incident 27035,
+  SCARE, t368861); his slab was engraved and the ghost put to rest only
+  after. ghost-watch then: 78 dead without a slab set, 13 engraved slabs
+  "waiting for a spot" (no hall spot; the new memorial hall build-15 at
+  23..27,67..75 z168 dig 0 of 45: door dig job 28,71 untaken, 8 MINE-labor
+  citizens hauling, 52 free picks), and set_slabs only put a GHOST's slab
+  (or holiday slabs) outside. Changed dfai-ghost-watch.lua set_slabs: also
+  the slab of any dead whose body lies in no coffin goes on open ground by
+  the gate when no hall spot is free (owner Q3 "slap them outside if
+  necessary"); coffined dead still wait for a hall; ranked ghost > no coffin
+  > rest. Live: deployed ~08:50; by 253-t402910 218 of 219 Slab buildings
+  built (200 before: 18 new by the gate, 23..31,31..38 z175), 1 engraved
+  slab left loose. Probe: `dfai-ghost-watch status` "dead without a memorial slab"
+  falls from 78; own-civ SCARE deaths 0 for a game season. The stalled
+  memorial hall dig is Open item 43.
 
 - **Descending invader fliers re-muster the army outside (run 185, found
   after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and

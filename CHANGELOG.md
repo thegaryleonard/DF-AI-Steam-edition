@@ -1,4 +1,7 @@
 # Unreleased
+- Ghost watch: when no memorial hall spot is free, an engraved slab for a
+  dwarf whose body lies in no coffin is set by the gate at once, not only a
+  walking ghost's, so the dead don't rise while a new hall is dug.
 - An invader's flying animal (a mount, ridden or not) no longer counts as
   an approaching invader anywhere on the map: no army muster at the gate,
   the civilian alert stays up steadily until the last one leaves, and a
