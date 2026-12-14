@@ -1,11 +1,16 @@
 # Unreleased
+- Petitions for a grand guildhall or temple complex are turned down when
+  the fort already has the hall: df-ai can only smooth and engrave, which
+  never reaches the grand tier, and an accepted promise left unbuilt for a
+  year upsets the guild.
 - df-ai now ties a guild to the guildhall built for its profession (as the
-  game does for guilds in cities), so the guild stops asking for a hall the
-  fort already has (untested until the next install).
-- Guilds and religions stop re-petitioning for halls and temples the fort
-  already has: df-ai now accepts such a petition against the existing
+  game does for guilds in cities), so the game counts the hall as theirs.
+  The guild still petitions at the game's own pace, now for a grand hall
+  (seen on the live fort with one guild tied by hand).
+- Guilds and religions no longer get turned down for halls and temples the
+  fort already has: df-ai accepts such a petition against the existing
   location (the game marks it fulfilled at once), or raises the hall's value
-  when it is not grand enough yet, instead of rejecting it for "no space".
+  when it is under the asked tier's value, instead of rejecting it for "no space".
 - df-ai now finishes decorating rooms that must reach a value (guildhalls,
   temples, noble rooms): a single smoothing job anywhere in the fort used to
   keep every such room waiting on "smoothing" forever, so none was ever

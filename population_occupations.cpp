@@ -552,11 +552,12 @@ private:
     // Ties the petitioning guild to the guildhall that already stands for
     // its profession, the way worldgen guilds are tied to their halls: an
     // ab_profile entry (residence + headquarters) on the guild's site link.
-    // df-ai's Plan::create_location makes halls without that tie, and DF
-    // then lets the guild petition for a hall again and again, even right
-    // after an accepted petition for a tier-1 hall was fulfilled (run 180:
-    // the FARMER guild petitioned 10 more times in 115000 ticks after
-    // agreement 16570 was met). Returns true when a tie was added.
+    // df-ai's Plan::create_location makes halls without that tie, so DF
+    // never counts the hall as the guild's: the guild kept asking for a
+    // tier-1 hall with a tier-1 hall standing. Tied, DF sees it (run 181:
+    // guild 106 asked for tier 2 from the tick it was tied); the petition
+    // RATE is DF's own and did not change (~9 per 100000 ticks either way).
+    // Returns true when a tie was added.
     bool link_guild_to_hall(color_ostream & out, df::agreement *petition, df::agreement_details_data_location *loc, df::abstract_building *hall)
     {
         if (loc->type != abstract_building_type::GUILDHALL || !hall)
@@ -660,6 +661,22 @@ private:
                 auto zone = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
                 return zone && zone->location_id == loc_id;
             });
+            // df-ai raises a room's value only by smoothing and engraving
+            // (monitor_room_value: statues etc. are a TODO). That reaches
+            // tier 1 (2000; all 7 Chantedink halls/temples got 2570-7056 from
+            // engraving alone) but never tier 2 (10000). Once a guild is
+            // tied to its hall, DF has it petition for the grand hall
+            // (run 181: FARMER asked tier 2 from the tick it was tied); an
+            // accepted agreement left unmet for a year is abandoned with an
+            // unhappy thought for the guild, worse than the flag-only
+            // reject (0 rejection thoughts seen). Reject what we can't build,
+            // and never fall through to planning a second hall for it.
+            if (loc->tier >= 2)
+            {
+                ai.debug(out, stl_sprintf("[Population] rejecting %s: location #%d stands at tier %d and df-ai cannot raise a room to tier %d", what.c_str(), loc_id, tier, int32_t(loc->tier)));
+                reject(petition);
+                return true;
+            }
             if (own)
             {
                 ai.debug(out, stl_sprintf("[Population] accepting %s: location #%d stands at tier %d; raising it to value %d", what.c_str(), loc_id, tier, required_value));

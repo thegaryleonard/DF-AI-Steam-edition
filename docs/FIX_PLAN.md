@@ -781,6 +781,25 @@ probe that shows it, and what "fixed" looks like.
   swap ties those two on their next petition. If FARMER keeps coming, take
   the tie out (erase the ab_profile entry) and look elsewhere. Religions
   (need a new site link + place_of_worship) only after the guild result.
+  Run 181 (252-320184): the tie CHANGES what DF sees but not the rate:
+  guild 106 asked tier 2 (grand guildhall) in all 9 petitions since the
+  tie (252-210260..317060; tier 1 before), the untied CRAFTSMAN 105 /
+  PLANTER 108 still ask tier 1; rate ~9 per 100000 ticks, as before. So
+  repeat petitions are DF's own pace while a guild wants more; the tie
+  stays (ab_profile {15} still on e106). Risk found in the r180 build:
+  it would ACCEPT those tier-2 petitions (raise to 10000) though df-ai
+  only smooths/engraves (best hall 7056; values now 2570-7056), so the
+  agreement would be abandoned after a year with an unhappy thought (0
+  rejection/abandon thoughts in living citizens now). Changed
+  (population_occupations.cpp answer_location): a petition above the
+  tier of an existing location is rejected with "cannot raise a room to
+  tier N", never accepted or re-planned. Built md5 589e520d
+  (dll-keep/r181, carries 175-180), NOT swapped (window ~06:26). Probe
+  after the swap: "tied guild #105/#108" lines at their next petitions,
+  then their asks move to tier 2 and get the new reject line; 0
+  AbandonedGuildhallAgreement thoughts. Religion tie: skipped (same
+  outcome expected: tier-2 asks we'd reject). Then move to Done; the
+  remaining petition lines are DF's pace, noise only.
 
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
