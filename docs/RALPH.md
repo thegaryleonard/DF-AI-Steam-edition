@@ -50,6 +50,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   out-of-reach fliers on the map? (a) yes, (b) no, wait until they're gone.
   Meanwhile (b). I tried raising the alert by hand from a script; df-ai
   lowered it again every few moments, so I took that out.
+  Run 184 (07:20): worse. 98 thirst deaths this year, 92 citizens left,
+  26 thirsty, 5,400 drinks. 70 of the 92 are soldiers df-ai keeps on a
+  muster order at the gate, outside, under the swallows. Any order I
+  change from a script, df-ai puts back within moments; only the swap
+  fixes it. The build is ready; a "yes" here or on Discord and the next
+  run installs it. Second ping sent.
   Answer:
 
 

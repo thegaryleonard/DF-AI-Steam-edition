@@ -723,6 +723,12 @@ probe that shows it, and what "fixed" looks like.
   per 1000 gamelog lines falls to ~0; thirsty count falls; no new THIRST
   [RIP]. Swap blocked by the "no swap while invaders are on the map" rule
   (the swallows may never leave): RALPH Q18 asks the owner.
+  Run 184 (253-t258349): 98 own-civ THIRST deaths in 253, 92 citizens, 26
+  thirsty, 5481 drink units. 70 of 92 citizens are SOLDIERS on 15 squads'
+  muster MOVE order to the gate 27,33,175 (outside), 54 with no job; the
+  swallows are now marauder only (active_invader false; the fix's branch
+  takes both). battle_stations re-adds a muster order to any squad without
+  one, so no Lua lever holds. Swap still blocked; second ping sent.
 
 - **Siege kill orders flipped order/cancel every pass (run 182, system
   conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
