@@ -667,6 +667,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Caravans sold food to a fort whose food piles are full (run 176,
+  system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
+  pass; C++ built md5 ce245dd3 (dll-keep/r176, carries run 175's melt
+  fix), NOT swapped: window after ~00:23).** df-ai.log since the fort's
+  plan: food bought from every caravan since 245 (~250 stacks: plump
+  helmets 70 with 20000 in stock, fruit ~80, fish/turtles/lobsters ~55,
+  cheese ~35) because want_trader_item said "more food is always good"
+  for CHEESE/EGG/FISH/MEAT/PLANT/PLANT_GROWTH, while 68 of 146 food piles
+  (all 42 glob piles) sat full and dfai-declutter dumped surplus off them.
+  `ai report` 251-115k: meal 2471 / 396, food_ingredients 16372.
+  Changed (stocks_trade.cpp): food is wanted only while need_more(meal) or
+  free food_ingredients < 10 per dwarf (food_headcount); a new fort short
+  of food still buys. Checked against today's numbers: both false, so no
+  food requested here. Probe after the swap, at the next caravan (Coliricote
+  comes early each year): 0 "[trade] Requesting item" lines for food in
+  that trade while meals/ingredients stay over need; wood/thread/clay still
+  bought.
+
 - **Melt orders placed and trimmed twice a game day for 5 game months (run
   175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
   C++ built md5 ae36c3c6 (dll-keep/r175), NOT swapped: window after
@@ -683,6 +701,8 @@ probe that shows it, and what "fixed" looks like.
   the stacks were melted). Probe after the swap, at the next melt marks:
   no "trimmed melt orders" line the same day as an add_manager_order Melt
   line, and the order amount = the designated items in reach.
+  Run 176: superseded build r176 (md5 ce245dd3) carries this fix too;
+  swap that one.
 
 - **Every food pile is full; dye plants hold a third of them (run 173,
   system not doing its job: Stocks::farmplot cloth plots; C++ built md5
@@ -732,6 +752,10 @@ probe that shows it, and what "fixed" looks like.
   0 -> 2 free tiles, GLOB in workshops 1287 -> 1234; dimple plant units
   23981 -> 23906 (the pass reached plant barrels only lately). 177
   candidates left at max 6 outstanding: judge again in a few real hours.
+  Run 176 (251-115k): dye 27262 -> 16141 units, dimple plant units
+  22816, GLOB in workshops 1234 -> 1151, glob piles 2 -> 0 free; 6
+  containers marked and waiting with 0 DumpItem jobs because Spring Break
+  (holiday, 185 partying, 10.6 days left) parks hauling - not a stall.
 
 - **Cluttered workshops: haul jobs out of them posted but never worked
   (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):

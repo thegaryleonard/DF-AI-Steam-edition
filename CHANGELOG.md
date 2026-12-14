@@ -1,4 +1,7 @@
 # Unreleased
+- df-ai buys food from caravans only while the fort is short of meals or
+  cooking ingredients; a fort with full food stockpiles no longer fills
+  them further with bought plump helmets and fruit.
 - df-ai no longer places a big melt order for a few bolt stacks and cuts it
   back the same day: melt orders now count designated items, not the bolts
   inside each stack (one melt job takes a whole stack).

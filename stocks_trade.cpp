@@ -131,8 +131,13 @@ bool Stocks::want_trader_item(color_ostream &, df::item *item, const std::vector
     case item_type::MEAT:
     case item_type::PLANT:
     case item_type::PLANT_GROWTH:
-        // more food is always good
-        return true;
+        // food only while the fort is short of it: a grown fort with full
+        // food stockpiles bought ~250 food stacks from caravans in 5 years
+        // (plump helmets with 20000 in stock) while dfai-declutter dumped
+        // surplus off the same full piles (run 176). Short = meals below
+        // need, or fewer than 10 cookable ingredients per dwarf.
+        return need_more(stock_item::meal) ||
+            (count_free.count(stock_item::food_ingredients) ? count_free.at(stock_item::food_ingredients) : 0) < 10 * food_headcount();
     case item_type::INSTRUMENT:
         // let the dwarves have some fun
         return true;
