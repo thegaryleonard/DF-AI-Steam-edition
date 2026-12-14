@@ -37,6 +37,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q19** The fort digs with only the dwarves who carry a pick. Of 8
+  miners only 1 had one; the other 7 never fetch one of the ~50 free picks
+  (they always find hauling first), so the new memorial hall waited about
+  20 game days and is being dug now by that one dwarf. df-ai already puts
+  a pick straight into the hands of a miner who stands IDLE (no walk to
+  fetch it). Should it also do that for a BUSY miner when ordered digging
+  waits a game day? (a) yes, (b) no, leave digging to whoever carries a
+  pick, (c) something else. Meanwhile (b).
+  Answer:
+
 
 
 ### Answered
