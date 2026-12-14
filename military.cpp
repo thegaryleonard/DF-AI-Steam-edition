@@ -141,6 +141,57 @@ static bool invader_close(AI & ai, df::unit *u, bool charge)
     return false;
 }
 
+// Keep test for an invader a squad is already chasing: looser than
+// invader_close's take test (25 tiles of the gate / 10 of a citizen), or
+// the two flip each other. Chantedink 253-01-22 (132 soldiers vs 160
+// goblins, no charge): goblins skirting those boxes - and the soldiers
+// chasing them, who are citizens too - were ordered and cancelled "still far
+// off" every pass, 29 of 130 invaders flipped 2-5 times in a game day,
+// 558 cancels, and each cancel walked the squad back to the muster point.
+// A target stays while a soldier is on it, or within 40 tiles / 10 levels of
+// the gate, or 20 tiles / 4 levels of a citizen.
+static bool invader_targeted(df::unit *u)
+{
+    for (auto sqid : plotinfo->main.fortress_entity->squads)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        for (auto o : sq->orders)
+        {
+            auto kl = strict_virtual_cast<df::squad_order_kill_listst>(o);
+            if (kl && std::find(kl->units.begin(), kl->units.end(), u->id) != kl->units.end())
+                return true;
+        }
+    }
+    return false;
+}
+
+static bool invader_keep(AI & ai, df::unit *u)
+{
+    if (!invader_targeted(u))
+        return false;
+    if (soldier_engaged(u))
+        return true;
+    df::coord p = Units::getPosition(u);
+    if (ai.plan.entrance())
+    {
+        df::coord e = ai.plan.entrance()->pos();
+        if (std::abs(p.x - e.x) <= 40 && std::abs(p.y - e.y) <= 40 && std::abs(p.z - e.z) <= 10)
+            return true;
+    }
+    for (auto id : ai.pop.citizen)
+    {
+        auto c = df::unit::find(id);
+        if (!c)
+            continue;
+        df::coord q = Units::getPosition(c);
+        if (std::abs(p.x - q.x) <= 20 && std::abs(p.y - q.y) <= 20 && std::abs(p.z - q.z) <= 4)
+            return true;
+    }
+    return false;
+}
+
 // Wildlife is only the army's business at home (user: "i issued some 'stay at
 // home' orders but people are deployed" - squads of hungry wrestlers chased
 // platybelodon herds across the whole surface because one had swiped at a
@@ -579,6 +630,13 @@ bool AI::tag_enemies(color_ostream & out)
                 else if (invader_close(*this, u, charge) || pop.inside_defenses(u))
                 {
                     found = pop.military_all_squads_attack_unit(out, u, u->flags1.bits.marauder ? "marauder (murder ball)" : "active invader (murder ball)") || found;
+                }
+                else if (invader_keep(*this, u))
+                {
+                    // already being chased and still near: keep the orders
+                    // as they are (no new squads, no cancel); it still counts
+                    // for the alert and the muster like a far invader
+                    pop.invaders_far++;
                 }
                 else
                 {

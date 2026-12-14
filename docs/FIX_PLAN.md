@@ -695,6 +695,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Siege kill orders flipped order/cancel every pass (run 182, system
+  conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
+  of ~160 goblins/trolls (132 soldiers, so no charge): tag_enemies gave
+  murder-ball kill orders to invaders inside invader_close's box (25 tiles
+  of the gate / 10 of a citizen) and cancelled them "invader still far off:
+  holding at the muster point" once outside it, with no hysteresis; the
+  chasing soldiers are citizens too, so a goblin and its chaser moved the
+  box. df-ai.log: 2808 orders vs 558 cancels in ~1.5 game days; for one
+  squad (Kel's) 29 of 130 invaders flipped 2-5 times; the same tick held
+  order and cancel bursts for different invaders. Churn ended when two
+  soldiers died (26231/26360: dwarves_dying latches the charge). Changed
+  (military.cpp invader_keep): an invader already on a squad's kill list
+  is kept (no new squads, no cancel) while a soldier is within 3 tiles, or
+  it is within 40 tiles / 10 levels of the gate, or 20 / 4 of a citizen.
+  Built md5 e3d9592c (dll-keep/r182, carries 175-181). Verify after the
+  swap at the next siege: "Cancelling squad ... still far off" lines per
+  invader (expect at most 1 flip each), count per game day vs 558.
+
 - **Room value monitors stuck at "(smoothing)" for good: no room ever
   engraved, guildhalls/temples under value, guilds re-petition every ~10
   days (run 177, system conflict inside Plan::smooth; C++ built md5

@@ -1,4 +1,7 @@
 # Unreleased
+- During a siege the squads keep chasing an invader they are already on
+  while it stays near the fort, instead of being called back to the gate
+  and sent out again every few moments as it steps in and out of range.
 - Petitions for a grand guildhall or temple complex are turned down when
   the fort already has the hall: df-ai can only smooth and engrave, which
   never reaches the grand tier, and an accepted promise left unbuilt for a
