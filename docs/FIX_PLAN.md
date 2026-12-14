@@ -7,6 +7,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+42. **Six citizens strangled by other citizens in 5 game days, five of them
+   lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
+   Chantedink 251-09-28..10-03 (ticks 301470-305725), all SUFFOCATE, each
+   killer a different citizen (df-ai.log [RIP] + incident.criminal): Tobul
+   (Planter) by Izum "Inkflanks" (Planter, "is throwing a tantrum!" at
+   gamelog line 27429, the only tantrum in a 3 MB slice); Inkflanks by Iden
+   "Knightrazors" (Bard); Zan (Furnace Operator) by Cerol "Fondledrocks";
+   Shem (Planter) by Kosoth "Plaitwhipped" (Hammerdwarf); Rigoth (Doctor) by
+   Morul "Wanehandle"; Izum "Paintomens" by Lor "Hammerquick". Victims'
+   tiles: Beds in hospital zones 13176, 14903 (x2), 14906, 15097 and one
+   plain floor (38,42,169). 4 of the 5 living killers are soldiers (squads
+   45/46/47/51, ex-soldier planters); 3 were on Rest jobs (patients) at
+   251-343k. Gamelog: a long wrestling brawl among civilians (planters,
+   performers, clothier, baron, duke, captain of the guard; "having trouble
+   breathing" x8, many vomiting = drunk) right before. Same shape as the
+   233/234 drunk brawls (Q13, tavern keepers removed; 0-2 a year since 235),
+   new twist: the fight carried into the hospitals. Lead to check (not
+   proven): brawl participants wounded and carried into the SAME hospital
+   keep their conflict and strangle the helpless patient in the next bed;
+   our hospital steering (dry ones closed, wounded sent to the staffed one)
+   would concentrate them. Next: read world.activities conflict events for
+   the hospital tiles at the next brawl; count patients per hospital zone;
+   check whether the [Crime] disorderly-conduct path (sheriff/captain) ran.
+   Wiki Mental breakdown: a tantrum starts fist fights, and getting hurt adds
+   stress (spiral). Fort stress now: Plaitwhipped 54652, others <21000.
+
 41. (watch) **The swap's own quicksave crashed DF on every load again, now
    on DFHack 53.17-r2rc1 (run 167).** 10:22 swap (r167 build md5 88d99558):
    swap-plugin's quicksave "autosave 1" (128 files, whole) crashed DF twice
@@ -26,6 +52,8 @@ probe that shows it, and what "fixed" looks like.
    one (sizes per file) on the next repeat; try disabling the overlay
    plugin's render during load. Keep watching; report to DFHack only with
    the owner's OK (never post ourselves).
+   Run 178: the 00:23 swap's save (taken right after the 00:22 supervisor
+   quicksave) loaded fine first time: 2 crashing of ~9 swap saves.
 
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
@@ -693,6 +721,21 @@ probe that shows it, and what "fixed" looks like.
   appear in the halls, location_value rises; then whether DF stops the
   petitions once a hall reaches tier 1. If engraving is not enough (917
   needs +1480), the "TODO: build statues" step is next.
+  SWAPPED run 178 00:23 (laptop md5 198de6bc, Planning complete still 8,
+  the swap's own save loaded with no crash, clock moving). ACTS at once:
+  251-368934 the fort has 998 DetailWall/DetailFloor jobs (0 before), 860
+  of them in 6 of the 7 guildhall/temple zones (169 each = whole rooms; the
+  tier-1 temple 0, the 520-value guildhall 15). Values before the engravers
+  work (251-343k): 1594 / 1876 / 1666 / 520 / 1019 / 1501, temple 0 at
+  4083 tier 1. Next: values rise and petitions stop for halls reaching
+  2000; also watch that 1000 queued engrave jobs don't starve other stone
+  work (masons/engravers) or FPS.
+  251-376794 (~8000 ticks later): OUTCOME MOVED: Brushed Glutton 1594 ->
+  6714, Walled Father 1876 -> 2096, Splattered Zealot (15) 1501 -> 4011 (all
+  three now tier 1), Mucous Cook 1666 -> 1916, Ominous Sack 520 -> 1000,
+  Splattered Zealot (8) 1019 -> 1159; 444 smooth/detail jobs left. Still to
+  see: the "rejecting petition" lines stop (or thin out) for the halls now
+  at tier 1, then move to Done.
 
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
@@ -714,6 +757,8 @@ probe that shows it, and what "fixed" looks like.
   Run 177: superseded build r177 (md5 198de6bc) carries this fix; swap
   that one. The Ineth Iseth caravan (251-07) traded under the OLD code, so
   judge at the NEXT caravan after the swap.
+  Run 178: SWAPPED 00:23 (r177 build, laptop md5 198de6bc). Waits for the
+  next caravan.
 
 - **Melt orders placed and trimmed twice a game day for 5 game months (run
   175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
@@ -734,6 +779,8 @@ probe that shows it, and what "fixed" looks like.
   Run 176: superseded build r176 (md5 ce245dd3) carries this fix too;
   swap that one.
   Run 177: superseded again by r177 (md5 198de6bc).
+  Run 178: SWAPPED 00:23 (laptop md5 198de6bc). Waits for the next melt
+  marks.
 
 - **Every food pile is full; dye plants hold a third of them (run 173,
   system not doing its job: Stocks::farmplot cloth plots; C++ built md5

@@ -260,3 +260,5 @@ facts.
   Verified on our fort: tier-0 halls keep their guilds petitioning (yes,
   ~10900 rejections); the rejection thought: NOT seen (0 in living
   citizens; df-ai rejects by flag, not through DF's screen).
+
+- 2026-12-14 (run 178) Mental breakdown / Tantrum (https://dwarffortresswiki.org/index.php/Tantrum, v53.17 page, stub): a tantruming dwarf starts fist fights that can badly injure others; being hurt adds stress, so one tantrum can spiral. Fits Chantedink 251-09-28: one tantrum (Inkflanks) then 6 strangling deaths in 5 days, 5 in hospital beds. Says nothing on fights continuing inside hospitals. Verified on our fort: the tantrum line and the deaths yes; the hospital carry-over is unproven (FIX_PLAN 42).
