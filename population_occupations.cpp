@@ -41,6 +41,8 @@
 #include "df/agreement_details_data_parley.h"
 #include "df/agreement_details_data_residency.h"
 #include "df/agreement_party.h"
+#include "df/entity_site_ab_profilest.h"
+#include "df/entity_site_link.h"
 #include "df/building.h"
 #include "df/gamest.h"
 #include "df/historical_entity.h"
@@ -547,6 +549,60 @@ private:
         return best;
     }
 
+    // Ties the petitioning guild to the guildhall that already stands for
+    // its profession, the way worldgen guilds are tied to their halls: an
+    // ab_profile entry (residence + headquarters) on the guild's site link.
+    // df-ai's Plan::create_location makes halls without that tie, and DF
+    // then lets the guild petition for a hall again and again, even right
+    // after an accepted petition for a tier-1 hall was fulfilled (run 180:
+    // the FARMER guild petitioned 10 more times in 115000 ticks after
+    // agreement 16570 was met). Returns true when a tie was added.
+    bool link_guild_to_hall(color_ostream & out, df::agreement *petition, df::agreement_details_data_location *loc, df::abstract_building *hall)
+    {
+        if (loc->type != abstract_building_type::GUILDHALL || !hall)
+            return false;
+        df::agreement_party *party = nullptr;
+        for (auto p : petition->parties)
+        {
+            if (p && p->id == loc->applicant)
+            {
+                party = p;
+                break;
+            }
+        }
+        if (!party)
+            return false;
+        int32_t site_id = World::GetCurrentSiteId();
+        bool added = false;
+        for (auto eid : party->entity_ids)
+        {
+            auto ent = df::historical_entity::find(eid);
+            if (!ent || ent->type != historical_entity_type::Guild)
+                continue;
+            for (auto link : ent->site_links)
+            {
+                if (!link || link->target != site_id)
+                    continue;
+                bool has = false;
+                for (auto ab : link->ab_profile)
+                {
+                    if (ab && ab->id == hall->id)
+                        has = true;
+                }
+                if (has)
+                    continue;
+                auto ab = df::allocate<df::entity_site_ab_profilest>();
+                ab->id = hall->id;
+                ab->purpose_flag.bits.residence = 1;
+                ab->purpose_flag.bits.headquarters = 1;
+                link->ab_profile.push_back(ab);
+                added = true;
+                ai.debug(out, stl_sprintf("[Population] tied guild #%d to its guildhall #%d (headquarters)", ent->id, hall->id));
+            }
+        }
+        return added;
+    }
+
     bool answer_location(color_ostream & out, df::agreement *petition, df::agreement_details_data_location *loc, const std::string & what)
     {
         auto & difficulty = plotinfo->main.custom_difficulty;
@@ -588,6 +644,7 @@ private:
         {
             auto contents = existing->getContents();
             int32_t tier = contents ? contents->location_tier : 0;
+            link_guild_to_hall(out, petition, loc, existing);
             if (tier >= loc->tier)
             {
                 ai.debug(out, stl_sprintf("[Population] accepting %s: location #%d already stands at tier %d", what.c_str(), existing->id, tier));

@@ -761,6 +761,26 @@ probe that shows it, and what "fixed" looks like.
   stands at tier" lines, 0 "rejecting petition" for these 5 parties, and
   continuing_agreement_id empties again within a few thousand ticks
   (fulfilled, convicted_accepted).
+  Run 180 (252-201k..212k): the hand test DISPROVES "accepting stops it":
+  after 16570 was fulfilled the FARMER guild petitioned 10 more times
+  (252-104660..205460), same tier 1, the rate unchanged. Real difference
+  found: worldgen guilds carry an `ab_profile` entry on their site link
+  ({id = their GUILDHALL, residence + headquarters}; religions {TEMPLE,
+  place_of_worship}); our 5 guilds (105-109) have NONE, and religions 36/37
+  have no site link to our site at all. df-ai's Plan::create_location makes
+  halls without that tie, so DF never counts them as the guild's. Guild 107
+  (prof 10, hall 7) and 109 (prof 61, no hall) don't petition (member
+  count?). Live test: ab_profile {15, residence+headquarters} added to
+  guild 106's site link at 252-208024 (the last FARMER petition was 205460;
+  FPS 9 so few ticks this run). Changed (C++ population_occupations.cpp
+  link_guild_to_hall, called when a guildhall petition meets an existing
+  hall): ties the guild the same way, logs "tied guild #N to its guildhall".
+  Built md5 49af129d (dll-keep/r180, carries 175-179), NOT swapped (window
+  ~06:26). Probe next run (r180p.lua): no FARMER (e106) petition after
+  208024 while CRAFTSMAN 105 / PLANTER 108 go on = the tie works; then the
+  swap ties those two on their next petition. If FARMER keeps coming, take
+  the tie out (erase the ab_profile entry) and look elsewhere. Religions
+  (need a new site link + place_of_worship) only after the guild result.
 
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus

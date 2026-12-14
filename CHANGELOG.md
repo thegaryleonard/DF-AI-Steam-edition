@@ -1,4 +1,7 @@
 # Unreleased
+- df-ai now ties a guild to the guildhall built for its profession (as the
+  game does for guilds in cities), so the guild stops asking for a hall the
+  fort already has (untested until the next install).
 - Guilds and religions stop re-petitioning for halls and temples the fort
   already has: df-ai now accepts such a petition against the existing
   location (the game marks it fulfilled at once), or raises the hall's value
