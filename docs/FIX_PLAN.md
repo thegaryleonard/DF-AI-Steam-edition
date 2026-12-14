@@ -695,6 +695,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Riderless invader fliers over the yard: 33 citizens died of thirst
+  beside 5800 drinks (run 183, two systems missing each other; C++ built md5
+  6f7f30c0, dll-keep/r183, NOT swapped: invaders on the map).** Chantedink
+  253-03..05: 11 giant cave swallows (goblin mounts, civ 19, active_invader /
+  marauder, walk group 0) circled at z183-192 over the yard after the 253-01
+  ambush. 130 of 158 citizens stand on `outside` tiles; every one who saw a
+  swallow dropped its job: last 3 MB of gamelog 302 "Drink: Interrupted by a
+  giant cave swallow", 1036 Pickup equipment, 118 Fill waterskin, 81 Give
+  water. 33 own-civ THIRST deaths 253-t76885..126499, 52 thirsty at t127029
+  (55 citizens on FleeFromOpponent, all outside, 0 in Safety; Safety holds
+  4726 drink units). Why no system acted: hostile_flier_over_fort skips
+  invaders/marauders; the danger scan needs canWalkBetween (air = group 0),
+  so civilian_alert never got danger; the invader branch counted them
+  "still far off" (invaders_far) and battle stations / stand down flipped 12
+  times in 253-02..05 with every squad mustered OUTSIDE at the gate. Changed
+  (military.cpp invader_flier_out_of_reach + over_fort_yard: an invader
+  flier no squad can reach or shoot sets flier_threat (alert) when over the
+  yard, cancels its kill orders, no invaders_far; population_military.cpp
+  safety_drink: no drink break while the Safety burrow holds free drink >=
+  citizens). A Lua stopgap that raised the alert by hand was tried 06:12 and
+  REMOVED at 06:17: df-ai lifted it every ~500 ticks ("danger gone", alert
+  up ~20% of samples), i.e. a new conflict with no sheltering seen.
+  Probe after the swap: df-ai.log "invader flier no squad can reach or
+  shoot" once per swallow; civ_alert_idx 1 held while they circle (no "danger
+  gone" / "drink break" flips); "Drink: Interrupted by a giant cave swallow"
+  per 1000 gamelog lines falls to ~0; thirsty count falls; no new THIRST
+  [RIP]. Swap blocked by the "no swap while invaders are on the map" rule
+  (the swallows may never leave): RALPH Q18 asks the owner.
+
 - **Siege kill orders flipped order/cancel every pass (run 182, system
   conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
   of ~160 goblins/trolls (132 soldiers, so no charge): tag_enemies gave

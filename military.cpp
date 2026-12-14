@@ -415,6 +415,28 @@ static int64_t abs_tick()
     return int64_t(*cur_year) * 403200 + *cur_year_tick;
 }
 
+// over the fort's yard: within 55 tiles of the entrance and no more than 6
+// levels below it (any height above: fliers), or near a citizen
+static bool over_fort_yard(AI & ai, df::coord p)
+{
+    if (ai.plan.entrance())
+    {
+        df::coord e = ai.plan.entrance()->pos();
+        if (std::abs(p.x - e.x) <= 55 && std::abs(p.y - e.y) <= 55 && p.z >= e.z - 6)
+            return true;
+    }
+    return citizen_near(ai, p, 25, 20) != nullptr;
+}
+
+// an invader or marauder that flies and that no squad can walk to or shoot
+// (a riderless mount circling above the yard)
+static bool invader_flier_out_of_reach(AI & ai, df::unit *u)
+{
+    if (!is_flier(u) || Units::isGreatDanger(u))
+        return false;
+    return !ai.pop.military_target_reachable(u) && !ai.pop.military_target_shootable(u, 15);
+}
+
 bool AI::tag_enemies(color_ostream & out)
 {
     bool found = false;
@@ -602,6 +624,32 @@ bool AI::tag_enemies(color_ostream & out)
             }
             else if (u->flags1.bits.active_invader || u->flags1.bits.marauder)
             {
+                if (invader_flier_out_of_reach(*this, u))
+                {
+                    // An invader's flying mount that lost its rider (giant
+                    // cave swallows after a goblin ambush, Chantedink 253)
+                    // circles high over the yard for months: no soldier can
+                    // walk to it or shoot it, so it never counted as a
+                    // hostile flier (that test skips invaders) and raised no
+                    // civilian alert, while it counted as an invader "still
+                    // far off" and kept every squad mustered outside at the
+                    // gate (battle stations / stand down 12 times in three
+                    // game months). Every dwarf outside who saw it dropped
+                    // its job ("Drink: Interrupted by a giant cave swallow",
+                    // 302 in one gamelog slice, 1036 pickup-equipment
+                    // cancels): 33 citizens died of thirst beside 5800
+                    // drinks. Now: civilians indoors while it is over the
+                    // fort (the Safety burrow holds the drink), no muster,
+                    // no kill orders.
+                    static std::set<int32_t> flier_logged;
+                    df::coord p = Units::getPosition(u);
+                    if (flier_logged.insert(u->id).second)
+                        debug(out, "[MILITARY] " + AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d is an invader flier no squad can reach or shoot: civilians indoors, no muster", p.x, p.y, p.z));
+                    if (over_fort_yard(*this, p))
+                        pop.flier_threat_at = abs_tick();
+                    found = pop.military_cancel_attack_order(out, u, "invader flier out of reach") || found;
+                    continue;
+                }
                 if (shut_in_pocket(*this, u))
                 {
                     static std::set<int32_t> pocket_logged;

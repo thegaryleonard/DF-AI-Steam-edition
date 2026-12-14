@@ -37,7 +37,21 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q18** (urgent) The fort is dying of thirst: 33 dwarves died in the
+  last game season beside 5800 drinks. After the goblin ambush, 11 of their
+  giant cave swallows lost their riders and now circle high over the fort
+  where nobody can reach or shoot them. Every dwarf working outside who sees
+  one drops what it is doing, drinking included. df-ai never sent the
+  civilians indoors for them (it ignored flying invaders it can't reach) and
+  kept the army standing outside at the gate. The fix is built (civilians
+  go indoors, where there is drink for all; the army stops mustering
+  outside), but your rule says no plugin swap while invaders are on the
+  map, and these swallows may never leave. May I swap with only
+  out-of-reach fliers on the map? (a) yes, (b) no, wait until they're gone.
+  Meanwhile (b). I tried raising the alert by hand from a script; df-ai
+  lowered it again every few moments, so I took that out.
+  Answer:
+
 
 
 ### Answered

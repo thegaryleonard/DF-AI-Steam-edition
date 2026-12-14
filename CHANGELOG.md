@@ -1,4 +1,8 @@
 # Unreleased
+- An invader's flying mount that lost its rider and circles out of reach
+  above the fort now sends the civilians indoors (and no longer keeps the
+  squads mustered outside at the gate); while the shelter holds drink for
+  everyone, thirst no longer lifts the alert for a drink break.
 - During a siege the squads keep chasing an invader they are already on
   while it stays near the fort, instead of being called back to the gate
   and sent out again every few moments as it steps in and out of range.

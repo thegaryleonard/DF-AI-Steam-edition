@@ -8,6 +8,7 @@
 #include "modules/Burrows.h"
 #include "modules/Buildings.h"
 #include "modules/Items.h"
+#include "df/items_other_id.h"
 #include "modules/Military.h"
 #include "modules/Maps.h"
 #include "TileTypes.h"
@@ -1604,6 +1605,27 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
 // the dining hall and always holds the dining hall, the food (drink)
 // stockpiles and the wells, and a thirsty or hungry fort gets a drink break
 // unless the danger is a siege or a great beast.
+// free drink units on the Safety burrow's tiles (0 if there is no burrow)
+static size_t safety_drink()
+{
+    df::burrow *safety = nullptr;
+    for (auto b : plotinfo->burrows.list)
+        if (b && b->name == "Safety")
+            safety = b;
+    if (!safety)
+        return 0;
+    size_t n = 0;
+    for (auto it : world->items.other[items_other_id::DRINK])
+    {
+        if (!it || it->flags.bits.forbid || it->flags.bits.in_job || it->flags.bits.dump || it->flags.bits.trader)
+            continue;
+        df::coord p = Items::getPosition(it);
+        if (p.isValid() && Burrows::isAssignedTile(safety, p))
+            n += it->getStackSize();
+    }
+    return n;
+}
+
 void Population::civilian_alert(color_ostream & out, bool danger, bool great_danger)
 {
     static int quiet_checks = 0;
@@ -1705,6 +1727,21 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
             auto u = df::unit::find(id);
             if (u && (u->counters2.thirst_timer > 30000 || u->counters2.hunger_timer > 50000))
                 dry++;
+        }
+        // No break when the shelter itself holds drink for everyone: the
+        // break sends the fort back out to whatever made them thirsty. At
+        // Chantedink (253) riderless invader fliers over the yard interrupted
+        // every Drink job outside, while the Safety burrow held 4700 drinks.
+        if (dry >= 3 && dry * 20 >= citizen.size() && safety_drink() >= citizen.size())
+        {
+            static int64_t logged_at = -1;
+            int64_t now = int64_t(*cur_year) * 403200 + *cur_year_tick;
+            if (logged_at < 0 || now - logged_at > 12000 || now < logged_at)
+            {
+                logged_at = now;
+                ai.debug(out, stl_sprintf("[MILITARY] %zu of %zu citizens thirsty or hungry, but the Safety burrow holds drink for all: no drink break", dry, citizen.size()));
+            }
+            return;
         }
         if (dry >= 3 && dry * 20 >= citizen.size()) // 3+ and 5%+ of the fort
         {
