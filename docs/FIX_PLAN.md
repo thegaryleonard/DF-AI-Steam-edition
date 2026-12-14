@@ -667,6 +667,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Room value monitors stuck at "(smoothing)" for good: no room ever
+  engraved, guildhalls/temples under value, guilds re-petition every ~10
+  days (run 177, system conflict inside Plan::smooth; C++ built md5
+  198de6bc (dll-keep/r177, carries runs 175/176), NOT swapped: window
+  after ~00:23).** df-ai.log since the fort's plan: ~10900 "rejecting
+  petition to construct a guildhall/temple ... no remaining space" lines,
+  110-186 a year since 174, from 3 guilds (PLANTER, CRAFTSMAN, FARMER) and 2
+  religions (deities 37/36); 16513 agreements in the world, the newest 4000
+  all rejected Location petitions. Every petition is for a location that
+  already EXISTS at our site, built by df-ai when it accepted them in
+  171-173, but at tier 0 (location_value: craftsman 1594, planter 1019,
+  farmer 1501, temple 1666; established = 2000). Copied plan (autosave 3,
+  22:42): all 16 monitor_room_value tasks (5 locations + 11 noble rooms)
+  read "room value is N too low (smoothing)". Live: those halls are 169 of
+  169 tiles smooth, 0 marks, 0 jobs in the box; the fort had 2 SmoothFloor
+  jobs elsewhere. Cause: Plan::smooth set all_already_smooth = false for
+  ANY Smooth/Detail job in the fort, so in a busy fort no room ever passed
+  the smoothing step to engraving. Changed (plan_smooth.cpp): only a job on
+  one of the room's own tiles counts. No live rejection thoughts found
+  (0 Rejected/IgnoredGuildhallPetition emotions in living citizens), so the
+  cost is unmet guild needs, log noise and agreement bloat, not stress.
+  Probe after the swap (scratch r177v.lua + a copied plan): monitor tasks
+  move from "(smoothing)" to "(engraving)", DetailWall/DetailFloor jobs
+  appear in the halls, location_value rises; then whether DF stops the
+  petitions once a hall reaches tier 1. If engraving is not enough (917
+  needs +1480), the "TODO: build statues" step is next.
+
 - **Caravans sold food to a fort whose food piles are full (run 176,
   system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
   pass; C++ built md5 ce245dd3 (dll-keep/r176, carries run 175's melt
@@ -684,6 +711,9 @@ probe that shows it, and what "fixed" looks like.
   comes early each year): 0 "[trade] Requesting item" lines for food in
   that trade while meals/ingredients stay over need; wood/thread/clay still
   bought.
+  Run 177: superseded build r177 (md5 198de6bc) carries this fix; swap
+  that one. The Ineth Iseth caravan (251-07) traded under the OLD code, so
+  judge at the NEXT caravan after the swap.
 
 - **Melt orders placed and trimmed twice a game day for 5 game months (run
   175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
@@ -703,6 +733,7 @@ probe that shows it, and what "fixed" looks like.
   line, and the order amount = the designated items in reach.
   Run 176: superseded build r176 (md5 ce245dd3) carries this fix too;
   swap that one.
+  Run 177: superseded again by r177 (md5 198de6bc).
 
 - **Every food pile is full; dye plants hold a third of them (run 173,
   system not doing its job: Stocks::farmplot cloth plots; C++ built md5

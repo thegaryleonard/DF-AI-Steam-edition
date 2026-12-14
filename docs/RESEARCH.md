@@ -247,3 +247,16 @@ facts.
   https://dwarffortresswiki.org/index.php/Work_orders (Make Full Suits of
   Armor). Verified on our fort: the cause yes (~190 steel forge cancels for 11
   items in one spring); the kit gate's effect waits (FIX_PLAN Waiting).
+
+- **Guildhall/temple petitions and room value (run 177).** Wiki Guildhall:
+  2000 room value to be established (10000 grand; x3 on hard economy); "if
+  a guild's petition has been accepted but not built after one year, the
+  agreement is abandoned"; denying or ignoring gives an unhappy thought.
+  Wiki Petition: rejecting gives a negative thought. DF 53 thought types
+  RejectedGuildhallPetition 260 / IgnoredGuildhallPetition 261 /
+  AbandonedGuildhallAgreement 262 (and Temple 254-256). Sources:
+  https://dwarffortresswiki.org/index.php/Guildhall ,
+  https://dwarffortresswiki.org/index.php/Petition (read 2026-12-13).
+  Verified on our fort: tier-0 halls keep their guilds petitioning (yes,
+  ~10900 rejections); the rejection thought: NOT seen (0 in living
+  citizens; df-ai rejects by flag, not through DF's screen).

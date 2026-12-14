@@ -193,8 +193,17 @@ bool Plan::smooth(std::set<df::coord> tiles, bool engrave)
             j->job_type == job_type::DetailWall ||
             j->job_type == job_type::DetailFloor)
         {
-            all_already_smooth = false;
-            tiles.erase(j->pos);
+            // only a job on one of THESE tiles means this room isn't done:
+            // counting every smoothing job in the fort kept all 16 value
+            // monitors (guildhalls, temples, noble rooms) at "(smoothing)"
+            // for years at Chantedink while their rooms stood 169 of
+            // 169 tiles smooth (2 SmoothFloor jobs elsewhere), so no room was
+            // ever engraved, 4 guildhalls/temples stayed under 2000 value and
+            // their guilds re-petitioned every ~10 days (~10900 rejections)
+            if (tiles.erase(j->pos))
+            {
+                all_already_smooth = false;
+            }
             outstanding++;
         }
     }

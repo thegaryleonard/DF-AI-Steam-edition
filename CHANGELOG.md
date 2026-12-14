@@ -1,4 +1,8 @@
 # Unreleased
+- df-ai now finishes decorating rooms that must reach a value (guildhalls,
+  temples, noble rooms): a single smoothing job anywhere in the fort used to
+  keep every such room waiting on "smoothing" forever, so none was ever
+  engraved and guilds kept petitioning for halls they already had.
 - df-ai buys food from caravans only while the fort is short of meals or
   cooking ingredients; a fort with full food stockpiles no longer fills
   them further with bought plump helmets and fruit.
