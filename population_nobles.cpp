@@ -74,6 +74,16 @@ static bool laid_up(df::unit *u)
     return u->flags1.bits.on_ground && !u->body.wounds.empty();
 }
 
+// A post holder DF keeps off the map: militia captains caught in DF's
+// commute loop (RALPH Q7) sit in units.all on a map-edge tile but never in
+// units.active, take jobs and cancel them. Chantedink 255: the sheriff was
+// one, so every Release/Unchain job for convicts with their time served
+// was cancelled "Invalid officer" and they stayed caged and chained.
+static bool off_map(df::unit *u)
+{
+    return std::find(world->units.active.begin(), world->units.active.end(), u) == world->units.active.end();
+}
+
 static bool position_allows_unit(df::entity_position *position, df::unit *u)
 {
     if (position->flags.is_set(entity_position_flags::GENDER_MALE) && !Units::isMale(u))
@@ -560,12 +570,17 @@ void Population::update_nobles(color_ostream & out)
     // A bookkeeper, manager or broker laid up in bed keeps the post and does
     // nothing (Polishring's bookkeeper lay wounded for days and the stock
     // records went unkept): after 3 game days down the post goes to someone
-    // fit. The old holder can be appointed again once healed.
+    // fit. The old holder can be appointed again once healed. The same goes
+    // for these posts and the law officers (sheriff, captain of the guard)
+    // when the holder is off the map for 3 days (off_map): DF hands the
+    // open sentences to the new officer, who then frees the convicts
+    // (tested live at Chantedink 255: both prisoners out within ~15000
+    // ticks of the sheriff's post being freed).
     {
-        static std::map<int32_t, int32_t> down_since; // unit id -> tick
+        static std::map<int32_t, int32_t> down_since; // hf id -> tick
         int32_t now = *cur_year * 403200 + *cur_year_tick;
         auto fe = plotinfo->main.fortress_entity;
-        for (auto resp : {entity_position_responsibility::ACCOUNTING, entity_position_responsibility::MANAGE_PRODUCTION, entity_position_responsibility::TRADE})
+        for (auto resp : {entity_position_responsibility::ACCOUNTING, entity_position_responsibility::MANAGE_PRODUCTION, entity_position_responsibility::TRADE, entity_position_responsibility::LAW_ENFORCEMENT})
         {
             auto & list = fe->assignments_by_type[resp];
             for (size_t i = 0; i < list.size(); i++)
@@ -573,23 +588,25 @@ void Population::update_nobles(color_ostream & out)
                 auto asn = list[i];
                 auto hf = asn ? df::historical_figure::find(asn->histfig) : nullptr;
                 auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
-                if (!u || Units::isDead(u))
+                if (!hf || hf->died_year != -1 || (u && Units::isDead(u)))
                     continue;
-                bool down = laid_up(u);
+                // no unit at all (offloaded by DF's commute) counts as away
+                bool away = !u || off_map(u);
+                bool down = away || laid_up(u);
                 if (!down)
                 {
-                    down_since.erase(u->id);
+                    down_since.erase(hf->id);
                     continue;
                 }
-                auto it = down_since.find(u->id);
+                auto it = down_since.find(hf->id);
                 if (it == down_since.end() || it->second > now)
                 {
-                    down_since[u->id] = now;
+                    down_since[hf->id] = now;
                     continue;
                 }
                 if (now - it->second < 3 * 1200)
                     continue;
-                down_since.erase(u->id);
+                down_since.erase(hf->id);
                 for (size_t j = 0; j < hf->entity_links.size(); j++)
                 {
                     auto link = virtual_cast<df::histfig_entity_link_positionst>(hf->entity_links.at(j));
@@ -616,7 +633,7 @@ void Population::update_nobles(color_ostream & out)
                             break;
                         }
                 }
-                ai.debug(out, "[NOBLES] " + AI::describe_unit(u) + " has been laid up for 3 days: the post of " + (position ? position->name[0] : std::string("?")) + " goes to someone fit");
+                ai.debug(out, "[NOBLES] " + (u ? AI::describe_unit(u) : AI::describe_name(hf->name)) + (away ? " has been off the map for 3 days" : " has been laid up for 3 days") + ": the post of " + (position ? position->name[0] : std::string("?")) + " goes to someone fit");
                 i--;
             }
         }

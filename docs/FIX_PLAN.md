@@ -695,6 +695,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Convicts stayed locked after serving their time: the sheriff was an
+  off-map commuter (run 191, system not doing its job; C++ built md5
+  a3f3c290 (dll-keep/r191, carries r189), NOT swapped: window after
+  ~14:13).** Chantedink 255-132734: 2 citizens locked with prison_counter 0
+  (Ingiz chained, thirst 51515; Onol caged, a Recruit), both punishments'
+  officer = sheriff Mebzuth (unit 8803, also a militia captain in DF's Q7
+  commute: not in units.active, hf whereabouts state 3, hopping 88,0 /
+  10,95 / 0,32 edge tiles, thirst/hunger frozen at 1). Gamelog last 4 MB:
+  "Release/Unchain <convict>: Invalid officer" 35 cancels, all his.
+  dfai-prison-watch's pardon (prison_counter 0) frees nobody in this case.
+  Water was NOT the danger: GiveWater jobs reached both (thirst 55211 ->
+  9031). Live hand test, same writes as the C++ path: freed his SHERIFF
+  post at 255-148498; df-ai appointed Solon (civilian, on the map) and DF
+  moved the open sentences to him; Onol free by 151074, Ingiz by 164024,
+  the third (Thob, chained) handed to Solon. (A hand repoint of Onol's
+  officer to the captain of the guard at 141699 showed nothing in 5000
+  ticks before that; not used.) Changed (population_nobles.cpp): the
+  laid-up release also covers LAW_ENFORCEMENT posts and any of these posts
+  whose holder is off the map (not in units.active, or no unit) for 3 game
+  days; down_since keyed by hf id. Probe after the swap: df-ai.log
+  "[NOBLES] ... has been off the map for 3 days" when it happens, 0
+  "Invalid officer" cancels in the gamelog, punishments with
+  prison_counter 0 cleared within a game month (r191j.lua).
+
 - **df-ai.log re-printed every past death at each load (run 189, df-ai
   doing its job wrong: log noise that misleads death counts; C++ built md5
   185acef9 (dll-keep/r189), NOT swapped: window after ~14:13).** The

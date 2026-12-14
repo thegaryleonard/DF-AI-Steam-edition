@@ -1,4 +1,8 @@
 # Unreleased
+- Convicts are no longer left locked up after serving their sentence when
+  the fort's sheriff, broker, bookkeeper or manager is stuck off the map:
+  df-ai frees such a post after 3 game days away and appoints someone who
+  is there.
 - df-ai.log no longer re-prints every past death at the site ("[RIP] ..."
   for decades of dead pets and dwarves, ~2800 lines) each time the game is
   loaded; only deaths that happen while df-ai runs are logged.
