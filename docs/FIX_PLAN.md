@@ -670,7 +670,7 @@ probe that shows it, and what "fixed" looks like.
 - **Melt orders placed and trimmed twice a game day for 5 game months (run
   175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
   C++ built md5 ae36c3c6 (dll-keep/r175), NOT swapped: window after
-  ~02:23).** df-ai.log (current fort, after Planning complete line
+  ~00:23).** df-ai.log (current fort, after Planning complete line
   3121477): "add_manager_order(22-24) Melt a metal object" 262 times in
   250-01..05 (52-56 a game month, 0-2 a year before), each followed the
   same day by "trimmed melt orders to the 2-5 melt-designated item(s) in
