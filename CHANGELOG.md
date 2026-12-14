@@ -1,4 +1,8 @@
 # Unreleased
+- An invader's flying animal (a mount, ridden or not) no longer counts as
+  an approaching invader anywhere on the map: no army muster at the gate,
+  the civilian alert stays up steadily until the last one leaves, and a
+  squad goes only when it comes down to fight (ralph run 186).
 - An invader's flying mount that lost its rider and circles out of reach
   above the fort now sends the civilians indoors (and no longer keeps the
   squads mustered outside at the gate); while the shelter holds drink for

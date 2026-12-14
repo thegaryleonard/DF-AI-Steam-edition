@@ -1277,7 +1277,7 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         for (auto u : world->units.active)
         {
             if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) &&
-                !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u))
+                !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u) && !AI::is_invader_mount_flier(u))
                 c_invaders++;
         }
         if (c_invaders == 0)
@@ -2541,8 +2541,10 @@ void Population::update_military(color_ostream & out)
     {
         for (auto u : world->units.active)
         {
+            // an invader's flying mount that lands walkable is not an
+            // invasion (tag_enemies handles it; ralph run 186)
             if (u && Units::isAlive(u) && Units::isDanger(u) && !u->flags1.bits.caged && !u->flags1.bits.inactive &&
-                Maps::canWalkBetween(anchor->pos, u->pos))
+                !AI::is_invader_mount_flier(u) && Maps::canWalkBetween(anchor->pos, u->pos))
             {
                 under_attack = true;
                 if (u->flags1.bits.marauder && !u->flags1.bits.hidden_in_ambush && ++raiders >= 3)

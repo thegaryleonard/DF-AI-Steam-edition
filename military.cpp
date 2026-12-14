@@ -428,6 +428,21 @@ static bool over_fort_yard(AI & ai, df::coord p)
     return citizen_near(ai, p, 25, 20) != nullptr;
 }
 
+// An invader's or marauder's flying ANIMAL (no CAN_LEARN, not a great
+// danger): a mount, ridden or not. Its rider, if any, counts on its own. Such
+// a creature never musters the army or counts toward an invasion: it circles,
+// sinks, drifts to the map edge and back for months. Giant cave swallows at
+// Chantedink 253 (after the goblin ambush) called the army out to the gate as
+// "2 / 7 / 1 invaders approach" three times in one game month once they
+// sank low enough to be shootable, after the r183 fix had covered them only
+// while no squad could reach or shoot them (ralph run 186).
+bool AI::is_invader_mount_flier(df::unit *u)
+{
+    if (!u || !(u->flags1.bits.active_invader || u->flags1.bits.marauder) || !is_flier(u) || Units::isGreatDanger(u))
+        return false;
+    return !Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN);
+}
+
 // an invader or marauder that flies and that no squad can walk to or shoot
 // (a riderless mount circling above the yard)
 static bool invader_flier_out_of_reach(AI & ai, df::unit *u)
@@ -621,6 +636,29 @@ bool AI::tag_enemies(color_ostream & out)
             else if (Units::isOpposedToLife(u))
             {
                 found = pop.military_random_squad_attack_unit(out, u, "undead") || found;
+            }
+            else if (is_invader_mount_flier(u))
+            {
+                // An invader's flying mount (see is_invader_mount_flier),
+                // wherever it is on the map: civilians stay indoors from the
+                // moment one is over the yard until the last one is gone (no
+                // alert flip-flop as they drift out past the yard and back),
+                // the army never musters for it, and a squad goes only when
+                // it comes down to fight: in the fort, inside the defenses
+                // or at a dwarf. Otherwise any kill order on it is dropped.
+                df::coord p = Units::getPosition(u);
+                static std::set<int32_t> mount_logged;
+                if (mount_logged.insert(u->id).second)
+                    debug(out, "[MILITARY] " + AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d is an invader's flying mount: civilians indoors while it is about, no muster", p.x, p.y, p.z));
+                int64_t now = abs_tick();
+                bool alert_up = pop.flier_threat_at >= 0 && now >= pop.flier_threat_at && now - pop.flier_threat_at <= 600;
+                if (alert_up || over_fort_yard(*this, p))
+                    pop.flier_threat_at = now;
+                bool down = in_fort_dug(p) || pop.inside_defenses(u) || AI::is_attacking_citizen(u) != nullptr;
+                if (down && (pop.military_target_reachable(u) || pop.military_target_shootable(u, 15)))
+                    found = pop.military_random_squad_attack_unit(out, u, "invader's flying mount came down to fight") || found;
+                else
+                    found = pop.military_cancel_attack_order(out, u, "invader's flying mount: no muster, no chase") || found;
             }
             else if (u->flags1.bits.active_invader || u->flags1.bits.marauder)
             {

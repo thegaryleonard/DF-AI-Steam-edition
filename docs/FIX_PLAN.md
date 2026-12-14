@@ -693,8 +693,10 @@ probe that shows it, and what "fixed" looks like.
    StoreItemInBin/StoreItemInStockpile jobs whose destination lies outside
    the Safety burrow, release on lift.
 
+## Waiting to verify
+
 - **Descending invader fliers re-muster the army outside (run 185, found
-  after the r183 swap; C++, next swap >= 13:34).** Chantedink 253-09-13 and
+  after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and
   09-18: battle stations "mustering at the gate while 2 / 7 invaders
   approach" with only riderless giant cave swallows (and one caged-area
   bushtit) left hostile; 18 squad MOVE orders back, 32-55 soldiers
@@ -705,56 +707,24 @@ probe that shows it, and what "fixed" looks like.
   shootable while a muster is up. Fix idea (unproven): an invader flier
   that is not over_fort_yard and not inside the defenses never counts as
   invaders_far (it is leaving or circling, not approaching).
-
-## Waiting to verify
-
-- **Riderless invader fliers over the yard: 33 citizens died of thirst
-  beside 5800 drinks (run 183, two systems missing each other; C++ built md5
-  6f7f30c0, dll-keep/r183, NOT swapped: invaders on the map).** Chantedink
-  253-03..05: 11 giant cave swallows (goblin mounts, civ 19, active_invader /
-  marauder, walk group 0) circled at z183-192 over the yard after the 253-01
-  ambush. 130 of 158 citizens stand on `outside` tiles; every one who saw a
-  swallow dropped its job: last 3 MB of gamelog 302 "Drink: Interrupted by a
-  giant cave swallow", 1036 Pickup equipment, 118 Fill waterskin, 81 Give
-  water. 33 own-civ THIRST deaths 253-t76885..126499, 52 thirsty at t127029
-  (55 citizens on FleeFromOpponent, all outside, 0 in Safety; Safety holds
-  4726 drink units). Why no system acted: hostile_flier_over_fort skips
-  invaders/marauders; the danger scan needs canWalkBetween (air = group 0),
-  so civilian_alert never got danger; the invader branch counted them
-  "still far off" (invaders_far) and battle stations / stand down flipped 12
-  times in 253-02..05 with every squad mustered OUTSIDE at the gate. Changed
-  (military.cpp invader_flier_out_of_reach + over_fort_yard: an invader
-  flier no squad can reach or shoot sets flier_threat (alert) when over the
-  yard, cancels its kill orders, no invaders_far; population_military.cpp
-  safety_drink: no drink break while the Safety burrow holds free drink >=
-  citizens). A Lua stopgap that raised the alert by hand was tried 06:12 and
-  REMOVED at 06:17: df-ai lifted it every ~500 ticks ("danger gone", alert
-  up ~20% of samples), i.e. a new conflict with no sheltering seen.
-  Probe after the swap: df-ai.log "invader flier no squad can reach or
-  shoot" once per swallow; civ_alert_idx 1 held while they circle (no "danger
-  gone" / "drink break" flips); "Drink: Interrupted by a giant cave swallow"
-  per 1000 gamelog lines falls to ~0; thirsty count falls; no new THIRST
-  [RIP]. Swap blocked by the "no swap while invaders are on the map" rule
-  (the swallows may never leave): RALPH Q18 asks the owner.
-  Run 184 (253-t258349): 98 own-civ THIRST deaths in 253, 92 citizens, 26
-  thirsty, 5481 drink units. 70 of 92 citizens are SOLDIERS on 15 squads'
-  muster MOVE order to the gate 27,33,175 (outside), 54 with no job; the
-  swallows are now marauder only (active_invader false; the fix's branch
-  takes both). battle_stations re-adds a muster order to any squad without
-  one, so no Lua lever holds. Swap still blocked; second ping sent.
-  Run 185: owner said "Yes swap" (Q18); swapped 07:34 (md5 6f7f30c0 on the
-  laptop, Planning complete count unchanged, clock running). df-ai.log
-  253-09-11: "invader flier no squad can reach or shoot" once for each of
-  9 swallows, "civilian alert, everyone into the Safety burrow", "33 of 92
-  ... no drink break". Probes t281494 / 289079 / 298484 / 300739:
-  alert 1/1/1/1, thirsty 24/22/10/8, citizens outside 75/37/55/32, squad
-  MOVE orders 0/0/17/18. "Drink: Interrupted by a giant cave swallow" per
-  1000 gamelog lines: 20.6 in the 2.9 MB before the swap, 8.6 in the slice
-  07:41-07:46. THIRST deaths since load: 3 (t280375, 280810, 287295), none
-  in the 13k ticks after. Left open: the muster came back ("7 invaders
-  approach" 253-09-18, stand down 09-26) as swallows dropped to z181-187
-  and drifted to the map edge (new Open item). Keep watching thirsty and
-  THIRST [RIP] next run; move to Done if no new thirst death.
+  Run 186 (owner on Discord: "Update now", overriding the 6-hour swap
+  rule once): changed (military.cpp AI::is_invader_mount_flier = an
+  invader/marauder FLIER without CAN_LEARN, not a great danger, wherever it
+  is: own tag_enemies branch before the invader branch; never invaders_far;
+  flier_threat_at set when over the yard and kept while one stays anywhere
+  on the map (no alert flip-flop); one squad only when it comes down (fort,
+  inside the defenses, attacking a dwarf) and is reachable/shootable, else
+  orders dropped; population_military.cpp: not counted by army_outnumbers
+  or the reachable-raiders great_danger scan). Built md5 31c3ffad
+  (dll-keep/r186), swapped 08:07-08:09 (laptop md5 equal, Planning complete
+  count unchanged, clock running, Herald/feed/Desk 200, OBS up, no new
+  crashlog). The swallows had left the map by 253-10-01 (alert lifted then),
+  so the branch has not run live yet; the 12 swallow records match the
+  classifier by caste (FLIER, no CAN_LEARN, not great danger; their invader
+  flags are cleared once gone). Probe at the next flying mount: df-ai.log
+  "is an invader's flying mount" once each; no "mustering at the gate while
+  N invaders approach" with only mounts left; civ_alert_idx steady 1 until
+  the last one leaves; squad MOVE orders 0.
 
 - **Siege kill orders flipped order/cancel every pass (run 182, system
   conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush
@@ -2342,6 +2312,58 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Riderless invader fliers over the yard: 33 citizens died of thirst
+  beside 5800 drinks (run 183, two systems missing each other; C++ built md5
+  6f7f30c0, dll-keep/r183, NOT swapped: invaders on the map).** Chantedink
+  253-03..05: 11 giant cave swallows (goblin mounts, civ 19, active_invader /
+  marauder, walk group 0) circled at z183-192 over the yard after the 253-01
+  ambush. 130 of 158 citizens stand on `outside` tiles; every one who saw a
+  swallow dropped its job: last 3 MB of gamelog 302 "Drink: Interrupted by a
+  giant cave swallow", 1036 Pickup equipment, 118 Fill waterskin, 81 Give
+  water. 33 own-civ THIRST deaths 253-t76885..126499, 52 thirsty at t127029
+  (55 citizens on FleeFromOpponent, all outside, 0 in Safety; Safety holds
+  4726 drink units). Why no system acted: hostile_flier_over_fort skips
+  invaders/marauders; the danger scan needs canWalkBetween (air = group 0),
+  so civilian_alert never got danger; the invader branch counted them
+  "still far off" (invaders_far) and battle stations / stand down flipped 12
+  times in 253-02..05 with every squad mustered OUTSIDE at the gate. Changed
+  (military.cpp invader_flier_out_of_reach + over_fort_yard: an invader
+  flier no squad can reach or shoot sets flier_threat (alert) when over the
+  yard, cancels its kill orders, no invaders_far; population_military.cpp
+  safety_drink: no drink break while the Safety burrow holds free drink >=
+  citizens). A Lua stopgap that raised the alert by hand was tried 06:12 and
+  REMOVED at 06:17: df-ai lifted it every ~500 ticks ("danger gone", alert
+  up ~20% of samples), i.e. a new conflict with no sheltering seen.
+  Probe after the swap: df-ai.log "invader flier no squad can reach or
+  shoot" once per swallow; civ_alert_idx 1 held while they circle (no "danger
+  gone" / "drink break" flips); "Drink: Interrupted by a giant cave swallow"
+  per 1000 gamelog lines falls to ~0; thirsty count falls; no new THIRST
+  [RIP]. Swap blocked by the "no swap while invaders are on the map" rule
+  (the swallows may never leave): RALPH Q18 asks the owner.
+  Run 184 (253-t258349): 98 own-civ THIRST deaths in 253, 92 citizens, 26
+  thirsty, 5481 drink units. 70 of 92 citizens are SOLDIERS on 15 squads'
+  muster MOVE order to the gate 27,33,175 (outside), 54 with no job; the
+  swallows are now marauder only (active_invader false; the fix's branch
+  takes both). battle_stations re-adds a muster order to any squad without
+  one, so no Lua lever holds. Swap still blocked; second ping sent.
+  Run 185: owner said "Yes swap" (Q18); swapped 07:34 (md5 6f7f30c0 on the
+  laptop, Planning complete count unchanged, clock running). df-ai.log
+  253-09-11: "invader flier no squad can reach or shoot" once for each of
+  9 swallows, "civilian alert, everyone into the Safety burrow", "33 of 92
+  ... no drink break". Probes t281494 / 289079 / 298484 / 300739:
+  alert 1/1/1/1, thirsty 24/22/10/8, citizens outside 75/37/55/32, squad
+  MOVE orders 0/0/17/18. "Drink: Interrupted by a giant cave swallow" per
+  1000 gamelog lines: 20.6 in the 2.9 MB before the swap, 8.6 in the slice
+  07:41-07:46. THIRST deaths since load: 3 (t280375, 280810, 287295), none
+  in the 13k ticks after. Left open: the muster came back ("7 invaders
+  approach" 253-09-18, stand down 09-26) as swallows dropped to z181-187
+  and drifted to the map edge (new Open item). Keep watching thirsty and
+  THIRST [RIP] next run; move to Done if no new thirst death.
+  Run 186 (253-t343550): DONE. No own-civ death of any cause after
+  t287295 (56k ticks); THIRST deaths since the swap stay at the 3 already
+  dry; 0 thirsty, 0 hungry, 86 citizens; alert held until the swallows left
+  ("danger gone" 253-10-01).
 
 - **Farm plots took a crop with 0 seeds when their tiles held last
   season's plants (run 164, from item 15; C++ built md5 ee583114

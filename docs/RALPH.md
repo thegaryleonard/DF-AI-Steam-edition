@@ -69,6 +69,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   since. One gap left: when the swallows drift off toward the map edge,
   df-ai briefly counted some as invaders approaching and mustered the army
   outside again; that goes in the next plugin update.
+  Owner order (Discord, 2026-12-14 ~08:00): "Update now" - build the fix
+  for that gap and swap this run, overriding the one-swap-per-6-hours rule
+  for this one swap only (the rule stands otherwise). Run 186: done, swapped
+  08:07-08:09; the swallows had already left, so the new rule waits for the
+  next flying mount to show it works.
 
 - **Q17** (empty large pots clog the tavern's booze pile: carry jobs /
   brief no-containers toggle / leave?) Answer: (none needed)
