@@ -1,4 +1,8 @@
 # Unreleased
+- Butcher's shops no longer fill up with animal hair: while every refuse
+  pile that takes bones and hair is full, surplus plain hair (not wool;
+  50 pieces are always kept for sutures and books) goes to the garbage
+  dump a few at a time, so the piles make room for bones again.
 - Workshops stuffed with finished goods get emptied: a new helper hurries
   the haul jobs out of any workshop holding 75 or more products (the game
   makes such a workshop work 2 to 10 times slower). In the stream fort a

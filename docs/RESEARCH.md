@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-13 (run 172) Hair from butchering spins into thread that can't
+  be woven; it can be dyed and used for sutures and book binding. Wool
+  (corpse_flags.yarn) is the weavable kind.
+  https://dwarffortresswiki.org/index.php/Hair (v53.17). Verified on our
+  fort: yes for the split - 2030 hair pieces, 1230 of them yarn (llama,
+  sheep, alpaca), the rest cow/yak/buffalo hair; dfai-declutter keeps 50
+  plain hair and dumps the surplus only while refuse piles are full.
+
 - 2026-12-13 (run 171) A workshop holding 75+ items (by volume, max 1200
   units each) works 2x slower, each further 25 items one step more, 10x
   at 275+; the fix is stockpile space and haulers, or new workshops.

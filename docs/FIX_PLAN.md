@@ -752,6 +752,24 @@ probe that shows it, and what "fixed" looks like.
    at start), DumpItem jobs still worked (side effect watch), no rotten
    food pile-up. Not covered: butcher refuse (corpse pieces, fat) gets no
    store job at all - check refuse piles next if the census stalls there.
+   Run 172 (250-77052..86279): store part HOLDS: census 13432 -> 11841
+   products (25 shops), tanner #14624 2980 -> 2601, DumpItem jobs worked
+   15-34 of 17-37 (no dump starvation). Butcher refuse cause FOUND: every
+   pile taking bones or hair is full (17 piles, 423 tiles, 0 free: 257
+   hair + 166 bones), so DF posts no store job; 4 butchers hold ~1760 bones,
+   ~1290 hair, ~970 fat globs. 1230 of 2030 hair pieces are wool (yarn:
+   keep). Plain hair only makes suture/book thread (wiki Hair). Changed
+   (Lua, DEPLOYED): dfai-declutter's hair pass - while bone/hair piles have
+   < 5 free tiles and an active dump zone exists, plain animal hair beyond
+   a 50 reserve is marked for the dump, max 40 outstanding, workshop hair
+   first (never wool, bones, hf/intelligent-race remains, forbidden/owned/
+   in-job); `dfai-declutter hair` = dry run. Live: 37 marked at 250-83000;
+   plain hair in butchers 718 -> 713 by 86279, 2-3 hair DumpItem jobs at a
+   time. Probe: plain hair in butchers falling to ~0 (r172w.lua), then
+   bone/hair piles' free tiles > 0 and bones leaving the butchers; dfai-pit
+   drops still steady. Still open: fat globs (970) - no fat-taking food
+   pile tile free by the crude count; check render-fat jobs / food piles
+   next.
 
 - **Wet hospital with wildlife in view: the wounded walked to it and died
   on the way (run 168, fort harm -> dfai-hospital-water steering; Lua
