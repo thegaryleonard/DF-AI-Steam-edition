@@ -75,7 +75,7 @@ Population::Population(AI & ai) :
     military_max(75),
     update_counter(0),
     onupdate_handle(nullptr),
-    seen_death(0),
+    seen_death(size_t(-1)), // -1: first deathwatch pass skips history
     deathwatch_handle(nullptr),
     medic(),
     workers(),

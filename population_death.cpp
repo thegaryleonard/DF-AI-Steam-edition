@@ -20,6 +20,17 @@ REQUIRE_GLOBAL(world);
 
 void Population::deathwatch(color_ostream & out)
 {
+    // After a load (plugin start, swap, crash reload) every death event of
+    // the world is already in the list; logging them all re-printed ~2800
+    // old [RIP] lines stamped with the load date, which made "deaths this
+    // year" greps of df-ai.log count decades of dead pets and dwarves.
+    // Only deaths that happen while df-ai runs are news.
+    if (seen_death == size_t(-1))
+    {
+        seen_death = world->history.events_death.size();
+        return;
+    }
+
     if (world->history.events_death.size() == seen_death)
     {
         return;

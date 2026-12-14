@@ -7,31 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-43. **dfai-build's memorial hall dig sits at 0 of 45 for 18+ game days (run
-   187, system not doing its job).** Chantedink build-15, box 23..27,67..75
-   z168, door 28,71 (MineralWall, visible) beside corridor 29,71 (reachable).
-   253-t380459 and t402910: 45 box tiles designated but hidden, 3 Dig jobs
-   in the whole fort (door 28,71 do_now false; 28,70 and 28,72 do_now
-   true), none taken; 8 citizens hold MINE (skill 0-4, none carrying a
-   pick, all hauling: StoreItemInBarrel), 52 free picks in reach;
-   `autolabor list` says the plugin is not enabled in legacy mode. Next:
-   why no miner takes a reachable Dig job (pick pickup? work details vs
-   labors on DF 53? another script's burrow?); compare with the last dig
-   that DID progress. Ghost-watch's outside slabs cover the dead meanwhile.
-   Run 188 (254-140153..177330): the dig MOVES now, 3 -> 39 of 45 in this
-   run with no change of ours: the door 28,71 and its flank tiles were dug
-   meanwhile, which uncovered the box (hidden tiles get no Dig jobs). Cause
-   of the stall: 1 of 8 MINE citizens carried a pick (21167); the other 7
-   never fetched one of the 50 free picks in reach, always on other do_now
-   work (DFHack prioritize: ~50 StoreItemInBarrel do_now hauls). Hand tests,
-   all undone: specialist flag (flags4.only_do_assigned_jobs) on 4 miners,
-   HAUL_* off on 2, MINE off/on on 2: none of the pickless ones dug or
-   fetched a pick. dfai-toollabor's daily pass later handed 1 pick to an
-   idle new miner (21263). Lever left = hand picks to busy miners too
-   (moves an item into a hand: RALPH Q19, owner's call). Downgraded to
-   watch; reopen if a dfai-build dig sits at the same count for 10 game
-   days with the box uncovered.
-
 42. **Six citizens strangled by other citizens in 5 game days, five of them
    lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
    Chantedink 251-09-28..10-03 (ticks 301470-305725), all SUFFOCATE, each
@@ -720,6 +695,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **df-ai.log re-printed every past death at each load (run 189, df-ai
+  doing its job wrong: log noise that misleads death counts; C++ built md5
+  185acef9 (dll-keep/r189), NOT swapped: window after ~14:13).** The
+  df-ai.log tail (12000 lines, 253-08..254-09) held 5666 [RIP] lines in
+  253 vs 27 in 254: 2808 in ONE tick at 253-09-10:1151 (the r183 swap's
+  load) and 2820 at 253-11-05:1090 (the r186 load), e.g. "In the early
+  spring of 177, the cavy boar ... died of old age". Population::deathwatch
+  started with seen_death 0, so the first pass after any load logged every
+  death event at the site, stamped with the load date: a `[RIP]` + year
+  grep (the skill's own "deaths this year" recipe) counted decades of dead
+  pets and dwarves as this year's. Changed (population.cpp/population_
+  death.cpp): seen_death starts at -1 and the first pass only records the
+  list size. Probe after the swap: [RIP] lines in the load tick = 0, and
+  new deaths still log (next slaughter/old-age line after the load).
+
 - **Descending invader fliers re-muster the army outside (run 185, found
   after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and
   09-18: battle stations "mustering at the gate while 2 / 7 invaders
@@ -768,157 +758,6 @@ probe that shows it, and what "fixed" looks like.
   Built md5 e3d9592c (dll-keep/r182, carries 175-181). Verify after the
   swap at the next siege: "Cancelling squad ... still far off" lines per
   invader (expect at most 1 flip each), count per game day vs 558.
-
-- **Room value monitors stuck at "(smoothing)" for good: no room ever
-  engraved, guildhalls/temples under value, guilds re-petition every ~10
-  days (run 177, system conflict inside Plan::smooth; C++ built md5
-  198de6bc (dll-keep/r177, carries runs 175/176), NOT swapped: window
-  after ~00:23).** df-ai.log since the fort's plan: ~10900 "rejecting
-  petition to construct a guildhall/temple ... no remaining space" lines,
-  110-186 a year since 174, from 3 guilds (PLANTER, CRAFTSMAN, FARMER) and 2
-  religions (deities 37/36); 16513 agreements in the world, the newest 4000
-  all rejected Location petitions. Every petition is for a location that
-  already EXISTS at our site, built by df-ai when it accepted them in
-  171-173, but at tier 0 (location_value: craftsman 1594, planter 1019,
-  farmer 1501, temple 1666; established = 2000). Copied plan (autosave 3,
-  22:42): all 16 monitor_room_value tasks (5 locations + 11 noble rooms)
-  read "room value is N too low (smoothing)". Live: those halls are 169 of
-  169 tiles smooth, 0 marks, 0 jobs in the box; the fort had 2 SmoothFloor
-  jobs elsewhere. Cause: Plan::smooth set all_already_smooth = false for
-  ANY Smooth/Detail job in the fort, so in a busy fort no room ever passed
-  the smoothing step to engraving. Changed (plan_smooth.cpp): only a job on
-  one of the room's own tiles counts. No live rejection thoughts found
-  (0 Rejected/IgnoredGuildhallPetition emotions in living citizens), so the
-  cost is unmet guild needs, log noise and agreement bloat, not stress.
-  Probe after the swap (scratch r177v.lua + a copied plan): monitor tasks
-  move from "(smoothing)" to "(engraving)", DetailWall/DetailFloor jobs
-  appear in the halls, location_value rises; then whether DF stops the
-  petitions once a hall reaches tier 1. If engraving is not enough (917
-  needs +1480), the "TODO: build statues" step is next.
-  SWAPPED run 178 00:23 (laptop md5 198de6bc, Planning complete still 8,
-  the swap's own save loaded with no crash, clock moving). ACTS at once:
-  251-368934 the fort has 998 DetailWall/DetailFloor jobs (0 before), 860
-  of them in 6 of the 7 guildhall/temple zones (169 each = whole rooms; the
-  tier-1 temple 0, the 520-value guildhall 15). Values before the engravers
-  work (251-343k): 1594 / 1876 / 1666 / 520 / 1019 / 1501, temple 0 at
-  4083 tier 1. Next: values rise and petitions stop for halls reaching
-  2000; also watch that 1000 queued engrave jobs don't starve other stone
-  work (masons/engravers) or FPS.
-  251-376794 (~8000 ticks later): OUTCOME MOVED: Brushed Glutton 1594 ->
-  6714, Walled Father 1876 -> 2096, Splattered Zealot (15) 1501 -> 4011 (all
-  three now tier 1), Mucous Cook 1666 -> 1916, Ominous Sack 520 -> 1000,
-  Splattered Zealot (8) 1019 -> 1159; 444 smooth/detail jobs left. Still to
-  see: the "rejecting petition" lines stop (or thin out) for the halls now
-  at tier 1, then move to Done.
-  Run 179 (252-77k..85k): VALUE PART CONFIRMED: all 7 halls/temples at
-  tier 1 (2570-7056; the 520 ranger hall -> 2570). PETITION PART FAILED:
-  "rejecting petition" lines went on at the old rate (251-10..252-03: 7, 7,
-  5, 13, 7, 4 a game month; 6 a month before), every one asking tier 1 for
-  a profession/deity whose hall is now tier 1 (FARMER guild 106 x14,
-  PLANTER 108 x23, CRAFTSMAN 105 x7, religions 36/37 in the last 60
-  agreements). Cause: plotinfo.continuing_agreement_id is EMPTY - the
-  171-173 accepted agreements (5702-5708) were dropped unmet (tier 0 for a
-  year; no flag), and a guild with no open agreement keeps petitioning;
-  df-ai's answer_location only looks for a free PLANNED room, so it
-  rejected them all. Hand test (same steps as approve()): FARMER petition
-  16570 accepted at 252-83629 -> by 252-85484 DF had removed it from
-  continuing_agreement_id and set convicted_accepted (= fulfilled; the old
-  106/137 craftsman agreements carry the same flag). Changed (C++
-  population_occupations.cpp answer_location + existing_location): a
-  petition for a guildhall/temple that already stands at the asked tier is
-  accepted (DF fulfils it); one under value is accepted only when its
-  df-ai room can be raised (required_value + monitor_room_value task);
-  else the old planned-room path. Built md5 b108cad7 (dll-keep/r179,
-  carries 175-177), NOT swapped: window after ~06:26 (state.json
-  last_swap + 6 h). Probe: FARMER petitions stop after 252-83629 (hand
-  test, before the swap); after the swap "accepting petition ... already
-  stands at tier" lines, 0 "rejecting petition" for these 5 parties, and
-  continuing_agreement_id empties again within a few thousand ticks
-  (fulfilled, convicted_accepted).
-  Run 180 (252-201k..212k): the hand test DISPROVES "accepting stops it":
-  after 16570 was fulfilled the FARMER guild petitioned 10 more times
-  (252-104660..205460), same tier 1, the rate unchanged. Real difference
-  found: worldgen guilds carry an `ab_profile` entry on their site link
-  ({id = their GUILDHALL, residence + headquarters}; religions {TEMPLE,
-  place_of_worship}); our 5 guilds (105-109) have NONE, and religions 36/37
-  have no site link to our site at all. df-ai's Plan::create_location makes
-  halls without that tie, so DF never counts them as the guild's. Guild 107
-  (prof 10, hall 7) and 109 (prof 61, no hall) don't petition (member
-  count?). Live test: ab_profile {15, residence+headquarters} added to
-  guild 106's site link at 252-208024 (the last FARMER petition was 205460;
-  FPS 9 so few ticks this run). Changed (C++ population_occupations.cpp
-  link_guild_to_hall, called when a guildhall petition meets an existing
-  hall): ties the guild the same way, logs "tied guild #N to its guildhall".
-  Built md5 49af129d (dll-keep/r180, carries 175-179), NOT swapped (window
-  ~06:26). Probe next run (r180p.lua): no FARMER (e106) petition after
-  208024 while CRAFTSMAN 105 / PLANTER 108 go on = the tie works; then the
-  swap ties those two on their next petition. If FARMER keeps coming, take
-  the tie out (erase the ab_profile entry) and look elsewhere. Religions
-  (need a new site link + place_of_worship) only after the guild result.
-  Run 181 (252-320184): the tie CHANGES what DF sees but not the rate:
-  guild 106 asked tier 2 (grand guildhall) in all 9 petitions since the
-  tie (252-210260..317060; tier 1 before), the untied CRAFTSMAN 105 /
-  PLANTER 108 still ask tier 1; rate ~9 per 100000 ticks, as before. So
-  repeat petitions are DF's own pace while a guild wants more; the tie
-  stays (ab_profile {15} still on e106). Risk found in the r180 build:
-  it would ACCEPT those tier-2 petitions (raise to 10000) though df-ai
-  only smooths/engraves (best hall 7056; values now 2570-7056), so the
-  agreement would be abandoned after a year with an unhappy thought (0
-  rejection/abandon thoughts in living citizens now). Changed
-  (population_occupations.cpp answer_location): a petition above the
-  tier of an existing location is rejected with "cannot raise a room to
-  tier N", never accepted or re-planned. Built md5 589e520d
-  (dll-keep/r181, carries 175-180), NOT swapped (window ~06:26). Probe
-  after the swap: "tied guild #105/#108" lines at their next petitions,
-  then their asks move to tier 2 and get the new reject line; 0
-  AbandonedGuildhallAgreement thoughts. Religion tie: skipped (same
-  outcome expected: tier-2 asks we'd reject). Then move to Done; the
-  remaining petition lines are DF's pace, noise only.
-
-- **Caravans sold food to a fort whose food piles are full (run 176,
-  system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
-  pass; C++ built md5 ce245dd3 (dll-keep/r176, carries run 175's melt
-  fix), NOT swapped: window after ~00:23).** df-ai.log since the fort's
-  plan: food bought from every caravan since 245 (~250 stacks: plump
-  helmets 70 with 20000 in stock, fruit ~80, fish/turtles/lobsters ~55,
-  cheese ~35) because want_trader_item said "more food is always good"
-  for CHEESE/EGG/FISH/MEAT/PLANT/PLANT_GROWTH, while 68 of 146 food piles
-  (all 42 glob piles) sat full and dfai-declutter dumped surplus off them.
-  `ai report` 251-115k: meal 2471 / 396, food_ingredients 16372.
-  Changed (stocks_trade.cpp): food is wanted only while need_more(meal) or
-  free food_ingredients < 10 per dwarf (food_headcount); a new fort short
-  of food still buys. Checked against today's numbers: both false, so no
-  food requested here. Probe after the swap, at the next caravan (Coliricote
-  comes early each year): 0 "[trade] Requesting item" lines for food in
-  that trade while meals/ingredients stay over need; wood/thread/clay still
-  bought.
-  Run 177: superseded build r177 (md5 198de6bc) carries this fix; swap
-  that one. The Ineth Iseth caravan (251-07) traded under the OLD code, so
-  judge at the NEXT caravan after the swap.
-  Run 178: SWAPPED 00:23 (r177 build, laptop md5 198de6bc). Waits for the
-  next caravan.
-
-- **Melt orders placed and trimmed twice a game day for 5 game months (run
-  175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
-  C++ built md5 ae36c3c6 (dll-keep/r175), NOT swapped: window after
-  ~00:23).** df-ai.log (current fort, after Planning complete line
-  3121477): "add_manager_order(22-24) Melt a metal object" 262 times in
-  250-01..05 (52-56 a game month, 0-2 a year before), each followed the
-  same day by "trimmed melt orders to the 2-5 melt-designated item(s) in
-  reach: #N 24 -> 0" and "removed runaway order". Cause: the goblinite
-  stock summed STACK units (find_item_info default_count) while the trim
-  counts items; one melt job takes one whole item (wiki Melt item: "Ammo
-  (full stack of 25)" is one melt), so 2-5 designated bolt stacks read
-  22-24. Changed (stocks_find.cpp): goblinite counts 1 per item. Live now:
-  0 melt-flagged items, 0 melt orders (the churn stopped at 250-05-25 when
-  the stacks were melted). Probe after the swap, at the next melt marks:
-  no "trimmed melt orders" line the same day as an add_manager_order Melt
-  line, and the order amount = the designated items in reach.
-  Run 176: superseded build r176 (md5 ce245dd3) carries this fix too;
-  swap that one.
-  Run 177: superseded again by r177 (md5 198de6bc).
-  Run 178: SWAPPED 00:23 (laptop md5 198de6bc). Waits for the next melt
-  marks.
 
 - **Every food pile is full; dye plants hold a third of them (run 173,
   system not doing its job: Stocks::farmplot cloth plots; C++ built md5
@@ -2337,6 +2176,195 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Caravans sold food to a fort whose food piles are full (run 176,
+  system conflict: Stocks::want_trader_item vs dfai-declutter's surplus
+  pass; C++ built md5 ce245dd3 (dll-keep/r176, carries run 175's melt
+  fix), NOT swapped: window after ~00:23).** df-ai.log since the fort's
+  plan: food bought from every caravan since 245 (~250 stacks: plump
+  helmets 70 with 20000 in stock, fruit ~80, fish/turtles/lobsters ~55,
+  cheese ~35) because want_trader_item said "more food is always good"
+  for CHEESE/EGG/FISH/MEAT/PLANT/PLANT_GROWTH, while 68 of 146 food piles
+  (all 42 glob piles) sat full and dfai-declutter dumped surplus off them.
+  `ai report` 251-115k: meal 2471 / 396, food_ingredients 16372.
+  Changed (stocks_trade.cpp): food is wanted only while need_more(meal) or
+  free food_ingredients < 10 per dwarf (food_headcount); a new fort short
+  of food still buys. Checked against today's numbers: both false, so no
+  food requested here. Probe after the swap, at the next caravan (Coliricote
+  comes early each year): 0 "[trade] Requesting item" lines for food in
+  that trade while meals/ingredients stay over need; wood/thread/clay still
+  bought.
+  Run 177: superseded build r177 (md5 198de6bc) carries this fix; swap
+  that one. The Ineth Iseth caravan (251-07) traded under the OLD code, so
+  judge at the NEXT caravan after the swap.
+  Run 178: SWAPPED 00:23 (r177 build, laptop md5 198de6bc). Waits for the
+  next caravan.
+  Run 189: CONFIRMED. Two caravans traded after the r183/r186 swaps
+  (254-02-01: 12 requests, 254-07-27: 20): 0 food items requested (wood,
+  clay, thread, yarn, bars, weapons only) vs 119 food requests in 251-252.
+
+- **Melt orders placed and trimmed twice a game day for 5 game months (run
+  175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
+  C++ built md5 ae36c3c6 (dll-keep/r175), NOT swapped: window after
+  ~00:23).** df-ai.log (current fort, after Planning complete line
+  3121477): "add_manager_order(22-24) Melt a metal object" 262 times in
+  250-01..05 (52-56 a game month, 0-2 a year before), each followed the
+  same day by "trimmed melt orders to the 2-5 melt-designated item(s) in
+  reach: #N 24 -> 0" and "removed runaway order". Cause: the goblinite
+  stock summed STACK units (find_item_info default_count) while the trim
+  counts items; one melt job takes one whole item (wiki Melt item: "Ammo
+  (full stack of 25)" is one melt), so 2-5 designated bolt stacks read
+  22-24. Changed (stocks_find.cpp): goblinite counts 1 per item. Live now:
+  0 melt-flagged items, 0 melt orders (the churn stopped at 250-05-25 when
+  the stacks were melted). Probe after the swap, at the next melt marks:
+  no "trimmed melt orders" line the same day as an add_manager_order Melt
+  line, and the order amount = the designated items in reach.
+  Run 176: superseded build r176 (md5 ce245dd3) carries this fix too;
+  swap that one.
+  Run 177: superseded again by r177 (md5 198de6bc).
+  Run 178: SWAPPED 00:23 (laptop md5 198de6bc). Waits for the next melt
+  marks.
+  Run 189: CONFIRMED. Melt order #13427 added 254-09-18 for 3, with 3
+  items in ANY_MELT_DESIGNATED, and no "trimmed melt orders" line after it
+  (was 262 add/trim pairs in 250-01..05).
+
+- **Room value monitors stuck at "(smoothing)" for good: no room ever
+  engraved, guildhalls/temples under value, guilds re-petition every ~10
+  days (run 177, system conflict inside Plan::smooth; C++ built md5
+  198de6bc (dll-keep/r177, carries runs 175/176), NOT swapped: window
+  after ~00:23).** df-ai.log since the fort's plan: ~10900 "rejecting
+  petition to construct a guildhall/temple ... no remaining space" lines,
+  110-186 a year since 174, from 3 guilds (PLANTER, CRAFTSMAN, FARMER) and 2
+  religions (deities 37/36); 16513 agreements in the world, the newest 4000
+  all rejected Location petitions. Every petition is for a location that
+  already EXISTS at our site, built by df-ai when it accepted them in
+  171-173, but at tier 0 (location_value: craftsman 1594, planter 1019,
+  farmer 1501, temple 1666; established = 2000). Copied plan (autosave 3,
+  22:42): all 16 monitor_room_value tasks (5 locations + 11 noble rooms)
+  read "room value is N too low (smoothing)". Live: those halls are 169 of
+  169 tiles smooth, 0 marks, 0 jobs in the box; the fort had 2 SmoothFloor
+  jobs elsewhere. Cause: Plan::smooth set all_already_smooth = false for
+  ANY Smooth/Detail job in the fort, so in a busy fort no room ever passed
+  the smoothing step to engraving. Changed (plan_smooth.cpp): only a job on
+  one of the room's own tiles counts. No live rejection thoughts found
+  (0 Rejected/IgnoredGuildhallPetition emotions in living citizens), so the
+  cost is unmet guild needs, log noise and agreement bloat, not stress.
+  Probe after the swap (scratch r177v.lua + a copied plan): monitor tasks
+  move from "(smoothing)" to "(engraving)", DetailWall/DetailFloor jobs
+  appear in the halls, location_value rises; then whether DF stops the
+  petitions once a hall reaches tier 1. If engraving is not enough (917
+  needs +1480), the "TODO: build statues" step is next.
+  SWAPPED run 178 00:23 (laptop md5 198de6bc, Planning complete still 8,
+  the swap's own save loaded with no crash, clock moving). ACTS at once:
+  251-368934 the fort has 998 DetailWall/DetailFloor jobs (0 before), 860
+  of them in 6 of the 7 guildhall/temple zones (169 each = whole rooms; the
+  tier-1 temple 0, the 520-value guildhall 15). Values before the engravers
+  work (251-343k): 1594 / 1876 / 1666 / 520 / 1019 / 1501, temple 0 at
+  4083 tier 1. Next: values rise and petitions stop for halls reaching
+  2000; also watch that 1000 queued engrave jobs don't starve other stone
+  work (masons/engravers) or FPS.
+  251-376794 (~8000 ticks later): OUTCOME MOVED: Brushed Glutton 1594 ->
+  6714, Walled Father 1876 -> 2096, Splattered Zealot (15) 1501 -> 4011 (all
+  three now tier 1), Mucous Cook 1666 -> 1916, Ominous Sack 520 -> 1000,
+  Splattered Zealot (8) 1019 -> 1159; 444 smooth/detail jobs left. Still to
+  see: the "rejecting petition" lines stop (or thin out) for the halls now
+  at tier 1, then move to Done.
+  Run 179 (252-77k..85k): VALUE PART CONFIRMED: all 7 halls/temples at
+  tier 1 (2570-7056; the 520 ranger hall -> 2570). PETITION PART FAILED:
+  "rejecting petition" lines went on at the old rate (251-10..252-03: 7, 7,
+  5, 13, 7, 4 a game month; 6 a month before), every one asking tier 1 for
+  a profession/deity whose hall is now tier 1 (FARMER guild 106 x14,
+  PLANTER 108 x23, CRAFTSMAN 105 x7, religions 36/37 in the last 60
+  agreements). Cause: plotinfo.continuing_agreement_id is EMPTY - the
+  171-173 accepted agreements (5702-5708) were dropped unmet (tier 0 for a
+  year; no flag), and a guild with no open agreement keeps petitioning;
+  df-ai's answer_location only looks for a free PLANNED room, so it
+  rejected them all. Hand test (same steps as approve()): FARMER petition
+  16570 accepted at 252-83629 -> by 252-85484 DF had removed it from
+  continuing_agreement_id and set convicted_accepted (= fulfilled; the old
+  106/137 craftsman agreements carry the same flag). Changed (C++
+  population_occupations.cpp answer_location + existing_location): a
+  petition for a guildhall/temple that already stands at the asked tier is
+  accepted (DF fulfils it); one under value is accepted only when its
+  df-ai room can be raised (required_value + monitor_room_value task);
+  else the old planned-room path. Built md5 b108cad7 (dll-keep/r179,
+  carries 175-177), NOT swapped: window after ~06:26 (state.json
+  last_swap + 6 h). Probe: FARMER petitions stop after 252-83629 (hand
+  test, before the swap); after the swap "accepting petition ... already
+  stands at tier" lines, 0 "rejecting petition" for these 5 parties, and
+  continuing_agreement_id empties again within a few thousand ticks
+  (fulfilled, convicted_accepted).
+  Run 180 (252-201k..212k): the hand test DISPROVES "accepting stops it":
+  after 16570 was fulfilled the FARMER guild petitioned 10 more times
+  (252-104660..205460), same tier 1, the rate unchanged. Real difference
+  found: worldgen guilds carry an `ab_profile` entry on their site link
+  ({id = their GUILDHALL, residence + headquarters}; religions {TEMPLE,
+  place_of_worship}); our 5 guilds (105-109) have NONE, and religions 36/37
+  have no site link to our site at all. df-ai's Plan::create_location makes
+  halls without that tie, so DF never counts them as the guild's. Guild 107
+  (prof 10, hall 7) and 109 (prof 61, no hall) don't petition (member
+  count?). Live test: ab_profile {15, residence+headquarters} added to
+  guild 106's site link at 252-208024 (the last FARMER petition was 205460;
+  FPS 9 so few ticks this run). Changed (C++ population_occupations.cpp
+  link_guild_to_hall, called when a guildhall petition meets an existing
+  hall): ties the guild the same way, logs "tied guild #N to its guildhall".
+  Built md5 49af129d (dll-keep/r180, carries 175-179), NOT swapped (window
+  ~06:26). Probe next run (r180p.lua): no FARMER (e106) petition after
+  208024 while CRAFTSMAN 105 / PLANTER 108 go on = the tie works; then the
+  swap ties those two on their next petition. If FARMER keeps coming, take
+  the tie out (erase the ab_profile entry) and look elsewhere. Religions
+  (need a new site link + place_of_worship) only after the guild result.
+  Run 181 (252-320184): the tie CHANGES what DF sees but not the rate:
+  guild 106 asked tier 2 (grand guildhall) in all 9 petitions since the
+  tie (252-210260..317060; tier 1 before), the untied CRAFTSMAN 105 /
+  PLANTER 108 still ask tier 1; rate ~9 per 100000 ticks, as before. So
+  repeat petitions are DF's own pace while a guild wants more; the tie
+  stays (ab_profile {15} still on e106). Risk found in the r180 build:
+  it would ACCEPT those tier-2 petitions (raise to 10000) though df-ai
+  only smooths/engraves (best hall 7056; values now 2570-7056), so the
+  agreement would be abandoned after a year with an unhappy thought (0
+  rejection/abandon thoughts in living citizens now). Changed
+  (population_occupations.cpp answer_location): a petition above the
+  tier of an existing location is rejected with "cannot raise a room to
+  tier N", never accepted or re-planned. Built md5 589e520d
+  (dll-keep/r181, carries 175-180), NOT swapped (window ~06:26). Probe
+  after the swap: "tied guild #105/#108" lines at their next petitions,
+  then their asks move to tier 2 and get the new reject line; 0
+  AbandonedGuildhallAgreement thoughts. Religion tie: skipped (same
+  outcome expected: tier-2 asks we'd reject). Then move to Done; the
+  remaining petition lines are DF's pace, noise only.
+  Run 189: DONE. After the r183 swap: "tied guild #108 to its guildhall
+  #8" (253-10-02) and temples accepted at tier 1; every petition since
+  asks tier 2 and gets "cannot raise a room to tier 2" (254: 2-7 a game
+  month, DF's pace as expected); 0 Abandoned/Rejected petition thoughts in
+  living citizens.
+
+- **dfai-build's memorial hall dig sits at 0 of 45 for 18+ game days (run
+   187, system not doing its job).** Chantedink build-15, box 23..27,67..75
+   z168, door 28,71 (MineralWall, visible) beside corridor 29,71 (reachable).
+   253-t380459 and t402910: 45 box tiles designated but hidden, 3 Dig jobs
+   in the whole fort (door 28,71 do_now false; 28,70 and 28,72 do_now
+   true), none taken; 8 citizens hold MINE (skill 0-4, none carrying a
+   pick, all hauling: StoreItemInBarrel), 52 free picks in reach;
+   `autolabor list` says the plugin is not enabled in legacy mode. Next:
+   why no miner takes a reachable Dig job (pick pickup? work details vs
+   labors on DF 53? another script's burrow?); compare with the last dig
+   that DID progress. Ghost-watch's outside slabs cover the dead meanwhile.
+   Run 188 (254-140153..177330): the dig MOVES now, 3 -> 39 of 45 in this
+   run with no change of ours: the door 28,71 and its flank tiles were dug
+   meanwhile, which uncovered the box (hidden tiles get no Dig jobs). Cause
+   of the stall: 1 of 8 MINE citizens carried a pick (21167); the other 7
+   never fetched one of the 50 free picks in reach, always on other do_now
+   work (DFHack prioritize: ~50 StoreItemInBarrel do_now hauls). Hand tests,
+   all undone: specialist flag (flags4.only_do_assigned_jobs) on 4 miners,
+   HAUL_* off on 2, MINE off/on on 2: none of the pickless ones dug or
+   fetched a pick. dfai-toollabor's daily pass later handed 1 pick to an
+   idle new miner (21263). Lever left = hand picks to busy miners too
+   (moves an item into a hand: RALPH Q19, owner's call). Downgraded to
+   watch; reopen if a dfai-build dig sits at the same count for 10 game
+   days with the box uncovered.
+  Run 189: DONE, `dfai-build status` reads "15 rooms built on order"
+  (the hall finished). Q19 (picks for busy miners) stays open for the owner.
 
 - **Engraved memorial slabs sat in storage while their dead rose as ghosts
   (run 187, system not doing its job; Lua).** Chantedink 253-12: Uzol
