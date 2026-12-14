@@ -667,6 +667,34 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Every food pile is full; dye plants hold a third of them (run 173,
+  system not doing its job: Stocks::farmplot cloth plots; C++ built md5
+  6d452b08, dll-keep/r173).** 250-185k: all 42 glob-taking food piles
+  (1182 tiles) 0 free, 0 empty containers; DF posts no store job for the
+  982 fat globs in butchers. Contents: PLANT 50512 units in 761 containers
+  (dimple cup 20261, plump helmet 20112, pig tail 5074), dye bags 6539 (dimple
+  dye 31426), tallow 14095 / fat 10277 units. `ai report`: dye 34194 / 10,
+  dye_plant 4881, dimple cups 23994 with 63 of 279 summer tiles still
+  planted. Cause: non-first cloth plots always took thread OR dye plants and
+  the seed rule picked dimple cups when pig tail seeds ran short; a plot
+  with no legal crop kept its old crop. Changed (stocks_farm.cpp): dye plants
+  only while need_more(dye) and < 20 dye plants free; a plot whose list is
+  empty goes fallow for this/next season ("[FARM] farm plot N left fallow
+  ... nothing it may grow is needed (was MUSHROOM_CUP_DIMPLE)"). Probe
+  (scratch r173p.lua): season-1/2 MUSHROOM_CUP_DIMPLE tiles 63/9 -> 0 after
+  the swap; dimple cups stop rising in `ai report`. Not done: the existing
+  stock (24k dimple cups, 31k dye in 6539 bags) still fills the piles; next
+  step is a bounded dump/trade of surplus dye plants and dye (like the hair
+  pass) so fat and harvests get room - needs a haul-load check first.
+  SWAPPED 18:23 (laptop md5 6d452b08, Planning complete 8, clock moving, no
+  crashlog). Acts at once: season 2 (autumn, now) dimple tiles 9 -> 0,
+  season 3 63 -> 0 ("farm plot 18601 left fallow for season 3: nothing it
+  may grow is needed (was MUSHROOM_CUP_DIMPLE)" + normal re-picks). Season 1
+  (past) still reads 72 and is left alone by design. Seen too: plump helmet
+  20760 in stock with 12 seeds (winter plump tiles 144 -> 36 by the seed
+  rule): seeds only come back when plants are eaten/brewed; low, food is
+  plentiful.
+
 - **Cluttered workshops: haul jobs out of them posted but never worked
   (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):
    every workshop's `contained_items` with use_mode 0 and not in_job:
@@ -770,6 +798,11 @@ probe that shows it, and what "fixed" looks like.
    drops still steady. Still open: fat globs (970) - no fat-taking food
    pile tile free by the crude count; check render-fat jobs / food piles
    next.
+  Run 173 (250-185170): products 11841 -> 10994 (23 shops, tanner 2607),
+  plain hair in butchers 704 -> 503 (256 marked in all, 4 of 5 DumpItem
+  jobs hair, all worked); bone/hair piles still 0 free (shop hair goes
+  first). Fat: 982 globs in butchers get no store job because every food
+  pile is full (see Waiting "Every food pile is full").
 
 - **Wet hospital with wildlife in view: the wounded walked to it and died
   on the way (run 168, fort harm -> dfai-hospital-water steering; Lua

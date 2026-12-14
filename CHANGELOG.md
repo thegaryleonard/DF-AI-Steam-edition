@@ -1,4 +1,8 @@
 # Unreleased
+- Cloth farm plots stop growing dimple cups (dye only) while the fort has
+  plenty of dye: with no thread crop for the season the plot lies fallow
+  instead. One fort had 34000 dye and 24000 dimple cups filling every
+  food stockpile, so butchers' fat had nowhere to go.
 - Butcher's shops no longer fill up with animal hair: while every refuse
   pile that takes bones and hair is full, surplus plain hair (not wool;
   50 pieces are always kept for sutures and books) goes to the garbage

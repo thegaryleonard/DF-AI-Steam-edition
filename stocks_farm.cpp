@@ -216,12 +216,23 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                 }
             }
             // only grow dyes the first field if there is no cloth crop available
+            // Dye plants (dimple cups) are neither food nor drink and only
+            // make dye: grow them only while dye is short and few are on
+            // hand to mill. Chantedink 250 had 34194 dye (need 10) and 23994
+            // dimple cups in 761 food-pile containers, every food pile tile
+            // full (1182 tiles), so butchers' fat had nowhere to go.
+            bool grow_dye = need_more(stock_item::dye);
+            if (grow_dye)
+            {
+                auto dp = count_free.find(stock_item::dye_plant);
+                grow_dye = dp == count_free.end() || dp->second < 20;
+            }
             if (pids.empty())
             {
                 for (auto i = may.begin(); i != may.end(); i++)
                 {
                     df::plant_raw *p = world->raws.plants.all[*i];
-                    if (p->flags.is_set(df::plant_raw_flags(season)) && (thread_plants.count(*i) || dye_plants.count(*i)))
+                    if (p->flags.is_set(df::plant_raw_flags(season)) && (thread_plants.count(*i) || (grow_dye && dye_plants.count(*i))))
                     {
                         pids.push_back(*i);
                     }
@@ -250,9 +261,25 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
         {
             std::ostringstream str;
             str << r->farm_type;
-            if (!isfirst && complained_about_no_plants.insert(std::make_tuple(r->farm_type, biome, season)).second)
+            if (!isfirst && r->farm_type != farm_type::cloth && complained_about_no_plants.insert(std::make_tuple(r->farm_type, biome, season)).second)
             {
                 ai.debug(out, stl_sprintf("[ERROR] stocks: no legal plants for %s farm plot (%s) for season %d", str.str().c_str(), enum_item_key_str(biome), season));
+            }
+            // nothing it may grow is wanted (a cloth plot with no thread crop
+            // this season and no dye need): leave it fallow rather than keep
+            // the old crop (it kept planting dimple cups for years). Only
+            // this season and the next, like the crop choice below.
+            int32_t old_pid = bld->plant_id[season];
+            if (!initial && old_pid >= 0 && (season - int8_t(*cur_season) + 4) % 4 < 2)
+            {
+                farm_seed_need[std::make_pair(season, old_pid)] -= farm_seed_need_of(bld, season, old_pid);
+                farmplots[std::make_pair(season, old_pid)]--;
+                farmplots[std::make_pair(season, int32_t(-1))]++;
+                bld->plant_id[season] = -1;
+                if (fallow_plots.insert(std::make_pair(bld->id, uint8_t(season))).second)
+                {
+                    ai.debug(out, stl_sprintf("[FARM] farm plot %d left fallow for season %d: nothing it may grow is needed (was %s)", bld->id, season, world->raws.plants.all[old_pid]->id.c_str()));
+                }
             }
         }
         else if (initial)
