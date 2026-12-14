@@ -37,6 +37,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q20** One more thing works like a teleport in the same script: a pick
+  or axe stored inside a bin is moved out onto the floor where the bin
+  stands (no dwarf carries it), because the game never fetches tools out
+  of bins and miners stood idle beside 16 binned picks in an older fort.
+  Keep it? (a) yes, it's fine, (b) no, take it out too (then picks in bins
+  stay unused), (c) something else. Meanwhile (a).
+  Answer:
+
+### Answered
+
 - **Q19** The fort digs with only the dwarves who carry a pick. Of 8
   miners only 1 had one; the other 7 never fetch one of the ~50 free picks
   (they always find hauling first), so the new memorial hall waited about
@@ -45,11 +55,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   fetch it). Should it also do that for a BUSY miner when ordered digging
   waits a game day? (a) yes, (b) no, leave digging to whoever carries a
   pick, (c) something else. Meanwhile (b).
-  Answer:
-
-
-
-### Answered
+  Answer: designate more miners. do not teleport things into dwarf inventories.
+  Run 192: done. Nothing puts a pick or axe into a dwarf's hands any more
+  (that hand-off is removed). Instead, while dig jobs wait, more civilians
+  are made miners (one more per 4 waiting digs, up to 24), so more dwarves
+  go and fetch a pick themselves. Shows at the next big dig.
 
 - **Q18** (urgent) The fort is dying of thirst: 33 dwarves died in the
   last game season beside 5800 drinks. After the goblin ambush, 11 of their

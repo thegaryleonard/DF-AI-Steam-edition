@@ -7,6 +7,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+44. **[Crime] lines re-printed for old crimes at every load (run 192,
+   log noise like run 189's [RIP]).** After the 14:52 swap's load, df-ai.log
+   logged 208 "[Crime] New crime discovered" lines in the load ticks
+   (255-09-13:1147 / 09-14:0035), e.g. 32 for "Shem ... Werewombat Tavern
+   Keeper" (died 194). population_justice.cpp already has a
+   not_before_year/tick gate at line ~723; find why it lets old crimes
+   through after a load (gate initialised from the save's date? discovered
+   fields 0/-1 on old crimes?) and fix like deathwatch (first pass records,
+   logs nothing). Probe: [Crime] lines in the next load tick = 0.
+
 42. **Six citizens strangled by other citizens in 5 game days, five of them
    lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
    Chantedink 251-09-28..10-03 (ticks 301470-305725), all SUFFOCATE, each
@@ -695,6 +705,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **More miners while digging waits; no more tools put into hands (owner
+  Q19, run 192, Lua DEPLOYED 14:4x).** Owner: "designate more miners. do
+  not teleport things into dwarf inventories." dfai-toollabor's hand_tools
+  (moveToInventory of a free pick/axe into an idle worker's hand after a
+  game day) is gone. New dig_demand: once a game day, unworked unsuspended
+  dig-type jobs (Dig, DigChannel, Carve*) >= 3 raise MINE to base + one per
+  4 waiting jobs (MINE demand_max 24, still capped by free picks), held via
+  the existing `want` entry for 2 game days so the labor doesn't flip; the
+  status line shows "N dig jobs waiting". Live at deploy: 0-1 dig jobs
+  waiting, MINE 12 (12 of 151 citizens hold it, 8 carry a pick, 52 free
+  picks), so nothing raised yet. Probe at the next dig burst (a new
+  df-ai room, memorial hall, deep dig): status "wanted" above 12, MINE
+  count up, pick carriers up within a few game days, and the dig queue
+  emptying faster than run 188's memorial hall (~20 game days for 45
+  tiles). Still left in the script (asked as RALPH Q20): unbinning picks
+  and axes onto the floor (moveToGround from a bin, no dwarf).
+
 - **Convicts stayed locked after serving their time: the sheriff was an
   off-map commuter (run 191, system not doing its job; C++ built md5
   a3f3c290 (dll-keep/r191, carries r189), NOT swapped: window after
@@ -718,6 +745,9 @@ probe that shows it, and what "fixed" looks like.
   "[NOBLES] ... has been off the map for 3 days" when it happens, 0
   "Invalid officer" cancels in the gamelog, punishments with
   prison_counter 0 cleared within a game month (r191j.lua).
+  Run 192: SWAPPED 14:52 in md5 23b0e926 (dll-keep/r192, also carries
+  r189): laptop md5 equal, Planning complete still 8, clock moving, no
+  crashlog. Waits for the next off-map officer.
 
 - **df-ai.log re-printed every past death at each load (run 189, df-ai
   doing its job wrong: log noise that misleads death counts; C++ built md5
@@ -733,6 +763,9 @@ probe that shows it, and what "fixed" looks like.
   death.cpp): seen_death starts at -1 and the first pass only records the
   list size. Probe after the swap: [RIP] lines in the load tick = 0, and
   new deaths still log (next slaughter/old-age line after the load).
+  Run 192: SWAPPED 14:52 (md5 23b0e926). Load part CONFIRMED: 0 [RIP]
+  lines in the load ticks 255-09-13:1147 / 09-14:0035 (was ~2800 per
+  load). Still to see: a new death logged after the load.
 
 - **Descending invader fliers re-muster the army outside (run 185, found
   after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and

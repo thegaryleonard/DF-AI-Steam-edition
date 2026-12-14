@@ -1,4 +1,6 @@
 # Unreleased
+
+- dfai-toollabor: no longer puts picks/axes into workers' hands; instead raises the number of miners while dig jobs wait (owner rule: no teleporting into inventories).
 - Convicts are no longer left locked up after serving their sentence when
   the fort's sheriff, broker, bookkeeper or manager is stuck off the map:
   df-ai frees such a post after 3 game days away and appoints someone who

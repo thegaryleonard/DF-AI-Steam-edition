@@ -15,15 +15,18 @@
 -- already have the labor first, then the most skilled; never soldiers. An
 -- axe or pick held in a squad's uniform list while civilians lack one is
 -- taken back out of it.
+-- While dig jobs wait unworked, MINE goes to more civilians (dig_demand);
+-- tools are never put into a dwarf's hands (owner, RALPH Q19).
 --   dfai-toollabor start | status | now
 --   dfai-toollabor want MINE <n>   (another script asks for more miners for a while)
 --@module = true
 
 local repeatUtil = require('repeat-util')
+local utils = require('utils')
 local KEY = 'dfai-toollabor'
 local L = df.unit_labor
 local LABORS = {
-    {labor = L.MINE, name = 'MINE', skill = df.job_skill.MINING, share = 12, min = 3, max = 12},
+    {labor = L.MINE, name = 'MINE', skill = df.job_skill.MINING, share = 12, min = 3, max = 12, demand_max = 24},
     {labor = L.CUTWOOD, name = 'CUTWOOD', skill = df.job_skill.AXE, share = 20, min = 2, max = 8},
     {labor = L.HUNT, name = 'HUNT', skill = nil, share = 0, min = 1, max = 1},
 }
@@ -173,61 +176,46 @@ local function holds_tool(u, skill)
     return false
 end
 
--- Hand a tool to a dwarf who has had the labor a full game day without
--- fetching one while a free one lies where they can walk. Laudedmetal's two
--- new miners stood idle 20 days beside 9 open Dig jobs with two free picks
--- on the floor (one under the wagon, one on a stair); handed a pick, one dug
--- within seconds. The usual fetch still comes first: this only fires after
--- the wait, and only with a free, reachable tool.
-local function hand_tools(s, d, on)
-    if not d.skill then return 0 end
-    s.toolwait = s.toolwait or {}
+-- More miners while digging waits. A miner without a pick never digs, and
+-- one busy with hauling rarely walks to fetch one: Chantedink's memorial
+-- hall waited ~20 game days with 1 pick carrier among 8 miners (run 188).
+-- Owner (RALPH Q19): "designate more miners. do not teleport things into
+-- dwarf inventories." So tools are never put in a dwarf's hands from here
+-- (the old hand_tools did that for idle miners); instead, while dig jobs sit
+-- unworked, MINE goes to more civilians (one more per 4 waiting jobs, up to
+-- demand_max and the free picks), held two game days after the queue
+-- empties so the labor doesn't flip daily. More miners = more dwarves who
+-- fetch a pick on their own.
+local DIG_JOBS = {}
+for _, n in ipairs({'Dig', 'DigChannel', 'CarveDownwardStaircase', 'CarveUpwardStaircase',
+        'CarveUpDownStaircase', 'CarveRamp'}) do
+    if df.job_type[n] then DIG_JOBS[df.job_type[n]] = true end
+end
+function dig_waiting()
+    local n = 0
+    for _, j in utils.listpairs(df.global.world.jobs.list) do
+        if DIG_JOBS[j.job_type] and not j.flags.suspend and not dfhack.job.getWorker(j) then n = n + 1 end
+    end
+    return n
+end
+local function dig_demand(s, d, base)
+    if not d.demand_max then return end
+    local waiting = dig_waiting()
+    s.digwait = waiting
+    if waiting < 3 then return end
+    local n = math.min(d.demand_max, base + (waiting + 3) // 4)
+    if n <= base then return end
     local now = df.global.world.frame_counter
-    local assigned = squad_assigned()
-    local handed = 0
-    for id in pairs(on) do
-        local key = d.name .. ':' .. id
-        local u = df.unit.find(id)
-        if not u or holds_tool(u, d.skill) or u.job.current_job then
-            if u and holds_tool(u, d.skill) then s.toolwait[key] = nil end
-        elseif not s.toolwait[key] then
-            s.toolwait[key] = now
-        elseif now - s.toolwait[key] >= 1200 then
-            local best, bestd
-            for _, w in ipairs(df.global.world.items.other.WEAPON) do
-                local f = w.flags
-                if w.subtype.skill_melee == d.skill and not w.subtype.flags.TRAINING and f.on_ground
-                    and not (f.forbid or f.in_job or f.owned or f.trader or f.removed or f.garbage_collect or f.melt)
-                    and not assigned[w.id] then
-                    local p = xyz2pos(dfhack.items.getPosition(w))
-                    if p and dfhack.maps.canWalkBetween(u.pos, p) then
-                        local dist = math.abs(p.x - u.pos.x) + math.abs(p.y - u.pos.y) + 3 * math.abs(p.z - u.pos.z)
-                        if not bestd or dist < bestd then best, bestd = w, dist end
-                    end
-                end
-            end
-            if best then
-                local part = -1
-                for i, bp in ipairs(u.body.body_plan.body_parts) do
-                    if bp.flags.GRASP then part = i break end
-                end
-                if part >= 0 and dfhack.items.moveToInventory(best, u, df.inv_item_role_type.Weapon, part) then
-                    handed = handed + 1
-                    s.toolwait[key] = nil
-                end
-            end
-        end
-    end
-    -- forget dwarves no longer given this labor
-    for key in pairs(s.toolwait) do
-        local name, id = key:match('^(%w+):(%d+)$')
-        if name == d.name and not on[tonumber(id)] then s.toolwait[key] = nil end
-    end
-    return handed
+    local cur = s.want[d.name]
+    local live = cur and cur.n and cur.until_tick and now < cur.until_tick
+    -- never lower a live request (another script's `want`, or ours)
+    s.want[d.name] = {n = live and math.max(cur.n, n) or n,
+        until_tick = math.max(now + 1200 * 2, live and cur.until_tick or 0)}
 end
 
 function step(s)
     s = s or load()
+    s.toolwait = nil
     -- a holiday owns everyone's labors while it lasts (dfai-holiday strips
     -- them and takes back any handed out); don't fight it
     local okh, hol = pcall(function() return reqscript('dfai-holiday').report() end)
@@ -255,6 +243,7 @@ function step(s)
             s.disabled[d.name] = true
         end
         local want = d.share > 0 and math.max(d.min, math.min(d.max, pop // d.share)) or d.min
+        pcall(dig_demand, s, d, want)
         local asked = s.want[d.name]
         if asked and asked.n and asked.until_tick and df.global.world.frame_counter < asked.until_tick then
             want = math.max(want, asked.n)
@@ -312,13 +301,8 @@ function step(s)
             if should then count = count + 1 end
         end
         pcall(sync_detail, d.labor, on)
-        local okh, handed = pcall(hand_tools, s, d, on)
-        if okh and handed > 0 then
-            report[#report + 1] = ('%d %s handed to idle workers'):format(handed, d.name == 'MINE' and 'picks' or 'axes')
-        elseif not okh then
-            report[#report + 1] = 'hand_tools error: ' .. tostring(handed)
-        end
-        report[#report + 1] = ('%s %d (tools %s, wanted %d)'):format(d.name, count, d.skill and tostring(have_tools) or '-', want)
+        report[#report + 1] = ('%s %d (tools %s, wanted %d%s)'):format(d.name, count, d.skill and tostring(have_tools) or '-', want,
+            d.demand_max and (', %d dig jobs waiting'):format(s.digwait or 0) or '')
     end
     if unbinned > 0 then report[#report + 1] = ('%d tools taken out of bins'):format(unbinned) unbinned = 0 end
     s.last = table.concat(report, '; ')
