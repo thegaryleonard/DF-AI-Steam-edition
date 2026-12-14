@@ -1,4 +1,7 @@
 # Unreleased
+- df-ai no longer places a big melt order for a few bolt stacks and cuts it
+  back the same day: melt orders now count designated items, not the bolts
+  inside each stack (one melt job takes a whole stack).
 - Full food stockpiles get room again: when a food stockpile is full,
   large pots (and barrels, while plenty of empty ones are spare) holding
   nothing but dye, bags of dye or inedible dye plants are taken to the

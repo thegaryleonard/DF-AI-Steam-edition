@@ -583,6 +583,15 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
             // markForMelting sets the flag AND adds the item to
             // ANY_MELT_DESIGNATED; categorize() does not add it to that list.
             return Items::markForMelting(i);
+        }, [](int32_t &, df::item *) -> int32_t
+        {
+            // One melt job takes one ITEM, a whole stack of bolts at once,
+            // and trim_melt_orders counts items. Counting stack units here
+            // (the default) made queue_use place a 22-24 melt order for 2-5
+            // designated bolt stacks, the trim cut it back the same day, and
+            // the pair repeated twice a game day for 5 game months
+            // (Chantedink 250-01..05: 262 trims, run 175).
+            return 1;
         });
     }
     case stock_item::gypsum:

@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-13 (run 175) One melt job melts one whole item: the wiki's
+  return table lists "Ammo (full stack of 25)" as a single melt (0.3
+  bars) and a single bolt as 1/25 of that.
+  https://dwarffortresswiki.org/index.php/Melt_item (v53.17). Verified on
+  our fort: indirectly - df-ai's melt trim (counting items) and its melt
+  placer (counting stack units) disagreed 22-24 vs 2-5 for 5 game months;
+  the placer now counts items (C++, waiting for the swap).
+
 - 2026-12-13 (run 172) Hair from butchering spins into thread that can't
   be woven; it can be dyed and used for sutures and book binding. Wool
   (corpse_flags.yarn) is the weavable kind.

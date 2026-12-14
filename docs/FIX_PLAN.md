@@ -667,6 +667,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Melt orders placed and trimmed twice a game day for 5 game months (run
+  175, system conflict: Stocks queue_use(goblinite) vs trim_melt_orders;
+  C++ built md5 ae36c3c6 (dll-keep/r175), NOT swapped: window after
+  ~02:23).** df-ai.log (current fort, after Planning complete line
+  3121477): "add_manager_order(22-24) Melt a metal object" 262 times in
+  250-01..05 (52-56 a game month, 0-2 a year before), each followed the
+  same day by "trimmed melt orders to the 2-5 melt-designated item(s) in
+  reach: #N 24 -> 0" and "removed runaway order". Cause: the goblinite
+  stock summed STACK units (find_item_info default_count) while the trim
+  counts items; one melt job takes one whole item (wiki Melt item: "Ammo
+  (full stack of 25)" is one melt), so 2-5 designated bolt stacks read
+  22-24. Changed (stocks_find.cpp): goblinite counts 1 per item. Live now:
+  0 melt-flagged items, 0 melt orders (the churn stopped at 250-05-25 when
+  the stacks were melted). Probe after the swap, at the next melt marks:
+  no "trimmed melt orders" line the same day as an add_manager_order Melt
+  line, and the order amount = the designated items in reach.
+
 - **Every food pile is full; dye plants hold a third of them (run 173,
   system not doing its job: Stocks::farmplot cloth plots; C++ built md5
   6d452b08, dll-keep/r173).** 250-185k: all 42 glob-taking food piles
@@ -708,6 +725,13 @@ probe that shows it, and what "fixed" looks like.
   pots marked (1749 dye units), 212 candidates. Probe (scratch r174a.lua):
   glob piles' free tiles 0 -> rising, GLOB in workshops 1287 -> falling,
   dye 34289 / dimple plants 23981 units falling to the reserve.
+  Run 175 (251-8060): FARM PART CONFIRMED for every season: 0 dimple cup
+  tiles in spring/summer/autumn/winter (spring was 18 at run 174, the
+  first season the new rule picked for). Surplus part moving: 38
+  containers dump-marked in all, dye 34289 -> 27262 units, glob piles
+  0 -> 2 free tiles, GLOB in workshops 1287 -> 1234; dimple plant units
+  23981 -> 23906 (the pass reached plant barrels only lately). 177
+  candidates left at max 6 outstanding: judge again in a few real hours.
 
 - **Cluttered workshops: haul jobs out of them posted but never worked
   (was Open 40; run 171 fix, Lua DEPLOYED: dfai-declutter).** Run 166 (248-122k..140k):
