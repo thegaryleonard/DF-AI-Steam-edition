@@ -894,6 +894,22 @@ void Stocks::hold_input_orders(color_ostream & out)
         // 11 "Make ash: Needs logs" + 9 "Make wooden bin" in 23000
         // gamelog lines).
         int32_t budget = free_usable;
+        // recurring orders already running on the same input come first:
+        // dfai-standing-orders releases the owner's Daily stone orders
+        // against the same free boulders, and both spent them in full
+        // (Chantedink 259-07-14/15: released here for 9 in reach, then the
+        // owner's Daily coffins for the same 9; coffin cancels followed)
+        int32_t promised = 0;
+        for (auto mo : world->manager_orders.all)
+        {
+            if (!mo || mo->amount_left <= 0 || mo->frequency == workquota_frequency_type::OneTime ||
+                !mo->status.bits.active || !h.needs(mo))
+                continue;
+            if (std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold) != mo->item_conditions.end())
+                continue;
+            promised += mo->amount_left;
+        }
+        budget = std::max(int32_t(0), budget - promised);
         for (auto mo : world->manager_orders.all)
         {
             if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)

@@ -812,6 +812,23 @@ probe that shows it, and what "fixed" looks like.
   next release: "last release: ... coffins (8 -> 5)", posted jobs per
   order = share, stone cancels after gamelog byte 1702085407 ~0; and
   whether DF keeps a lowered amount_left on a Daily order (unknown).
+  Run 206 (259-223190): stone cancels after byte 1702085407: 16 in 6860
+  lines (12 coffin, 4 slab), most in one burst right after Spring Break
+  ended (lines 1037-1059), 3 later. Cause found, a SYSTEM CONFLICT: the
+  C++ hold and the Lua hold each budget ALL free plain boulders. df-ai.log
+  07-14 "released ... 9 in reach again", Lua d183 "9 plain boulder(s):
+  released coffins" (d190 again for 10): the same stone spent twice. Live
+  at 259-~224k: 9 plain in reach, 14 already owed (7 unheld df-ai one-time
+  stone orders + 6 posted jobs). Changed: Lua (DEPLOYED 08:1x)
+  `stone_promised()`: releases, re-holds and the quarry wait use stone
+  minus what other unheld stone orders and posted stone jobs will take;
+  live dry run "9 ... 14 owed ... nothing released". C++ (stocks_forge.cpp
+  hold_input_orders): budget minus active recurring orders' amount_left
+  that need the input; built md5 1a266b70 (dll-keep/r206, carries r203),
+  NOT swapped (window after ~11:26). Probe: release lines from both sides
+  never spend the same boulders (Lua "N plain boulder(s) not owed to other
+  orders"), stone cancels after gamelog byte 1702605031 ~0 outside
+  holiday-end bursts.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua

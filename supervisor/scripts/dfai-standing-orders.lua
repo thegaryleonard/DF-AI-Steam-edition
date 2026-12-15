@@ -217,6 +217,59 @@ function plain_stone_free()
     return n
 end
 
+-- mason/mechanic job types that take plain stone when no stone is named
+-- (the same list as df-ai's C++ "plain stone" hold, stocks_forge.cpp)
+STONE_JOBS = {}
+for _, n in ipairs{'ConstructSlab', 'ConstructCoffin', 'ConstructTable', 'ConstructThrone',
+        'ConstructDoor', 'ConstructFloodgate', 'ConstructHatchCover', 'ConstructGrate',
+        'ConstructChest', 'ConstructCabinet', 'ConstructArmorStand', 'ConstructWeaponRack',
+        'ConstructStatue', 'ConstructBlocks', 'ConstructQuern', 'ConstructMillstone',
+        'ConstructMechanisms', 'MakeGoblet', 'MakeTool'} do
+    if df.job_type[n] then STONE_JOBS[df.job_type[n]] = true end
+end
+
+local function boulder_hold(c)   -- ours (HOLD_VAL) or df-ai's C++ hold
+    return c.compare_type == df.logic_condition_type.AtLeast and c.item_type == df.item_type.BOULDER
+        and c.mat_type == -1 and c.mat_index == -1 and c.reaction_id == -1
+end
+
+-- plain stone other systems will take before our released orders: df-ai's
+-- C++ hold releases its one-time stone orders against the SAME free
+-- boulders, and both spent them in full (Chantedink 259-07-14/15: df-ai
+-- released for 9 in reach, then this script released coffins for the same
+-- 9; coffin cancels followed). Counts every unheld stone order that will
+-- post jobs (active, or one-time awaiting validation: amount_left each) and
+-- posted stone jobs with no boulder attached yet. Returns n, orders, jobs.
+function stone_promised()
+    local n, no, nj = 0, 0, 0
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        if STONE_JOBS[mo.job_type] and mo.mat_type == 0 and mo.mat_index == -1 and mo.amount_left > 0 then
+            local held = false
+            for _, c in ipairs(mo.item_conditions) do
+                if boulder_hold(c) then held = true break end
+            end
+            if not held and (mo.status.active or mo.frequency == df.workquota_frequency_type.OneTime) then
+                n, no = n + mo.amount_left, no + 1
+            end
+        end
+    end
+    local link = df.global.world.jobs.list.next
+    local guard = 0
+    while link and guard < 100000 do
+        guard = guard + 1
+        local j = link.item
+        if j and j.order_id >= 0 and STONE_JOBS[j.job_type] and j.mat_index == -1 then
+            local has = false
+            for _, ji in ipairs(j.items) do
+                if ji.item and ji.item:getType() == df.item_type.BOULDER then has = true break end
+            end
+            if not has then n, nj = n + 1, nj + 1 end
+        end
+        link = link.next
+    end
+    return n, no, nj
+end
+
 -- hold (true) or release (false) one kept order; true if it changed
 local function stone_hold(mo, hold)
     local idx
@@ -448,6 +501,9 @@ function step()
     S.drifting = {}
     local today = game_day()
     local plain = plain_stone_free()
+    -- releases and re-holds work on the stone nobody else is owed
+    local promised = stone_promised()
+    local avail = math.max(0, plain - promised)
     local held, freed, waiting, short, release = {}, {}, 0, {}, {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
@@ -497,12 +553,12 @@ function step()
                 -- is held too, so the release below trims it to its share;
                 -- not within 2 days of its last release (no hold/release flip)
                 local rel = data.released and data.released[e.name]
-                if plain > 0 and not cur.status.active and cur.amount_left > plain
+                if plain > 0 and not cur.status.active and cur.amount_left > avail
                         and not (rel and today - rel >= 0 and today - rel < 2) then
                     stone_hold(cur, true)
                 end
                 local is_short = held_but_short(cur)
-                if plain >= RELEASE_AT and is_short then
+                if avail >= RELEASE_AT and is_short then
                     release[#release + 1] = {name = e.name, mo = cur, n = #release}
                 end
                 if is_short then short[#short + 1] = e.name end
@@ -529,7 +585,7 @@ function step()
             end
         end
     end
-    local chosen, deferred = plan_release(release, plain)
+    local chosen, deferred = plan_release(release, avail)
     data.released = data.released or {}
     for _, r in ipairs(chosen) do
         if stone_hold(r.mo, false) then
@@ -551,13 +607,13 @@ function step()
         end
     end
     if #freed > 0 then
-        S.release = ('y%d d%d: %d plain boulder(s): released %s%s'):format(df.global.cur_year,
-            df.global.cur_year_tick // 1200, plain, table.concat(freed, ', '),
+        S.release = ('y%d d%d: %d plain boulder(s) not owed to other orders: released %s%s'):format(df.global.cur_year,
+            df.global.cur_year_tick // 1200, avail, table.concat(freed, ', '),
             deferred > 0 and ('; %d short order(s) wait for more stone'):format(deferred) or '')
     end
-    local qnote = quarry_check(data, today, plain, short)
-    S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach; %d stone order(s) waiting for stone'):format(
-        df.global.cur_year, df.global.cur_year_tick // 1200, plain, waiting) .. qnote
+    local qnote = quarry_check(data, today, avail, short)
+    S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach, %d owed to other stone orders/jobs; %d stone order(s) waiting for stone'):format(
+        df.global.cur_year, df.global.cur_year_tick // 1200, plain, promised, waiting) .. qnote
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
     if #freed > 0 then print('[dfai-standing-orders] plain stone in reach again, released: ' .. table.concat(freed, ', ')) end
     dfhack.persistent.saveSiteData(KEY, data)
@@ -616,7 +672,9 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
     -- (stone N: which short orders N plain boulders would release)
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local plain = plain_stone_free()
-    print(('%d plain stone boulder(s) free in reach'):format(plain))
+    local promised, po, pj = stone_promised()
+    print(('%d plain stone boulder(s) free in reach; %d owed to other stone orders (%d orders, %d posted jobs)'):format(
+        plain, promised, po, pj))
     local cands = {}
     for _, e in ipairs(entries()) do
         local id = (data.ids or {})[e.name]
@@ -630,7 +688,7 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
                 s and ', short (its gates pass)' or ''))
         end
     end
-    local pretend = tonumber(args[2]) or plain
+    local pretend = tonumber(args[2]) or math.max(0, plain - promised)
     if pretend >= RELEASE_AT then
         local chosen, deferred = plan_release(cands, pretend)
         local names = {}
