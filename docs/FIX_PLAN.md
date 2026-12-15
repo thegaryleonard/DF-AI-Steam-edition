@@ -7,6 +7,34 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+46. **Holiday slab crew cuts nothing: 15 slab/coffin jobs unworked all
+   through Spring Break 256 (run 194, system not doing its job).** Gamelog:
+   "Make rock coffin (1) has been completed" right before the holiday began
+   (256-~105000), then "6 memorial slab jobs for the dead: 3 dwarves leave
+   the party" and 0 mason completions or cancels since. Live 256-107k..132k:
+   6 ConstructSlab + 9 ConstructCoffin jobs (manager orders: ghost-watch's
+   one-time coffins #13331..#13519, slabs #13417, the owner's Daily keep-10
+   #9782/#9783), 10 of 15 posted (posting_index >= 0), 0 with a worker in
+   16 samples. Found and fixed (Lua dfai-holiday update_mood_crew,
+   DEPLOYED ~17:10): the crew was the first 3 saved MASON holders in table
+   order; every one of the 173 citizens held MASON, so it was 3 soldiers
+   with masonry 0, two of them in party conversations. Now best skill first
+   (civilians on ties), and a crew member idle a game day while jobs wait is
+   benched 2 days. Live after: the crew rotates (skill-8 mason 8930 seated),
+   but STILL 0 of 15 jobs taken in ~13000 ticks, members idle ("none",
+   some with no social activity). Ruled out: work details (none covers
+   MASON; status.labors is set), workshop profiles (no links, no permitted-
+   worker list, skill 0-3000), reach (shops and 49 free claystone boulders
+   at z162 in the fort's group, ids 1576316-1576479), suspend flags, burrows,
+   OnBreak trait. Stone: the only free reachable non-economic stone is
+   claystone (DF "Needs non-economic hard stone boulders" cancels 52 in
+   the 4 MB before the r192 load); 84 "forbidden" non-economic boulders
+   are construction-built items. Next: (1) watch whether ANY ConstructSlab/
+   Coffin job gets a worker after the holiday ends (~256-150k) - if not,
+   it is the stone (claystone not accepted?), not the crew; (2) compare an
+   EngraveSlab crew (worked in run 27) with this one; (3) if stone, df-ai/
+   standing orders should mine plain stone or pin a material.
+
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -737,6 +765,8 @@ probe that shows it, and what "fixed" looks like.
   Run 193 (256-3799): status "MINE 17 (tools 52, wanted 17, 0 dig jobs
   waiting)" (was 12 at deploy); 0 jobs waiting now, so not proven to be
   dig_demand (base may have grown with 151 citizens). Still waiting.
+  Run 194: Spring Break 256 (28 days) is on, so toollabor stands down; next
+  look after it ends (~256-150k).
 
 - **Convicts stayed locked after serving their time: the sheriff was an
   off-map commuter (run 191, system not doing its job; C++ built md5
@@ -764,6 +794,10 @@ probe that shows it, and what "fixed" looks like.
   Run 192: SWAPPED 14:52 in md5 23b0e926 (dll-keep/r192, also carries
   r189): laptop md5 equal, Planning complete still 8, clock moving, no
   crashlog. Waits for the next off-map officer.
+  Run 194 (256-107580): 0 "Invalid officer" cancels in the gamelog since the
+  r192 load (the last 4 were before it); 0 open punishments; the SHERIFF
+  post is empty now (captain of the guard Urdim, on the map). Still waits
+  for an officer to go off the map to see the [NOBLES] line.
 
 - **Descending invader fliers re-muster the army outside (run 185, found
   after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and

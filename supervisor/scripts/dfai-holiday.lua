@@ -280,6 +280,18 @@ end
 -- DFHack autolabor maps the jobs (joblabormapper.cpp). Jobs held (suspended)
 -- by dfai-ghost-watch until a blank slab exists don't count. Not digging:
 -- the owner said digging waits for the holiday to end.
+-- the skill a labor trains (MASON -> MASONRY), for ranking crew candidates
+local LABOR_SKILL
+function labor_skill(labor)
+    if not LABOR_SKILL then
+        LABOR_SKILL = {}
+        for sk = df.job_skill._first_item, df.job_skill._last_item do
+            local a = df.job_skill.attrs[sk]
+            if a and a.labor and a.labor >= 0 and LABOR_SKILL[a.labor] == nil then LABOR_SKILL[a.labor] = sk end
+        end
+    end
+    return LABOR_SKILL[labor]
+end
 function slab_needs()
     local want, n = {}, 0
     local function add(l) if df.unit_labor[l] then want[df.unit_labor[l]] = true end end
@@ -376,24 +388,54 @@ function update_mood_crew(s)
     local want_mood = {}
     for labor in pairs(want) do want_mood[labor] = true end
     for labor in pairs(swant) do want[labor] = true end
+    -- Who gets a seat (run 194): the crew used to be the first PER_LABOR
+    -- saved holders in table order. In a fort where everyone held MASON that
+    -- was three soldiers with no masonry skill, two of them stuck in party
+    -- conversations, so 15 slab and coffin jobs sat with no worker. Now the
+    -- best-skilled come first (civilians on ties); a crew member idle for a
+    -- game day while the jobs wait is benched for two days and the next one
+    -- sits in.
+    local now = now_abs()
+    s.crew_idle, s.bench = s.crew_idle or {}, s.bench or {}
+    for id, since in pairs(s.crew_idle) do
+        local u = df.unit.find(tonumber(id))
+        if u and u.job.current_job then s.crew_idle[id] = nil
+        elseif now - since >= 1200 then s.bench[id] = now + 2400 s.crew_idle[id] = nil end
+    end
+    for id, till in pairs(s.bench) do if now >= till then s.bench[id] = nil end end
     local crew = {}
     for labor in pairs(want) do
-        local n = 0
+        local sk = labor_skill(labor)
+        local cands = {}
         for id, on in pairs(s.labors or {}) do
-            if n >= PER_LABOR then break end
             local u = df.unit.find(tonumber(id))
-            if u and not dfhack.units.isDead(u) and u.mood == -1 then
+            if u and not dfhack.units.isDead(u) and u.mood == -1 and not s.bench[id] then
                 for _, i in ipairs(on) do
                     if i == labor then
-                        crew[id] = crew[id] or {}
-                        table.insert(crew[id], labor)
-                        n = n + 1
+                        cands[#cands + 1] = {id = id,
+                            soldier = u.military.squad_id ~= -1 and 1 or 0,
+                            sk = sk and dfhack.units.getEffectiveSkill(u, sk) or 0}
                         break
                     end
                 end
             end
         end
+        table.sort(cands, function(a, b)
+            if a.sk ~= b.sk then return a.sk > b.sk end
+            if a.soldier ~= b.soldier then return a.soldier < b.soldier end
+            return a.id < b.id
+        end)
+        for k = 1, math.min(PER_LABOR, #cands) do
+            local id = cands[k].id
+            crew[id] = crew[id] or {}
+            table.insert(crew[id], labor)
+        end
     end
+    for id in pairs(crew) do
+        local u = df.unit.find(tonumber(id))
+        if u and not u.job.current_job then s.crew_idle[id] = s.crew_idle[id] or now end
+    end
+    for id in pairs(s.crew_idle) do if not crew[id] then s.crew_idle[id] = nil end end
     local had = s.mood_line ~= nil
     local had_slab = s.slab_line ~= nil
     local nsc = 0
