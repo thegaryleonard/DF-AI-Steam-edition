@@ -129,6 +129,7 @@ local HATCH_HOLD = 40   -- passes of 300 ticks (~10 game days; the dump tile has
 -- it after at most this many passes (Chantedink 260: 20 rotten items sat on
 -- the hatch ~20000 ticks between drops; 111 soldiers carried a Miasma thought)
 local ROTTEN_HOLD = 4
+local ROTTEN_LULL = 2   -- past ROTTEN_HOLD, open once at most this many dump trips are in flight
 -- byte size of gamelog.txt, so a logged hatch drop can be matched to the
 -- gamelog lines around it (findstr /o prints byte offsets)
 local function gamelog_size()
@@ -690,7 +691,13 @@ local function step(s)
         local held = s.hatch_held or 0
         local rotten = load_n > 0 and items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end) or 0
         local cap = rotten > 0 and ROTTEN_HOLD or HATCH_HOLD
-        if load_n > 0 and in_flight > 0 and (held < cap or (rotten == 0 and in_flight > 1 and held < 3 * HATCH_HOLD)) then
+        -- Past the rotten cap, still wait (up to 3x) for a lull of at most
+        -- ROTTEN_LULL trips: the dump stream comes in waves (Chantedink
+        -- 261, sampled every ~350 ticks: 5,5,3,1,0,1,2,4,7,8,10 in flight),
+        -- and opening blind at the cap cut 13, 11 and 9 trips short.
+        local long_wait = rotten > 0 and (in_flight > ROTTEN_LULL and held < 3 * ROTTEN_HOLD)
+            or (rotten == 0 and in_flight > 1 and held < 3 * HATCH_HOLD)
+        if load_n > 0 and in_flight > 0 and (held < cap or long_wait) then
             s.hatch_held = held + 1
         elseif s.hatch and load_n > 0 and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             trigger(s.hatch, false)

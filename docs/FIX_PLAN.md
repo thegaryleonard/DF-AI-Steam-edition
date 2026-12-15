@@ -706,6 +706,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The chute hatch opened on rotten loads with up to 13 dump trips in
+  flight (run 212, system conflict: dfai-pit's rotten cap (run 208) vs
+  the dump stream; Lua dfai-pit DEPLOYED ~15:5x).** Gamelog last 53158
+  lines (~260-03..261-03): "Dump item: Drop-off inaccessible" 232, the
+  top cancel; bursts up to 33. dfai-pit opens in 261 (8): fl 13, 0, 11,
+  9, 4, 3, 7, 0 = ~47 trips cut, all at held=4 (ROTTEN_HOLD forced the
+  open whatever was in flight). Sampled live (r212f.lua, every ~350
+  ticks): in flight 5,5,5,3,3,1,0,1,2,4,7,7,8,8,10 - the stream comes in
+  waves with lulls every ~1000-2000 ticks. Changed: past ROTTEN_HOLD a
+  rotten load waits (up to 3x = 12 passes) for a lull of <= ROTTEN_LULL
+  (2) trips. First pass after deploy: hatch_held 5 (held past the old
+  cap). Probe: `dfhack.persistent.getSiteData('dfai-pit').opens` fl <= 2
+  on most opens, held 4-12; Drop-off cancels per 5000 gamelog lines after
+  byte ~1706830000 (was 11-51) fall; no miasma at the chute top (r212m.lua:
+  flows z150-195 with density > 0).
+
 - **A crossbow squad ordered at and let go of one agitated raven ~20 times
   a game month for 7 months (run 211, system conflict in tag_enemies; C++
   built md5 b3b343c7 (dll-keep/r211), NOT swapped: window after ~17:26).**
@@ -758,6 +774,13 @@ probe that shows it, and what "fixed" looks like.
   starve them). Soldiers with Miasma 111 -> 127 (stress >= 50k 27 -> 27);
   the siege then killed 29 (110 / 23 after), so the season trend is
   confounded. Keep waiting.
+  Run 212 (261-67k..72k): SOURCE CONFIRMED: miasma flows with density > 0
+  in z150-195 = 1 (64 at run 209, none at the chute top); citizens with a
+  Miasma emotion 144, but only 25 of them from the last game month (the
+  rest are old thoughts that linger). The 4 butchers still hold 359 fat
+  globs, ~80-110 rotting each (r212c.lua), no flows now. Thought count is
+  a slow signal: move to Done if Miasma-within-a-month stays <= ~25 at the
+  next check. Follow-up (cancels from the rotten cap) is the run 212 item.
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
