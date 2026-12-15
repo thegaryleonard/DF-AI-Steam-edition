@@ -706,6 +706,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **No plain stone, no digging: memorial slabs and the stone standing
+  orders cancelled for good (run 198, system not doing its job; Lua
+  dfai-ghost-watch DEPLOYED 22:1x).** Chantedink 257-84379 after the siege:
+  0 dig jobs, 239 boulders on the map and 0 free non-economic stone boulders
+  in reach (all free ones are ores, coal, clay, alabaster); 25 ConstructSlab
+  + 1 coffin one-time orders and the Daily keep-10 slab order waiting;
+  gamelog "Make rock slab: Needs non-economic hard stone boulders" 88 in the
+  last 75000 lines, steady since the siege. ghost-watch could only free a
+  reserved (economic) stone with >20 boulders, and only counted slabs "on
+  order": with every dead dwarf's row "being carved" (engrave jobs held
+  for blanks) it never even looked. Changed: need_stone = slabs on order +
+  engrave jobs with no blank; when it is >0, plain < 5 and nothing can be
+  freed, it orders a memorial hall from dfai-build (front of the queue) to
+  be dug for its stone, one on order at a time, at most every 28 game days
+  (site data dfai-ghost-watch-quarry). Live: ordered at once; dfai-build
+  "digging a new memorial hall at level 168", box 16..20,74..82 all GYPSUM
+  (non-economic, hard). Probe in a few game days: free plain boulders in
+  reach > 0 (r198b.lua), "Make rock slab ... completed" lines, the slab
+  cancels stop; ghost-watch status shows the quarry note.
+
 - **Kill orders re-given every pass on invaders that had left the map (run
   197, system conflict df-ai tag_enemies vs DF; C++ built md5 54b0d7e9
   (dll-keep/r197, also carries r193's crime fix), NOT swapped: the 30
@@ -722,6 +742,10 @@ probe that shows it, and what "fixed" looks like.
   flags1.inactive; army_outnumbers doesn't count them. Probe after the
   swap: 0 "Ordering squad" lines for an inactive unit (r197k.lua shows
   inactive leavers held 0 and no order churn per day after a siege).
+  Run 198 (257-84379): the 30 inactive leavers still stand at 33/35,0,176;
+  churn continues (193523 "Ordering squad" lines in the fort slice,
+  ~3200/day through 257-03). Not swapped: RALPH Q22 asks the owner whether
+  inactive units count as invaders on the map.
 
 - **Holiday slab crew cut nothing: its seats went to soldiers on duty
   (was Open 46, runs 194-195; Lua dfai-holiday DEPLOYED 18:4x).** Both

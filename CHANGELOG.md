@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-ghost-watch: when memorial slabs wait and no plain (non-economic) stone boulder is in reach, it orders a memorial hall dug for its stone (one at a time, at most every 28 game days); engrave jobs held for blank slabs now count as needing stone too.
 - df-ai military: invaders that have left the map (DF marks them inactive) are no longer targets; a retreating siege's 30 leavers at the map edge got 540 kill orders re-given every pass, because the game empties kill lists naming them.
 - dfai-toollabor: no longer moves picks and axes out of bins onto the floor (owner: no teleporting items).
 

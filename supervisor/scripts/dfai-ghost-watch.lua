@@ -183,6 +183,21 @@ function outside_spot()
     end, {min_dist = 3, max_dist = 12, levels = {0}})
     return p and {p.x1, p.y1, p.z}
 end
+
+-- order one memorial hall from dfai-build and put it at the front of the
+-- queue (ghosts can't wait behind music halls or a hospital with no site)
+local function order_memorial()
+    dfhack.run_command_silent('dfai-build', 'new', 'memorial', '1')
+    pcall(function()
+        local b = dfhack.persistent.getSiteData('dfai-build', {})
+        local q = b.queue or {}
+        for i = #q, 2, -1 do
+            if tostring(q[i]) == 'memorial' then table.insert(q, 1, table.remove(q, i)) break end
+        end
+        dfhack.persistent.saveSiteData('dfai-build', b)
+    end)
+end
+
 local function set_slabs(ghost_hf, unburied)
     unburied = unburied or {}
     local okb, B = pcall(reqscript, 'dfai-build')
@@ -226,16 +241,7 @@ local function set_slabs(ghost_hf, unburied)
     local left = #free - set
     local ordered = outside > 0 and ('; %d set outside by the gate (no hall spot free)'):format(outside) or ''
     if left > 0 and #spots == 0 and not B.pending('memorial') then
-        dfhack.run_command_silent('dfai-build', 'new', 'memorial', '1')
-        -- ghosts can't wait behind music halls: to the front of the queue
-        pcall(function()
-            local b = dfhack.persistent.getSiteData('dfai-build', {})
-            local q = b.queue or {}
-            for i = #q, 2, -1 do
-                if tostring(q[i]) == 'memorial' then table.insert(q, 1, table.remove(q, i)) break end
-            end
-            dfhack.persistent.saveSiteData('dfai-build', b)
-        end)
+        order_memorial()
         dfhack.gui.showAnnouncement(('%d memorial slabs have nowhere to go: a memorial hall will be dug.'):format(left), COLOR_LIGHTCYAN, false)
         ordered = ordered .. '; ordered a memorial hall'
     end
@@ -267,11 +273,11 @@ local function step()
         end
     end
     -- each one's slab and body, and the fixes
-    local queued, need_blank = 0, 0
+    local queued, need_blank, carving = 0, 0, 0
     for _, r in ipairs(rows) do
         if I.set[r.hf] then r.slab = 'set'
         elseif I.engraved[r.hf] then r.slab = 'engraved, waiting to be set'
-        elseif I.carving[r.hf] then r.slab = 'being carved (' .. I.carving[r.hf] .. ')'
+        elseif I.carving[r.hf] then r.slab = 'being carved (' .. I.carving[r.hf] .. ')' carving = carving + 1
         elseif I.ordered[r.hf] then r.slab = 'on order' need_blank = need_blank + 1
         elseif queued < QUEUE_PER_DAY and queue_slab(r.hf) then r.slab = 'on order (just queued)' queued = queued + 1 need_blank = need_blank + 1
         else r.slab = 'none' end
@@ -283,6 +289,9 @@ local function step()
     -- memorials and 23 of them walked. With dead waiting and no loose plain
     -- stone, the commonest reserved stone that isn't an ore, flux or fuel is
     -- freed for as long as there's more than 20 of it, then reserved again.
+    -- (engrave jobs waiting with no blank slab need stone as much as slabs
+    -- on order: with every row "being carved", stone was never looked for)
+    local need_stone = need_blank + math.max(0, carving - I.blank)
     pcall(function()
         local es = df.global.plotinfo.economic_stone
         G.freed = G.freed or {}
@@ -299,9 +308,9 @@ local function step()
         end
         -- re-reserve what's run low, or everything once the dead are seen to
         for mi in pairs(G.freed) do
-            if need_blank == 0 or (econ[mi] or 0) <= 20 then es[mi] = 1 G.freed[mi] = nil end
+            if need_stone == 0 or (econ[mi] or 0) <= 20 then es[mi] = 1 G.freed[mi] = nil end
         end
-        if need_blank > 0 and plain < 5 and not next(G.freed) then
+        if need_stone > 0 and plain < 5 and not next(G.freed) then
             local best, bn
             for mi, n in pairs(econ) do
                 local raw = df.inorganic_raw.find(mi)
@@ -315,6 +324,30 @@ local function step()
                 es[best] = 0
                 G.freed[best] = true
                 dfhack.gui.showAnnouncement(('No plain stone for memorial slabs: %s is freed for them for now.'):format(df.inorganic_raw.find(best).id:lower()), COLOR_LIGHTCYAN, false)
+            end
+        end
+        -- nothing to free either: plain stone only comes from digging, and a
+        -- grown fort may dig nothing for seasons (Chantedink 257 after a
+        -- siege: 0 dig jobs, 0 free plain boulders in reach, 25 slab orders
+        -- and the standing orders cancelling "Needs non-economic hard stone
+        -- boulders" 88 times in 75000 gamelog lines). A memorial hall is dug
+        -- for its stone: its 45 tiles leave boulders and it holds 16 of the
+        -- slabs. One on order at a time, at most one every 28 game days.
+        G.quarry = nil
+        if need_stone > 0 and plain < 5 and not next(G.freed) then
+            local okb, B = pcall(reqscript, 'dfai-build')
+            if okb and not B.pending('memorial') then
+                local st = dfhack.persistent.getSiteData(KEY .. '-quarry', {})
+                local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+                if not st.at or now - st.at >= 28 * 1200 or now < st.at then
+                    order_memorial()
+                    st.at, st.n = now, (st.n or 0) + 1
+                    dfhack.persistent.saveSiteData(KEY .. '-quarry', st)
+                    G.quarry = ('; no plain stone in reach (%d): a memorial hall is dug for its stone'):format(plain)
+                    dfhack.gui.showAnnouncement('No plain stone for memorial slabs: a memorial hall will be dug for its stone.', COLOR_LIGHTCYAN, false)
+                end
+            elseif okb then
+                G.quarry = ('; no plain stone in reach (%d): waiting for the memorial hall on order'):format(plain)
             end
         end
     end)
@@ -352,7 +385,7 @@ local function step()
             parts[#parts + 1] = ('%s%s: slab %s, body %s'):format(r.name, r.ghost and (' (' .. r.kind:gsub('(%l)(%u)', '%1 %2'):lower() .. ')') or '', r.slab, r.body)
         end
         G.last = ('%d ghost%s walking; %d dead without a memorial slab set yet; %d blank slabs; %d slab job%s waiting for an engraver%s. %s'):format(ghosts, ghosts == 1 and '' or 's', #rows - ghosts, I.blank, waiting, waiting == 1 and '' or 's',
-            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or '') .. ((G.held or 0) > 0 and ('; %d held until blank slabs are cut'):format(G.held) or '') .. setnote,
+            (queued > 0 and ('; queued %d slab%s'):format(queued, queued > 1 and 's' or '') or '') .. (short > 0 and ('; ordered %d blank'):format(short) or '') .. ((G.held or 0) > 0 and ('; %d held until blank slabs are cut'):format(G.held) or '') .. setnote .. (G.quarry or ''),
             table.concat(parts, '; '))
     end
 end

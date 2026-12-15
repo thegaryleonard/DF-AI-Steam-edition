@@ -37,7 +37,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q22** After the siege (257-01), 30 goblins, trolls and giant rats are
+  still listed at the north map edge, but the game marks them as gone from
+  play (they left; none has moved in two game months). They may never be
+  cleared. Because of them I
+  haven't installed the ready plugin update (it stops df-ai re-ordering all
+  18 squads onto those 30 every few seconds, about 3,200 orders a game day,
+  and it carries the crime-log fix). Your rule says no swap while invaders
+  are on the map. Do units the game has marked as gone count? (a) no, swap
+  at the next window, (b) yes, wait until the game clears them.
+  Meanwhile (b).
+  Answer:
 
 ### Answered
 
