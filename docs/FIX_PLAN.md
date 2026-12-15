@@ -727,6 +727,24 @@ probe that shows it, and what "fixed" looks like.
   Note: outside holidays the 12 slab/coffin jobs still wait long (0 of 12
   worked in 3 samples at 256-229k) because only 1 citizen has masonry skill
   and most idle citizens are soldiers on duty; low, not ours.
+  Run 196 (Harvest Fest 256, ~256-310k..336k): first completion inside a
+  holiday: "Make rock coffin (1) has been completed" between the start and
+  end lines (0 in both earlier holidays), and crew member Tosid (Scholar,
+  civilian) was seen working a coffin. New flaw found and fixed: mason 8930
+  (squad 37, uniform month, no orders, so not on_duty) kept his seat all
+  holiday on soldier chores (PickupEquipment, FillWaterskinItem) because ANY
+  job reset the crew idle clock. Changed (Lua dfai-holiday crew_working(u),
+  DEPLOYED 19:3x + resume): only real work resets it (not job classes
+  LifeSupport/Leisure/TidyUp unless the job has a labor, so GiveWater
+  counts); live, 8930 was benched within ~1400 ticks. Still: seated
+  civilian crew mostly stood with no job while 12 slab/coffin jobs waited
+  (0 worked in 6 samples over 3300 ticks at the holiday's end), and right
+  after it 0-1 of 12 were worked with 20-32 idle MASON holders. The old
+  "Needs non-economic hard stone boulders" cancels (56) were one burst in
+  255 before Harvest Fest 255, 0 since. Probe at Spring Break 257 (~139 game
+  days): completions between the holiday's start and end lines (>1), and
+  per seated civilian whether they hold a job at all (if not: check
+  social_activities/party membership before anything else).
 
 - **[Crime] lines re-printed for every old crime at each load (was Open
   44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing

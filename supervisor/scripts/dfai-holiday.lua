@@ -315,6 +315,18 @@ function on_duty(u)
     end)
     return ok and busy or false
 end
+-- A crew member counts as working when his job is real work: not self-care,
+-- rest or soldier chores (job classes LifeSupport/Leisure/TidyUp:
+-- drinking, eating, sleeping, PickupEquipment, FillWaterskin*), unless the
+-- job carries a labor of its own (GiveWater/GiveFood are the care crew's).
+local SELF_CARE = {LifeSupport = true, Leisure = true, TidyUp = true}
+function crew_working(u)
+    local j = u.job.current_job
+    if not j then return false end
+    local a = df.job_type.attrs[j.job_type]
+    if a.labor and a.labor >= 0 then return true end
+    return not SELF_CARE[df.job_type_class[a.type] or '']
+end
 function slab_needs()
     local want, n = {}, 0
     local function add(l) if df.unit_labor[l] then want[df.unit_labor[l]] = true end end
@@ -421,11 +433,15 @@ function update_mood_crew(s)
     -- Run 195: soldiers whose squad is on duty this month (training, a
     -- station order for the whole squad, a kill list) never get a seat: they
     -- don't take jobs, and in both 255-256 holidays the crew cut nothing.
+    -- Run 196: "idle" means not WORKING, not "no job". A soldier off duty in
+    -- his uniform month held a slab seat all Harvest Fest 256 on soldier
+    -- chores (PickupEquipment, FillWaterskinItem); any job reset his idle
+    -- clock, so he was never benched and the seat cut nothing.
     local now = now_abs()
     s.crew_idle, s.bench = s.crew_idle or {}, s.bench or {}
     for id, since in pairs(s.crew_idle) do
         local u = df.unit.find(tonumber(id))
-        if u and u.job.current_job then s.crew_idle[id] = nil
+        if u and crew_working(u) then s.crew_idle[id] = nil
         elseif now - since >= 1200 then s.bench[id] = now + 2400 s.crew_idle[id] = nil end
     end
     for id, till in pairs(s.bench) do if now >= till then s.bench[id] = nil end end
@@ -459,7 +475,7 @@ function update_mood_crew(s)
     end
     for id in pairs(crew) do
         local u = df.unit.find(tonumber(id))
-        if u and not u.job.current_job then s.crew_idle[id] = s.crew_idle[id] or now end
+        if u and not crew_working(u) then s.crew_idle[id] = s.crew_idle[id] or now end
     end
     for id in pairs(s.crew_idle) do if not crew[id] then s.crew_idle[id] = nil end end
     local had = s.mood_line ~= nil
