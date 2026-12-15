@@ -7,34 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-46. **Holiday slab crew cuts nothing: 15 slab/coffin jobs unworked all
-   through Spring Break 256 (run 194, system not doing its job).** Gamelog:
-   "Make rock coffin (1) has been completed" right before the holiday began
-   (256-~105000), then "6 memorial slab jobs for the dead: 3 dwarves leave
-   the party" and 0 mason completions or cancels since. Live 256-107k..132k:
-   6 ConstructSlab + 9 ConstructCoffin jobs (manager orders: ghost-watch's
-   one-time coffins #13331..#13519, slabs #13417, the owner's Daily keep-10
-   #9782/#9783), 10 of 15 posted (posting_index >= 0), 0 with a worker in
-   16 samples. Found and fixed (Lua dfai-holiday update_mood_crew,
-   DEPLOYED ~17:10): the crew was the first 3 saved MASON holders in table
-   order; every one of the 173 citizens held MASON, so it was 3 soldiers
-   with masonry 0, two of them in party conversations. Now best skill first
-   (civilians on ties), and a crew member idle a game day while jobs wait is
-   benched 2 days. Live after: the crew rotates (skill-8 mason 8930 seated),
-   but STILL 0 of 15 jobs taken in ~13000 ticks, members idle ("none",
-   some with no social activity). Ruled out: work details (none covers
-   MASON; status.labors is set), workshop profiles (no links, no permitted-
-   worker list, skill 0-3000), reach (shops and 49 free claystone boulders
-   at z162 in the fort's group, ids 1576316-1576479), suspend flags, burrows,
-   OnBreak trait. Stone: the only free reachable non-economic stone is
-   claystone (DF "Needs non-economic hard stone boulders" cancels 52 in
-   the 4 MB before the r192 load); 84 "forbidden" non-economic boulders
-   are construction-built items. Next: (1) watch whether ANY ConstructSlab/
-   Coffin job gets a worker after the holiday ends (~256-150k) - if not,
-   it is the stone (claystone not accepted?), not the crew; (2) compare an
-   EngraveSlab crew (worked in run 27) with this one; (3) if stone, df-ai/
-   standing orders should mine plain stone or pin a material.
-
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -734,6 +706,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Holiday slab crew cut nothing: its seats went to soldiers on duty
+  (was Open 46, runs 194-195; Lua dfai-holiday DEPLOYED 18:4x).** Both
+  holidays of 255-256 (Harvest Fest, gamelog line 56542; Spring Break,
+  67207) announced "3 dwarves leave the party" and 0 slab/coffin
+  completions followed until each holiday ended; right after Spring Break
+  the masons made coffins (10)+(1)x7 and slabs (16), all CLAYSTONE (run
+  195), so the stone was never the block. Cause: run 194's ranking (skill
+  first) seated mason 8930 (skill 8, the fort's only skilled mason) and
+  skill-0 soldiers; 8930's squad 37 has a whole-squad TRAIN order in month
+  3, Spring Break's month, and on-duty soldiers never take jobs (live 256-
+  229k: 31 of 34 idle soldiers on duty). Changed: `on_duty(u)` (squad has
+  direct orders, or this month's routine order needs every filled position
+  or names the soldier's position); mood, slab and care crews skip on-duty
+  soldiers. Live check of the classifier: 36 of 152 soldiers on duty, the
+  only on-duty one in a job was on PickupEquipment. Probe at Harvest Fest
+  (~256-07-01, in ~57 game days): crew members' current jobs include
+  ConstructSlab/ConstructCoffin/EngraveSlab, and "Make rock slab/coffin ...
+  completed" lines appear between the holiday's start and end lines.
+  Note: outside holidays the 12 slab/coffin jobs still wait long (0 of 12
+  worked in 3 samples at 256-229k) because only 1 citizen has masonry skill
+  and most idle citizens are soldiers on duty; low, not ours.
+
 - **[Crime] lines re-printed for every old crime at each load (was Open
   44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing
   else new since the r192 swap), NOT swapped: window after ~21:00).**
@@ -767,6 +761,8 @@ probe that shows it, and what "fixed" looks like.
   dig_demand (base may have grown with 151 citizens). Still waiting.
   Run 194: Spring Break 256 (28 days) is on, so toollabor stands down; next
   look after it ends (~256-150k).
+  Run 195 (256-225k, holiday over): "MINE 17 (wanted 17, 0 dig jobs
+  waiting)": no dig burst yet, still waiting.
 
 - **Convicts stayed locked after serving their time: the sheriff was an
   off-map commuter (run 191, system not doing its job; C++ built md5

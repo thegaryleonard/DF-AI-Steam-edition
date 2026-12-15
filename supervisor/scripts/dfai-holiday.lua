@@ -292,6 +292,29 @@ function labor_skill(labor)
     end
     return LABOR_SKILL[labor]
 end
+-- A soldier whose squad is on duty this month never takes a job (run 195:
+-- 31 of 34 idle soldiers had a whole-squad TRAIN order this month), so a
+-- crew seat given to one is wasted. On duty = the squad holds a direct
+-- order (kill list, move), or this month's routine has an order that needs
+-- every filled position (min_count) or names this soldier's position.
+function on_duty(u)
+    if u.military.squad_id == -1 then return false end
+    local sq = df.squad.find(u.military.squad_id)
+    if not sq then return false end
+    local ok, busy = pcall(function()
+        if #sq.orders > 0 then return true end
+        local e = sq.schedule.routine[sq.cur_routine_idx].month[df.global.cur_year_tick // 33600]
+        local filled = 0
+        for _, p in ipairs(sq.positions) do if p.occupant ~= -1 then filled = filled + 1 end end
+        local pos = u.military.squad_position
+        for _, o in ipairs(e.orders) do
+            if o.min_count >= filled then return true end
+            if pos >= 0 and pos < #o.positions and o.positions[pos] then return true end
+        end
+        return false
+    end)
+    return ok and busy or false
+end
 function slab_needs()
     local want, n = {}, 0
     local function add(l) if df.unit_labor[l] then want[df.unit_labor[l]] = true end end
@@ -350,7 +373,7 @@ local function add_care_crew(s, crew)
         local cands = {}
         for id, on in pairs(s.labors or {}) do
             local u = not pat[id] and df.unit.find(tonumber(id))
-            if u and not dfhack.units.isDead(u) and u.mood == -1 then
+            if u and not dfhack.units.isDead(u) and u.mood == -1 and not on_duty(u) then
                 for _, i in ipairs(on) do
                     if i == labor then
                         cands[#cands + 1] = {id = id, sk = w.skill and dfhack.units.getEffectiveSkill(u, w.skill) or 0}
@@ -395,6 +418,9 @@ function update_mood_crew(s)
     -- best-skilled come first (civilians on ties); a crew member idle for a
     -- game day while the jobs wait is benched for two days and the next one
     -- sits in.
+    -- Run 195: soldiers whose squad is on duty this month (training, a
+    -- station order for the whole squad, a kill list) never get a seat: they
+    -- don't take jobs, and in both 255-256 holidays the crew cut nothing.
     local now = now_abs()
     s.crew_idle, s.bench = s.crew_idle or {}, s.bench or {}
     for id, since in pairs(s.crew_idle) do
@@ -409,7 +435,7 @@ function update_mood_crew(s)
         local cands = {}
         for id, on in pairs(s.labors or {}) do
             local u = df.unit.find(tonumber(id))
-            if u and not dfhack.units.isDead(u) and u.mood == -1 and not s.bench[id] then
+            if u and not dfhack.units.isDead(u) and u.mood == -1 and not s.bench[id] and not on_duty(u) then
                 for _, i in ipairs(on) do
                     if i == labor then
                         cands[#cands + 1] = {id = id,
