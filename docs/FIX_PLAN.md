@@ -7,15 +7,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-44. **[Crime] lines re-printed for old crimes at every load (run 192,
-   log noise like run 189's [RIP]).** After the 14:52 swap's load, df-ai.log
-   logged 208 "[Crime] New crime discovered" lines in the load ticks
-   (255-09-13:1147 / 09-14:0035), e.g. 32 for "Shem ... Werewombat Tavern
-   Keeper" (died 194). population_justice.cpp already has a
-   not_before_year/tick gate at line ~723; find why it lets old crimes
-   through after a load (gate initialised from the save's date? discovered
-   fields 0/-1 on old crimes?) and fix like deathwatch (first pass records,
-   logs nothing). Probe: [Crime] lines in the next load tick = 0.
+45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
+   We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
+   `deleteHandle` no longer frees a texture while the render thread may draw
+   it (PR #6059, merged 2026-12-14), on top of rc1's #6045. Our item 41
+   load crash (DF+0x7D690A under overlay_plug render, on rc1) is a Textures-
+   under-render crash, so r2 may end it (unproven). Also: tailor counts
+   pending orders, caravan tool speed-up. Updating is the OWNER's call
+   (RALPH Q21). If yes: same path as run 142 (new build tree for tag
+   53.17-r2, rebuild df-ai + dfai_missions + dfai_portrait, DFHACK_ZIP
+   swap at a 6 h window with no invaders), then watch item 41.
 
 42. **Six citizens strangled by other citizens in 5 game days, five of them
    lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
@@ -705,6 +706,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **[Crime] lines re-printed for every old crime at each load (was Open
+  44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing
+  else new since the r192 swap), NOT swapped: window after ~21:00).**
+  Population::update_crimes starts last_checked_crime_year/tick at -1, so
+  the first pass after a load let every discovered crime at the site
+  through as "New crime discovered" (live 256-3799: 209 discovered site
+  crimes, 206 discovered before 255 = the 208 lines at the r192 load).
+  Changed (population_justice.cpp): the first pass only records the
+  clock (no log); conviction handling still runs. Probe after the swap:
+  0 "[Crime] New crime discovered" lines in the load ticks, and a real
+  new crime still logs later.
+
 - **More miners while digging waits; no more tools put into hands (owner
   Q19, run 192, Lua DEPLOYED 14:4x).** Owner: "designate more miners. do
   not teleport things into dwarf inventories." dfai-toollabor's hand_tools
@@ -721,6 +734,9 @@ probe that shows it, and what "fixed" looks like.
   emptying faster than run 188's memorial hall (~20 game days for 45
   tiles). Still left in the script (asked as RALPH Q20): unbinning picks
   and axes onto the floor (moveToGround from a bin, no dwarf).
+  Run 193 (256-3799): status "MINE 17 (tools 52, wanted 17, 0 dig jobs
+  waiting)" (was 12 at deploy); 0 jobs waiting now, so not proven to be
+  dig_demand (base may have grown with 151 citizens). Still waiting.
 
 - **Convicts stayed locked after serving their time: the sheriff was an
   off-map commuter (run 191, system not doing its job; C++ built md5
@@ -748,24 +764,6 @@ probe that shows it, and what "fixed" looks like.
   Run 192: SWAPPED 14:52 in md5 23b0e926 (dll-keep/r192, also carries
   r189): laptop md5 equal, Planning complete still 8, clock moving, no
   crashlog. Waits for the next off-map officer.
-
-- **df-ai.log re-printed every past death at each load (run 189, df-ai
-  doing its job wrong: log noise that misleads death counts; C++ built md5
-  185acef9 (dll-keep/r189), NOT swapped: window after ~14:13).** The
-  df-ai.log tail (12000 lines, 253-08..254-09) held 5666 [RIP] lines in
-  253 vs 27 in 254: 2808 in ONE tick at 253-09-10:1151 (the r183 swap's
-  load) and 2820 at 253-11-05:1090 (the r186 load), e.g. "In the early
-  spring of 177, the cavy boar ... died of old age". Population::deathwatch
-  started with seen_death 0, so the first pass after any load logged every
-  death event at the site, stamped with the load date: a `[RIP]` + year
-  grep (the skill's own "deaths this year" recipe) counted decades of dead
-  pets and dwarves as this year's. Changed (population.cpp/population_
-  death.cpp): seen_death starts at -1 and the first pass only records the
-  list size. Probe after the swap: [RIP] lines in the load tick = 0, and
-  new deaths still log (next slaughter/old-age line after the load).
-  Run 192: SWAPPED 14:52 (md5 23b0e926). Load part CONFIRMED: 0 [RIP]
-  lines in the load ticks 255-09-13:1147 / 09-14:0035 (was ~2800 per
-  load). Still to see: a new death logged after the load.
 
 - **Descending invader fliers re-muster the army outside (run 185, found
   after the r183 swap; C++; swapped run 186 on the owner's order).** Chantedink 253-09-13 and
@@ -2162,6 +2160,26 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **df-ai.log re-printed every past death at each load (run 189, df-ai
+  doing its job wrong: log noise that misleads death counts; C++ built md5
+  185acef9 (dll-keep/r189), NOT swapped: window after ~14:13).** The
+  df-ai.log tail (12000 lines, 253-08..254-09) held 5666 [RIP] lines in
+  253 vs 27 in 254: 2808 in ONE tick at 253-09-10:1151 (the r183 swap's
+  load) and 2820 at 253-11-05:1090 (the r186 load), e.g. "In the early
+  spring of 177, the cavy boar ... died of old age". Population::deathwatch
+  started with seen_death 0, so the first pass after any load logged every
+  death event at the site, stamped with the load date: a `[RIP]` + year
+  grep (the skill's own "deaths this year" recipe) counted decades of dead
+  pets and dwarves as this year's. Changed (population.cpp/population_
+  death.cpp): seen_death starts at -1 and the first pass only records the
+  list size. Probe after the swap: [RIP] lines in the load tick = 0, and
+  new deaths still log (next slaughter/old-age line after the load).
+  Run 192: SWAPPED 14:52 (md5 23b0e926). Load part CONFIRMED: 0 [RIP]
+  lines in the load ticks 255-09-13:1147 / 09-14:0035 (was ~2800 per
+  load). Still to see: a new death logged after the load.
+  Run 193: CONFIRMED -> Done: new deaths still log after the load
+  (5 slaughter lines 255-11-26..12-20, load 255-09-13), 0 at the load.
 
 - **Siege kill orders flipped order/cancel every pass (run 182, system
   conflict; C++ built, NOT swapped).** Chantedink 253-01-21..23, an ambush

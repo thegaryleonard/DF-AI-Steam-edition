@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai no longer re-logs every old crime as "New crime discovered" each time a save is loaded.
 - dfai-toollabor: no longer puts picks/axes into workers' hands; instead raises the number of miners while dig jobs wait (owner rule: no teleporting into inventories).
 - Convicts are no longer left locked up after serving their sentence when
   the fort's sheriff, broker, bookkeeper or manager is stuck off the map:

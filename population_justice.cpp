@@ -630,6 +630,11 @@ void Population::update_crimes(color_ostream & out)
     // check for criminals, log justice updates
     flush_conviction_log(out, ai);
 
+    // First pass after a load: last_checked_crime_year is still -1, which
+    // let every old discovered crime at the site through as "new" (~200
+    // lines stamped with the load date, Ralph run 192). The first pass only
+    // records the clock; conviction handling below still runs.
+    const bool first_pass = last_checked_crime_year < 0;
     int32_t not_before_year = last_checked_crime_year;
     int32_t not_before_tick = last_checked_crime_tick;
     last_checked_crime_year = *cur_year;
@@ -720,7 +725,7 @@ void Population::update_crimes(color_ostream & out)
             with_victim = " with " + AI::describe_unit(victim) + " as the victim";
         }
 
-        if (crime->discovered_year > not_before_year || (crime->discovered_year == not_before_year && crime->discovered_time >= not_before_tick))
+        if (!first_pass && (crime->discovered_year > not_before_year || (crime->discovered_year == not_before_year && crime->discovered_time >= not_before_tick)))
         {
             ai.debug(out, "[Crime] New crime discovered: " + AI::describe_unit(criminal) + " is accused of " + accusation + with_victim + ".");
         }

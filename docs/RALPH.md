@@ -37,6 +37,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q21** The final DFHack 53.17-r2 came out today (we run the test
+  version 53.17-r2rc1 you OK'd in Q14). It adds a second fix in DFHack's
+  texture handling (a texture freed while the screen is still drawing it),
+  and the game crash we still see now and then when loading a save after a
+  plugin swap happens right there, so it may end those (not proven).
+  Update? (a) yes, at the next quiet swap window (stream down ~5-7
+  minutes, the loop rebuilds our three plugins for it), (b) not yet.
+  Meanwhile (b): nothing changes.
+  Answer:
+
 - **Q20** One more thing works like a teleport in the same script: a pick
   or axe stored inside a bin is moved out onto the floor where the bin
   stands (no dwarf carries it), because the game never fetches tools out
