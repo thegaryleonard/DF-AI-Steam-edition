@@ -169,6 +169,8 @@ end
 
 HOLD_VAL = 1000000
 RELEASE_AT = 5
+-- released first when stone comes back (lower = sooner)
+STONE_FIRST = {slabs = 1, coffins = 2}
 
 function is_stone_hold(c)
     return c.compare_type == df.logic_condition_type.AtLeast and c.compare_val == HOLD_VAL
@@ -282,6 +284,31 @@ function held_but_short(mo)
         elseif cond_holds(c) == false then return false end
     end
     return held
+end
+
+-- which short held orders the stone in reach can feed: each released order
+-- posts up to its amount in jobs of one boulder each, and releasing all
+-- short orders at once for ~12 fresh boulders cancelled 31 jobs (Chantedink
+-- 258, the stone storeroom's yield). Slabs and coffins go first (ghosts,
+-- owner Q3), then library order; the first always goes. cands: {name, mo,
+-- n}; returns the chosen ones and how many wait
+function plan_release(cands, plain)
+    table.sort(cands, function(a, b)
+        local pa, pb = STONE_FIRST[a.name] or 99, STONE_FIRST[b.name] or 99
+        if pa ~= pb then return pa < pb end
+        return a.n < b.n
+    end)
+    local chosen, budget = {}, plain
+    for _, r in ipairs(cands) do
+        local mo = r.mo
+        local cost = math.max(1, mo.frequency == df.workquota_frequency_type.OneTime
+            and mo.amount_left or math.max(mo.amount_left, mo.amount_total))
+        if #chosen == 0 or cost <= budget then
+            chosen[#chosen + 1] = r
+            budget = budget - cost
+        end
+    end
+    return chosen, #cands - #chosen
 end
 
 -- order a stone storeroom when short stone orders have waited long enough;
@@ -417,7 +444,7 @@ function step()
     S.drifting = {}
     local today = game_day()
     local plain = plain_stone_free()
-    local held, freed, waiting, short = {}, {}, 0, {}
+    local held, freed, waiting, short, release = {}, {}, 0, {}, {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -460,12 +487,12 @@ function step()
             if cur and needs_plain_stone(e.order) then
                 -- hold at 0, release at RELEASE_AT: one fresh boulder would
                 -- wake all 16 orders and every forge but one would cancel
-                if plain == 0 and stone_hold(cur, true) then held[#held + 1] = e.name
-                elseif plain >= RELEASE_AT and stone_hold(cur, false) then freed[#freed + 1] = e.name end
-                for _, c in ipairs(cur.item_conditions) do
-                    if is_stone_hold(c) then waiting = waiting + 1 end
+                if plain == 0 and stone_hold(cur, true) then held[#held + 1] = e.name end
+                local is_short = held_but_short(cur)
+                if plain >= RELEASE_AT and is_short then
+                    release[#release + 1] = {name = e.name, mo = cur, n = #release}
                 end
-                if held_but_short(cur) then short[#short + 1] = e.name end
+                if is_short then short[#short + 1] = e.name end
             end
         else
             local why = unusable(e.order)
@@ -488,6 +515,23 @@ function step()
                 end
             end
         end
+    end
+    local chosen, deferred = plan_release(release, plain)
+    for _, r in ipairs(chosen) do
+        if stone_hold(r.mo, false) then freed[#freed + 1] = r.name end
+    end
+    for _, e in ipairs(entries()) do
+        local cur = data.ids[e.name] and order_by_id(data.ids[e.name])
+        if cur and needs_plain_stone(e.order) then
+            for _, c in ipairs(cur.item_conditions) do
+                if is_stone_hold(c) then waiting = waiting + 1 end
+            end
+        end
+    end
+    if #freed > 0 then
+        S.release = ('y%d d%d: %d plain boulder(s): released %s%s'):format(df.global.cur_year,
+            df.global.cur_year_tick // 1200, plain, table.concat(freed, ', '),
+            deferred > 0 and ('; %d short order(s) wait for more stone'):format(deferred) or '')
     end
     local qnote = quarry_check(data, today, plain, short)
     S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach; %d stone order(s) waiting for stone'):format(
@@ -518,7 +562,8 @@ end
 
 if dfhack_flags.module then return end
 
-local cmd = ({...})[1] or 'status'
+local args = {...}
+local cmd = args[1] or 'status'
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', guarded)
     print('dfai-standing-orders: running daily')
@@ -532,6 +577,7 @@ elseif cmd == 'status' then
     print('last: ' .. tostring(S.last))
     if S.built then print('built-in inputs: ' .. S.built) end
     if S.stone then print('stone: ' .. S.stone) end
+    if S.release then print('last release: ' .. S.release) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do
@@ -545,17 +591,32 @@ elseif cmd == 'status' then
     if S.resynced then print('  last condition restore: ' .. S.resynced) end
     for _, s in ipairs(S.drifting or {}) do print('  drifting: ' .. s) end
 elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
+    -- (stone N: which short orders N plain boulders would release)
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
-    print(('%d plain stone boulder(s) free in reach'):format(plain_stone_free()))
+    local plain = plain_stone_free()
+    print(('%d plain stone boulder(s) free in reach'):format(plain))
+    local cands = {}
     for _, e in ipairs(entries()) do
         local id = (data.ids or {})[e.name]
         local mo = id and order_by_id(id)
         if mo and needs_plain_stone(e.order) then
             local h = false
             for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            local s = held_but_short(mo)
+            if s then cands[#cands + 1] = {name = e.name, mo = mo, n = #cands} end
             print(('  %s (#%d): %s, active %s%s'):format(e.name, id, h and 'held' or 'free', tostring(mo.status.active),
-                held_but_short(mo) and ', short (its gates pass)' or ''))
+                s and ', short (its gates pass)' or ''))
         end
+    end
+    local pretend = tonumber(args[2]) or plain
+    if pretend >= RELEASE_AT then
+        local chosen, deferred = plan_release(cands, pretend)
+        local names = {}
+        for _, r in ipairs(chosen) do names[#names + 1] = r.name end
+        print(('with %d plain boulder(s): release %s; %d short order(s) wait'):format(pretend,
+            #names > 0 and table.concat(names, ', ') or 'nothing', deferred))
+    else
+        print(('with %d plain boulder(s): nothing released (needs %d)'):format(pretend, RELEASE_AT))
     end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})

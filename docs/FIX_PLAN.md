@@ -766,6 +766,22 @@ probe that shows it, and what "fixed" looks like.
   rock salt, jet), so any dug room yields it. Status "stone:" line says
   when. Probe: dfai-build "digging a new stone storeroom", then plain
   boulders in reach >= 5, a "released" line and slab completions.
+  Run 202 (258-171779): supply side CONFIRMED. The storeroom was dug
+  (dfai-build built #17, stockpile-s 26..30,83..91 z168), its stone was
+  released and used: owner's slab order #9782 left 3 of 10 (7 cut), df-ai
+  #13715 8 -> 7 left, loose slabs 5 -> 8; then 0 plain in reach again and
+  all 16 held. But the release woke every short order at once: 31 "Needs
+  non-economic hard stone" cancels (11 slab, 10 coffin, 10 mugs) in one
+  burst at gamelog lines 12000-14000 after byte 1698681283, then 0 in the
+  ~11800 lines since (siege included). Changed (Lua dfai-standing-orders,
+  DEPLOYED 03:3x): plan_release() releases only short held orders the
+  free plain boulders can feed (cost = the order's amount, one boulder per
+  job), slabs then coffins first, the first always; the rest wait for the
+  next daily pass; `stone N` dry-runs it, status "last release:" line.
+  Offline test (fake orders): 5 -> slabs; 12 -> slabs, goblets(2);
+  20 -> slabs, coffins; 45 -> all 5. Next stone: ghost-watch's memorial
+  hall on order (21 siege dead). Probe: the next release's "last release:"
+  line and the stone cancels right after it (expect a few, not ~30).
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
@@ -820,6 +836,15 @@ probe that shows it, and what "fixed" looks like.
   laptop md5 equal, Planning complete 8, loaded the swap's autosave 2
   fine, clock moving. Probe at the next siege's retreat: 0 "Ordering
   squad" lines for inactive units (r197k.lua).
+  Run 202: a second siege came 258-05-05 ("vile force ... seeking a
+  parley", troll commander, 110 invaders; alert, battle stations, hold the
+  gate, murder ball all fired; 24 own dwarves and 15 named goblins/trolls
+  died, stand down 05-13, alert lifted 05-17). After the retreat (61 left
+  at 05-08): 0 "Ordering squad" lines from 05-10 to 06 (all 3367 were
+  05-01..05-09; 257's siege churned ~3200/day for months), and 30 alive
+  inactive invader-flagged units sit in units.all but none in units.active.
+  Consistent with the fix; not proof that leavers stood in units.active
+  this time. Keep watching one more siege.
 
 - **Holiday slab crew cut nothing: its seats went to soldiers on duty
   (was Open 46, runs 194-195; Lua dfai-holiday DEPLOYED 18:4x).** Both

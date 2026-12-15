@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-standing-orders: when plain stone comes back, only the short stone orders it can feed start again (slabs and coffins first, one boulder per job), the rest on later days: releasing all of them at once for a dozen boulders cancelled 31 jobs. `dfai-standing-orders stone N` shows what N boulders would release.
 - dfai-standing-orders: when a stone order waiting for plain stone is really short (its own keep-10 check passes, counting only loose items as the game does) for 7 game days, a stone storeroom is dug through dfai-build for its stone (one at a time, at most one every 28 days). Nothing else digs in a grown fort, so the held orders could otherwise wait for good.
 - dfai-standing-orders: the owner's keep-10 stone orders (rock furniture, slabs, coffins, blocks, mechanisms, mugs, pots) wait while no plain (non-economic) stone boulder is in reach, and start again once 5 are: with none to use, DF posted their jobs daily and each one cancelled "Needs non-economic hard stone boulders" (~300 per 50000 log lines). `dfai-standing-orders stone` shows the state.
 
