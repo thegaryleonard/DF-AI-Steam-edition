@@ -1007,10 +1007,17 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
     {
         for (auto i : input)
         {
-            int32_t c = count_free.at(i);
+            auto found = count_free.find(i);
+            int32_t free_c = found == count_free.end() ? 0 : found->second;
+            // what open orders already owe of a held input (ash, logs,
+            // fuel) is not free for a new order (input_owed)
+            int32_t owed = input_owed(i);
+            int32_t c = std::max(int32_t(0), free_c - owed);
             if (c < amount)
             {
                 reason << "not enough " << i;
+                if (owed)
+                    reason << " (" << owed << " owed to open orders)";
                 i_amount = std::min(i_amount, c);
                 if (Watch.Needed.count(i))
                 {

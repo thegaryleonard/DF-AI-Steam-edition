@@ -841,6 +841,39 @@ static const std::vector<input_hold> & input_holds()
     return holds;
 }
 
+// Inputs already owed to open orders. queue_need clamped a new order to the
+// FREE count of its input only, so with 22 ash in reach and 21 one-time
+// lye/potash orders still owing it, Stocks placed another 10 every game day
+// and hold_input_orders trimmed each to 1 the same pass (Chantedink 259-09..10,
+// run 207: 60 potash + 56 lye orders and ~560 held/released/trimmed lines in
+// 30000 df-ai.log lines; the ashery finished ~0.75 a day). Counts every
+// one-time order of the hold's kind (held or not) and every active repeating
+// one, one input per job left.
+int32_t Stocks::input_owed(stock_item::item what)
+{
+    const char *kind = what == stock_item::ash ? "ash" :
+        what == stock_item::wood ? "logs" :
+        what == stock_item::coal ? "fuel" : nullptr;
+    if (!kind)
+        return 0;
+    for (auto & h : input_holds())
+    {
+        if (std::string(h.what) != kind)
+            continue;
+        int32_t owed = 0;
+        for (auto mo : world->manager_orders.all)
+        {
+            if (!mo || mo->amount_left <= 0 || !h.needs(mo))
+                continue;
+            if (mo->frequency != workquota_frequency_type::OneTime && !mo->status.bits.active)
+                continue;
+            owed += mo->amount_left;
+        }
+        return owed;
+    }
+    return 0;
+}
+
 void Stocks::hold_input_orders(color_ostream & out)
 {
     uint16_t fg = ai.plan.fort_group();

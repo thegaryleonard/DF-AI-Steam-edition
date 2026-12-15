@@ -290,6 +290,7 @@ public:
     void queue_use_gems(color_ostream & out, int32_t amount, std::ostream & reason);
     void queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostream & reason);
     void hold_input_orders(color_ostream & out);
+    int32_t input_owed(stock_item::item what);
     void hold_bar_orders(color_ostream & out, uint16_t fg);
     void mine_for_bar_orders(color_ostream & out, uint16_t fg);
     void mine_for_fuel_orders(color_ostream & out, uint16_t fg);

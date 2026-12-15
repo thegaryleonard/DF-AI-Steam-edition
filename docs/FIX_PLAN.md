@@ -706,6 +706,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Lye/potash orders placed daily and trimmed to 1 the same pass (run
+  207, system conflict inside Stocks; C++ built md5 0e9f0cb3
+  (dll-keep/r207, carries r206 + r203), NOT swapped: window after ~11:26).**
+  Chantedink 259-10-04: df-ai.log last 30000 lines hold 287 "held ... need
+  ash", 157 "released", 117 "trimmed ... #N 10 -> 1" lines and 60 Make
+  potash + 56 Make lye add_manager_order lines; live 21 one-time lye/potash
+  orders at amount_left 1 (+ #14170/#14171 held at 11/10) against 22 free
+  ash; the 2 asheries finished 15 in ~10000 gamelog lines. queue_need
+  clamped each new order to the FREE ash (22) and never saw the ~44 already
+  owed, so the hold trimmed each new one to its 1-unit budget. Changed:
+  `Stocks::input_owed` (amount_left of every one-time order of the hold's
+  kind, held or not, plus active repeating ones) is subtracted from the
+  free count in queue_need's input clamp for held inputs (ash, logs,
+  fuel); the reason text says "N owed to open orders". Dry run from the
+  live numbers: ash 22 free - 44 owed = 0 -> no new lye/potash order until
+  the backlog drains. Probe after the swap: 0 new "Make lye" / "Make
+  potash" order ids while one-time ones are open, "trimmed ... need ash"
+  lines ~0, open one-time lye/potash orders falling from 23.
+
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
   orders were the main source, Lua hold DEPLOYED; C++ built
@@ -829,6 +848,11 @@ probe that shows it, and what "fixed" looks like.
   never spend the same boulders (Lua "N plain boulder(s) not owed to other
   orders"), stone cancels after gamelog byte 1702605031 ~0 outside
   holiday-end bursts.
+  Run 207 (259-335729): Lua half CONFIRMED: 0 "non-economic hard stone"
+  cancels in the 10129 gamelog lines after byte 1702605031 (was 16 per 6860;
+  Harvest Fest started inside the slice); status "10 plain boulders free,
+  17 owed ... nothing released". C++ half (r206 in the r207 build) still
+  waits for the swap.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
