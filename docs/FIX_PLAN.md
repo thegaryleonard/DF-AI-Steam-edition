@@ -716,8 +716,9 @@ probe that shows it, and what "fixed" looks like.
   ticks): in flight 5,5,5,3,3,1,0,1,2,4,7,7,8,8,10 - the stream comes in
   waves with lulls every ~1000-2000 ticks. Changed: past ROTTEN_HOLD a
   rotten load waits (up to 3x = 12 passes) for a lull of <= ROTTEN_LULL
-  (2) trips. First pass after deploy: hatch_held 5 (held past the old
-  cap). Probe: `dfhack.persistent.getSiteData('dfai-pit').opens` fl <= 2
+  (2) trips. First open under the new rule: 261-84669, load 24 (3
+  rotten), fl 2, held 5 (gamelog byte 1706878714). Probe:
+  `dfhack.persistent.getSiteData('dfai-pit').opens` fl <= 2
   on most opens, held 4-12; Drop-off cancels per 5000 gamelog lines after
   byte ~1706830000 (was 11-51) fall; no miasma at the chute top (r212m.lua:
   flows z150-195 with density > 0).
