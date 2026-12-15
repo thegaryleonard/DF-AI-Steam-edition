@@ -7,49 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-47. (watch) **Mason orders with no stone named cancelled for good once no
-   plain stone was in reach (run 199; run 200: the owner's Daily stone
-   orders were the main source, Lua hold DEPLOYED; C++ built
-   md5 7dde8545 (dll-keep/r199b), NOT swapped: window after ~05:18;
-   hand hold applied live).** Chantedink 257-07 after the memorial-hall
-   quarry: 0 free non-economic boulders in reach (240 boulders, all free
-   ones ores/clay/coal), 0 dig jobs; df-ai's own count-sized slab orders
-   (#13711 4 left, #13715 8, #13731 5; Stocks queue_need slab, merged) and
-   coffin #13606 stayed active: "Make rock slab: Needs non-economic hard
-   stone boulders" 98 + coffin 2 of the top cancels in the last 20000
-   gamelog lines. The owner's Daily keep-10 orders are gated and stayed
-   inactive. Changed (stocks_forge.cpp): input hold "plain stone" -
-   one-time mason/mechanic orders with no stone named (slab, coffin,
-   table, throne, door, floodgate, hatch, grate, chest, cabinet, stands,
-   racks, statue, blocks, quern, millstone, mechanisms) are held with
-   AtLeast (all boulders + 100) BOULDER while no plain hard stone boulder is
-   free in reach, and released/trimmed to the free count like the log
-   hold. Live: the same hold set by hand on the 4 orders at 257-~203k
-   (gamelog byte 1697678329), all 4 inactive. Probe: "Needs non-economic
-   hard stone" cancels after that byte stop once the ~10 already posted
-   jobs are gone; after the swap df-ai.log "held N order(s) that need
-   plain stone" and, when stone comes back, "released".
-   Run 200 (257-311809, Harvest Fest on): the hand hold did NOT cut the
-   cancels: 127 "Needs non-economic hard stone" in the 11497 gamelog lines
-   after byte 1697678329 (was 98 per 20000). All 18 posted slab/coffin jobs
-   belonged to the OWNER'S Daily keep-10 orders #9782 slabs / #9783 coffins
-   (gate "LessThan 10 SLAB/COFFIN" passes with 5 free slabs), not df-ai's;
-   mugs (#9785 goblets, gate "AtLeast 20 BOULDER" counts economic stone too)
-   12 more. Last 53370 gamelog lines: slab 227, coffin 57, mugs 12. Map:
-   0 free plain boulders in reach; the 25 plain ones in reach (jet,
-   limestone) are all workshop/furnace/archery-target materials
-   (in_building). Changed (Lua dfai-standing-orders, DEPLOYED 00:3x): kept
-   orders whose entry is "any stone" (16: rock furniture, slabs, coffins,
-   blocks, mechanisms, goblets, pots, book bindings, scroll rollers) get a
-   last condition AtLeast 1000000 BOULDER while no plain boulder is free in
-   reach and lose it at 5+; drift() ignores it; `stone` dry run, status
-   "stone:" line. Live: all 16 held, inactive, drift 0. r199b's C++ hold
-   (one-time orders only) still rides the next swap. Probe: "Needs
-   non-economic hard stone" cancels after gamelog byte 1698681283 fall to
-   the ~18 already-posted jobs (the holiday holds them now; ~20 days), then
-   ~0; when ghost-watch's next quarry brings 5+ plain boulders, a
-   "released" line and slab/coffin completions.
-
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -748,6 +705,67 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- (watch) **Mason orders with no stone named cancelled for good once no
+  plain stone was in reach (run 199; run 200: the owner's Daily stone
+  orders were the main source, Lua hold DEPLOYED; C++ built
+  md5 7dde8545 (dll-keep/r199b), NOT swapped: window after ~05:18;
+  hand hold applied live).** Chantedink 257-07 after the memorial-hall
+  quarry: 0 free non-economic boulders in reach (240 boulders, all free
+  ones ores/clay/coal), 0 dig jobs; df-ai's own count-sized slab orders
+  (#13711 4 left, #13715 8, #13731 5; Stocks queue_need slab, merged) and
+  coffin #13606 stayed active: "Make rock slab: Needs non-economic hard
+  stone boulders" 98 + coffin 2 of the top cancels in the last 20000
+  gamelog lines. The owner's Daily keep-10 orders are gated and stayed
+  inactive. Changed (stocks_forge.cpp): input hold "plain stone" -
+  one-time mason/mechanic orders with no stone named (slab, coffin,
+  table, throne, door, floodgate, hatch, grate, chest, cabinet, stands,
+  racks, statue, blocks, quern, millstone, mechanisms) are held with
+  AtLeast (all boulders + 100) BOULDER while no plain hard stone boulder is
+  free in reach, and released/trimmed to the free count like the log
+  hold. Live: the same hold set by hand on the 4 orders at 257-~203k
+  (gamelog byte 1697678329), all 4 inactive. Probe: "Needs non-economic
+  hard stone" cancels after that byte stop once the ~10 already posted
+  jobs are gone; after the swap df-ai.log "held N order(s) that need
+  plain stone" and, when stone comes back, "released".
+  Run 200 (257-311809, Harvest Fest on): the hand hold did NOT cut the
+  cancels: 127 "Needs non-economic hard stone" in the 11497 gamelog lines
+  after byte 1697678329 (was 98 per 20000). All 18 posted slab/coffin jobs
+  belonged to the OWNER'S Daily keep-10 orders #9782 slabs / #9783 coffins
+  (gate "LessThan 10 SLAB/COFFIN" passes with 5 free slabs), not df-ai's;
+  mugs (#9785 goblets, gate "AtLeast 20 BOULDER" counts economic stone too)
+  12 more. Last 53370 gamelog lines: slab 227, coffin 57, mugs 12. Map:
+  0 free plain boulders in reach; the 25 plain ones in reach (jet,
+  limestone) are all workshop/furnace/archery-target materials
+  (in_building). Changed (Lua dfai-standing-orders, DEPLOYED 00:3x): kept
+  orders whose entry is "any stone" (16: rock furniture, slabs, coffins,
+  blocks, mechanisms, goblets, pots, book bindings, scroll rollers) get a
+  last condition AtLeast 1000000 BOULDER while no plain boulder is free in
+  reach and lose it at 5+; drift() ignores it; `stone` dry run, status
+  "stone:" line. Live: all 16 held, inactive, drift 0. r199b's C++ hold
+  (one-time orders only) still rides the next swap. Probe: "Needs
+  non-economic hard stone" cancels after gamelog byte 1698681283 fall to
+  the ~18 already-posted jobs (the holiday holds them now; ~20 days), then
+  ~0; when ghost-watch's next quarry brings 5+ plain boulders, a
+  "released" line and slab/coffin completions.
+  Run 201 (258-30175..~45000): Lua hold CONFIRMED for the cancels: 49
+  "Needs non-economic hard stone" in the 8804 gamelog lines after byte
+  1698681283 = 9 slab + 9 coffin (the 18 posted jobs, once each after
+  Harvest Fest ended at line 1546) + 31 rock mugs, the last at line 3007,
+  then 0 in the ~5800 lines since (was 127 per 11497). New gap found: no
+  system brings plain stone back. ghost-watch's quarry only runs for
+  unslabbed dead (all slabbed now), 0 dig jobs, so the 16 kept orders would
+  stay held for good while slabs sit at 5 loose (325 set as memorials).
+  Changed (Lua dfai-standing-orders, DEPLOYED 01:5x): cond_holds() judges
+  each held order's own gates from an item count (forbidden and set-in-place
+  furniture skipped, as DF does: the slab order ran with 5 loose of 330);
+  when a held order is short (slabs now) with 0 plain stone for 7 game days,
+  it orders a stone storeroom from dfai-build (one on order at a time, one
+  per 28 days; a memorial hall on order counts). Survey: ~80% of wall tiles
+  round the 6 busiest levels are plain stone (limestone, gypsum, bauxite,
+  rock salt, jet), so any dug room yields it. Status "stone:" line says
+  when. Probe: dfai-build "digging a new stone storeroom", then plain
+  boulders in reach >= 5, a "released" line and slab completions.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua

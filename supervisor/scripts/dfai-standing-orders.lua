@@ -31,6 +31,14 @@
 -- condition, AtLeast HOLD_VAL boulders (never met), while no plain boulder
 -- is free in reach, and loses it once RELEASE_AT are. The marker is the
 -- order's last condition and drift() ignores it.
+-- Plain stone only comes from digging, and a grown fort can dig nothing for
+-- seasons (Chantedink 258: 16 stone orders held, 0 plain boulders free in
+-- reach, slabs 5 and coffins 9 against their keep-10, 0 dig jobs; owner Q12:
+-- "keep digging. its there somewhere"). When a held order's own gates pass
+-- (the stock really is short) for QUARRY_WAIT game days with no plain stone,
+-- a stone storeroom is ordered from dfai-build: digging it leaves boulders
+-- (~80% of the rock round the fort's levels is plain stone) and the room
+-- stores them. One on order at a time, at most one every QUARRY_EVERY days.
 --   dfai-standing-orders start | now | status | drift | stone | stop
 --@module = true
 
@@ -235,6 +243,75 @@ local function stone_hold(mo, hold)
     return false
 end
 
+QUARRY_KIND = 'stockpile-s'
+QUARRY_WAIT = 7
+QUARRY_EVERY = 28
+
+-- one item condition judged from a count of the fort's items, the way DF
+-- counts them: forbidden items skipped (built-in ones are kept forbidden
+-- above), and furniture set in place too (Chantedink: 325 slabs set as
+-- memorials, 5 loose, and DF ran the keep-10 slab order); nil if the type
+-- can't be counted
+function cond_holds(c)
+    local tname = df.item_type[c.item_type]
+    if not tname or not df.items_other_id[tname] then return nil end
+    local n = 0
+    for _, it in ipairs(df.global.world.items.other[tname]) do
+        local f = it.flags
+        if not (f.forbid or f.removed or f.garbage_collect or f.trader or f.in_building)
+                and (c.item_subtype < 0 or it:getSubtype() == c.item_subtype)
+                and (c.mat_type < 0 or (it:getMaterial() == c.mat_type
+                    and (c.mat_index < 0 or it:getMaterialIndex() == c.mat_index))) then
+            n = n + it:getStackSize()
+        end
+    end
+    local t, v = df.logic_condition_type, c.compare_val
+    if c.compare_type == t.AtLeast then return n >= v
+    elseif c.compare_type == t.AtMost then return n <= v
+    elseif c.compare_type == t.GreaterThan then return n > v
+    elseif c.compare_type == t.LessThan then return n < v
+    elseif c.compare_type == t.Exactly then return n == v
+    elseif c.compare_type == t.Not then return n ~= v end
+end
+
+-- a held stone order that DF would run but for the hold (its stock is short)
+function held_but_short(mo)
+    local held = false
+    for _, c in ipairs(mo.item_conditions) do
+        if is_stone_hold(c) then held = true
+        elseif cond_holds(c) == false then return false end
+    end
+    return held
+end
+
+-- order a stone storeroom when short stone orders have waited long enough;
+-- returns a note for the status line
+local function quarry_check(data, today, plain, short)
+    data.quarry = data.quarry or {}
+    local q = data.quarry
+    if plain > 0 or #short == 0 then
+        q.since = nil
+        return ''
+    end
+    if not q.since or today < q.since then q.since = today end
+    local okb, B = pcall(reqscript, 'dfai-build')
+    if not okb or not B.pending then return '; no dfai-build for a quarry' end
+    if B.pending(QUARRY_KIND) or B.pending('memorial') then
+        return '; a dug room on order will bring stone'
+    end
+    if today - q.since < QUARRY_WAIT then
+        return ('; %d short, a stone storeroom is dug if still short in %d day(s)'):format(#short, QUARRY_WAIT - (today - q.since))
+    end
+    if q.at and today >= q.at and today - q.at < QUARRY_EVERY then
+        return ('; %d short, next stone storeroom in %d day(s)'):format(#short, QUARRY_EVERY - (today - q.at))
+    end
+    dfhack.run_command_silent('dfai-build', 'new', QUARRY_KIND, '1')
+    q.at, q.n = today, (q.n or 0) + 1
+    print(('[dfai-standing-orders] no plain stone for %d short stone order(s) (%s): a stone storeroom is dug for its stone')
+        :format(#short, table.concat(short, ', ')))
+    return '; ordered a stone storeroom for its stone'
+end
+
 -- nil if the live order's conditions are the entry's, else what differs
 function drift(e, mo)
     local want = {}
@@ -340,7 +417,7 @@ function step()
     S.drifting = {}
     local today = game_day()
     local plain = plain_stone_free()
-    local held, freed, waiting = {}, {}, 0
+    local held, freed, waiting, short = {}, {}, 0, {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -388,6 +465,7 @@ function step()
                 for _, c in ipairs(cur.item_conditions) do
                     if is_stone_hold(c) then waiting = waiting + 1 end
                 end
+                if held_but_short(cur) then short[#short + 1] = e.name end
             end
         else
             local why = unusable(e.order)
@@ -411,8 +489,9 @@ function step()
             end
         end
     end
+    local qnote = quarry_check(data, today, plain, short)
     S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach; %d stone order(s) waiting for stone'):format(
-        df.global.cur_year, df.global.cur_year_tick // 1200, plain, waiting)
+        df.global.cur_year, df.global.cur_year_tick // 1200, plain, waiting) .. qnote
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
     if #freed > 0 then print('[dfai-standing-orders] plain stone in reach again, released: ' .. table.concat(freed, ', ')) end
     dfhack.persistent.saveSiteData(KEY, data)
@@ -474,7 +553,8 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
         if mo and needs_plain_stone(e.order) then
             local h = false
             for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
-            print(('  %s (#%d): %s, active %s'):format(e.name, id, h and 'held' or 'free', tostring(mo.status.active)))
+            print(('  %s (#%d): %s, active %s%s'):format(e.name, id, h and 'held' or 'free', tostring(mo.status.active),
+                held_but_short(mo) and ', short (its gates pass)' or ''))
         end
     end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
