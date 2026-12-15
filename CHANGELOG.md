@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-declutter: products another workshop is waiting for (ash for the ashery, coal for the smelters) are hurried out of the workshop that made them, even when that workshop isn't cluttered. Ash and charcoal sat inside the wood furnaces for months, so no potash was made.
 - dfai-pit: rotten refuse waiting on the chute hatch is dropped within about a game day instead of waiting for the dump stream to stop (it sat there for weeks and filled the fort with miasma; most soldiers carried a miasma thought).
 - df-ai stocks: lye and potash (and other orders on ash, logs or fuel) are no longer ordered again while earlier orders still owe the same input. df-ai counted only the free ash, placed 10 more every game day, then cut each to 1 at once, leaving a pile of 1-left orders.
 - dfai-standing-orders and df-ai stocks: the two stone holds no longer spend the same boulders. Each one now leaves out the stone the other's running orders and posted jobs will take; before, a delivery of 9 plain boulders released both df-ai's own stone orders and the owner's daily coffins, so coffin jobs cancelled. `dfai-standing-orders stone` shows the stone already owed.

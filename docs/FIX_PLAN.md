@@ -7,24 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-48. **Siege 260-05-14 began ~110 ticks after the run-209 swap load: 29 own
-   dwarves dead outdoors in ~1.5 game days (run 209, fort harm, review it
-   once the siege ends).** df-ai.log 05-14:1025 alert + "148 soldiers
-   against 78 invaders: holding the gate inside the wall; nobody charges
-   out" + battle stations; 2541 "Ordering squad" / 36 "still far off"
-   cancels (one burst at 05-15:0892, no flip churn seen). Incidents after
-   tick 150914 (r209k.lua): 29 own-civ deaths, ALL on outside tiles at
-   23-34,16-23,175 (plus 64,4,177 / 43,0,177 / 58,40,175), mostly Wrestlers
-   and squad soldiers but also 3 civilians (Planter, Farmer, Fish
-   Dissector) while the civilian alert was up; 86 invaders still alive at
-   152698. Questions for the review: is 23-34,16-23,175 inside the
-   "wall" df-ai holds, and why were soldiers there if nobody charges out;
-   why were civilians outside under the alert (Safety burrow coverage, jobs
-   that ignore it); "dropped weapon ... in someone else's hands" lines
-   (8 in 05-15) and how many of the dead fought unarmed (read weapons from
-   the dropped items at the death tile, dead units' inventories are empty).
-   Same slices as run 190/197/202 (key tallies by squad id).
-
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -724,6 +706,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Inputs stuck in other workshops: ash and fuel bars sat in the wood
+  furnaces while the asheries waited (run 210, system not doing its job;
+  Lua dfai-declutter DEPLOYED ~13:05).** Chantedink 260-252k: wood
+  furnaces 14522/13304 held 31 ash + 42 charcoal (35-37 items each),
+  smelters 54 coke; no ash, coal or potash bar lay on any stockpile
+  (r210o.lua), though every bars pile takes all 5 other mats and the
+  level-0 pile 14735 (49 tiles) is empty and reachable. DF posted
+  StoreItemInBin jobs for them (r210v.lua, 3 samples) and nobody worked
+  them; dfai-declutter only hurried shops at 75+ (CLUTTER). The asheries'
+  MakePotashFromAsh/MakeLye jobs (BAR mat 9) sat unworked with no item
+  attached: 0 potash completions in ~3 game months. Changed: declutter
+  also hurries (first, inside CAP 25) store jobs whose goods match an item
+  type/material a waiting unfilled job at ANOTHER shop needs, and coal
+  while a non-magma furnace job waits; status shows an "inputs:" part.
+  First passes: 12 hurried, 2 ash bars in haulers' hands; by 260-270358
+  (26 hurried, "fuel wanted" on) potash #14214 4 -> 2 left (the first
+  potash in ~3 game months), but ash in the furnaces 30 -> 32 (still
+  produced) and the furnace store jobs sampled idle again. Probe: ash in
+  furnaces 30 -> 0, potash order amount_left 13 -> falling, "Make potash
+  from ash" completions in the gamelog, coal bars on stockpiles > 0
+  (r210o.lua / r210e.lua / r210t.ps1).
+
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
   Chantedink 260-32k: 38 of 182 citizens stress > 25000 (27 >= 50000), all
@@ -782,6 +786,15 @@ probe that shows it, and what "fixed" looks like.
   days after the load (too early to judge; a siege started 110 ticks
   after the load). Probe next run: newest lye/potash order id still
   <= 14245, "trimmed ... need ash" ~0.
+  Run 210 (260-244k..268k): churn part HOLDS: newest lye/potash order
+  still #14245 and 0 hold/trim/release lines for ash in the fort's
+  df-ai.log slice since the load (~3 game months; was ~560 per 30000
+  lines). But the open orders did not drain: potash 4 orders / 13 left
+  and lye 2 / 2 left, same as at the load, and the gamelog shows 0 potash
+  and 1 lye completion since "Loading Fortress". Cause (not this fix's):
+  30 of the 32 free ash bars sat inside two wood furnaces with idle store
+  jobs, out of the asheries' reach -> see Waiting "Inputs stuck in other
+  workshops". Keep waiting for the orders to drain once ash moves.
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
@@ -2471,6 +2484,29 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Siege 260-05-14 review (was Open 48, run 210: no system fault found;
+  run 209's "3 civilians died" was WRONG).** The siege is over (1 free
+  invader left = the pitted goblin). Own dwarf deaths 151135-158082: 37,
+  all outdoors; invader-side deaths 121 (r210a.lua incidents to 200000):
+  the fort won. All 37 dead were squad members: 36 carry a FORMER_SQUAD
+  hf link (living: 30/124 soldiers, 3/27 civilians), the Planter /
+  Farmer / Fish Dissector / Doctor were soldiers whose profession shows
+  their civilian trade (52 living soldiers are "Planter"). Dead units read
+  squad_id -1, so the squad must come from the hf link. Where: the open
+  surface yard round the trade depot (26-30,19-23,175) and a surface glass
+  furnace; Chantedink has no curtain wall, so defense_min/max are unset,
+  outside_defenses() is false and invader_close() (within 10 tiles of a
+  citizen) sent every invader to the murder ball at 05-14:1092, 67 ticks
+  after the alert (1404 orders in one pass, all "marauder (murder ball)"),
+  exactly the owner's rule; "holding the gate" only means something with a
+  wall. Stance flipped to "clearly outnumbered" at 05-16:0690, alert lifted
+  05-20:0325, stand down 05-20:0825. "Dropped weapon ... in someone else's
+  hands" (11 lines) = weapons held by goblins after soldiers fell (correct
+  path; one weapon sat in two uniforms). Safety burrow does not cover the
+  yard (by design: indoors only). Nothing to change; the old-world lines
+  in the same df-ai.log (00260-06..09 of another fort) nearly misled this
+  review - slice by the last Planning complete line.
 
 - **Brewing starved: df-ai counted the empties on tavern booze piles as
   unusable (run 203, system not doing its job, fort harm; C++ built md5

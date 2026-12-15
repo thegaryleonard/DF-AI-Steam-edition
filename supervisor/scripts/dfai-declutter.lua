@@ -31,6 +31,14 @@
 -- are marked for the dump, a few at a time, keeping a reserve of each. One hauler carries a
 -- whole container with its contents to the dump (hand test: two pots with
 -- 60 and 15 bags left in under 4600 ticks).
+-- Inputs first: a product another workshop is waiting for is hurried out
+-- whatever the clutter count. Run 210: 31 ash and 42 charcoal bars sat in
+-- two wood furnaces (35-37 items each, under CLUTTER) with their store jobs
+-- posted and never worked; the asheries' potash/lye jobs (BAR of ash) sat
+-- unworked beside them for ~3 game months (0 potash completed since the
+-- load) and the smelters' fuel stayed out of reach. Store jobs whose goods
+-- match an item a waiting (unworked, unfilled) job at ANOTHER shop needs,
+-- or coal while a fuel-burning furnace job waits, are marked first.
 --   dfai-declutter start | stop | status | once | hair (dry run) | surplus (dry run)
 --@module = true
 
@@ -80,6 +88,49 @@ end
 
 local function nz(v)
     for i = 0, #v - 1 do if v[i] ~= 0 then return true end end
+    return false
+end
+
+-- what waiting shop jobs need: {t, mt, mi, shop} per job item of every
+-- workshop/furnace job nobody works yet that has no item attached, plus
+-- whether a fuel-burning furnace job waits (coal wanted)
+local MAGMA = {}
+for _, n in ipairs({'MagmaSmelter', 'MagmaGlassFurnace', 'MagmaKiln', 'WoodFurnace'}) do
+    if df.furnace_type[n] then MAGMA[df.furnace_type[n]] = true end
+end
+local function waiting_needs()
+    local want, fuel = {}, false
+    for _, j in utils.listpairs(df.global.world.jobs.list) do
+        if not STORE[j.job_type] and #j.items == 0 and not dfhack.job.getWorker(j) then
+            local b = dfhack.job.getHolder(j)
+            if b and is_shop(b) then
+                for _, ji in ipairs(j.job_items.elements) do
+                    if ji.item_type >= 0 then
+                        want[#want + 1] = {t = ji.item_type, mt = ji.mat_type, mi = ji.mat_index, shop = b.id}
+                    end
+                end
+                if b:getType() == df.building_type.Furnace and not MAGMA[b.type] then fuel = true end
+            end
+        end
+        if #want >= 200 then break end
+    end
+    return want, fuel
+end
+
+local function is_coal(it)
+    if it:getType() ~= df.item_type.BAR then return false end
+    local m = dfhack.matinfo.decode(it)
+    return m ~= nil and (m:getToken() or ''):find('^COAL') ~= nil
+end
+
+local function wanted(it, shop, want, fuel)
+    if fuel and is_coal(it) then return true end
+    local t = it:getType()
+    for _, w in ipairs(want) do
+        if w.t == t and w.shop ~= shop and (w.mt == -1 or w.mt == it.mat_type) and (w.mi == -1 or w.mi == it.mat_index) then
+            return true
+        end
+    end
     return false
 end
 
@@ -338,17 +389,22 @@ function tick()
     local ok, err = pcall(function()
         state.passes = state.passes + 1
         local counts, cand, already = {}, {}, 0
+        local want, fuel = waiting_needs()
+        local inputs = 0
         for _, j in utils.listpairs(df.global.world.jobs.list) do
             if STORE[j.job_type] then
                 local it = goods(j)
                 local b = it and dfhack.items.getHolderBuilding(it)
                 if b and is_shop(b) then
                     if counts[b.id] == nil then counts[b.id] = held(b) end
-                    if counts[b.id] >= CLUTTER then
+                    local need = wanted(it, b.id, want, fuel)
+                    if counts[b.id] >= CLUTTER or need then
                         if j.flags.do_now then
                             already = already + 1
                         else
-                            cand[#cand + 1] = {j = j, n = counts[b.id]}
+                            -- inputs another shop waits for go first
+                            cand[#cand + 1] = {j = j, n = counts[b.id] + (need and 100000 or 0)}
+                            if need then inputs = inputs + 1 end
                         end
                     end
                 end
@@ -362,6 +418,9 @@ function tick()
             new = new + 1
         end
         state.marked = state.marked + new
+        state.inputs = (state.inputs or 0) + math.min(new, inputs)
+        state.inputs_last = ('inputs: %d store job(s) carry goods a waiting shop job needs (%d wanted item kinds%s), %d hurried in all')
+            :format(inputs, #want, fuel and ', fuel wanted' or '', state.inputs)
         local h = hair_pass(false)
         state.hair = (state.hair or 0) + h.marked
         state.hair_last = ('hair: %d marked for the dump now (%d in all), %d on the way, %d plain hair left (reserve %d), bone/hair piles %d free tile(s)%s')
@@ -394,7 +453,7 @@ end
 function status()
     local f = state.first
     local since = f and (' (first pass %d-%d: %d workshop(s), %d products)'):format(f.year, f.tick, f.shops, f.total) or ''
-    return ('declutter: %d pass(es), %d haul job(s) hurried in all%s; last: %s; %s; %s'):format(state.passes, state.marked, since, state.last, state.hair_last or 'hair: not run yet', state.surplus_last or 'food surplus: not run yet')
+    return ('declutter: %d pass(es), %d haul job(s) hurried in all%s; last: %s; %s; %s; %s'):format(state.passes, state.marked, since, state.last, state.inputs_last or 'inputs: not run yet', state.hair_last or 'hair: not run yet', state.surplus_last or 'food surplus: not run yet')
 end
 
 if dfhack_flags.module then return end
