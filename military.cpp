@@ -501,7 +501,7 @@ bool AI::tag_enemies(color_ostream & out)
                 if (t && !Units::isDead(t) && !hungry && t->flags2.bits.roaming_wilderness_population_source &&
                     near_fort(*ai_ref, t) && AI::is_attacking_citizen(t))
                     return false;
-                if (!t || Units::isDead(t) || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t, 15))))
+                if (!t || Units::isDead(t) || t->flags1.bits.inactive || (!pop_ref->military_target_reachable(t) && !(ranged && is_flier(t) && pop_ref->military_target_shootable(t, 15))))
                     return true;
                 // a hungry or thirsty squad lets go of a flier (not a great
                 // beast or an invader) and eats; the fed squads keep it, and
@@ -568,7 +568,11 @@ bool AI::tag_enemies(color_ostream & out)
     {
         df::unit *u = *it;
         df::creature_raw *race = df::creature_raw::find(u->race);
-        if (!Units::isDead(u) && Units::getPosition(u).isValid() &&
+        // an inactive unit has left the map (a retreating siege's 30 goblins
+        // and trolls kept flags1.inactive at the map edge for days): DF
+        // empties every kill list naming it, and re-ordering it re-gave 540
+        // kill orders every pass (Chantedink 257-01, ralph run 197)
+        if (!Units::isDead(u) && !u->flags1.bits.inactive && Units::getPosition(u).isValid() &&
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u))
         {

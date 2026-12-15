@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q21** The final DFHack 53.17-r2 came out today (we run the test
   version 53.17-r2rc1 you OK'd in Q14). It adds a second fix in DFHack's
   texture handling (a texture freed while the screen is still drawing it),
@@ -45,7 +49,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Update? (a) yes, at the next quiet swap window (stream down ~5-7
   minutes, the loop rebuilds our three plugins for it), (b) not yet.
   Meanwhile (b): nothing changes.
-  Answer:
+  Answer: b
+  Run 197: staying on 53.17-r2rc1; nothing changed (FIX_PLAN 45 kept as
+  a note for when you want it).
 
 - **Q20** One more thing works like a teleport in the same script: a pick
   or axe stored inside a bin is moved out onto the floor where the bin
@@ -53,9 +59,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   of bins and miners stood idle beside 16 binned picks in an older fort.
   Keep it? (a) yes, it's fine, (b) no, take it out too (then picks in bins
   stay unused), (c) something else. Meanwhile (a).
-  Answer:
-
-### Answered
+  Answer: b
+  Run 197: done. Nothing moves picks or axes out of bins any more (taken
+  out of the script and installed). Tools in bins now stay there; more
+  miners while digs wait (Q19) is the only lever left.
 
 - **Q19** The fort digs with only the dwarves who carry a pick. Of 8
   miners only 1 had one; the other 7 never fetch one of the ~50 free picks

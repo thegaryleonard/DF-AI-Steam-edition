@@ -1276,7 +1276,7 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         }
         for (auto u : world->units.active)
         {
-            if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) &&
+            if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) && !u->flags1.bits.inactive &&
                 !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u) && !AI::is_invader_mount_flier(u))
                 c_invaders++;
         }

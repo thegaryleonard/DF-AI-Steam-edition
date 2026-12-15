@@ -1,5 +1,8 @@
 # Unreleased
 
+- df-ai military: invaders that have left the map (DF marks them inactive) are no longer targets; a retreating siege's 30 leavers at the map edge got 540 kill orders re-given every pass, because the game empties kill lists naming them.
+- dfai-toollabor: no longer moves picks and axes out of bins onto the floor (owner: no teleporting items).
+
 - dfai-holiday: a crew member busy only with self-care or soldier chores (drinking, sleeping, picking up gear, filling a waterskin) now counts as idle and is swapped out; before, any job at all kept his seat, and an off-duty soldier held a slab seat through a whole holiday without cutting anything.
 - dfai-holiday: soldiers whose squad is on duty this month (training, a whole-squad station, a kill list) no longer get seats in the slab, mood or care crews; they never take jobs, so the slab crew cut nothing in two holidays.
 - dfai-holiday: the slab/mood crew is now the best-skilled holders of each needed labor (civilians on ties), and a crew member idle a game day while the jobs wait is swapped for the next one (was: the first three in table order, e.g. unskilled soldiers stuck at the party).

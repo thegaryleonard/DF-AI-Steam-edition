@@ -706,6 +706,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Kill orders re-given every pass on invaders that had left the map (run
+  197, system conflict df-ai tag_enemies vs DF; C++ built md5 54b0d7e9
+  (dll-keep/r197, also carries r193's crime fix), NOT swapped: the 30
+  leavers still sit in units.active).** Siege "146 invaders" 257-01-09..14
+  at Chantedink: alert, holding the gate, battle stations and murder ball all
+  fired at 01-09:0460/0576; 40 own dwarves and 16 goblins/trolls died by
+  name (df-ai.log [RIP], current-fort slice); alert lifted 01-14:0710. After
+  it, 30 goblins/trolls/giant rats stood at 33-39,0,176 with
+  flags1.inactive = true (gone from play). DF empties kill lists naming
+  inactive units, and tag_enemies (no inactive check) re-ordered all 18
+  squads x 30 every ~200 ticks: 3240 "Ordering squad" lines a game day
+  (25112 in the fort slice), live 540 entries at tick 23784, 0 at 23920.
+  Changed: military.cpp threat loop and kill-list prune skip/drop
+  flags1.inactive; army_outnumbers doesn't count them. Probe after the
+  swap: 0 "Ordering squad" lines for an inactive unit (r197k.lua shows
+  inactive leavers held 0 and no order churn per day after a siege).
+
 - **Holiday slab crew cut nothing: its seats went to soldiers on duty
   (was Open 46, runs 194-195; Lua dfai-holiday DEPLOYED 18:4x).** Both
   holidays of 255-256 (Harvest Fest, gamelog line 56542; Spring Break,
@@ -757,6 +774,8 @@ probe that shows it, and what "fixed" looks like.
   clock (no log); conviction handling still runs. Probe after the swap:
   0 "[Crime] New crime discovered" lines in the load ticks, and a real
   new crime still logs later.
+  Run 197: window open (20:53) but not swapped: 30 inactive invaders still
+  on the map after the 257-01 siege; rides in r197's build (54b0d7e9).
 
 - **More miners while digging waits; no more tools put into hands (owner
   Q19, run 192, Lua DEPLOYED 14:4x).** Owner: "designate more miners. do
@@ -781,6 +800,8 @@ probe that shows it, and what "fixed" looks like.
   look after it ends (~256-150k).
   Run 195 (256-225k, holiday over): "MINE 17 (wanted 17, 0 dig jobs
   waiting)": no dig burst yet, still waiting.
+  Run 197: owner Q20 = (b): the bin-unbinning (moveToGround) is removed
+  from dfai-toollabor too (DEPLOYED); 257-23k still 0 dig jobs waiting.
 
 - **Convicts stayed locked after serving their time: the sheriff was an
   off-map commuter (run 191, system not doing its job; C++ built md5
