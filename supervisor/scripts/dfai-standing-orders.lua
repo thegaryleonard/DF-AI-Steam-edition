@@ -298,14 +298,18 @@ function plan_release(cands, plain)
         if pa ~= pb then return pa < pb end
         return a.n < b.n
     end)
+    -- each chosen order gets r.share jobs' worth of stone: the caller trims
+    -- its amount_left to that (run 205: the owner's Daily coffin order,
+    -- amount 10, was released for 5 boulders and 8 jobs cancelled)
     local chosen, budget = {}, plain
     for _, r in ipairs(cands) do
-        local mo = r.mo
-        local cost = math.max(1, mo.frequency == df.workquota_frequency_type.OneTime
-            and mo.amount_left or math.max(mo.amount_left, mo.amount_total))
-        if #chosen == 0 or cost <= budget then
+        local left = math.max(1, r.mo.amount_left)
+        local share = math.min(left, budget)
+        if #chosen == 0 and share < 1 then share = 1 end
+        if share >= 1 then
+            r.share = share
             chosen[#chosen + 1] = r
-            budget = budget - cost
+            budget = budget - share
         end
     end
     return chosen, #cands - #chosen
@@ -316,7 +320,7 @@ end
 local function quarry_check(data, today, plain, short)
     data.quarry = data.quarry or {}
     local q = data.quarry
-    if plain > 0 or #short == 0 then
+    if plain >= RELEASE_AT or #short == 0 then
         q.since = nil
         return ''
     end
@@ -488,6 +492,15 @@ function step()
                 -- hold at 0, release at RELEASE_AT: one fresh boulder would
                 -- wake all 16 orders and every forge but one would cancel
                 if plain == 0 and stone_hold(cur, true) then held[#held + 1] = e.name end
+                -- an idle order that would post more jobs than there is stone
+                -- (DF refills a Daily order to its full amount each period)
+                -- is held too, so the release below trims it to its share;
+                -- not within 2 days of its last release (no hold/release flip)
+                local rel = data.released and data.released[e.name]
+                if plain > 0 and not cur.status.active and cur.amount_left > plain
+                        and not (rel and today - rel >= 0 and today - rel < 2) then
+                    stone_hold(cur, true)
+                end
                 local is_short = held_but_short(cur)
                 if plain >= RELEASE_AT and is_short then
                     release[#release + 1] = {name = e.name, mo = cur, n = #release}
@@ -517,8 +530,17 @@ function step()
         end
     end
     local chosen, deferred = plan_release(release, plain)
+    data.released = data.released or {}
     for _, r in ipairs(chosen) do
-        if stone_hold(r.mo, false) then freed[#freed + 1] = r.name end
+        if stone_hold(r.mo, false) then
+            local trimmed = ''
+            if r.share and r.mo.amount_left > r.share then
+                trimmed = (' (%d -> %d)'):format(r.mo.amount_left, r.share)
+                r.mo.amount_left = r.share
+            end
+            freed[#freed + 1] = r.name .. trimmed
+            data.released[r.name] = today
+        end
     end
     for _, e in ipairs(entries()) do
         local cur = data.ids[e.name] and order_by_id(data.ids[e.name])
@@ -612,7 +634,7 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
     if pretend >= RELEASE_AT then
         local chosen, deferred = plan_release(cands, pretend)
         local names = {}
-        for _, r in ipairs(chosen) do names[#names + 1] = r.name end
+        for _, r in ipairs(chosen) do names[#names + 1] = ('%s x%d'):format(r.name, r.share or 0) end
         print(('with %d plain boulder(s): release %s; %d short order(s) wait'):format(pretend,
             #names > 0 and table.concat(names, ', ') or 'nothing', deferred))
     else

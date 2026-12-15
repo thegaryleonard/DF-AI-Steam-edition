@@ -706,38 +706,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Brewing starved: df-ai counted the empties on tavern booze piles as
-  unusable (run 203, system not doing its job, fort harm; C++ built md5
-  4eca736f (dll-keep/r203, also carries r199b's plain-stone hold), NOT
-  swapped: window after ~05:19; SWAPPED run 204 at 05:2x).** Chantedink drink fell ~8300 (250) ->
-  2700 (255) -> 1249 (258-284k) for 166 dwarves (history.json), food
-  ~70000. df-ai.log 257-10..258-09: "held/released/trimmed order(s) that
-  need an empty barrel or pot: only 4-19 in reach" 30-55 lines a game
-  month, every brew order cut to that. Live census (r203e.lua): 99 empty
-  unclaimed barrels + 46 pots in reach lie on the three taverns' booze
-  piles (14920 74+38, 14956 19+6, 13183 6+2), 5 elsewhere.
-  Stocks' free_food_storage skipped ANY loose item in a location zone (an
-  old, unconfirmed observation about one barrel on a tavern floor), so all
-  145 read unusable. DF does take them: brew job 8136301's barrel
-  1597709 lay on pile 13183 inside tavern loc 2 and was carried to the
-  still within ~2000 ticks. Changed (stocks_forge.cpp): the location-zone
-  skip only applies to items NOT on a stockpile. Same build: rock mugs and
-  pots (MakeGoblet, MakeTool with any rock) joined the plain-stone hold
-  (df-ai's one-time mug order #13754 cancelled with the slabs). Probe after
-  the swap: df-ai.log "released N held order(s) that need an empty barrel
-  or pot: ~150 in reach again", brew jobs up (3 now), empties on the
-  three tavern piles falling, drink (history.json) rising over game weeks,
-  and no rise of "Needs empty food storage item" cancels.
-  Run 204 (swap 05:2x, md5 matched, no crash, Planning complete count
-  unchanged): first pass after load "released 3 held order(s) that need an
-  empty barrel or pot: 144 in reach again" (was 7-10 before the swap); at
-  259-10984 9 df-ai brew orders active (#14011 21 left, no longer trimmed),
-  6 brew jobs (0 working), drink 1235, 139 empties + 22 full drink
-  containers on location-zone piles. Gamelog byte at 259-~11000:
-  1701597984. Next: drink and brew jobs over game weeks; if brew jobs stay
-  ~6 with 20+ left on active orders, the limit is stills/brewers, not
-  containers (count stills, BREWER labor, still occupancy).
-
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
   orders were the main source, Lua hold DEPLOYED; C++ built
@@ -825,6 +793,25 @@ probe that shows it, and what "fixed" looks like.
   "held 1 order(s) that need plain stone: only 9 in reach", released,
   "trimmed ... to the 10 free in reach: #14020 8 -> 2", "#14023 6 -> 1"
   (259-01-07..10). Probe next: stone cancels after gamelog byte 1701597984.
+  Run 205 (259-114924): C++ hold acts (df-ai.log held/released/trimmed to
+  the 5-8 in reach, #14027 6 -> 2, #14036 5 -> 1). Still 20 stone cancels in
+  5999 gamelog lines after that byte, all in one burst (lines 5648-5663):
+  9 door + 9 coffin + 2 slab, from the OWNER'S Daily #9774 doors (9 of 10
+  left) and #9783 coffins (released d73 for 5 boulders by plan_release's
+  "first always goes"; now active, 8 left, 8 jobs posted, 2 plain boulders
+  in reach). A released order posts amount_left jobs at once, and DF
+  refills a Daily order to 10 each period while the Lua hold only applied
+  at 0 plain stone. Changed (Lua dfai-standing-orders, DEPLOYED 07:0x):
+  plan_release gives each order a stone share (min(amount_left, budget))
+  and the release lowers amount_left to it; an idle (not active) order with
+  amount_left above the plain stone in reach is re-held so it goes through
+  that release (not within 2 days of its last release); the stone
+  storeroom wait starts below RELEASE_AT (5) instead of at 0. Offline test
+  in-game with fake orders: 5 -> coffins x5; 5 -> slabs x3, coffins x2;
+  20 -> slabs x3, coffins x10, doors x7. Step ran clean (d99). Probe at the
+  next release: "last release: ... coffins (8 -> 5)", posted jobs per
+  order = share, stone cancels after gamelog byte 1702085407 ~0; and
+  whether DF keeps a lowered amount_left on a Daily order (unknown).
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
@@ -2381,6 +2368,43 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Brewing starved: df-ai counted the empties on tavern booze piles as
+  unusable (run 203, system not doing its job, fort harm; C++ built md5
+  4eca736f (dll-keep/r203, also carries r199b's plain-stone hold), NOT
+  swapped: window after ~05:19; SWAPPED run 204 at 05:2x).** Chantedink drink fell ~8300 (250) ->
+  2700 (255) -> 1249 (258-284k) for 166 dwarves (history.json), food
+  ~70000. df-ai.log 257-10..258-09: "held/released/trimmed order(s) that
+  need an empty barrel or pot: only 4-19 in reach" 30-55 lines a game
+  month, every brew order cut to that. Live census (r203e.lua): 99 empty
+  unclaimed barrels + 46 pots in reach lie on the three taverns' booze
+  piles (14920 74+38, 14956 19+6, 13183 6+2), 5 elsewhere.
+  Stocks' free_food_storage skipped ANY loose item in a location zone (an
+  old, unconfirmed observation about one barrel on a tavern floor), so all
+  145 read unusable. DF does take them: brew job 8136301's barrel
+  1597709 lay on pile 13183 inside tavern loc 2 and was carried to the
+  still within ~2000 ticks. Changed (stocks_forge.cpp): the location-zone
+  skip only applies to items NOT on a stockpile. Same build: rock mugs and
+  pots (MakeGoblet, MakeTool with any rock) joined the plain-stone hold
+  (df-ai's one-time mug order #13754 cancelled with the slabs). Probe after
+  the swap: df-ai.log "released N held order(s) that need an empty barrel
+  or pot: ~150 in reach again", brew jobs up (3 now), empties on the
+  three tavern piles falling, drink (history.json) rising over game weeks,
+  and no rise of "Needs empty food storage item" cancels.
+  Run 204 (swap 05:2x, md5 matched, no crash, Planning complete count
+  unchanged): first pass after load "released 3 held order(s) that need an
+  empty barrel or pot: 144 in reach again" (was 7-10 before the swap); at
+  259-10984 9 df-ai brew orders active (#14011 21 left, no longer trimmed),
+  6 brew jobs (0 working), drink 1235, 139 empties + 22 full drink
+  containers on location-zone piles. Gamelog byte at 259-~11000:
+  1701597984. Next: drink and brew jobs over game weeks; if brew jobs stay
+  ~6 with 20+ left on active orders, the limit is stills/brewers, not
+  containers (count stills, BREWER labor, still occupancy).
+  Run 205 (259-113379, ~100k ticks after the swap): CONFIRMED. Drink 1235
+  -> 1832 (r204d.lua), 8 "Brew drink from plant (20-26) has been
+  completed" in the 5999 gamelog lines after byte 1701597984, 0 "Needs
+  empty food storage item" cancels, empties on location-zone piles 139 ->
+  117. Remaining brew orders: df-ai #14052 20 left active.
 
 - **[Crime] lines re-printed for every old crime at each load (was Open
   44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing

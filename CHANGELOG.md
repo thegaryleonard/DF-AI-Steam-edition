@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-standing-orders: a released stone order now gets only as many jobs as there is plain stone for (its amount is lowered to its share), and an idle keep-10 order is held again when it would post more jobs than there is stone. A keep-10 coffin order released for 5 boulders had posted 8 jobs, and most of them cancelled.
 - df-ai stocks: empty barrels and pots on a tavern's booze stockpile now count as free for brewing. They were skipped as "inside a tavern", so a fort with ~150 empties there counted 4-19 and cut every brew order to that while drink fell from ~8300 to ~1250; the game does take them. Rock mugs and pots also wait for plain stone like slabs.
 - dfai-standing-orders: when plain stone comes back, only the short stone orders it can feed start again (slabs and coffins first, one boulder per job), the rest on later days: releasing all of them at once for a dozen boulders cancelled 31 jobs. `dfai-standing-orders stone N` shows what N boulders would release.
 - dfai-standing-orders: when a stone order waiting for plain stone is really short (its own keep-10 check passes, counting only loose items as the game does) for 7 game days, a stone storeroom is dug through dfai-build for its stone (one at a time, at most one every 28 days). Nothing else digs in a grown fort, so the held orders could otherwise wait for good.
