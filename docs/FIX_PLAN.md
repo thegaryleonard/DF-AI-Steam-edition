@@ -709,7 +709,7 @@ probe that shows it, and what "fixed" looks like.
 - **Brewing starved: df-ai counted the empties on tavern booze piles as
   unusable (run 203, system not doing its job, fort harm; C++ built md5
   4eca736f (dll-keep/r203, also carries r199b's plain-stone hold), NOT
-  swapped: window after ~05:19).** Chantedink drink fell ~8300 (250) ->
+  swapped: window after ~05:19; SWAPPED run 204 at 05:2x).** Chantedink drink fell ~8300 (250) ->
   2700 (255) -> 1249 (258-284k) for 166 dwarves (history.json), food
   ~70000. df-ai.log 257-10..258-09: "held/released/trimmed order(s) that
   need an empty barrel or pot: only 4-19 in reach" 30-55 lines a game
@@ -728,6 +728,15 @@ probe that shows it, and what "fixed" looks like.
   or pot: ~150 in reach again", brew jobs up (3 now), empties on the
   three tavern piles falling, drink (history.json) rising over game weeks,
   and no rise of "Needs empty food storage item" cancels.
+  Run 204 (swap 05:2x, md5 matched, no crash, Planning complete count
+  unchanged): first pass after load "released 3 held order(s) that need an
+  empty barrel or pot: 144 in reach again" (was 7-10 before the swap); at
+  259-10984 9 df-ai brew orders active (#14011 21 left, no longer trimmed),
+  6 brew jobs (0 working), drink 1235, 139 empties + 22 full drink
+  containers on location-zone piles. Gamelog byte at 259-~11000:
+  1701597984. Next: drink and brew jobs over game weeks; if brew jobs stay
+  ~6 with 20+ left on active orders, the limit is stills/brewers, not
+  containers (count stills, BREWER labor, still occupancy).
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
@@ -812,7 +821,10 @@ probe that shows it, and what "fixed" looks like.
   can't be trimmed), part df-ai's own one-time slab/mug orders, which only
   the C++ hold covers (r199b, not swapped yet); mugs (#13754 MakeGoblet,
   active, no hold) added to that hold in r203's build. Judge again after
-  the swap.
+  the swap. Run 204: C++ hold installed (05:2x); df-ai.log after load
+  "held 1 order(s) that need plain stone: only 9 in reach", released,
+  "trimmed ... to the 10 free in reach: #14020 8 -> 2", "#14023 6 -> 1"
+  (259-01-07..10). Probe next: stone cancels after gamelog byte 1701597984.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
