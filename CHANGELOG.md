@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai military: a wild flier (an agitated raven) that a crossbow squad lost because it flew out of range is not ordered again for a week unless it attacks a dwarf. One raven roaming high over the whole map was ordered and let go about 20 times a game month for seven months, and the squad never shot it.
 - dfai-declutter: products another workshop is waiting for (ash for the ashery, coal for the smelters) are hurried out of the workshop that made them, even when that workshop isn't cluttered. Ash and charcoal sat inside the wood furnaces for months, so no potash was made.
 - dfai-pit: rotten refuse waiting on the chute hatch is dropped within about a game day instead of waiting for the dump stream to stop (it sat there for weeks and filled the fort with miasma; most soldiers carried a miasma thought).
 - df-ai stocks: lye and potash (and other orders on ash, logs or fuel) are no longer ordered again while earlier orders still owe the same input. df-ai counted only the free ash, placed 10 more every game day, then cut each to 1 at once, leaving a pile of 1-left orders.

@@ -4,6 +4,7 @@
 #include "df/incident.h"
 #include "df/squad_position.h"
 #include <algorithm>
+#include <map>
 #include <set>
 #include "population.h"
 #include "plan.h"
@@ -415,6 +416,31 @@ static int64_t abs_tick()
     return int64_t(*cur_year) * 403200 + *cur_year_tick;
 }
 
+// Ordinary fliers (no CAN_LEARN, not a great danger) a crossbow squad let go
+// of as out of range, by unit id -> tick. Such a flier is not re-ordered as a
+// "hostile flier over the fort" for FLIER_COOLDOWN ticks unless it attacks a
+// dwarf: an agitated raven roaming the whole map 6-17 levels above the
+// surface came over the yard and left again every two game days, and was
+// ordered and let go ~20 times a game month for 7 months by one crossbow
+// squad that never shot it (Chantedink 260, ralph run 211).
+static std::map<int32_t, int64_t> flier_let_go;
+static const int64_t FLIER_COOLDOWN = 7 * 1200;
+
+static bool flier_cooling(df::unit *u)
+{
+    auto it = flier_let_go.find(u->id);
+    if (it == flier_let_go.end())
+        return false;
+    if (abs_tick() - it->second > FLIER_COOLDOWN || abs_tick() < it->second)
+    {
+        flier_let_go.erase(it);
+        return false;
+    }
+    if (Units::isGreatDanger(u) || Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN))
+        return false;
+    return !AI::is_attacking_citizen(u);
+}
+
 // over the fort's yard: within 55 tiles of the entrance and no more than 6
 // levels below it (any height above: fliers), or near a citizen
 static bool over_fort_yard(AI & ai, df::coord p)
@@ -546,6 +572,8 @@ bool AI::tag_enemies(color_ostream & out)
             if (held || !t)
                 continue;
             df::coord p = Units::getPosition(t);
+            if (!hungry)
+                flier_let_go[uid] = abs_tick();
             debug(out, stl_sprintf("[MILITARY] crossbow squad %d lets go of ", squad->id) + AI::describe_unit(t) +
                 stl_sprintf(" at %d,%d,%d: ", p.x, p.y, p.z) + (hungry ? "the squad must eat" : "out of range"));
         }
@@ -604,7 +632,7 @@ bool AI::tag_enemies(color_ostream & out)
             {
                 found = pop.military_all_squads_attack_unit(out, u, "antagonist: night creature") || found;
             }
-            else if (hostile_flier_over_fort(*this, u))
+            else if (hostile_flier_over_fort(*this, u) && !flier_cooling(u))
             {
                 // every crossbow squad (military_random_squad_attack_unit),
                 // civilians indoors while it lasts -- unless it's an ordinary
@@ -742,7 +770,7 @@ bool AI::tag_enemies(color_ostream & out)
             {
                 found = pop.military_random_squad_attack_unit(out, u, "uninvited visitor") || found;
             }
-            else if (agitated_over_fort(*this, u))
+            else if (agitated_over_fort(*this, u) && !(is_flier(u) && flier_cooling(u)))
             {
                 found = pop.military_random_squad_attack_unit(out, u, "agitated creature over the fort") || found;
             }

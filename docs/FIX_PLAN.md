@@ -706,27 +706,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Inputs stuck in other workshops: ash and fuel bars sat in the wood
-  furnaces while the asheries waited (run 210, system not doing its job;
-  Lua dfai-declutter DEPLOYED ~13:05).** Chantedink 260-252k: wood
-  furnaces 14522/13304 held 31 ash + 42 charcoal (35-37 items each),
-  smelters 54 coke; no ash, coal or potash bar lay on any stockpile
-  (r210o.lua), though every bars pile takes all 5 other mats and the
-  level-0 pile 14735 (49 tiles) is empty and reachable. DF posted
-  StoreItemInBin jobs for them (r210v.lua, 3 samples) and nobody worked
-  them; dfai-declutter only hurried shops at 75+ (CLUTTER). The asheries'
-  MakePotashFromAsh/MakeLye jobs (BAR mat 9) sat unworked with no item
-  attached: 0 potash completions in ~3 game months. Changed: declutter
-  also hurries (first, inside CAP 25) store jobs whose goods match an item
-  type/material a waiting unfilled job at ANOTHER shop needs, and coal
-  while a non-magma furnace job waits; status shows an "inputs:" part.
-  First passes: 12 hurried, 2 ash bars in haulers' hands; by 260-270358
-  (26 hurried, "fuel wanted" on) potash #14214 4 -> 2 left (the first
-  potash in ~3 game months), but ash in the furnaces 30 -> 32 (still
-  produced) and the furnace store jobs sampled idle again. Probe: ash in
-  furnaces 30 -> 0, potash order amount_left 13 -> falling, "Make potash
-  from ash" completions in the gamelog, coal bars on stockpiles > 0
-  (r210o.lua / r210e.lua / r210t.ps1).
+- **A crossbow squad ordered at and let go of one agitated raven ~20 times
+  a game month for 7 months (run 211, system conflict in tag_enemies; C++
+  built md5 b3b343c7 (dll-keep/r211), NOT swapped: window after ~17:26).**
+  Chantedink 259-12..260-12: df-ai.log "Ordering squad Ingish's Squad to
+  kill Agitated Raven: hostile flier over the fort" 92 and "crossbow squad
+  35 lets go of Agitated Raven ... out of range" 85 in the last 12000
+  lines (18-28 a month), the pair every ~2 game days. One raven (unit
+  22422, wild, agitated, flier, not reachable) roams the whole map 6-17
+  levels above the surface (let-go spots 90,74,188 / 2,95,188 /
+  95,92,181): it comes over the yard, the take test passes, it flies off,
+  the keep test (55-tile box, 15 range) drops it. Not take/keep flicker in
+  one pass; the bird really leaves. Squad 35 was off duty with 0-1 bolts
+  per member, so the orders did nothing. Raven harm now small (gamelog
+  last 104k lines: 454 raven lines, most in 259 spring/summer when it
+  fought planters and a messenger; ~10 "Interrupted by a agitated raven"
+  pickup/haul cancels). Changed (military.cpp): an ordinary flier (no
+  CAN_LEARN, not a great danger) a crossbow squad let go of as out of
+  range is not re-ordered as "hostile flier over the fort" or "agitated
+  creature over the fort" for 7 game days unless it attacks a dwarf
+  (flier_cooling; the "attacking citizen" branch is untouched). Probe
+  after the swap: raven order lines per game month 18-28 -> ~4 (a cycle
+  per week at most), and any raven attack still ordered at once.
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
@@ -757,44 +758,6 @@ probe that shows it, and what "fixed" looks like.
   starve them). Soldiers with Miasma 111 -> 127 (stress >= 50k 27 -> 27);
   the siege then killed 29 (110 / 23 after), so the season trend is
   confounded. Keep waiting.
-
-- **Lye/potash orders placed daily and trimmed to 1 the same pass (run
-  207, system conflict inside Stocks; C++ built md5 0e9f0cb3
-  (dll-keep/r207, carries r206 + r203), NOT swapped: window after ~11:26).**
-  Chantedink 259-10-04: df-ai.log last 30000 lines hold 287 "held ... need
-  ash", 157 "released", 117 "trimmed ... #N 10 -> 1" lines and 60 Make
-  potash + 56 Make lye add_manager_order lines; live 21 one-time lye/potash
-  orders at amount_left 1 (+ #14170/#14171 held at 11/10) against 22 free
-  ash; the 2 asheries finished 15 in ~10000 gamelog lines. queue_need
-  clamped each new order to the FREE ash (22) and never saw the ~44 already
-  owed, so the hold trimmed each new one to its 1-unit budget. Changed:
-  `Stocks::input_owed` (amount_left of every one-time order of the hold's
-  kind, held or not, plus active repeating ones) is subtracted from the
-  free count in queue_need's input clamp for held inputs (ash, logs,
-  fuel); the reason text says "N owed to open orders". Dry run from the
-  live numbers: ash 22 free - 44 owed = 0 -> no new lye/potash order until
-  the backlog drains. Probe after the swap: 0 new "Make lye" / "Make
-  potash" order ids while one-time ones are open, "trimmed ... need ash"
-  lines ~0, open one-time lye/potash orders falling from 23.
-  Run 209: SWAPPED 11:26 (window opened 11:26, right after the 11:21
-  quicksave; no invaders on the map then: 3 foes = pitted goblin + 2
-  demons). Laptop md5 0e9f0cb3 = local build, Planning complete still 8,
-  no new crashlog, clock moving. Carries r206's C++ stone budget too (see
-  the stone item). At load (260-150914, r209l.lua): one-time MakeLye 2
-  orders / 2 left (newest #14245), MakePotashFromAsh 4 / 13 left (newest
-  #14244); 0 lye/potash add_manager_order and 0 hold lines in ~1.5 game
-  days after the load (too early to judge; a siege started 110 ticks
-  after the load). Probe next run: newest lye/potash order id still
-  <= 14245, "trimmed ... need ash" ~0.
-  Run 210 (260-244k..268k): churn part HOLDS: newest lye/potash order
-  still #14245 and 0 hold/trim/release lines for ash in the fort's
-  df-ai.log slice since the load (~3 game months; was ~560 per 30000
-  lines). But the open orders did not drain: potash 4 orders / 13 left
-  and lye 2 / 2 left, same as at the load, and the gamelog shows 0 potash
-  and 1 lye completion since "Loading Fortress". Cause (not this fix's):
-  30 of the 32 free ash bars sat inside two wood furnaces with idle store
-  jobs, out of the asheries' reach -> see Waiting "Inputs stuck in other
-  workshops". Keep waiting for the orders to drain once ash moves.
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
@@ -2484,6 +2447,77 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Inputs stuck in other workshops: ash and fuel bars sat in the wood
+  furnaces while the asheries waited (run 210, system not doing its job;
+  Lua dfai-declutter DEPLOYED ~13:05).** Chantedink 260-252k: wood
+  furnaces 14522/13304 held 31 ash + 42 charcoal (35-37 items each),
+  smelters 54 coke; no ash, coal or potash bar lay on any stockpile
+  (r210o.lua), though every bars pile takes all 5 other mats and the
+  level-0 pile 14735 (49 tiles) is empty and reachable. DF posted
+  StoreItemInBin jobs for them (r210v.lua, 3 samples) and nobody worked
+  them; dfai-declutter only hurried shops at 75+ (CLUTTER). The asheries'
+  MakePotashFromAsh/MakeLye jobs (BAR mat 9) sat unworked with no item
+  attached: 0 potash completions in ~3 game months. Changed: declutter
+  also hurries (first, inside CAP 25) store jobs whose goods match an item
+  type/material a waiting unfilled job at ANOTHER shop needs, and coal
+  while a non-magma furnace job waits; status shows an "inputs:" part.
+  First passes: 12 hurried, 2 ash bars in haulers' hands; by 260-270358
+  (26 hurried, "fuel wanted" on) potash #14214 4 -> 2 left (the first
+  potash in ~3 game months), but ash in the furnaces 30 -> 32 (still
+  produced) and the furnace store jobs sampled idle again. Probe: ash in
+  furnaces 30 -> 0, potash order amount_left 13 -> falling, "Make potash
+  from ash" completions in the gamelog, coal bars on stockpiles > 0
+  (r210o.lua / r210e.lua / r210t.ps1).
+  Run 211 (260-368k..372k): CONFIRMED -> Done. Potash is made again:
+  gamelog "Make potash from ash" 4 completions (7, 5, 5, 5) and "Make lye"
+  2 since the fix (0 potash in the ~3 game months before it); 12 potash bars
+  sit in the asheries, the old orders finished and new #14333 is 6 of 26
+  in; declutter has hurried 195 input store jobs in all. Ash inside the
+  wood furnaces still reads 42 (6 ash bars in haulers' hands): the
+  furnaces make ash faster than the asheries use it, not a stall.
+
+- **Lye/potash orders placed daily and trimmed to 1 the same pass (run
+  207, system conflict inside Stocks; C++ built md5 0e9f0cb3
+  (dll-keep/r207, carries r206 + r203), NOT swapped: window after ~11:26).**
+  Chantedink 259-10-04: df-ai.log last 30000 lines hold 287 "held ... need
+  ash", 157 "released", 117 "trimmed ... #N 10 -> 1" lines and 60 Make
+  potash + 56 Make lye add_manager_order lines; live 21 one-time lye/potash
+  orders at amount_left 1 (+ #14170/#14171 held at 11/10) against 22 free
+  ash; the 2 asheries finished 15 in ~10000 gamelog lines. queue_need
+  clamped each new order to the FREE ash (22) and never saw the ~44 already
+  owed, so the hold trimmed each new one to its 1-unit budget. Changed:
+  `Stocks::input_owed` (amount_left of every one-time order of the hold's
+  kind, held or not, plus active repeating ones) is subtracted from the
+  free count in queue_need's input clamp for held inputs (ash, logs,
+  fuel); the reason text says "N owed to open orders". Dry run from the
+  live numbers: ash 22 free - 44 owed = 0 -> no new lye/potash order until
+  the backlog drains. Probe after the swap: 0 new "Make lye" / "Make
+  potash" order ids while one-time ones are open, "trimmed ... need ash"
+  lines ~0, open one-time lye/potash orders falling from 23.
+  Run 209: SWAPPED 11:26 (window opened 11:26, right after the 11:21
+  quicksave; no invaders on the map then: 3 foes = pitted goblin + 2
+  demons). Laptop md5 0e9f0cb3 = local build, Planning complete still 8,
+  no new crashlog, clock moving. Carries r206's C++ stone budget too (see
+  the stone item). At load (260-150914, r209l.lua): one-time MakeLye 2
+  orders / 2 left (newest #14245), MakePotashFromAsh 4 / 13 left (newest
+  #14244); 0 lye/potash add_manager_order and 0 hold lines in ~1.5 game
+  days after the load (too early to judge; a siege started 110 ticks
+  after the load). Probe next run: newest lye/potash order id still
+  <= 14245, "trimmed ... need ash" ~0.
+  Run 210 (260-244k..268k): churn part HOLDS: newest lye/potash order
+  still #14245 and 0 hold/trim/release lines for ash in the fort's
+  df-ai.log slice since the load (~3 game months; was ~560 per 30000
+  lines). But the open orders did not drain: potash 4 orders / 13 left
+  and lye 2 / 2 left, same as at the load, and the gamelog shows 0 potash
+  and 1 lye completion since "Loading Fortress". Cause (not this fix's):
+  30 of the 32 free ash bars sat inside two wood furnaces with idle store
+  jobs, out of the asheries' reach -> see Waiting "Inputs stuck in other
+  workshops". Keep waiting for the orders to drain once ash moves.
+  Run 211: CONFIRMED -> Done. df-ai.log "need ash" hold/trim/release lines
+  by month: 259-06..260-04 4-68 a month, 260-05 6 (all before the 05-14
+  load), 0 since; new lye/potash orders only after the old ones finished
+  (1-3 a month: 260-08 1, 09 3, 11 2).
 
 - **Siege 260-05-14 review (was Open 48, run 210: no system fault found;
   run 209's "3 civilians died" was WRONG).** The siege is over (1 free
@@ -4602,3 +4636,7 @@ probe that shows it, and what "fixed" looks like.
   count flips per day, give MINE one owner.
 - Candidate (run 4) dfai-holiday vs urgent digs: owner decided (Q3) no
   digging crew, but a slab crew; built run 22 (see Waiting).
+- Run 211: tag_enemies flier take ("hostile flier over the fort" /
+  "agitated creature over the fort") vs the crossbow let-go prune on a
+  wild raven roaming the map edge: ~20 order/let-go pairs a game month.
+  Fix: 7-day cooldown after an out-of-range let-go (see Waiting).
