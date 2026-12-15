@@ -7,6 +7,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+48. **Siege 260-05-14 began ~110 ticks after the run-209 swap load: 29 own
+   dwarves dead outdoors in ~1.5 game days (run 209, fort harm, review it
+   once the siege ends).** df-ai.log 05-14:1025 alert + "148 soldiers
+   against 78 invaders: holding the gate inside the wall; nobody charges
+   out" + battle stations; 2541 "Ordering squad" / 36 "still far off"
+   cancels (one burst at 05-15:0892, no flip churn seen). Incidents after
+   tick 150914 (r209k.lua): 29 own-civ deaths, ALL on outside tiles at
+   23-34,16-23,175 (plus 64,4,177 / 43,0,177 / 58,40,175), mostly Wrestlers
+   and squad soldiers but also 3 civilians (Planter, Farmer, Fish
+   Dissector) while the civilian alert was up; 86 invaders still alive at
+   152698. Questions for the review: is 23-34,16-23,175 inside the
+   "wall" df-ai holds, and why were soldiers there if nobody charges out;
+   why were civilians outside under the alert (Safety burrow coverage, jobs
+   that ignore it); "dropped weapon ... in someone else's hands" lines
+   (8 in 05-15) and how many of the dead fought unarmed (read weapons from
+   the dropped items at the death tile, dead units' inventories are empty).
+   Same slices as run 190/197/202 (key tallies by squad id).
+
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -726,6 +744,15 @@ probe that shows it, and what "fixed" looks like.
   still open: Rain 37 of 38 (soldiers outdoors: training/muster spots?) and
   needs unmet by most citizens (BeWithFriends 167/182, MakeMerry 153,
   PrayOrMeditate 143): next lead for item 42's tantrums.
+  Run 209 (260-135479): the cap holds: 8 opens since 51634, held <= 4
+  passes each (r208o). Miasma flows 64 in z150-192, none at the chute top
+  now; 56 sit in barracks 14264 (66-72,52-59,169): soldiers' dropped food
+  (rotten pangolin meat, withered plump helmets) on the floor, dump-marked,
+  and DF gave those exact items DumpItem jobs within a minute (DF serves
+  rotten/newest dump items first; 679 marked, mostly surface corpses, don't
+  starve them). Soldiers with Miasma 111 -> 127 (stress >= 50k 27 -> 27);
+  the siege then killed 29 (110 / 23 after), so the season trend is
+  confounded. Keep waiting.
 
 - **Lye/potash orders placed daily and trimmed to 1 the same pass (run
   207, system conflict inside Stocks; C++ built md5 0e9f0cb3
@@ -745,6 +772,16 @@ probe that shows it, and what "fixed" looks like.
   the backlog drains. Probe after the swap: 0 new "Make lye" / "Make
   potash" order ids while one-time ones are open, "trimmed ... need ash"
   lines ~0, open one-time lye/potash orders falling from 23.
+  Run 209: SWAPPED 11:26 (window opened 11:26, right after the 11:21
+  quicksave; no invaders on the map then: 3 foes = pitted goblin + 2
+  demons). Laptop md5 0e9f0cb3 = local build, Planning complete still 8,
+  no new crashlog, clock moving. Carries r206's C++ stone budget too (see
+  the stone item). At load (260-150914, r209l.lua): one-time MakeLye 2
+  orders / 2 left (newest #14245), MakePotashFromAsh 4 / 13 left (newest
+  #14244); 0 lye/potash add_manager_order and 0 hold lines in ~1.5 game
+  days after the load (too early to judge; a siege started 110 ticks
+  after the load). Probe next run: newest lye/potash order id still
+  <= 14245, "trimmed ... need ash" ~0.
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
@@ -874,6 +911,10 @@ probe that shows it, and what "fixed" looks like.
   Harvest Fest started inside the slice); status "10 plain boulders free,
   17 owed ... nothing released". C++ half (r206 in the r207 build) still
   waits for the swap.
+  Run 209: C++ half SWAPPED 11:26 (md5 0e9f0cb3, carries r206). Probe:
+  df-ai.log stone "released" lines never spend boulders the Lua side
+  already owes (Lua status "N plain boulder(s) not owed"), stone cancels
+  ~0 outside holiday-end bursts.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
