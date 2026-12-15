@@ -7,6 +7,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+47. (watch) **Mason orders with no stone named cancelled for good once no
+   plain stone was in reach (run 199, system not doing its job; C++ built
+   md5 7dde8545 (dll-keep/r199b), NOT swapped: window after ~05:18;
+   hand hold applied live).** Chantedink 257-07 after the memorial-hall
+   quarry: 0 free non-economic boulders in reach (240 boulders, all free
+   ones ores/clay/coal), 0 dig jobs; df-ai's own count-sized slab orders
+   (#13711 4 left, #13715 8, #13731 5; Stocks queue_need slab, merged) and
+   coffin #13606 stayed active: "Make rock slab: Needs non-economic hard
+   stone boulders" 98 + coffin 2 of the top cancels in the last 20000
+   gamelog lines. The owner's Daily keep-10 orders are gated and stayed
+   inactive. Changed (stocks_forge.cpp): input hold "plain stone" -
+   one-time mason/mechanic orders with no stone named (slab, coffin,
+   table, throne, door, floodgate, hatch, grate, chest, cabinet, stands,
+   racks, statue, blocks, quern, millstone, mechanisms) are held with
+   AtLeast (all boulders + 100) BOULDER while no plain hard stone boulder is
+   free in reach, and released/trimmed to the free count like the log
+   hold. Live: the same hold set by hand on the 4 orders at 257-~203k
+   (gamelog byte 1697678329), all 4 inactive. Probe: "Needs non-economic
+   hard stone" cancels after that byte stop once the ~10 already posted
+   jobs are gone; after the swap df-ai.log "held N order(s) that need
+   plain stone" and, when stone comes back, "released".
+
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -725,6 +747,13 @@ probe that shows it, and what "fixed" looks like.
   (non-economic, hard). Probe in a few game days: free plain boulders in
   reach > 0 (r198b.lua), "Make rock slab ... completed" lines, the slab
   cancels stop; ghost-watch status shows the quarry note.
+  Run 199 (257-192k): the hall is DUG (45 tiles, dfai-build built #16)
+  and its stone went into slabs: slab orders #13711 9 -> 4 left and #13715
+  16 -> 8; ghost-watch "2 dead without a memorial slab set yet; 3 blank
+  slabs; 0 slab jobs waiting" (both waiting only to be set), so its own
+  need is met and it orders no more halls. Free plain boulders in reach
+  back to 0. The slab cancels that remain come from df-ai's own Stocks
+  slab orders with no stone: new Open 47.
 
 - **Kill orders re-given every pass on invaders that had left the map (run
   197, system conflict df-ai tag_enemies vs DF; C++ built md5 54b0d7e9
@@ -746,6 +775,12 @@ probe that shows it, and what "fixed" looks like.
   churn continues (193523 "Ordering squad" lines in the fort slice,
   ~3200/day through 257-03). Not swapped: RALPH Q22 asks the owner whether
   inactive units count as invaders on the map.
+  Run 199: the leavers left units.active on their own (last "Ordering
+  squad" line 257-03-28; 0 inactive invaders at 257-192k), so Q22 is moot.
+  SWAPPED 23:18 in md5 7ae3331d (dll-keep/r199, HEAD 100ee05+dbc2d46 C++):
+  laptop md5 equal, Planning complete 8, loaded the swap's autosave 2
+  fine, clock moving. Probe at the next siege's retreat: 0 "Ordering
+  squad" lines for inactive units (r197k.lua).
 
 - **Holiday slab crew cut nothing: its seats went to soldiers on duty
   (was Open 46, runs 194-195; Lua dfai-holiday DEPLOYED 18:4x).** Both
@@ -786,20 +821,6 @@ probe that shows it, and what "fixed" looks like.
   days): completions between the holiday's start and end lines (>1), and
   per seated civilian whether they hold a job at all (if not: check
   social_activities/party membership before anything else).
-
-- **[Crime] lines re-printed for every old crime at each load (was Open
-  44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing
-  else new since the r192 swap), NOT swapped: window after ~21:00).**
-  Population::update_crimes starts last_checked_crime_year/tick at -1, so
-  the first pass after a load let every discovered crime at the site
-  through as "New crime discovered" (live 256-3799: 209 discovered site
-  crimes, 206 discovered before 255 = the 208 lines at the r192 load).
-  Changed (population_justice.cpp): the first pass only records the
-  clock (no log); conviction handling still runs. Probe after the swap:
-  0 "[Crime] New crime discovered" lines in the load ticks, and a real
-  new crime still logs later.
-  Run 197: window open (20:53) but not swapped: 30 inactive invaders still
-  on the map after the 257-01 siege; rides in r197's build (54b0d7e9).
 
 - **More miners while digging waits; no more tools put into hands (owner
   Q19, run 192, Lua DEPLOYED 14:4x).** Owner: "designate more miners. do
@@ -2253,6 +2274,23 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **[Crime] lines re-printed for every old crime at each load (was Open
+  44, run 193; C++ built md5 61328102 (dll-keep/r193, carries nothing
+  else new since the r192 swap), NOT swapped: window after ~21:00).**
+  Population::update_crimes starts last_checked_crime_year/tick at -1, so
+  the first pass after a load let every discovered crime at the site
+  through as "New crime discovered" (live 256-3799: 209 discovered site
+  crimes, 206 discovered before 255 = the 208 lines at the r192 load).
+  Changed (population_justice.cpp): the first pass only records the
+  clock (no log); conviction handling still runs. Probe after the swap:
+  0 "[Crime] New crime discovered" lines in the load ticks, and a real
+  new crime still logs later.
+  Run 197: window open (20:53) but not swapped: 30 inactive invaders still
+  on the map after the 257-01 siege; rides in r197's build (54b0d7e9).
+  Run 199: CONFIRMED. Swapped 23:18 (r199 build carries it): 0 "[Crime]
+  New crime discovered" lines in the load ticks (was 208 at the r192
+  load).
 
 - **df-ai.log re-printed every past death at each load (run 189, df-ai
   doing its job wrong: log noise that misleads death counts; C++ built md5

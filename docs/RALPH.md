@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q22** After the siege (257-01), 30 goblins, trolls and giant rats are
   still listed at the north map edge, but the game marks them as gone from
   play (they left; none has moved in two game months). They may never be
@@ -47,9 +51,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   are on the map. Do units the game has marked as gone count? (a) no, swap
   at the next window, (b) yes, wait until the game clears them.
   Meanwhile (b).
-  Answer:
-
-### Answered
+  Answer: (none needed)
+  Run 199: dropped, the game cleared them by itself (none left by
+  257-03-28), so the update was installed at the next window (23:18).
 
 - **Q21** The final DFHack 53.17-r2 came out today (we run the test
   version 53.17-r2rc1 you OK'd in Q14). It adds a second fix in DFHack's

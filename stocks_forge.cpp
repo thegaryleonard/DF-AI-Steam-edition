@@ -31,12 +31,15 @@
 #include "df/reaction_product_itemst.h"
 #include "df/reaction_reagent_itemst.h"
 #include "df/world.h"
+#include "df/plotinfost.h"
+#include "df/item_boulderst.h"
 #include "df/workquota_frequency_type.h"
 #include "df/items_other_id.h"
 
 REQUIRE_GLOBAL(cur_year);
 REQUIRE_GLOBAL(cur_year_tick);
 REQUIRE_GLOBAL(world);
+REQUIRE_GLOBAL(plotinfo);
 
 static bool select_most_abundant_metal(const std::map<int32_t, int32_t> & potential_bars, const std::map<int32_t, int32_t> & actual_bars, int32_t & chosen_type)
 {
@@ -743,6 +746,54 @@ static bool forge_order(df::manager_order *mo)
     return world->buildings.other[buildings_other_id::WORKSHOP_MAGMA_FORGE].empty();
 }
 
+// Mason and mechanic orders with no stone named take plain ("non-economic")
+// stone only. A grown fort that digs nothing runs out of it, and a one-time
+// order placed while stone was there stays active: Chantedink 257, after a
+// siege, 0 dig jobs and 0 free plain boulders in reach while df-ai's slab
+// order (#13715, 8 left) and others posted jobs that cancelled "Make rock
+// slab: Needs non-economic hard stone boulders" 98 times in 20000 gamelog
+// lines (the owner's keep-10 Daily orders are gated and stay inactive).
+static bool plain_stone_order(df::manager_order *mo)
+{
+    if (mo->mat_type != 0 || mo->mat_index != -1)
+        return false;
+    switch (mo->job_type)
+    {
+    case job_type::ConstructSlab:
+    case job_type::ConstructCoffin:
+    case job_type::ConstructTable:
+    case job_type::ConstructThrone:
+    case job_type::ConstructDoor:
+    case job_type::ConstructFloodgate:
+    case job_type::ConstructHatchCover:
+    case job_type::ConstructGrate:
+    case job_type::ConstructChest:
+    case job_type::ConstructCabinet:
+    case job_type::ConstructArmorStand:
+    case job_type::ConstructWeaponRack:
+    case job_type::ConstructStatue:
+    case job_type::ConstructBlocks:
+    case job_type::ConstructQuern:
+    case job_type::ConstructMillstone:
+    case job_type::ConstructMechanisms:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool plain_stone_boulder(df::item *i)
+{
+    auto b = virtual_cast<df::item_boulderst>(i);
+    if (!b || b->mat_type != 0 || b->mat_index < 0)
+        return false;
+    if (size_t(b->mat_index) < plotinfo->economic_stone.size() && plotinfo->economic_stone[b->mat_index])
+        return false;
+    auto raw = df::inorganic_raw::find(b->mat_index);
+    return raw && raw->material.flags.is_set(material_flags::IS_STONE) &&
+        raw->material.flags.is_set(material_flags::ITEMS_HARD);
+}
+
 static const std::vector<input_hold> & input_holds()
 {
     static const std::vector<input_hold> holds
@@ -769,6 +820,10 @@ static const std::vector<input_hold> & input_holds()
             undyed_whole_bolt, true },
         { "an empty barrel or pot", item_type::BARREL, -1,
             food_storage_reaction, free_food_storage, true },
+        // DF's condition counts every stone boulder (economic ones too), so
+        // the hold counts them all, with headroom like cloth
+        { "plain stone", item_type::BOULDER, -1,
+            plain_stone_order, plain_stone_boulder, true },
     };
     return holds;
 }
@@ -781,7 +836,8 @@ void Stocks::hold_input_orders(color_ostream & out)
         int32_t total = 0, usable = 0, free_usable = 0;
         auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
             h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
-            h.item_type == item_type::BARREL ? items_other_id::BARREL : items_other_id::BAR;
+            h.item_type == item_type::BARREL ? items_other_id::BARREL :
+            h.item_type == item_type::BOULDER ? items_other_id::BOULDER : items_other_id::BAR;
         std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
         // large pots hold food too; the condition still counts barrels only
         if (h.item_type == item_type::BARREL)
