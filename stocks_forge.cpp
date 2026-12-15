@@ -22,6 +22,7 @@
 #include "modules/Maps.h"
 #include "modules/Buildings.h"
 #include "df/building_civzonest.h"
+#include "df/building_stockpilest.h"
 #include "df/manager_order_template.h"
 #include "df/reaction.h"
 #include "df/reaction_flags.h"
@@ -655,14 +656,21 @@ static bool free_food_storage(df::item *i)
     // (is_item_free); one on a workshop (a fresh barrel) is not taken either
     if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
         return false;
-    // one inside a tavern/temple/hospital zone is not taken for brewing
-    // either: at Chantedink one empty barrel on a tavern floor lay unused
-    // for a game year through hundreds of these cancels (cause in DF not
-    // confirmed; observed)
-    if (!i->flags.bits.in_job)
+    // one lying loose inside a tavern/temple/hospital zone is not taken for
+    // brewing either: at Chantedink one empty barrel on a tavern floor lay
+    // unused for a game year through hundreds of these cancels (cause in DF
+    // not confirmed; observed). One on a STOCKPILE in such a zone IS taken:
+    // the empties of the taverns' booze piles (drinks are drunk from the
+    // barrel) were all skipped here, so Chantedink 258 counted 4-19 free in
+    // reach with 145 empty barrels and pots on three tavern booze piles,
+    // held and trimmed every brew order to that, and drink fell from ~8300
+    // to ~1250 for 166 dwarves; a live brew job took its barrel from one of
+    // those piles (run 203).
+    auto pos = Items::getPosition(i);
+    if (!i->flags.bits.in_job && !virtual_cast<df::building_stockpilest>(Buildings::findAtTile(pos)))
     {
         std::vector<df::building_civzonest *> zones;
-        if (Buildings::findCivzonesAt(&zones, Items::getPosition(i)))
+        if (Buildings::findCivzonesAt(&zones, pos))
         {
             for (auto z : zones)
             {
@@ -776,6 +784,11 @@ static bool plain_stone_order(df::manager_order *mo)
     case job_type::ConstructQuern:
     case job_type::ConstructMillstone:
     case job_type::ConstructMechanisms:
+    // rock mugs and pots: df-ai's one-time "Make three rock mugs" order
+    // cancelled with the slabs after each stone release (Chantedink 258,
+    // run 203: 6 of ~30 in one burst)
+    case job_type::MakeGoblet:
+    case job_type::MakeTool:
         return true;
     default:
         return false;

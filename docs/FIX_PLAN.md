@@ -706,6 +706,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Brewing starved: df-ai counted the empties on tavern booze piles as
+  unusable (run 203, system not doing its job, fort harm; C++ built md5
+  4eca736f (dll-keep/r203, also carries r199b's plain-stone hold), NOT
+  swapped: window after ~05:19).** Chantedink drink fell ~8300 (250) ->
+  2700 (255) -> 1249 (258-284k) for 166 dwarves (history.json), food
+  ~70000. df-ai.log 257-10..258-09: "held/released/trimmed order(s) that
+  need an empty barrel or pot: only 4-19 in reach" 30-55 lines a game
+  month, every brew order cut to that. Live census (r203e.lua): 99 empty
+  unclaimed barrels + 46 pots in reach lie on the three taverns' booze
+  piles (14920 74+38, 14956 19+6, 13183 6+2), 5 elsewhere.
+  Stocks' free_food_storage skipped ANY loose item in a location zone (an
+  old, unconfirmed observation about one barrel on a tavern floor), so all
+  145 read unusable. DF does take them: brew job 8136301's barrel
+  1597709 lay on pile 13183 inside tavern loc 2 and was carried to the
+  still within ~2000 ticks. Changed (stocks_forge.cpp): the location-zone
+  skip only applies to items NOT on a stockpile. Same build: rock mugs and
+  pots (MakeGoblet, MakeTool with any rock) joined the plain-stone hold
+  (df-ai's one-time mug order #13754 cancelled with the slabs). Probe after
+  the swap: df-ai.log "released N held order(s) that need an empty barrel
+  or pot: ~150 in reach again", brew jobs up (3 now), empties on the
+  three tavern piles falling, drink (history.json) rising over game weeks,
+  and no rise of "Needs empty food storage item" cancels.
+
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
   orders were the main source, Lua hold DEPLOYED; C++ built
@@ -782,6 +805,14 @@ probe that shows it, and what "fixed" looks like.
   20 -> slabs, coffins; 45 -> all 5. Next stone: ghost-watch's memorial
   hall on order (21 siege dead). Probe: the next release's "last release:"
   line and the stone cancels right after it (expect a few, not ~30).
+  Run 203 (258-291k): the next release (d219, 6 boulders: slabs) still
+  ended in a burst: ~30 stone cancels in ~1500 gamelog lines right after
+  "Make rock slab (10) has been completed" x2 (slab ~22, rock mugs 6),
+  then 0. Part is the owner's Daily slab order (amount 10 for 6 stone,
+  can't be trimmed), part df-ai's own one-time slab/mug orders, which only
+  the C++ hold covers (r199b, not swapped yet); mugs (#13754 MakeGoblet,
+  active, no hold) added to that hold in r203's build. Judge again after
+  the swap.
 
 - **No plain stone, no digging: memorial slabs and the stone standing
   orders cancelled for good (run 198, system not doing its job; Lua
