@@ -21,7 +21,17 @@
 -- way a bad import is zeroed) and imported again from the library. An entry
 -- that drifts twice within 7 game days is left alone for 28 days (another
 -- system keeps editing it; `status` says which), so two writers can't churn.
---   dfai-standing-orders start | now | status | drift | stop
+-- Stone orders wait for plain stone: entries made of "any stone" (rock
+-- furniture, slabs, coffins, blocks, mugs, pots) need non-economic stone, and
+-- their keep-10 gates count only the products. With no free plain boulder in
+-- the fort's reach DF still posted their jobs every day and every one
+-- cancelled "Needs non-economic hard stone boulders" (Chantedink 257: ~300
+-- per 50000 gamelog lines, all 0 plain boulders free; the 25 plain ones on
+-- the map were workshop materials). Such a kept order gets one extra
+-- condition, AtLeast HOLD_VAL boulders (never met), while no plain boulder
+-- is free in reach, and loses it once RELEASE_AT are. The marker is the
+-- order's last condition and drift() ignores it.
+--   dfai-standing-orders start | now | status | drift | stone | stop
 --@module = true
 
 local json = require('json')
@@ -149,6 +159,82 @@ local function cond_text(c)
         df.item_type[c.item_type] or 'any', mi and (' ' .. mi:getToken()) or '')
 end
 
+HOLD_VAL = 1000000
+RELEASE_AT = 5
+
+function is_stone_hold(c)
+    return c.compare_type == df.logic_condition_type.AtLeast and c.compare_val == HOLD_VAL
+        and c.item_type == df.item_type.BOULDER
+end
+
+-- an entry made of "any stone" (material INORGANIC with no index)
+function needs_plain_stone(o)
+    return o.material == 'INORGANIC'
+end
+
+-- the walk group most citizens stand in
+local function fort_group()
+    local n, best, bn = {}, nil, 0
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) and not dfhack.units.isDead(u) then
+            local g = dfhack.maps.getWalkableGroup(u.pos)
+            if g ~= 0 then
+                n[g] = (n[g] or 0) + 1
+                if n[g] > bn then best, bn = g, n[g] end
+            end
+        end
+    end
+    return best
+end
+
+-- free non-economic stone boulders a dwarf can walk to
+function plain_stone_free()
+    local g = fort_group()
+    if not g then return 0 end
+    local econ = df.global.plotinfo.economic_stone
+    local inos = df.global.world.raws.inorganics.all
+    local n = 0
+    for _, b in ipairs(df.global.world.items.other.BOULDER) do
+        local f = b.flags
+        if b.mat_type == 0 and b.mat_index >= 0 and (econ[b.mat_index] or 0) == 0
+                and not (f.forbid or f.in_job or f.construction or f.in_building or f.dump
+                    or f.trader or f.owned or f.removed or f.garbage_collect)
+                and inos[b.mat_index].material.flags.IS_STONE then
+            local x, y, z = dfhack.items.getPosition(b)
+            if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then n = n + b.stack_size end
+        end
+    end
+    return n
+end
+
+-- hold (true) or release (false) one kept order; true if it changed
+local function stone_hold(mo, hold)
+    local idx
+    for i, c in ipairs(mo.item_conditions) do
+        if is_stone_hold(c) then idx = i end
+    end
+    if hold and not idx then
+        local c = df.manager_order_condition_item:new()
+        c.compare_type = df.logic_condition_type.AtLeast
+        c.compare_val = HOLD_VAL
+        c.item_type = df.item_type.BOULDER
+        c.item_subtype = -1
+        c.mat_type, c.mat_index = -1, -1
+        c.metal_ore, c.min_dimension, c.reaction_id = -1, -1, -1
+        c.has_tool_use, c.dye_color = -1, -1
+        mo.item_conditions:insert('#', c)
+        mo.status.active = false
+        mo.status.validated = false
+        return true
+    elseif not hold and idx then
+        mo.item_conditions[idx]:delete()
+        mo.item_conditions:erase(idx)
+        mo.status.validated = false
+        return true
+    end
+    return false
+end
+
 -- nil if the live order's conditions are the entry's, else what differs
 function drift(e, mo)
     local want = {}
@@ -158,8 +244,9 @@ function drift(e, mo)
     end
     local extra = {}
     for _, c in ipairs(mo.item_conditions) do
-        local k = csig_order(c)
-        if (want[k] or 0) > 0 then want[k] = want[k] - 1 else extra[#extra + 1] = cond_text(c) end
+        local k = not is_stone_hold(c) and csig_order(c)
+        if not k then   -- the stone hold marker: not part of the entry
+        elseif (want[k] or 0) > 0 then want[k] = want[k] - 1 else extra[#extra + 1] = cond_text(c) end
     end
     local missing = 0
     for _, v in pairs(want) do missing = missing + v end
@@ -252,6 +339,8 @@ function step()
     S.skipped = {}
     S.drifting = {}
     local today = game_day()
+    local plain = plain_stone_free()
+    local held, freed, waiting = {}, {}, 0
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -290,6 +379,16 @@ function step()
                     S.skipped[#S.skipped + 1] = e.name .. ' (re-import: ' .. err .. ')'
                 end
             end
+            local cur = order_by_id(data.ids[e.name])
+            if cur and needs_plain_stone(e.order) then
+                -- hold at 0, release at RELEASE_AT: one fresh boulder would
+                -- wake all 16 orders and every forge but one would cancel
+                if plain == 0 and stone_hold(cur, true) then held[#held + 1] = e.name
+                elseif plain >= RELEASE_AT and stone_hold(cur, false) then freed[#freed + 1] = e.name end
+                for _, c in ipairs(cur.item_conditions) do
+                    if is_stone_hold(c) then waiting = waiting + 1 end
+                end
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -312,6 +411,10 @@ function step()
             end
         end
     end
+    S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach; %d stone order(s) waiting for stone'):format(
+        df.global.cur_year, df.global.cur_year_tick // 1200, plain, waiting)
+    if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
+    if #freed > 0 then print('[dfai-standing-orders] plain stone in reach again, released: ' .. table.concat(freed, ', ')) end
     dfhack.persistent.saveSiteData(KEY, data)
     S.last = ('y%d d%d: %d kept, %d adopted, %d added, %d skipped'):format(df.global.cur_year,
         df.global.cur_year_tick // 1200, kept, adopted, #added, #S.skipped)
@@ -349,6 +452,7 @@ elseif cmd == 'now' then
 elseif cmd == 'status' then
     print('last: ' .. tostring(S.last))
     if S.built then print('built-in inputs: ' .. S.built) end
+    if S.stone then print('stone: ' .. S.stone) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do
@@ -361,6 +465,18 @@ elseif cmd == 'status' then
     if S.restored then print('  last material restore: ' .. S.restored) end
     if S.resynced then print('  last condition restore: ' .. S.resynced) end
     for _, s in ipairs(S.drifting or {}) do print('  drifting: ' .. s) end
+elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    print(('%d plain stone boulder(s) free in reach'):format(plain_stone_free()))
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        if mo and needs_plain_stone(e.order) then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            print(('  %s (#%d): %s, active %s'):format(e.name, id, h and 'held' or 'free', tostring(mo.status.active)))
+        end
+    end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -375,5 +491,5 @@ elseif cmd == 'drift' then   -- dry run: which kept orders differ from the libra
     end
     print(('%d kept order(s) differ from the library'):format(n))
 else
-    print('usage: dfai-standing-orders start|now|status|drift|stop')
+    print('usage: dfai-standing-orders start|now|status|drift|stone|stop')
 end

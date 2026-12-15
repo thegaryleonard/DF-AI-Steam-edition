@@ -1,5 +1,7 @@
 # Unreleased
 
+- dfai-standing-orders: the owner's keep-10 stone orders (rock furniture, slabs, coffins, blocks, mechanisms, mugs, pots) wait while no plain (non-economic) stone boulder is in reach, and start again once 5 are: with none to use, DF posted their jobs daily and each one cancelled "Needs non-economic hard stone boulders" (~300 per 50000 log lines). `dfai-standing-orders stone` shows the state.
+
 - df-ai stocks: one-time mason and mechanic orders with no stone named (slabs, coffins, doors, blocks, mechanisms...) are held while no plain (non-economic) stone boulder is in reach, and released when some is: a fort that had stopped digging kept posting slab jobs that cancelled "Needs non-economic hard stone boulders" about 100 times per 20000 log lines.
 - dfai-ghost-watch: when memorial slabs wait and no plain (non-economic) stone boulder is in reach, it orders a memorial hall dug for its stone (one at a time, at most every 28 game days); engrave jobs held for blank slabs now count as needing stone too.
 - df-ai military: invaders that have left the map (DF marks them inactive) are no longer targets; a retreating siege's 30 leavers at the map edge got 540 kill orders re-given every pass, because the game empties kill lists naming them.
