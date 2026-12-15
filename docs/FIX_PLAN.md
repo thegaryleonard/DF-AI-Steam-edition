@@ -706,6 +706,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
+  (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
+  Chantedink 260-32k: 38 of 182 citizens stress > 25000 (27 >= 50000), all
+  but 2 soldiers (civilians mean 760; squads 35/36/37/39/42 mean 35-46k);
+  their shared negative thoughts: Rain 37, NeedsUnfulfilled 37, Miasma 32,
+  JoinConflict 19; 111 soldiers carry a Miasma thought. Only miasma source
+  near the fort: 16 flows at the refuse chute top 17-21,16-18,z169, where 26
+  forbidden dumped items (20 rotten meat/plants, 6 corpse pieces) lay on the
+  hatch. dump_rotten sends rotten items there and dfai-pit held the hatch
+  while ANY dump trip was in flight (40 passes, up to 3x with 2+ in flight):
+  the dump stream rarely stops, drops came every 4000-25000 ticks (last
+  19154 -> 44082). Changed: a load holding a rotten item drops after at most
+  4 passes (ROTTEN_HOLD), no 3x extension; drops log `rot`. Live: dropped 31
+  items at 44082 right after the deploy. Probe (r208o/r208e/r208m): opens
+  with rot > 0 have held <= ~5; soldiers with a Miasma thought 111 -> down
+  and stress >= 50000 27 -> down over a game season; "Dump item: Drop-off
+  inaccessible" cancels per 10000 gamelog lines (expect a few more). Also
+  still open: Rain 37 of 38 (soldiers outdoors: training/muster spots?) and
+  needs unmet by most citizens (BeWithFriends 167/182, MakeMerry 153,
+  PrayOrMeditate 143): next lead for item 42's tantrums.
+
 - **Lye/potash orders placed daily and trimmed to 1 the same pass (run
   207, system conflict inside Stocks; C++ built md5 0e9f0cb3
   (dll-keep/r207, carries r206 + r203), NOT swapped: window after ~11:26).**

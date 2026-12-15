@@ -125,6 +125,10 @@ local function chute_busy(sh)
 end
 -- dump jobs a dwarf is carrying out right now (they all need the dump floor)
 local HATCH_HOLD = 40   -- passes of 300 ticks (~10 game days; the dump tile has no capacity limit)
+-- rotten refuse waiting on the hatch gives off miasma inside the fort: drop
+-- it after at most this many passes (Chantedink 260: 20 rotten items sat on
+-- the hatch ~20000 ticks between drops; 111 soldiers carried a Miasma thought)
+local ROTTEN_HOLD = 4
 -- byte size of gamelog.txt, so a logged hatch drop can be matched to the
 -- gamelog lines around it (findstr /o prints byte offsets)
 local function gamelog_size()
@@ -684,7 +688,9 @@ local function step(s)
         local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
         local in_flight = load_n > 0 and dump_jobs_in_flight() or 0
         local held = s.hatch_held or 0
-        if load_n > 0 and in_flight > 0 and (held < HATCH_HOLD or (in_flight > 1 and held < 3 * HATCH_HOLD)) then
+        local rotten = load_n > 0 and items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end) or 0
+        local cap = rotten > 0 and ROTTEN_HOLD or HATCH_HOLD
+        if load_n > 0 and in_flight > 0 and (held < cap or (rotten == 0 and in_flight > 1 and held < 3 * HATCH_HOLD)) then
             s.hatch_held = held + 1
         elseif s.hatch and load_n > 0 and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             trigger(s.hatch, false)
@@ -693,7 +699,7 @@ local function step(s)
             -- are cancelled by DF, so a drop with fl > 0 shows as a burst of
             -- "Drop-off inaccessible" at gamelog byte gl
             s.opens = s.opens or {}
-            table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, fl = in_flight, held = s.hatch_held or 0, gl = gamelog_size()})
+            table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, rot = rotten, fl = in_flight, held = s.hatch_held or 0, gl = gamelog_size()})
             while #s.opens > 8 do table.remove(s.opens, 1) end
             s.hatch_held = nil
             dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)

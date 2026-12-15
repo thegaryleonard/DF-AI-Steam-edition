@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-pit: rotten refuse waiting on the chute hatch is dropped within about a game day instead of waiting for the dump stream to stop (it sat there for weeks and filled the fort with miasma; most soldiers carried a miasma thought).
 - df-ai stocks: lye and potash (and other orders on ash, logs or fuel) are no longer ordered again while earlier orders still owe the same input. df-ai counted only the free ash, placed 10 more every game day, then cut each to 1 at once, leaving a pile of 1-left orders.
 - dfai-standing-orders and df-ai stocks: the two stone holds no longer spend the same boulders. Each one now leaves out the stone the other's running orders and posted jobs will take; before, a delivery of 9 plain boulders released both df-ai's own stone orders and the owner's daily coffins, so coffin jobs cancelled. `dfai-standing-orders stone` shows the stone already owed.
 - dfai-standing-orders: a released stone order now gets only as many jobs as there is plain stone for (its amount is lowered to its share), and an idle keep-10 order is held again when it would post more jobs than there is stone. A keep-10 coffin order released for 5 boulders had posted 8 jobs, and most of them cancelled.
