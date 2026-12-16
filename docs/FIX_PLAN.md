@@ -834,7 +834,8 @@ probe that shows it, and what "fixed" looks like.
 
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f
-  (dll-keep/r223, carries r220 + r221), NOT swapped: window after 05:37).**
+  (dll-keep/r223, carries r220 + r221); SWAPPED run 224 at 05:38 as the
+  rebuilt md5 443180ff (dll-keep/r224)).**
   Chantedink 264-01-27/28: goblin raid ("4 invaders approach", ~12 goblins
   incl. Axe/Hammer Lords) caught citizens at pasture/farm work outside;
   df-ai.log 01-27:0700 "Ordering squad X to kill Y: marauder (murder ball)"
@@ -862,10 +863,19 @@ probe that shows it, and what "fixed" looks like.
   "has its weapons" lines, no Wrestler/Recruit deaths, kill-order squads
   vs kitted; and that hunting of wildlife still gets a squad (random pick
   now needs a kitted squad: "Ordering squad" lines for wildlife continue).
+  Run 224 (264-182k, month 5 +14000 ticks; r224e/r224w): side find
+  explained, not a fetch lag: 6 in-uniform squads (37/41/43/45/47/49) on
+  civilian jobs hold 0 weapons in hand but carry them STRAPPED (44 of 46
+  assigned weapons in the owner's own inventory, mode Strapped; 1 strapped
+  on another unit, 1 in a bin); kitted squads (35/39/44/46/51) are the ones
+  on duty. squad_kitted counts mode Weapon only (kept: conservative, a
+  strapped squad waits on Ready until it draws). Open question for the
+  probe: does a Ready order make them draw within a few hundred ticks?
+  Watch "is fetching its weapons" -> "has its weapons" delay per squad.
 
 - **Input-hold log re-logged "held" for orders already held (run 221,
   from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries
-  r220), NOT swapped: window after ~05:37).** stocks_forge.cpp
+  r220); SWAPPED run 224 05:38, md5 443180ff).** stocks_forge.cpp
   hold_input_orders counted an order as held whenever its condition was
   re-stamped (map total moved), so 263-08 logged 8 "held 1 order(s) that
   need plain stone" lines in 20 days. Now only a new hold or a re-held
@@ -876,7 +886,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **Civilians sheltered in the fort's doorway: the Safety burrow started
   at the entrance (run 220, from item 49; C++ built md5 7d01f416,
-  dll-keep/r220, NOT swapped: window after ~05:37).** Siege 2 (261-10):
+  dll-keep/r220; SWAPPED run 224 05:38, md5 443180ff).** Siege 2 (261-10):
   3 real civilians (Furnace Operator, Planter, Pump Operator) died INSIDE
   the Safety burrow at 27,40,173 / 31,34,173 / 26,34,171, struck down by
   goblins, 2-3 levels under an entrance ramp to the surface (nearest
