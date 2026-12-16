@@ -838,7 +838,7 @@ probe that shows it, and what "fixed" looks like.
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
   (dll-keep/r227, carries r225 + r226; superseded by the run-228 build
-  e0c27f89, which carries it), NOT swapped: window after ~11:41,
+  e0c27f89, which carries it); SWAPPED run 229 11:42 as md5 37ee7387 (dll-keep/r229);
   none while invaders are on the map).** Chantedink 265-03-15: Atir
   Legonzulban, re-drafted (gamelog Scholar -> Wrestler) minutes before,
   "cancels Pickup equipment: Interrupted by a agitated pygmy mammoth" and
@@ -864,7 +864,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **Two-thirds of the army sat out a raid "fetching weapons" they carried
   strapped: 23 dead to 12 goblins (run 226, raid review; C++ built md5
-  1f601fd7 (dll-keep/r226, carries r225 seeds), NOT swapped: window after
+  1f601fd7 (dll-keep/r226, carries r225 seeds); SWAPPED run 229 11:42 as md5 37ee7387; was: window after
   ~11:38, and none while invaders are on the map).** Chantedink 264-10-16
   ("12 invaders", marauders) to 10-22: df-ai.log 10-16:0825 alert raised,
   "135 soldiers against 12 invaders: clearly outnumbered, the squads go
@@ -891,10 +891,20 @@ probe that shows it, and what "fixed" looks like.
   to the soldiers that go, and Wrestler/Recruit deaths vs this raid's 19.
   Not covered: the 2 civilians caught outside under the alert (check where
   they were working at the next alert).
+  Run 229: the same shape again before the swap (old r224 code): 9-goblin
+  lasher raid 265-08-27: alert + battle stations at 0875, 12 of 18 squads
+  "fetching its weapons" and none ever logged "has its weapons"; 98
+  murder-ball orders (08-27/28) went to the other 6; 4 own dead: Recruit
+  Eshtan (struck down 74,8,177, outside, mid "Pickup equipment"),
+  Speardwarf Solon (51,21,176), and 2 re-drafted Wrestlers (Sakzul, Domas)
+  wounded in the melee who were dismissed back to Planter/Farmer and died
+  of their wounds (SUFFOCATE) on 09-04 at 29,31,170 / 37,48,168, a day
+  after the 09-03 stand-down; all 6 raiders dead. SWAPPED this run (see
+  runs.md 229).
 
 - **Seeds stuck in a workshop counted as plantable (run 225, from the
   top-cancels sweep; C++ rebuilt run 228 md5 e0c27f89 (dll-keep/r228,
-  carries r225-r227), NOT swapped: window after ~11:41).**
+  carries r225-r227); SWAPPED run 229 11:42 as md5 37ee7387 (dll-keep/r229)).**
   Chantedink 264-307k: gamelog last 45093 lines (263-264) "Plant seeds:
   Needs plump helmet spawn" 232 + sweet pod 90 + pig tail 48, spread over
   the whole slice (~15 per 1000 lines, not only holiday ends). Live
@@ -927,6 +937,11 @@ probe that shows it, and what "fixed" looks like.
   wheat 28, rock nuts 12) = ~8.4 per 1000 lines. Supply side not built:
   nothing takes seeds out of shops while food piles are full (next lead if
   plots stay fallow: hurry seed store jobs in dfai-declutter).
+  Run 229: swapped 11:42 (gamelog byte 1712883897 at the swap, df-ai.log
+  line 3826658). First pass after load: 8 "[FARM] ... left fallow ... no
+  free seeds" lines (expected once per plot after a load; judge from the
+  second game day). Probe: "Plant seeds: Needs" cancels per 1000 gamelog
+  lines after that byte (was ~8.4).
 
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f
