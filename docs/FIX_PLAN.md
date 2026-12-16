@@ -823,6 +823,9 @@ probe that shows it, and what "fixed" looks like.
    tile (hf with no name: a pet? a were?) before touching the rule.
    Run 99: stair mark part -> Waiting "Stair mark under a hatch" (the
    writer is checkroom's room::dig on df-ai's surface outpost; C++ built).
+   Run 230: pit status text is fine now ("pit: running: 2 in the pen
+   alive, 31166 items crushed ...", no empty name); nothing left open here
+   but the Waiting stair item. Close at the next FIX_PLAN tidy.
 12. (run 18: cause found, see Waiting "Safety burrow never grew")
    **Civilian alert vs hauling (run 14).** During the 172-06-02..04
    civilian alert (Safety burrow), civilians cancelled "Store item in bin:
@@ -834,6 +837,34 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **The tantrum guard benched a raging soldier and df-ai drafted him back
+  three game days later, still raging (run 230, item 00 system conflict;
+  C++ built md5 368e64f1 (dll-keep/r230), NOT swapped: window after
+  ~17:22 (last_swap + 6 h), none while invaders are on the map).**
+  Chantedink 265-12-03: Oddom Zocolstukos (Planter, squad 35) "is throwing
+  a tantrum" t372495; dfai-tantrum-guard took him off duty t372670
+  (gamelog line 662 of the post-swap slice); df-ai.log 265-12-05:0911
+  (t375311) "Recruiting new squad member: Oddom". Gamelog: between the
+  bench and the re-draft only civilian-job cancels (Store owned/bin/
+  stockpile), then "cancels Pickup equipment: Throwing tantrum" from line
+  674 to 1184 (report repeat count 467; 509 lines, a third of the whole
+  slice). A 20-sample watch (r230w) saw 0 PickupEquipment jobs held by
+  non-soldiers, though 4 civilians keep leftover uniform_pickup lists
+  (removeFromSquad clears neither), so the pickups mean he was back in a
+  squad mid-tantrum, and the guard did not bench him again (soldier_mood
+  not read as Tantrum then: unproven why). His stress now 55940, long-term
+  85928 (haggard). Wiki Stress: breakdowns need both short-term and
+  long-term stress high. Changed (population_military.cpp draft pool):
+  a citizen with stress >= 25000 AND longterm_stress >= 50000 counts as
+  near a breakdown and is not drafted; serving soldiers are not dismissed
+  for it (no churn). Dry run now (r230z): 23 adult sane civilians, 1 past
+  the gate (the messenger, already kept out), 5 serving soldiers past it
+  (stay). Probe after the swap: no "Recruiting new squad member" line for a
+  citizen whose stress/long-term are past the gate (check each recruit
+  line's unit with a probe for a few days), and at the next tantrum no
+  re-draft before the dwarf calms (dfai-tantrum-guard site-data log + the
+  recruit lines), and no "Pickup equipment: Throwing tantrum" bursts.
 
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
@@ -942,6 +973,14 @@ probe that shows it, and what "fixed" looks like.
   free seeds" lines (expected once per plot after a load; judge from the
   second game day). Probe: "Plant seeds: Needs" cancels per 1000 gamelog
   lines after that byte (was ~8.4).
+  Run 230 (266-00-6020): 1431 gamelog lines since the swap byte (265-10-05
+  .. 266-01-01): 4 "Plant seeds: Needs plump helmet spawn" = 2.8 per 1000
+  (4.5 per 1000 without one dwarf's 509 tantrum lines) vs 8.4; "Spring has
+  arrived" is at line 1355, so the season-start window is still to come.
+  92 "left fallow" lines, 63 the first pass after the load, then max 5 per
+  plot per season (19386, winter): seed-starved crops planting their few
+  seeds and going fallow again, not a count flip. Re-check after ~1000
+  more lines.
 
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f

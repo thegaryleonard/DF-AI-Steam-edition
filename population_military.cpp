@@ -50,6 +50,7 @@
 #include "df/job_skill.h"
 #include "df/job_skill_class.h"
 #include "df/unit_soul.h"
+#include "df/unit_personality.h"
 #include "df/unit_skill.h"
 #include "df/squad_order_kill_listst.h"
 #include "df/unit_wound.h"
@@ -2721,6 +2722,20 @@ void Population::update_military(color_ostream & out)
                 auto sm = u->counters.soldier_mood;
                 bool breakdown = sm == soldier_mood_type::Tantrum || sm == soldier_mood_type::Enraged ||
                     sm == soldier_mood_type::Depressed || sm == soldier_mood_type::Oblivious;
+                // ...nor anyone close to one: DF breaks a dwarf down only when
+                // both short-term (>= 25000, unhappy) and long-term stress
+                // (>= 50000, haggard) are high (wiki Stress). Chantedink
+                // 265-12: Oddom (stress 56240, long-term 85928) threw a
+                // tantrum, the tantrum guard took him off duty at t372670 and
+                // he was drafted back at t375311 still raging: 467 "Pickup
+                // equipment: Throwing tantrum" cancels. Draft-only gate:
+                // soldiers already serving stay (no dismiss churn).
+                if (!breakdown && u->status.current_soul)
+                {
+                    auto & per = u->status.current_soul->personality;
+                    if (per.stress >= 25000 && per.longterm_stress >= 50000)
+                        breakdown = true;
+                }
                 if (!Units::isChild(u) && !Units::isBaby(u) && u->mood == mood_type::None && !noble_stays_out && !breakdown &&
                     !u->status.labors[unit_labor::MINE] && !u->status.labors[unit_labor::CUTWOOD] && !u->status.labors[unit_labor::HUNT] &&
                     Units::isSane(u) && !is_doctor(u) && !carries_baby(u))
