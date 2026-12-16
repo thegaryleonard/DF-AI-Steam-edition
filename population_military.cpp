@@ -16,6 +16,8 @@
 #include "df/building_floodgatest.h"
 #include "df/building_hatchst.h"
 #include "modules/Units.h"
+#include "modules/World.h"
+#include <sstream>
 
 #include "df/entity_material_category.h"
 #include "df/entity_position.h"
@@ -1645,6 +1647,94 @@ static void ranged_squads_to_ranges(AI & ai, color_ostream & out)
     }
 }
 
+// Chantedink 265-03-15: Atir, drafted again minutes earlier, was killed by an
+// agitated pygmy mammoth at 26,79,175 right after "cancels Pickup equipment:
+// Interrupted by a agitated pygmy mammoth"; 67 assigned uniform pieces lay
+// loose outside (the 264-10 raid's battlefield and the map edges), and every
+// kill order sends their owners out to fetch them, into the danger (gamelog:
+// ~210 pickup trips interrupted by birds, mammoths and goblins in one stretch).
+// While danger lasts those pieces are forbidden: forbidden items are never
+// fetched, and they stay assigned, so DF hands them to nobody else (a hand
+// test that only unassigned one saw it given to another soldier in ~1300
+// ticks). Their ids live in site data so the stand-down after a reload still
+// gives back exactly ours (DF's own dead-dwarf forbids are left alone).
+static const char *GEAR_HELD_KEY = "df-ai/gear-held-outside";
+
+void Population::hold_outside_gear(color_ostream & out, bool hold)
+{
+    auto pd = World::GetPersistentSiteData(GEAR_HELD_KEY, hold);
+    if (!pd.isValid())
+        return; // nothing held and nothing to hold
+    std::set<int32_t> held;
+    {
+        std::istringstream in(pd.val());
+        std::string tok;
+        while (std::getline(in, tok, ','))
+            if (!tok.empty())
+                held.insert(std::atoi(tok.c_str()));
+    }
+    if (!hold)
+    {
+        size_t back = 0;
+        for (auto id : held)
+        {
+            auto it = df::item::find(id);
+            if (it && it->flags.bits.forbid)
+            {
+                it->flags.bits.forbid = 0;
+                back++;
+            }
+        }
+        World::DeletePersistentData(pd);
+        if (back)
+            ai.debug(out, stl_sprintf("[MILITARY] stand down: %d uniform piece(s) lying outside may be fetched again", int(back)));
+        return;
+    }
+    auto fe = plotinfo->main.fortress_entity;
+    if (!fe)
+        return;
+    size_t added = 0;
+    for (auto sqid : fe->squads)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        for (auto pos : sq->positions)
+        {
+            if (!pos)
+                continue;
+            FOR_ENUM_ITEMS(uniform_category, cat)
+            {
+                if (cat < 0)
+                    continue;
+                for (auto spec : pos->equipment.uniform[cat])
+                {
+                    for (auto id : spec->assigned)
+                    {
+                        auto it = df::item::find(id);
+                        if (!it || !it->flags.bits.on_ground || it->flags.bits.in_inventory || it->flags.bits.in_building ||
+                            it->flags.bits.in_job || it->flags.bits.forbid || it->flags.bits.construction)
+                            continue;
+                        auto des = Maps::getTileDesignation(it->pos);
+                        if (!des || !des->bits.outside)
+                            continue;
+                        it->flags.bits.forbid = 1;
+                        held.insert(id);
+                        added++;
+                    }
+                }
+            }
+        }
+    }
+    if (!added)
+        return;
+    std::ostringstream s;
+    for (auto id : held)
+        s << id << ",";
+    pd.val() = s.str();
+    ai.debug(out, stl_sprintf("[MILITARY] danger: %d uniform piece(s) lying outside forbidden so nobody walks out for them (%d held)", int(added), int(held.size())));
+}
+
 void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
 {
     auto fe = plotinfo->main.fortress_entity;
@@ -1654,6 +1744,7 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
     if (danger)
     {
         battle_quiet = 0;
+        hold_outside_gear(out, true);
         int32_t off = routine_named("Off duty");
         size_t called = 0; // soldiers called out so far (cap: 0 = every squad)
         for (auto sqid : fe->squads)
@@ -1748,6 +1839,7 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
     }
     if (++battle_quiet < 8)
         return;
+    hold_outside_gear(out, false);
     // quiet: back to training (also catches a battle interrupted by a reload)
     bool any = false;
     for (auto sqid : fe->squads)

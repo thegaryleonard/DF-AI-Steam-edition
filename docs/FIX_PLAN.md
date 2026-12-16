@@ -84,6 +84,9 @@ probe that shows it, and what "fixed" looks like.
    soft (no death tied to an outside fetch yet), so build only with the
    reload part; probe at the next siege: "Pickup equipment: Interrupted by
    a goblin" lines vs 92.
+   Run 227: lead (c) BUILT (forbid-only, ids in DFHack site data for reload
+   safety), see Waiting "Soldiers called out walk onto the battlefield".
+   Left: lead (a), owner's call.
 
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
@@ -831,6 +834,32 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Soldiers called out walk onto the battlefield to fetch uniform pieces
+  lying outside (item 49 lead c; run 227; C++ built md5 4388deca
+  (dll-keep/r227, carries r225 + r226), NOT swapped: window after ~11:38,
+  none while invaders are on the map).** Chantedink 265-03-15: Atir
+  Legonzulban, re-drafted (gamelog Scholar -> Wrestler) minutes before,
+  "cancels Pickup equipment: Interrupted by a agitated pygmy mammoth" and
+  was struck down at 26,79,175 (outside) while 4 squads hunted the herd.
+  Live (r227o): 1193 assigned uniform items, 67 loose OUTSIDE (was 47 at run
+  222), mostly x20-39 y50-69 z175 (the 264-10 raid field) and map edges,
+  owned by off-duty soldiers and captains, none forbidden; gamelog last 86k
+  lines: 210 "Pickup equipment: Interrupted by" cancels (bluejay 149,
+  raven 98, mammoth, goblins). Wiki Forbid: forbidden items are never
+  handled. Changed (population_military.cpp hold_outside_gear): while
+  battle_stations has danger, every assigned uniform piece lying loose on an
+  outside tile (not in a job, not already forbidden) is forbidden and its id
+  kept in DFHack site data "df-ai/gear-held-outside"; at the quiet
+  stand-down (8 quiet passes, also after a reload) exactly those ids are
+  unforbidden and the record deleted. Log lines "[MILITARY] danger: N uniform
+  piece(s) lying outside forbidden ..." / "stand down: N uniform piece(s)
+  ... may be fetched again". Probe after the swap at the next danger: the
+  two log lines with N near the live count, "Pickup equipment: Interrupted
+  by" cancels per 10000 gamelog lines during dangers (was ~25), no forbidden
+  uniform pieces left outside a game day after the stand-down. Untested:
+  whether DF then gives the soldier a substitute piece ("Equipment mismatch"
+  cancels, 78 per 86k lines now, are the watch).
 
 - **Two-thirds of the army sat out a raid "fetching weapons" they carried
   strapped: 23 dead to 12 goblins (run 226, raid review; C++ built md5

@@ -123,6 +123,9 @@ public:
     static bool carries_baby(df::unit *u);
     void civilian_alert(color_ostream & out, bool danger, bool great_danger = false);
     void battle_stations(color_ostream & out, bool danger, size_t cap = 0);
+    // uniform pieces lying loose outside: forbidden while danger lasts so no
+    // soldier walks out to fetch them, given back at the stand-down
+    void hold_outside_gear(color_ostream & out, bool hold);
     // half or more of the squad's members on the map have a weapon to fight with
     bool squad_armed(df::squad *sq);
     bool squad_has_bolts(df::squad *sq);
