@@ -186,6 +186,21 @@ probe that shows it, and what "fixed" looks like.
    1-2 per ~60000 gamelog lines before 226-autumn (the newer rise is
    dfai-ammo-unlock's, see Waiting). Reopen if pickup jobs or mismatch
    cancels from OFF-duty soldiers grow, or FPS points at unit clothing.
+   Run 232 (266-212834, probes r232q/r232j/r232p): lists grew to 14248
+   ids over 146 soldiers (one list 476): 2369 ids of items that no longer
+   exist, 1997 worn by OTHER units, 4360 in buildings, 3718 loose, 1804
+   worn by the owner. The lists are `unit.uniform.uniforms[0..3]` (93
+   soldiers cur_uniform 1, 53 at 0) plus `uniform_pickup` (366 ids on the
+   same unit); DFHack `uniform-unstick` only fixes squad-position lists
+   (`squad_position.equipment.assigned_items` / `.uniform`), not these,
+   and its `--free` puts items from containers on the ground (owner Q20:
+   no). Live PickupEquipment jobs swing 2 -> 31 within a minute (month
+   rotation), targets about half squad gear, half old clothing-list ids,
+   none worn by another unit, none forbidden. "Equipment mismatch" 110
+   in 87250 gamelog lines. Still watch: no measured harm beyond walking.
+   A prune of the 2369 dead ids would be harmless but changes nothing the
+   dwarves do; pruning "worn by other" ids is the only lever with an
+   effect and is untested (crash risk unknown): owner's call if it grows.
 
 26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
    its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
@@ -811,6 +826,15 @@ probe that shows it, and what "fixed" looks like.
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
    logs" 48 (+ bolts 27, bins 15, barrels 11 needing logs: wood short).
+    Run 232 (last 87250 gamelog lines, 266): plant-seed cancels come in
+    bursts at holiday/season ends (38 right after Spring Break 266 + autumn,
+    64 sweet pod mid-season), steady rate otherwise low: watch.
+    Pickup equipment "Forbidden area" 58 (23 in one burst at the newest
+    month rotation, ~25 "has become" lines before it, no civilian alert in
+    df-ai.log, alert 0 and 0 citizens in burrows when probed). Older ones sit
+    beside thieves/ambushes (the alert). Cause of the alert-free burst not
+    found (none of our scripts assigns burrows except df-ai's Safety alert);
+    low harm, watch.
 16. **Leftover impossible stair mark + pit status text (run 24).**
    25 "Carve downward staircase: Inappropriate dig square" cancels after
    the pit fix (gamelog 17416710..17513722): find the writer of the
