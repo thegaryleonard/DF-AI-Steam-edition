@@ -861,6 +861,16 @@ probe that shows it, and what "fixed" looks like.
   65/56/53, every spec matindex -1. First criterion MET; still waiting
   for bolt strikes at the next siege and the swap's daily spec repair
   line. Raven/bluejay interrupts are agitation (Open 51), not bolts.
+  Run 219 (SWAPPED 23:37-23:39, md5 72b6b424 = rebuild of r216+r217,
+  dll-keep/r219; Planning complete still 8, unpaused, no crashlog): the
+  r216 rotation fix ACTED at once, 18 "[MILITARY] squad N: 1 training
+  month(s) set to wear the uniform (were off duty)" lines at 263-02-10;
+  squad 35 went off duty -> in uniform. No spec-repair line (expected:
+  the live specs were already -1). Before the swap (263-31844) in-uniform
+  38/44/50 had 8/9, 0/8, 5/7 with bolts (13 of 24); just after the load
+  assigned stacks fell 75->15 (38) and 68->5 (44) while 35/41/47 kept
+  65/56/53: watch whether DF re-assigns within a game day. Next run:
+  re-run r219h (quiver bolts in all in-uniform squads, now incl. 35).
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
