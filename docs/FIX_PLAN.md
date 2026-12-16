@@ -837,7 +837,8 @@ probe that shows it, and what "fixed" looks like.
 
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
-  (dll-keep/r227, carries r225 + r226), NOT swapped: window after ~11:38,
+  (dll-keep/r227, carries r225 + r226; superseded by the run-228 build
+  e0c27f89, which carries it), NOT swapped: window after ~11:41,
   none while invaders are on the map).** Chantedink 265-03-15: Atir
   Legonzulban, re-drafted (gamelog Scholar -> Wrestler) minutes before,
   "cancels Pickup equipment: Interrupted by a agitated pygmy mammoth" and
@@ -891,9 +892,9 @@ probe that shows it, and what "fixed" looks like.
   Not covered: the 2 civilians caught outside under the alert (check where
   they were working at the next alert).
 
-- **Seeds stuck in a workshop bag counted as plantable (run 225, from the
-  top-cancels sweep; C++ built md5 6a16faab (dll-keep/r225, carries
-  nothing new besides this), NOT swapped: window after ~11:38).**
+- **Seeds stuck in a workshop counted as plantable (run 225, from the
+  top-cancels sweep; C++ rebuilt run 228 md5 e0c27f89 (dll-keep/r228,
+  carries r225-r227), NOT swapped: window after ~11:41).**
   Chantedink 264-307k: gamelog last 45093 lines (263-264) "Plant seeds:
   Needs plump helmet spawn" 232 + sweet pod 90 + pig tail 48, spread over
   the whole slice (~15 per 1000 lines, not only holiday ends). Live
@@ -910,6 +911,22 @@ probe that shows it, and what "fixed" looks like.
   "[FARM] ... left fallow" / crop-switch lines for plump plots while the
   kitchen bag stays, and no new fallow flip-flop (max lines per plot per
   season as in run 221).
+  Run 228 (265-184798): run 225's check was a NO-OP: a workshop's contents
+  are not flagged in_building (bag 1012442 in dyer's 13445: in_building
+  false, holder 13445; loose seeds in querns/stills/farmer's: same). 703
+  seeds lie held by shops; 41 of 76 plots fallow (underground; 23392 plump
+  helmets in stock, so not hunger). Fixed: seed_in_shop() = holder
+  building of the seed or of its bag (Items::getHolderBuilding), used by
+  seed_plantable and the held count. Dry run r228d on live seeds,
+  plantable old -> new: sweet pod 31 -> 0 (36 sit in querns + a still; its
+  4 plots have 28 empty tiles and 0 PlantSeeds jobs), pig tail 11 -> 0,
+  plump 12 -> 8, quarry bush 5 -> 1, cave wheat 2 -> 0, dimple 49 -> 40.
+  Built md5 e0c27f89 (dll-keep/r228, carries r225-r227), NOT swapped.
+  Baseline: gamelog last 87050 lines (byte ~1712420185 end) "cancels Plant
+  seeds: Needs ..." 727 (plump 362, pig tail 208, sweet pod 117, cave
+  wheat 28, rock nuts 12) = ~8.4 per 1000 lines. Supply side not built:
+  nothing takes seeds out of shops while food piles are full (next lead if
+  plots stay fallow: hurry seed store jobs in dfai-declutter).
 
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f

@@ -47,6 +47,31 @@ int32_t Stocks::farm_seed_need_of(df::building_farmplotst *bld, uint8_t season, 
 // plots tiles no farmer could seed ("Plant seeds: Needs plump helmet
 // spawn" bursts at each season start, Chantedink 198: 20 plump spawn sat
 // in 25 idle StoreItemInBag jobs).
+// Seeds left inside a workshop (a quern's or still's by-product lying in
+// the shop, or a bag of them in a kitchen or dyer's) are only usable by
+// that shop's own jobs: a farmer never fetches them, and with every food
+// pile full no store job takes them out. Chantedink 264-09: 30 of 56
+// "free" plump helmet spawn in one kitchen bag; 265-06: 36 of 41 unplanted
+// sweet pod seeds loose in querns and a still, 0 PlantSeeds jobs for the
+// 28 empty sweet pod tiles; 703 seeds in all held by shops. A workshop's
+// contents are NOT flagged in_building (that flag is for building parts
+// and planted seeds; run 225's bag check on it never fired): ask for the
+// holder building, of the seed and of its bag.
+static bool seed_in_shop(df::item *s)
+{
+    if (Items::getHolderBuilding(s))
+        return true;
+    if (s->flags.bits.in_inventory)
+    {
+        if (auto bag = Items::getContainer(s))
+        {
+            if (Items::getHolderBuilding(bag))
+                return true;
+        }
+    }
+    return false;
+}
+
 static bool seed_plantable(df::item *s)
 {
     if (s->flags.bits.in_job)
@@ -62,17 +87,10 @@ static bool seed_plantable(df::item *s)
         {
             if (bag->flags.bits.in_job || bag->flags.bits.forbid || bag->flags.bits.dump)
                 return false;
-            // a bag left in a workshop (a kitchen's product) is only usable
-            // by that workshop's jobs; a farmer never fetches from it, and
-            // with every food pile full no store job ever takes it out
-            // (Chantedink 264-09: 30 of 56 "free" plump helmet spawn sat
-            // in one bag in kitchen 14702; 53 empty plump tiles, 44
-            // PlantSeeds jobs; ~15 "Plant seeds: Needs plump helmet spawn"
-            // cancels per 1000 gamelog lines through 263-264)
-            if (bag->flags.bits.in_building)
-                return false;
         }
     }
+    if (seed_in_shop(s))
+        return false;
     return true;
 }
 
@@ -112,7 +130,7 @@ void Stocks::count_seeds(color_ostream &)
         }
         else if (!s->flags.bits.forbid && !s->flags.bits.dump && !s->flags.bits.trader &&
             (s->flags.bits.in_job || s->flags.bits.in_inventory) &&
-            !(s->flags.bits.in_inventory && Items::getContainer(s) && Items::getContainer(s)->flags.bits.in_building))
+            !(s->flags.bits.in_inventory && seed_in_shop(s)))
         {
             // in a PlantSeeds job (its tile still counts as needing a seed)
             // or in a bag being hauled: 18-29 seeds swung in and out of

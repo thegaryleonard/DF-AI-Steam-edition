@@ -1,5 +1,7 @@
 # Unreleased
 
+- df-ai farms: seeds lying inside a workshop (a quern's or still's leftovers, a bag of them in a kitchen or dyer's) no longer count as seeds a farmer can plant. Farmers never fetch them from there, so plots kept waiting for seeds that never came (727 "Needs seeds" cancels in the last 87000 log lines; 36 of 41 sweet pod seeds sat in querns). The earlier fix for this checked a flag the game doesn't set on workshop contents and never fired.
+
 - df-ai military: while danger is on the map, uniform pieces lying loose outside (helmets, gloves, armor dropped on an old battlefield or at the map edge) are forbidden, so soldiers called out don't walk into the danger to fetch them; they are given back when the squads stand down, also after a reload. A soldier re-drafted during a mammoth hunt went out for his kit and was killed by the mammoth; 67 such pieces lay outside.
 
 - df-ai military: a weapon carried strapped on the body now counts as armed. Soldiers in uniform carry their weapon strapped and only draw it once they have an order to fight, so in a 12-goblin raid 12 of 18 fully kitted squads waited "fetching weapons" for six days while the other 6 fought alone (23 dwarves died). The "N soldiers against M invaders" count now also counts only the squads that will actually go.
