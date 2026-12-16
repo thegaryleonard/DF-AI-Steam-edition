@@ -7,58 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-50. **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
-   lie in the fort (run 215, system not doing its job; top harm).**
-   Chantedink 261-375k (probe r215b: squad members whose assigned weapon has
-   ranged_ammo, AMMO stack_size inside worn quivers): 48 marksdwarves, 0
-   with bolts. Effects: the 119-goblin siege of 261-10-08 took 1224 strikes
-   on goblins in the gamelog, 3 of them bolts; three wild agitated ravens
-   can't be shot and interrupted 199 jobs in 20033 gamelog lines (store in
-   barrel 42, pickup equipment 36, store in bin 11: the top cancel source).
-   dfai-ammo-unlock runs (6 stacks freed in 50 passes since load) and
-   squad_has_bolts keeps bolt-less squads off flier orders, so neither is
-   enough. Read first: Done "(was Open 27) 58 of 60 marksdwarves carry no
-   bolts" (run 101-108: workerless StoreSquadEquipmentItem deadlock, 4-18
-   of 30 in-uniform at best). Next: split the 48 by in-uniform month vs
-   off-duty (staggered training: off-duty soldiers leave their quiver in
-   the stockpile, so a 0 off-duty is expected), count quivers worn, and
-   the in-uniform squads' assigned combat ammo by state (in_job store,
-   in a chest, loose). Fixed looks like: in-uniform marksdwarves with
-   bolts >= half, bolt strikes in the next siege > a handful, raven
-   interrupts falling after a crossbow squad with bolts goes for them.
-   Run 216 (262-88k..118k, probes r216a/c/d/e/j/n/o): DF's own ammo
-   assigner hands NOTHING to any of the 6 crossbow squads. Assigned per
-   squad: 35 = 20 old iron stacks (6 forbidden, 14 in workerless store
-   jobs; ammo-unlock freed the 14 at ~115k and DF assigned 0 new), 38/44 =
-   1-2 forbidden iron (dropped by hand at 98099: 0 new in 2100 ticks), 41/
-   47/50 = 0, on every spec (metal combat, bone/wood training). Free metal
-   bolts: ~3600 loose + 7129 in bins on piles (copper/silver), all in
-   plotinfo.equipment.items_unassigned.AMMO; 96873 wood/bone in bins. Hand
-   test (squad-level add, sorted, items_assigned updated, like DFHack's
-   fix/archery-practice AssignAmmoToSquad): 8 silver stacks (held inside
-   forges, BUILDING_HOLDER) on squad 50, and 8 binned copper stacks on a
-   pile on in-uniform squad 47: DF stripped both within ~1200 ticks and
-   put the ids back in items_unassigned. Squad 41 in uniform WITH a Train
-   order (activity set, 8 quivers worn) still got 0 in ~4000 ticks. The
-   squads' ammo.update holds bit 64 (ammo) permanently; a global
-   equipment.update.ammo kick was consumed with no assignment. Dangling
-   item ids: 23-320 per squad in members' uniform lists (mostly the item 29
-   shoe lists). Ammo piles: 6 piles, 142 tiles, 4 free. Side find, a
-   SYSTEM CONFLICT (fixed, C++ built md5 3f3ce978, dll-keep/r216, NOT
-   swapped; window after ~23:26): df-ai's training rotation puts Train in
-   months m%groups==group while DF's Staggered routine keeps its own 3-on/
-   3-off uniform pattern, so 1 of each squad's 3 training months was out of
-   uniform (all 6 crossbow squads, e.g. squad 38 trains month 4 off duty):
-   archers training with no crossbow/quiver. Now the rotation sets
-   uniform_mode Regular on its training months ("[MILITARY] squad N ...
-   training month(s) set to wear the uniform"). NOT shown to fix bolts.
-   Next: (1) read DFHack #3247 and the Steam threads linked in #4915 for
-   what makes DF's assigner skip a squad; (2) compare a NEW test squad's
-   spec with ours (a spec made in DF's own UI vs df-ai's allocated
-   squad_ammo_spec: amount 300/200, flags, item_subtype); (3) at the next
-   siege or hunt, sample assigned per squad every 200 ticks to see whether
-   a kill order makes DF assign (squad 35's iron came from somewhere).
-
 49. **Second siege in a game season: 73 own dwarves dead, 63 to goblins,
    vs 32 goblins killed and 118 caged (run 215, review).** Chantedink
    261-10-08..10-12 (df-ai.log slice after the last Planning complete):
@@ -818,6 +766,74 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
+  lie in the fort (run 215, system not doing its job; top harm).**
+  Chantedink 261-375k (probe r215b: squad members whose assigned weapon has
+  ranged_ammo, AMMO stack_size inside worn quivers): 48 marksdwarves, 0
+  with bolts. Effects: the 119-goblin siege of 261-10-08 took 1224 strikes
+  on goblins in the gamelog, 3 of them bolts; three wild agitated ravens
+  can't be shot and interrupted 199 jobs in 20033 gamelog lines (store in
+  barrel 42, pickup equipment 36, store in bin 11: the top cancel source).
+  dfai-ammo-unlock runs (6 stacks freed in 50 passes since load) and
+  squad_has_bolts keeps bolt-less squads off flier orders, so neither is
+  enough. Read first: Done "(was Open 27) 58 of 60 marksdwarves carry no
+  bolts" (run 101-108: workerless StoreSquadEquipmentItem deadlock, 4-18
+  of 30 in-uniform at best). Next: split the 48 by in-uniform month vs
+  off-duty (staggered training: off-duty soldiers leave their quiver in
+  the stockpile, so a 0 off-duty is expected), count quivers worn, and
+  the in-uniform squads' assigned combat ammo by state (in_job store,
+  in a chest, loose). Fixed looks like: in-uniform marksdwarves with
+  bolts >= half, bolt strikes in the next siege > a handful, raven
+  interrupts falling after a crossbow squad with bolts goes for them.
+  Run 216 (262-88k..118k, probes r216a/c/d/e/j/n/o): DF's own ammo
+  assigner hands NOTHING to any of the 6 crossbow squads. Assigned per
+  squad: 35 = 20 old iron stacks (6 forbidden, 14 in workerless store
+  jobs; ammo-unlock freed the 14 at ~115k and DF assigned 0 new), 38/44 =
+  1-2 forbidden iron (dropped by hand at 98099: 0 new in 2100 ticks), 41/
+  47/50 = 0, on every spec (metal combat, bone/wood training). Free metal
+  bolts: ~3600 loose + 7129 in bins on piles (copper/silver), all in
+  plotinfo.equipment.items_unassigned.AMMO; 96873 wood/bone in bins. Hand
+  test (squad-level add, sorted, items_assigned updated, like DFHack's
+  fix/archery-practice AssignAmmoToSquad): 8 silver stacks (held inside
+  forges, BUILDING_HOLDER) on squad 50, and 8 binned copper stacks on a
+  pile on in-uniform squad 47: DF stripped both within ~1200 ticks and
+  put the ids back in items_unassigned. Squad 41 in uniform WITH a Train
+  order (activity set, 8 quivers worn) still got 0 in ~4000 ticks. The
+  squads' ammo.update holds bit 64 (ammo) permanently; a global
+  equipment.update.ammo kick was consumed with no assignment. Dangling
+  item ids: 23-320 per squad in members' uniform lists (mostly the item 29
+  shoe lists). Ammo piles: 6 piles, 142 tiles, 4 free. Side find, a
+  SYSTEM CONFLICT (fixed, C++ built md5 3f3ce978, dll-keep/r216, NOT
+  swapped; window after ~23:26): df-ai's training rotation puts Train in
+  months m%groups==group while DF's Staggered routine keeps its own 3-on/
+  3-off uniform pattern, so 1 of each squad's 3 training months was out of
+  uniform (all 6 crossbow squads, e.g. squad 38 trains month 4 off duty):
+  archers training with no crossbow/quiver. Now the rotation sets
+  uniform_mode Regular on its training months ("[MILITARY] squad N ...
+  training month(s) set to wear the uniform"). NOT shown to fix bolts.
+  Next: (1) read DFHack #3247 and the Steam threads linked in #4915 for
+  what makes DF's assigner skip a squad; (2) compare a NEW test squad's
+  spec with ours (a spec made in DF's own UI vs df-ai's allocated
+  squad_ammo_spec: amount 300/200, flags, item_subtype); (3) at the next
+  siege or hunt, sample assigned per squad every 200 ticks to see whether
+  a kill order makes DF assign (squad 35's iron came from somewhere).
+  Run 217 (262-225k..234k, probes r217s/m/f): CAUSE FOUND, our bug. Every
+  df-ai ammo spec read mattype -1, matindex 0 (the spec is built with
+  `new df::squad_ammo_spec()` and only mattype was left at -1), and DF
+  matches matindex alone, so "any metal/bone/wood" meant inorganic 0 =
+  IRON only: the only stacks ever assigned were squad 35's 7 iron ones.
+  Live fix (Lua r217f, 18 specs set matindex -1 at 228040): within ~5700
+  ticks assigned 7/0/0/0/0/0 -> 62/54/52/41/51/46 (copper, silver,
+  bronze, steel, bone, wood) and squads 44 and 47 wore 100 bolts each in
+  quivers (was 0). C++ (built md5 110e876b, dll-keep/r217, NOT swapped;
+  window after ~23:26): new specs get mattype AND matindex -1, and the
+  daily ranged-range pass repairs old specs in any fort ("[MILITARY]
+  squad N: bolt specs set to any material"). Many new stacks sit in
+  workerless StoreSquadEquipmentItem jobs (the run-102 deadlock;
+  dfai-ammo-unlock handles in-uniform squads). Verify: quiver bolts per
+  in-uniform marksdwarf over the next game months (>= half), bolt strikes
+  at the next siege, raven interrupts falling.
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**

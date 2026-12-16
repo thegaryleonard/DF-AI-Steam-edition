@@ -687,6 +687,11 @@ public:
                     ammo->item_type = item_type::AMMO;
                     ammo->item_subtype = bolt_subtype;
                     ammo->material_class = mat;
+                    // Any material: BOTH -1. A default-built spec has
+                    // matindex 0, and DF then only hands out inorganic 0
+                    // (iron) bolts, never copper, silver, bone or wood.
+                    ammo->mattype = -1;
+                    ammo->matindex = -1;
                     ammo->amount = amount;
                     ammo->flags.bits.use_combat = combat;
                     ammo->flags.bits.use_training = !combat;
@@ -1413,6 +1418,34 @@ static void ranged_squads_to_ranges(AI & ai, color_ostream & out)
     if (day == last_day)
         return;
     last_day = day;
+
+    // Ammo specs made before the fix carry "any material" as mattype -1
+    // with matindex 0, which DF reads as inorganic 0 (iron) only: no
+    // squad ever got copper, silver, bone or wood bolts. Repair them.
+    if (auto fe0 = plotinfo->main.fortress_entity)
+    {
+        for (auto sqid : fe0->squads)
+        {
+            auto sq = df::squad::find(sqid);
+            if (!sq)
+                continue;
+            bool fixed = false;
+            for (auto spec : sq->ammo.ammunition)
+            {
+                if (spec && spec->mattype == -1 && spec->matindex != -1)
+                {
+                    spec->matindex = -1;
+                    fixed = true;
+                }
+            }
+            if (fixed)
+            {
+                sq->ammo.update.bits.ammo = 1;
+                plotinfo->equipment.update.bits.ammo = 1;
+                ai.debug(out, "[MILITARY] squad " + squad_label(sq) + ": bolt specs set to any material");
+            }
+        }
+    }
 
     std::vector<df::building_civzonest *> ranges;
     for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
