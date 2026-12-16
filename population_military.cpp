@@ -971,10 +971,17 @@ bool Population::squad_armed(df::squad *sq)
 // Recruits) against axes and halberds. A squad gets kill or muster orders
 // only once half or more of its members on the map hold a usable weapon;
 // until then battle stations keeps it on Ready, fetching its kit.
+// A weapon STRAPPED on the body counts too: soldiers in uniform carry it
+// strapped and draw it only once they have an order to fight. Chantedink
+// 264-10-16 (raid of 12 goblins): counting only weapons in hand, 12 of 18
+// squads (most of them fully kitted, weapons strapped) logged "fetching its
+// weapons" and got no order for the whole six-day fight, since Ready alone
+// never makes them draw; the 6 squads that happened to hold weapons went out
+// alone and lost 19 soldiers.
 static bool soldier_holds_weapon(df::unit *u)
 {
     for (auto inv : u->inventory)
-        if (inv && inv->mode == df::inv_item_role_type::Weapon && weapon_usable_by(inv->item, u))
+        if (inv && (inv->mode == df::inv_item_role_type::Weapon || inv->mode == df::inv_item_role_type::Strapped) && weapon_usable_by(inv->item, u))
             return true;
     return false;
 }
@@ -1302,7 +1309,10 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         for (auto sqid : fe ? fe->squads : std::vector<int32_t>())
         {
             auto sq = df::squad::find(sqid);
-            if (!sq || sq->assigned_army_controller_id != -1 || !squad_armed(sq))
+            // count only the squads that will actually go (squad_kitted gates
+            // every kill order): 264-10-16 logged "135 soldiers against 12
+            // invaders" while 6 squads went out
+            if (!sq || sq->assigned_army_controller_id != -1 || !squad_armed(sq) || !squad_kitted(sq))
                 continue;
             for (auto pos : sq->positions)
             {

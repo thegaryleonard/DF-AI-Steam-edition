@@ -832,6 +832,36 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Two-thirds of the army sat out a raid "fetching weapons" they carried
+  strapped: 23 dead to 12 goblins (run 226, raid review; C++ built md5
+  1f601fd7 (dll-keep/r226, carries r225 seeds), NOT swapped: window after
+  ~11:38, and none while invaders are on the map).** Chantedink 264-10-16
+  ("12 invaders", marauders) to 10-22: df-ai.log 10-16:0825 alert raised,
+  "135 soldiers against 12 invaders: clearly outnumbered, the squads go
+  out", and 12 of 18 squads "is fetching its weapons: no orders until half
+  of it is armed"; only Rakust's ever logged "has its weapons" (10-18). The
+  other 6 squads (the ones holding weapons in hand that day, incl. 39, 45,
+  46, 51) got every murder-ball order and lost 19 soldiers (Wrestlers,
+  Recruits, Speardwarves) at x13-34 y52-74 z175, outside; squad 51 is gone,
+  39/45 kept 2 each. 4 civilians died too: Engraver 45,87,173 and Poet
+  23,74,175 outside, Scholar 30,64,174 indoors but not in Safety,
+  Administrator (ex-squad 39) outside. Cause: run 223's squad_kitted
+  counted only weapons in hand (mode Weapon); run 224 had found in-uniform
+  soldiers carry them Strapped and left it "conservative" pending this
+  probe: Ready alone never makes them draw (11 squads stayed "fetching" for
+  6 days). And army_outnumbers counted all armed squads (135) while only
+  kitted ones act. Changed (population_military.cpp): a Strapped usable
+  weapon counts in soldier_holds_weapon; army_outnumbers counts only
+  kitted squads. Live count now (r226s, all weapons, no usability check):
+  9 of 18 squads would be kitted (strapped: 35 10/10, 37 9/9, 41 8/9, 43
+  8/9, 47 7/7...), the others in their off months hold none (stay out, as
+  run 223 meant). Probe after the swap at the next raid: "fetching its
+  weapons" lines only for squads with no weapon on the body, kill orders
+  spread over the in-uniform squads, the "N soldiers against M" count close
+  to the soldiers that go, and Wrestler/Recruit deaths vs this raid's 19.
+  Not covered: the 2 civilians caught outside under the alert (check where
+  they were working at the next alert).
+
 - **Seeds stuck in a workshop bag counted as plantable (run 225, from the
   top-cancels sweep; C++ built md5 6a16faab (dll-keep/r225, carries
   nothing new besides this), NOT swapped: window after ~11:38).**
@@ -892,6 +922,9 @@ probe that shows it, and what "fixed" looks like.
   strapped squad waits on Ready until it draws). Open question for the
   probe: does a Ready order make them draw within a few hundred ticks?
   Watch "is fetching its weapons" -> "has its weapons" delay per squad.
+  Run 226: answered by the 264-10-16 raid: they never draw on Ready (11
+  squads "fetching" for 6 days, only the 6 wielding squads fought, 19
+  soldiers dead). Followed up by the run 226 entry above (strapped counts).
 
 - **Civilians sheltered in the fort's doorway: the Safety burrow started
   at the entrance (run 220, from item 49; C++ built md5 7d01f416,
@@ -913,6 +946,10 @@ probe that shows it, and what "fixed" looks like.
   Verify after the swap at the next alert: the log line, Safety holds
   none of those 3 tiles, safety_drink() still >= citizens (no "drink
   break" lines caused by it), and no civilian deaths inside the burrow.
+  Run 226: VERIFIED at the 264-10-16 raid: log "Safety burrow: 5789 tiles
+  near 292 entrance tile(s) left out" at the alert, 0 of the 23 dead on a
+  Safety tile (r226s), 0 "drink break" lines in the current fort's 264-10/11
+  slice. (Move to Done at the next tidy.)
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone

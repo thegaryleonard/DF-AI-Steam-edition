@@ -1,5 +1,7 @@
 # Unreleased
 
+- df-ai military: a weapon carried strapped on the body now counts as armed. Soldiers in uniform carry their weapon strapped and only draw it once they have an order to fight, so in a 12-goblin raid 12 of 18 fully kitted squads waited "fetching weapons" for six days while the other 6 fought alone (23 dwarves died). The "N soldiers against M invaders" count now also counts only the squads that will actually go.
+
 - df-ai farming: seeds sitting in a bag inside a workshop (a kitchen's leftovers) or out of the farmers' reach no longer count as seeds on hand. The farm planner gave plump helmet plots to 30 spawn stuck in a kitchen, and farmers cancelled "Plant seeds: Needs plump helmet spawn" about 15 times per 1000 log lines; such plots now go to a crop with real seeds or lie fallow.
 
 - df-ai military: squads whose weapons are still in storage no longer get kill or muster orders. Off-duty soldiers leave their gear in the stockpiles, and when a goblin raid caught them at farm and pasture work, every squad was ordered to attack at once and the farmers charged bare-handed (12 soldiers died, 10 of them unarmed). Now a squad fights once half of its members hold a weapon; until then it stays on Ready and fetches its kit.
