@@ -678,6 +678,27 @@ probe that shows it, and what "fixed" looks like.
    check: pig tail 72 summer / 27 autumn tiles with 0 free seeds. Likely the
    known after-harvest replant burst (daily-review.md); check at the next
    holiday end whether plots with 0 seeds go fallow first.
+   Run 213 (gamelog 6820 lines after byte 1706830000): AGAIN after Spring
+   Break 261 ("is over" at line 4652): "Plant seeds: Needs pig tail seeds"
+   146 (122 in lines 5500-6000, then 10-14 per 500, still going), plump
+   helmet 23, cave wheat 10. Third holiday end in a row (runs 157, 206, 213).
+   Live at 261-171..181k it had settled: pig tail 21 plots / 189 tiles, 20-22
+   empty, 20-27 free + 5-12 in jobs = covered; one plot went fallow between
+   probes. Ruled out: seeds stuck in idle bag jobs (StoreItemInBag jobs with
+   seeds turn over within ~500 ticks, 3 samples); DFHack `combine` (#3307,
+   plants whole stacks) is not run by us. Mechanism (likely, unproven): the
+   holiday parks PLANT for 28 days, so ~190 pig tail tiles ripen and are
+   harvested together at its end while seedwatch keeps only ~30 seeds (seeds
+   come back only as the harvest is processed); Stocks::farmplot drops plots
+   one by one every 600-tick pass, and each harvested tile with no seed
+   cancels meanwhile. Sampler running in-game (r213farm.lua, every 300 ticks
+   to 261-~256k, log C:/Users/thega/r213farm.log: per crop empty tiles,
+   free, in PlantSeeds jobs, held, jobs, PLANT holders, gamelog byte) across
+   Harvest Fest 261 (~07-01 + 28 days). Next run: read it around the
+   holiday end; if empty tiles jump far past free+held in one go, fix in
+   dfai-holiday (keep a planting crew like the slab crew, or end the
+   holiday's PLANT park a few days early) or let the planner fallow plots
+   whose ripe tiles exceed the seeds they'll get.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -706,23 +727,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **The chute hatch opened on rotten loads with up to 13 dump trips in
-  flight (run 212, system conflict: dfai-pit's rotten cap (run 208) vs
-  the dump stream; Lua dfai-pit DEPLOYED ~15:5x).** Gamelog last 53158
-  lines (~260-03..261-03): "Dump item: Drop-off inaccessible" 232, the
-  top cancel; bursts up to 33. dfai-pit opens in 261 (8): fl 13, 0, 11,
-  9, 4, 3, 7, 0 = ~47 trips cut, all at held=4 (ROTTEN_HOLD forced the
-  open whatever was in flight). Sampled live (r212f.lua, every ~350
-  ticks): in flight 5,5,5,3,3,1,0,1,2,4,7,7,8,8,10 - the stream comes in
-  waves with lulls every ~1000-2000 ticks. Changed: past ROTTEN_HOLD a
-  rotten load waits (up to 3x = 12 passes) for a lull of <= ROTTEN_LULL
-  (2) trips. First open under the new rule: 261-84669, load 24 (3
-  rotten), fl 2, held 5 (gamelog byte 1706878714). Probe:
-  `dfhack.persistent.getSiteData('dfai-pit').opens` fl <= 2
-  on most opens, held 4-12; Drop-off cancels per 5000 gamelog lines after
-  byte ~1706830000 (was 11-51) fall; no miasma at the chute top (r212m.lua:
-  flows z150-195 with density > 0).
-
 - **A crossbow squad ordered at and let go of one agitated raven ~20 times
   a game month for 7 months (run 211, system conflict in tag_enemies; C++
   built md5 b3b343c7 (dll-keep/r211), NOT swapped: window after ~17:26).**
@@ -745,6 +749,13 @@ probe that shows it, and what "fixed" looks like.
   (flier_cooling; the "attacking citizen" branch is untouched). Probe
   after the swap: raven order lines per game month 18-28 -> ~4 (a cycle
   per week at most), and any raven attack still ordered at once.
+  Run 213: still not swapped (window 17:29). Raven orders 261-04 9, 05 54,
+  06 8 (to 06-04). Its harm rose: gamelog 6820 lines after byte
+  1706830000 hold ~60 "Interrupted by a agitated raven" cancels (pickup
+  equipment 24, store item 19, sleep/drink/give water/pasture 13): the
+  bird now flies low over the fort. The cooldown only stops useless orders;
+  if the interruptions stay this high after the swap, the next lever is
+  getting a crossbow squad WITH bolts and on duty to it (squad_has_bolts).
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
@@ -2472,6 +2483,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Done
 
+- **The chute hatch opened on rotten loads with up to 13 dump trips in
+  flight (run 212, system conflict: dfai-pit's rotten cap (run 208) vs
+  the dump stream; Lua dfai-pit DEPLOYED ~15:5x). CONFIRMED run 213.**
+  Before: 8 opens in 261 with fl 13, 0, 11, 9, 4, 3, 7, 0 (all forced at
+  held=4), "Dump item: Drop-off inaccessible" 232 in 53158 gamelog lines
+  (11-51 per 5000). Changed: past ROTTEN_HOLD a rotten load waits up to
+  12 passes for <= 2 trips in flight. Run 213 (261-171798): all 8 opens
+  since the deploy had fl 2, 0, 2, 0, 0, 1, 0, 1 (held 0-7, never the
+  12-pass limit); Drop-off cancels 7 in the 6820 gamelog lines after byte
+  1706830000 (6 then 1 per 5000; was 11-51); 0 dwarf deaths in 261.
 - **Inputs stuck in other workshops: ash and fuel bars sat in the wood
   furnaces while the asheries waited (run 210, system not doing its job;
   Lua dfai-declutter DEPLOYED ~13:05).** Chantedink 260-252k: wood
