@@ -62,6 +62,15 @@ static bool seed_plantable(df::item *s)
         {
             if (bag->flags.bits.in_job || bag->flags.bits.forbid || bag->flags.bits.dump)
                 return false;
+            // a bag left in a workshop (a kitchen's product) is only usable
+            // by that workshop's jobs; a farmer never fetches from it, and
+            // with every food pile full no store job ever takes it out
+            // (Chantedink 264-09: 30 of 56 "free" plump helmet spawn sat
+            // in one bag in kitchen 14702; 53 empty plump tiles, 44
+            // PlantSeeds jobs; ~15 "Plant seeds: Needs plump helmet spawn"
+            // cancels per 1000 gamelog lines through 263-264)
+            if (bag->flags.bits.in_building)
+                return false;
         }
     }
     return true;
@@ -88,17 +97,22 @@ void Stocks::count_seeds(color_ostream &)
     });
     seeds.clear();
     seeds_held.clear();
+    uint16_t fg = ai.plan.fort_group();
     for (auto i : world->items.other[items_other_id::SEEDS])
     {
         df::item_seedsst *s = virtual_cast<df::item_seedsst>(i);
         if (!s)
+            continue;
+        // seeds no farmer can walk to don't cover a plot
+        if (fg && !s->flags.bits.in_building && Maps::getWalkableGroup(Items::getPosition(s)) != fg)
             continue;
         if (is_item_free(s) && seed_plantable(s))
         {
             seeds[s->mat_index] += s->stack_size;
         }
         else if (!s->flags.bits.forbid && !s->flags.bits.dump && !s->flags.bits.trader &&
-            (s->flags.bits.in_job || s->flags.bits.in_inventory))
+            (s->flags.bits.in_job || s->flags.bits.in_inventory) &&
+            !(s->flags.bits.in_inventory && Items::getContainer(s) && Items::getContainer(s)->flags.bits.in_building))
         {
             // in a PlantSeeds job (its tile still counts as needing a seed)
             // or in a bag being hauled: 18-29 seeds swung in and out of

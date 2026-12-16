@@ -1,5 +1,7 @@
 # Unreleased
 
+- df-ai farming: seeds sitting in a bag inside a workshop (a kitchen's leftovers) or out of the farmers' reach no longer count as seeds on hand. The farm planner gave plump helmet plots to 30 spawn stuck in a kitchen, and farmers cancelled "Plant seeds: Needs plump helmet spawn" about 15 times per 1000 log lines; such plots now go to a crop with real seeds or lie fallow.
+
 - df-ai military: squads whose weapons are still in storage no longer get kill or muster orders. Off-duty soldiers leave their gear in the stockpiles, and when a goblin raid caught them at farm and pasture work, every squad was ordered to attack at once and the farmers charged bare-handed (12 soldiers died, 10 of them unarmed). Now a squad fights once half of its members hold a weapon; until then it stays on Ready and fetches its kit.
 - df-ai stocks: the input-hold log line "held N order(s)" now counts only orders newly held, not orders already held whose count was refreshed, so log reviews can tell real holds from daily bookkeeping. No change to what gets held.
 - df-ai military: the civilian alert's Safety burrow no longer starts at the fort's door. Tiles within 5 of an entrance (and up to 3 levels under it) are left out, so civilians don't shelter in the first rooms invaders walk into; three did and died that way in a goblin siege. The dining hall, cistern and food stockpiles stay in.

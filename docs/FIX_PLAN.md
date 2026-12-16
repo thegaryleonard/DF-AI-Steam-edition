@@ -832,6 +832,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Seeds stuck in a workshop bag counted as plantable (run 225, from the
+  top-cancels sweep; C++ built md5 6a16faab (dll-keep/r225, carries
+  nothing new besides this), NOT swapped: window after ~11:38).**
+  Chantedink 264-307k: gamelog last 45093 lines (263-264) "Plant seeds:
+  Needs plump helmet spawn" 232 + sweet pod 90 + pig tail 48, spread over
+  the whole slice (~15 per 1000 lines, not only holiday ends). Live
+  (r225s/r225b): plump helmet 9 plots, ~53 empty tiles, 44 PlantSeeds jobs
+  (Harvest Fest on, 0 worked); 56 "free" spawn of which 30 sit in ONE bag
+  inside kitchen 14702 (153 products; 68 food piles full, so no store job
+  takes it out), 3 out of the fort's walk group, the rest loose on dining
+  chairs. stocks_farm.cpp seed_plantable() now refuses seeds in a bag
+  with in_building, count_seeds() skips seeds outside the fort group, and
+  such seeds don't count as "held" either. Unproven part: that DF's
+  PlantSeeds never takes from a workshop bag (consistent with run 210's ash
+  in furnaces never reaching the asheries). Probe after the swap: "Plant
+  seeds: Needs ... " cancels per 1000 gamelog lines (was ~15), more
+  "[FARM] ... left fallow" / crop-switch lines for plump plots while the
+  kitchen bag stays, and no new fallow flip-flop (max lines per plot per
+  season as in run 221).
+
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f
   (dll-keep/r223, carries r220 + r221); SWAPPED run 224 at 05:38 as the
@@ -872,17 +892,6 @@ probe that shows it, and what "fixed" looks like.
   strapped squad waits on Ready until it draws). Open question for the
   probe: does a Ready order make them draw within a few hundred ticks?
   Watch "is fetching its weapons" -> "has its weapons" delay per squad.
-
-- **Input-hold log re-logged "held" for orders already held (run 221,
-  from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries
-  r220); SWAPPED run 224 05:38, md5 443180ff).** stocks_forge.cpp
-  hold_input_orders counted an order as held whenever its condition was
-  re-stamped (map total moved), so 263-08 logged 8 "held 1 order(s) that
-  need plain stone" lines in 20 days. Now only a new hold or a re-held
-  ACTIVE order counts. Behaviour unchanged (same condition writes). Probe
-  after the swap: "held" lines for plain stone fall to the days a new
-  slab/coffin order is placed (match against "add_manager_order ... Make
-  rock slab" lines), "released" lines unchanged in rate.
 
 - **Civilians sheltered in the fort's doorway: the Safety burrow started
   at the entrance (run 220, from item 49; C++ built md5 7d01f416,
@@ -2593,6 +2602,24 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Input-hold log re-logged "held" for orders already held (run 221,
+  from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries
+  r220); SWAPPED run 224 05:38, md5 443180ff).** stocks_forge.cpp
+  hold_input_orders counted an order as held whenever its condition was
+  re-stamped (map total moved), so 263-08 logged 8 "held 1 order(s) that
+  need plain stone" lines in 20 days. Now only a new hold or a re-held
+  ACTIVE order counts. Behaviour unchanged (same condition writes). Probe
+  after the swap: "held" lines for plain stone fall to the days a new
+  slab/coffin order is placed (match against "add_manager_order ... Make
+  rock slab" lines), "released" lines unchanged in rate.
+  Run 225 (264-307k): CONFIRMED -> Done. After the swap the "held"
+  lines for plain stone mostly match new stone orders (doors #14912,
+  coffins #14909/#14913/#14915/#14922, placed outside Stocks' own
+  add_manager_order log); 4 lines on 264-09-10..12 had no new order
+  (a held order found active again, cause unknown) but the hold works:
+  2 "Needs non-economic hard stone" cancels in the last 86092 gamelog
+  lines; all 7 held one-time orders inactive with 0 jobs (r225o).
 
 - **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
   lie in the fort (run 215, system not doing its job; top harm).**
