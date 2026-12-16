@@ -988,8 +988,14 @@ void Stocks::hold_input_orders(color_ostream & out)
                 }
                 continue;
             }
+            // an order already held (condition in place, not active) whose
+            // count is only re-stamped is not a new hold: counting it logged
+            // "held 1 order(s)" again on every pass where the map's boulder
+            // total moved (Chantedink 263-08: 8 "held" lines in 20 days), so
+            // log reviews could not tell new holds from re-stamps
+            bool had_hold = cond_it != mo->item_conditions.end();
             df::manager_order_condition_item *c;
-            if (cond_it != mo->item_conditions.end())
+            if (had_hold)
             {
                 c = *cond_it;
             }
@@ -1017,11 +1023,12 @@ void Stocks::hold_input_orders(color_ostream & out)
             bool stale = h.count_all ? (c->compare_val <= total || c->compare_val > total + 200) : c->compare_val != want;
             if (stale || mo->status.bits.active)
             {
+                if (!had_hold || mo->status.bits.active)
+                    held++;
                 if (stale)
                     c->compare_val = want;
                 mo->status.bits.active = false;
                 mo->status.bits.validated = false;
-                held++;
             }
         }
         if (held && usable > 0)

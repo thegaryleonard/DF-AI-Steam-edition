@@ -470,6 +470,17 @@ probe that shows it, and what "fixed" looks like.
    per militia captain = the Q7 off-map loop re-adding them (DF's, low harm),
    guild/temple petitions rejected for no planned space ~100 each (noise).
    No new conflict of ours found.
+   Run 221 sweep (df-ai.log last 12000 lines = 261-10-09..263-08-27,
+   digit-normalised): top buckets outpost search 384 (2 yearly whole-map
+   passes, 192 each, "could not find a cavern wall tile"), farm fallow 328
+   (max 7 per plot/season over 2 years: change-only, no flip), bluejay
+   order/let-go 224/214 (birds dead by 263-05, flock), siege dump marks
+   (261-10-09..12 only), "no free barracks" 71 in ONE pass after the
+   263-02-10 load (all 18 squads hold DF barracks with sleep/train/equipment
+   modes, 6 zones shared by 3 each), plain-stone held/released ~1 a day:
+   the code logs "held" again for an already-held order whenever the map's
+   boulder total moves, so the daily lines can't tell new holds from
+   re-stamps (log fixed, Waiting). No new conflict.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
    ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
    the bridge gate (done as built, keep), (2) then conflict hunting (item
@@ -797,6 +808,17 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Input-hold log re-logged "held" for orders already held (run 221,
+  from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries
+  r220), NOT swapped: window after ~05:37).** stocks_forge.cpp
+  hold_input_orders counted an order as held whenever its condition was
+  re-stamped (map total moved), so 263-08 logged 8 "held 1 order(s) that
+  need plain stone" lines in 20 days. Now only a new hold or a re-held
+  ACTIVE order counts. Behaviour unchanged (same condition writes). Probe
+  after the swap: "held" lines for plain stone fall to the days a new
+  slab/coffin order is placed (match against "add_manager_order ... Make
+  rock slab" lines), "released" lines unchanged in rate.
 
 - **Civilians sheltered in the fort's doorway: the Safety burrow started
   at the entrance (run 220, from item 49; C++ built md5 7d01f416,

@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai stocks: the input-hold log line "held N order(s)" now counts only orders newly held, not orders already held whose count was refreshed, so log reviews can tell real holds from daily bookkeeping. No change to what gets held.
 - df-ai military: the civilian alert's Safety burrow no longer starts at the fort's door. Tiles within 5 of an entrance (and up to 3 levels under it) are left out, so civilians don't shelter in the first rooms invaders walk into; three did and died that way in a goblin siege. The dining hall, cistern and food stockpiles stay in.
 - df-ai military: marksdwarves get bolts again. df-ai's bolt requests meant "any material" but were read by the game as "iron only", so squads got no copper, silver, bone or wood bolts at all (0 bolts in 48 quivers through a 119-goblin siege). New squads ask for any material, and old squads are repaired once a game day.
 - df-ai military: a squad's training months are now always uniform months. DF's staggered routine has its own on/off uniform pattern, and one of every squad's three training months fell in an off month, so archers trained with no crossbow, quiver or bolts.
