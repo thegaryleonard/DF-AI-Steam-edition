@@ -61,6 +61,29 @@ probe that shows it, and what "fixed" looks like.
    entrance ramp: fixed as Waiting "Civilians sheltered in the fort's
    doorway". Left: lead (a) (squads sent to the map edge; owner's
    "however far off" rule) and (c) (gear pickup under fire).
+   Run 222 (lead c, 263-378k..388k; probes r222g/r222b/r222t/r222f): of
+   the 18 squads' assigned gear not worn (1726 items: 1154 worn), 47 items
+   lie loose on OUTSIDE tiles, most on the siege-2 battlefield (x18-36,
+   y17-36, z175) and the map edges, nearly all owned by militia captains
+   (the Q7 off-map commuters) plus a few squad members; not forbidden.
+   Gamelog: "cancels Pickup equipment: Interrupted by" 10902 lines in all,
+   92 by goblins in the 343 newest (Wrestler 22, Recruit 21: soldiers still
+   kitting up; 12 recruited 261-10-01, none mid-siege per df-ai.log), and
+   since siege 2 only ~30 more, by agitated birds. Hand tests on one pair
+   of outside pants (captain Cog, squad 37): unassigned (spec + position +
+   items_assigned -> unassigned, update.pants) -> DF gave the SAME outside
+   item to another soldier (squad 34 pos 4) within ~1300 ticks, so
+   unassigning alone only moves the trip to someone else; unassigned AND
+   forbidden -> not reassigned in 2959 ticks; restored (unforbidden).
+   Fix design (C++, not built): in battle_stations while danger, uniform
+   items lying loose on outside tiles are dropped from uniforms (as
+   arm_soldiers drops weapons) and forbidden, ids kept so stand-down
+   unforbids only those; needs reload safety (df-ai has no persistent
+   store: a per-site file, or unforbid every forbidden loose outside
+   uniform-type item at the first quiet stand-down after load). Harm is
+   soft (no death tied to an outside fetch yet), so build only with the
+   reload part; probe at the next siege: "Pickup equipment: Interrupted by
+   a goblin" lines vs 92.
 
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
