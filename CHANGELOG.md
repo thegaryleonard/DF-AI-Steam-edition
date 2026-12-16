@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai military: the civilian alert's Safety burrow no longer starts at the fort's door. Tiles within 5 of an entrance (and up to 3 levels under it) are left out, so civilians don't shelter in the first rooms invaders walk into; three did and died that way in a goblin siege. The dining hall, cistern and food stockpiles stay in.
 - df-ai military: marksdwarves get bolts again. df-ai's bolt requests meant "any material" but were read by the game as "iron only", so squads got no copper, silver, bone or wood bolts at all (0 bolts in 48 quivers through a 119-goblin siege). New squads ask for any material, and old squads are repaired once a game day.
 - df-ai military: a squad's training months are now always uniform months. DF's staggered routine has its own on/off uniform pattern, and one of every squad's three training months fell in an off month, so archers trained with no crossbow, quiver or bolts.
 - dfai-pit: past the one-day limit, a rotten load on the chute hatch now waits (up to about three game days) for a moment when at most 2 dwarves are on their way to the dump, instead of opening at once. Opening with a dozen trips in flight cancelled them all ("Drop-off inaccessible", the fort's most common cancel).

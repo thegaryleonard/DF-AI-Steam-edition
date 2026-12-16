@@ -50,6 +50,17 @@ probe that shows it, and what "fixed" looks like.
    civilians' deaths: where is the Safety burrow vs 26-29,31-40,171-175,
    (c) gear pickup under fire. War losses are accepted by the owner; this
    item is about whether our systems fought each other.
+   Run 220 (df-ai.log 261-10-08/09, 2484 murder-ball lines; probes r220s,
+   r220b): NO re-order churn: 2112 distinct squad/target pairs, each
+   ordered once (180 pairs twice and 3 four times = the two squads both
+   named "Tun's Squad"); each squad got ~138 targets as new invaders came.
+   The 14 "no squad link" dead are 11 squad leaders (their names are the
+   squads' names: Ustuth, Ilral, Oddom, Sarvesh, Reg, Kubuk, Id, Tun,
+   Stukos, Catten, Dobar; mostly x0-2 y32-38 z175, the west edge, outside)
+   plus 3 real civilians who died INSIDE the Safety burrow under an
+   entrance ramp: fixed as Waiting "Civilians sheltered in the fort's
+   doorway". Left: lead (a) (squads sent to the map edge; owner's
+   "however far off" rule) and (c) (gear pickup under fire).
 
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
@@ -787,127 +798,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
-  lie in the fort (run 215, system not doing its job; top harm).**
-  Chantedink 261-375k (probe r215b: squad members whose assigned weapon has
-  ranged_ammo, AMMO stack_size inside worn quivers): 48 marksdwarves, 0
-  with bolts. Effects: the 119-goblin siege of 261-10-08 took 1224 strikes
-  on goblins in the gamelog, 3 of them bolts; three wild agitated ravens
-  can't be shot and interrupted 199 jobs in 20033 gamelog lines (store in
-  barrel 42, pickup equipment 36, store in bin 11: the top cancel source).
-  dfai-ammo-unlock runs (6 stacks freed in 50 passes since load) and
-  squad_has_bolts keeps bolt-less squads off flier orders, so neither is
-  enough. Read first: Done "(was Open 27) 58 of 60 marksdwarves carry no
-  bolts" (run 101-108: workerless StoreSquadEquipmentItem deadlock, 4-18
-  of 30 in-uniform at best). Next: split the 48 by in-uniform month vs
-  off-duty (staggered training: off-duty soldiers leave their quiver in
-  the stockpile, so a 0 off-duty is expected), count quivers worn, and
-  the in-uniform squads' assigned combat ammo by state (in_job store,
-  in a chest, loose). Fixed looks like: in-uniform marksdwarves with
-  bolts >= half, bolt strikes in the next siege > a handful, raven
-  interrupts falling after a crossbow squad with bolts goes for them.
-  Run 216 (262-88k..118k, probes r216a/c/d/e/j/n/o): DF's own ammo
-  assigner hands NOTHING to any of the 6 crossbow squads. Assigned per
-  squad: 35 = 20 old iron stacks (6 forbidden, 14 in workerless store
-  jobs; ammo-unlock freed the 14 at ~115k and DF assigned 0 new), 38/44 =
-  1-2 forbidden iron (dropped by hand at 98099: 0 new in 2100 ticks), 41/
-  47/50 = 0, on every spec (metal combat, bone/wood training). Free metal
-  bolts: ~3600 loose + 7129 in bins on piles (copper/silver), all in
-  plotinfo.equipment.items_unassigned.AMMO; 96873 wood/bone in bins. Hand
-  test (squad-level add, sorted, items_assigned updated, like DFHack's
-  fix/archery-practice AssignAmmoToSquad): 8 silver stacks (held inside
-  forges, BUILDING_HOLDER) on squad 50, and 8 binned copper stacks on a
-  pile on in-uniform squad 47: DF stripped both within ~1200 ticks and
-  put the ids back in items_unassigned. Squad 41 in uniform WITH a Train
-  order (activity set, 8 quivers worn) still got 0 in ~4000 ticks. The
-  squads' ammo.update holds bit 64 (ammo) permanently; a global
-  equipment.update.ammo kick was consumed with no assignment. Dangling
-  item ids: 23-320 per squad in members' uniform lists (mostly the item 29
-  shoe lists). Ammo piles: 6 piles, 142 tiles, 4 free. Side find, a
-  SYSTEM CONFLICT (fixed, C++ built md5 3f3ce978, dll-keep/r216, NOT
-  swapped; window after ~23:26): df-ai's training rotation puts Train in
-  months m%groups==group while DF's Staggered routine keeps its own 3-on/
-  3-off uniform pattern, so 1 of each squad's 3 training months was out of
-  uniform (all 6 crossbow squads, e.g. squad 38 trains month 4 off duty):
-  archers training with no crossbow/quiver. Now the rotation sets
-  uniform_mode Regular on its training months ("[MILITARY] squad N ...
-  training month(s) set to wear the uniform"). NOT shown to fix bolts.
-  Next: (1) read DFHack #3247 and the Steam threads linked in #4915 for
-  what makes DF's assigner skip a squad; (2) compare a NEW test squad's
-  spec with ours (a spec made in DF's own UI vs df-ai's allocated
-  squad_ammo_spec: amount 300/200, flags, item_subtype); (3) at the next
-  siege or hunt, sample assigned per squad every 200 ticks to see whether
-  a kill order makes DF assign (squad 35's iron came from somewhere).
-  Run 217 (262-225k..234k, probes r217s/m/f): CAUSE FOUND, our bug. Every
-  df-ai ammo spec read mattype -1, matindex 0 (the spec is built with
-  `new df::squad_ammo_spec()` and only mattype was left at -1), and DF
-  matches matindex alone, so "any metal/bone/wood" meant inorganic 0 =
-  IRON only: the only stacks ever assigned were squad 35's 7 iron ones.
-  Live fix (Lua r217f, 18 specs set matindex -1 at 228040): within ~5700
-  ticks assigned 7/0/0/0/0/0 -> 62/54/52/41/51/46 (copper, silver,
-  bronze, steel, bone, wood) and squads 44 and 47 wore 100 bolts each in
-  quivers (was 0). C++ (built md5 110e876b, dll-keep/r217, NOT swapped;
-  window after ~23:26): new specs get mattype AND matindex -1, and the
-  daily ranged-range pass repairs old specs in any fort ("[MILITARY]
-  squad N: bolt specs set to any material"). Many new stacks sit in
-  workerless StoreSquadEquipmentItem jobs (the run-102 deadlock;
-  dfai-ammo-unlock handles in-uniform squads). Verify: quiver bolts per
-  in-uniform marksdwarf over the next game months (>= half), bolt strikes
-  at the next siege, raven interrupts falling.
-  Run 218 (262-328729, same live fix, plugin still not swapped): in-uniform
-  squads 35/41/47 have 6/10, 4/10, 7/8 marksdwarves with bolts in
-  quivers (17 of 28 = 61%, 426 bolts; 0 of 48 at run 215); off-duty
-  38/44/50 1/9, 4/8, 0/7 (expected off duty). Assigned stacks 64/54/52/
-  65/56/53, every spec matindex -1. First criterion MET; still waiting
-  for bolt strikes at the next siege and the swap's daily spec repair
-  line. Raven/bluejay interrupts are agitation (Open 51), not bolts.
-  Run 219 (SWAPPED 23:37-23:39, md5 72b6b424 = rebuild of r216+r217,
-  dll-keep/r219; Planning complete still 8, unpaused, no crashlog): the
-  r216 rotation fix ACTED at once, 18 "[MILITARY] squad N: 1 training
-  month(s) set to wear the uniform (were off duty)" lines at 263-02-10;
-  squad 35 went off duty -> in uniform. No spec-repair line (expected:
-  the live specs were already -1). Before the swap (263-31844) in-uniform
-  38/44/50 had 8/9, 0/8, 5/7 with bolts (13 of 24); just after the load
-  assigned stacks fell 75->15 (38) and 68->5 (44) while 35/41/47 kept
-  65/56/53: watch whether DF re-assigns within a game day. Next run:
-  re-run r219h (quiver bolts in all in-uniform squads, now incl. 35).
-
-- **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
-  (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
-  Chantedink 260-32k: 38 of 182 citizens stress > 25000 (27 >= 50000), all
-  but 2 soldiers (civilians mean 760; squads 35/36/37/39/42 mean 35-46k);
-  their shared negative thoughts: Rain 37, NeedsUnfulfilled 37, Miasma 32,
-  JoinConflict 19; 111 soldiers carry a Miasma thought. Only miasma source
-  near the fort: 16 flows at the refuse chute top 17-21,16-18,z169, where 26
-  forbidden dumped items (20 rotten meat/plants, 6 corpse pieces) lay on the
-  hatch. dump_rotten sends rotten items there and dfai-pit held the hatch
-  while ANY dump trip was in flight (40 passes, up to 3x with 2+ in flight):
-  the dump stream rarely stops, drops came every 4000-25000 ticks (last
-  19154 -> 44082). Changed: a load holding a rotten item drops after at most
-  4 passes (ROTTEN_HOLD), no 3x extension; drops log `rot`. Live: dropped 31
-  items at 44082 right after the deploy. Probe (r208o/r208e/r208m): opens
-  with rot > 0 have held <= ~5; soldiers with a Miasma thought 111 -> down
-  and stress >= 50000 27 -> down over a game season; "Dump item: Drop-off
-  inaccessible" cancels per 10000 gamelog lines (expect a few more). Also
-  still open: Rain 37 of 38 (soldiers outdoors: training/muster spots?) and
-  needs unmet by most citizens (BeWithFriends 167/182, MakeMerry 153,
-  PrayOrMeditate 143): next lead for item 42's tantrums.
-  Run 209 (260-135479): the cap holds: 8 opens since 51634, held <= 4
-  passes each (r208o). Miasma flows 64 in z150-192, none at the chute top
-  now; 56 sit in barracks 14264 (66-72,52-59,169): soldiers' dropped food
-  (rotten pangolin meat, withered plump helmets) on the floor, dump-marked,
-  and DF gave those exact items DumpItem jobs within a minute (DF serves
-  rotten/newest dump items first; 679 marked, mostly surface corpses, don't
-  starve them). Soldiers with Miasma 111 -> 127 (stress >= 50k 27 -> 27);
-  the siege then killed 29 (110 / 23 after), so the season trend is
-  confounded. Keep waiting.
-  Run 212 (261-67k..72k): SOURCE CONFIRMED: miasma flows with density > 0
-  in z150-195 = 1 (64 at run 209, none at the chute top); citizens with a
-  Miasma emotion 144, but only 25 of them from the last game month (the
-  rest are old thoughts that linger). The 4 butchers still hold 359 fat
-  globs, ~80-110 rotting each (r212c.lua), no flows now. Thought count is
-  a slow signal: move to Done if Miasma-within-a-month stays <= ~25 at the
-  next check. Follow-up (cancels from the rotten cap) is the run 212 item.
+- **Civilians sheltered in the fort's doorway: the Safety burrow started
+  at the entrance (run 220, from item 49; C++ built md5 7d01f416,
+  dll-keep/r220, NOT swapped: window after ~05:37).** Siege 2 (261-10):
+  3 real civilians (Furnace Operator, Planter, Pump Operator) died INSIDE
+  the Safety burrow at 27,40,173 / 31,34,173 / 26,34,171, struck down by
+  goblins, 2-3 levels under an entrance ramp to the surface (nearest
+  walkable sky tile 27,40,175 and 31,34,175). The alert's flood fills
+  every indoor tile up to the inside/outside line, so the shelter began at
+  the door. Changed (population_military.cpp, safety_drop_entrances): on
+  each alert raise, after the flood, every burrow tile within 5 across,
+  3 below and 1 above an entrance tile (indoor walkable next to a
+  walkable outdoor tile on its level, or a stair/ramp up to an outdoor
+  stair/ramp top) is left out; the dining hall, cistern and food piles
+  are added back after it as before. Log: "[MILITARY] Safety burrow: N
+  tiles near M entrance tile(s) left out". Lua dry run on the live
+  burrow (r220d): 292 entrance tiles (284 on z174, the hillside top
+  level), 5790 of 34168 tiles out, all 3 death tiles out, 0.36 s in Lua.
+  Verify after the swap at the next alert: the log line, Safety holds
+  none of those 3 tiles, safety_drink() still >= citizens (no "drink
+  break" lines caused by it), and no civilian deaths inside the burrow.
 
 - (watch) **Mason orders with no stone named cancelled for good once no
   plain stone was in reach (run 199; run 200: the owner's Daily stone
@@ -2597,6 +2507,138 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
+  lie in the fort (run 215, system not doing its job; top harm).**
+  Chantedink 261-375k (probe r215b: squad members whose assigned weapon has
+  ranged_ammo, AMMO stack_size inside worn quivers): 48 marksdwarves, 0
+  with bolts. Effects: the 119-goblin siege of 261-10-08 took 1224 strikes
+  on goblins in the gamelog, 3 of them bolts; three wild agitated ravens
+  can't be shot and interrupted 199 jobs in 20033 gamelog lines (store in
+  barrel 42, pickup equipment 36, store in bin 11: the top cancel source).
+  dfai-ammo-unlock runs (6 stacks freed in 50 passes since load) and
+  squad_has_bolts keeps bolt-less squads off flier orders, so neither is
+  enough. Read first: Done "(was Open 27) 58 of 60 marksdwarves carry no
+  bolts" (run 101-108: workerless StoreSquadEquipmentItem deadlock, 4-18
+  of 30 in-uniform at best). Next: split the 48 by in-uniform month vs
+  off-duty (staggered training: off-duty soldiers leave their quiver in
+  the stockpile, so a 0 off-duty is expected), count quivers worn, and
+  the in-uniform squads' assigned combat ammo by state (in_job store,
+  in a chest, loose). Fixed looks like: in-uniform marksdwarves with
+  bolts >= half, bolt strikes in the next siege > a handful, raven
+  interrupts falling after a crossbow squad with bolts goes for them.
+  Run 216 (262-88k..118k, probes r216a/c/d/e/j/n/o): DF's own ammo
+  assigner hands NOTHING to any of the 6 crossbow squads. Assigned per
+  squad: 35 = 20 old iron stacks (6 forbidden, 14 in workerless store
+  jobs; ammo-unlock freed the 14 at ~115k and DF assigned 0 new), 38/44 =
+  1-2 forbidden iron (dropped by hand at 98099: 0 new in 2100 ticks), 41/
+  47/50 = 0, on every spec (metal combat, bone/wood training). Free metal
+  bolts: ~3600 loose + 7129 in bins on piles (copper/silver), all in
+  plotinfo.equipment.items_unassigned.AMMO; 96873 wood/bone in bins. Hand
+  test (squad-level add, sorted, items_assigned updated, like DFHack's
+  fix/archery-practice AssignAmmoToSquad): 8 silver stacks (held inside
+  forges, BUILDING_HOLDER) on squad 50, and 8 binned copper stacks on a
+  pile on in-uniform squad 47: DF stripped both within ~1200 ticks and
+  put the ids back in items_unassigned. Squad 41 in uniform WITH a Train
+  order (activity set, 8 quivers worn) still got 0 in ~4000 ticks. The
+  squads' ammo.update holds bit 64 (ammo) permanently; a global
+  equipment.update.ammo kick was consumed with no assignment. Dangling
+  item ids: 23-320 per squad in members' uniform lists (mostly the item 29
+  shoe lists). Ammo piles: 6 piles, 142 tiles, 4 free. Side find, a
+  SYSTEM CONFLICT (fixed, C++ built md5 3f3ce978, dll-keep/r216, NOT
+  swapped; window after ~23:26): df-ai's training rotation puts Train in
+  months m%groups==group while DF's Staggered routine keeps its own 3-on/
+  3-off uniform pattern, so 1 of each squad's 3 training months was out of
+  uniform (all 6 crossbow squads, e.g. squad 38 trains month 4 off duty):
+  archers training with no crossbow/quiver. Now the rotation sets
+  uniform_mode Regular on its training months ("[MILITARY] squad N ...
+  training month(s) set to wear the uniform"). NOT shown to fix bolts.
+  Next: (1) read DFHack #3247 and the Steam threads linked in #4915 for
+  what makes DF's assigner skip a squad; (2) compare a NEW test squad's
+  spec with ours (a spec made in DF's own UI vs df-ai's allocated
+  squad_ammo_spec: amount 300/200, flags, item_subtype); (3) at the next
+  siege or hunt, sample assigned per squad every 200 ticks to see whether
+  a kill order makes DF assign (squad 35's iron came from somewhere).
+  Run 217 (262-225k..234k, probes r217s/m/f): CAUSE FOUND, our bug. Every
+  df-ai ammo spec read mattype -1, matindex 0 (the spec is built with
+  `new df::squad_ammo_spec()` and only mattype was left at -1), and DF
+  matches matindex alone, so "any metal/bone/wood" meant inorganic 0 =
+  IRON only: the only stacks ever assigned were squad 35's 7 iron ones.
+  Live fix (Lua r217f, 18 specs set matindex -1 at 228040): within ~5700
+  ticks assigned 7/0/0/0/0/0 -> 62/54/52/41/51/46 (copper, silver,
+  bronze, steel, bone, wood) and squads 44 and 47 wore 100 bolts each in
+  quivers (was 0). C++ (built md5 110e876b, dll-keep/r217, NOT swapped;
+  window after ~23:26): new specs get mattype AND matindex -1, and the
+  daily ranged-range pass repairs old specs in any fort ("[MILITARY]
+  squad N: bolt specs set to any material"). Many new stacks sit in
+  workerless StoreSquadEquipmentItem jobs (the run-102 deadlock;
+  dfai-ammo-unlock handles in-uniform squads). Verify: quiver bolts per
+  in-uniform marksdwarf over the next game months (>= half), bolt strikes
+  at the next siege, raven interrupts falling.
+  Run 218 (262-328729, same live fix, plugin still not swapped): in-uniform
+  squads 35/41/47 have 6/10, 4/10, 7/8 marksdwarves with bolts in
+  quivers (17 of 28 = 61%, 426 bolts; 0 of 48 at run 215); off-duty
+  38/44/50 1/9, 4/8, 0/7 (expected off duty). Assigned stacks 64/54/52/
+  65/56/53, every spec matindex -1. First criterion MET; still waiting
+  for bolt strikes at the next siege and the swap's daily spec repair
+  line. Raven/bluejay interrupts are agitation (Open 51), not bolts.
+  Run 219 (SWAPPED 23:37-23:39, md5 72b6b424 = rebuild of r216+r217,
+  dll-keep/r219; Planning complete still 8, unpaused, no crashlog): the
+  r216 rotation fix ACTED at once, 18 "[MILITARY] squad N: 1 training
+  month(s) set to wear the uniform (were off duty)" lines at 263-02-10;
+  squad 35 went off duty -> in uniform. No spec-repair line (expected:
+  the live specs were already -1). Before the swap (263-31844) in-uniform
+  38/44/50 had 8/9, 0/8, 5/7 with bolts (13 of 24); just after the load
+  assigned stacks fell 75->15 (38) and 68->5 (44) while 35/41/47 kept
+  65/56/53: watch whether DF re-assigns within a game day. Next run:
+  re-run r219h (quiver bolts in all in-uniform squads, now incl. 35).
+  Run 220 (263-155579, ~4 game months after the swap): CONFIRMED. DF
+  re-assigned after the post-load drop (38: 15 -> 67 stacks, 44: 5 -> 51);
+  in-uniform squads 35/38/41/47/50 have 8/10, 9/10, 9/10, 6/7, 5/7
+  marksdwarves with bolts (37 of 44 = 84%, 798 bolts; 0 of 48 at run 215);
+  every spec matindex -1. Bolt strikes at the next siege go to item 49's
+  review, not here.
+
+- **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
+  (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
+  Chantedink 260-32k: 38 of 182 citizens stress > 25000 (27 >= 50000), all
+  but 2 soldiers (civilians mean 760; squads 35/36/37/39/42 mean 35-46k);
+  their shared negative thoughts: Rain 37, NeedsUnfulfilled 37, Miasma 32,
+  JoinConflict 19; 111 soldiers carry a Miasma thought. Only miasma source
+  near the fort: 16 flows at the refuse chute top 17-21,16-18,z169, where 26
+  forbidden dumped items (20 rotten meat/plants, 6 corpse pieces) lay on the
+  hatch. dump_rotten sends rotten items there and dfai-pit held the hatch
+  while ANY dump trip was in flight (40 passes, up to 3x with 2+ in flight):
+  the dump stream rarely stops, drops came every 4000-25000 ticks (last
+  19154 -> 44082). Changed: a load holding a rotten item drops after at most
+  4 passes (ROTTEN_HOLD), no 3x extension; drops log `rot`. Live: dropped 31
+  items at 44082 right after the deploy. Probe (r208o/r208e/r208m): opens
+  with rot > 0 have held <= ~5; soldiers with a Miasma thought 111 -> down
+  and stress >= 50000 27 -> down over a game season; "Dump item: Drop-off
+  inaccessible" cancels per 10000 gamelog lines (expect a few more). Also
+  still open: Rain 37 of 38 (soldiers outdoors: training/muster spots?) and
+  needs unmet by most citizens (BeWithFriends 167/182, MakeMerry 153,
+  PrayOrMeditate 143): next lead for item 42's tantrums.
+  Run 209 (260-135479): the cap holds: 8 opens since 51634, held <= 4
+  passes each (r208o). Miasma flows 64 in z150-192, none at the chute top
+  now; 56 sit in barracks 14264 (66-72,52-59,169): soldiers' dropped food
+  (rotten pangolin meat, withered plump helmets) on the floor, dump-marked,
+  and DF gave those exact items DumpItem jobs within a minute (DF serves
+  rotten/newest dump items first; 679 marked, mostly surface corpses, don't
+  starve them). Soldiers with Miasma 111 -> 127 (stress >= 50k 27 -> 27);
+  the siege then killed 29 (110 / 23 after), so the season trend is
+  confounded. Keep waiting.
+  Run 212 (261-67k..72k): SOURCE CONFIRMED: miasma flows with density > 0
+  in z150-195 = 1 (64 at run 209, none at the chute top); citizens with a
+  Miasma emotion 144, but only 25 of them from the last game month (the
+  rest are old thoughts that linger). The 4 butchers still hold 359 fat
+  globs, ~80-110 rotting each (r212c.lua), no flows now. Thought count is
+  a slow signal: move to Done if Miasma-within-a-month stays <= ~25 at the
+  next check. Follow-up (cancels from the rotten cap) is the run 212 item.
+  Run 220 (263-155579, probe r220m): CONFIRMED. Citizens with a Miasma
+  emotion from the last game month 14 (9 soldiers; 25 at run 212, 111+
+  soldiers at run 208), any age 18 (144 at run 212); live miasma flows
+  z150-195: 1.
 
 - **A crossbow squad ordered at and let go of one agitated raven ~20 times
   a game month for 7 months (run 211, system conflict in tag_enemies; C++

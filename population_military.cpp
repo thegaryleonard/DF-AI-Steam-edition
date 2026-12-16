@@ -36,6 +36,7 @@
 #include "df/mood_type.h"
 #include "modules/Job.h"
 #include "df/job_list_link.h"
+#include "df/map_block.h"
 #include "df/military_routinest.h"
 #include "df/alert_state_infost.h"
 #include "df/squad_routine_schedulest.h"
@@ -1318,6 +1319,89 @@ bool Population::military_target_reachable(df::unit *u)
     return Maps::getWalkableGroup(Units::getPosition(u)) == fg;
 }
 
+// Take the fort's doorways out of the Safety burrow. The flood fills every
+// indoor tile up to the inside/outside boundary, so the shelter began right
+// at the entrance: in Chantedink's second siege (261-10) three civilians
+// sheltering under the alert were cut down 1-3 levels below an entrance
+// ramp, the first rooms the goblins walked into. An entrance is an indoor
+// walkable tile next to a walkable outdoor tile on its own level, or a
+// stair/ramp leading up to an outdoor stair/ramp top. Everything within
+// `r` tiles across, `zd` levels below and 1 above such a tile leaves the
+// burrow; the caller adds the drink rooms back afterwards.
+static size_t safety_drop_entrances(df::burrow *safety, int r, int zd, size_t &entrances)
+{
+    entrances = 0;
+    auto outside = [](int x, int y, int z) -> bool
+    {
+        auto d = Maps::getTileDesignation(df::coord(x, y, z));
+        return d && d->bits.outside;
+    };
+    auto shape_at = [](int x, int y, int z, df::tiletype_shape &s) -> bool
+    {
+        df::tiletype *tt = Maps::getTileType(df::coord(x, y, z));
+        if (!tt)
+            return false;
+        s = tileShape(*tt);
+        return true;
+    };
+    std::vector<df::coord> edges;
+    std::vector<df::map_block *> blocks;
+    Burrows::listBlocks(&blocks, safety);
+    for (auto blk : blocks)
+    {
+        for (int lx = 0; lx < 16; lx++)
+        {
+            for (int ly = 0; ly < 16; ly++)
+            {
+                if (!Burrows::isAssignedBlockTile(safety, blk, df::coord2d(lx, ly)))
+                    continue;
+                int x = blk->map_pos.x + lx, y = blk->map_pos.y + ly, z = blk->map_pos.z;
+                df::tiletype_shape s;
+                if (!shape_at(x, y, z, s) || !ENUM_ATTR(tiletype_shape, walkable, s) || outside(x, y, z))
+                    continue;
+                bool edge = false;
+                for (int dx = -1; dx <= 1 && !edge; dx++)
+                {
+                    for (int dy = -1; dy <= 1 && !edge; dy++)
+                    {
+                        df::tiletype_shape o;
+                        if ((dx || dy) && outside(x + dx, y + dy, z) && shape_at(x + dx, y + dy, z, o) && ENUM_ATTR(tiletype_shape, walkable, o))
+                            edge = true;
+                    }
+                }
+                df::tiletype_shape up;
+                if (!edge && (s == tiletype_shape::STAIR_UP || s == tiletype_shape::STAIR_UPDOWN || s == tiletype_shape::RAMP) &&
+                    outside(x, y, z + 1) && shape_at(x, y, z + 1, up) &&
+                    (up == tiletype_shape::STAIR_DOWN || up == tiletype_shape::STAIR_UPDOWN || up == tiletype_shape::RAMP_TOP))
+                    edge = true;
+                if (edge)
+                    edges.push_back(df::coord(x, y, z));
+            }
+        }
+    }
+    entrances = edges.size();
+    size_t removed = 0;
+    for (auto &e : edges)
+    {
+        for (int z = e.z - zd; z <= e.z + 1; z++)
+        {
+            for (int x = e.x - r; x <= e.x + r; x++)
+            {
+                for (int y = e.y - r; y <= e.y + r; y++)
+                {
+                    df::coord p(x, y, z);
+                    if (Maps::isValidTilePos(p) && Burrows::isAssignedTile(safety, p))
+                    {
+                        Burrows::setAssignedTile(safety, p, false);
+                        removed++;
+                    }
+                }
+            }
+        }
+    }
+    return removed;
+}
+
 // Can a bolt pass this tile? `vertical`: the shot enters or leaves the tile
 // through its floor (the tile is the upper one of a level change).
 static bool shot_blocked_at(df::coord p, bool vertical)
@@ -1854,6 +1938,12 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
             Core::getInstance().runCommand(discard_wrapper, stl_sprintf("burrow tiles box-remove Safety 0,0,0 %d,%d,%d",
                 world->map.x_count - 1, world->map.y_count - 1, lowest - 5));
         }
+
+        // no sheltering in the doorway (see safety_drop_entrances)
+        size_t entrances = 0;
+        size_t dropped = safety_drop_entrances(safety, 5, 3, entrances);
+        if (dropped)
+            ai.debug(out, stl_sprintf("[MILITARY] Safety burrow: %zu tiles near %zu entrance tile(s) left out", dropped, entrances));
 
         // whatever the flood reached, the drinks and the water are inside
         for (auto t : {room_type::dininghall, room_type::cistern, room_type::stockpile})
