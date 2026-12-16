@@ -892,6 +892,15 @@ probe that shows it, and what "fixed" looks like.
   uniform pieces left outside a game day after the stand-down. Untested:
   whether DF then gives the soldier a substitute piece ("Equipment mismatch"
   cancels, 78 per 86k lines now, are the watch).
+  Run 231: VERIFIED at two dangers after the r229 swap. Kobolds 266-02-11:
+  "52 uniform piece(s) lying outside forbidden", stand-down 02-14 "52 ...
+  may be fetched again". Goblin raid 266-04-05 (15 invaders): 40 + 9 + 11
+  forbidden as they fell, stand-down 04-09 "103 ... may be fetched again";
+  live after it (r231g2): 119 assigned pieces loose outside, 0 forbidden,
+  site record gone. "Pickup equipment: Interrupted by" an enemy: 1 per
+  danger (kobold thief; goblin axeman) vs 92 by goblins at siege 2.
+  "Equipment mismatch" 14 in 8403 gamelog lines, spread evenly, not in the
+  danger windows: not caused by the forbid. Move to Done at the next tidy.
 
 - **Two-thirds of the army sat out a raid "fetching weapons" they carried
   strapped: 23 dead to 12 goblins (run 226, raid review; C++ built md5
@@ -932,6 +941,18 @@ probe that shows it, and what "fixed" looks like.
   of their wounds (SUFFOCATE) on 09-04 at 29,31,170 / 37,48,168, a day
   after the 09-03 stand-down; all 6 raiders dead. SWAPPED this run (see
   runs.md 229).
+  Run 231: VERIFIED at two dangers on the new code. Kobolds 266-02-11: 6
+  of 18 squads "fetching" (was 12). Goblin raid 266-04-05 (15 invaders):
+  6 squads fetching (Fath's logged twice: squads 39 and 50 share the name),
+  2 of them "has its weapons: joins the fight" within a day; the 230
+  murder-ball orders went to every other squad (incl. in-uniform 37/43/45:
+  Tholtig/Litast/Rakust, a first cut of r231r tallied them wrong with a
+  `[^t]*` name regex). 9 soldiers dead (3 Wrestlers, 3 Recruits, 2
+  Marksdwarves, 1 Axedwarf; squads 34/37/41/43/44/45/46 by hf FORMER_SQUAD,
+  all in ordered squads, none in a fetching one) at x13-33 y39-47 z175-176,
+  vs 19 in the 12-goblin raid of 264-10; 0 civilians dead. Wrestler/Recruit
+  lines in the gamelog show weapon blows ("hacks", "with ... mace"), so the
+  label is skill, not bare hands. Move to Done at the next tidy.
 
 - **Seeds stuck in a workshop counted as plantable (run 225, from the
   top-cancels sweep; C++ rebuilt run 228 md5 e0c27f89 (dll-keep/r228,
@@ -981,6 +1002,18 @@ probe that shows it, and what "fixed" looks like.
   plot per season (19386, winter): seed-starved crops planting their few
   seeds and going fallow again, not a count flip. Re-check after ~1000
   more lines.
+  Run 231 (266-117444, 8403 lines since the swap byte): "Plant seeds:
+  Needs" 73 = 8.7 per 1000, but the mix changed: plump helmet 4 (0.5 per
+  1000, was 4.2), pig tail 0 (was 2.4), sweet pod 69 (was 1.3), 64 of them
+  in ONE burst at 266-t33935..36235 (start of spring's second month,
+  reports' year/time). That is mid-season REPLANTING (daily-review.md):
+  3 sweet pod plots (27 tiles) planted at spring start ripen within the
+  season; the harvested pods give seeds back only when milled/brewed, and
+  those land in the quern/still (27 of 31 loose sweet pod seeds are in
+  shops now), so the replant waits on seed hauling; 24 of 27 tiles are
+  planted again now. Shop-held seeds are no longer counted (the fix's
+  target: VERIFIED by plump/pig tail). Residual sweet pod burst: low
+  harm (one ~2300-tick burst a season), left as is. Move to Done.
 
 - **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
   small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f
