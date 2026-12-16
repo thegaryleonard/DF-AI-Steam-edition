@@ -7,6 +7,50 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+50. **0 of 48 ranged soldiers carry a single bolt while 29143 loose bolts
+   lie in the fort (run 215, system not doing its job; top harm).**
+   Chantedink 261-375k (probe r215b: squad members whose assigned weapon has
+   ranged_ammo, AMMO stack_size inside worn quivers): 48 marksdwarves, 0
+   with bolts. Effects: the 119-goblin siege of 261-10-08 took 1224 strikes
+   on goblins in the gamelog, 3 of them bolts; three wild agitated ravens
+   can't be shot and interrupted 199 jobs in 20033 gamelog lines (store in
+   barrel 42, pickup equipment 36, store in bin 11: the top cancel source).
+   dfai-ammo-unlock runs (6 stacks freed in 50 passes since load) and
+   squad_has_bolts keeps bolt-less squads off flier orders, so neither is
+   enough. Read first: Done "(was Open 27) 58 of 60 marksdwarves carry no
+   bolts" (run 101-108: workerless StoreSquadEquipmentItem deadlock, 4-18
+   of 30 in-uniform at best). Next: split the 48 by in-uniform month vs
+   off-duty (staggered training: off-duty soldiers leave their quiver in
+   the stockpile, so a 0 off-duty is expected), count quivers worn, and
+   the in-uniform squads' assigned combat ammo by state (in_job store,
+   in a chest, loose). Fixed looks like: in-uniform marksdwarves with
+   bolts >= half, bolt strikes in the next siege > a handful, raven
+   interrupts falling after a crossbow squad with bolts goes for them.
+
+49. **Second siege in a game season: 73 own dwarves dead, 63 to goblins,
+   vs 32 goblins killed and 118 caged (run 215, review).** Chantedink
+   261-10-08..10-12 (df-ai.log slice after the last Planning complete):
+   "155 soldiers against 42 invaders: clearly outnumbered, the squads go
+   out" (10-08:0999), civilian alert + battle stations (10-08:1035),
+   119 invaders by 10-09; ~2200 "Ordering squad X to kill Y: marauder
+   (murder ball)" lines on 10-08/09 (each target logged 4-6 times for the
+   same squad name: re-ordering churn or two squads named alike - "Tun's
+   Squad" appears twice; check before calling it churn); alert lifted
+   10-17. Dead (r215v, hf SQUAD/FORMER_SQUAD links): 59 soldiers, 14
+   without a squad link (Recruits/Wrestlers/Marksdwarves likely fresh
+   draftees, plus a Presser, Doctor, Furnace Operator, Planter and Pump
+   Operator: 5 real civilians under the alert at 26-29,31-40,171-175 and
+   one at the map edge 1,38,175). 40+ deaths lie at the WEST MAP EDGE
+   (x 0-2, y 32-38, z175) and at 25-29,31-36,172-174. Gamelog: 53
+   "Pickup equipment: Interrupted by a goblin ..." cancels (soldiers
+   fetching uniform with goblins in reach), dwarf strikes on goblins 1047
+   with a weapon, 177 unarmed, 3 bolts (Open 50). Leads, none proven:
+   (a) the murder ball sends squads to the map edge where the army spawns
+   (owner's rule says "however far off"; ask before changing), (b) the
+   civilians' deaths: where is the Safety burrow vs 26-29,31-40,171-175,
+   (c) gear pickup under fire. War losses are accepted by the owner; this
+   item is about whether our systems fought each other.
+
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
@@ -708,6 +752,13 @@ probe that shows it, and what "fixed" looks like.
    Harvest Fest and its end; it dies on any reload). Next run after ~336k:
    read r213farm.log lines with tick > 284699 and check whether PLANT
    holders drop during the holiday at all.
+   Run 215: read it (to 361k). PLANT holders 181 -> 0-1 from 306041 to
+   ~331730 (Harvest Fest; the 261-10-08 siege alert overlaps 311945..),
+   then 117 (73 dead). No seed burst: during the park every crop kept free
+   seeds >= empty tiles (pig tail e0/f32, mushroom e60-90/f65-94), and the
+   whole 20033-line gamelog slice after byte 1707341239 holds 13 "Needs
+   plump helmet spawn" and no pig tail cancels. Holiday-end burst not
+   reproduced this time: keep as watch, re-check at Spring Break 262's end.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -735,49 +786,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **A crossbow squad ordered at and let go of one agitated raven ~20 times
-  a game month for 7 months (run 211, system conflict in tag_enemies; C++
-  built md5 b3b343c7 (dll-keep/r211), NOT swapped: window after ~17:26).**
-  Chantedink 259-12..260-12: df-ai.log "Ordering squad Ingish's Squad to
-  kill Agitated Raven: hostile flier over the fort" 92 and "crossbow squad
-  35 lets go of Agitated Raven ... out of range" 85 in the last 12000
-  lines (18-28 a month), the pair every ~2 game days. One raven (unit
-  22422, wild, agitated, flier, not reachable) roams the whole map 6-17
-  levels above the surface (let-go spots 90,74,188 / 2,95,188 /
-  95,92,181): it comes over the yard, the take test passes, it flies off,
-  the keep test (55-tile box, 15 range) drops it. Not take/keep flicker in
-  one pass; the bird really leaves. Squad 35 was off duty with 0-1 bolts
-  per member, so the orders did nothing. Raven harm now small (gamelog
-  last 104k lines: 454 raven lines, most in 259 spring/summer when it
-  fought planters and a messenger; ~10 "Interrupted by a agitated raven"
-  pickup/haul cancels). Changed (military.cpp): an ordinary flier (no
-  CAN_LEARN, not a great danger) a crossbow squad let go of as out of
-  range is not re-ordered as "hostile flier over the fort" or "agitated
-  creature over the fort" for 7 game days unless it attacks a dwarf
-  (flier_cooling; the "attacking citizen" branch is untouched). Probe
-  after the swap: raven order lines per game month 18-28 -> ~4 (a cycle
-  per week at most), and any raven attack still ordered at once.
-  Run 213: still not swapped (window 17:29). Raven orders 261-04 9, 05 54,
-  06 8 (to 06-04). Its harm rose: gamelog 6820 lines after byte
-  1706830000 hold ~60 "Interrupted by a agitated raven" cancels (pickup
-  equipment 24, store item 19, sleep/drink/give water/pasture 13): the
-  bird now flies low over the fort. The cooldown only stops useless orders;
-  if the interruptions stay this high after the swap, the next lever is
-  getting a crossbow squad WITH bolts and on duty to it (squad_has_bolts).
-  Run 214: SWAPPED 17:4x (laptop md5 b3b343c7, Planning complete 8, no
-  crash, unpaused, load ~261-09-07). There are now THREE wild agitated
-  ravens (units 22729/22730/22731, z177-191) plus a tame one (civ 13);
-  22422 is gone. After the load: 4 "hostile flier" orders and 4 let-gos
-  (09-08..09-10, one cycle per bird as expected), then none to 09-15 (was
-  one every ~1-2 days); one legit "dangerous creature close to a Farmer"
-  order 09-14 (cooldown exempt by design). Probe next run: raven order
-  lines per game month (261-05 had 54) -> about 4 per bird. Harm is the
-  bigger part: gamelog after byte 1707341239 (3754 lines, 75k ticks) holds
-  ~110 "Interrupted by a agitated raven" cancels, the top cancel source
-  (store in barrel 39, pickup equipment 17, store in bin 9, sleep 7...).
-  Next lever (C++, next window after ~23:45): someone who can actually hit
-  them (a crossbow squad with bolts on duty; squad 35 has 0-1 bolts).
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
@@ -2504,6 +2512,56 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **A crossbow squad ordered at and let go of one agitated raven ~20 times
+  a game month for 7 months (run 211, system conflict in tag_enemies; C++
+  built md5 b3b343c7 (dll-keep/r211), NOT swapped: window after ~17:26).**
+  Chantedink 259-12..260-12: df-ai.log "Ordering squad Ingish's Squad to
+  kill Agitated Raven: hostile flier over the fort" 92 and "crossbow squad
+  35 lets go of Agitated Raven ... out of range" 85 in the last 12000
+  lines (18-28 a month), the pair every ~2 game days. One raven (unit
+  22422, wild, agitated, flier, not reachable) roams the whole map 6-17
+  levels above the surface (let-go spots 90,74,188 / 2,95,188 /
+  95,92,181): it comes over the yard, the take test passes, it flies off,
+  the keep test (55-tile box, 15 range) drops it. Not take/keep flicker in
+  one pass; the bird really leaves. Squad 35 was off duty with 0-1 bolts
+  per member, so the orders did nothing. Raven harm now small (gamelog
+  last 104k lines: 454 raven lines, most in 259 spring/summer when it
+  fought planters and a messenger; ~10 "Interrupted by a agitated raven"
+  pickup/haul cancels). Changed (military.cpp): an ordinary flier (no
+  CAN_LEARN, not a great danger) a crossbow squad let go of as out of
+  range is not re-ordered as "hostile flier over the fort" or "agitated
+  creature over the fort" for 7 game days unless it attacks a dwarf
+  (flier_cooling; the "attacking citizen" branch is untouched). Probe
+  after the swap: raven order lines per game month 18-28 -> ~4 (a cycle
+  per week at most), and any raven attack still ordered at once.
+  Run 213: still not swapped (window 17:29). Raven orders 261-04 9, 05 54,
+  06 8 (to 06-04). Its harm rose: gamelog 6820 lines after byte
+  1706830000 hold ~60 "Interrupted by a agitated raven" cancels (pickup
+  equipment 24, store item 19, sleep/drink/give water/pasture 13): the
+  bird now flies low over the fort. The cooldown only stops useless orders;
+  if the interruptions stay this high after the swap, the next lever is
+  getting a crossbow squad WITH bolts and on duty to it (squad_has_bolts).
+  Run 214: SWAPPED 17:4x (laptop md5 b3b343c7, Planning complete 8, no
+  crash, unpaused, load ~261-09-07). There are now THREE wild agitated
+  ravens (units 22729/22730/22731, z177-191) plus a tame one (civ 13);
+  22422 is gone. After the load: 4 "hostile flier" orders and 4 let-gos
+  (09-08..09-10, one cycle per bird as expected), then none to 09-15 (was
+  one every ~1-2 days); one legit "dangerous creature close to a Farmer"
+  order 09-14 (cooldown exempt by design). Probe next run: raven order
+  lines per game month (261-05 had 54) -> about 4 per bird. Harm is the
+  bigger part: gamelog after byte 1707341239 (3754 lines, 75k ticks) holds
+  ~110 "Interrupted by a agitated raven" cancels, the top cancel source
+  (store in barrel 39, pickup equipment 17, store in bin 9, sleep 7...).
+  Next lever (C++, next window after ~23:45): someone who can actually hit
+  them (a crossbow squad with bolts on duty; squad 35 has 0-1 bolts).
+  Run 215 (261-375k): CONFIRMED for the order churn: "hostile flier over
+  the fort" orders 2 in 261-10 and 3 in 261-11 (to 11-11) for three wild
+  ravens, was 54 in 261-05 for one; let-gos 3 and 5. The harm is NOT
+  fixed (cooldown never aimed at it): 199 "Interrupted by a agitated
+  raven" cancels in 20033 gamelog lines after byte 1707341239, still the
+  top cancel source -> Open 50 (nobody carries bolts).
+
 
 - **The chute hatch opened on rotten loads with up to 13 dump trips in
   flight (run 212, system conflict: dfai-pit's rotten cap (run 208) vs
