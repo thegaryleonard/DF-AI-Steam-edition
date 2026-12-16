@@ -699,6 +699,15 @@ probe that shows it, and what "fixed" looks like.
    dfai-holiday (keep a planting crew like the slab crew, or end the
    holiday's PLANT park a few days early) or let the planner fallow plots
    whose ripe tiles exceed the seeds they'll get.
+   Run 214: the run-213 window MISSED the holiday: Harvest Fest is the 1st
+   Moonstone (tick 302400, `dfai-holiday status` at 284k: "in 15 days"),
+   not ~07-01; the sampler ended at 256k. Its 63 samples (181k-256k, no
+   holiday) show pig tail calm (empty 4-32, the 32 while 19 seeds sat in a
+   bag job) and PLANT holders 181-182 throughout; 0 pig tail cancels in the
+   3754 gamelog lines. Sampler restarted at 284699 (ends ~359k, covers
+   Harvest Fest and its end; it dies on any reload). Next run after ~336k:
+   read r213farm.log lines with tick > 284699 and check whether PLANT
+   holders drop during the holiday at all.
    Run 55: potash part -> Waiting "Fertilize every plot at 5 potash". Next
    top cancels (40000 lines to 18166380): "Brew drink from plant: Needs
    empty food storage item" 135, "Smelt magnetite ore" 55, "Make ash: Needs
@@ -756,6 +765,19 @@ probe that shows it, and what "fixed" looks like.
   bird now flies low over the fort. The cooldown only stops useless orders;
   if the interruptions stay this high after the swap, the next lever is
   getting a crossbow squad WITH bolts and on duty to it (squad_has_bolts).
+  Run 214: SWAPPED 17:4x (laptop md5 b3b343c7, Planning complete 8, no
+  crash, unpaused, load ~261-09-07). There are now THREE wild agitated
+  ravens (units 22729/22730/22731, z177-191) plus a tame one (civ 13);
+  22422 is gone. After the load: 4 "hostile flier" orders and 4 let-gos
+  (09-08..09-10, one cycle per bird as expected), then none to 09-15 (was
+  one every ~1-2 days); one legit "dangerous creature close to a Farmer"
+  order 09-14 (cooldown exempt by design). Probe next run: raven order
+  lines per game month (261-05 had 54) -> about 4 per bird. Harm is the
+  bigger part: gamelog after byte 1707341239 (3754 lines, 75k ticks) holds
+  ~110 "Interrupted by a agitated raven" cancels, the top cancel source
+  (store in barrel 39, pickup equipment 17, store in bin 9, sleep 7...).
+  Next lever (C++, next window after ~23:45): someone who can actually hit
+  them (a crossbow squad with bolts on duty; squad 35 has 0-1 bolts).
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**
