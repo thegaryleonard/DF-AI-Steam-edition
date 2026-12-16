@@ -7,6 +7,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
+   fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
+   savagery 66, `plotinfo.outdoor_irritation` 95400 vs
+   `main.custom_difficulty` wild_irritate_min 2000 / wild_sens 10000 (=100%
+   of wildlife groups agitated) / decay 500 a year; autochop 1893 trees
+   felled (df-ai's dfhack_handoff), 3 accessible trees left. 5 agitated
+   giant bluejays alive, 26 dead; 3 citizens killed by agitated wildlife in
+   262 (2 pygmy mammoths, 1 bluejay inside barracks 13282 at 32,75,174,
+   t265541); "Interrupted by" top cancels in the last 15 MB of gamelog:
+   bluejay 556, raven 394, pygmy mammoth 64, giant firefly 61. Bluejay
+   orders 262-08/09: 142 "hostile flier" orders + 128 let-gos, a flock
+   (per-bird cooldown working, not churn). DFHack `agitation-rebalance`
+   (not enabled; status read-only) resets the counter to the minimum when
+   an agitated group arrives (RESEARCH 2026-12-15). Options in Q23: (a)
+   enable its surface part for every fort (onMapLoad, `disable cavern`,
+   `disable cap_invaders` (it removes units), check `auto_preset` first:
+   it rewrites difficulty settings), (b) df-ai budgets surface felling in
+   savage biomes (autochop max logs / burrow), (c) both, (d) leave. Probe:
+   r218a.lua (savagery, counter, settings) and gamelog interrupts per slice.
+
 49. **Second siege in a game season: 73 own dwarves dead, 63 to goblins,
    vs 32 goblins killed and 118 caged (run 215, review).** Chantedink
    261-10-08..10-12 (df-ai.log slice after the last Planning complete):
@@ -834,6 +854,13 @@ probe that shows it, and what "fixed" looks like.
   dfai-ammo-unlock handles in-uniform squads). Verify: quiver bolts per
   in-uniform marksdwarf over the next game months (>= half), bolt strikes
   at the next siege, raven interrupts falling.
+  Run 218 (262-328729, same live fix, plugin still not swapped): in-uniform
+  squads 35/41/47 have 6/10, 4/10, 7/8 marksdwarves with bolts in
+  quivers (17 of 28 = 61%, 426 bolts; 0 of 48 at run 215); off-duty
+  38/44/50 1/9, 4/8, 0/7 (expected off duty). Assigned stacks 64/54/52/
+  65/56/53, every spec matindex -1. First criterion MET; still waiting
+  for bolt strikes at the next siege and the swap's daily spec repair
+  line. Raven/bluejay interrupts are agitation (Open 51), not bolts.
 
 - **Rotten refuse sat on the chute hatch for weeks: miasma inside the fort
   (run 208, two systems missing each other; Lua dfai-pit DEPLOYED 10:4x).**

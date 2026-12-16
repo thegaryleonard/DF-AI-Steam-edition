@@ -37,7 +37,24 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q23** Wild animals now come in angry ("agitated") all the time, and
+  they won't stop on their own. The game keeps a "nature is upset" counter
+  that goes up 100 for every tree cut (fishing adds a little), and on this
+  map it's at 95,400. Past 12,000, every new group of wild animals arrives
+  angry, and the counter only drops 500 a year. The fort has cut 1,893
+  trees (df-ai hands tree cutting to DFHack's autochop). This year angry
+  animals killed 3 dwarves (2 by pygmy mammoths, 1 by a giant bluejay
+  inside a barracks), and ravens, bluejays, mammoths and fireflies are the
+  top reason jobs get interrupted (about 1,100 in the latest stretch of the
+  log). DFHack ships a tool for exactly this, "agitation-rebalance": each
+  time an angry group shows up it resets the counter, so the next group
+  comes in calm. Its cavern part removes extra cavern invaders at the map
+  edge; I'd turn that part off (it's close to your "no teleporting" rule).
+  Should I: (a) switch the tool on (surface part only) in every fort, (b)
+  have df-ai cut fewer surface trees in savage lands (wood from caverns and
+  trade instead), (c) both, or (d) leave it, since angry animals are good
+  stream fights? Meanwhile (d): nothing changes.
+  Answer:
 
 ### Answered
 
