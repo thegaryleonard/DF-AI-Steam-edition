@@ -962,6 +962,40 @@ bool Population::squad_armed(df::squad *sq)
     return n == 0 || armed * 2 >= n;
 }
 
+// Chantedink 264-01-27: a goblin raid caught off-duty soldiers at farm and
+// pasture work. Every one of the 18 squads had a weapon ASSIGNED to every
+// member (squad_armed true), but only 24 of 132 soldiers held one: squads
+// leave their uniform in storage in their off months. The murder ball gave
+// all 18 squads kill orders at once, the off-duty farmers turned into
+// "Wrestlers" and charged bare-handed; 12 soldiers died (10 Wrestlers and
+// Recruits) against axes and halberds. A squad gets kill or muster orders
+// only once half or more of its members on the map hold a usable weapon;
+// until then battle stations keeps it on Ready, fetching its kit.
+static bool soldier_holds_weapon(df::unit *u)
+{
+    for (auto inv : u->inventory)
+        if (inv && inv->mode == df::inv_item_role_type::Weapon && weapon_usable_by(inv->item, u))
+            return true;
+    return false;
+}
+
+bool Population::squad_kitted(df::squad *sq)
+{
+    if (!sq)
+        return false;
+    int32_t n = 0, held = 0;
+    for (auto pos : sq->positions)
+    {
+        auto u = position_unit_on_map(pos);
+        if (!u)
+            continue;
+        n++;
+        if (soldier_holds_weapon(u))
+            held++;
+    }
+    return n == 0 || held * 2 >= n;
+}
+
 // Bolts a marksdwarf can shoot (FIX_PLAN 27). Chantedink 226: 58 of 60
 // marksdwarves had empty quivers while 50038 bolts lay in the fort, and a
 // crossbow squad chased a cave crocodile for weeks fleeing it. DF pairs each
@@ -1647,6 +1681,25 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
                 sq->cur_routine_idx = ready;
                 request_equipment(sq);
             }
+            bool kill_held = std::any_of(sq->orders.begin(), sq->orders.end(), [](df::squad_order *o) { return strict_virtual_cast<df::squad_order_kill_listst>(o) != nullptr; });
+            if (!kill_held && !squad_kitted(sq))
+            {
+                // weapons assigned but still in storage: fetch them first,
+                // no muster at the gate bare-handed
+                for (size_t i = 0; i < sq->orders.size(); i++)
+                {
+                    if (is_muster(ai, strict_virtual_cast<df::squad_order_movest>(sq->orders[i])))
+                    {
+                        vector_erase_at(sq->orders, i);
+                        i--;
+                    }
+                }
+                if (kitting.insert(sq->id).second)
+                    ai.debug(out, "[MILITARY] " + squad_label(sq) + " is fetching its weapons: no orders until half of it is armed");
+                continue;
+            }
+            if (kitting.erase(sq->id))
+                ai.debug(out, "[MILITARY] " + squad_label(sq) + " has its weapons: joins the fight");
             bool has_kill = false;
             df::squad_order_movest *muster = nullptr;
             size_t muster_i = 0;
@@ -1712,6 +1765,7 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
         ai.debug(out, "[MILITARY] stand down: squads back to staggered training");
     battle_mode = false;
     sheltering.clear();
+    kitting.clear();
 }
 
 // Boatsbrands (183 dwarves) died of thirst with ~7,800 drinks in stock and
@@ -3235,7 +3289,7 @@ bool Population::military_random_squad_attack_unit(color_ostream & out, df::unit
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
         df::squad *sq = df::squad::find(sqid);
-        if (!sq || !squad_armed(sq) || !squad_has_bolts(sq) || sq->assigned_army_controller_id != -1)
+        if (!sq || !squad_armed(sq) || !squad_kitted(sq) || !squad_has_bolts(sq) || sq->assigned_army_controller_id != -1)
         {
             continue;
         }
@@ -3434,8 +3488,14 @@ bool Population::military_squad_attack_unit(color_ostream &, df::squad *squad, d
     {
         return false;
     }
-    // squads with no weapons don't get sent to fight (they shelter)
+    // squads with no weapons don't get sent to fight (they shelter), and a
+    // squad still fetching its weapons waits until half hold one (a squad
+    // already on a kill order keeps fighting)
     if (!squad_armed(squad))
+    {
+        return false;
+    }
+    if (!squad_kitted(squad) && std::none_of(squad->orders.begin(), squad->orders.end(), [](df::squad_order *o) { return strict_virtual_cast<df::squad_order_kill_listst>(o) != nullptr; }))
     {
         return false;
     }

@@ -126,6 +126,8 @@ public:
     // half or more of the squad's members on the map have a weapon to fight with
     bool squad_armed(df::squad *sq);
     bool squad_has_bolts(df::squad *sq);
+    bool squad_kitted(df::squad *sq);
+    std::set<int32_t> kitting; // armed squads fetching their weapons during a danger
     // the active Barracks zone the fewest squads train in (shared barracks)
     df::building_civzonest *least_loaded_barracks(int32_t except_id = -1);
     std::set<int32_t> sheltering; // unarmed squads kept off duty during a danger

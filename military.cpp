@@ -54,8 +54,8 @@ static bool army_mustered(AI & ai)
     for (auto sqid : plotinfo->main.fortress_entity->squads)
     {
         auto sq = df::squad::find(sqid);
-        if (!sq || sq->assigned_army_controller_id != -1)
-            continue;
+        if (!sq || sq->assigned_army_controller_id != -1 || !ai.pop.squad_kitted(sq))
+            continue; // abroad, or still fetching its weapons (no muster)
         for (auto pos : sq->positions)
         {
             if (!pos || pos->occupant == -1)

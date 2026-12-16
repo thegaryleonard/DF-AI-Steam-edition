@@ -832,6 +832,37 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Murder ball sent off-duty soldiers bare-handed: 12 soldiers dead in a
+  small raid (run 223, from item 49 lead c; C++ built md5 ec7d8a6f
+  (dll-keep/r223, carries r220 + r221), NOT swapped: window after 05:37).**
+  Chantedink 264-01-27/28: goblin raid ("4 invaders approach", ~12 goblins
+  incl. Axe/Hammer Lords) caught citizens at pasture/farm work outside;
+  df-ai.log 01-27:0700 "Ordering squad X to kill Y: marauder (murder ball)"
+  for ALL 18 squads, 85 time units BEFORE battle stations/alert (0785). 14
+  own dead (r223h/r223a): 12 soldiers (8 Wrestlers, 2 Recruits, a Mace Lord,
+  a Hammerdwarf), 10 at x18-21,y41-46,z174-175 outside + 3 at x6-8,y55-58;
+  gamelog shows them as Thresher/Trapper/Planter/Furnace Operator
+  ("cancels Pen/pasture: Interrupted by a goblin Hammer Lord") minutes
+  before "Wrestler has been found dead"; Fath cancelled "Pickup equipment:
+  Interrupted by a goblin axeman". 2 civilians (Planter 29,45,174, Scholar
+  28,34,173, inside) died of wounds 02-03. Live 264-73k: every soldier has a
+  weapon ASSIGNED (squad_armed true for all 18) but only 24 of 132 hold one;
+  so the "no weapons -> shelter" rule never fired. Changed:
+  Population::squad_kitted (half+ of members on the map hold a usable
+  weapon in hand); military_squad_attack_unit refuses kill orders to a
+  squad that is not kitted and holds no kill order yet; the random pick
+  skips such squads; battle_stations keeps them on Ready with no muster
+  move (log "is fetching its weapons: no orders until half of it is
+  armed" / "has its weapons: joins the fight"); army_mustered counts only
+  kitted squads. Dry run on the live squads (r223e): 4 kitted (36/40/43/47,
+  30 soldiers), 14 fetching (102). Side find: 7 squads in an IN-uniform
+  month (34/38/42/44/46/48/50) hold 0 weapons ~6000 ticks into month 2:
+  re-check later in the month (kit fetch lag, or weapons never fetched?).
+  Probe after the swap at the next raid: "is fetching its weapons" then
+  "has its weapons" lines, no Wrestler/Recruit deaths, kill-order squads
+  vs kitted; and that hunting of wildlife still gets a squad (random pick
+  now needs a kitted squad: "Ordering squad" lines for wildlife continue).
+
 - **Input-hold log re-logged "held" for orders already held (run 221,
   from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries
   r220), NOT swapped: window after ~05:37).** stocks_forge.cpp
