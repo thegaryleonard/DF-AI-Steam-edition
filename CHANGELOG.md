@@ -1,5 +1,6 @@
 # Unreleased
 
+- df-ai military: a squad's training months are now always uniform months. DF's staggered routine has its own on/off uniform pattern, and one of every squad's three training months fell in an off month, so archers trained with no crossbow, quiver or bolts.
 - dfai-pit: past the one-day limit, a rotten load on the chute hatch now waits (up to about three game days) for a moment when at most 2 dwarves are on their way to the dump, instead of opening at once. Opening with a dozen trips in flight cancelled them all ("Drop-off inaccessible", the fort's most common cancel).
 - df-ai military: a wild flier (an agitated raven) that a crossbow squad lost because it flew out of range is not ordered again for a week unless it attacks a dwarf. One raven roaming high over the whole map was ordered and let go about 20 times a game month for seven months, and the squad never shot it.
 - dfai-declutter: products another workshop is waiting for (ash for the ashery, coal for the smelters) are hurried out of the workshop that made them, even when that workshop isn't cluttered. Ash and charcoal sat inside the wood furnaces for months, so no potash was made.

@@ -2058,6 +2058,24 @@ void Population::schedule_training(color_ostream & out)
                 months += m % groups == group ? 'T' : guard_post(m) != -1 ? 'G' : '.';
             ai.debug(out, stl_sprintf("[MILITARY] training rotation: squad %d %s: group %d of %d, months %s", squad->id, squad_label(squad).c_str(), group + 1, groups, months.c_str()));
         }
+        // A training month must be a uniform month. DF's "Staggered training"
+        // routine has its own on/off pattern (3 months in uniform, 3 out) that
+        // doesn't line up with the rotation above, so one of every squad's
+        // three training months fell in an off month (Chantedink 262: all 6
+        // crossbow squads): soldiers out of uniform train with no crossbow,
+        // quiver or bolts, and DF hands a squad no ammo at all then. The
+        // rotation owns the training months, so it owns their uniform too.
+        int32_t dressed = 0;
+        for (int32_t m = 0; m < 12; m++)
+        {
+            if (m % groups == group && rt->month[m].uniform_mode != df::squad_civilian_uniform_type::Regular)
+            {
+                rt->month[m].uniform_mode = df::squad_civilian_uniform_type::Regular;
+                dressed++;
+            }
+        }
+        if (dressed)
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d training month(s) set to wear the uniform (were off duty)", squad->id, squad_label(squad).c_str(), dressed));
         // DF's default "Staggered training" leaves its off months at sleep
         // None, and soldiers then sleep wherever they stand: Chantedink 210,
         // ~70 rough-floor/mud/grass thoughts in None months vs 3 in
