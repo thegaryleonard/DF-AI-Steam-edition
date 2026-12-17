@@ -887,28 +887,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **A new catacomb wing ordered by the watch was never dug (run 237,
-  system not doing its job; Lua dfai-catacomb DEPLOYED 21:4x).**
-  Chantedink 267: status "128 of the dead can be carried to a tomb and
-  only 0 tombs are free: digging another wing (1 more ordered)" since
-  ~267-227k, site data queued 1 / current nil, `repeatUtil.isScheduled
-  ('dfai-catacomb')` false. Cause: watch() called scheduleEvery before
-  save(s); scheduleEvery runs tick() at once, tick() reloaded the site
-  data (queued still 0), and cancelled the loop; the watch never
-  re-scheduled because queued was now 1. Only a reload's `resume`
-  started such a wing. Changed: schedule after the save, and the watch
-  restarts the loop whenever a wing is ordered/under way and the loop
-  is missing. Live right after the deploy: loop on, "digging a new
-  catacomb wing at 50,87,171" (phase dig). Probe: `dfai-catacomb
-  status` reaches "new catacomb wing ready" and free tombs > 0, then
-  unburied-in-reach (125) falls; and the NEXT watch-ordered wing starts
-  within ~1200 ticks without a reload (proves the watch path itself).
-  Run 238 (268-9944): the wing IS being dug without a reload: status
-  "digging the new catacomb wing: 16 of 45" (0 at run 237); 0 tombs free,
-  273 unburied (216 in reach) after the 267-11 siege. Waiting for "ready".
-  Run 239 (268-101k): dug; "furnishing the new catacomb wing: 15 of 18
-  coffins", 0 tombs free, 271 unburied (214 in reach). Waiting for
-  "ready" and free tombs > 0.
+- **Two site finders took the same ground: a dfai-build stone storeroom
+  laid its stone pile over a new catacomb wing (run 240, item 00 system
+  conflict, dfai-build vs dfai-catacomb; Lua dfai-plan/dfai-build/
+  dfai-catacomb DEPLOYED 01:4x).** Chantedink 268-236k: the watch-ordered
+  wing 77..81,76..84,171 held 18 coffins AND stockpile 23681 (stone, the
+  whole box) = dfai-build built #67 "stockpile-s" on the identical box.
+  Audit of site data: 3 overlaps in this fort (memorial #15 on wing
+  24,67,168; memorial #48 on wing 63,61,171; #67). Cause: both scripts pick
+  an all-rock 5x9 block behind a corridor doorway and check only df-ai's
+  plan and zones; a picked site stays rock until the miners reach it, so
+  the other script sees it as free for the whole dig. Changed: dfai-plan
+  `claimed_at(box, z, me)` = the other script's `current` box/door/tunnel
+  overlaps the box + its wall ring, or a tile there is marked for digging;
+  both fits() refuse such sites. Live: claimed_at from dfai-build's side
+  on the wing returns "dfai-catacomb room at 77,76,171", `dfai-catacomb
+  find` still finds a site (39,7..43,15,173, 0.79 s); the stone pile over
+  the coffins was removed (one-off, game tick). Old memorial overlaps left
+  as they are. Probe: at the next time both have a site in flight, their
+  boxes (site data current) never overlap; re-run r240o.lua (overlaps of
+  dfai-build built vs catacomb wings) and expect still 3.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
@@ -2860,6 +2858,36 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **VERIFIED run 240: A new catacomb wing ordered by the watch was never dug (run 237,
+  system not doing its job; Lua dfai-catacomb DEPLOYED 21:4x).**
+  Chantedink 267: status "128 of the dead can be carried to a tomb and
+  only 0 tombs are free: digging another wing (1 more ordered)" since
+  ~267-227k, site data queued 1 / current nil, `repeatUtil.isScheduled
+  ('dfai-catacomb')` false. Cause: watch() called scheduleEvery before
+  save(s); scheduleEvery runs tick() at once, tick() reloaded the site
+  data (queued still 0), and cancelled the loop; the watch never
+  re-scheduled because queued was now 1. Only a reload's `resume`
+  started such a wing. Changed: schedule after the save, and the watch
+  restarts the loop whenever a wing is ordered/under way and the loop
+  is missing. Live right after the deploy: loop on, "digging a new
+  catacomb wing at 50,87,171" (phase dig). Probe: `dfai-catacomb
+  status` reaches "new catacomb wing ready" and free tombs > 0, then
+  unburied-in-reach (125) falls; and the NEXT watch-ordered wing starts
+  within ~1200 ticks without a reload (proves the watch path itself).
+  Run 238 (268-9944): the wing IS being dug without a reload: status
+  "digging the new catacomb wing: 16 of 45" (0 at run 237); 0 tombs free,
+  273 unburied (216 in reach) after the 267-11 siege. Waiting for "ready".
+  Run 239 (268-101k): dug; "furnishing the new catacomb wing: 15 of 18
+  coffins", 0 tombs free, 271 unburied (214 in reach). Waiting for
+  "ready" and free tombs > 0.
+  Run 240 (268-238k): VERIFIED. The 50,87,171 wing went "ready" (in the
+  wings list; 18 of 18 coffins hold remains), and the watch ordered the
+  NEXT wing by itself with no reload since the 00:10 swap: 77..81,76..84,171
+  dug 45 of 45, furnishing 17 of 18 coffins; unburied 271 -> 253. Free
+  tombs stay 0 because DF hands a new tomb to the oldest dead at once (the
+  stuck-tomb hand-on then passed 16 of them to dead in reach within ~8000
+  ticks, 111 in all). Found on the way: run 240's site-claim conflict.
 
 - **VERIFIED run 239: Mason orders re-placed every game day and trimmed the same pass (run
   236, item 00 system conflict: Stocks::queue_need vs hold_input_orders'
@@ -5319,6 +5347,9 @@ probe that shows it, and what "fixed" looks like.
   (broker, manager posts): 68 release+re-appoint pairs in year 165 -> ?
   (run 6, not swapped yet).
 - (writer A vs writer B, resource, churn per day before -> after, fix commit)
+- Run 240: dfai-build vs dfai-catacomb, the same undug ground picked for a
+  storeroom and a catacomb wing (3 overlaps in Chantedink). Fix: shared
+  `claimed_at` in dfai-plan (see Waiting).
 - population.cpp clear_build_sites (dump items on planned building sites)
   vs population_mood release, a boulder a mood needed: 10 daily flips ->
   ? (run 13, not swapped). Generic fix: every dumper asks mood_wants_item.

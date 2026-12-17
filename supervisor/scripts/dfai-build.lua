@@ -239,6 +239,15 @@ local function fits(fx, fy, z, d, L, S, soil, t)
     -- never on ground df-ai has planned for a room, dug or not
     if planned_room_at(x1, y1, x2, y2, z) then return nil end
     for _, c in ipairs(w.tunnel) do if planned_room_at(c[1], c[2], c[1], c[2], z) then return nil end end
+    -- nor on ground another script picked and is still digging (a catacomb
+    -- wing and a stone storeroom once took the same box): room + wall ring
+    do
+        local okP, PLAN = pcall(reqscript, 'dfai-plan')
+        if okP and PLAN.claimed_at then
+            if PLAN.claimed_at(x1 - 1, y1 - 1, x2 + 1, y2 + 1, z, KEY) then return nil end
+            for _, c in ipairs(w.tunnel) do if PLAN.claimed_at(c[1] - 1, c[2] - 1, c[1] + 1, c[2] + 1, z, KEY) then return nil end end
+        end
+    end
     for x = x1, x2 do for y = y1, y2 do
         do
             if not safe(x, y, z, soil) then return nil end
