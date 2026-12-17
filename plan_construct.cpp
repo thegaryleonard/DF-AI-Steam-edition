@@ -1409,6 +1409,16 @@ protected:
             {
                 return false;
             }
+            if (!o->workshop && !r->workshop && o->level >= 0 && r->level >= 0 && o->comment.empty() && r->comment.empty())
+            {
+                // two plain storage levels: no link. Linking every level to
+                // every lower one carried each stored item level 3 -> 2 -> 1
+                // before a workshop pile took it (run 248: ~210 food items
+                // always in flight at Chantedink). Workshop piles, location
+                // piles (taverns, level -1) and piles with a purpose (the
+                // pitting queue, level 0) still take from all.
+                return false;
+            }
             if (o->workshop)
             {
                 diff = -1;

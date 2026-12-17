@@ -142,6 +142,15 @@ probe that shows it, and what "fixed" looks like.
    Tode (held pick, r244), 20,18 a tame Coati in a cage (r245 pen_caged_pet
    case again), 20,17 empty, pit zone has 0 assigned. Both blockers wait
    for the swap.
+   Run 248 (270-284k): Scorpionsnarls and Thiefbewitched were pitted
+   (bottom z157); queue now 20,16 Tode (held pick), 20,17 Containcrow (elf
+   spearman, marked 08-27, pit job 9514042 no worker yet), 20,18 the tame
+   Coati. Raid 270-08-23..27 (13 own dead: 11 soldiers struck down outside
+   at 45-52,49-54,174-175 in ~800 ticks by goblin hammermen, 2 ex-soldiers
+   of squad 104 died of wounds indoors later; one Metalsmith was a soldier
+   "enraged and taken off duty" mid-fight): owner's Q24 (a) stance, no
+   system fight found (24 "invader still far off" cancels, one per
+   squad/thief).
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -997,6 +1006,36 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Storerooms relayed their stock level to level: a third of the fort
+  hauled food between barrels (run 248, item 00 system conflict: df-ai's
+  stockpile links vs its own storerooms; C++ built md5 8ec3f804
+  (dll-keep/r248, carries r244/r245/r247), NOT swapped; same write done by
+  hand live).** Chantedink 270-289k..303k: StoreItemInBarrel 57 -> 108
+  jobs (all worked; 8 of 9 members of in-uniform squad 47 on them while 6
+  of their crossbows sat in bins), ~210 items in them per snapshot (6
+  snapshots 298973..302879), 148 of 212 items taken from a barrel or pot
+  already on a pile; 567 of 583 tracked moves followed a give_to_pile
+  link, mostly level 3 -> 2 -> 1 (e.g. 15668 -> 15544, 15393 -> 14501,
+  14501 -> 14042), items hopping twice in ~4000 ticks. Cause:
+  plan_construct.cpp linked every df-ai stockpile to every LOWER level of
+  the same kind (comment said "adjacent level"; code took any diff), so
+  each level-1 food pile took from 16 and each level-3 pile gave to 137.
+  Changed: no link between two plain storage piles (no workshop, level >=
+  0, no comment); population.cpp unlink_storage_relays drops old ones once
+  a game day ("[STOCKS] removed N link(s) between plain storage piles").
+  Kept: links into workshop piles, location piles (tavern booze piles,
+  level -1, take from 26) and purpose piles (pitting queue 13061, level 0,
+  takes from the 6 cage storerooms - checked live after the write), and
+  cross-kind links (empty-barrel storeroom). Live hand write (r248u.lua,
+  mirror rule via planned_room_at, on a game tick) at 270-310584: 631
+  links dropped over 147 plain piles (food 208, stone 106, finished goods
+  75, bars 75, leather 48, furniture 48, refuse 27, ...). Probe:
+  StoreItemInBarrel jobs and items in them falling from 57-108 / ~210,
+  in-uniform squads' binned weapons fetched within their month, kitchens /
+  stills / taverns still stocked (drink on the tavern piles, meals count),
+  pitting queue refilled from the cage storerooms. After the swap: the log
+  line appears once with 0 left to remove (the hand write took them).
+
 - **A prisoner led to the pit called battle stations (run 243, item 00
   system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
   pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
@@ -1047,6 +1086,12 @@ probe that shows it, and what "fixed" looks like.
   next pit drops (queue now: troll Tode with the held pick, a tame Coati in
   a cage on 20,18; both need the r244/r245 code) raise no battle stations
   "1 invaders" line in the same game hour.
+  Run 248 (270-284k): 2 more drops on the r243 dll, Scorpionsnarls (marked
+  06-27) and Thiefbewitched (07-22), both at the pit bottom, with NO
+  battle stations / alert line between the 06-19 kobold-thief alarm and
+  the 08-23 real raid: the fall-moment alarm is a timing race, not every
+  drop. r247 projectile fix still waits for the swap (now in md5 8ec3f804,
+  dll-keep/r248).
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's

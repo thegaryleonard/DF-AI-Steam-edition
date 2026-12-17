@@ -394,6 +394,57 @@ static void stockpile_containers(AI & ai, color_ostream & out)
         ai.debug(out, stl_sprintf("[STOCKS] containers allowed on %d stockpiles (the first of each kind stays open for viewing)", changed));
 }
 
+// Storage relays (run 248): plan_construct used to link every df-ai stockpile
+// to every LOWER level of the same kind, so an item stored on a level-3 pile
+// was hauled to level 2, then level 1, before a workshop pile took it.
+// Chantedink 270: 57-108 StoreItemInBarrel jobs at any time (~1/3 of the
+// citizens, whole squads in their uniform month), ~210 food items in flight,
+// 567 of 583 sampled moves along these links, mostly level 3 -> 2 -> 1. New
+// rooms no longer get them; this drops the old ones once a game day: a
+// give/take link between two plain storage piles (df-ai rooms of one kind,
+// no workshop, level >= 0, no comment). Links into workshop piles, location
+// piles (tavern booze piles are level -1), piles with a purpose (the pitting
+// queue is a level-0 animals pile fed by the cage storerooms) and links to
+// other kinds (the empty barrel storeroom) stay.
+static void unlink_storage_relays(AI & ai, color_ostream & out)
+{
+    static int32_t last_day = -1;
+    int32_t day = *cur_year * 1000 + *cur_year_tick / 1200;
+    if (day == last_day)
+        return;
+    last_day = day;
+
+    std::map<int32_t, room *> plain; // stockpile building id -> room
+    ai.find_room(room_type::stockpile, [&](room *r) -> bool
+    {
+        if (r->bld_id != -1 && !r->workshop && r->level >= 0 && r->comment.empty())
+            plain[r->bld_id] = r;
+        return false; // all rooms
+    });
+
+    int32_t removed = 0;
+    for (auto & e : plain)
+    {
+        auto sp = virtual_cast<df::building_stockpilest>(df::building::find(e.first));
+        if (!sp)
+            continue;
+        for (size_t i = 0; i < sp->links.give_to_pile.size(); i++)
+        {
+            auto to = sp->links.give_to_pile[i];
+            auto it = to ? plain.find(to->id) : plain.end();
+            if (it == plain.end() || it->second->stockpile_type != e.second->stockpile_type)
+                continue;
+            auto & tk = to->links.take_from_pile;
+            tk.erase(std::remove(tk.begin(), tk.end(), sp), tk.end());
+            vector_erase_at(sp->links.give_to_pile, i);
+            i--;
+            removed++;
+        }
+    }
+    if (removed)
+        ai.debug(out, stl_sprintf("[STOCKS] removed %d link(s) between plain storage piles: items stay where they were stored until a workshop or tavern pile takes them", removed));
+}
+
 void Population::update(color_ostream & out)
 {
     update_counter++;
@@ -431,6 +482,7 @@ void Population::update(color_ostream & out)
     case 8:
         update_locations(out);
         stockpile_containers(ai, out);
+        unlink_storage_relays(ai, out);
         break;
     case 9:
         if (ai.eventsJson.is_open())
