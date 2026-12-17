@@ -884,8 +884,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **The tantrum guard benched a raging soldier and df-ai drafted him back
   three game days later, still raging (run 230, item 00 system conflict;
-  C++ built md5 368e64f1 (dll-keep/r230), NOT swapped: window after
-  ~17:22 (last_swap + 6 h), none while invaders are on the map).**
+  C++ built md5 368e64f1 (dll-keep/r230), SWAPPED run 234 18:07).**
   Chantedink 265-12-03: Oddom Zocolstukos (Planter, squad 35) "is throwing
   a tantrum" t372495; dfai-tantrum-guard took him off duty t372670
   (gamelog line 662 of the post-swap slice); df-ai.log 265-12-05:0911
@@ -909,6 +908,16 @@ probe that shows it, and what "fixed" looks like.
   line's unit with a probe for a few days), and at the next tantrum no
   re-draft before the dwarf calms (dfai-tantrum-guard site-data log + the
   recruit lines), and no "Pickup equipment: Throwing tantrum" bursts.
+  Run 234: SWAPPED 18:04-18:07 (right after the 18:00 supervisor
+  quicksave; swap save autosave 2 loaded first time): laptop md5 368e64f1
+  = build, Planning complete 8, unpaused, clock 267-39649 -> 40320, no
+  crashlog, 8765/6/7 200. The gate has no log line; r230z now: 34 adult
+  sane civilians, 1 kept out (the messenger, stress 99780/107796), 4
+  serving soldiers past it (stay). Baselines: gamelog byte 1714008732,
+  df-ai.log line 3833507; pre-swap 6 MB slice had 468 "Pickup equipment:
+  Throwing tantrum" (the old Oddom burst). Waiting for the next real
+  tantrum. Post-load "[ERROR] no free barracks" burst (89 lines at
+  267-02-06:0445) is the usual load/month burst (86-105 per burst in 264-265), not new.
 
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
