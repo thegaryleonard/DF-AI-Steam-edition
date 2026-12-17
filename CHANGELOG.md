@@ -1,5 +1,6 @@
 # Unreleased
 
+- Pitting: a caged prisoner whose weapon the game never takes off it (troll miners keep their great pick in hand) no longer waits forever to be stripped. After 14 game days with the item marked for dumping and nobody fetching it, the prisoner goes to the pit with it. Ten trolls had waited for game years at Chantedink, one of them blocking a spot in the pitting queue.
 - Military: a caged prisoner being led to the execution pit no longer calls battle stations. While a dwarf walks it out of its cage it is an uncaged goblin like any other, and df-ai put every squad on Ready and forbade the soldiers' outside gear for two days over one leashed prisoner (Chantedink 269).
 - Rooms dug by the helper scripts: a new storeroom or hall no longer lands on ground another script has already picked and is still digging. The stone-storeroom builder and the catacomb builder chose the same patch of rock three times at Chantedink, and once laid a stone stockpile right over a new wing's coffins.
 - Catacombs: a new wing ordered because the tombs ran out is now actually dug. The order started its loop before saving itself, so the loop read "nothing ordered" and stopped at once; the wing waited until the next game reload (128 dead waited four game months at Chantedink).

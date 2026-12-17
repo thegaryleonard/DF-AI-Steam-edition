@@ -1,4 +1,6 @@
 #include "ai.h"
+
+#include <set>
 #include "config.h"
 #include "population.h"
 
@@ -504,6 +506,17 @@ static void start_conviction(color_ostream & out, AI & ai, df::crime *crime, df:
 // changes.
 static std::map<int32_t, int32_t> caged_logged;
 
+// Held items the game never strips (run 244, Chantedink: 10 caged troll
+// miners each kept a dump-marked great pick in the hand for game years with
+// no DumpItem job ever posted, while every other prisoner's gear got one;
+// they waited forever and one of them blocked a pitting-queue tile). An item
+// still held, dump-marked and in no job STRIP_GIVE_UP ticks after we first
+// saw it that way no longer holds the prisoner back: it goes down the pit
+// with the item. item id -> absolute tick first seen waiting.
+static std::map<int32_t, int64_t> strip_wait_since;
+static std::set<int32_t> strip_given_up;
+static const int64_t STRIP_GIVE_UP = 14 * 1200;
+
 void Population::update_caged(color_ostream & out)
 {
     int32_t count = 0;
@@ -570,6 +583,27 @@ void Population::update_caged(color_ostream & out)
                         if (Items::getOwner(ii->item))
                         {
                             continue;
+                        }
+                        if (ii->item->flags.bits.dump && !ii->item->flags.bits.forbid && !ii->item->flags.bits.in_job)
+                        {
+                            int64_t now = int64_t(*cur_year) * 403200 + *cur_year_tick;
+                            auto sw = strip_wait_since.find(ii->item->id);
+                            if (sw == strip_wait_since.end() || sw->second > now)
+                            {
+                                strip_wait_since[ii->item->id] = now;
+                            }
+                            else if (now - sw->second > STRIP_GIVE_UP)
+                            {
+                                if (strip_given_up.insert(ii->item->id).second)
+                                {
+                                    ai.debug(out, "pop: " + AI::describe_unit(u) + " still holds " + AI::describe_item(ii->item) + " " + std::to_string((now - sw->second) / 1200) + " days after it was marked for dumping (the game never strips it): it goes to the pit with it");
+                                }
+                                continue;
+                            }
+                        }
+                        else
+                        {
+                            strip_wait_since.erase(ii->item->id);
                         }
                         waiting_items++;
                         if (ii->item->flags.bits.dump && !ii->item->flags.bits.forbid)

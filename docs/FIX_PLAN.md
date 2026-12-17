@@ -80,6 +80,21 @@ probe that shows it, and what "fixed" looks like.
    turns an applicant into the worker for PitLargeAnimal (the wiki's "too
    many dwarves in the area" fits a reject-at-assignment shape). Side
    find fixed: the eventual release called battle stations (Waiting).
+   Run 244 (269-290k..299k): pitting does flow now, about one prisoner a
+   game month (Skunkstole 06-13, Gozru ~08-14, Badkindle ~08-24, Sinfulyear;
+   all 4 alive or dead at the pit bottom z157), so "3 a year" is stale.
+   Blocker (2) found exact: 10 caged TROLL miners each hold a dump-marked,
+   unforbidden great pick IN THE HAND (inv mode Weapon, only a UNIT_HOLDER
+   ref, not in_job) with no DumpItem job ever (1 DumpItem job fort-wide, a
+   rotten roast); no other caged prisoner still holds a weapon, so the game
+   strips everyone's gear but never a held great pick (why unknown; not in
+   the Reddit archive). df-ai waited on them forever ("1 items remain").
+   Fix C++ population_justice.cpp update_caged: a held item that stays
+   dump-marked, unforbidden and in no job for 14 game days no longer counts
+   as waiting (log once "still holds X N days after ... it goes to the pit
+   with it"). Built md5 35dfb458 (dll-keep/r244), NOT swapped (swapped r243
+   this run; next window ~12:12). Probe: that line for the trolls, then
+   "marked ... Troll Miner for pitting" for Tode (in the queue at 20,16,169).
 
 52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
    (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
@@ -980,6 +995,11 @@ probe that shows it, and what "fixed" looks like.
   and no "danger: N uniform piece(s)" line in the same game hour; the
   run-243 sampler r243bear (in-game, read-only) also logs the bear's
   refs/flags while it is led.
+  Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
+  still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
+  the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
+  27/29 outside pieces forbidden each time). Next probe: Verminhates
+  (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
