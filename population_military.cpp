@@ -1153,14 +1153,20 @@ void Population::arm_soldiers(color_ostream & out)
                         // dead or by an outsider (a goblin's loot), is
                         // dropped; one in a fellow dwarf's hands is DF's to
                         // sort out (dropping those made 300+ log lines a day
-                        // and kept soldiers' weapons churning)
+                        // and kept soldiers' weapons churning). An INSANE
+                        // dwarf (melancholy, raving, berserk) is a fellow
+                        // dwarf too: isCitizen() without include_insane
+                        // says no, and dropping the weapon it clutches made
+                        // DF hand the same weapon straight back every pass
+                        // (111 drops of one crossbow in 25 game days, until
+                        // the melancholy holder died of thirst)
                         if (it)
                         {
                             df::unit *h = Items::getHolderUnit(it);
                             if (!h)
                                 if (auto c = Items::getContainer(it))
                                     h = Items::getHolderUnit(c);
-                            if (h && !Units::isDead(h) && Units::isCitizen(h))
+                            if (h && !Units::isDead(h) && Units::isCitizen(h, true))
                                 continue; // DF's to sort out
                             // unheld but unusable (destroyed, a training
                             // weapon, not a weapon): dropped below

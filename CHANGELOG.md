@@ -1,5 +1,6 @@
 # Unreleased
 
+- Army: a weapon in the hands of a dwarf gone insane (melancholy, raving, berserk) is no longer dropped from a soldier's uniform every few moments; the game kept handing the same weapon straight back (one crossbow was dropped 111 times in 25 game days).
 - Catacombs: a tomb the game reserved for a dead dwarf whose body can never be brought in (lost outside, under water, eaten) is given, after 3 game days, to the longest-dead dwarf whose body lies in reach with no tomb. The game fills free tombs oldest death first and never checks the body can be fetched, so 56 of 407 coffins at Chantedink sat empty while 144 reachable dead went unburied. `dfai-catacomb tombs` lists them (dry run). deploy.sh now also restarts loops started with `resume`.
 
 - df-ai military: a dwarf close to an emotional breakdown (unhappy and haggard: short-term stress 25000+ and long-term stress 50000+) is no longer drafted. A soldier the tantrum guard had just taken off duty was drafted back three game days later, still throwing his tantrum; dwarves already serving are not dismissed for it.

@@ -862,6 +862,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **One crossbow dropped from a uniform 111 times in 25 game days: an
+  insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
+  uniform assignment; C++ built md5 e1f2de13 (dll-keep/r235), NOT
+  swapped; window after ~00:07).** Chantedink 267-04-01..04-26: df-ai.log
+  "[MILITARY] dropped weapon 469395 from the uniform of Atir Flashhame
+  ...: iron crossbow is in someone else's hands" every pass (111 lines, 1
+  more for recruit Litast). The holder was Oddom Covenrazors (Planter, the
+  run-230 tantrum dwarf), "stricken by melancholy" (gamelog): the crossbow
+  lay at his death tile 29,61,166 and the drops stopped the pass after he
+  died of thirst (04-27:0220); live now Atir holds it (Weapon mode). Cause:
+  arm_soldiers skips weapons held by a living citizen as "DF's to sort
+  out", but `Units::isCitizen(h)` is false for insane units (no
+  include_insane), so it dropped it and put it back in items_unassigned,
+  and DF re-assigned the same crossbow every pass. Changed: isCitizen(h,
+  true). Probe after the swap: "dropped weapon" lines per item id (no id
+  more than ~3 times) at the next melancholy/raving/berserk dwarf holding
+  gear.
+
 - **Tombs locked by dead whose body can't be brought in (run 233, from
   the Waiting "holiday slab crew" probe; system not doing its job; Lua
   dfai-catacomb DEPLOYED 17:0x).** Chantedink 266: all 407 tomb zones
@@ -918,6 +936,12 @@ probe that shows it, and what "fixed" looks like.
   Throwing tantrum" (the old Oddom burst). Waiting for the next real
   tantrum. Post-load "[ERROR] no free barracks" burst (89 lines at
   267-02-06:0445) is the usual load/month burst (86-105 per burst in 264-265), not new.
+  Run 235 (267-138209): partial. Erush Idistrath (Planter, ex-Marksdwarf)
+  threw a tantrum ~267-04-27 and was benched by the guard; no recruit line
+  for him in the 7 game days since (the only recruit batch, 11 at 04-01,
+  came before). Oddom himself went melancholy and died of thirst 04-27
+  (DF's insanity, not a re-draft). 0 "Pickup equipment: Throwing tantrum"
+  cancels since the swap. Keep watching a few more days.
 
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
