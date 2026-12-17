@@ -1047,6 +1047,9 @@ probe that shows it, and what "fixed" looks like.
   storeroom at level N" (N one of 170/167/172/165/175/176/164), then free
   plain stone in reach > 0 and the 16 held orders released
   ("released ... plain stone" in df-ai.log / standing-orders status).
+  Run 250 later: the widened search (13 areas) found a site: 14:20 "digging a new stone storeroom at level 167" (271-140194),
+  0 of 45 dug. Still waiting on the outcome (stone in reach, orders
+  released).
 
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's
