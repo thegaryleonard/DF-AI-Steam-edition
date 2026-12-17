@@ -45,6 +45,29 @@ probe that shows it, and what "fixed" looks like.
    (3) a bigger queue (mass-pitting layout: every pile tile next to a
    hatch) for forts with sieges. Probe: "marked ... for pitting" lines
    per game month, caged foreign count falling, PitLargeAnimal job worked.
+   Run 242 (269-66k..89k, probes r242e/p/q/r/z/g/i): the r241 sampler saw
+   the pit job unworked for all 60 samples (~26000 ticks); pen jobs get a
+   worker within ~400 ticks (PenLargeAnimal churn is steady, 3-4 at once),
+   so animal hauling as a whole works and only the PIT job is skipped.
+   RULED OUT: zone (Pond type, keep_filled false = pit, active, 1 tile on
+   forbidden closed hatch 13458 over OpenSpace down to z157: the standard
+   layout, and community reports pitting through closed hatches/bridges in
+   v50); job posting (posting 268 live, not dead, 0 applications = no
+   dwarf even applies); reach (cage, pit and all 176 citizens in one walk
+   group); stale unit pos (synced 24113's pos to its cage 20,18,169 for
+   3700 ticks: no taker; reverted); job age (removeJob -> DF reposted
+   9360292 at once, still no taker after 4000 ticks); stale pit refs on
+   other units (only 24113 holds BUILDING_CIVZONE_ASSIGNED to the pit; every
+   unit assigned to any zone is reachable); labor (job labor NONE, all 176
+   citizens have HAUL_ANIMALS; 0-1 citizens near the pit or the stale pos).
+   Side finds: 2 pitted goblins live at the pit bottom 20,17-18,157 (in
+   their own walk group 347); a citizen Leatherworker stood at 16,19,159
+   near the landing (check the landing is sealed, skill rule). Left to test:
+   the prisoner itself (flags1 marauder/invader_origin: does DF refuse to
+   release a hostile? compare a caged non-marauder, e.g. a caged cave bear
+   assigned by hand on a test fort), the wiki's "too many dwarves in the
+   area" (DF's radius unknown), and whether a dwarf takes it at once if the
+   cage is moved adjacent orthogonally (cage is diagonal to the hatch).
 
 52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
    (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
