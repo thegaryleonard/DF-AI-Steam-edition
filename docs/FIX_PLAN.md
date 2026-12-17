@@ -248,6 +248,14 @@ probe that shows it, and what "fixed" looks like.
    a goblin" lines vs 92.
    Run 227: lead (c) BUILT (forbid-only, ids in DFHack site data for reload
    safety), see Waiting "Soldiers called out walk onto the battlefield".
+   Run 251 (raid 271-05-05..08, 6 goblins + thief): 13 own dead, all
+   soldiers (9 struck down at 18-22,46-54,174-175 on 05-06; 4 died of
+   wounds 05-08/09 at 4-20,71-91,175, SW surface, credited to goblins
+   already dead/caged; likely soldiers: their profession read as civilian because the
+   stand-down batch changed it before "found dead"). Alert 05-05:0770 ->
+   05-08:1170, battle stations, 124 outside pieces held: all as built;
+   owner Q24 (a) stance. Note: hf FORMER_SQUAD entity_id 104 is the fort's
+   entity, not a squad (runs 248/251 misread it as "squad 104").
    Left: lead (a), owner's call.
 
 45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
@@ -1050,6 +1058,19 @@ probe that shows it, and what "fixed" looks like.
   Run 250 later: the widened search (13 areas) found a site: 14:20 "digging a new stone storeroom at level 167" (271-140194),
   0 of 45 dug. Still waiting on the outcome (stone in reach, orders
   released).
+  Run 251 (271-220k): storeroom #40 at z167 was dug and built (dfai-build
+  built #77, box 48-52,17-25) but brought almost nothing: 42 stone tiles
+  dug, 2 boulders (hematite) near it, plain free in reach 0-2, 16 orders
+  still held (status d187/d191). Cause: a dug stone tile leaves a boulder
+  1 time in 4 (wiki Mining, v53), so a 5x9 room yields ~11, and df-ai's
+  own C++ stone orders ("released 1 held order(s) that need plain stone"
+  07-10/07-11) took those first. Changed (Lua, deployed, md5 bfeda98f
+  match): one quarry order now buys ceil(2 x short orders / 11) rooms
+  (1-3; 3 for 16 short), QUARRY_EVERY 28 -> 14 days. The memorial hall now
+  digging at z172 counts as the pending room, so the next quarry order
+  comes after it. Probe: "[dfai-standing-orders] no plain stone for N
+  short stone order(s) ... 3 stone storeroom(s)" then free plain stone in
+  reach >= 5 and "released" for the held orders.
 
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's

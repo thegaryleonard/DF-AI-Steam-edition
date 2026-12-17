@@ -36,9 +36,13 @@
 -- reach, slabs 5 and coffins 9 against their keep-10, 0 dig jobs; owner Q12:
 -- "keep digging. its there somewhere"). When a held order's own gates pass
 -- (the stock really is short) for QUARRY_WAIT game days with no plain stone,
--- a stone storeroom is ordered from dfai-build: digging it leaves boulders
--- (~80% of the rock round the fort's levels is plain stone) and the room
--- stores them. One on order at a time, at most one every QUARRY_EVERY days.
+-- stone storerooms are ordered from dfai-build: digging them leaves boulders
+-- (~80% of the rock round the fort's levels is plain stone) and the rooms
+-- store them. A dug stone tile leaves a boulder only 1 time in 4 (wiki
+-- Mining, v53), so one 5x9 room brings ~11: Chantedink 271's storeroom #40
+-- (42 stone tiles) left 2 boulders near it and 16 orders still waited. So
+-- one order buys enough rooms for ~2 boulders per short order (1-3 rooms),
+-- the next batch at most every QUARRY_EVERY days, never while one is pending.
 --   dfai-standing-orders start | now | status | drift | stone | stop
 --@module = true
 
@@ -300,7 +304,16 @@ end
 
 QUARRY_KIND = 'stockpile-s'
 QUARRY_WAIT = 7
-QUARRY_EVERY = 28
+QUARRY_EVERY = 14
+QUARRY_YIELD = 11      -- boulders from one 5x9 room (45 tiles x 1/4)
+QUARRY_PER_ORDER = 2   -- boulders wanted per short stone order
+QUARRY_MAX_ROOMS = 3
+
+-- how many stone storerooms one quarry order buys for n short orders
+function quarry_rooms(n)
+    local want = math.ceil(n * QUARRY_PER_ORDER / QUARRY_YIELD)
+    return math.max(1, math.min(QUARRY_MAX_ROOMS, want))
+end
 
 -- one item condition judged from a count of the fort's items, the way DF
 -- counts them: forbidden items skipped (built-in ones are kept forbidden
@@ -389,11 +402,12 @@ local function quarry_check(data, today, plain, short)
     if q.at and today >= q.at and today - q.at < QUARRY_EVERY then
         return ('; %d short, next stone storeroom in %d day(s)'):format(#short, QUARRY_EVERY - (today - q.at))
     end
-    dfhack.run_command_silent('dfai-build', 'new', QUARRY_KIND, '1')
-    q.at, q.n = today, (q.n or 0) + 1
-    print(('[dfai-standing-orders] no plain stone for %d short stone order(s) (%s): a stone storeroom is dug for its stone')
-        :format(#short, table.concat(short, ', ')))
-    return '; ordered a stone storeroom for its stone'
+    local rooms = quarry_rooms(#short)
+    dfhack.run_command_silent('dfai-build', 'new', QUARRY_KIND, tostring(rooms))
+    q.at, q.n = today, (q.n or 0) + rooms
+    print(('[dfai-standing-orders] no plain stone for %d short stone order(s) (%s): %d stone storeroom(s) dug for their stone (~%d boulders)')
+        :format(#short, table.concat(short, ', '), rooms, rooms * QUARRY_YIELD))
+    return ('; ordered %d stone storeroom(s) for their stone'):format(rooms)
 end
 
 -- nil if the live order's conditions are the entry's, else what differs
