@@ -761,6 +761,19 @@ bool AI::tag_enemies(color_ostream & out)
                     found = pop.military_cancel_attack_order(out, u, "invader flier out of reach") || found;
                     continue;
                 }
+                // In flight (flags1.projectile): a prisoner thrown down the
+                // execution pit, or anyone falling. While it falls its tile
+                // is open air (walk group 0), so shut_in_pocket said no and
+                // it counted as an invader still far off: Chantedink
+                // 270-06-14 two prisoners went down the pit ~20 ticks apart
+                // and the second one, mid-fall, raised "battle stations ...
+                // while 1 invaders approach" (the whole army on Ready, 38
+                // outside uniform pieces forbidden for two days) 115 ticks
+                // before it was logged "shut in a pocket" at the bottom
+                // (ralph run 247). Judge it when it lands; keep its orders
+                // as they are meanwhile (no cancel, so no churn).
+                if (u->flags1.bits.projectile)
+                    continue;
                 if (shut_in_pocket(*this, u))
                 {
                     static std::set<int32_t> pocket_logged;

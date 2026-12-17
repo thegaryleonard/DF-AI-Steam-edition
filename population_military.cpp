@@ -1336,7 +1336,8 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         for (auto u : world->units.active)
         {
             if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) && !u->flags1.bits.inactive &&
-                !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u) && !AI::is_invader_mount_flier(u) && !AI::being_pitted(u))
+                !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u) && !AI::is_invader_mount_flier(u) && !AI::being_pitted(u) &&
+                !u->flags1.bits.projectile) // in flight, e.g. thrown down the pit (ralph run 247)
                 c_invaders++;
         }
         if (c_invaders == 0)

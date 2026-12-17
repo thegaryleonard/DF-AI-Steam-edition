@@ -132,6 +132,16 @@ probe that shows it, and what "fixed" looks like.
    active, so the next hand-out shows what differs at that moment. Not
    tried (risky): unforbidding P (an unforbidden hatch is a door in the
    floor over an 11-level drop).
+   Run 247 (270-195k): both queued prisoners went down at ~270-184190
+   (Greenwraiths' job 9445329 went from no worker to done inside one
+   300-tick r246pit sample after ~4 game months; Noiselesshate a few ticks
+   later). 79 samples: applications 0 in 68, 1 in 2; P stayed Cf, R flipped
+   with chute drops; nothing differed in what the sampler sees at the
+   hand-out, so the trigger is outside it (worker side). The fall raised
+   battle stations again (see Waiting, pit alarm). Queue now: 20,16 troll
+   Tode (held pick, r244), 20,18 a tame Coati in a cage (r245 pen_caged_pet
+   case again), 20,17 empty, pit zone has 0 assigned. Both blockers wait
+   for the swap.
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -986,6 +996,57 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A prisoner led to the pit called battle stations (run 243, item 00
+  system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
+  pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
+  logged "battle stations: every squad on the Ready routine ... while 1
+  invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
+  "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
+  BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
+  uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
+  the charge count all saw an invader. Fix C++ (military.cpp
+  AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
+  cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
+  population_military under_attack and c_invaders). Loose again the moment
+  the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
+  ~06:11, after last_swap 1797495065). Probe after the swap: the next
+  "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
+  9383900) is dropped with NO "battle stations ... 1 invaders approach"
+  and no "danger: N uniform piece(s)" line in the same game hour; the
+  run-243 sampler r243bear (in-game, read-only) also logs the bear's
+  refs/flags while it is led.
+  Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
+  still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
+  the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
+  27/29 outside pieces forbidden each time). Next probe: Verminhates
+  (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
+  Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
+  job unworked); the one battle stations since (10-17, "2 invaders") was a
+  real 7-goblin raid (3 own dead), not a pit release. Still waiting.
+  Run 246: VERIFIED. Verminhates (the first prisoner pitted on the new
+  dll) went down between 269-393829 and 270-31039 (dead at 19,17,157) and
+  df-ai.log has NO battle stations / civilian alert / "uniform piece(s)
+  lying outside forbidden" line from the 10-20 stand-down to 270-03 (the
+  three earlier pit drops each raised one).
+  Run 247: FAILED again, other shape. 270-06-14 two prisoners went down
+  ~20 ticks apart: Greenwraiths hit the bottom at 270-184190 (COLLISION),
+  and at 184210 df-ai logged "battle stations ... while 1 invaders
+  approach" (38 outside pieces forbidden, Ready routine until the 06-16
+  stand-down); Noiselesshate was logged "shut in a pocket" at 19,17,157
+  only at 184325 and was shot dead from 48,48,169 at 184530 by a squad-35
+  marksdwarf on Ready. The r246pit sampler saw Greenwraiths' pit job go
+  from no worker to gone inside one 300-tick sample, so the job's worker
+  window is short and the counted moment was the FALL: a unit in flight
+  stands on open air (walk group 0), shut_in_pocket returns false for
+  group 0, and being_pitted no longer applies (job done). Fix C++:
+  tag_enemies skips a marauder/invader with flags1.projectile (no count,
+  no cancel; judged when it lands), and army_outnumbers' c_invaders skips
+  it too. Built md5 32d81264 (dll-keep/r247, carries r244 + r245), NOT
+  swapped (window after 1797538579, ~12:16). Probe after the swap: the
+  next pit drops (queue now: troll Tode with the held pick, a tame Coati in
+  a cage on 20,18; both need the r244/r245 code) raise no battle stations
+  "1 invaders" line in the same game hour.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
@@ -2937,39 +2998,6 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
-
-- **A prisoner led to the pit called battle stations (run 243, item 00
-  system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
-  pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
-  logged "battle stations: every squad on the Ready routine ... while 1
-  invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
-  "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
-  BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
-  uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
-  the charge count all saw an invader. Fix C++ (military.cpp
-  AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
-  cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
-  population_military under_attack and c_invaders). Loose again the moment
-  the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
-  ~06:11, after last_swap 1797495065). Probe after the swap: the next
-  "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
-  9383900) is dropped with NO "battle stations ... 1 invaders approach"
-  and no "danger: N uniform piece(s)" line in the same game hour; the
-  run-243 sampler r243bear (in-game, read-only) also logs the bear's
-  refs/flags while it is led.
-  Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
-  still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
-  the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
-  27/29 outside pieces forbidden each time). Next probe: Verminhates
-  (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
-  Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
-  job unworked); the one battle stations since (10-17, "2 invaders") was a
-  real 7-goblin raid (3 own dead), not a pit release. Still waiting.
-  Run 246: VERIFIED. Verminhates (the first prisoner pitted on the new
-  dll) went down between 269-393829 and 270-31039 (dead at 19,17,157) and
-  df-ai.log has NO battle stations / civilian alert / "uniform piece(s)
-  lying outside forbidden" line from the 10-20 stand-down to 270-03 (the
-  three earlier pit drops each raised one).
 
 - **(was Open 52) Goblin siege 267-11-15, 68 own dead outside a wall-less
   fort (run 238; owner Q24 answered (a), run 246).** The owner keeps the

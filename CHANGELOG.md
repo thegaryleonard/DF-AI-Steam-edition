@@ -1,5 +1,6 @@
 # Unreleased
 
+- Military: a prisoner falling down the execution pit no longer calls battle stations. For the moment of the fall it stands on open air, and df-ai counted it as an invader approaching (Chantedink 270: every squad on Ready and the outside gear forbidden for two days after one pit drop). Anything in flight is now judged once it lands.
 - Pitting / pets: a tamed animal left sitting in a cage (caught wild, trained in the cage) is now put out to pasture when the fort has no release room, so the game lets it out. At Chantedink a tame dingo held one of the three pitting-queue spots for game years.
 - Pitting: a caged prisoner whose weapon the game never takes off it (troll miners keep their great pick in hand) no longer waits forever to be stripped. After 14 game days with the item marked for dumping and nobody fetching it, the prisoner goes to the pit with it. Ten trolls had waited for game years at Chantedink, one of them blocking a spot in the pitting queue.
 - Military: a caged prisoner being led to the execution pit no longer calls battle stations. While a dwarf walks it out of its cage it is an uncaged goblin like any other, and df-ai put every squad on Ready and forbade the soldiers' outside gear for two days over one leashed prisoner (Chantedink 269).
