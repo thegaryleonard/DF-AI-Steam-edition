@@ -7,6 +7,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
+   (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
+   citizens. df-ai.log: 11-15:0535 alert + battle stations (6 of 18 squads
+   "fetching its weapons", none ever "has its weapons"), 0785 "86 soldiers
+   against 79 invaders: holding the gate inside the wall" (charge needs
+   2:1), murder-ball orders from 11-16:01 (198/156/372/312/192 per 2-hour
+   bucket) as invaders came within invader_close's 25-tile entrance box;
+   11-26 "clearly outnumbered" at 33 vs 14; alert lifted 12-04, stand-down
+   12-09 (510 outside uniform pieces freed). Dead (r238d): 49 struck down,
+   8 bled, 6 shot, 2 suffocated by goblins; 25 Wrestlers, 8 Recruits, 6
+   each Marks/Axe/Speardwarves; 63 of 68 on `outside` tiles at x19-39
+   y35-65 z175, entrance 27,33,175. Cause in our systems: Chantedink has
+   NO curtain wall (`dfai-walls`: "every ring would cut through a building
+   or project"; `dfai-gate` idle), so outside_defenses() never fires and
+   "hold" means fighting on the open slope. Minor: kill orders on mounts
+   and rats flipped ordered/"still far off" about once a game day for two
+   weeks (Dostngosp giant rat 5 rounds x 12 squads): the 25/40-tile
+   hysteresis working as built, low. Also 12-19/20: Doctor and Planter
+   killed by agitated giant kangaroos at the WEST MAP EDGE (1,27 / 0,39,
+   z175): why civilians were at x0-1 is unknown (Q23 says leave agitation
+   alone; check their last jobs at the next such death). Next: owner's Q24
+   answer; if (b), C++ in military.cpp: no wall + not charging -> take only
+   invaders on non-outside tiles or within ~5 tiles of the entrance, keep
+   test unchanged for engaged ones.
+
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -878,6 +903,9 @@ probe that shows it, and what "fixed" looks like.
   status` reaches "new catacomb wing ready" and free tombs > 0, then
   unburied-in-reach (125) falls; and the NEXT watch-ordered wing starts
   within ~1200 ticks without a reload (proves the watch path itself).
+  Run 238 (268-9944): the wing IS being dug without a reload: status
+  "digging the new catacomb wing: 16 of 45" (0 at run 237); 0 tombs free,
+  273 unburied (216 in reach) after the 267-11 siege. Waiting for "ready".
 
 - **Mason orders re-placed every game day and trimmed the same pass (run
   236, item 00 system conflict: Stocks::queue_need vs hold_input_orders'

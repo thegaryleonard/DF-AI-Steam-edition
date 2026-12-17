@@ -37,7 +37,22 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none open)
+- **Q24** A goblin siege at Chantedink (late autumn 267, 79 goblins on elk
+  birds, many of them masters) killed 68 of our dwarves for about 28
+  goblins; the fort is at 117. 63 of the 68 died OUTSIDE, on the slope just
+  south of the entrance. df-ai logged "holding the gate inside the wall;
+  nobody charges out" (86 soldiers wasn't enough to charge 79), but this
+  fort has no curtain wall (the wall builder finds no ring that doesn't cut
+  through a building), so "hold" only means "fight whatever comes within
+  25 tiles of the entrance", and that ground is open hillside. Your siege
+  rule (Q2) was "close the gate when outnumbered and fight only what gets
+  in", written for forts with a wall. For forts with NO wall, should the
+  army: (a) stay as now (meet them out front once they're near), (b) when
+  not clearly stronger, wait just inside the entrance and fight only
+  invaders that come in or stand at the doorway (civilians stay deeper
+  inside; goblins that never come in are left alone), or (c) something
+  else (e.g. build a wall somehow)? Meanwhile (a): nothing changes.
+  Answer:
 
 ### Answered
 
