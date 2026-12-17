@@ -12,6 +12,9 @@
 #include "modules/World.h"
 
 #include "df/building_civzonest.h"
+#include "df/caste_raw.h"
+#include "df/caste_raw_flags.h"
+#include "plan.h"
 #include "df/crime.h"
 #include "df/crime_type.h"
 #include "df/gamest.h"
@@ -517,6 +520,55 @@ static std::map<int32_t, int64_t> strip_wait_since;
 static std::set<int32_t> strip_given_up;
 static const int64_t STRIP_GIVE_UP = 14 * 1200;
 
+// A tamed animal of ours left in a loose cage (caught wild, trained in the
+// cage) is never let out when the fort has no finished release room: DF
+// only releases a caged animal that is assigned to a zone. Chantedink (run
+// 245): a tame dingo sat for game years on one of the three pitting-queue
+// tiles, the only one beside the pit hatch orthogonally. Assign it to a
+// pasture as the zone menu would (grazers by grass, others to the active
+// reachable pen with the fewest animals); the game leads it out. Never a
+// citizen, a thinking creature, or one already assigned to a zone.
+static std::set<int32_t> caged_pet_penned;
+static bool pen_caged_pet(AI & ai, Population & pop, color_ostream & out, df::unit *u, df::item *cage)
+{
+    if (!u || !cage || Units::isCitizen(u, true) || !Units::isTame(u) || Units::isDead(u))
+        return false;
+    auto cst = Units::getCasteRaw(u);
+    if (!cst || cst->flags.is_set(caste_raw_flags::CAN_LEARN) || cst->flags.is_set(caste_raw_flags::CAN_SPEAK))
+        return false;
+    if (cage->flags.bits.in_job || Units::getGeneralRef(u, general_ref_type::BUILDING_CIVZONE_ASSIGNED))
+        return false;
+    df::building_civzonest *zone = nullptr;
+    if (ai.plan.pasture_grass_need(u) > 0)
+    {
+        zone = virtual_cast<df::building_civzonest>(ai.plan.getpasture(out, u->id));
+    }
+    else
+    {
+        size_t best_n = 0;
+        for (auto b : world->buildings.other.ZONE_PEN)
+        {
+            auto z = virtual_cast<df::building_civzonest>(b);
+            if (!z || !z->spec_sub_flag.bits.active)
+                continue;
+            df::coord c((z->x1 + z->x2) / 2, (z->y1 + z->y2) / 2, z->z);
+            if (!Maps::canWalkBetween(cage->pos, c))
+                continue;
+            if (!zone || z->assigned_units.size() < best_n)
+            {
+                zone = z;
+                best_n = z->assigned_units.size();
+            }
+        }
+    }
+    if (!zone)
+        return false;
+    pop.assign_unit_to_zone(u, zone);
+    if (caged_pet_penned.insert(u->id).second)
+        ai.debug(out, stl_sprintf("pop: %s sits tame in a cage at (%d, %d, %d) with no release room: assigned to pasture zone %d so the game lets it out", AI::describe_unit(u).c_str(), cage->pos.x, cage->pos.y, cage->pos.z, zone->id));
+    return true;
+}
+
 void Population::update_caged(color_ostream & out)
 {
     int32_t count = 0;
@@ -562,6 +614,10 @@ void Population::update_caged(color_ostream & out)
                 if (Units::isOwnCiv(u))
                 {
                     room *r = ai.find_room(room_type::releasecage, [](room *r) -> bool { return r->status >= room_status::finished; });
+                    if (!r)
+                    {
+                        pen_caged_pet(ai, *this, out, u, cage);
+                    }
                     if (r)
                     {
                         for (auto f : r->layout)

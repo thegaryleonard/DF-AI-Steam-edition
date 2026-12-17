@@ -95,6 +95,24 @@ probe that shows it, and what "fixed" looks like.
    with it"). Built md5 35dfb458 (dll-keep/r244), NOT swapped (swapped r243
    this run; next window ~12:12). Probe: that line for the trolls, then
    "marked ... Troll Miner for pitting" for Tode (in the queue at 20,16,169).
+   Run 245 (269-388k..400k): Verminhates (marked 09-20, stripped, the only
+   unit in pit zone 13457's assigned_units) has waited ~3 game months: its
+   PitLargeAnimal job 9416145 (UNIT_CAGEE + BUILDING_HOLDER refs, posting
+   248) never got a worker; cage 1573156 at 20,18,169, the SAME diagonal
+   tile Skunkstole waited 4 months on. Queue now: 20,16 troll Tode (held
+   pick), 20,17 the tame dingo, 20,18 Verminhates. Blocker (a) fixed at the
+   root: update_caged pens a tame own-civ animal from a loose cage when the
+   fort has no finished releasecage room (pen_caged_pet: grazers by grass,
+   others to the active reachable pen with the fewest animals; never
+   citizens, CAN_LEARN/CAN_SPEAK, or units already zoned). Same write done
+   by hand live at 269-397349 (pen 12858): the dingo was OUT of the cage by
+   400010 and walking off (22,18,169); its empty cage still on 20,17.
+   Built md5 7cfaaf60 (dll-keep/r245, carries r244), NOT swapped (window
+   ~12:16). Room sampler r245room (in-game, 45 samples, self-ending) logs
+   who stands in the pit room vs the pit job's worker; at 07:2x an idle
+   messenger stood ON the locked pit hatch 19,17. Next: does a prisoner
+   reach 20,17 (orthogonal to the hatch) and get pitted faster than the
+   diagonal tiles? If yes, diagonal queue tiles are the slow ones.
 
 52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
    (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
@@ -1000,6 +1018,9 @@ probe that shows it, and what "fixed" looks like.
   the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
   27/29 outside pieces forbidden each time). Next probe: Verminhates
   (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
+  Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
+  job unworked); the one battle stations since (10-17, "2 invaders") was a
+  real 7-goblin raid (3 own dead), not a pit release. Still waiting.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
