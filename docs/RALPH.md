@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q24** A goblin siege at Chantedink (late autumn 267, 79 goblins on elk
   birds, many of them masters) killed 68 of our dwarves for about 28
   goblins; the fort is at 117. 63 of the 68 died OUTSIDE, on the slope just
@@ -52,9 +56,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   invaders that come in or stand at the doorway (civilians stay deeper
   inside; goblins that never come in are left alone), or (c) something
   else (e.g. build a wall somehow)? Meanwhile (a): nothing changes.
-  Answer:
-
-### Answered
+  Answer: a
+  Run 246: kept as it is (a): no code change; FIX_PLAN 52 closed.
 
 - **Q23** Wild animals now come in angry ("agitated") all the time, and
   they won't stop on their own. The game keeps a "nature is upset" counter

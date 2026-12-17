@@ -114,31 +114,24 @@ probe that shows it, and what "fixed" looks like.
    reach 20,17 (orthogonal to the hatch) and get pitted faster than the
    diagonal tiles? If yes, diagonal queue tiles are the slow ones.
 
-52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
-   (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
-   citizens. df-ai.log: 11-15:0535 alert + battle stations (6 of 18 squads
-   "fetching its weapons", none ever "has its weapons"), 0785 "86 soldiers
-   against 79 invaders: holding the gate inside the wall" (charge needs
-   2:1), murder-ball orders from 11-16:01 (198/156/372/312/192 per 2-hour
-   bucket) as invaders came within invader_close's 25-tile entrance box;
-   11-26 "clearly outnumbered" at 33 vs 14; alert lifted 12-04, stand-down
-   12-09 (510 outside uniform pieces freed). Dead (r238d): 49 struck down,
-   8 bled, 6 shot, 2 suffocated by goblins; 25 Wrestlers, 8 Recruits, 6
-   each Marks/Axe/Speardwarves; 63 of 68 on `outside` tiles at x19-39
-   y35-65 z175, entrance 27,33,175. Cause in our systems: Chantedink has
-   NO curtain wall (`dfai-walls`: "every ring would cut through a building
-   or project"; `dfai-gate` idle), so outside_defenses() never fires and
-   "hold" means fighting on the open slope. Minor: kill orders on mounts
-   and rats flipped ordered/"still far off" about once a game day for two
-   weeks (Dostngosp giant rat 5 rounds x 12 squads): the 25/40-tile
-   hysteresis working as built, low. Also 12-19/20: Doctor and Planter
-   killed by agitated giant kangaroos at the WEST MAP EDGE (1,27 / 0,39,
-   z175): why civilians were at x0-1 is unknown (Q23 says leave agitation
-   alone; check their last jobs at the next such death). Next: owner's Q24
-   answer; if (b), C++ in military.cpp: no wall + not charging -> take only
-   invaders on non-outside tiles or within ~5 tiles of the entrance, keep
-   test unchanged for engaged ones.
-
+   Run 246 (270-91k..101k): Verminhates WAS pitted (dead at 19,17,157,
+   between 269-393829 and 270-31039, i.e. within ~30000 ticks of the
+   dingo being penned) and the queue refilled at once: Greenwraiths
+   (marked 270-01-04) on 20,17 and Noiselesshate (01-06) on 20,18; the
+   dingo is out and alive in its pen (pen_caged_pet's write works live).
+   RULED OUT: diagonal tile. Greenwraiths' cage 547488 sits ORTHOGONAL to
+   the hatch (20,17 next to 19,17) and its job 9445329 (UNIT_CAGEE 22902)
+   has had no worker ~2 game months; cage not in_job/forbidden. RULED OUT:
+   crowding. r245room (45 samples 269-391k..270-42k) saw 0-1 dwarves in
+   the pit room per sample (dumpers passing over the closed hatch). Both
+   hatches read closed+forbidden (P 19,17 forbidden once by df-ai's
+   pitcage setup, plan_construct.cpp; chute R 17,17 by dfai-pit); the 8
+   chute drops logged in 269-379k..270-74k touch R only. Sampler r246pit
+   (in-game, read-only, 400 x 300 ticks from 270-101059) logs on change:
+   pit job, cagee, worker, posting applications, P/R hatch state, zone
+   active, so the next hand-out shows what differs at that moment. Not
+   tried (risky): unforbidding P (an unforbidden hatch is a door in the
+   floor over an 11-level drop).
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -993,34 +986,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **A prisoner led to the pit called battle stations (run 243, item 00
-  system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
-  pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
-  logged "battle stations: every squad on the Ready routine ... while 1
-  invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
-  "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
-  BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
-  uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
-  the charge count all saw an invader. Fix C++ (military.cpp
-  AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
-  cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
-  population_military under_attack and c_invaders). Loose again the moment
-  the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
-  ~06:11, after last_swap 1797495065). Probe after the swap: the next
-  "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
-  9383900) is dropped with NO "battle stations ... 1 invaders approach"
-  and no "danger: N uniform piece(s)" line in the same game hour; the
-  run-243 sampler r243bear (in-game, read-only) also logs the bear's
-  refs/flags while it is led.
-  Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
-  still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
-  the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
-  27/29 outside pieces forbidden each time). Next probe: Verminhates
-  (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
-  Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
-  job unworked); the one battle stations since (10-17, "2 invaders") was a
-  real 7-goblin raid (3 own dead), not a pit release. Still waiting.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
@@ -2972,6 +2937,67 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **A prisoner led to the pit called battle stations (run 243, item 00
+  system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
+  pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
+  logged "battle stations: every squad on the Ready routine ... while 1
+  invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
+  "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
+  BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
+  uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
+  the charge count all saw an invader. Fix C++ (military.cpp
+  AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
+  cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
+  population_military under_attack and c_invaders). Loose again the moment
+  the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
+  ~06:11, after last_swap 1797495065). Probe after the swap: the next
+  "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
+  9383900) is dropped with NO "battle stations ... 1 invaders approach"
+  and no "danger: N uniform piece(s)" line in the same game hour; the
+  run-243 sampler r243bear (in-game, read-only) also logs the bear's
+  refs/flags while it is led.
+  Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
+  still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
+  the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
+  27/29 outside pieces forbidden each time). Next probe: Verminhates
+  (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
+  Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
+  job unworked); the one battle stations since (10-17, "2 invaders") was a
+  real 7-goblin raid (3 own dead), not a pit release. Still waiting.
+  Run 246: VERIFIED. Verminhates (the first prisoner pitted on the new
+  dll) went down between 269-393829 and 270-31039 (dead at 19,17,157) and
+  df-ai.log has NO battle stations / civilian alert / "uniform piece(s)
+  lying outside forbidden" line from the 10-20 stand-down to 270-03 (the
+  three earlier pit drops each raised one).
+
+- **(was Open 52) Goblin siege 267-11-15, 68 own dead outside a wall-less
+  fort (run 238; owner Q24 answered (a), run 246).** The owner keeps the
+  current doctrine for forts with no curtain wall: once invaders are near,
+  the army meets them out front. Nothing changed in the code. Notes kept:
+  Chantedink 180 -> 117
+  citizens. df-ai.log: 11-15:0535 alert + battle stations (6 of 18 squads
+  "fetching its weapons", none ever "has its weapons"), 0785 "86 soldiers
+  against 79 invaders: holding the gate inside the wall" (charge needs
+  2:1), murder-ball orders from 11-16:01 (198/156/372/312/192 per 2-hour
+  bucket) as invaders came within invader_close's 25-tile entrance box;
+  11-26 "clearly outnumbered" at 33 vs 14; alert lifted 12-04, stand-down
+  12-09 (510 outside uniform pieces freed). Dead (r238d): 49 struck down,
+  8 bled, 6 shot, 2 suffocated by goblins; 25 Wrestlers, 8 Recruits, 6
+  each Marks/Axe/Speardwarves; 63 of 68 on `outside` tiles at x19-39
+  y35-65 z175, entrance 27,33,175. Cause in our systems: Chantedink has
+  NO curtain wall (`dfai-walls`: "every ring would cut through a building
+  or project"; `dfai-gate` idle), so outside_defenses() never fires and
+  "hold" means fighting on the open slope. Minor: kill orders on mounts
+  and rats flipped ordered/"still far off" about once a game day for two
+  weeks (Dostngosp giant rat 5 rounds x 12 squads): the 25/40-tile
+  hysteresis working as built, low. Also 12-19/20: Doctor and Planter
+  killed by agitated giant kangaroos at the WEST MAP EDGE (1,27 / 0,39,
+  z175): why civilians were at x0-1 is unknown (Q23 says leave agitation
+  alone; check their last jobs at the next such death). Next: owner's Q24
+  answer; if (b), C++ in military.cpp: no wall + not charging -> take only
+  invaders on non-outside tiles or within ~5 tiles of the entrance, keep
+  test unchanged for engaged ones.
 
 - **VERIFIED run 241: Two site finders took the same ground: a dfai-build stone storeroom
   laid its stone pile over a new catacomb wing (run 240, item 00 system
