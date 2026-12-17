@@ -862,6 +862,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A new catacomb wing ordered by the watch was never dug (run 237,
+  system not doing its job; Lua dfai-catacomb DEPLOYED 21:4x).**
+  Chantedink 267: status "128 of the dead can be carried to a tomb and
+  only 0 tombs are free: digging another wing (1 more ordered)" since
+  ~267-227k, site data queued 1 / current nil, `repeatUtil.isScheduled
+  ('dfai-catacomb')` false. Cause: watch() called scheduleEvery before
+  save(s); scheduleEvery runs tick() at once, tick() reloaded the site
+  data (queued still 0), and cancelled the loop; the watch never
+  re-scheduled because queued was now 1. Only a reload's `resume`
+  started such a wing. Changed: schedule after the save, and the watch
+  restarts the loop whenever a wing is ordered/under way and the loop
+  is missing. Live right after the deploy: loop on, "digging a new
+  catacomb wing at 50,87,171" (phase dig). Probe: `dfai-catacomb
+  status` reaches "new catacomb wing ready" and free tombs > 0, then
+  unburied-in-reach (125) falls; and the NEXT watch-ordered wing starts
+  within ~1200 ticks without a reload (proves the watch path itself).
+
 - **Mason orders re-placed every game day and trimmed the same pass (run
   236, item 00 system conflict: Stocks::queue_need vs hold_input_orders'
   plain-stone trim; C++ built md5 80c9db0d (dll-keep/r236, carries the
@@ -922,49 +939,6 @@ probe that shows it, and what "fixed" looks like.
   the Harvest Fest ended; and no repeat hand-on lines for the same tombs.
   Also deploy.sh now restarts `resume` loops (it only restarted `start`
   ones, so the first deploy left the old watch running).
-
-- **The tantrum guard benched a raging soldier and df-ai drafted him back
-  three game days later, still raging (run 230, item 00 system conflict;
-  C++ built md5 368e64f1 (dll-keep/r230), SWAPPED run 234 18:07).**
-  Chantedink 265-12-03: Oddom Zocolstukos (Planter, squad 35) "is throwing
-  a tantrum" t372495; dfai-tantrum-guard took him off duty t372670
-  (gamelog line 662 of the post-swap slice); df-ai.log 265-12-05:0911
-  (t375311) "Recruiting new squad member: Oddom". Gamelog: between the
-  bench and the re-draft only civilian-job cancels (Store owned/bin/
-  stockpile), then "cancels Pickup equipment: Throwing tantrum" from line
-  674 to 1184 (report repeat count 467; 509 lines, a third of the whole
-  slice). A 20-sample watch (r230w) saw 0 PickupEquipment jobs held by
-  non-soldiers, though 4 civilians keep leftover uniform_pickup lists
-  (removeFromSquad clears neither), so the pickups mean he was back in a
-  squad mid-tantrum, and the guard did not bench him again (soldier_mood
-  not read as Tantrum then: unproven why). His stress now 55940, long-term
-  85928 (haggard). Wiki Stress: breakdowns need both short-term and
-  long-term stress high. Changed (population_military.cpp draft pool):
-  a citizen with stress >= 25000 AND longterm_stress >= 50000 counts as
-  near a breakdown and is not drafted; serving soldiers are not dismissed
-  for it (no churn). Dry run now (r230z): 23 adult sane civilians, 1 past
-  the gate (the messenger, already kept out), 5 serving soldiers past it
-  (stay). Probe after the swap: no "Recruiting new squad member" line for a
-  citizen whose stress/long-term are past the gate (check each recruit
-  line's unit with a probe for a few days), and at the next tantrum no
-  re-draft before the dwarf calms (dfai-tantrum-guard site-data log + the
-  recruit lines), and no "Pickup equipment: Throwing tantrum" bursts.
-  Run 234: SWAPPED 18:04-18:07 (right after the 18:00 supervisor
-  quicksave; swap save autosave 2 loaded first time): laptop md5 368e64f1
-  = build, Planning complete 8, unpaused, clock 267-39649 -> 40320, no
-  crashlog, 8765/6/7 200. The gate has no log line; r230z now: 34 adult
-  sane civilians, 1 kept out (the messenger, stress 99780/107796), 4
-  serving soldiers past it (stay). Baselines: gamelog byte 1714008732,
-  df-ai.log line 3833507; pre-swap 6 MB slice had 468 "Pickup equipment:
-  Throwing tantrum" (the old Oddom burst). Waiting for the next real
-  tantrum. Post-load "[ERROR] no free barracks" burst (89 lines at
-  267-02-06:0445) is the usual load/month burst (86-105 per burst in 264-265), not new.
-  Run 235 (267-138209): partial. Erush Idistrath (Planter, ex-Marksdwarf)
-  threw a tantrum ~267-04-27 and was benched by the guard; no recruit line
-  for him in the 7 game days since (the only recruit batch, 11 at 04-01,
-  came before). Oddom himself went melancholy and died of thirst 04-27
-  (DF's insanity, not a re-draft). 0 "Pickup equipment: Throwing tantrum"
-  cancels since the swap. Keep watching a few more days.
 
 - **Soldiers called out walk onto the battlefield to fetch uniform pieces
   lying outside (item 49 lead c; run 227; C++ built md5 4388deca
@@ -2878,6 +2852,54 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **VERIFIED run 237: The tantrum guard benched a raging soldier and df-ai drafted him back
+  three game days later, still raging (run 230, item 00 system conflict;
+  C++ built md5 368e64f1 (dll-keep/r230), SWAPPED run 234 18:07).**
+  Chantedink 265-12-03: Oddom Zocolstukos (Planter, squad 35) "is throwing
+  a tantrum" t372495; dfai-tantrum-guard took him off duty t372670
+  (gamelog line 662 of the post-swap slice); df-ai.log 265-12-05:0911
+  (t375311) "Recruiting new squad member: Oddom". Gamelog: between the
+  bench and the re-draft only civilian-job cancels (Store owned/bin/
+  stockpile), then "cancels Pickup equipment: Throwing tantrum" from line
+  674 to 1184 (report repeat count 467; 509 lines, a third of the whole
+  slice). A 20-sample watch (r230w) saw 0 PickupEquipment jobs held by
+  non-soldiers, though 4 civilians keep leftover uniform_pickup lists
+  (removeFromSquad clears neither), so the pickups mean he was back in a
+  squad mid-tantrum, and the guard did not bench him again (soldier_mood
+  not read as Tantrum then: unproven why). His stress now 55940, long-term
+  85928 (haggard). Wiki Stress: breakdowns need both short-term and
+  long-term stress high. Changed (population_military.cpp draft pool):
+  a citizen with stress >= 25000 AND longterm_stress >= 50000 counts as
+  near a breakdown and is not drafted; serving soldiers are not dismissed
+  for it (no churn). Dry run now (r230z): 23 adult sane civilians, 1 past
+  the gate (the messenger, already kept out), 5 serving soldiers past it
+  (stay). Probe after the swap: no "Recruiting new squad member" line for a
+  citizen whose stress/long-term are past the gate (check each recruit
+  line's unit with a probe for a few days), and at the next tantrum no
+  re-draft before the dwarf calms (dfai-tantrum-guard site-data log + the
+  recruit lines), and no "Pickup equipment: Throwing tantrum" bursts.
+  Run 234: SWAPPED 18:04-18:07 (right after the 18:00 supervisor
+  quicksave; swap save autosave 2 loaded first time): laptop md5 368e64f1
+  = build, Planning complete 8, unpaused, clock 267-39649 -> 40320, no
+  crashlog, 8765/6/7 200. The gate has no log line; r230z now: 34 adult
+  sane civilians, 1 kept out (the messenger, stress 99780/107796), 4
+  serving soldiers past it (stay). Baselines: gamelog byte 1714008732,
+  df-ai.log line 3833507; pre-swap 6 MB slice had 468 "Pickup equipment:
+  Throwing tantrum" (the old Oddom burst). Waiting for the next real
+  tantrum. Post-load "[ERROR] no free barracks" burst (89 lines at
+  267-02-06:0445) is the usual load/month burst (86-105 per burst in 264-265), not new.
+  Run 235 (267-138209): partial. Erush Idistrath (Planter, ex-Marksdwarf)
+  threw a tantrum ~267-04-27 and was benched by the guard; no recruit line
+  for him in the 7 game days since (the only recruit batch, 11 at 04-01,
+  came before). Oddom himself went melancholy and died of thirst 04-27
+  (DF's insanity, not a re-draft). 0 "Pickup equipment: Throwing tantrum"
+  cancels since the swap. Keep watching a few more days.
+  Run 237 (267-330256): VERIFIED. 0 "Pickup equipment: Throwing
+  tantrum" cancels in the 9941 gamelog lines since the swap (468 in the
+  slice before); Erush (tantrum ~04-27, benched) has no recruit line
+  through 267-10-24 (the only recruit batch was 04-01); a messenger's
+  tantrum since (Kosoth) touched no squad.
 
 - **Input-hold log re-logged "held" for orders already held (run 221,
   from the item 00 sweep; C++ built md5 a5d86d71 (dll-keep/r221, carries

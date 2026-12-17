@@ -446,12 +446,20 @@ local function watch()
         if c.reachable > c.free and not s.current and (s.queued or 0) <= 0 then
             s.queued = 1
             s.last = ('%d of the dead can be carried to a tomb and only %d tombs are free: digging another wing'):format(c.reachable, c.free)
-            repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
         end
         -- (Never delete manager orders from Lua: erasing 112 engraving orders
         -- from the list was followed by DF crashing on load. Surplus orders
         -- are left to wait; df-ai no longer queues duplicates.)
         save(s)
+        -- Start the wing loop only AFTER the save: scheduleEvery runs tick()
+        -- at once, and tick() reloads the site data. Scheduled before the
+        -- save, it read queued = 0, cancelled itself, and the wing stayed
+        -- "ordered" for good (Chantedink 267: 128 dead waiting, 4 game
+        -- months, no dig). Also restarts a loop that is missing for any
+        -- other reason while a wing is ordered or under way.
+        if (s.current or (s.queued or 0) > 0) and not repeatUtil.isScheduled(KEY) then
+            repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
+        end
     end)
     if not ok then dfhack.printerr('dfai-catacomb watch: ' .. tostring(err)) end
 end
