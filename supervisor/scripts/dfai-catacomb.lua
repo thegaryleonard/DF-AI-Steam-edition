@@ -324,6 +324,111 @@ function dedupe_tombs(fg)
     return #drop
 end
 
+-- Tombs held for the dead whose body can't be brought in. DF reserves a free
+-- tomb for a dwarf the moment he dies (wiki Tomb: "placed in a random
+-- available tomb") and keeps it reserved for good, so a body lost outside,
+-- under water, eaten or left on a cavern ledge locks that coffin forever
+-- (Chantedink 266, run 233: all 407 tombs assigned, 58 coffins empty - 38
+-- for dead whose body lay out of reach, 18 for dead with no remains left at
+-- all, 2 nobles' own - while 182 reachable dead lay unburied and new wings
+-- were dug for them). A tomb assigned to a dead (or vanished) unit, with an
+-- empty coffin and none of that unit's remains loose in the fort's walk group,
+-- is handed on after STUCK_DAYS of looking so (see below); living
+-- owners (nobles) are never touched. Remains in reach, forbidden or not, keep
+-- the tomb (df-ai's yearly unforbid may still free them).
+STUCK_DAYS = 3
+function stuck_tombs(fg)
+    local reach = {}
+    for _, i in ipairs(df.global.world.items.other.ANY_CORPSE) do
+        if i.unit_id ~= -1 and not i.flags.in_building and not i.flags.removed and not reach[i.unit_id] then
+            local x, y, z = dfhack.items.getPosition(i)
+            if x and fg and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == fg then reach[i.unit_id] = true end
+        end
+    end
+    local out = {}
+    for _, t in ipairs(df.global.world.buildings.other.ZONE_TOMB) do
+        local uid = t.assigned_unit_id
+        local u = uid ~= -1 and df.unit.find(uid)
+        if uid ~= -1 and (not u or dfhack.units.isDead(u)) and not reach[uid] then
+            local coffin, full = false, false
+            for _, b in ipairs(t.contained_buildings or {}) do
+                if b:getType() == df.building_type.Coffin then
+                    coffin = true
+                    for _, ci in ipairs(b.contained_items) do
+                        local ty = ci.item:getType()
+                        if ty == df.item_type.CORPSE or ty == df.item_type.CORPSEPIECE then full = true end
+                    end
+                end
+            end
+            if coffin and not full then out[#out + 1] = t end
+        end
+    end
+    return out
+end
+-- Releasing alone does nothing (run 233, live): DF handed all 56 freed tombs
+-- straight back to OTHER dead with no remains in reach, because it fills free
+-- tombs oldest death first (owners died 201-264; the 144 reachable unburied
+-- died 253-266). So a stuck tomb is handed, like the zone menu's assign, to
+-- the longest-dead fort dwarf whose own corpse lies loose, unforbidden and in
+-- reach and who has no tomb; with no such dwarf it is left alone (no churn).
+function burial_candidates(fg)
+    local owner = {}
+    for _, t in ipairs(df.global.world.buildings.other.ZONE_TOMB) do
+        if t.assigned_unit_id ~= -1 then owner[t.assigned_unit_id] = true end
+    end
+    local civ, out, seen = df.global.plotinfo.civ_id, {}, {}
+    for _, i in ipairs(df.global.world.items.other.CORPSE) do
+        local uid = i.unit_id
+        local f = i.flags
+        if uid ~= -1 and not seen[uid] and not owner[uid] and not (f.in_building or f.removed or f.forbid or f.dump or f.trader) then
+            local u = df.unit.find(uid)
+            if u and u.civ_id == civ and dfhack.units.isDwarf(u) and dfhack.units.isDead(u) then
+                local x, y, z = dfhack.items.getPosition(i)
+                if x and fg and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == fg then
+                    seen[uid] = true
+                    local hf = df.historical_figure.find(u.hist_figure_id)
+                    out[#out + 1] = {u = u, t = hf and (hf.died_year * 403200 + hf.died_seconds) or math.huge}
+                end
+            end
+        end
+    end
+    table.sort(out, function(a, b) if a.t ~= b.t then return a.t < b.t end return a.u.id < b.u.id end)
+    return out
+end
+function release_stuck_tombs(fg, s, dry)
+    if not fg then return 0, 0 end
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local seen, freed, n = {}, 0, 0
+    s.stuck = s.stuck or {}
+    local cands, ci = nil, 1
+    for _, t in ipairs(stuck_tombs(fg)) do
+        n = n + 1
+        local k = tostring(t.id)
+        local since = s.stuck[k]
+        if not since or since > now then since = now end
+        seen[k] = since
+        if not dry and now - since >= STUCK_DAYS * 1200 then
+            cands = cands or burial_candidates(fg)
+            local c = cands[ci]
+            if c then
+                ci = ci + 1
+                dfhack.buildings.setOwner(t, nil)
+                dfhack.buildings.setOwner(t, c.u)
+                if t.assigned_unit_id == c.u.id then freed = freed + 1 seen[k] = nil end
+            end
+        end
+    end
+    if not dry then
+        s.stuck = seen
+        if freed > 0 then
+            s.handed = (s.handed or 0) + freed
+            s.release_line = ('%d-%d: gave %d tomb%s held for dead out of reach to dead who can be carried in'):format(
+                df.global.cur_year, df.global.cur_year_tick, freed, freed == 1 and '' or 's')
+        end
+    end
+    return n, freed
+end
+
 -- every so often: a wing when the reachable dead outnumber the free tombs, and
 -- memorial slabs only where a body can't be buried (a ghost always gets one)
 local function watch()
@@ -334,6 +439,7 @@ local function watch()
             local c1 = dfhack.units.getCitizens(true)[1]
             local n = dedupe_tombs(c1 and dfhack.maps.getWalkableGroup(c1.pos))
             if n > 0 then s.deduped = (s.deduped or 0) + n end
+            release_stuck_tombs(c1 and dfhack.maps.getWalkableGroup(c1.pos), s)
         end
         local c = census()
         s.census = {unburied = c.unburied, reachable = c.reachable, free = c.free}
@@ -367,6 +473,7 @@ function status()
     return ('catacombs: %d tomb zones, %d unclaimed; %s%s%s'):format(#df.global.world.buildings.other.ZONE_TOMB, free,
         s.last or 'no new wings ordered', (s.queued or 0) > 0 and (' (%d more ordered)'):format(s.queued) or '',
         c and ('; the dead: %d unburied, %d of them can be carried in, %d tombs free'):format(c.unburied, c.reachable, c.free) or '')
+        .. (s.release_line and ('; last ' .. s.release_line .. (' (%d in all)'):format(s.handed or 0)) or '')
 end
 
 if dfhack_flags.module then return end
@@ -396,6 +503,20 @@ elseif cmd == 'dedupe' then
         _G.dfai_catacomb_dedupe = ok and ('removed ' .. tostring(n) .. ' duplicate tomb zones') or ('error: ' .. tostring(n))
     end)
     print('catacombs: removing duplicate tomb zones on the next tick')
+elseif cmd == 'tombs' then
+    -- dry run: tombs held for dead whose remains can't be brought in
+    local c1 = dfhack.units.getCitizens(true)[1]
+    local fg = c1 and dfhack.maps.getWalkableGroup(c1.pos)
+    local s = load()
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local n = 0
+    for _, t in ipairs(stuck_tombs(fg)) do
+        n = n + 1
+        local since = (s.stuck or {})[tostring(t.id)]
+        print(('  tomb %d for unit %d: empty, no remains in reach%s'):format(t.id, t.assigned_unit_id,
+            since and (' for %d ticks'):format(now - since) or ' (not seen yet)'))
+    end
+    print(('%d tomb(s) held for dead whose body can\'t be brought in (handed on after %d days); %d burial candidate(s) in reach; %d handed on so far'):format(n, STUCK_DAYS, #burial_candidates(fg), s.handed or 0))
 elseif cmd == 'resume' then
     local s = load()
     if s.current or (s.queued or 0) > 0 then repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick) end

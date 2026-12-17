@@ -48,6 +48,10 @@ for n in "${names[@]}"; do
   if grep -q "^$n start" "$INIT" 2>/dev/null; then
     out="$(cd "$DF" && timeout 20 "$RUN" "$n" start 2>&1 | tr -d '\r' | head -1)"
     echo "deploy: $n: installed, loop restarted ($out)"
+  elif grep -q "^$n resume" "$INIT" 2>/dev/null; then
+    # loops started by "resume" (dfai-catacomb...) kept running the OLD code
+    out="$(cd "$DF" && timeout 20 "$RUN" "$n" resume 2>&1 | tr -d '\r' | head -1)"
+    echo "deploy: $n: installed, loop resumed ($out)"
   else
     echo "deploy: $n: installed"
   fi

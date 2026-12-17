@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none open)
+
+### Answered
+
 - **Q23** Wild animals now come in angry ("agitated") all the time, and
   they won't stop on their own. The game keeps a "nature is upset" counter
   that goes up 100 for every tree cut (fishing adds a little), and on this
@@ -54,9 +58,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   have df-ai cut fewer surface trees in savage lands (wood from caverns and
   trade instead), (c) both, or (d) leave it, since angry animals are good
   stream fights? Meanwhile (d): nothing changes.
-  Answer:
-
-### Answered
+  Answer: leave it for now..
+  Run 233: left as it is: agitation-rebalance stays off and df-ai's tree
+  cutting is unchanged (FIX_PLAN 51 parked until you ask again).
 
 - **Q22** After the siege (257-01), 30 goblins, trolls and giant rats are
   still listed at the north map edge, but the game marks them as gone from

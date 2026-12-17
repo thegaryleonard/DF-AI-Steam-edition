@@ -862,6 +862,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Tombs locked by dead whose body can't be brought in (run 233, from
+  the Waiting "holiday slab crew" probe; system not doing its job; Lua
+  dfai-catacomb DEPLOYED 17:0x).** Chantedink 266: all 407 tomb zones
+  assigned, 58 coffins empty (38 owners' bodies out of reach, 18 with no
+  remains, 2 living nobles') while 144 fort dwarves' corpses lay loose,
+  unforbidden and in reach with no tomb; dfai-catacomb kept digging wings
+  and dfai-fort-health kept ordering coffins ("188 unburied") for them. DF
+  fills free tombs OLDEST DEATH FIRST and ignores reach: a first version
+  that only unassigned the 56 stuck tombs saw DF hand all 56 straight to
+  other out-of-reach dead (owners died 201-264, reachable dead 253-266).
+  Now: a tomb whose dead owner has no remains in the fort's walk group and
+  an empty coffin for 3 game days is assigned (setOwner, the zone menu's
+  assign) to the longest-dead fort dwarf with a free corpse in reach and
+  no tomb; none left = left alone. Live: 56 handed on at 266-357389, stuck
+  0, candidates 144 -> 88. Probe: `dfai-catacomb tombs`, coffins holding a
+  body (baseline 349 of 407 at 266-330k) should rise toward 405 now that
+  the Harvest Fest ended; and no repeat hand-on lines for the same tombs.
+  Also deploy.sh now restarts `resume` loops (it only restarted `start`
+  ones, so the first deploy left the old watch running).
+
 - **The tantrum guard benched a raging soldier and df-ai drafted him back
   three game days later, still raging (run 230, item 00 system conflict;
   C++ built md5 368e64f1 (dll-keep/r230), NOT swapped: window after
@@ -1343,6 +1363,12 @@ probe that shows it, and what "fixed" looks like.
   days): completions between the holiday's start and end lines (>1), and
   per seated civilian whether they hold a job at all (if not: check
   social_activities/party membership before anything else).
+  Run 233 (Harvest Fest 266, ~266-329k..357k): no verdict possible: 0
+  crew seats because 0 slab jobs were open (17 EngraveSlab held by
+  ghost-watch for want of blank slabs; the 26-slab order held by df-ai's
+  plain-stone hold with 8 plain boulders in reach - why it stayed held
+  not checked; dfai-build's stone storeroom 4 of 45 waits on digging). 2 coffins
+  completed inside the holiday. Wait for the next holiday with blank slabs.
 
 - **More miners while digging waits; no more tools put into hands (owner
   Q19, run 192, Lua DEPLOYED 14:4x).** Owner: "designate more miners. do
