@@ -68,6 +68,18 @@ probe that shows it, and what "fixed" looks like.
    assigned by hand on a test fort), the wiki's "too many dwarves in the
    area" (DF's radius unknown), and whether a dwarf takes it at once if the
    cage is moved adjacent orthogonally (cage is diagonal to the hatch).
+   Run 243 (269-187k..201k): Skunkstole's job WAS worked at ~269-06-13
+   (pitted, died at the bottom 269-183925; which change, if any, let it go
+   is unknown: nothing of ours touched it after run 242's revert). The
+   next prisoner (Gozru, blind cave bear, marked 06-18, job 9383900) shows
+   the same pattern from the start: the posting's
+   rough_number_of_applications goes 0 -> 2 -> 0 -> 3 -> 1 -> 0 -> 1 every
+   ~700 ticks for 11000+ ticks with no worker: dwarves DO apply, and DF
+   drops every application at its assignment step (so not "nobody
+   wants it" as run 242 read it). Next: find what DF checks when it
+   turns an applicant into the worker for PitLargeAnimal (the wiki's "too
+   many dwarves in the area" fits a reject-at-assignment shape). Side
+   find fixed: the eventual release called battle stations (Waiting).
 
 52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
    (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
@@ -948,6 +960,26 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A prisoner led to the pit called battle stations (run 243, item 00
+  system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
+  pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
+  logged "battle stations: every squad on the Ready routine ... while 1
+  invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
+  "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
+  BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
+  uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
+  the charge count all saw an invader. Fix C++ (military.cpp
+  AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
+  cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
+  population_military under_attack and c_invaders). Loose again the moment
+  the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
+  ~06:11, after last_swap 1797495065). Probe after the swap: the next
+  "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
+  9383900) is dropped with NO "battle stations ... 1 invaders approach"
+  and no "danger: N uniform piece(s)" line in the same game hour; the
+  run-243 sampler r243bear (in-game, read-only) also logs the bear's
+  refs/flags while it is led.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's

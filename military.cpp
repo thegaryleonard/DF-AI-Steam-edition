@@ -19,6 +19,9 @@ REQUIRE_GLOBAL(cur_year_tick);
 #include "df/creature_raw.h"
 #include "df/historical_entity.h"
 #include "df/job.h"
+#include "df/job_list_link.h"
+#include "df/general_ref.h"
+#include "modules/Job.h"
 #include "df/map_block.h"
 #include "df/squad.h"
 #include "df/squad_order_kill_listst.h"
@@ -469,6 +472,44 @@ bool AI::is_invader_mount_flier(df::unit *u)
     return !Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN);
 }
 
+// A caged prisoner on its way into the pit: DF lets it out of its cage and
+// a dwarf leads it to the hole (a PitLargeAnimal job with a worker). For that
+// walk it is an uncaged marauder like any other, and df-ai called battle
+// stations on it: "every squad on the Ready routine ... while 1 invaders
+// approach" for the goblin Skunkstole, then "shut in a pocket" once it fell
+// (Chantedink 269-06-13/14, ralph run 243): the whole army on Ready and its
+// outside gear forbidden for two days, kill orders possible on a leashed
+// prisoner. Not a danger while the job has a worker; if the job ends with it
+// loose, it counts again at once. Cached per game tick (callers loop over
+// every unit).
+bool AI::being_pitted(df::unit *u)
+{
+    static int64_t cached_at = -1;
+    static std::set<int32_t> led;
+    int64_t now = abs_tick();
+    if (now != cached_at)
+    {
+        cached_at = now;
+        led.clear();
+        for (auto l = world->jobs.list.next; l; l = l->next)
+        {
+            auto j = l->item;
+            if (!j || j->job_type != job_type::PitLargeAnimal)
+                continue;
+            auto w = Job::getWorker(j);
+            if (!w)
+                continue;
+            for (auto r : j->general_refs)
+            {
+                auto c = r ? r->getUnit() : nullptr;
+                if (c && c != w)
+                    led.insert(c->id);
+            }
+        }
+    }
+    return u && led.count(u->id);
+}
+
 // an invader or marauder that flies and that no squad can walk to or shoot
 // (a riderless mount circling above the yard)
 static bool invader_flier_out_of_reach(AI & ai, df::unit *u)
@@ -513,7 +554,7 @@ bool AI::tag_enemies(color_ostream & out)
                 // marksdwarves keep a flier they can't walk to: they shoot it
                 // a caged animal can't be killed: squads stood guard over the
                 // cage-trapped beasts by the execution pit for days (Topcloister)
-                if (t && (t->flags1.bits.caged || t->flags1.bits.chained))
+                if (t && (t->flags1.bits.caged || t->flags1.bits.chained || AI::being_pitted(t)))
                     return true;
                 // a werebeast citizen who turned back is a dwarf again: never keep a kill order on it
                 if (t && Units::isOwnCiv(t) && !own_were_transformed(t))
@@ -602,7 +643,7 @@ bool AI::tag_enemies(color_ostream & out)
         // kill orders every pass (Chantedink 257-01, ralph run 197)
         if (!Units::isDead(u) && !u->flags1.bits.inactive && Units::getPosition(u).isValid() &&
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
-            !unit_tile_hidden(u))
+            !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
             if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
             {

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Military: a caged prisoner being led to the execution pit no longer calls battle stations. While a dwarf walks it out of its cage it is an uncaged goblin like any other, and df-ai put every squad on Ready and forbade the soldiers' outside gear for two days over one leashed prisoner (Chantedink 269).
 - Rooms dug by the helper scripts: a new storeroom or hall no longer lands on ground another script has already picked and is still digging. The stone-storeroom builder and the catacomb builder chose the same patch of rock three times at Chantedink, and once laid a stone stockpile right over a new wing's coffins.
 - Catacombs: a new wing ordered because the tombs ran out is now actually dug. The order started its loop before saving itself, so the loop read "nothing ordered" and stopped at once; the wing waited until the next game reload (128 dead waited four game months at Chantedink).
 - Stocks: stone furniture and slab orders are no longer placed beyond the plain stone in reach. Each day a new "Make rock slab" order of 5-15 was placed and cut down to 1-3 in the same pass, so a dozen slab orders piled up.
