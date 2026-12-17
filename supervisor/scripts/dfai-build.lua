@@ -362,10 +362,19 @@ local function site_anchors(kind)
         local sa = soil_anchors(levels)
         for i = 1, math.min(#sa, 8) do list[#list + 1] = sa[i] end
     end
+    -- storerooms (the stone quarry above all) may go on any of the fort's
+    -- room levels: after 39 stone storerooms the 6 busiest levels had no
+    -- 5x9 site left and the quarry order waited 3+ game months with 16 stone
+    -- orders held (run 250). Levels far from the busiest one (deep outposts)
+    -- stay out: haulers would walk the stone up from there.
+    local cap = kind.soil and 16 or (kind.group == 'Storerooms' and 16 or 6)
+    local top = list[1] and list[1].z
     local out = {}
     for i, A in ipairs(list) do
-        if i > (kind.soil and 16 or 6) then break end
-        out[#out + 1] = {x = A.x, y = A.y, z = A.z}
+        if #out >= cap then break end
+        if i <= 6 or kind.soil or (top and math.abs(A.z - top) <= 12) then
+            out[#out + 1] = {x = A.x, y = A.y, z = A.z}
+        end
     end
     return out
 end

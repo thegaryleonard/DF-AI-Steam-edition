@@ -7,7 +7,7 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-53. **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
+53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
    system not doing its job; read-only so far).** Chantedink 268-347574:
    181 live foreign prisoners in cages, all loose on the ground, 178 of them
    in 6 general animal storerooms (58..64,28..46,168 and 70..76,36..54,172;
@@ -161,6 +161,14 @@ probe that shows it, and what "fixed" looks like.
    Side: Moldath Slingblocks (Thresher) died COLLISION 270-293535, body in
    a cavern lake at 28,20,69 (open space z70-77 above): a fall in the deep
    caverns, cause not traced.
+   Run 250 (271-101k): CLOSED. r244 acted at 271-01-23:1145 ("still holds
+   ... great pick 14 days after ... it goes to the pit with it" for the
+   troll miners), Tode marked the same tick and at the pit bottom by
+   02-01. 13 prisoners marked for pitting 271-01-09..04-01 (was ~1 a game
+   month, 3 a year before run 241); caged foreign prisoners alive 181 ->
+   155 (132 goblins, 14 trolls); queue 20,16 / 20,18 refilled with goblins.
+   Nothing blocks the queue now; reopen only if "marked ... for pitting"
+   stops for a game season with prisoners caged.
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -1021,6 +1029,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The stone quarry stalled: no site for a stone storeroom for 3+ game
+  months, 16 stone orders held (run 250, system not doing its job; Lua
+  dfai-build DEPLOYED 13:5x).** Chantedink 271-101k: `dfai-standing-orders
+  status` "0 plain stone boulder(s) free in reach ... 16 stone order(s)
+  waiting for stone; a dug room on order will bring stone"; its quarry
+  ordered stone storeroom #40 at game day 91046 (99 days before) and
+  `dfai-build` said "no site yet for a stone storeroom" every retry.
+  Plain stone boulders (r250ps): 0 free in the fort group, 79 built in,
+  25 in buildings, 12 at the pit bottom, a few in other groups. Cause:
+  site_anchors searched only the 6 zone levels with the most zones (168,
+  171, 173, 174, 166, 169), and 39 stone storerooms + 24 memorial halls
+  had filled them. Changed: storeroom kinds search up to 16 zone levels,
+  those within 12 z of the busiest (deep outposts at z77/z120 left out),
+  still one area per check. Live: retry timer cleared at 13:58 (queue
+  stone storeroom first). Probe: `dfai-build status` "digging a new stone
+  storeroom at level N" (N one of 170/167/172/165/175/176/164), then free
+  plain stone in reach > 0 and the 16 held orders released
+  ("released ... plain stone" in df-ai.log / standing-orders status).
+
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's
   stockpile links vs its own storerooms; C++ built md5 8ec3f804
@@ -1119,6 +1146,12 @@ probe that shows it, and what "fixed" looks like.
   Run 249: SWAPPED 12:35 (md5 98fcae7e). Before it, Vicesyrups (marked
   10-03) went down (dead at the bottom 11-09) with no alarm line. Probe: the
   next drop (Sinjackals, marked 271-01-09) with no battle stations line.
+  Run 250: VERIFIED on the r249 dll. Drops landed 271-02-01 (Royalghouls,
+  Tode), 03-03, 03-07, 03-17, 03-24, 03-25 ("shut in a pocket" / died
+  colliding at the bottom): the only battle stations line in 271 is
+  03-05:0970 "1 invaders approach", two kobold thieves struck down at
+  03-05:1052 and 03-06 (a real danger), stand-down 03-07. Move to Done at
+  the next tidy.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
