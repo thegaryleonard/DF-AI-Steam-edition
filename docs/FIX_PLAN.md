@@ -862,6 +862,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Mason orders re-placed every game day and trimmed the same pass (run
+  236, item 00 system conflict: Stocks::queue_need vs hold_input_orders'
+  plain-stone trim; C++ built md5 80c9db0d (dll-keep/r236, carries the
+  r235 crossbow fix too), NOT swapped; window after ~00:07).** Chantedink
+  267-07-06..22 (df-ai.log last 6000 lines): "add_manager_order(15) Make
+  rock slab" then "trimmed ... #15356 15 -> 2", next day 13 -> 3, 10 ->
+  1, 9 -> 1, 9 -> 2, 6 -> 2, 5 -> 2 (a new order id each time), plus 143
+  "released" / 129 "held" plain-stone lines since 266-04. Live: 12
+  one-time slab orders open (1-3 left each, oldest #15326 from 267-03-28),
+  9 ConstructSlab jobs posted on 9 mason's shops, 0 worked (the 34
+  civilians are busy; the 33 idle MASON holders are soldiers training);
+  26 plain-stone one-time orders owe 37 vs 27 free plain boulders in the
+  fort group. Cause: run 207's input_owed clamp only covers placers with
+  an `input` list; mason orders (mat 0/-1) take plain stone with no input
+  entry, so queue_need sized them by need alone. Changed: queue_need clamps
+  plain-stone mason orders to `plain_stone_budget()` (free plain boulders
+  in the fort group minus every open plain-stone order's amount_left),
+  logging "not enough plain stone in reach". Dry run r236z: budget -10 =
+  no new order until stone comes in or orders finish. Probe after the
+  swap (from the second game day): new "Make rock slab (order #" ids and
+  "trimmed ... plain stone" lines per game day (was ~1 each a day), count
+  of open one-time ConstructSlab orders (12, should not grow).
+
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
   uniform assignment; C++ built md5 e1f2de13 (dll-keep/r235), NOT

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Stocks: stone furniture and slab orders are no longer placed beyond the plain stone in reach. Each day a new "Make rock slab" order of 5-15 was placed and cut down to 1-3 in the same pass, so a dozen slab orders piled up.
 - Army: a weapon in the hands of a dwarf gone insane (melancholy, raving, berserk) is no longer dropped from a soldier's uniform every few moments; the game kept handing the same weapon straight back (one crossbow was dropped 111 times in 25 game days).
 - Catacombs: a tomb the game reserved for a dead dwarf whose body can never be brought in (lost outside, under water, eaten) is given, after 3 game days, to the longest-dead dwarf whose body lies in reach with no tomb. The game fills free tombs oldest death first and never checks the body can be fetched, so 56 of 407 coffins at Chantedink sat empty while 144 reachable dead went unburied. `dfai-catacomb tombs` lists them (dry run). deploy.sh now also restarts loops started with `resume`.
 

@@ -761,11 +761,11 @@ static bool forge_order(df::manager_order *mo)
 // order (#13715, 8 left) and others posted jobs that cancelled "Make rock
 // slab: Needs non-economic hard stone boulders" 98 times in 20000 gamelog
 // lines (the owner's keep-10 Daily orders are gated and stay inactive).
-static bool plain_stone_order(df::manager_order *mo)
+bool Stocks::plain_stone_job(df::job_type job, int16_t mat_type, int32_t mat_index)
 {
-    if (mo->mat_type != 0 || mo->mat_index != -1)
+    if (mat_type != 0 || mat_index != -1)
         return false;
-    switch (mo->job_type)
+    switch (job)
     {
     case job_type::ConstructSlab:
     case job_type::ConstructCoffin:
@@ -793,6 +793,11 @@ static bool plain_stone_order(df::manager_order *mo)
     default:
         return false;
     }
+}
+
+static bool plain_stone_order(df::manager_order *mo)
+{
+    return Stocks::plain_stone_job(mo->job_type, mo->mat_type, mo->mat_index);
 }
 
 static bool plain_stone_boulder(df::item *i)
@@ -872,6 +877,40 @@ int32_t Stocks::input_owed(stock_item::item what)
         return owed;
     }
     return 0;
+}
+
+// Plain stone a NEW mason order may still take: free plain boulders in the
+// fort's walk group, less what every open plain-stone order owes (one-time
+// orders held or not, active repeating ones). hold_input_orders trims a
+// one-time order to the free boulders left after the orders ahead of it,
+// but queue_need placed its orders with no look at stone, so the slab need
+// came back as a fresh order every game day and was trimmed the same pass
+// (Chantedink 267-07: orders of 15, 13, 10, 9, 9, 6, 5 slabs each cut to
+// 1-3, 12 one-time slab orders open, ~4 held/released/trimmed lines a day).
+// Counting the same way as the trim (free only, fort group, all owed
+// subtracted) keeps a new order inside what the trim allows.
+int32_t Stocks::plain_stone_budget()
+{
+    uint16_t fg = ai.plan.fort_group();
+    int32_t free_c = 0;
+    for (auto i : world->items.other[items_other_id::BOULDER])
+    {
+        if (!plain_stone_boulder(i) || !is_item_free(i))
+            continue;
+        if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+            continue;
+        free_c++;
+    }
+    int32_t owed = 0;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->amount_left <= 0 || !plain_stone_order(mo))
+            continue;
+        if (mo->frequency != workquota_frequency_type::OneTime && !mo->status.bits.active)
+            continue;
+        owed += mo->amount_left;
+    }
+    return free_c - owed;
 }
 
 void Stocks::hold_input_orders(color_ostream & out)

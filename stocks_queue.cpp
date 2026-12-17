@@ -1089,6 +1089,20 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
 
     amount = i_amount;
 
+    // mason orders on plain stone: no more than the stone not already owed
+    // (plain_stone_budget), so hold_input_orders never has to trim a fresh
+    // order the pass it is placed
+    if (amount > 0 && plain_stone_job(tmpl.job_type, tmpl.mat_type, tmpl.mat_index))
+    {
+        int32_t queued = count_manager_orders(out, tmpl);
+        int32_t budget = plain_stone_budget();
+        if (amount - queued > budget)
+        {
+            reason << "not enough plain stone in reach (" << budget << " left after open orders)\n";
+            amount = queued + std::max(int32_t(0), budget);
+        }
+    }
+
     add_manager_order(out, tmpl, amount, reason);
 }
 
