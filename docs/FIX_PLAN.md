@@ -7,6 +7,45 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+53. **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
+   system not doing its job; read-only so far).** Chantedink 268-347574:
+   181 live foreign prisoners in cages, all loose on the ground, 178 of them
+   in 6 general animal storerooms (58..64,28..46,168 and 70..76,36..54,172;
+   ~260 cages there with the empties); 147 cage traps, all re-loaded (so
+   the traps still work). df-ai pits only a cage standing within 1 tile of
+   the pit (update_caged, population_justice.cpp: on_ground cage,
+   spiral_search radius 1 of the pitcage room 19,17,169), i.e. the 3-tile
+   "pitting queue" pile 13061 (20,16..18,169, animals, no empty cages,
+   take-from links to the 6 storerooms). df-ai.log "marked ... for
+   pitting": 2-6 a year (258-268), "waiting ... to be stripped" lines
+   with 1-10 items left per prisoner for months. Live: the queue's 3 tiles
+   hold (a) a TAME DINGO of our civ (unit 21496, caught wild and trained by
+   update_pets, never released: own-civ caged units only go to a
+   releasecage room, and this fort has none), (b) a troll miner (21821)
+   whose copper great pick (item 1592005, mode Weapon) is dump-flagged but
+   gets no DumpItem job (sampler r241samp: 0 jobs for it; other prisoners'
+   items do get one, one at a time), (c) Skunkstole (24113), stripped,
+   assigned to pit zone 13457 on 268-07-07; its PitLargeAnimal job
+   9289469 has had no worker for 4 game months (0 "cancels Pit" in 57k
+   gamelog lines; 155 citizens have HAUL_ANIMALS, 18 idle; 0 citizens
+   near the pit). So 2 of 3 queue tiles are blocked for good and the third
+   waits on a job nobody takes. Wiki Zone#Pit/Pond (v53): a caged creature
+   is RELEASED at the cage and led to the pit; Mass pitting: every cage
+   adjacent to a hole, forbidden hatches, one pit zone over all holes,
+   "too many dwarves in the area" and "any creature set to be pitted
+   that is inaccessible" stop all pitting. Note: caged units' `pos` is
+   stale (Skunkstole reads 24,38,175, the trap tile; the cage is at
+   20,18,169). Next: (1) why job 9289469 is never taken: compare with
+   DF's own pit job from the zone menu on a test fort (the stale unit
+   tiles 24,38,175 / 19,28,175 are cage traps in the fort's walk group,
+   so "unreachable via stale pos" is unlikely),
+   (2) generic: queue cages that hold nothing pittable (own-civ tame
+   animal: assign it to a pen, the game releases it; a prisoner whose
+   dump-marked item got no job for N days) must not hold a queue tile,
+   (3) a bigger queue (mass-pitting layout: every pile tile next to a
+   hatch) for forts with sieges. Probe: "marked ... for pitting" lines
+   per game month, caged foreign count falling, PitLargeAnimal job worked.
+
 52. **Goblin siege 267-11-15: 68 own dead (63 outside) for ~28 goblins
    (run 238, fort harm; owner's call RALPH Q24).** Chantedink 180 -> 117
    citizens. df-ai.log: 11-15:0535 alert + battle stations (6 of 18 squads
@@ -886,27 +925,6 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
-
-- **Two site finders took the same ground: a dfai-build stone storeroom
-  laid its stone pile over a new catacomb wing (run 240, item 00 system
-  conflict, dfai-build vs dfai-catacomb; Lua dfai-plan/dfai-build/
-  dfai-catacomb DEPLOYED 01:4x).** Chantedink 268-236k: the watch-ordered
-  wing 77..81,76..84,171 held 18 coffins AND stockpile 23681 (stone, the
-  whole box) = dfai-build built #67 "stockpile-s" on the identical box.
-  Audit of site data: 3 overlaps in this fort (memorial #15 on wing
-  24,67,168; memorial #48 on wing 63,61,171; #67). Cause: both scripts pick
-  an all-rock 5x9 block behind a corridor doorway and check only df-ai's
-  plan and zones; a picked site stays rock until the miners reach it, so
-  the other script sees it as free for the whole dig. Changed: dfai-plan
-  `claimed_at(box, z, me)` = the other script's `current` box/door/tunnel
-  overlaps the box + its wall ring, or a tile there is marked for digging;
-  both fits() refuse such sites. Live: claimed_at from dfai-build's side
-  on the wing returns "dfai-catacomb room at 77,76,171", `dfai-catacomb
-  find` still finds a site (39,7..43,15,173, 0.79 s); the stone pile over
-  the coffins was removed (one-off, game tick). Old memorial overlaps left
-  as they are. Probe: at the next time both have a site in flight, their
-  boxes (site data current) never overlap; re-run r240o.lua (overlaps of
-  dfai-build built vs catacomb wings) and expect still 3.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
@@ -2858,6 +2876,32 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **VERIFIED run 241: Two site finders took the same ground: a dfai-build stone storeroom
+  laid its stone pile over a new catacomb wing (run 240, item 00 system
+  conflict, dfai-build vs dfai-catacomb; Lua dfai-plan/dfai-build/
+  dfai-catacomb DEPLOYED 01:4x).** Chantedink 268-236k: the watch-ordered
+  wing 77..81,76..84,171 held 18 coffins AND stockpile 23681 (stone, the
+  whole box) = dfai-build built #67 "stockpile-s" on the identical box.
+  Audit of site data: 3 overlaps in this fort (memorial #15 on wing
+  24,67,168; memorial #48 on wing 63,61,171; #67). Cause: both scripts pick
+  an all-rock 5x9 block behind a corridor doorway and check only df-ai's
+  plan and zones; a picked site stays rock until the miners reach it, so
+  the other script sees it as free for the whole dig. Changed: dfai-plan
+  `claimed_at(box, z, me)` = the other script's `current` box/door/tunnel
+  overlaps the box + its wall ring, or a tile there is marked for digging;
+  both fits() refuse such sites. Live: claimed_at from dfai-build's side
+  on the wing returns "dfai-catacomb room at 77,76,171", `dfai-catacomb
+  find` still finds a site (39,7..43,15,173, 0.79 s); the stone pile over
+  the coffins was removed (one-off, game tick). Old memorial overlaps left
+  as they are. Probe: at the next time both have a site in flight, their
+  boxes (site data current) never overlap; re-run r240o.lua (overlaps of
+  dfai-build built vs catacomb wings) and expect still 3.
+  Run 241 (268-347574): both in flight at once, on separate ground:
+  dfai-build #68 stockpile-s 90,33..94,41 z171 (picked after the fix) and
+  the catacomb wing 36,1..44,5 z173; r241c.lua overlaps of built rooms +
+  current vs wings still 3 (the old ones), 0 new. Not shown: claimed_at
+  actually refusing a site (no log line for a refusal).
 
 - **VERIFIED run 240: A new catacomb wing ordered by the watch was never dug (run 237,
   system not doing its job; Lua dfai-catacomb DEPLOYED 21:4x).**
