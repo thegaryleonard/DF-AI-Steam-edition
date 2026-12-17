@@ -151,6 +151,16 @@ probe that shows it, and what "fixed" looks like.
    "enraged and taken off duty" mid-fight): owner's Q24 (a) stance, no
    system fight found (24 "invader still far off" cancels, one per
    squad/thief).
+   Run 249: r244+r245 SWAPPED 12:35. First pass 271-01-09: the tame Coati
+   "assigned to pasture zone 12861 so the game lets it out" (r245 acts); the
+   10 troll miners still "1 items remain": the 14-game-day give-up counts
+   from the load (in memory), so the "still holds ... goes to the pit with
+   it" line is due ~271-01-23. Sinjackals (goblin pikeman) marked the same
+   pass. Side: 169 StoreSquadEquipmentItem jobs, all AMMO, 0 workers (the
+   run-102 bolt store deadlock; dfai-ammo-unlock running, watching 153).
+   Side: Moldath Slingblocks (Thresher) died COLLISION 270-293535, body in
+   a cavern lake at 28,20,69 (open space z70-77 above): a fall in the deep
+   caverns, cause not traced.
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -666,6 +676,11 @@ probe that shows it, and what "fixed" looks like.
    the code logs "held" again for an already-held order whenever the map's
    boulder total moves, so the daily lines can't tell new holds from
    re-stamps (log fixed, Waiting). No new conflict.
+   Run 249 sweep (df-ai.log last 15000 lines = 267-11..271-01; gamelog last
+   4 MB): "for dumping" 430 = prisoner stripping after the 267-11 siege
+   (one burst), plain-stone hold/release ~0.1 a day, "Dump item: Drop-off
+   inaccessible" 307 of which ~270 in the 270-08 raid's alert window
+   (item 12 shape). No new conflict.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
    ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
    the bridge gate (done as built, keep), (2) then conflict hunting (item
@@ -1035,6 +1050,15 @@ probe that shows it, and what "fixed" looks like.
   stills / taverns still stocked (drink on the tavern piles, meals count),
   pitting queue refilled from the cage storerooms. After the swap: the log
   line appears once with 0 left to remove (the hand write took them).
+  Run 249: SWAPPED 12:35 (md5 98fcae7e, dll-keep/r249, carries r244/r245/
+  r247). First pass 271-01-09: "[STOCKS] removed 64 link(s) between plain
+  storage piles" (not 0: the old plugin re-linked storerooms it finished
+  after the hand write). VERIFIED: post-swap store jobs by source (r249x,
+  271-17549): 2 of ~240 along a link (was 567 of 583), the rest from loose
+  items (raw totals jump after any load: StoreItemInBarrel 44-64,
+  StoreItemInStockpile 120-140). Tavern booze piles 271-14829: 13 drink
+  barrels, 287 drinks on the tiles (+54 empties). Move to Done at the next
+  tidy.
 
 - **A prisoner led to the pit called battle stations (run 243, item 00
   system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
@@ -1092,6 +1116,9 @@ probe that shows it, and what "fixed" looks like.
   the 08-23 real raid: the fall-moment alarm is a timing race, not every
   drop. r247 projectile fix still waits for the swap (now in md5 8ec3f804,
   dll-keep/r248).
+  Run 249: SWAPPED 12:35 (md5 98fcae7e). Before it, Vicesyrups (marked
+  10-03) went down (dead at the bottom 11-09) with no alarm line. Probe: the
+  next drop (Sinjackals, marked 271-01-09) with no battle stations line.
 
 - **One crossbow dropped from a uniform 111 times in 25 game days: an
   insane dwarf held it (run 235, item 00 system conflict, df-ai vs DF's
