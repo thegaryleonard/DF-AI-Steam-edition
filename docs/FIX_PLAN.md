@@ -7,6 +7,34 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+55. **A crossbow squad stays at 0 bolts: DF never re-assigns ammo after
+   dfai-ammo-unlock freed its stacks (run 260, system not doing its job;
+   read-only so far).** Chantedink 273-221k..230k (probes r260a/b/p/u/w,
+   r258q): squad 44 (9 members, all with a crossbow Strapped and a quiver,
+   in uniform months 4-9) has 2 of 700 wanted bolts assigned (1 forbidden
+   metal stack, 1 loose wood) and 0 in quivers. dfai-ammo-unlock freed its
+   39 store-job stacks at 273-154289; in the ~75000 ticks since DF assigned
+   nothing back. Supply is not the limit: 5989 usable stacks (118334 bolts)
+   in plotinfo.equipment.items_unassigned[AMMO] (bone 29k and wood 69k in
+   bins, metal ~6k). Other squads did refill after their unlocks (sq35 63
+   freed 131584 -> 78 assigned now; sq38 37 -> 79; sq50 35 -> only 7).
+   RULED OUT live: update flags (every squad's ammo.update already 64 =
+   ammo bit, never cleared; set plotinfo.equipment.update.ammo, DF cleared
+   it within ~2000 ticks, no assignment), a menu-like nudge (all 3 ammo
+   line amounts +10 with both flags, ~2000 ticks, nothing; reverted to
+   300/200/200), weapons/quivers (all 9 armed). Uniform-mode transition as
+   the trigger: inconsistent across squads (sq41 refilled with no
+   transition). Side find: 23 orphan ids in items_assigned[AMMO] on no
+   squad (the unlock erases squad lists but not plotinfo's
+   items_assigned/unassigned; arm_soldiers moves weapons between them, the
+   unlock should do the same for ammo). Also sq38: 79 assigned stacks but
+   2/9 quivers filled, its stacks scattered (21 loose, 15 in bins, 7 on
+   beds, doors, a windmill): pickup lag or another block. Wiki Ammunition/
+   Crossbowman bug 0012008 (no bolts at squad creation) does not fit (sq44
+   had 39). Next: watch sq44 at its month-10 change (tick 336000); compare
+   ammo_items/ammo_units pairing for a squad that refilled; try the
+   plotinfo-list fix in the unlock. Fixed looks like: sq44 >= 7/9 quivers.
+
 54. **DFHack 53.18-r1 is out (2026-12-17) for DF 53.18 (run 252 daily
    sweep).** Our three plugins are built for 53.17-r2rc1 and will not load
    on DF 53.18; dfai_portrait and dfai_missions also need the new build's
@@ -1096,6 +1124,12 @@ probe that shows it, and what "fixed" looks like.
   labors parked) during the check. Waiting: store jobs near 0 and
   in-uniform quivers >= 80% after the holiday; then dfai-ammo-unlock
   finds nothing for a game season before retiring it.
+  Run 260 (273-221k, holiday over): STORE JOBS VERIFIED: 0 assigned stacks
+  in store jobs on all 6 crossbow squads (was 196/221), eqrooms 0, unlock
+  "0 idle store jobs watched". Quivers NOT at 80%: in-uniform 19 of 39
+  (sq41 8/8, sq47 6/6, sq50 3/7, sq38 2/9, sq44 0/9). That part is a
+  different cause (DF not re-assigning ammo after the unlock): new Open 55.
+  Keep dfai-ammo-unlock running until 55 is understood.
 
 - **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
   starved (run 256, item 00 system conflict: df-ai's stockpile_containers
@@ -1170,6 +1204,12 @@ probe that shows it, and what "fixed" looks like.
   emotion takes the recall date, so the date can't tell a new abandonment.
   Probe instead: a temple agreement accepted after the swap (none) and the
   reject line at the next temple petition.
+  Run 260 (273-221k): VERIFIED. The reject line fired 4 times (273-05-19,
+  07-09, 07-12, 07-19: Russet Denomination x3, Fair Fellowship x1); 0
+  "accepting petition to construct a temple" since 270-03-07. Side note:
+  the same religion re-petitions every few game days once rejected; if a
+  Rejected*Petition emotion count ever climbs, revisit (tie the religion).
+  -> Done.
 
 - **A build order pinned to one spot waited forever: a hospital ordered
   beside a surface brook in year 168 still "on order" in 271 (run 252,
