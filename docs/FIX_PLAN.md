@@ -1073,6 +1073,13 @@ probe that shows it, and what "fixed" looks like.
   religion like guilds (new entity_site_link with ab_profile {temple,
   place_of_worship}) so DF counts the temple; DF would then likely ask a
   tier-2 complex we reject anyway.
+  Run 254 (19:00-19:04): SWAPPED. Laptop dll md5 d7f8e2d2 = build,
+  Planning complete still 8, game back at 272-88558 unpaused, no new
+  crashlog. 0 petitions pending now, so the reject line waits for the
+  next temple petition. Emotions: 37 AbandonedTemplePetition (1 dated
+  after 272-88000, with no petition outstanding: likely a recalled
+  memory, not a new abandonment; recheck the count stays 37-ish and that
+  no new "accepting petition to construct a temple" line appears).
 
 - **A build order pinned to one spot waited forever: a hospital ordered
   beside a surface brook in year 168 still "on order" in 271 (run 252,
