@@ -1,6 +1,6 @@
 -- dfai-foreign-office: the fort's messengers make contact and keep trade sweet.
 --
---   dfai-foreign-office start|stop|status|now|list
+--   dfai-foreign-office start|stop|status|now|list|dry
 --
 -- Once a game month (and on fort load) it looks for a free messenger and
 -- sends ONE diplomatic mission through the dfai_missions plugin (no screens,
@@ -94,13 +94,43 @@ local function read_reports(s)
     while #s.log > 20 do table.remove(s.log, 1) end
 end
 
+-- The plugin sends an envoy to whoever GOVERNS the target site (DF's own
+-- rule, mirrored from dfai_missions.cpp site_government + civ_of): the first
+-- residence entity link of type 0 with start -1, walked up its parent links
+-- to a civilization. A civ's site_links also list sites it has lost or never
+-- ran (no such link: the plugin refuses; or another civ governs it, e.g.
+-- goblins holding an elf town: the envoy would meet the wrong people), so
+-- only sites this civ really governs count.
+local function site_civ(site)
+    local g
+    for _, l in ipairs(site.entity_links) do
+        if l.flags.residence and l.type == 0 and l.start_hr == -1 then
+            g = df.historical_entity.find(l.entity_id)
+            break
+        end
+    end
+    local e = g
+    for _ = 1, 8 do
+        if not e or e.type == df.historical_entity_type.Civilization then return e end
+        local up
+        for _, l in ipairs(e.entity_links) do
+            if l.type == 0 then up = df.historical_entity.find(l.target) if up then break end end
+        end
+        if not up then return e end
+        e = up
+    end
+    return e
+end
+
 local function nearest_site(e, me, bad)
     local best, bd
     for _, l in ipairs(e.site_links) do
         local site = df.world_site.find(l.target)
         -- skip sites where an envoy found nobody to talk to (within 3 years)
         local b = site and bad[name_of(site)]
-        if site and (l.flags.residence or l.flags.capital) and not (b and df.global.cur_year - b < 3) then
+        local gov = site and site_civ(site)
+        if site and (l.flags.residence or l.flags.capital) and not (b and df.global.cur_year - b < 3)
+                and gov and gov.id == e.id then
             local d = math.abs(site.pos.x - me.pos.x) + math.abs(site.pos.y - me.pos.y)
             if not bd or d < bd then best, bd = site, d end
         end
@@ -120,7 +150,7 @@ local function free_messenger()
     end
 end
 
-function step(force)
+function step(dry)
     local p = plugin()
     if not p then return 'dfai_missions not ready' end
     local s = load_state()
@@ -169,11 +199,24 @@ function step(force)
         end
     end
     table.sort(choices, function(a, b) return a.dist < b.dist end)
-    local c = choices[1]
-    if not c then save_state(s) return 'nothing to do' end
-
-    local id = p.messenger(c.site.id, epp.id, tostring(c.topic))
-    if not id or id < 0 then save_state(s) return 'mission refused for ' .. name_of(c.e) end
+    if not choices[1] then save_state(s) return 'nothing to do' end
+    if dry then
+        local out = {}
+        for _, ch in ipairs(choices) do
+            table.insert(out, ('%s at %s (%s)'):format(name_of(ch.e), name_of(ch.site),
+                ch.topic == TOPIC_OPEN and 'open' or 'improve'))
+        end
+        return 'would try in order: ' .. table.concat(out, '; ')
+    end
+    -- a refused choice must not block the rest for good: try the next one
+    local c, id
+    local refused = {}
+    for _, ch in ipairs(choices) do
+        id = p.messenger(ch.site.id, epp.id, tostring(ch.topic))
+        if id and id >= 0 then c = ch break end
+        table.insert(refused, name_of(ch.e))
+    end
+    if not c then save_state(s) return 'mission refused for ' .. table.concat(refused, ', ') end
     s.sent[tostring(c.e.id)] = {year = year, topic = c.topic, ac = id}
     local what = (c.topic == TOPIC_OPEN and 'open trade with ' or 'improve trade with ') .. name_of(c.e)
     table.insert(s.log, {year = year, text = ('%s set out for %s to %s.'):format(
@@ -199,6 +242,9 @@ elseif cmd == 'stop' then
 elseif cmd == 'now' then
     tick()
     print('foreign office: ' .. tostring(_G.dfai_foreign_last))
+elseif cmd == 'dry' then -- read-only: the choices step() would try, nothing sent
+    local ok, res = pcall(step, true)
+    print('foreign office (dry): ' .. tostring(res))
 elseif cmd == 'list' then
     local s = load_state()
     print('contacts:') for k, v in pairs(s.contact) do local e = df.historical_entity.find(tonumber(k)) print('  ' .. (e and name_of(e) or k), v) end

@@ -1,5 +1,7 @@
 # Unreleased
 
+- The foreign office now sends messengers only to towns their civilization actually governs. It picked the nearest town a civilization listed, but the game sends the envoy to whoever runs that town: Chantedink's nearest human capital has no government left, so every monthly attempt was refused and no messenger ever left, and the next choice, an elven town held by goblins at war with us, would have sent the envoy to the goblins. A refused choice now falls through to the next one, and `dfai-foreign-office dry` lists the choices without sending anyone.
+
 - The stream game now runs Dwarf Fortress 53.18 with DFHack 53.18-r1; local build and swap scripts and the CI default build against 53.18-r1.
 
 - Ready for Dwarf Fortress 53.18 / DFHack 53.18-r1: the portrait and messenger helpers know the new game's addresses, df-ai keeps the full walk-group numbers DFHack reports since 53.17-r2 (it cut them to 16 bits, which would have made everything look unreachable on a map with more than 65535 separate areas), and swap-plugin.sh can install the changed game files from a zip (DF_DELTA) so Steam never has to run on the game PC.

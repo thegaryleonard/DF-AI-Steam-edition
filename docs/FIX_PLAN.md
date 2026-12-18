@@ -54,6 +54,14 @@ probe that shows it, and what "fixed" looks like.
    and the next real messenger send. README/install.ps1 player text still
    says 53.17 (matches the last release); change it with the next release.
    This PC's fallback copy is still 53.17 (update when convenient).
+   Run 270 (275-361k): SOAK VERIFIED: same DF pid 29936 since the swap
+   (~85 real min), no new crashlog (newest 2026-12-13), clock moving,
+   Planning complete 8, Herald/feed/Desk 200. Messenger part: the foreign
+   office said "mission refused for The Cradled Empires" with missions
+   status ok; the refusal is at the plugin's target-civ check, BEFORE any
+   DF function call, so not the 53.18 addresses. Cause was our script (see
+   Waiting "Messengers aimed at sites their civ doesn't govern").
+   CLOSED (move to Done at the next tidy).
 
 53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
    system not doing its job; read-only so far).** Chantedink 268-347574:
@@ -1108,6 +1116,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Messengers aimed at sites their civ doesn't govern: the foreign
+  office was refused every game month, and its fallback would have sent
+  an envoy to goblins at war (run 270, system not doing its job; Lua
+  DEPLOYED md5 b3519b58).** dfai-foreign-office's nearest_site took any
+  residence/capital site from the CIV's site_links, but dfai_missions
+  sends the envoy to whoever GOVERNS the site (site_government: first
+  residence entity link of type 0, start -1, walked up to a civ) and
+  refuses when there is none. Chantedink 275 (probes r270n/q): The
+  Cradled Empires' only listed capital Loverstrengths has no residence
+  government (refused, -1, monthly); the elves' only site Tressclinched is
+  governed by goblin site government 67 of civ 19 (at war with us), so had
+  the humans been skipped the "open trade with the elves" envoy would
+  have met the goblins (owner rule: no messengers near hostiles before
+  200). site_links/contact/sent/log were all empty: no messenger has ever
+  left this fort. Changed: a site counts only if its governing civ IS the
+  civ we write to (site_civ mirrors the plugin); a refused choice falls
+  through to the next; new read-only `dfai-foreign-office dry` lists the
+  choices. Live after deploy: status "nothing to do" (no peaceful
+  trading civ governs any site in this small world), 0 refusals. Probe:
+  `dfai-foreign-office status` never "mission refused"; at the next fort
+  or world with a peaceful governed site, a "sent: open trade with" line
+  and the messenger's return report in `list`.
+
 - **Every farm plot fallow in every season since ~274-07: all underground
   seeds sat in a Dyer's workshop that could hand items only to one full
   cloth pile (run 267, system not doing its job; cause = OUR OWN run-166
@@ -1133,6 +1164,10 @@ probe that shows it, and what "fixed" looks like.
   Food is not short (13402 meals, 16390 plump helmets, 7172 drinks).
   Run 268 (275-168k): "no free seeds" lines per game month 76 (275-01) ->
   11 (05) -> 10 (06): falling, not gone; re-probe bags and `ai report`.
+  Run 270: per month 07 10, 08 26, 09 103 (the 53.18 swap reload: every
+  plot logs once after a load), 10 18, 11 10. Steady ~10-20 a month, not
+  0: next run re-probe which crops/plots and whether seeds of THOSE crops
+  exist (scripts/seed-check.lua) before keeping this Waiting.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
