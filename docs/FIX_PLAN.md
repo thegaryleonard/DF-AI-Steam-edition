@@ -1065,6 +1065,11 @@ probe that shows it, and what "fixed" looks like.
   the dropped line / status, queue without `hospital@`; then
   hospital-water orders beside another lasting water point only when it
   needs one (served 0 or wounded > beds; now 1 wounded, 9 beds by water).
+  Run 252 later (271-~320k): DROPPED as built: queue now `memorial |
+  stockpile-s`, no `hospital@`; hospital-water ordered nothing new (it
+  doesn't need one now). The print line did not show in stderr.log (timer
+  prints go to the console only); judge by the queue/status. Left: check
+  next run that no pinned order is re-ordered and dropped in a loop.
 
 - **The stone quarry stalled: no site for a stone storeroom for 3+ game
   months, 16 stone orders held (run 250, system not doing its job; Lua
