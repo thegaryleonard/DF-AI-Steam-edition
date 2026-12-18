@@ -865,15 +865,15 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
     }
 
     // the walkable area the fort lives in
-    uint16_t fort_group = 0;
+    uint32_t fort_group = 0;
     {
-        std::map<uint16_t, int32_t> counts;
+        std::map<uint32_t, int32_t> counts;
         int32_t seen = 0, best = 0;
         for (auto u : world->units.active)
         {
             if (!Units::isCitizen(u) || Units::isDead(u))
                 continue;
-            uint16_t g = Maps::getWalkableGroup(Units::getPosition(u));
+            uint32_t g = Maps::getWalkableGroup(Units::getPosition(u));
             if (g && ++counts[g] > best)
                 best = counts[g], fort_group = g;
             if (++seen >= 40)

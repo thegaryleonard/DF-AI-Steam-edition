@@ -103,15 +103,15 @@ void Camera::update(color_ostream &)
     // from it is a captive (the execution pit's pen), not a fight. The camera
     // sat on pit prisoners for ages: raiders keep their marauder flag in the
     // pen, and they brawl with each other down there.
-    uint16_t fort_group = 0;
+    uint32_t fort_group = 0;
     {
-        std::map<uint16_t, int32_t> counts;
+        std::map<uint32_t, int32_t> counts;
         int32_t seen = 0, best = 0;
         for (auto c : world->units.active)
         {
             if (!Units::isCitizen(c) || Units::isDead(c))
                 continue;
-            uint16_t g = Maps::getWalkableGroup(Units::getPosition(c));
+            uint32_t g = Maps::getWalkableGroup(Units::getPosition(c));
             if (g && ++counts[g] > best)
                 best = counts[g], fort_group = g;
             if (++seen >= 40)
@@ -123,7 +123,7 @@ void Camera::update(color_ostream &)
         if (u->flags1.bits.caged || u->flags1.bits.chained)
             return true;
         df::tile_designation *d = Maps::getTileDesignation(Units::getPosition(u));
-        uint16_t g = Maps::getWalkableGroup(Units::getPosition(u));
+        uint32_t g = Maps::getWalkableGroup(Units::getPosition(u));
         return fort_group && d && !d->bits.outside && g && g != fort_group;
     };
 

@@ -371,7 +371,7 @@ int32_t Stocks::may_forge_bars(color_ostream & out, int32_t mat_index, std::ostr
         }
 
         bool all = true;
-        uint16_t fg = ai.plan.fort_group();
+        uint32_t fg = ai.plan.fort_group();
         int32_t can_reaction = dry_run ? std::numeric_limits<int32_t>::max() : 30;
         bool future = false;
         for (auto rr : r->reagents)
@@ -891,7 +891,7 @@ int32_t Stocks::input_owed(stock_item::item what)
 // subtracted) keeps a new order inside what the trim allows.
 int32_t Stocks::plain_stone_budget()
 {
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     int32_t free_c = 0;
     for (auto i : world->items.other[items_other_id::BOULDER])
     {
@@ -915,7 +915,7 @@ int32_t Stocks::plain_stone_budget()
 
 void Stocks::hold_input_orders(color_ostream & out)
 {
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     for (auto & h : input_holds())
     {
         int32_t total = 0, usable = 0, free_usable = 0;
@@ -1648,7 +1648,7 @@ void Stocks::queue_use_metal_ore(color_ostream & out, int32_t amount, std::ostre
     // now held (an item condition it can't meet until more of that ore
     // turns up, as hold_rawglass_orders does) and no longer blocks the rest;
     // the hold is lifted as soon as a reachable boulder of its ore exists.
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     auto in_reach = [fg](df::item *i) -> bool
     {
         return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;

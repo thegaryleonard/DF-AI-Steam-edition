@@ -18,6 +18,7 @@ if [ -z "${DFAI_ON_HOST:-}" ] && [ -s "$HERE/remote_host.txt" ]; then
   ssh -o BatchMode=yes "$RH" "if not exist \"${RREPO//\//\\}\\build-drop\" mkdir \"${RREPO//\//\\}\\build-drop\"" >/dev/null
   scp -q "$B"/df-ai.plug.dll "$B"/df-ai.plug.pdb "$B"/dfai_missions.plug.dll "$B"/dfai_portrait.plug.dll "$RH:$RREPO/build-drop/" && scp -q "$HERE/df-ai-plugin.lua" "$HERE/swap-plugin.sh" "$RH:$RREPO/supervisor/" || { echo "copy to $RH failed"; exit 1; }
   ZIPSET=""; [ -n "${DFHACK_ZIP:-}" ] && ZIPSET="set DFHACK_ZIP=$DFHACK_ZIP&& "
+  [ -n "${DF_DELTA:-}" ] && ZIPSET="${ZIPSET}set DF_DELTA=$DF_DELTA&& "
   exec ssh -o BatchMode=yes "$RH" "set DFAI_ON_HOST=1&& set DFAI_PLUGIN_DIR=$RREPO/build-drop&& $ZIPSET\"C:\\Program Files\\Git\\bin\\bash.exe\" \"$RREPO/supervisor/swap-plugin.sh\""
 fi
 SUP="$HERE/logs/supervisor.log"
@@ -26,6 +27,15 @@ if [ -n "${DFHACK_ZIP:-}" ]; then
   ZIP="$(cygpath -u "$DFHACK_ZIP" 2>/dev/null || echo "$DFHACK_ZIP")"
   unzip -tq "$ZIP" >/dev/null 2>&1 || { echo "DFHACK_ZIP $ZIP is missing or broken: not swapping"; exit 1; }
   unzip -l "$ZIP" | awk 'NR>3 {print $4}' | grep -v -E '^(hack/|dfhooks|$|-)' | grep -q . && { echo "DFHACK_ZIP holds files outside hack/ and dfhooks*: not swapping"; exit 1; }
+fi
+# DF_DELTA=<zip ON THE GAME HOST of the files a Dwarf Fortress update changed
+# (exe, data/...), paths relative to the DF folder>: installs a new DF without
+# opening Steam there (DF is DRM-free; Steam stays closed on the game host).
+# Build it from an updated Steam copy by md5-comparing the two installs.
+if [ -n "${DF_DELTA:-}" ]; then
+  DZIP="$(cygpath -u "$DF_DELTA" 2>/dev/null || echo "$DF_DELTA")"
+  unzip -tq "$DZIP" >/dev/null 2>&1 || { echo "DF_DELTA $DZIP is missing or broken: not swapping"; exit 1; }
+  unzip -Z1 "$DZIP" | grep -q -E '^(save/|hack/|dfhack-config/|\.\.|/)' && { echo "DF_DELTA holds saves, DFHack or config files: not swapping"; exit 1; }
 fi
 timeout 60 ./hack/dfhack-run.exe lua "print(dfhack.isMapLoaded() and 'fort loaded' or 'NO MAP')" | grep -q "fort loaded" || { echo "no fort loaded: not swapping"; exit 1; }
 # DF writes the save in the background: a 45 s wait once closed the game
@@ -53,6 +63,13 @@ sleep 5
 touch "$HERE/logs/swap-hold" "$HERE/logs/planned-restart"
 powershell.exe -NoProfile -Command "Stop-Process -Name 'Dwarf Fortress' -Force" >/dev/null 2>&1
 sleep 5
+if [ -n "${DF_DELTA:-}" ]; then
+  # keep the files the update replaces, then unzip the new ones over them
+  DBK="$HOME/df-backup-$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$DBK" && ( cd "$DF" && unzip -Z1 "$DZIP" | grep -v '/$' | while IFS= read -r f; do if [ -f "$f" ]; then mkdir -p "$DBK/$(dirname "$f")" && cp "$f" "$DBK/$f" || exit 1; fi; done ) || { echo "backup of DF files failed: DF not updated"; rm -f "$HERE/logs/swap-hold"; exit 1; }
+  unzip -o -q "$DZIP" -d "$DF" || { echo "DF unzip failed: restore from $DBK"; rm -f "$HERE/logs/swap-hold"; exit 1; }
+  echo "DF files installed from $(basename "$DZIP") (old copies in $DBK)"
+fi
 if [ -n "${DFHACK_ZIP:-}" ]; then
   # the game is stopped: keep the old DFHack, then unzip the new one over it
   BK="$HOME/dfhack-backup-$(date +%Y%m%d-%H%M%S)"

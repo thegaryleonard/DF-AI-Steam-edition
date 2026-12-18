@@ -228,7 +228,7 @@ public:
     bool revive_cistern_tap(color_ostream & out, std::ostream & reason);
     void link_aqueduct_chain();
     // the walkable area most citizens are in (cached for a game day)
-    uint16_t fort_group();
+    uint32_t fort_group();
     // digging a room that no miner can reach makes no progress: park it
     bool dig_reachable(room *r);
     void check_parked(color_ostream & out);

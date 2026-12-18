@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q25** DFHack 53.18-r1 came out today, made for the new Dwarf Fortress
   53.18 (DFHack's notes: mainly compatibility with DF 53.18, plus faster
   saving and loading). We run DF 53.17 with DFHack 53.17-r2rc1. Nothing
@@ -49,9 +53,21 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   (b) stay on 53.17 for now, (c) something else? Meanwhile (b): nothing
   changes; never open Steam on the game PC until this is decided, or it
   may update DF and stop the stream.
-  Answer:
-
-### Answered
+  Answer: A and just swap it. be sure to analyze what changed like broadpage portrait memory addresses and such that broke last time.
+  Run 268: everything is ready; the swap is the first run after 13:15 (the
+  one-swap-per-6-hours rule; the last swap was 07:15). What changed and
+  what I did: the game itself changed in only 10 files (the program, a few
+  interface pictures and texts); Steam stays closed on the game PC, the new
+  files go over from this PC's updated copy during the swap. The portrait
+  maker and the messenger code each needed the new game addresses: found
+  (each function moved by a small fixed step, same code, same number of
+  callers), so newspaper portraits and messengers should keep working.
+  DFHack itself changed one thing that would have bitten us later: it now
+  reports the "which tiles connect" numbers in full instead of cut short,
+  and df-ai still cut its own copy short, so on a big enough map df-ai
+  would have thought nothing was reachable. Fixed (today's numbers are
+  small, max 296, so nothing was broken yet). All three plugins are built
+  for 53.18; the old DFHack and game files are backed up during the swap.
 
 - **Q24** A goblin siege at Chantedink (late autumn 267, 79 goblins on elk
   birds, many of them masters) killed 68 of our dwarves for about 28

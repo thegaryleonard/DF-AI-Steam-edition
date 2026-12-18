@@ -823,7 +823,7 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         // strange moods, so rope, bags and clothes failed by the thousand).
         // A weave takes 15000 of thread; webs must be collected first.
         int32_t plant = 0, silk = 0, yarn = 0, webs = 0;
-        uint16_t fg = ai.plan.fort_group();
+        uint32_t fg = ai.plan.fort_group();
         for (auto i : world->items.other[items_other_id::THREAD])
         {
             if (!is_item_free(i))

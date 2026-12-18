@@ -1019,7 +1019,7 @@ bool Population::squad_kitted(df::squad *sq)
 // when the quiver holds some, or a stack DF paired with him is free (no job,
 // not forbidden) in the fort's walk group, or - nothing paired yet - a stack
 // assigned to the squad is (DF pairs from those when the squad goes on duty).
-static bool ammo_usable(df::item *it, uint16_t group)
+static bool ammo_usable(df::item *it, uint32_t group)
 {
     if (!it || it->getType() != item_type::AMMO)
         return false;
@@ -1039,7 +1039,7 @@ bool Population::squad_has_bolts(df::squad *sq)
 {
     if (!sq || sq->ammo.ammunition.empty())
         return true;
-    uint16_t group = ai.plan.fort_group();
+    uint32_t group = ai.plan.fort_group();
     bool squad_stack = false;
     for (auto spec : sq->ammo.ammunition)
         if (spec && spec->flags.bits.use_combat)
@@ -1294,26 +1294,26 @@ static void request_equipment(df::squad *squad)
 // citizen gave the wrong answer whenever that one dwarf stood somewhere cut
 // off (Topcloister: squads spent days on kill orders for agitated animals on
 // a hillside no dwarf could reach)
-static uint16_t fort_walk_group(const std::set<int32_t> & citizen)
+static uint32_t fort_walk_group(const std::set<int32_t> & citizen)
 {
     static int32_t cached_tick = -1, cached_year = -1;
     static uint16_t cached = 0;
     if (cached_tick == *cur_year_tick && cached_year == *cur_year)
         return cached;
-    std::map<uint16_t, int32_t> counts;
+    std::map<uint32_t, int32_t> counts;
     int32_t seen = 0;
     for (auto id : citizen)
     {
         auto c = df::unit::find(id);
         if (!c || !Units::isActive(c) || Units::isDead(c))
             continue;
-        uint16_t g = Maps::getWalkableGroup(Units::getPosition(c));
+        uint32_t g = Maps::getWalkableGroup(Units::getPosition(c));
         if (g)
             counts[g]++;
         if (++seen >= 40)
             break;
     }
-    uint16_t best = 0;
+    uint32_t best = 0;
     int32_t bn = 0;
     for (auto & kv : counts)
         if (kv.second > bn)
@@ -1400,7 +1400,7 @@ bool Population::inside_defenses(df::unit *u)
 
 bool Population::military_target_reachable(df::unit *u)
 {
-    uint16_t fg = fort_walk_group(citizen);
+    uint32_t fg = fort_walk_group(citizen);
     if (!fg)
         return true;
     return Maps::getWalkableGroup(Units::getPosition(u)) == fg;
@@ -1585,7 +1585,7 @@ static bool shot_line_clear(df::coord a, df::coord b)
 // on, at most `levels` levels above it; 10 to take a flier, more to keep one)
 bool Population::military_target_shootable(df::unit *u, int16_t levels)
 {
-    uint16_t fg = fort_walk_group(citizen);
+    uint32_t fg = fort_walk_group(citizen);
     if (!fg)
         return true;
     df::coord p = Units::getPosition(u);

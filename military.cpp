@@ -230,8 +230,8 @@ static bool shut_in_pocket(AI & ai, df::unit *u)
     auto b = Maps::getTileBlock(p);
     if (!b)
         return false;
-    uint16_t g = b->walkable[p.x & 0xf][p.y & 0xf];
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t g = b->walkable[p.x & 0xf][p.y & 0xf];
+    uint32_t fg = ai.plan.fort_group();
     if (!g || !fg || g == fg)
         return false;
     int n = 0;

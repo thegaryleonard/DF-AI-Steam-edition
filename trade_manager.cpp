@@ -242,7 +242,7 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
     // BringItemToDepot jobs that every hauler took and cancelled ("Could not
     // find path", 2296 times in one caravan's stay at Chantedink 187), and the
     // broker waited on those jobs until the caravan was about to leave.
-    uint16_t fort_group = ai.plan.fort_group();
+    uint32_t fort_group = ai.plan.fort_group();
 
     for (auto item : world->items.other[items_other_id::IN_PLAY])
     {

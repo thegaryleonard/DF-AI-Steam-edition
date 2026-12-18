@@ -523,7 +523,7 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
                 insert_into_vector(world->items.other[items_other_id::ANY_MELT_DESIGNATED], &df::item::id, i);
                 // only what the furnaces can reach is worth a melt order
                 // (Stocks::trim_melt_orders cuts orders to the same count)
-                uint16_t fg = ai.plan.fort_group();
+                uint32_t fg = ai.plan.fort_group();
                 return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
             }
 

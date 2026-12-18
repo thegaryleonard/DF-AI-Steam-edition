@@ -1,5 +1,7 @@
 # Unreleased
 
+- Ready for Dwarf Fortress 53.18 / DFHack 53.18-r1: the portrait and messenger helpers know the new game's addresses, df-ai keeps the full walk-group numbers DFHack reports since 53.17-r2 (it cut them to 16 bits, which would have made everything look unreachable on a map with more than 65535 separate areas), and swap-plugin.sh can install the changed game files from a zip (DF_DELTA) so Steam never has to run on the game PC.
+
 - The workshop declutter helper no longer marks hair that already lies at the bottom of the refuse chute (or anywhere else the fort can't walk to) for the dump. df-ai takes the dump mark off such pieces once a game day, so the two kept undoing each other daily, and the out-of-reach hair also counted toward the 50-piece hair reserve.
 
 - During a civilian alert, dwarves no longer shelter at the bottom of the fort's entrance stairs. The shelter area left out only 3 levels below each entrance, but a straight entrance stairwell can run deeper: at Chantedink it runs 5 levels down, and in a 142-goblin siege five civilians sheltering on its lowest landings were cut down by goblins walking down it. The shelter now follows an entrance stairwell to its bottom (up to 10 levels) and leaves out the area around every landing.

@@ -137,7 +137,7 @@ static void dump_rotten(AI & ai, color_ostream & out)
     // never mark what the fort can't walk to: DF hands out DumpItem jobs for
     // it that are cancelled at once ("Drop-off inaccessible"); an old mark
     // on such an item is taken off (see Stocks::update_corpses)
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     for (auto it : world->items.other[items_other_id::IN_PLAY])
     {
         auto & f = it->flags.bits;

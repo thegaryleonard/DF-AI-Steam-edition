@@ -115,7 +115,7 @@ void Stocks::count_seeds(color_ostream &)
     });
     seeds.clear();
     seeds_held.clear();
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     for (auto i : world->items.other[items_other_id::SEEDS])
     {
         df::item_seedsst *s = virtual_cast<df::item_seedsst>(i);
@@ -490,7 +490,7 @@ df::coord Stocks::cuttrees(color_ostream &, int32_t amount, std::ostream & reaso
 // expensive method, dont call often
 std::set<df::coord, std::function<bool(df::coord, df::coord)>> Stocks::tree_list()
 {
-    uint16_t walkable = Maps::getTileWalkable(ai.fort_entrance_pos());
+    uint32_t walkable = Maps::getTileWalkable(ai.fort_entrance_pos());
 
     auto is_walkable = [walkable](df::coord t) -> bool
     {

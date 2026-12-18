@@ -605,7 +605,7 @@ static bool ip_mask_at(const std::vector<int32_t> & ip, const std::string & mask
 }
 
 // no miner can stand next to any tile still to dig (tunnel or pasture)
-static bool ip_dig_unreachable(const std::vector<int32_t> & ip, uint16_t group)
+static bool ip_dig_unreachable(const std::vector<int32_t> & ip, uint32_t group)
 {
     if (!group || ip.size() < 5)
         return false;

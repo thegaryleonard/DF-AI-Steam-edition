@@ -15,6 +15,34 @@ probe that shows it, and what "fixed" looks like.
    update slips in by itself. Owner's call (RALPH Q25); until then nothing
    changes. If (a): new tree C:/dfbuild/dfhack-5318r1, rebuild all three,
    new addresses, swap in one window, check portraits `ok` and messengers.
+   Run 268: owner answered (a) "just swap it". READY, swap at the first run
+   after 13:15 (last_swap 07:15). Prepared: tree C:/dfbuild/dfhack-5318r1
+   (tag 53.18-r1, core + all three plugins built, df-ai md5 7fcf6d93,
+   copies in C:/dfbuild/dll-keep/r268-5318; carries the unswapped r264b +
+   r265 fixes). DF 53.18 = 10 changed files (md5 of this PC's Steam-updated
+   install vs the laptop's; SDL2*.dll and raws other than vanilla_interface
+   info/graphics unchanged; exe PE timestamp 0x6b22816c = DFHack's
+   'v0.53.18 win64 STEAM'). Staged on the laptop: C:/Users/thega/dfupdate-5318/
+   df-53.18-delta.zip (md5 86e36996) and dfhack-53.18-r1-Windows-64bit.zip
+   (ae0f6e51). swap-plugin.sh gained DF_DELTA (backs up the replaced DF files
+   to ~/df-backup-<time>, then unzips; tested on a fake DF dir). Addresses
+   (scratch r268/findfn.py, now skill scripts/find-df-fn.py): portrait
+   0x1401bc340 (+0x120, 7 callers), alloc_ac 0x14013fe80, set_goal
+   0x1401000c0, delete_ac 0x14013ff00 (+0xc0 each). DFHack API change
+   caught: getWalkableGroup now uint32_t; df-ai's uint16_t group copies
+   (fort_group etc., 41 lines) widened (live max group id 296, so no harm
+   yet). Swap command: `DFAI_PLUGIN_DIR=/c/dfbuild/dfhack-5318r1/build/plugins/external/df-ai
+   DFHACK_ZIP=C:/Users/thega/dfupdate-5318/dfhack-53.18-r1-Windows-64bit.zip
+   DF_DELTA=C:/Users/thega/dfupdate-5318/df-53.18-delta.zip timeout 560 bash
+   supervisor/swap-plugin.sh`, right after a supervisor quicksave. Then:
+   hack/dfhack.dll says 53.18-r1, `plug` df-ai enabled + dfai_portrait +
+   dfai_missions loaded, `lua print(require('plugins.dfai_portrait').status())`
+   ok, missions status ok, clock moving, Planning complete still 8, no new
+   crashlog; point build-local.sh DFHACK and swap-plugin.sh B defaults at
+   dfhack-5318r1 and fix README/install.ps1/CI default (53.17 -> 53.18).
+   Rollback: ~/dfhack-backup-* hack/ + dfhooks*, ~/df-backup-* DF files,
+   dll-keep/r265 (53.17 build). After: try DFHack's new `fastsaveload`
+   (lifts the FPS cap during saves/loads; our 20 FPS cap makes saves slow).
 
 53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
    system not doing its job; read-only so far).** Chantedink 268-347574:
@@ -1092,6 +1120,8 @@ probe that shows it, and what "fixed" looks like.
   Dyer's (14 -> 0), `ai report` seeds > 0 for the underground crops, plots
   fallow this season 76 -> < 76, df-ai.log no new "no free seeds" lines.
   Food is not short (13402 meals, 16390 plump helmets, 7172 drinks).
+  Run 268 (275-168k): "no free seeds" lines per game month 76 (275-01) ->
+  11 (05) -> 10 (06): falling, not gone; re-probe bags and `ai report`.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the

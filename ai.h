@@ -33,7 +33,7 @@ namespace DFHack
 {
     namespace Maps
     {
-        uint16_t getTileWalkable(df::coord t);
+        uint32_t getTileWalkable(df::coord t);
     }
 }
 

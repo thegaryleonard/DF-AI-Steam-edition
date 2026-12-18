@@ -58,7 +58,7 @@ static void web_collection_off_when_unreachable(AI & ai, color_ostream & out)
     last_day = day;
     if (!*standing_orders_auto_collect_webs)
         return;
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     if (!fg)
         return;
     int32_t webs = 0, far = 0;
@@ -515,7 +515,7 @@ void Stocks::update_corpses(color_ostream & out)
     // Drop-off inaccessible", ~750 per 38000 gamelog lines). Unreachable
     // ones are left unmarked (and lose an old mark); they are re-marked if
     // the fort ever reaches them.
-    uint16_t fg = ai.plan.fort_group();
+    uint32_t fg = ai.plan.fort_group();
     int32_t unreachable = 0;
     for (auto i : world->items.other[items_other_id::ANY_CORPSE])
     {

@@ -152,7 +152,7 @@ command_result Plan::onupdate_unregister(color_ostream &)
     return CR_OK;
 }
 
-uint16_t Maps::getTileWalkable(df::coord t)
+uint32_t Maps::getTileWalkable(df::coord t)
 {
     DFAI_ASSERT_VALID_TILE(t, "");
     df::map_block *b = getTileBlock(t);
@@ -338,19 +338,19 @@ command_result Plan::make_map_walkable(color_ostream &)
         t1 = surface_tile_at(t1.x, t1.y);
 
         // if the game hasn't done any pathfinding yet, wait until the next frame and try again
-        uint16_t t1w = Maps::getTileWalkable(t1);
+        uint32_t t1w = Maps::getTileWalkable(t1);
         if (t1w == 0)
             return false;
 
         // find the second tile
         df::coord t2 = AI::spiral_search(t1, [t1w](df::coord t) -> bool
         {
-            uint16_t tw = Maps::getTileWalkable(t);
+            uint32_t tw = Maps::getTileWalkable(t);
             return tw != 0 && tw != t1w;
         });
         if (!t2.isValid())
             return true;
-        uint16_t t2w = Maps::getTileWalkable(t2);
+        uint32_t t2w = Maps::getTileWalkable(t2);
 
         // make sure the second tile is in a safe place
         t2 = AI::spiral_search(t2, [plan, t2w](df::coord t) -> bool
@@ -1613,7 +1613,7 @@ bool Plan::setup_natural_water_source(color_ostream & out)
     last_try = now;
 
     // the walk group most citizens are in
-    std::map<uint16_t, int> groups;
+    std::map<uint32_t, int> groups;
     for (auto id : ai.pop.citizen)
     {
         if (auto u = df::unit::find(id))
@@ -1757,7 +1757,7 @@ void Plan::describe_cistern(std::ostream & os)
     }
 }
 
-uint16_t Plan::fort_group()
+uint32_t Plan::fort_group()
 {
     // Cached for the current game tick only. DF renumbers walkable groups when
     // the map changes (a dig, a construction, a door), so an id kept for a
@@ -1765,12 +1765,12 @@ uint16_t Plan::fort_group()
     // the trade filter compared 5013 items against a stale id and marked 0
     // for the caravan (citizens' group was 319 in 188, 244 in 192).
     static int32_t at = -1;
-    static uint16_t g = 0;
+    static uint32_t g = 0;
     int32_t now = *cur_year * 403200 + *cur_year_tick;
     if (at == now && g)
         return g;
     at = now;
-    std::map<uint16_t, int> groups;
+    std::map<uint32_t, int> groups;
     for (auto id : ai.pop.citizen)
     {
         if (auto u = df::unit::find(id))
@@ -1796,7 +1796,7 @@ uint16_t Plan::fort_group()
 // borders the fort's walkable area, on its level or from above or below)?
 bool Plan::dig_reachable(room *r)
 {
-    uint16_t fg = fort_group();
+    uint32_t fg = fort_group();
     if (!fg)
         return true;
     auto walk = [fg](df::coord t) -> bool
