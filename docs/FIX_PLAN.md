@@ -1047,6 +1047,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Accepted temple petitions were abandoned a year later: 37 unhappy
+  thoughts (run 253, system not doing its job; C++ built md5 d7f8e2d2,
+  dll-keep/r253, NOT swapped: window after ~18:37).** Chantedink 272-3k:
+  37 AbandonedTemplePetition emotions in living citizens (31 dated 271, 6
+  dated 272; 0 Rejected/Ignored ones). df-ai.log: "accepting petition to
+  construct a temple from The Russet Denomination / The Fair Fellowship:
+  location #0 / #6 already stands at tier 1" at 270-02-19 / 270-03-07.
+  Their agreements 17840/17843 carry no flags (no convicted_accepted =
+  never fulfilled) and continuing_agreement_id is empty now: DF dropped
+  them unmet after a year. Cause: religions 36/37 have NO site link to our
+  site (run 180 found the same), so DF never counts df-ai's temples as
+  theirs; run 179's "an existing location at the tier is fulfilled at
+  once" only holds for a TIED guild. Run 181 skipped the religion tie as
+  "same outcome expected"; the data says otherwise. Changed
+  (population_occupations.cpp answer_location + religion_tied): a temple
+  petition against an existing temple whose religion has no site link
+  with an ab_profile on it is rejected (log "temple #N stands at tier N
+  but is not tied to this religion"); guilds unchanged (tied first).
+  Dry run = live data: both petitioning religions untied, so both would be
+  rejected. Probe after the swap: the new reject line at the next temple
+  petition, 0 "accepting petition to construct a temple" for untied
+  religions, and no new AbandonedTemplePetition emotions dated after the
+  swap. Open idea (not done, untested, touches world data): tie the
+  religion like guilds (new entity_site_link with ab_profile {temple,
+  place_of_worship}) so DF counts the temple; DF would then likely ask a
+  tier-2 complex we reject anyway.
+
 - **A build order pinned to one spot waited forever: a hospital ordered
   beside a surface brook in year 168 still "on order" in 271 (run 252,
   system not doing its job; Lua dfai-build DEPLOYED).** Chantedink
@@ -1070,6 +1097,9 @@ probe that shows it, and what "fixed" looks like.
   doesn't need one now). The print line did not show in stderr.log (timer
   prints go to the console only); judge by the queue/status. Left: check
   next run that no pinned order is re-ordered and dropped in a loop.
+  Run 253 (272-3k): DONE. dfai-build queue `stockpile-s` only, `fails`
+  empty, no `hospital@` re-ordered (hospital-water needs none: 1 wounded,
+  9 beds by water). No pinned order looping.
 
 - **The stone quarry stalled: no site for a stone storeroom for 3+ game
   months, 16 stone orders held (run 250, system not doing its job; Lua
@@ -1105,6 +1135,14 @@ probe that shows it, and what "fixed" looks like.
   comes after it. Probe: "[dfai-standing-orders] no plain stone for N
   short stone order(s) ... 3 stone storeroom(s)" then free plain stone in
   reach >= 5 and "released" for the held orders.
+  Run 253 (272-3k): still waiting. The memorial hall is done; queue is
+  the pre-fix 1-room order #41 alone ("looking for a site, 3 of 13
+  areas"), so the 3-room quarry order has not fired. Standing-orders: 3
+  plain free in reach, 20 owed, 16 held; C++ stocks sees 11-17 in reach
+  at the new year. Side effect seen: the slab chain waits on this stone
+  (3 ConstructSlab jobs worked, 6 EngraveSlab waiting for blanks); ghost
+  Deerlens (died 271-05-06 in a raid, body loose) rose and scared Macedwarf
+  Udib to death 271-11-09 before its slab came; slab came right after.
 
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's

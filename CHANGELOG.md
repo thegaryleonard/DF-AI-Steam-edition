@@ -1,5 +1,7 @@
 # Unreleased
 
+- Temple petitions: a religion's request for a temple is now declined when the temple standing for it isn't tied to that religion in the game's records. The game never counted df-ai's temples as those religions' own, so accepting left the deal unmet until the game dropped it a year later, giving every follower an unhappy thought (37 at Chantedink in 271-272). Declining has shown no such thoughts.
+
 - Build orders: a room ordered for one exact spot (a hospital beside a water point, a deep-fort room) is dropped after 8 failed site searches, so the script that ordered it can choose another spot. At Chantedink a hospital ordered beside a surface brook in year 168 had found no site for 103 game years, and while it stood the hospital-water script ordered no other hospital anywhere.
 
 - Standing orders: the stone quarry now digs enough stone storerooms for what is short (1-3 at a time, about 2 boulders per waiting stone order) and may order again after 14 game days instead of 28. A dug stone tile leaves a boulder only one time in four, so a single storeroom brought ~11 boulders, and at Chantedink 16 stone orders were still waiting after one was dug.

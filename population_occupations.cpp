@@ -604,6 +604,37 @@ private:
         return added;
     }
 
+    // True when the petitioning religion has a site link to our site whose
+    // ab_profile names this temple (how DF ties a religion to its temple).
+    static bool religion_tied(df::agreement *petition, df::agreement_details_data_location *loc, df::abstract_building *temple)
+    {
+        if (!temple)
+            return false;
+        int32_t site_id = World::GetCurrentSiteId();
+        for (auto p : petition->parties)
+        {
+            if (!p || p->id != loc->applicant)
+                continue;
+            for (auto eid : p->entity_ids)
+            {
+                auto ent = df::historical_entity::find(eid);
+                if (!ent)
+                    continue;
+                for (auto link : ent->site_links)
+                {
+                    if (!link || link->target != site_id)
+                        continue;
+                    for (auto ab : link->ab_profile)
+                    {
+                        if (ab && ab->id == temple->id)
+                            return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     bool answer_location(color_ostream & out, df::agreement *petition, df::agreement_details_data_location *loc, const std::string & what)
     {
         auto & difficulty = plotinfo->main.custom_difficulty;
@@ -646,6 +677,22 @@ private:
             auto contents = existing->getContents();
             int32_t tier = contents ? contents->location_tier : 0;
             link_guild_to_hall(out, petition, loc, existing);
+            // A temple counts for a religion only when the religion is tied
+            // to it (worldgen religions: a site link with an ab_profile
+            // {TEMPLE, place_of_worship}). df-ai's temples carry no tie and
+            // the petitioning religions had no link to our site at all, so
+            // DF never fulfilled an accepted tier-1 agreement against a
+            // tier-1 temple: Chantedink agreements 17840/17843 (270-02/03,
+            // temples #0/#6 at tier 1) stayed unmet and were abandoned a
+            // year later, 37 AbandonedTemplePetition thoughts in 271-272.
+            // Rejecting is the quiet answer (0 Rejected*Petition thoughts
+            // over years of guild rejections); DF just asks again later.
+            if (loc->type == abstract_building_type::TEMPLE && !religion_tied(petition, loc, existing))
+            {
+                ai.debug(out, stl_sprintf("[Population] rejecting %s: temple #%d stands at tier %d but is not tied to this religion, so DF would leave the agreement unmet and abandon it with an unhappy thought", what.c_str(), existing->id, tier));
+                reject(petition);
+                return true;
+            }
             if (tier >= loc->tier)
             {
                 ai.debug(out, stl_sprintf("[Population] accepting %s: location #%d already stands at tier %d", what.c_str(), existing->id, tier));
