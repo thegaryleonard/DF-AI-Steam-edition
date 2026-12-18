@@ -1080,6 +1080,12 @@ probe that shows it, and what "fixed" looks like.
   after 272-88000, with no petition outstanding: likely a recalled
   memory, not a new abandonment; recheck the count stays 37-ish and that
   no new "accepting petition to construct a temple" line appears).
+  Run 255 (272-163k): no temple petition since the swap (only guild ones,
+  rejected as before), 0 pending. AbandonedTemplePetition 44, ALL dated
+  272 (t60k-169k, flags 2+5/4/6): the dwarves re-feel the old memory and the
+  emotion takes the recall date, so the date can't tell a new abandonment.
+  Probe instead: a temple agreement accepted after the swap (none) and the
+  reject line at the next temple petition.
 
 - **A build order pinned to one spot waited forever: a hospital ordered
   beside a surface brook in year 168 still "on order" in 271 (run 252,
@@ -1150,6 +1156,17 @@ probe that shows it, and what "fixed" looks like.
   (3 ConstructSlab jobs worked, 6 EngraveSlab waiting for blanks); ghost
   Deerlens (died 271-05-06 in a raid, body loose) rose and scared Macedwarf
   Udib to death 271-11-09 before its slab came; slab came right after.
+  Run 255 (272-163k): still 0 plain free in reach, 16 held, and the quarry
+  never fired: queue `memorial` alone, searching the same 6 tomb levels
+  (failed once, 24 memorial halls already there), and quarry_check took ANY
+  queued memorial as "a dug room on order will bring stone". Changed (Lua,
+  deployed, md5 match): dfai-build `digging(kind)` (has a site) and the
+  quarry waits only on a memorial being DUG; memorial halls get the wide
+  16-level search (`wide = true`). Live at once: "no plain stone for 3 short
+  stone order(s) (doors, slabs, coffins): 1 stone storeroom(s)", queue
+  `stockpile-s | memorial`, storeroom search 13 areas. Probe: storeroom
+  dug, free plain stone in reach > 0, held orders released; memorial search
+  list > 6 areas.
 
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's

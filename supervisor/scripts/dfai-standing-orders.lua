@@ -393,7 +393,11 @@ local function quarry_check(data, today, plain, short)
     if not q.since or today < q.since then q.since = today end
     local okb, B = pcall(reqscript, 'dfai-build')
     if not okb or not B.pending then return '; no dfai-build for a quarry' end
-    if B.pending(QUARRY_KIND) or B.pending('memorial') then
+    -- a memorial hall brings stone only once it is being dug: one still
+    -- looking for a site held the quarry for good (run 255: 16 stone orders
+    -- held while the memorial order searched the same full levels)
+    local memorial_digs = B.digging and B.digging('memorial') or (not B.digging and B.pending('memorial'))
+    if B.pending(QUARRY_KIND) or memorial_digs then
         return '; a dug room on order will bring stone'
     end
     if today - q.since < QUARRY_WAIT then

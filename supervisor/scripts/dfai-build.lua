@@ -56,7 +56,7 @@ local K = {
                  help = 'a 20x20 hall beside the public tavern with an instruments-only stockpile, zoned into the tavern'},
     -- slabs are set by dfai-ghost-watch, one per spot (spots() below): the
     -- engraved slab of a named dwarf can't come from a blueprint
-    memorial  = {label = 'Memorial hall', L = 9, S = 5, near = {df.civzone_type.Tomb},
+    memorial  = {label = 'Memorial hall', L = 9, S = 5, near = {df.civzone_type.Tomb}, wide = true,
                  help = 'a hall for 16 memorial slabs (set by the ghost watch), for when the cemeteries are full'},
     jail      = {label = 'Jail cell', L = 3, S = 3, furn = function(u, v) if u == 1 and v == 1 then return 'v' end end,
                  zone = 'j', near = {df.civzone_type.Dungeon}, help = 'a cell with a chain'},
@@ -218,6 +218,12 @@ function pending(kname)
     for _, q in ipairs(s.queue or {}) do if tostring(q):match('^([^@]+)') == kname then return true end end
     return false
 end
+-- a hall of that kind with a site, being dug or furnished now (an order
+-- still looking for a site digs nothing)
+function digging(kname)
+    local c = load().current
+    return c ~= nil and c.kind == kname
+end
 local ok_plugin, DFAI = pcall(require, 'plugins.df-ai')
 -- a df-ai planned room (dug or not) on this ground, or nil
 function planned_room_at(x1, y1, x2, y2, z)
@@ -370,7 +376,10 @@ local function site_anchors(kind)
     -- 5x9 site left and the quarry order waited 3+ game months with 16 stone
     -- orders held (run 250). Levels far from the busiest one (deep outposts)
     -- stay out: haulers would walk the stone up from there.
-    local cap = kind.soil and 16 or (kind.group == 'Storerooms' and 16 or 6)
+    -- Memorial halls too (`wide`): after 24 of them the tomb levels were
+    -- full, the order searched the same 6 areas forever, and while it stood
+    -- the stone quarry waited on it (run 255).
+    local cap = kind.soil and 16 or ((kind.group == 'Storerooms' or kind.wide) and 16 or 6)
     local top = list[1] and list[1].z
     local out = {}
     for i, A in ipairs(list) do
