@@ -15,6 +15,9 @@ local repeatUtil = require('repeat-util')
 local json = require('json')
 local KEY = 'dfai-build'
 local BP = 'dfai-gen/room.csv'
+-- failed site searches before an order pinned to one spot is dropped
+-- (one search per ~12000 ticks, so about a third of a game year)
+local PINNED_MAX_FAILS = 8
 
 -- u runs along the room's long side (0..L-1), v away from the door (0..S-1);
 -- the door opens onto v=0 at the middle of the long side
@@ -621,11 +624,29 @@ local function step(s)
             -- keep the order (a failed search used to drop it silently: three
             -- pastures ordered, none built) and try again in about 10 game days
             s.failed[tostring(job)] = df.global.world.frame_counter
+            -- an order pinned to one spot ("kind@x,y,z") searches only that
+            -- spot, so if it fails PINNED_MAX_FAILS times it never will: drop
+            -- it, so its caller can order elsewhere (a hospital pinned to a
+            -- brook on the open surface waited 103 game years at Chantedink,
+            -- and dfai-hospital-water ordered no other while it stood; run 252)
+            s.fails = s.fails or {}
+            local fk = tostring(job)
+            s.fails[fk] = (s.fails[fk] or 0) + 1
+            if at and s.fails[fk] >= PINNED_MAX_FAILS then
+                for i = #s.queue, 1, -1 do
+                    if tostring(s.queue[i]) == fk then table.remove(s.queue, i) break end
+                end
+                s.fails[fk], s.failed[fk] = nil, nil
+                s.last = ('dropped the %s order at %d,%d,%d: no site there after %d searches'):format(kind.label:lower(), at.x, at.y, at.z, PINNED_MAX_FAILS)
+                print('[dfai-build] ' .. s.last)
+                return
+            end
             if #s.queue > 1 then table.insert(s.queue, table.remove(s.queue, 1)) end
             s.last = ('no site yet for a %s (it is still on order; trying again in a while)'):format(kind.label:lower())
             return
         end
         table.remove(s.queue, 1)
+        if s.fails then s.fails[tostring(job)] = nil end
         s.retry_at = nil
         w.kind, w.phase = kname, 'dig'
         w.key = ('build-%d'):format((s.n or 0) + 1)

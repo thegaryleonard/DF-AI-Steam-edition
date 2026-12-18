@@ -7,6 +7,15 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+54. **DFHack 53.18-r1 is out (2026-12-17) for DF 53.18 (run 252 daily
+   sweep).** Our three plugins are built for 53.17-r2rc1 and will not load
+   on DF 53.18; dfai_portrait and dfai_missions also need the new build's
+   function addresses (remote-host.md "Steam updates"). Laptop checked: DF
+   appmanifest buildid 26545836 = TargetBuildID, Steam not running, so no
+   update slips in by itself. Owner's call (RALPH Q25); until then nothing
+   changes. If (a): new tree C:/dfbuild/dfhack-5318r1, rebuild all three,
+   new addresses, swap in one window, check portraits `ok` and messengers.
+
 53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
    system not doing its job; read-only so far).** Chantedink 268-347574:
    181 live foreign prisoners in cages, all loose on the ground, 178 of them
@@ -800,7 +809,8 @@ probe that shows it, and what "fixed" looks like.
    (10 in one month); water depth 0. Probe: `dfai-hospital-water status`,
    cancellations in gamelog. Fixed: the reserve holds water before winter, or
    the script stops ordering an unfillable reserve and uses a working source.
-3. **Hospital order with no site.** `hospital@59,3,174` (beside a frozen
+3. (moved to Waiting, run 252: pinned build orders dropped after 8 failed
+   searches) **Hospital order with no site.** `hospital@59,3,174` (beside a frozen
    pool) keeps failing site search; dfai-build now rotates it to the back,
    but it never resolves. Probe: `dfai-build status`. Fixed: hospital-water
    drops/moves an order whose site can't be found (or picks lasting water).
@@ -1036,6 +1046,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A build order pinned to one spot waited forever: a hospital ordered
+  beside a surface brook in year 168 still "on order" in 271 (run 252,
+  system not doing its job; Lua dfai-build DEPLOYED).** Chantedink
+  271-307k: dfai-build queue `memorial | stockpile-s | hospital@37,62,175`;
+  dfai-hospital-water `ordered 36,62,174 = 168` (its water point: open
+  grass and ramps by the brook at z175, outside, so no 5x9 rock site);
+  the pinned search covers only that one area and failed every ~12000
+  ticks for 103 game years, and hospital-water orders no new hospital
+  while any `hospital@` is queued (`building = true`), so no other water
+  point was ever tried (same shape as item 3 at Wetpage). Changed:
+  dfai-build counts failed searches per order (`s.fails`, site data) and
+  drops a pinned (`kind@x,y,z`) order after PINNED_MAX_FAILS 8 (~1/3 game
+  year), log "[dfai-build] dropped the hospital order at ..."; cleared on
+  success. Unpinned orders keep rotating as before. Live: deployed 16:4x,
+  the old order's count seeded to 7 (it has failed 100+ years). Probe:
+  the dropped line / status, queue without `hospital@`; then
+  hospital-water orders beside another lasting water point only when it
+  needs one (served 0 or wounded > beds; now 1 wounded, 9 beds by water).
 
 - **The stone quarry stalled: no site for a stone storeroom for 3+ game
   months, 16 stone orders held (run 250, system not doing its job; Lua

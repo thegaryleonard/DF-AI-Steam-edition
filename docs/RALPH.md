@@ -37,7 +37,19 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q25** DFHack 53.18-r1 came out today, made for the new Dwarf Fortress
+  53.18 (DFHack's notes: mainly compatibility with DF 53.18, plus faster
+  saving and loading). We run DF 53.17 with DFHack 53.17-r2rc1. Nothing
+  changes by itself: Steam is closed on the game PC, so it can't update the
+  game behind our backs. If you update, our three plugins must be rebuilt
+  for it the same day, and two of them (portraits and messengers) look up
+  game addresses that change with every DF build, so those take extra work
+  and may be off for a while. Should I: (a) prepare everything for 53.18
+  (download, rebuild, find the new addresses) and swap when you say go,
+  (b) stay on 53.17 for now, (c) something else? Meanwhile (b): nothing
+  changes; never open Steam on the game PC until this is decided, or it
+  may update DF and stop the stream.
+  Answer:
 
 ### Answered
 
