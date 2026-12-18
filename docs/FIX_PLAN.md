@@ -706,6 +706,17 @@ probe that shows it, and what "fixed" looks like.
    (one burst), plain-stone hold/release ~0.1 a day, "Dump item: Drop-off
    inaccessible" 307 of which ~270 in the 270-08 raid's alert window
    (item 12 shape). No new conflict.
+   Run 262 sweep (df-ai.log last 15000 lines = 272-03..274-01; gamelog last
+   6 MB): (1) undump/cage-dump tug of war on 2 fallen soldiers' bodies
+   (725 lines) -> Waiting "bodies inside cages". (2) NEXT CANDIDATE:
+   "[MILITARY] dropped weapon N from the uniform of <civilian>: steel war
+   hammer is in someone else's hands" 259 (Hermitrag, Beekeeper), 183
+   (Metalswam, Scholar), 83 (Whiskeredboard, Gem Cutter), 33 (a militia
+   captain): the SAME weapon id dropped every few hundred ticks, i.e.
+   something re-adds it to the uniform (DF's uniform re-pick vs
+   arm_soldiers' drop?) - count per weapon id and find the re-adder.
+   (3) "[ERROR] no free barracks" 164, "Selecting squad:" 49, "[ERROR]
+   Cannot find unit for squad kill order" 28: look later.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
    ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
    the bridge gate (done as built, keep), (2) then conflict hunting (item
@@ -1047,6 +1058,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Fallen dwarves' bodies inside cages flipped dump / undump twice a game
+  day for months (run 262, item 00 system conflict: population_justice
+  update_caged cage-content dump vs stocks_update undump of own-civ
+  remains; C++ built md5 7c6c9890 (dll-keep/r262), NOT swapped: window
+  after ~07:05).** df-ai.log tail (15000 lines, 272-03..274-01): "stocks:
+  undump Astesh Uthmikoddom's mutilated corpse" 499x (272-10-22 ..
+  273-08-13) and Rith Mesirstakud's 226x (.. 273-03-02), in lock-step with
+  "pop: dumped 2 items from cages" (2 -> 1 the day Rith's stopped; no
+  "marked item" line, so the cage-CONTENTS branch, not a prisoner's
+  inventory). Both bodies are in tomb coffins now (5,46,165 / 63,10,174),
+  so no live case. Wiki Cage: a creature that dies caged leaves its corpse
+  inside and only a dump haul empties it. Changed: stocks keeps the dump
+  mark on an own-civ body whose container is a CAGE (log once "stocks:
+  leaving X marked for the dump until it is carried out of its cage").
+  Probe after the swap: 0 repeating undump lines for one body; at the next
+  caged body the leaving line, then the body at the dump, undumped, buried.
+  Open question (not ours yet): 2 GOBLIN corpses (items 1778781,
+  1778587) sit dump-marked in loose cages at 60,34,168 / 61,46,168 with
+  no DumpItem job since ~272-10; if bodies never leave cages by dump, the
+  cage needs another way out (check those cages' stockpile, reach, and
+  whether a dump job ever posts).
+
 - **A crossbow squad stays at 0 bolts: DF never re-assigns ammo after
   dfai-ammo-unlock freed its stacks (run 260, system not doing its job;
   run 261: cause found, Lua refill DEPLOYED, md5 44bbba44).** Chantedink 273-221k..230k (probes r260a/b/p/u/w,
@@ -1096,6 +1129,15 @@ probe that shows it, and what "fixed" looks like.
   sq50 went on duty at 336000, quivers 1/7 -> 3/7 by 342500.
   Waiting: sq50 >= 5/7 quivers in its on-duty month, no refill dropped /
   repeated for the same squad, in-uniform quivers fort-wide >= 80%.
+  Run 262 (274-22k, probes r262a/b + r258q): REFILL VERIFIED: sq50 1/7 ->
+  7/7 quivers (184 bolts), unlock "refilled 1 time(s), 0 dropped by DF",
+  no repeat. sq44 now holds 24 stacks / 551 of 700 bolts (DF-assigned, no
+  refill needed) but 0/9 quivers: month 0 is "in uniform" with no orders,
+  so its members work civilian jobs and 8 of 9 are on BringItemToDepot
+  (caravan, 213 such jobs) with uniform_pickup lists of 4-19 unfetched
+  items (sq47/50 in the same mode wear theirs). Pickup lag, not ammo.
+  In-uniform quivers 21/31 (68%). Last check: sq44 >= 7/9 after the
+  caravan leaves; then move to Done and retire the "80%" line.
 
 - **In-uniform marksdwarves back to empty quivers: 196 workerless
   StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system

@@ -35,6 +35,11 @@ REQUIRE_GLOBAL(plotinfo);
 REQUIRE_GLOBAL(world);
 REQUIRE_GLOBAL(standing_orders_auto_collect_webs);
 
+#include <set>
+
+// own-civ bodies found dump-marked inside a cage (logged once each)
+static std::set<int32_t> caged_body_logged;
+
 // DF's "automatically collect webs" standing order posts a CollectWebs job
 // at a loom for every web on the map, reachable or not, and each one is
 // cancelled ("Collect webs: Needs 1 undisturbed thread"). df-ai turns the
@@ -551,6 +556,22 @@ void Stocks::update_corpses(color_ostream & out)
         {
             if (i->flags.bits.dump)
             {
+                // A body inside a cage (the creature died in it) only leaves
+                // the cage as a dump haul. The caged-prisoner pass marks cage
+                // contents for the dump; undumping here undid it twice a game
+                // day, so Astesh's and Rith's bodies sat in cages 4-10 months
+                // unburied (run 262: 725 undump lines vs "dumped N items from
+                // cages" in lock-step). Keep the mark until the body is out;
+                // at the dump it is undumped and buried as below.
+                auto c = Items::getContainer(i);
+                if (c && c->getType() == item_type::CAGE)
+                {
+                    if (caged_body_logged.insert(i->id).second)
+                    {
+                        ai.debug(out, "stocks: leaving " + AI::describe_item(i) + " marked for the dump until it is carried out of its cage; it is buried after that");
+                    }
+                    continue;
+                }
                 ai.debug(out, "stocks: undump " + AI::describe_item(i) + " so it can be buried");
                 i->flags.bits.dump = false;
             }
