@@ -1047,28 +1047,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Bolts loaded into bolt throwers stayed on squads' ammo lists (run 258,
-  item 00 system conflict: our turret scripts' bolt throwers vs DF squad
-  ammo assignment; Lua dfai-ammo-unlock DEPLOYED md5 fa4c8fbb).**
-  Chantedink 272-398k (probes r258s/r258e): squad 38 in uniform, 1 of 10
-  marksdwarves with bolts, 0 store jobs, but 23 of its 36 assigned stacks
-  sat INSIDE SiegeEngine buildings (12 in Box, 1 on the ground); fort-wide
-  56 of the 110 stacks loaded in the 6 bolt throwers were squad-assigned
-  (sq38 23, sq50 25, sq47 7, sq44 1). Nobody can fetch a loaded bolt.
-  Hand test (r258x, sq38 only, 272-402080): dropped the 23 from its lists;
-  after the year turn DF re-assigned 60 stacks, none in an engine (17
-  ground, 10 workshop, 9 box, 6 bin...), 2 PickupEquipment under way.
-  Changed: dfai-ammo-unlock also drops assigned stacks held by a
-  SiegeEngine (in-uniform squads, same edit + defer rules, no job to
-  remove; status "(N from bolt throwers)"). Live: first pass freed 33 for
-  3 squads (273-4159); engines' squad-assigned 56 -> 0; sq38 quivers
-  1/10 -> 4/10 (70 bolts) by 273-4770. Probe: r258e (engines'
-  squad-assigned stays ~0) + r258q (sq38 quivers >= half late in a
-  uniform month). Root cause in DF (it assigns or loads squad stacks into
-  engines) not known; whether DF loads assigned stacks or assigns loaded
-  ones is the next thing to watch (a stack id first seen assigned then
-  inside an engine).
-
 - **In-uniform marksdwarves back to empty quivers: 196 workerless
   StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system
   conflict: df-ai's barracks "squad equipment" flag vs DF bug 1445 vs
@@ -1108,6 +1086,16 @@ probe that shows it, and what "fixed" looks like.
   filled. Ready to swap at the next window (after 01:04 by last_swap); the
   same swap carries r256 picks. Also found: engine-held assigned stacks
   (new Waiting item above).
+  Run 259: SWAPPED 01:05-01:07 (rebuilt md5 aab18332 = laptop dll,
+  dll-keep/r259; Planning complete still 8; game back at 273-119k, no
+  new crashlog). The log line came once per squad at 273-04-16 (17
+  squads), eqrooms 1 -> 0 on every crossbow squad. ~10000 ticks later
+  (273-130k): store jobs fort-wide 221 -> 137 (sq38 37 -> 0, sq50 35 ->
+  0; sq35 63 and off-duty sq44 39 left), in-uniform quivers 33 of 42
+  (sq35 0/10 -> 5/10, sq41 4/8 -> 6/9). Spring Break holiday on (all
+  labors parked) during the check. Waiting: store jobs near 0 and
+  in-uniform quivers >= 80% after the holiday; then dfai-ammo-unlock
+  finds nothing for a game season before retiring it.
 
 - **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
   starved (run 256, item 00 system conflict: df-ai's stockpile_containers
@@ -1136,6 +1124,12 @@ probe that shows it, and what "fixed" looks like.
   z167. Miners can't be judged now: Harvest Fest holiday (16.8 days left)
   parks every labor (0 MINE labor, 0 dig jobs worked of 21). Recheck after
   the holiday: miners with a pick > 10.
+  Run 259 (273-99k): SWAPPED with r257 (md5 aab18332). Picks: bins
+  44 -> 37, loose 15, held 11 (6 of them by squad 37 soldiers). No
+  "pick type(s) taken off" line after the swap: the run-256 hand write
+  already matched (expected). Miners still unjudgeable: Spring Break
+  holiday started 273-~99k (0 citizens with MINE; the Miners work
+  detail keeps its 24, labors come back after). Recheck after it.
 
 - **Accepted temple petitions were abandoned a year later: 37 unhappy
   thoughts (run 253, system not doing its job; C++ built md5 d7f8e2d2,
@@ -3318,6 +3312,33 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(DONE run 259) Bolts loaded into bolt throwers stayed on squads' ammo lists (run 258,
+  item 00 system conflict: our turret scripts' bolt throwers vs DF squad
+  ammo assignment; Lua dfai-ammo-unlock DEPLOYED md5 fa4c8fbb).**
+  Chantedink 272-398k (probes r258s/r258e): squad 38 in uniform, 1 of 10
+  marksdwarves with bolts, 0 store jobs, but 23 of its 36 assigned stacks
+  sat INSIDE SiegeEngine buildings (12 in Box, 1 on the ground); fort-wide
+  56 of the 110 stacks loaded in the 6 bolt throwers were squad-assigned
+  (sq38 23, sq50 25, sq47 7, sq44 1). Nobody can fetch a loaded bolt.
+  Hand test (r258x, sq38 only, 272-402080): dropped the 23 from its lists;
+  after the year turn DF re-assigned 60 stacks, none in an engine (17
+  ground, 10 workshop, 9 box, 6 bin...), 2 PickupEquipment under way.
+  Changed: dfai-ammo-unlock also drops assigned stacks held by a
+  SiegeEngine (in-uniform squads, same edit + defer rules, no job to
+  remove; status "(N from bolt throwers)"). Live: first pass freed 33 for
+  3 squads (273-4159); engines' squad-assigned 56 -> 0; sq38 quivers
+  1/10 -> 4/10 (70 bolts) by 273-4770. Probe: r258e (engines'
+  squad-assigned stays ~0) + r258q (sq38 quivers >= half late in a
+  uniform month). Root cause in DF (it assigns or loads squad stacks into
+  engines) not known; whether DF loads assigned stacks or assigns loaded
+  ones is the next thing to watch (a stack id first seen assigned then
+  inside an engine).
+  Run 259 (273-99k, ~95000 ticks / 3 game months later): CONFIRMED.
+  Engines' squad-assigned stacks still 0 of 110 (433 bolts loaded);
+  sq38 quivers 1/10 -> 9/10 (200 bolts), sq50 7/7, sq44 5/9. The unlock's
+  bolt-thrower count stayed at 33 (nothing new to drop). Whether DF loads
+  assigned stacks or assigns loaded ones is still unknown (not needed).
 
 - **(was Open 52) Goblin siege 267-11-15, 68 own dead outside a wall-less
   fort (run 238; owner Q24 answered (a), run 246).** The owner keeps the
