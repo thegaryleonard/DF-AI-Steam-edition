@@ -1047,6 +1047,38 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **In-uniform marksdwarves back to empty quivers: 196 workerless
+  StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system
+  conflict: df-ai's barracks "squad equipment" flag vs DF bug 1445 vs
+  dfai-ammo-unlock; C++ built md5 c018e8ee (dll-keep/r257, carries r256),
+  NOT swapped: window after ~01:04).** Chantedink 272-315k (probes
+  r257a/b/q): 14 of 55 quiver-holders carry bolts (in-uniform 35/41/47:
+  2/10, 2/10, 1/9; run 220 had 84%); 196 store jobs, 0 worked, all AMMO,
+  job ids all from the last ~12000 jobs; squads 35/47 had 51 of 67 and 53
+  of 68 assigned stacks inside store jobs (bolts lying on workshops,
+  stockpiles, doors, armor stands). dfai-ammo-unlock: 2228 stacks freed in
+  107 passes and DF locks the re-assigned (newest) stacks again in new
+  store jobs, so the unlock only churns. Wiki Barracks (v53.17) bug list:
+  "Barracks will not store equipment" (bug 1445), so the store jobs are
+  doomed. df-ai gives every barracks/range share `squad_eq`
+  (plan_assign.cpp assign_barrack_squad, population_military.cpp
+  no-barracks share). Changed: squad_eq is never set, and
+  `no_squad_eq_storage` (Population military pass, after
+  fit_barracks_sleep) clears it on every room of every fort squad, one room
+  per squad per pass, log "[MILITARY] squad N: barracks zone Z
+  squad-equipment storage off". LIVE A/B (hand write, r257s.lua, 272-320829,
+  squad_eq cleared on squad 47's barracks 20097 only; undo = same script
+  with `47 undo`): ~4200 ticks later squad 47 store jobs 54 -> 1 (the unlock
+  freed 53 at 322459, DF re-assigned 68 and posted 1 store job) and quivers
+  1/9 -> 4/9; control squads still on the flag re-locked: 35 storejob 0 ->
+  10 after its unlock, 41 0 -> 7. Probe r257q.lua: per squad eqrooms,
+  storejob, quiver n/m. Verify before the swap: squad 47 storejob stays
+  ~0 and quivers >= half over a game week while 35/41 re-lock; then swap
+  and expect the log line once per squad room, store jobs fort-wide
+  196 -> near 0, in-uniform quivers >= 80%. Then dfai-ammo-unlock should
+  find nothing to do ("0 idle store jobs"); retire it only after a game
+  season of 0.
+
 - **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
   starved (run 256, item 00 system conflict: df-ai's stockpile_containers
   bins vs DF never fetching tools from bins; C++ built md5 a12af3dc
@@ -1069,6 +1101,11 @@ probe that shows it, and what "fixed" looks like.
   container BIN" falling from 48, picks loose on showcase #14026, miners
   holding a pick rising from 10/24, the storeroom door dug. After the swap:
   the log line once (0 if the hand write held).
+  Run 257 (272-315k): picks in bins 48 -> 44; 11 picks now loose on the
+  showcase pile #14026 (pickable), 5 forbidden out of reach at x12-15
+  z167. Miners can't be judged now: Harvest Fest holiday (16.8 days left)
+  parks every labor (0 MINE labor, 0 dig jobs worked of 21). Recheck after
+  the holiday: miners with a pick > 10.
 
 - **Accepted temple petitions were abandoned a year later: 37 unhappy
   thoughts (run 253, system not doing its job; C++ built md5 d7f8e2d2,
@@ -1190,6 +1227,11 @@ probe that shows it, and what "fixed" looks like.
   `stockpile-s | memorial`, storeroom search 13 areas. Probe: storeroom
   dug, free plain stone in reach > 0, held orders released; memorial search
   list > 6 areas.
+  Run 257 (272-315k): DONE. Plain stone free in reach 0-4 -> 60 (34 owed
+  to running orders/jobs); `dfai-standing-orders stone`: 0 short orders
+  (every held order's keep-10 gate is met, so holding them is correct),
+  queue has no stone storeroom left, memorial hall digging 39 of 45.
+  Move to Done next cleanup.
 
 - **Storerooms relayed their stock level to level: a third of the fort
   hauled food between barrels (run 248, item 00 system conflict: df-ai's

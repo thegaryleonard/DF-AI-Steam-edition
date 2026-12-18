@@ -321,7 +321,10 @@ void Plan::assign_barrack_squad(color_ostream &, df::building *bld, int32_t squa
     flags.bits.sleep = 1;
     flags.bits.train = 1;
     flags.bits.indiv_eq = 1;
-    flags.bits.squad_eq = 1;
+    // no squad equipment storage: DF never stores it (bug 1445) and its
+    // StoreSquadEquipmentItem jobs sit workerless holding the squad's bolts
+    // (Population::no_squad_eq_storage)
+    flags.bits.squad_eq = 0;
     Military::updateRoomAssignments(squad_id, zone->id, flags);
 
     // A squad whose room is only an archery range never got a training

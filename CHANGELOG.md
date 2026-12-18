@@ -1,5 +1,6 @@
 # Unreleased
 
+- Marksdwarves' bolts: df-ai no longer turns on barracks "squad equipment" storage, and switches it off for squads that already have it. The game never stores squad gear in a barracks (a known bug); instead it posted a "store squad equipment" job for each loose bolt stack the squad was given, nobody ever did the job, and a stack held by a job can't be picked up. At Chantedink 196 such jobs held the bolts, and only 14 of 55 marksdwarves had any. In a live test on one squad, its store jobs fell from 54 to 1 and its marksdwarves with bolts rose from 1 to 4 of 9, while squads that still had the setting locked their new bolts again.
 - Picks no longer vanish into bins: weapons stockpiles that use bins stop taking mining picks (the bin-free first weapons pile keeps them on the floor), because dwarves never fetch a pick out of a bin. At Chantedink 48 of 67 picks sat in bins while 14 of 24 miners had none and ordered digs waited weeks.
 - Stone quarry: a memorial hall order that is still looking for a site no longer holds up the stone storeroom the quarry digs for stone, and memorial halls now search as many levels as storerooms do. At Chantedink a memorial order searching full tomb levels kept 16 stone orders waiting; the quarry ordered its storeroom the moment the fix went in.
 

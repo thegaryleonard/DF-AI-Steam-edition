@@ -2508,6 +2508,37 @@ static void balance_shared_barracks(AI & ai, color_ostream & out)
     }
 }
 
+// Barracks "squad equipment" storage off for every squad of the fort. DF
+// never stores squad equipment in a barracks (wiki Barracks, bug 1445): it
+// posts a StoreSquadEquipmentItem job for each loose assigned bolt stack,
+// nobody ever works it, and a stack held by a job can't be picked up, so
+// the marksdwarves stand with empty quivers (Chantedink 272: 196 such jobs,
+// 14 of 55 quivers with bolts; dfai-ammo-unlock freed 2228 stacks and DF
+// locked the new ones again). With the flag off, DF posts no store job and
+// the soldiers take their bolts from the stockpiles (run 257 live test on
+// one squad). Older forts got the flag from assign_barrack_squad; clear it.
+static void no_squad_eq_storage(AI & ai, color_ostream & out)
+{
+    for (auto sq : world->squads.all)
+    {
+        if (!sq || sq->entity_id != plotinfo->group_id)
+            continue;
+        for (auto r : sq->rooms)
+        {
+            if (!r || !r->mode.bits.squad_eq)
+                continue;
+            int32_t zone_id = r->building_id;
+            df::squad_use_flags flags = r->mode;
+            flags.bits.squad_eq = 0;
+            // updateRoomAssignments may erase or re-sort sq->rooms: stop here
+            // and take the next room on the next pass
+            Military::updateRoomAssignments(sq->id, zone_id, flags);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d: barracks zone %d squad-equipment storage off (DF never stores it; its store jobs lock the squad's bolts)", sq->id, zone_id));
+            break;
+        }
+    }
+}
+
 static void fit_barracks_sleep(AI & ai, color_ostream & out)
 {
     for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
@@ -3051,7 +3082,7 @@ void Population::update_military(color_ostream & out)
             flags.whole = 0;
             flags.bits.train = 1;
             flags.bits.indiv_eq = 1;
-            flags.bits.squad_eq = 1;
+            flags.bits.squad_eq = 0; // see no_squad_eq_storage
             Military::updateRoomAssignments(squad->id, z->id, flags);
             ai.debug(out, stl_sprintf("[MILITARY] squad %d had no barracks; assigned barracks zone %d", squad->id, z->id));
         }
@@ -3101,6 +3132,7 @@ void Population::update_military(color_ostream & out)
 
     balance_shared_barracks(ai, out);
     fit_barracks_sleep(ai, out);
+    no_squad_eq_storage(ai, out);
 
     // Check barracks construction status.
     ai.find_room(room_type::barracks, [](room *r) -> bool
