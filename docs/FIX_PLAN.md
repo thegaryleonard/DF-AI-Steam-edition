@@ -1069,6 +1069,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A weapon in a dead recruit's hands churned between uniforms every
+  df-ai pass for months (run 264, item 00 system conflict: arm_soldiers'
+  drop put the weapon on DF's free list, DF re-assigned it; C++ built md5
+  005891b2 (dll-keep/r264b), NOT swapped: window after ~13:16).** After the
+  r263 swap the churn came back as predicted: "dropped weapon 1462701"
+  (steel war hammer in the inventory of dead recruit 23235 at 26,41,175,
+  holder isDead/inactive/killed) every 250 ticks, 274-07-01:0085 ->
+  07-04:0245 (14 lines in ~3 game days; Metalswam got it back each pass).
+  Control: in items_unassigned it was re-assigned within one pass. HAND
+  TEST r264x (Lua chain, 274-205369): erased it from
+  plotinfo.equipment.items_unassigned.WEAPON at 205474 right after a drop
+  -> 0 re-assigns and 0 drop lines to 209969 (was ~18 in that span). The
+  item is still off both lists (left so; matches the new code). Changed
+  (population_military.cpp arm_soldiers): a dropped weapon whose holder
+  is dead is not put on the free list; kept in `dead_held_weapons` and put
+  back once no dead unit holds it; log once "[MILITARY] weapon N is held
+  by the dead ...". Gap: the set is in memory, so after a reload a
+  dead-held weapon stays off both lists even once loose (one weapon idle;
+  low). Probe after the swap: 0 repeating "dropped weapon <same id>" lines
+  per game day fort-wide. 1462701 itself logs nothing (hand write held).
+
 - **Drafting, weapon hand-out and training rotation frozen since
   273-11-08 by one militia captain at the map edge (run 263, system not
   doing its job; C++ built md5 72ec1ea6 (dll-keep/r263, carries r262),
@@ -1089,12 +1110,20 @@ probe that shows it, and what "fixed" looks like.
   the swap: that line once for Rampartevens, "Recruiting new squad member"
   lines within a game day, soldiers > 121. Expect the "dropped weapon
   1462701" churn to come back with arm_soldiers (see item 00, run 263).
+  Run 264: SWAPPED 07:16-07:18 (rebuilt md5 9b58c662 = laptop dll,
+  dll-keep/r264, carries r262; Planning complete 8, no new crashlog,
+  clock running). At 274-07-01:0085 "Torchmurder, militia captain
+  carries the new-arrival mark at the map edge: drafting does not wait"
+  and 9 "Recruiting new squad member" lines at 07-01:0090; soldiers 121
+  -> 130 within minutes. VERIFIED -> Done. The weapon churn came back
+  (new Waiting item above). r262 (bodies in cages) is installed with it:
+  waits for the next caged body.
 
 - **Fallen dwarves' bodies inside cages flipped dump / undump twice a game
   day for months (run 262, item 00 system conflict: population_justice
   update_caged cage-content dump vs stocks_update undump of own-civ
-  remains; C++ built md5 7c6c9890 (dll-keep/r262), NOT swapped: window
-  after ~07:05).** df-ai.log tail (15000 lines, 272-03..274-01): "stocks:
+  remains; C++ built md5 7c6c9890 (dll-keep/r262), SWAPPED run 264 07:16
+  in build 9b58c662).** df-ai.log tail (15000 lines, 272-03..274-01): "stocks:
   undump Astesh Uthmikoddom's mutilated corpse" 499x (272-10-22 ..
   273-08-13) and Rith Mesirstakud's 226x (.. 273-03-02), in lock-step with
   "pop: dumped 2 items from cages" (2 -> 1 the day Rith's stopped; no

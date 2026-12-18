@@ -1127,6 +1127,28 @@ void Population::arm_soldiers(color_ostream & out)
     auto & eq = plotinfo->equipment;
     auto & unassigned = eq.items_unassigned[item_type::WEAPON];
     bool changed = false;
+    // A weapon in a DEAD unit's inventory (a fallen recruit's body) can't be
+    // fetched, but DF hands out whatever is in items_unassigned: putting it
+    // there made DF give the same steel war hammer to the next soldier and
+    // df-ai drop it again every pass (run 264: every 250 ticks for months).
+    // Such a weapon stays off both lists while the dead hold it and goes back
+    // on the free list once it is loose (the body hauled off, the item dropped).
+    for (auto it_id = dead_held_weapons.begin(); it_id != dead_held_weapons.end(); )
+    {
+        df::item *it = df::item::find(*it_id);
+        df::unit *h = it ? Items::getHolderUnit(it) : nullptr;
+        if (it && h && Units::isDead(h))
+        {
+            ++it_id;
+            continue;
+        }
+        if (it && std::find(eq.items_assigned[item_type::WEAPON].begin(), eq.items_assigned[item_type::WEAPON].end(), *it_id) == eq.items_assigned[item_type::WEAPON].end())
+        {
+            insert_into_vector(unassigned, *it_id);
+            changed = true;
+        }
+        it_id = dead_held_weapons.erase(it_id);
+    }
     for (auto squad : world->squads.all)
     {
         if (!squad || squad->entity_id != plotinfo->group_id)
@@ -1176,8 +1198,17 @@ void Population::arm_soldiers(color_ostream & out)
                         vector_erase_at(spec->assigned, i);
                         i--;
                         erase_from_vector(pos->equipment.assigned_items, id);
-                        if (erase_from_vector(eq.items_assigned[item_type::WEAPON], id) && it)
+                        df::unit *dead_holder = it ? Items::getHolderUnit(it) : nullptr;
+                        if (dead_holder && !Units::isDead(dead_holder))
+                            dead_holder = nullptr;
+                        if (erase_from_vector(eq.items_assigned[item_type::WEAPON], id) && it && !dead_holder)
                             insert_into_vector(unassigned, id);
+                        if (dead_holder)
+                        {
+                            erase_from_vector(unassigned, id);
+                            if (dead_held_weapons.insert(id).second)
+                                ai.debug(out, stl_sprintf("[MILITARY] weapon %d is held by the dead ", id) + AI::describe_unit(dead_holder) + ": kept off the free list until it is loose");
+                        }
                         ai.debug(out, stl_sprintf("[MILITARY] dropped weapon %d from the uniform of ", id) + AI::describe_unit(soldier) + (it ? ": " + AI::describe_item(it) + " is in someone else's hands" : std::string(": it is gone")));
                         changed = true;
                     }

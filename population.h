@@ -118,6 +118,7 @@ public:
     void update_caged(color_ostream & out);
     void update_military(color_ostream & out);
     void arm_soldiers(color_ostream & out);
+    std::set<int32_t> dead_held_weapons; // dropped from uniforms while a dead unit holds them; kept out of DF's free list until they are loose
     void schedule_training(color_ostream & out);
     static bool is_doctor(df::unit *u);
     static bool carries_baby(df::unit *u);
