@@ -68,6 +68,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   would have thought nothing was reachable. Fixed (today's numbers are
   small, max 296, so nothing was broken yet). All three plugins are built
   for 53.18; the old DFHack and game files are backed up during the swap.
+  Run 269: DONE, swapped at 13:30 (stream down about 2 minutes, no game
+  time lost). The game now runs DF 53.18 with DFHack 53.18-r1; newspaper
+  portraits and the messenger helper both report ok, and a fresh portrait
+  came out right.
 
 - **Q24** A goblin siege at Chantedink (late autumn 267, 79 goblins on elk
   birds, many of them masters) killed 68 of our dwarves for about 28

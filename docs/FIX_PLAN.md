@@ -43,6 +43,17 @@ probe that shows it, and what "fixed" looks like.
    Rollback: ~/dfhack-backup-* hack/ + dfhooks*, ~/df-backup-* DF files,
    dll-keep/r265 (53.17 build). After: try DFHack's new `fastsaveload`
    (lifts the FPS cap during saves/loads; our 20 FPS cap makes saves slow).
+   Run 269: SWAPPED 13:30-13:32 right after a supervisor quicksave (no game
+   time lost: save 275-268798, back at 270099). hack/dfhack.dll 53.18-r1,
+   DF reports v0.53.18 win64 STEAM, md5 match for all three plugins (df-ai
+   7fcf6d93), df-ai enabled, dfai_portrait status ok, dfai_missions status
+   ok, a fresh 96x96 bust served for the followed unit (portrait_texpos
+   built 1 -> 3 citizens in a minute), Planning complete still 8, clock
+   moving, no new crashlog. Defaults (build-local.sh DFHACK, swap-plugin.sh
+   B, CI dfhack_ref) now 53.18-r1. Waiting: ~45 min soak without a crash,
+   and the next real messenger send. README/install.ps1 player text still
+   says 53.17 (matches the last release); change it with the next release.
+   This PC's fallback copy is still 53.17 (update when convenient).
 
 53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
    system not doing its job; read-only so far).** Chantedink 268-347574:

@@ -1,5 +1,7 @@
 # Unreleased
 
+- The stream game now runs Dwarf Fortress 53.18 with DFHack 53.18-r1; local build and swap scripts and the CI default build against 53.18-r1.
+
 - Ready for Dwarf Fortress 53.18 / DFHack 53.18-r1: the portrait and messenger helpers know the new game's addresses, df-ai keeps the full walk-group numbers DFHack reports since 53.17-r2 (it cut them to 16 bits, which would have made everything look unreachable on a map with more than 65535 separate areas), and swap-plugin.sh can install the changed game files from a zip (DF_DELTA) so Steam never has to run on the game PC.
 
 - The workshop declutter helper no longer marks hair that already lies at the bottom of the refuse chute (or anywhere else the fort can't walk to) for the dump. df-ai takes the dump mark off such pieces once a game day, so the two kept undoing each other daily, and the out-of-reach hair also counted toward the 50-piece hair reserve.
