@@ -1,5 +1,6 @@
 # Unreleased
 
+- Picks no longer vanish into bins: weapons stockpiles that use bins stop taking mining picks (the bin-free first weapons pile keeps them on the floor), because dwarves never fetch a pick out of a bin. At Chantedink 48 of 67 picks sat in bins while 14 of 24 miners had none and ordered digs waited weeks.
 - Stone quarry: a memorial hall order that is still looking for a site no longer holds up the stone storeroom the quarry digs for stone, and memorial halls now search as many levels as storerooms do. At Chantedink a memorial order searching full tomb levels kept 16 stone orders waiting; the quarry ordered its storeroom the moment the fix went in.
 
 - Temple petitions: a religion's request for a temple is now declined when the temple standing for it isn't tied to that religion in the game's records. The game never counted df-ai's temples as those religions' own, so accepting left the deal unmet until the game dropped it a year later, giving every follower an unhappy thought (37 at Chantedink in 271-272). Declining has shown no such thoughts.

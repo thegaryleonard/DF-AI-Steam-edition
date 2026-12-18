@@ -54,6 +54,7 @@
 #include "df/workquota_frequency_type.h"
 #include "df/manager_order.h"
 #include "df/wound_curse_info.h"
+#include "df/itemdef_weaponst.h"
 
 df::building *place_workshop_near(df::coord origin, df::workshop_type type); // population_mood.cpp
 
@@ -370,7 +371,7 @@ static void stockpile_containers(AI & ai, color_ostream & out)
             first[cat] = sp->id;
     }
 
-    int32_t changed = 0;
+    int32_t changed = 0, unpicked = 0;
     for (auto bld : world->buildings.other[buildings_other_id::STOCKPILE])
     {
         auto sp = virtual_cast<df::building_stockpilest>(bld);
@@ -384,7 +385,29 @@ static void stockpile_containers(AI & ai, color_ostream & out)
             sp->storage.max_bins = tiles;
             changed++;
         }
-        else if (k == K_BARREL && sp->storage.max_barrels < tiles)
+        // Picks never come back out of a bin for a miner (DF fetches tools
+        // only from the ground; owner Q20: nothing moves them for him), so a
+        // binned weapons pile holding picks starves digging: Chantedink
+        // 272, 48 of 67 picks sat in bins on one pile while 14 of 24 miners
+        // had none and ordered digs waited weeks. Binned weapons piles take
+        // no picks; the showcase pile (no bins) keeps them on the floor, and
+        // DF hauls the binned ones over once the pile stops accepting them.
+        if (k == K_BIN && cat == 7)
+        {
+            auto show = virtual_cast<df::building_stockpilest>(df::building::find(first.at(cat)));
+            auto & wt = sp->settings.weapons.weapon_type;
+            for (size_t st = 0; show && st < wt.size() && st < world->raws.itemdefs.weapons.size(); st++)
+            {
+                auto def = world->raws.itemdefs.weapons[st];
+                bool show_ok = st < show->settings.weapons.weapon_type.size() && show->settings.weapons.weapon_type[st];
+                if (def && def->skill_melee == job_skill::MINING && wt[st] && show_ok)
+                {
+                    wt[st] = 0;
+                    unpicked++;
+                }
+            }
+        }
+        if (k == K_BARREL && sp->storage.max_barrels < tiles)
         {
             sp->storage.max_barrels = tiles;
             changed++;
@@ -392,6 +415,8 @@ static void stockpile_containers(AI & ai, color_ostream & out)
     }
     if (changed)
         ai.debug(out, stl_sprintf("[STOCKS] containers allowed on %d stockpiles (the first of each kind stays open for viewing)", changed));
+    if (unpicked)
+        ai.debug(out, stl_sprintf("[STOCKS] %d pick type(s) taken off binned weapons stockpiles: picks stay on the floor where miners fetch them", unpicked));
 }
 
 // Storage relays (run 248): plan_construct used to link every df-ai stockpile

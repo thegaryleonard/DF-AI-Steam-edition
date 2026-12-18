@@ -1047,6 +1047,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
+  starved (run 256, item 00 system conflict: df-ai's stockpile_containers
+  bins vs DF never fetching tools from bins; C++ built md5 a12af3dc
+  (dll-keep/r256), NOT swapped: window after ~01:04).** Chantedink
+  272-232k: the stone storeroom (dfai-build, quarry fix of run 255) sat 0 of
+  45 dug; its door dig 34,64,165 (smoothed wall beside fort-group floor,
+  priority 2) was boosted by dfai-digboost, untaken 2 days, then left
+  alone (38 of 61 dig jobs "never taken"). Picks: 10 held by miners, 48 in
+  BINS on binned weapons pile #14326, 4 in buildings, 5 out of reach.
+  Sampler (11 x 50 ticks): pick holders dig boosted jobs ~half the time, so
+  boosting works; picks are the cap. Owner Q20: nothing moves tools out of
+  bins for dwarves. Changed (population.cpp stockpile_containers): binned
+  weapons piles take no MINING-skill weapon types when the showcase
+  (bin-free) weapons pile accepts them; log "[STOCKS] N pick type(s) taken
+  off binned weapons stockpiles". Same settings write done live (as from
+  the stockpile menu) at 272-237k on #14326 and 240k on #20979-20982: DF
+  started hauling picks out of #14326's bins (StoreItemInBin to #20982
+  before the second write, i.e. into the next binned pile; now all binned
+  piles refuse picks). Probe (skill-free scratch r256k/r256w): picks "in
+  container BIN" falling from 48, picks loose on showcase #14026, miners
+  holding a pick rising from 10/24, the storeroom door dug. After the swap:
+  the log line once (0 if the hand write held).
+
 - **Accepted temple petitions were abandoned a year later: 37 unhappy
   thoughts (run 253, system not doing its job; C++ built md5 d7f8e2d2,
   dll-keep/r253, NOT swapped: window after ~18:37).** Chantedink 272-3k:
