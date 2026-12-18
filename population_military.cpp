@@ -1415,6 +1415,11 @@ bool Population::military_target_reachable(df::unit *u)
 // stair/ramp leading up to an outdoor stair/ramp top. Everything within
 // `r` tiles across, `zd` levels below and 1 above such a tile leaves the
 // burrow; the caller adds the drink rooms back afterwards.
+// A stair entrance counts down to the bottom of its straight stair column
+// (up to 10 levels): Chantedink's main entrance stair (27,33,175) runs
+// straight down to 169, so the old 3-level drop kept the landings at 169-170
+// in the burrow, and in the 274-08 siege (142 invaders) five sheltering
+// civilians were cut down on them by goblins walking down that stair.
 static size_t safety_drop_entrances(df::burrow *safety, int r, int zd, size_t &entrances)
 {
     entrances = 0;
@@ -1470,7 +1475,20 @@ static size_t safety_drop_entrances(df::burrow *safety, int r, int zd, size_t &e
     size_t removed = 0;
     for (auto &e : edges)
     {
-        for (int z = e.z - zd; z <= e.z + 1; z++)
+        // follow a stair entrance down its straight column
+        int bottom = e.z;
+        for (int k = 0; k < 10; k++)
+        {
+            df::tiletype_shape cur, below;
+            if (!shape_at(e.x, e.y, bottom, cur) || !shape_at(e.x, e.y, bottom - 1, below))
+                break;
+            if (!(cur == tiletype_shape::STAIR_DOWN || cur == tiletype_shape::STAIR_UPDOWN))
+                break;
+            if (!(below == tiletype_shape::STAIR_UP || below == tiletype_shape::STAIR_UPDOWN))
+                break;
+            bottom--;
+        }
+        for (int z = bottom - zd; z <= e.z + 1; z++)
         {
             for (int x = e.x - r; x <= e.x + r; x++)
             {

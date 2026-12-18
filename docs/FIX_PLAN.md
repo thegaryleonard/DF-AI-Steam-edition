@@ -1069,6 +1069,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Civilians sheltering at the foot of the entrance stairs were cut down
+  in the 274-08 siege (run 265, fort harm -> system not doing its job: the
+  Safety burrow's entrance drop stopped 3 levels below a stair entrance
+  whose straight column runs 5 levels down; C++ built md5 6536c7a2
+  (dll-keep/r265, carries r264b), NOT swapped: window after ~13:16).**
+  Chantedink 274-08-08..09-04 (probes r265r/c/e/d): goblin siege of 142
+  (war jabberers, giant cave swallows), 83 soldiers, "holding the gate"
+  (owner Q24 (a), no wall); 137 own dead (113 soldiers, 24 civilians incl.
+  5 children; 46 soldiers within 2400 ticks of battle stations), pop 178
+  -> 75, soldiers 27; alert lifted 09-03, stand-down 09-04 (362 outside
+  pieces freed). Of the 24 civilians 12 died ON Safety tiles, 5 of them on
+  the landings at 26-30,32-34,169-170: the main entrance is a 5-wide stair
+  well (25-29,31-35,174 under outdoor stairs at 175) running straight down
+  to 169, and safety_drop_entrances removed only z171-175 around it. The
+  rest died 25-40 tiles in, at z169 farm/food piles (goblins roaming the
+  fort: only a sealed shelter helps there, item 0 (d)). Changed
+  (population_military.cpp safety_drop_entrances): a stair entrance is
+  followed down its straight stair column (up to 10 levels) and the 5-tile
+  box is dropped from 3 below its bottom. Dry run r265d on the live map:
+  43 stair edges, 6 with a deeper column (5 at the entrance -> 169, one at
+  11,12 -> 164), 1462 more tiles out of 34857, all 5 landing death tiles
+  dropped. Drink rooms are still added back afterwards. Probe after the
+  swap: at the next alert "Safety burrow: N tiles near M entrance tile(s)
+  left out" with N ~1400+ higher than the old line's (6003 here), and 0
+  civilian deaths on entrance-stair landings. Side (low, no change): a War
+  Jabberer was ordered/cancelled "still far off" ~13 times per squad over
+  3 weeks as it wandered in and out of the 10-tile citizen box (take 10 /
+  keep 20 hysteresis works per pass; these are day-scale re-approaches).
+
 - **A weapon in a dead recruit's hands churned between uniforms every
   df-ai pass for months (run 264, item 00 system conflict: arm_soldiers'
   drop put the weapon on DF's free list, DF re-assigned it; C++ built md5
