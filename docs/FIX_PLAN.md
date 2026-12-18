@@ -7,34 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-55. **A crossbow squad stays at 0 bolts: DF never re-assigns ammo after
-   dfai-ammo-unlock freed its stacks (run 260, system not doing its job;
-   read-only so far).** Chantedink 273-221k..230k (probes r260a/b/p/u/w,
-   r258q): squad 44 (9 members, all with a crossbow Strapped and a quiver,
-   in uniform months 4-9) has 2 of 700 wanted bolts assigned (1 forbidden
-   metal stack, 1 loose wood) and 0 in quivers. dfai-ammo-unlock freed its
-   39 store-job stacks at 273-154289; in the ~75000 ticks since DF assigned
-   nothing back. Supply is not the limit: 5989 usable stacks (118334 bolts)
-   in plotinfo.equipment.items_unassigned[AMMO] (bone 29k and wood 69k in
-   bins, metal ~6k). Other squads did refill after their unlocks (sq35 63
-   freed 131584 -> 78 assigned now; sq38 37 -> 79; sq50 35 -> only 7).
-   RULED OUT live: update flags (every squad's ammo.update already 64 =
-   ammo bit, never cleared; set plotinfo.equipment.update.ammo, DF cleared
-   it within ~2000 ticks, no assignment), a menu-like nudge (all 3 ammo
-   line amounts +10 with both flags, ~2000 ticks, nothing; reverted to
-   300/200/200), weapons/quivers (all 9 armed). Uniform-mode transition as
-   the trigger: inconsistent across squads (sq41 refilled with no
-   transition). Side find: 23 orphan ids in items_assigned[AMMO] on no
-   squad (the unlock erases squad lists but not plotinfo's
-   items_assigned/unassigned; arm_soldiers moves weapons between them, the
-   unlock should do the same for ammo). Also sq38: 79 assigned stacks but
-   2/9 quivers filled, its stacks scattered (21 loose, 15 in bins, 7 on
-   beds, doors, a windmill): pickup lag or another block. Wiki Ammunition/
-   Crossbowman bug 0012008 (no bolts at squad creation) does not fit (sq44
-   had 39). Next: watch sq44 at its month-10 change (tick 336000); compare
-   ammo_items/ammo_units pairing for a squad that refilled; try the
-   plotinfo-list fix in the unlock. Fixed looks like: sq44 >= 7/9 quivers.
-
 54. **DFHack 53.18-r1 is out (2026-12-17) for DF 53.18 (run 252 daily
    sweep).** Our three plugins are built for 53.17-r2rc1 and will not load
    on DF 53.18; dfai_portrait and dfai_missions also need the new build's
@@ -1074,6 +1046,56 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A crossbow squad stays at 0 bolts: DF never re-assigns ammo after
+  dfai-ammo-unlock freed its stacks (run 260, system not doing its job;
+  run 261: cause found, Lua refill DEPLOYED, md5 44bbba44).** Chantedink 273-221k..230k (probes r260a/b/p/u/w,
+  r258q): squad 44 (9 members, all with a crossbow Strapped and a quiver,
+  in uniform months 4-9) has 2 of 700 wanted bolts assigned (1 forbidden
+  metal stack, 1 loose wood) and 0 in quivers. dfai-ammo-unlock freed its
+  39 store-job stacks at 273-154289; in the ~75000 ticks since DF assigned
+  nothing back. Supply is not the limit: 5989 usable stacks (118334 bolts)
+  in plotinfo.equipment.items_unassigned[AMMO] (bone 29k and wood 69k in
+  bins, metal ~6k). Other squads did refill after their unlocks (sq35 63
+  freed 131584 -> 78 assigned now; sq38 37 -> 79; sq50 35 -> only 7).
+  RULED OUT live: update flags (every squad's ammo.update already 64 =
+  ammo bit, never cleared; set plotinfo.equipment.update.ammo, DF cleared
+  it within ~2000 ticks, no assignment), a menu-like nudge (all 3 ammo
+  line amounts +10 with both flags, ~2000 ticks, nothing; reverted to
+  300/200/200), weapons/quivers (all 9 armed). Uniform-mode transition as
+  the trigger: inconsistent across squads (sq41 refilled with no
+  transition). Side find: 23 orphan ids in items_assigned[AMMO] on no
+  squad (the unlock erases squad lists but not plotinfo's
+  items_assigned/unassigned; arm_soldiers moves weapons between them, the
+  unlock should do the same for ammo). Also sq38: 79 assigned stacks but
+  2/9 quivers filled, its stacks scattered (21 loose, 15 in bins, 7 on
+  beds, doors, a windmill): pickup lag or another block. Wiki Ammunition/
+  Crossbowman bug 0012008 (no bolts at squad creation) does not fit (sq44
+  had 39). Next: watch sq44 at its month-10 change (tick 336000); compare
+  ammo_items/ammo_units pairing for a squad that refilled; try the
+  plotinfo-list fix in the unlock. Fixed looks like: sq44 >= 7/9 quivers.
+  Run 261 (273-311k..342k, probes r261s/o/d/a/w, sampler r261samp):
+  CAUSE: DF stops assigning ammo to the youngest crossbow squads. Older
+  squads 35/38/41/47 sat full on all three lines (300 metal / 200 bone /
+  200 wood), 44 at 1/0/1 and 50 at 131/0/1, with 2788 free metal and
+  ~100k bone/wood bolts unassigned (DFHack issue #4915: older squads get
+  first pick; RESEARCH 2026-12-18). Ruled out: the 23 orphan ids in
+  plotinfo items_assigned[AMMO] (all loose fired metal bolts on the
+  surface/cavern, none sq44's; every squad id IS in items_assigned).
+  HAND TEST r261g at 318029: 30 free stacks (13 metal, 9 bone, 8 wood;
+  newest first, unforbidden, loose or in a free bin, fort walk group 348)
+  put on sq44's lines with plotinfo lists kept sorted and in step -> DF
+  kept metal+bone, dropped the 8 wood stacks at once, paired 10-13
+  stacks, quivers 0/9 -> 8/9 by 321890 and 9/9 by 327226.
+  BUILT (Lua dfai-ammo-unlock, deployed md5 44bbba44): refill_pass - a
+  squad under half its wanted bolts for 2400 frames gets free stacks on
+  its lines (combat line first, each up to its amount); if DF drops half
+  or more of a refill within 1200 frames the squad is left a game month
+  (no tug of war). Status/log show "refill". LIVE: fired for sq50 at
+  273-334999 (24 stacks, 131/0/1 -> 306/200/201, DF kept all incl. wood);
+  sq50 went on duty at 336000, quivers 1/7 -> 3/7 by 342500.
+  Waiting: sq50 >= 5/7 quivers in its on-duty month, no refill dropped /
+  repeated for the same squad, in-uniform quivers fort-wide >= 80%.
 
 - **In-uniform marksdwarves back to empty quivers: 196 workerless
   StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system
