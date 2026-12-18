@@ -187,15 +187,45 @@ local function plain_hair(it)
     return true
 end
 
+-- the walk group most citizens stand in
+local function fort_group()
+    local n, best, bn = {}, nil, 0
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) and not dfhack.units.isDead(u) then
+            local g = dfhack.maps.getWalkableGroup(u.pos)
+            if g ~= 0 then
+                n[g] = (n[g] or 0) + 1
+                if n[g] > bn then best, bn = g, n[g] end
+            end
+        end
+    end
+    return best
+end
+
+-- Hair lying loose where the fort can't walk (the refuse chute's foot, a
+-- sealed pit) is skipped entirely: it is already dumped or out of reach.
+-- Same test as df-ai's Stocks::update_corpses, which takes the dump mark
+-- off such corpse pieces once a game day: marking them here put it back
+-- every pass (run 266: 5 hair pieces at the chute foot flipped 46 times in
+-- 3 game months, "unmarked N corpse(s) the fort can't reach").
+local function out_of_reach(it, fg)
+    local f = it.flags
+    return fg and f.on_ground and not f.in_inventory and not f.in_building
+        and dfhack.maps.getWalkableGroup(it.pos) ~= fg
+end
+
 -- while every bone/hair pile is full: mark surplus plain hair for the dump
 function hair_pass(dry)
     local free, piles = refuse_room()
     local r = {free = free, piles = piles, marked = 0, pending = 0, plain = 0}
     if piles == 0 then r.why = 'no pile takes bones or hair'; return r end
     if not dump_zone() then r.why = 'no garbage dump zone'; return r end
+    local fg = fort_group()
     local cand = {}
     for _, it in ipairs(df.global.world.items.other.CORPSEPIECE) do
-        if plain_hair(it) or (it.flags.dump and it.corpse_flags.hair_wool and not it.corpse_flags.yarn) then
+        if out_of_reach(it, fg) then
+            -- skipped: see out_of_reach
+        elseif plain_hair(it) or (it.flags.dump and it.corpse_flags.hair_wool and not it.corpse_flags.yarn) then
             if it.flags.dump then
                 r.pending = r.pending + 1
             else

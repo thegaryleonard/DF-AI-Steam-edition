@@ -1,5 +1,7 @@
 # Unreleased
 
+- The workshop declutter helper no longer marks hair that already lies at the bottom of the refuse chute (or anywhere else the fort can't walk to) for the dump. df-ai takes the dump mark off such pieces once a game day, so the two kept undoing each other daily, and the out-of-reach hair also counted toward the 50-piece hair reserve.
+
 - During a civilian alert, dwarves no longer shelter at the bottom of the fort's entrance stairs. The shelter area left out only 3 levels below each entrance, but a straight entrance stairwell can run deeper: at Chantedink it runs 5 levels down, and in a 142-goblin siege five civilians sheltering on its lowest landings were cut down by goblins walking down it. The shelter now follows an entrance stairwell to its bottom (up to 10 levels) and leaves out the area around every landing.
 
 - Soldiers' uniforms no longer keep getting a weapon that lies in a dead dwarf's hands. df-ai took such a weapon off the uniform and put it back on the fort's free list, so the game gave the same steel war hammer to the next soldier and df-ai took it away again, every few seconds for months at Chantedink. A weapon held by the dead now stays off the free list until the body is moved or the weapon falls loose.

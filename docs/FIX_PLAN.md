@@ -1069,6 +1069,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Hair at the refuse chute's foot flipped dump / undump every game day
+  (run 266, item 00 conflict, from the post-siege df-ai.log sweep).**
+  df-ai.log 274-09-26..11-28: "stocks: unmarked N corpse(s) the fort can't
+  reach for the dump" 46 times (2 -> 5 per line). In-game watcher r266w
+  (100-tick passes) named them: 5 stray yak/water buffalo hair pieces at
+  17,17,158 (walk group 228, the chute foot, already dumped), marked at
+  371084 and 373924, cleared at 371484 and 374859. Writers: dfai-declutter
+  hair_pass (marks plain hair while bone/hair piles are full, no reach
+  test; it counted 24 unreachable pieces toward its 50-piece reserve and
+  re-marked exactly these 5 every pass) vs Stocks::update_corpses (takes
+  the mark off corpse pieces outside the fort group daily). Fix Lua
+  dfai-declutter: hair outside the fort group (same test as the C++) is
+  neither counted nor marked. Deployed 274-~378k, md5 5e2a58c9 match;
+  status right after: "hair: 0 marked now, 26 plain hair left" (was 5
+  marked, 50). Probe: 0 "unmarked N corpse(s)" lines in df-ai.log after
+  274-12-03 for a game month (a real new unreachable corpse logs once, not
+  daily).
+
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
   Safety burrow's entrance drop stopped 3 levels below a stair entrance
@@ -5954,6 +5972,12 @@ probe that shows it, and what "fixed" looks like.
 - Siege stance verified FAILED by a real siege (77 dead vs 69 before): see Open 0.
 
 ## Conflicts found
+
+- Run 266: dfai-declutter hair_pass (marks surplus plain hair for the
+  dump) vs Stocks::update_corpses (unmarks corpse pieces the fort can't
+  reach): 5 hair pieces at the chute foot flipped every game day for 3
+  game months. Fix: declutter skips hair outside the fort group with the
+  C++ test (see Waiting).
 
 - Run 83: dfai-hospital-water steering (close dry hospitals, send the
   wounded to the wet one) vs df-ai's civilian alert (civilians held in the
