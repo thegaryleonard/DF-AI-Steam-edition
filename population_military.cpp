@@ -1,5 +1,7 @@
 #include "ai.h"
 #include <fstream>
+#include <map>
+#include <set>
 #include "exclusive_callback.h"
 #include "population.h"
 #include "plan.h"
@@ -2710,7 +2712,15 @@ void Population::update_military(color_ostream & out)
     // Chantedink 242-04-06 a 120-goblin siege fought for a game day with no
     // alert and no battle stations (4 dwarves dead) because 9 citizens,
     // mostly returning captains, still carried the trait.
+    // A citizen holds it only for its first 7 game days with the trait, and
+    // never while it stands at the map edge (flags1.incoming): at Chantedink
+    // 273-11-08 a militia captain stuck in DF's return loop (RALPH Q7) sat at
+    // the map edge with the trait for 5+ game months, and the whole draft,
+    // weapon hand-out and training rotation below waited on him.
     bool arrivals_pending = false;
+    static std::map<int32_t, int64_t> migrant_since;
+    static std::set<int32_t> migrant_logged;
+    const int64_t migrant_now = int64_t(*cur_year) * 403200 + *cur_year_tick;
 
     for (auto u : world->units.active)
     {
@@ -2720,7 +2730,13 @@ void Population::update_military(color_ostream & out)
             {
                 if (trait->id == misc_trait_type::Migrant)
                 {
-                    arrivals_pending = true;
+                    auto seen = migrant_since.find(u->id);
+                    if (seen == migrant_since.end() || seen->second > migrant_now)
+                        seen = migrant_since.insert_or_assign(u->id, migrant_now).first;
+                    if (!u->flags1.bits.incoming && migrant_now - seen->second <= 7 * 1200)
+                        arrivals_pending = true;
+                    else if (migrant_logged.insert(u->id).second)
+                        ai.debug(out, "[MILITARY] " + AI::describe_unit(u) + (u->flags1.bits.incoming ? " carries the new-arrival mark at the map edge" : " has carried the new-arrival mark for 7 days") + ": drafting does not wait for them");
                     break;
                 }
             }

@@ -717,6 +717,17 @@ probe that shows it, and what "fixed" looks like.
    arm_soldiers' drop?) - count per weapon id and find the re-adder.
    (3) "[ERROR] no free barracks" 164, "Selecting squad:" 49, "[ERROR]
    Cannot find unit for squad kill order" 28: look later.
+   Run 263 on (2): 679 drop lines in the last 40000 df-ai.log lines, ~5 a
+   game day, stopped at 273-11-08 ONLY because the draft gate froze
+   arm_soldiers (Waiting "Drafting ... frozen"). Weapon 1462701 (steel war
+   hammer) sits in the inventory of a DEAD recruit (unit 23235
+   "Orbclinched") at 26,41,175 and is still in Hermitrag's uniform
+   (squad 42 pos 5): arm_soldiers drops it (holder dead), puts it in
+   items_unassigned, DF hands the same best-quality hammer to the next
+   soldier. 469395 (iron crossbow, 111 drops) is now in its own soldier's
+   hands (fine). Next: after the r263 swap count drops per id; lever ideas
+   (untested): keep a dead-held weapon OUT of items_unassigned, or let a
+   dwarf fetch it off the body.
 0. **Siege massacre, Wetpage 163 late spring (fort-killing).** OWNER'S
    ORDER for the siege work (Q2, 2026-12-04): (1) the lever pull linked to
    the bridge gate (done as built, keep), (2) then conflict hunting (item
@@ -1057,6 +1068,27 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Drafting, weapon hand-out and training rotation frozen since
+  273-11-08 by one militia captain at the map edge (run 263, system not
+  doing its job; C++ built md5 72ec1ea6 (dll-keep/r263, carries r262),
+  NOT swapped: window after ~07:05).** update_military returns before the
+  draft / arm_soldiers / schedule_training part while ANY citizen carries
+  the Migrant misc trait. Chantedink 274-119k (probe r263m): 1 of 170
+  citizens has it, captain Kubuk "Rampartevens" (unit 21981, squad 51),
+  `flags1.incoming`, standing at 29,0,176 (map edge), value 2500: the Q7
+  off-map return loop. df-ai.log (r263s): last "settling in" line
+  273-11-08:1060; "Recruiting new squad member" 14 in 273-10, 0 since
+  (1 unrelated trade "Dismissed"); [MILITARY] lines 135 in 273-10 -> 2-4
+  a month since; citizens 149 -> 170 with soldiers stuck at 121 (owner's
+  full militia from 100). Changed (population_military.cpp): a citizen
+  holds the gate only for its first 7 game days with the trait and never
+  while `flags1.incoming`; log once per unit "[MILITARY] <name> carries the
+  new-arrival mark at the map edge: drafting does not wait for them".
+  Dry run = r263m (only holder is incoming, so the gate opens). Probe after
+  the swap: that line once for Rampartevens, "Recruiting new squad member"
+  lines within a game day, soldiers > 121. Expect the "dropped weapon
+  1462701" churn to come back with arm_soldiers (see item 00, run 263).
 
 - **Fallen dwarves' bodies inside cages flipped dump / undump twice a game
   day for months (run 262, item 00 system conflict: population_justice
