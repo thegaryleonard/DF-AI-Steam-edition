@@ -1,5 +1,7 @@
 # Unreleased
 
+- Seeds for underground farms are no longer cooked away. DFHack's seedwatch kept only 30 seeds of each crop out of the kitchen, while df-ai lays out dozens of underground plots: Chantedink had 74 such plots on 0-30 free seeds per crop, so most stood fallow every season while the cooks put those seeds into meals. The daily fort-health check now sets seedwatch's target for each underground crop to its share of the underground plot tiles (30-200; dye-only plants stay at 30), and drops every target back to 30 while prepared meals are short.
+
 - The foreign office now sends messengers only to towns their civilization actually governs. It picked the nearest town a civilization listed, but the game sends the envoy to whoever runs that town: Chantedink's nearest human capital has no government left, so every monthly attempt was refused and no messenger ever left, and the next choice, an elven town held by goblins at war with us, would have sent the envoy to the goblins. A refused choice now falls through to the next one, and `dfai-foreign-office dry` lists the choices without sending anyone.
 
 - The stream game now runs Dwarf Fortress 53.18 with DFHack 53.18-r1; local build and swap scripts and the CI default build against 53.18-r1.

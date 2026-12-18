@@ -549,7 +549,77 @@ local function check_suspended_builds(out)
     end
 end
 
-local CHECKS = {check_stone, check_fertilizer, check_coffins, check_workshops, check_labor_queues, check_army, check_stockpiles, check_drink, check_caravans, check_water, check_suspended_builds}
+-- Seed reserve (sole owner of DFHack seedwatch's targets). seedwatch keeps
+-- a crop's seeds and plants out of the kitchen only below its target (default
+-- 30, cooking allowed again above target + 20), but cooking destroys seeds
+-- and df-ai lays out dozens of plots: Chantedink 276 had 74 underground plots
+-- (~660 tiles) on 25-50 seeds per underground crop, 47-67 of 76 plots fallow
+-- per season ("no free seeds" every game month) while the cooks put 68
+-- underground seeds into 803 meals. Each crop a plot may grow gets a target
+-- of its share of those plots' tiles (30..200); surface crops in use get
+-- their own tile count. With meals short (< 3 per citizen) every target goes
+-- back to 30, so seeds stay cookable when food matters more.
+local SEED_MIN, SEED_MAX = 30, 200
+-- dye plants (dimple cup: mills to dye, no drink, nothing edible) stay at the
+-- default: df-ai grows them only while dye is short, and protecting them once
+-- filled every food pile with dimple cups (FIX_PLAN, run 173)
+local function dye_only(p)
+    if p.flags.DRINK or not p.flags.MILL then return false end
+    local m = dfhack.matinfo.decode(p.material_defs.type.mill, p.material_defs.idx.mill)
+    return not (m and m.material and (m.material.flags.EDIBLE_RAW or m.material.flags.EDIBLE_COOKED))
+end
+local function check_seeds(out)
+    local ok_sw, swout = pcall(dfhack.run_command_silent, 'seedwatch')
+    if not ok_sw or not tostring(swout):find('is enabled') then
+        out[#out + 1] = 'seeds: seedwatch is off, targets left alone'
+        return
+    end
+    local raws = df.global.world.raws.plants.all
+    local ug_tiles, surf = 0, {}
+    for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
+        local area = (b.x2 - b.x1 + 1) * (b.y2 - b.y1 + 1)
+        local d = dfhack.maps.getTileFlags(xyz2pos(b.centerx, b.centery, b.z))
+        if d and d.subterranean then
+            ug_tiles = ug_tiles + area
+        else
+            for s = 0, 3 do
+                local p = b.plant_id[s]
+                if p >= 0 then surf[p] = math.max(surf[p] or 0, area) end
+            end
+        end
+    end
+    local want = {}
+    if ug_tiles > 0 then
+        local ug = {}
+        for i, p in ipairs(raws) do
+            if p.flags.BIOME_SUBTERRANEAN_WATER and p.flags.SEED and not p.flags.TREE and not dye_only(p) then ug[#ug + 1] = i end
+        end
+        local share = #ug > 0 and math.ceil(ug_tiles / #ug) or 0
+        for _, i in ipairs(ug) do want[i] = share end
+    end
+    for p, n in pairs(surf) do want[p] = math.max(want[p] or 0, n) end
+    local meals = 0
+    for _, f in ipairs(df.global.world.items.other.FOOD) do
+        if not f.flags.rotten and not f.flags.forbid then meals = meals + f.stack_size end
+    end
+    local ncit = #citizens()
+    local lean = meals < 3 * ncit
+    H.seed_t = H.seed_t or {}
+    local set, raised = 0, 0
+    for p, n in pairs(want) do
+        local t = lean and SEED_MIN or math.max(SEED_MIN, math.min(SEED_MAX, n))
+        if t > SEED_MIN then raised = raised + 1 end
+        if H.seed_t[p] ~= t then
+            local ok = pcall(dfhack.run_command_silent, 'seedwatch', raws[p].id, tostring(t))
+            if ok then H.seed_t[p] = t set = set + 1 end
+        end
+    end
+    out[#out + 1] = ('seeds: %d underground plot tiles, %d crops watched above %d%s%s'):format(ug_tiles, raised, SEED_MIN,
+        lean and (' (meals short: %d for %d, all at %d)'):format(meals, ncit, SEED_MIN) or '',
+        set > 0 and (', %d target(s) set'):format(set) or '')
+end
+
+local CHECKS = {check_stone, check_fertilizer, check_seeds, check_coffins, check_workshops, check_labor_queues, check_army, check_stockpiles, check_drink, check_caravans, check_water, check_suspended_builds}
 local function step()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
     local out = {}

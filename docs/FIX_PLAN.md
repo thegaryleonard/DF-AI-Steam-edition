@@ -1168,6 +1168,24 @@ probe that shows it, and what "fixed" looks like.
   plot logs once after a load), 10 18, 11 10. Steady ~10-20 a month, not
   0: next run re-probe which crops/plots and whether seeds of THOSE crops
   exist (scripts/seed-check.lua) before keeping this Waiting.
+  Run 271 (276-02, probes r271s/w/k): the Dyer's cause is gone (0 seed
+  bags in it). What's left is a REAL shortage of underground seeds: 74 of
+  76 plots underground (666 tiles), free plump 29 / pig tail 6 / sweet pod
+  30 / cave wheat 0 / quarry 0 (plus ~120 in quern/farmer's/still shops and
+  busy bags, normal clutter: no links, store jobs posted), so 47-67 plots
+  fallow per season is correct for df-ai. Root: DFHack seedwatch (enabled,
+  every target 30) lets the kitchen cook a crop's seeds once it holds 50,
+  and the newest 803 meals held 68 underground seeds (sweet pod 15, pig
+  tail 10, plump 14, cave wheat 6, quarry 3). Fix Lua dfai-fort-health
+  check_seeds (daily, sole owner of seedwatch targets): each underground
+  crop gets its share of the underground plot tiles (here 666/5 = 134,
+  clamp 30..200), surface crops in use their tile count, dye-only plants
+  (dimple cup) stay 30, all 30 while meals < 3 per citizen (12838 for
+  125 now). Deployed md5 d2db8165 match; seedwatch shows 134 for the five
+  crops; kitchen now excludes sweet pod and quarry seeds (were cookable).
+  Probe: free underground seeds per crop (r271s) rising past ~100 and
+  "no free seeds" lines per game month falling below ~5 over the next
+  game seasons; meals stay > 3 per citizen.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
@@ -1197,27 +1215,6 @@ probe that shows it, and what "fixed" looks like.
   Jabberer was ordered/cancelled "still far off" ~13 times per squad over
   3 weeks as it wandered in and out of the 10-tile citizen box (take 10 /
   keep 20 hysteresis works per pass; these are day-scale re-approaches).
-
-- **A weapon in a dead recruit's hands churned between uniforms every
-  df-ai pass for months (run 264, item 00 system conflict: arm_soldiers'
-  drop put the weapon on DF's free list, DF re-assigned it; C++ built md5
-  005891b2 (dll-keep/r264b), NOT swapped: window after ~13:16).** After the
-  r263 swap the churn came back as predicted: "dropped weapon 1462701"
-  (steel war hammer in the inventory of dead recruit 23235 at 26,41,175,
-  holder isDead/inactive/killed) every 250 ticks, 274-07-01:0085 ->
-  07-04:0245 (14 lines in ~3 game days; Metalswam got it back each pass).
-  Control: in items_unassigned it was re-assigned within one pass. HAND
-  TEST r264x (Lua chain, 274-205369): erased it from
-  plotinfo.equipment.items_unassigned.WEAPON at 205474 right after a drop
-  -> 0 re-assigns and 0 drop lines to 209969 (was ~18 in that span). The
-  item is still off both lists (left so; matches the new code). Changed
-  (population_military.cpp arm_soldiers): a dropped weapon whose holder
-  is dead is not put on the free list; kept in `dead_held_weapons` and put
-  back once no dead unit holds it; log once "[MILITARY] weapon N is held
-  by the dead ...". Gap: the set is in memory, so after a reload a
-  dead-held weapon stays off both lists even once loose (one weapon idle;
-  low). Probe after the swap: 0 repeating "dropped weapon <same id>" lines
-  per game day fort-wide. 1462701 itself logs nothing (hand write held).
 
 - **Drafting, weapon hand-out and training rotation frozen since
   273-11-08 by one militia captain at the map edge (run 263, system not
@@ -3611,6 +3608,30 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(VERIFIED run 271) A weapon in a dead recruit's hands churned between uniforms every
+  df-ai pass for months (run 264, item 00 system conflict: arm_soldiers'
+  drop put the weapon on DF's free list, DF re-assigned it; C++ built md5
+  005891b2 (dll-keep/r264b), NOT swapped: window after ~13:16).** After the
+  r263 swap the churn came back as predicted: "dropped weapon 1462701"
+  (steel war hammer in the inventory of dead recruit 23235 at 26,41,175,
+  holder isDead/inactive/killed) every 250 ticks, 274-07-01:0085 ->
+  07-04:0245 (14 lines in ~3 game days; Metalswam got it back each pass).
+  Control: in items_unassigned it was re-assigned within one pass. HAND
+  TEST r264x (Lua chain, 274-205369): erased it from
+  plotinfo.equipment.items_unassigned.WEAPON at 205474 right after a drop
+  -> 0 re-assigns and 0 drop lines to 209969 (was ~18 in that span). The
+  item is still off both lists (left so; matches the new code). Changed
+  (population_military.cpp arm_soldiers): a dropped weapon whose holder
+  is dead is not put on the free list; kept in `dead_held_weapons` and put
+  back once no dead unit holds it; log once "[MILITARY] weapon N is held
+  by the dead ...". Gap: the set is in memory, so after a reload a
+  dead-held weapon stays off both lists even once loose (one weapon idle;
+  low). Probe after the swap: 0 repeating "dropped weapon <same id>" lines
+  per game day fort-wide. 1462701 itself logs nothing (hand write held).
+  Run 271: SWAPPED with the 53.18 build at 13:30 (run 269). df-ai.log from
+  275-09 to 276-02-05 (current fort slice): 0 "dropped weapon" lines at
+  all (was ~5 a game day for one id), no own deaths. VERIFIED.
 
 - **(VERIFIED run 267) Hair at the refuse chute's foot flipped dump / undump every game day
   (run 266, item 00 conflict, from the post-siege df-ai.log sweep).**
