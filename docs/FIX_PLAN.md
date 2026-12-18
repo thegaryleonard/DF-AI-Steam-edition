@@ -1069,23 +1069,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Hair at the refuse chute's foot flipped dump / undump every game day
-  (run 266, item 00 conflict, from the post-siege df-ai.log sweep).**
-  df-ai.log 274-09-26..11-28: "stocks: unmarked N corpse(s) the fort can't
-  reach for the dump" 46 times (2 -> 5 per line). In-game watcher r266w
-  (100-tick passes) named them: 5 stray yak/water buffalo hair pieces at
-  17,17,158 (walk group 228, the chute foot, already dumped), marked at
-  371084 and 373924, cleared at 371484 and 374859. Writers: dfai-declutter
-  hair_pass (marks plain hair while bone/hair piles are full, no reach
-  test; it counted 24 unreachable pieces toward its 50-piece reserve and
-  re-marked exactly these 5 every pass) vs Stocks::update_corpses (takes
-  the mark off corpse pieces outside the fort group daily). Fix Lua
-  dfai-declutter: hair outside the fort group (same test as the C++) is
-  neither counted nor marked. Deployed 274-~378k, md5 5e2a58c9 match;
-  status right after: "hair: 0 marked now, 26 plain hair left" (was 5
-  marked, 50). Probe: 0 "unmarked N corpse(s)" lines in df-ai.log after
-  274-12-03 for a game month (a real new unreachable corpse logs once, not
-  daily).
+- **Every farm plot fallow in every season since ~274-07: all underground
+  seeds sat in a Dyer's workshop that could hand items only to one full
+  cloth pile (run 267, system not doing its job; cause = OUR OWN run-166
+  hand test left in place).** Chantedink 275-03 (probes r267f/g/x/w/d/k/m):
+  76 of 76 plots fallow for seasons 0-3; df-ai.log "[FARM] ... left fallow
+  ... no free seeds of any crop it may grow" 116 (274-07-01) + 40 (274-10)
+  + 76 (275-01-01); `ai report` Plants: plump helmets 16390 / 0 seeds, pig
+  tails, cave wheat, sweet pods, quarry bushes all 0 seeds. Replica of
+  is_item_free + seed_plantable: 1190 seeds (pig tail 200, quarry 200,
+  cave wheat 199, sweet pod 199, plump 179, rock nuts 200...) in 13 bags
+  inside Dyer's 13445 (plus 949 dyed bolts), 0 haul jobs out of it, while
+  100 seed-taking piles had 538 free tiles. The Dyer's had a give-to link
+  to cloth pile 13743 (14 tiles, 0 free): run 166 set "13743 takes from
+  13445" as a hand test at 248-131174 and left it; a workshop with any
+  give-to link sends its contents ONLY to linked piles, so non-cloth items
+  could never leave and cloth stopped once 13743 filled. No code of ours
+  writes workshop links (grep). Undone at 275-80020 (both sides, on a game
+  tick, as the link menu does). Within ~3000 ticks: haul jobs out of the
+  shop 0 -> 7 (StoreItemInBarrel of a pig tail seed bag and a dye bag with
+  workers, StoreItemInBin of cloth). Probe r267v.lua: seed bags left in the
+  Dyer's (14 -> 0), `ai report` seeds > 0 for the underground crops, plots
+  fallow this season 76 -> < 76, df-ai.log no new "no free seeds" lines.
+  Food is not short (13402 meals, 16390 plump helmets, 7172 drinks).
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
@@ -1246,6 +1252,10 @@ probe that shows it, and what "fixed" looks like.
   items (sq47/50 in the same mode wear theirs). Pickup lag, not ammo.
   In-uniform quivers 21/31 (68%). Last check: sq44 >= 7/9 after the
   caravan leaves; then move to Done and retire the "80%" line.
+  Run 267 (275-72k, after the 274-08 siege; squads now 1-10 members):
+  uniform-mode-0 crossbow squads 38/41/44/47 quivers 10/11 (91%), sq44
+  1/1; 0 store jobs on every crossbow squad. Meets the 80% line; move to
+  Done at the next FIX_PLAN tidy (squads are refilling from recruits).
 
 - **In-uniform marksdwarves back to empty quivers: 196 workerless
   StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system
@@ -1302,6 +1312,7 @@ probe that shows it, and what "fixed" looks like.
   (sq41 8/8, sq47 6/6, sq50 3/7, sq38 2/9, sq44 0/9). That part is a
   different cause (DF not re-assigning ammo after the unlock): new Open 55.
   Keep dfai-ammo-unlock running until 55 is understood.
+  Run 267 (275-72k): store jobs still 0 on all 6 crossbow squads.
 
 - **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
   starved (run 256, item 00 system conflict: df-ai's stockpile_containers
@@ -3524,6 +3535,27 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(VERIFIED run 267) Hair at the refuse chute's foot flipped dump / undump every game day
+  (run 266, item 00 conflict, from the post-siege df-ai.log sweep).**
+  df-ai.log 274-09-26..11-28: "stocks: unmarked N corpse(s) the fort can't
+  reach for the dump" 46 times (2 -> 5 per line). In-game watcher r266w
+  (100-tick passes) named them: 5 stray yak/water buffalo hair pieces at
+  17,17,158 (walk group 228, the chute foot, already dumped), marked at
+  371084 and 373924, cleared at 371484 and 374859. Writers: dfai-declutter
+  hair_pass (marks plain hair while bone/hair piles are full, no reach
+  test; it counted 24 unreachable pieces toward its 50-piece reserve and
+  re-marked exactly these 5 every pass) vs Stocks::update_corpses (takes
+  the mark off corpse pieces outside the fort group daily). Fix Lua
+  dfai-declutter: hair outside the fort group (same test as the C++) is
+  neither counted nor marked. Deployed 274-~378k, md5 5e2a58c9 match;
+  status right after: "hair: 0 marked now, 26 plain hair left" (was 5
+  marked, 50). Probe: 0 "unmarked N corpse(s)" lines in df-ai.log after
+  274-12-03 for a game month (a real new unreachable corpse logs once, not
+  daily).
+  Run 267 (275-03-04): VERIFIED. Last "unmarked N corpse(s)" line
+  274-12-07:0050 (the deploy pass); 0 in the ~3 game months since (was
+  46 in ~2.5 months, about one a day).
 
 - **(DONE run 259) Bolts loaded into bolt throwers stayed on squads' ammo lists (run 258,
   item 00 system conflict: our turret scripts' bolt throwers vs DF squad
