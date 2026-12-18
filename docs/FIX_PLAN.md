@@ -1047,6 +1047,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Bolts loaded into bolt throwers stayed on squads' ammo lists (run 258,
+  item 00 system conflict: our turret scripts' bolt throwers vs DF squad
+  ammo assignment; Lua dfai-ammo-unlock DEPLOYED md5 fa4c8fbb).**
+  Chantedink 272-398k (probes r258s/r258e): squad 38 in uniform, 1 of 10
+  marksdwarves with bolts, 0 store jobs, but 23 of its 36 assigned stacks
+  sat INSIDE SiegeEngine buildings (12 in Box, 1 on the ground); fort-wide
+  56 of the 110 stacks loaded in the 6 bolt throwers were squad-assigned
+  (sq38 23, sq50 25, sq47 7, sq44 1). Nobody can fetch a loaded bolt.
+  Hand test (r258x, sq38 only, 272-402080): dropped the 23 from its lists;
+  after the year turn DF re-assigned 60 stacks, none in an engine (17
+  ground, 10 workshop, 9 box, 6 bin...), 2 PickupEquipment under way.
+  Changed: dfai-ammo-unlock also drops assigned stacks held by a
+  SiegeEngine (in-uniform squads, same edit + defer rules, no job to
+  remove; status "(N from bolt throwers)"). Live: first pass freed 33 for
+  3 squads (273-4159); engines' squad-assigned 56 -> 0; sq38 quivers
+  1/10 -> 4/10 (70 bolts) by 273-4770. Probe: r258e (engines'
+  squad-assigned stays ~0) + r258q (sq38 quivers >= half late in a
+  uniform month). Root cause in DF (it assigns or loads squad stacks into
+  engines) not known; whether DF loads assigned stacks or assigns loaded
+  ones is the next thing to watch (a stack id first seen assigned then
+  inside an engine).
+
 - **In-uniform marksdwarves back to empty quivers: 196 workerless
   StoreSquadEquipmentItem jobs hold their bolts (run 257, item 00 system
   conflict: df-ai's barracks "squad equipment" flag vs DF bug 1445 vs
@@ -1078,6 +1100,14 @@ probe that shows it, and what "fixed" looks like.
   196 -> near 0, in-uniform quivers >= 80%. Then dfai-ammo-unlock should
   find nothing to do ("0 idle store jobs"); retire it only after a game
   season of 0.
+  Run 258 (272-398k -> 273-4.7k): A/B HELD ~80000 ticks (2+ game months):
+  squad 47 (flag off) storejob 0, quivers 6/6 (128 bolts) throughout,
+  while flagged in-uniform squads re-locked (sq38 15 -> 23, sq50 13 store
+  jobs at 273-4.7k; off-duty 35/41 22-32). A goblin ambush in between
+  (272-10-18..11-09, 73 own dead) put every squad on Ready, so 35/50 also
+  filled. Ready to swap at the next window (after 01:04 by last_swap); the
+  same swap carries r256 picks. Also found: engine-held assigned stacks
+  (new Waiting item above).
 
 - **48 of 67 picks sat in bins: 14 of 24 miners had none, ordered digs
   starved (run 256, item 00 system conflict: df-ai's stockpile_containers

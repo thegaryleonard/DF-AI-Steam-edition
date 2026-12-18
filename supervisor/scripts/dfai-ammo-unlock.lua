@@ -15,6 +15,11 @@
 -- by marksdwarves of the squads it edits). So a squad with a member on a
 -- PickupEquipment job is left for a later pass (at most MAX_DEFER passes).
 -- Every edit is kept in a short log (`dfai-ammo-unlock log`), and
+-- Stacks loaded INTO a bolt thrower (siege engine) stay on squads' ammo
+-- lists too, and nobody can take them out (run 258: 56 of 110 stacks in
+-- Chantedink's 6 bolt throwers were squad-assigned, 23 of squad 38's 36,
+-- 1 of its 10 marksdwarves with bolts). Those are dropped the same way,
+-- with no job to remove.
 -- `dfai-ammo-unlock mismatch` lists the recent "Equipment mismatch" cancels
 -- with the canceller's squad, whether it was in uniform, and whether this
 -- script edited that squad in the 2400 ticks before: cancels with no edit
@@ -66,10 +71,17 @@ local function picking_up(units)
     return false
 end
 
+-- an assigned stack loaded into a siege engine can never be fetched
+local function in_engine(id)
+    local it = df.item.find(id)
+    local hb = it and dfhack.items.getHolderBuilding(it)
+    return hb ~= nil and hb:getType() == df.building_type.SiegeEngine
+end
+
 local function squad_has_held(sq, held)
     for _, spec in ipairs(sq.ammo.ammunition) do
         for _, id in ipairs(spec.assigned) do
-            if held[id] then return true end
+            if held[id] or in_engine(id) then return true end
         end
     end
     return false
@@ -117,7 +129,7 @@ local function tick()
                     for i = #a - 1, 0, -1 do
                         local id = a[i]
                         local j = held[id]
-                        if j then
+                        if j or in_engine(id) then
                             a:erase(i)
                             local ai, au = sq.ammo.ammo_items, sq.ammo.ammo_units
                             for k = #ai - 1, 0, -1 do
@@ -127,9 +139,13 @@ local function tick()
                                 erase_val(u.uniform.uniform_pickup, id)
                                 for _, v in pairs(u.uniform.uniforms) do erase_val(v, id) end
                             end
-                            state.seen[j.id] = nil
-                            held[id] = nil
-                            dfhack.job.removeJob(j)
+                            if j then
+                                state.seen[j.id] = nil
+                                held[id] = nil
+                                dfhack.job.removeJob(j)
+                            else
+                                state.engine = (state.engine or 0) + 1
+                            end
                             n = n + 1
                         end
                     end
@@ -153,8 +169,8 @@ end
 function status()
     local n = 0
     for _ in pairs(state.seen) do n = n + 1 end
-    return ('ammo-unlock: %d stack(s) freed in %d passes; %d idle store job(s) watched; %d pass(es) waited for pickups; last: %s')
-        :format(state.freed, state.passes, n, state.deferred, state.last)
+    return ('ammo-unlock: %d stack(s) freed in %d passes (%d from bolt throwers); %d idle store job(s) watched; %d pass(es) waited for pickups; last: %s')
+        :format(state.freed, state.passes, state.engine or 0, n, state.deferred, state.last)
 end
 
 -- recent mismatch cancels vs our edits (read-only; bounded to the last
