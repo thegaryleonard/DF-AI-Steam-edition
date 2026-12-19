@@ -41,6 +41,8 @@ REQUIRE_GLOBAL(world);
 
 static df::building_tradedepotst *find_ready_depot(AI & ai);
 static void release_orphan_trade_goods(color_ostream & out, AI & ai);
+static int32_t perceived_value(df::item *item, df::caravan_state *caravan);
+static bool any_refused_or_mandated(df::historical_entity *entity, df::item *item);
 
 void Population::update_trading(color_ostream & out)
 {
@@ -231,11 +233,51 @@ static bool is_tradeable_candidate(df::item *item)
     return Items::canTradeWithContents(item);
 }
 
+// Only as much as a deal can use goes to the depot. perform_trade pays for
+// the request (at most everything the caravan brought, `import_value`) and
+// then adds extras up to 3x that, so anything past ~4x the caravan's goods is
+// hauled there and back for nothing. Chantedink 277-07 marked 971 items
+// (81562 dorfbux already on the depot against a caravan worth 7637): 68 of
+// 114 adult citizens spent the caravan's stay on BringItemToDepot, 1 of 61
+// workshop jobs was worked, and the broker waited for the last of them.
+// The most valuable goods go first (fewest trips for the value).
+static const int64_t TRADE_MARK_VALUE_X = 4;
+static const int64_t TRADE_MARK_VALUE_FALLBACK = 5000;
+static const size_t TRADE_MARK_MAX_ITEMS = 300;
+
 static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tradedepotst *bld)
 {
     size_t checked = 0;
     size_t marked = 0;
     size_t unreachable = 0;
+
+    df::caravan_state *caravan = nullptr;
+    int64_t import_value = 0;
+    for (auto c : plotinfo->caravans)
+    {
+        if (c->trade_state == df::caravan_state::Approaching || c->trade_state == df::caravan_state::AtDepot)
+        {
+            if (!caravan || c->import_value > import_value)
+            {
+                caravan = c;
+                import_value = std::max<int64_t>(import_value, c->import_value);
+            }
+        }
+    }
+    int64_t budget = (import_value > 0 ? import_value : TRADE_MARK_VALUE_FALLBACK) * TRADE_MARK_VALUE_X;
+    df::historical_entity *entity = caravan ? df::historical_entity::find(caravan->entity) : nullptr;
+
+    // our goods already lying on the depot count first
+    int64_t have = 0;
+    size_t have_n = 0;
+    for (auto bi : bld->contained_items)
+    {
+        df::item *item = bi->item;
+        if (!item || item->flags.bits.trader || bi->use_mode != df::building_item_role_type::TEMP)
+            continue;
+        have += perceived_value(item, caravan);
+        have_n++;
+    }
 
     // Only goods a hauler can walk to: items at the bottom of a flooded
     // cistern, in the pit's pen or in a sealed cavern pocket got
@@ -244,6 +286,7 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
     // broker waited on those jobs until the caravan was about to leave.
     uint32_t fort_group = ai.plan.fort_group();
 
+    std::vector<std::pair<int32_t, df::item *>> candidates;
     for (auto item : world->items.other[items_other_id::IN_PLAY])
     {
         if (!is_tradeable_candidate(item))
@@ -264,18 +307,40 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
             continue;
         }
 
-        if (Items::markForTrade(item, bld))
+        // goods this civ won't take (wood to elves) would only use up the budget
+        if (entity && any_refused_or_mandated(entity, item))
+        {
+            continue;
+        }
+
+        int32_t pv = perceived_value(item, caravan);
+        if (pv > 0)
+        {
+            candidates.push_back(std::make_pair(pv, item));
+        }
+    }
+    std::stable_sort(candidates.begin(), candidates.end(), [](const std::pair<int32_t, df::item *> & a, const std::pair<int32_t, df::item *> & b) -> bool { return a.first > b.first; });
+
+    int64_t sent = 0;
+    for (auto & c : candidates)
+    {
+        if (have + sent >= budget || have_n + marked >= TRADE_MARK_MAX_ITEMS)
+        {
+            break;
+        }
+        if (Items::markForTrade(c.second, bld))
         {
             marked++;
-            ai.debug(out, "[trade] Bringing item to trade depot: " + AI::describe_item(item));
+            sent += c.first;
+            ai.debug(out, "[trade] Bringing item to trade depot: " + AI::describe_item(c.second));
         }
         else
         {
-            ai.debug(out, "[trade] Failed to mark item for trade: " + AI::describe_item(item));
+            ai.debug(out, "[trade] Failed to mark item for trade: " + AI::describe_item(c.second));
         }
     }
 
-    ai.debug(out, stl_sprintf("[trade] Checked %zu possible trade items, marked %zu for the depot (%zu out of the haulers' reach skipped).", checked, marked, unreachable));
+    ai.debug(out, stl_sprintf("[trade] Checked %zu possible trade items (%zu willing), marked %zu worth %d for the depot, %zu worth %d already there (enough for a caravan worth %d; %zu out of the haulers' reach skipped).", checked, candidates.size(), marked, int32_t(sent), have_n, int32_t(have), int32_t(import_value), unreachable));
 
     return marked;
 }

@@ -7,6 +7,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+55. **Pig tail / cave wheat seeds down again: free pig tail 0, cave wheat
+  21 (run 278; run 277 had 141 / 139 "free" by seedwatch).** Seed items
+  of pig tail: only 2 left (planted); no seeds in recent meals (39 seed
+  ingredients in the newest 400 meals, none pig tail; kitchen excludes
+  all five underground crops), none at the depot. But 4211 pig tail and
+  1154 cave wheat PLANTS lie free: seeds come back only when plants are
+  processed / milled / brewed, and during this caravan almost nobody
+  works a workshop (caravan haul item under Waiting). ProcessPlants order 16520 29/30 left.
+  (Run 278's job counts for these were taken with `ipairs` over the
+  linked job list and read 0: void; re-count with utils.listpairs.)
+  Probe after the caravan leaves: ProcessPlants/MillPlants jobs worked,
+  free pig tail seeds rising; if not, why df-ai's process-plants
+  orders don't cover 4000 pig tails.
+
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -906,6 +920,30 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Caravan haul storm: df-ai marked every tradeable item for the depot,
+  so the fort hauled for the caravan's whole stay (run 278, system doing
+  harm; C++ BUILT, NOT SWAPPED: next swap window after 04:16, rebuild
+  first).** Chantedink 277-07-13 (probes r278c/v/x): "[trade] Checked
+  21775 possible trade items, marked 971" for a caravan with
+  `import_value` 7637 (capacity 1700); 926 of our items (81562 dorfbux
+  top-level) already on the depot and ~709 still on the way at 277-07-21;
+  three job snapshots 10 s apart: 68 of 114 adult citizens (56 soldiers,
+  12-15 civilians) on BringItemToDepot, 1 of 61 workshop jobs worked; the
+  broker waits on every BringItemToDepot job until time_remaining < 1000
+  (2313 then). Last caravan (274-08): 326 marked, 65 stacks traded. Fix
+  (trade_manager.cpp mark_goods_for_trade): mark by perceived value,
+  most valuable first, until our goods on the depot + marked reach 4x the
+  caravan's import_value (fallback 5000), max 300 items, skipping goods
+  the civ refuses; the Checked line now prints willing / marked worth /
+  already there / caravan worth. Owner's generosity rule untouched
+  (perform_trade unchanged: 3x / 2x / 1.4x). Probe after the swap at the
+  next caravan: the Checked line's marked count (expect <= 300, worth ~4x
+  import), BringItemToDepot jobs per adult in a job tally a game day
+  after arrival, the "Traded N stacks" line still present and the
+  "Adding N extra items" line still there. Side (not fixed, owner rule
+  says generous): the current caravan's 700 marked items keep hauling
+  until it leaves; no hand clean-up (removing jobs could orphan goods).
 
 - **Catacomb wings dug for dead livestock: 41 wings of 18 stone coffins
   in a stone-short fort (run 277, system not doing its job; Lua DEPLOYED
