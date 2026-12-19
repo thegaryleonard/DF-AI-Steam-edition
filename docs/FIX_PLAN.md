@@ -1003,6 +1003,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Big trades got no extras: payment picked most-valuable-first was all
+  heavy food barrels, filling the traders' carry allowance (run 290,
+  system not doing its job: owner's generous-trade rule; C++ BUILT md5
+  dfea46e2 (C:/dfbuild/dll-keep/r290), NOT SWAPPED: 6 h rule, window
+  after 19:33).** Chantedink 280-04-18 (Wuspindur caravan, df-ai.log):
+  "We have 23532 dorfbux" vs request 4902 (>= 4x, so the target was 3x =
+  14706), yet "Offered ... 5931" (1.21x) and no "Adding extra items"
+  line; the 33 stacks paid were 20 Prepared Food pots + 4 food barrels +
+  9 bone crafts. r290w: a food barrel/pot weighs 6000-8000 (value
+  110-320), an amulet 50 (10), a cut gem 20 (40), a book 100, a bar 600;
+  the carry cap is request weight x1.5 + 200, so the food alone was many
+  times the cap and every extra was skipped. Run 288's 279-07 trade
+  (~1.03x, no extras) is the same shape. The small 280-01-22 trade did
+  get extras (551 for 253). Fix (trade_manager.cpp): the paying part is
+  picked in the same light-first gift_score order as the extras; new log
+  "[trade] No extra items fit the traders' packs (our side weighs N of
+  the M they can take ...)" when none fit. Probe after the swap, next
+  caravan: Offered/Requested by getValue near the 2-3x target, an
+  "Adding N extra items" line (or the new line with the weights), the
+  trade still completes.
+
 - **Food plots replant a crop the fort can't use (run 287, system
   conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
   a96f1ce6 with runs 284/285/286, NOT SWAPPED: 6 h rule, window after
@@ -1031,54 +1052,11 @@ probe that shows it, and what "fixed" looks like.
   after. ProcessPlants 0/4 and MillPlants 0/8 still unworked. Next: plump
   tiles in season 1 (summer), ProcessPlants/MillPlants worked, free pig
   tail seeds.
-
-- **Workshops never rebuilt: a shrub on the floor (run 286, system
-  conflict: room::constructions_done vs Plan::try_furnish_construction;
-  C++ BUILT md5 0fa8f514 with runs 284/285, NOT SWAPPED: 6 h rule, window
-  after 13:27).** Chantedink 277-11 .. 279-03: "rebuild missing workshop
-  (Carpenters) (level 1/2)" + "construct" every 1-2 game months (13 each
-  in the last 30000 df-ai.log lines; also Mechanics 12/5, Craftsdwarfs
-  5/11, Butchers 11, Tanners 9, Still 6). `ai report` tasks: 4
-  construct_workshop tasks stuck on "want construction type Floor ...
-  but have Shrub/ShrubDead (SHRUB) instead of FLOOR" (Carpenters 1 at
-  34..36,26..28,174, Carpenters 2 ~30..32,26..28,174, Mechanics 1
-  32..34,36..38,169, Craftsdwarfs 2 ~20..22,24..26,169). try_furnish
-  calls any basic-Floor tile but a sapling done (builds nothing);
-  constructions_done wanted shape FLOOR exactly. Every tile of the 4 rooms
-  is FLOOR or SHRUB (r286g), DFHack checkFreeTiles true on the shrub tiles.
-  Fix (room.cpp): constructions_done uses try_furnish's test. Probe after
-  the swap: the 4 workshops exist at those boxes (r286w-style count of
-  Carpenters 3 -> 5), the 4 tasks gone from `ai report`, no more "rebuild
-  missing" for them. Side, not ours yet: SAPLINGS grow on the soil floors
-  of stockpiles next to them (30..32,25,174, 37,26..27,174): future trees
-  inside the fort; check whether anything removes saplings indoors.
-  Run 289: SWAPPED 13:33. Within ~5 game days all 4 stuck workshops were
-  placed (r289b: Carpenters 3 built + 2 unbuilt, Mechanics 1 + 1 unbuilt,
-  Craftsdwarfs 3 + 1 unbuilt; before the swap 3/1/3 and none placed). No
-  "rebuild missing" line since the load (last 280-01-15, old plugin).
-  Next: the 4 finish building and stay (Carpenters 5).
-
-- **Murder ball / muster flip on a far invader (run 285, system conflict;
-  C++ BUILT md5 195e50eb with run 284's fix, NOT SWAPPED: 6 h rule,
-  window after 13:27).** Chantedink 278-10..12: one riderless elk bird
-  (marauder, 89,44,120, ~50 levels under the gate, in the fort's walk
-  group) got "Ordering squad X ... marauder (murder ball)" / "Cancelling
-  ... invader still far off" 30 times per squad (235 cancels, df-ai.log
-  278-10..12), with 7 battle stations / stand down pairs, each stand-down
-  re-allowing ~15 held outside uniform pieces. Cause: the murder-ball
-  take test (charge AND 40% mustered) has no matching keep test once the
-  squads leave the gate, and an invader on the murder ball did not count
-  toward battle_stations' danger (invaders_far only), so after 8 passes
-  the squads stood down mid-chase, left the gate, and the next pass
-  cancelled. Fix: invader_keep keeps a targeted invader while charge
-  holds; the murder-ball branch counts pop.invaders_fought, which keeps
-  all_hands true (civilian alert unchanged). Probe after the swap (from the
-  second game day after the load): per squad, order/cancel lines for the
-  same target (want 0 cancels while charge holds) and battle stations /
-  stand down pairs per game month (want 0 while an invader is chased).
-  Run 289: SWAPPED 13:33. The old churn had already stopped by itself
-  (last murder-ball/far-off lines 279-04, nobody chased since), so this
-  waits for the next invader the murder ball takes.
+  Run 290 (280-125k, summer): plump helmet tiles this season 144 -> 9
+  (r290b: cave wheat 27, pig tail 9, quarry 9, 630 fallow of 684); the
+  crop part works. Spring Break holiday on (7.6 days left), so
+  ProcessPlants 0/4, MillPlants 0/8, PlantSeeds 0/35 are void: re-probe
+  the workshop part after the holiday, then close (item 55 rides on it).
 
 - **Yearly unforbid-all handed held battlefield gear back (run 284,
   system conflict found while verifying run 283; C++ BUILT md5
@@ -3693,6 +3671,63 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Workshops never rebuilt: a shrub on the floor (run 286, system
+  conflict: room::constructions_done vs Plan::try_furnish_construction;
+  C++ BUILT md5 0fa8f514 with runs 284/285, NOT SWAPPED: 6 h rule, window
+  after 13:27).** Chantedink 277-11 .. 279-03: "rebuild missing workshop
+  (Carpenters) (level 1/2)" + "construct" every 1-2 game months (13 each
+  in the last 30000 df-ai.log lines; also Mechanics 12/5, Craftsdwarfs
+  5/11, Butchers 11, Tanners 9, Still 6). `ai report` tasks: 4
+  construct_workshop tasks stuck on "want construction type Floor ...
+  but have Shrub/ShrubDead (SHRUB) instead of FLOOR" (Carpenters 1 at
+  34..36,26..28,174, Carpenters 2 ~30..32,26..28,174, Mechanics 1
+  32..34,36..38,169, Craftsdwarfs 2 ~20..22,24..26,169). try_furnish
+  calls any basic-Floor tile but a sapling done (builds nothing);
+  constructions_done wanted shape FLOOR exactly. Every tile of the 4 rooms
+  is FLOOR or SHRUB (r286g), DFHack checkFreeTiles true on the shrub tiles.
+  Fix (room.cpp): constructions_done uses try_furnish's test. Probe after
+  the swap: the 4 workshops exist at those boxes (r286w-style count of
+  Carpenters 3 -> 5), the 4 tasks gone from `ai report`, no more "rebuild
+  missing" for them. Side, not ours yet: SAPLINGS grow on the soil floors
+  of stockpiles next to them (30..32,25,174, 37,26..27,174): future trees
+  inside the fort; check whether anything removes saplings indoors.
+  Run 289: SWAPPED 13:33. Within ~5 game days all 4 stuck workshops were
+  placed (r289b: Carpenters 3 built + 2 unbuilt, Mechanics 1 + 1 unbuilt,
+  Craftsdwarfs 3 + 1 unbuilt; before the swap 3/1/3 and none placed). No
+  "rebuild missing" line since the load (last 280-01-15, old plugin).
+  Next: the 4 finish building and stay (Carpenters 5).
+  Run 290 (280-125k): VERIFIED. All 4 finished: Carpenters 5, Mechanics
+  2, Craftsdwarfs 4, none unbuilt (r290b); no "rebuild missing workshop"
+  line since the swap load (last 280-01-15, old plugin; 13 per 30000 lines
+  before).
+
+- **Murder ball / muster flip on a far invader (run 285, system conflict;
+  C++ BUILT md5 195e50eb with run 284's fix, NOT SWAPPED: 6 h rule,
+  window after 13:27).** Chantedink 278-10..12: one riderless elk bird
+  (marauder, 89,44,120, ~50 levels under the gate, in the fort's walk
+  group) got "Ordering squad X ... marauder (murder ball)" / "Cancelling
+  ... invader still far off" 30 times per squad (235 cancels, df-ai.log
+  278-10..12), with 7 battle stations / stand down pairs, each stand-down
+  re-allowing ~15 held outside uniform pieces. Cause: the murder-ball
+  take test (charge AND 40% mustered) has no matching keep test once the
+  squads leave the gate, and an invader on the murder ball did not count
+  toward battle_stations' danger (invaders_far only), so after 8 passes
+  the squads stood down mid-chase, left the gate, and the next pass
+  cancelled. Fix: invader_keep keeps a targeted invader while charge
+  holds; the murder-ball branch counts pop.invaders_fought, which keeps
+  all_hands true (civilian alert unchanged). Probe after the swap (from the
+  second game day after the load): per squad, order/cancel lines for the
+  same target (want 0 cancels while charge holds) and battle stations /
+  stand down pairs per game month (want 0 while an invader is chased).
+  Run 289: SWAPPED 13:33. The old churn had already stopped by itself
+  (last murder-ball/far-off lines 279-04, nobody chased since), so this
+  waits for the next invader the murder ball takes.
+  Run 290: VERIFIED. Four chases since the swap (kobold thieves 280-02-06
+  and 04-16/17, war jabberer 03-25): 0 "Cancelling" lines in the whole
+  post-swap log (235 per squad-season before), one battle stations / stand
+  down pair per raid, each stand-down 2 game days after the order, not
+  mid-chase; the kobold was struck down 04-17.
 
 - **Caravan haul storm: df-ai marked every tradeable item for the depot,
   so the fort hauled for the caravan's whole stay (run 278, system doing

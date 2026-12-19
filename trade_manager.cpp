@@ -939,8 +939,24 @@ void PerformTradeExclusive::Run(color_ostream & out)
             offer_sorted.push_back(std::make_pair(pv, g));
         }
     }
-    // the part that pays for the request: most valuable first, as before
-    std::stable_sort(offer_sorted.begin(), offer_sorted.end(), [](const std::pair<int32_t, good_t> & x, const std::pair<int32_t, good_t> & y) -> bool { return x.first > y.first; });
+    // value per unit of weight (cut gems first), times how much of it we
+    // have lying around
+    auto gift_score = [&](const std::pair<int32_t, good_t> & x) -> double
+    {
+        double w = double(std::max<int64_t>(1, item_weight(x.second.item)));
+        double score = double(x.first) / w;
+        auto t = x.second.item->getType();
+        if (t == item_type::SMALLGEM || t == item_type::GEM)
+            score *= 4;
+        int32_t n = copies[std::make_pair(int32_t(t), int32_t(x.second.item->getMaterial()))];
+        return score * std::min(4.0, 1.0 + n / 5.0);
+    };
+    // the part that pays for the request is picked in the same light-first
+    // order as the extras: paying most-valuable-first put 24 barrels and pots
+    // of prepared food (~7000 weight for ~250 value each) on the merchants'
+    // side, which alone came to many times their carry allowance, so no
+    // extra ever fitted and the deal stayed at 1.2x (Chantedink 280-04-18).
+    std::stable_sort(offer_sorted.begin(), offer_sorted.end(), [&](const std::pair<int32_t, good_t> & x, const std::pair<int32_t, good_t> & y) -> bool { return gift_score(x) > gift_score(y); });
     std::vector<std::pair<int32_t, good_t>> chosen;
     std::vector<std::pair<int32_t, good_t>> rest;
     int64_t dfhack_offer = 0;
@@ -956,19 +972,8 @@ void PerformTradeExclusive::Run(color_ostream & out)
         dfhack_offer += pg.first;
         offer_weight += item_weight(pg.second.item);
     }
-    // the extras (added to the trade, not given as gifts): value per unit of weight (cut gems first), times how much of
-    // it we have lying around
-    auto gift_score = [&](const std::pair<int32_t, good_t> & x) -> double
-    {
-        double w = double(std::max<int64_t>(1, item_weight(x.second.item)));
-        double score = double(x.first) / w;
-        auto t = x.second.item->getType();
-        if (t == item_type::SMALLGEM || t == item_type::GEM)
-            score *= 4;
-        int32_t n = copies[std::make_pair(int32_t(t), int32_t(x.second.item->getMaterial()))];
-        return score * std::min(4.0, 1.0 + n / 5.0);
-    };
-    std::stable_sort(rest.begin(), rest.end(), [&](const std::pair<int32_t, good_t> & x, const std::pair<int32_t, good_t> & y) -> bool { return gift_score(x) > gift_score(y); });
+    // the extras (added to the trade, not given as gifts): the rest of the
+    // same light-first list
     int32_t gifts = 0;
     for (auto & pg : rest)
     {
@@ -984,6 +989,8 @@ void PerformTradeExclusive::Run(color_ostream & out)
     }
     if (gifts)
         ai.debug(out, stl_sprintf("[trade] Adding %d extra items to our side of the trade to keep the traders happy (offer %d for a request they value at %d).", gifts, int32_t(dfhack_offer), dfhack_request));
+    else if (dfhack_offer < pv_target)
+        ai.debug(out, stl_sprintf("[trade] No extra items fit the traders' packs (our side weighs %d of the %d they can take; offer %d, aiming for %d).", int32_t(offer_weight), int32_t(carry_cap), int32_t(dfhack_offer), int32_t(pv_target)));
     if (dfhack_offer < pv_target && dfhack_offer >= pv_minimum)
     {
         pv_target = dfhack_offer; // as generous as their packs allow
