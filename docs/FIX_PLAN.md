@@ -7,6 +7,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+57. **"Construct building: Item blocking site" is the top gamelog cancel
+  (run 288, system not doing its job?, cause not found).** Chantedink
+  279: 520 of these in the last 4 MB of gamelog (52838 lines), 313 in the
+  newest ~10000 lines, ~30 in the 1500 lines before Harvest Fest 279
+  started; cancellers are anyone (mayor 34, bookkeeper 22, messengers,
+  smiths), so likely furniture placement. Live at 279-298k: 28
+  ConstructBuilding jobs, 24 stone coffins (catacomb wings, z164/165) and
+  2 doors suspended "Managed by buildingplan" (waiting for stone), 1
+  archery target unsuspended; only 2 coffin sites (40,64 / 41,64,164) have
+  a loose item on them (rough smoky quartz, not forbidden). Report `pos`
+  of the cancel is the WORKER's tile, not the site (r288r: useless for
+  this). Watcher r288w (every 10 ticks: construct jobs that lose their
+  worker in the tick a blocking report appears) saw 0 cancels in ~1200
+  ticks: the game ran ~8 ticks/s, so it needs a game day or more. Next,
+  after the holiday: run that watcher ~3000+ ticks, name the buildings and
+  the blocking items (forbidden? held battlefield gear? a dump-marked
+  corpse? in a stockpile?), then find which of our systems should clear
+  them (df-ai clear_build_sites only covers df-ai's own planned sites;
+  ghost-watch slabs, dfai-catacomb coffins and dfai-build sites may not).
+
 56. **Siege 277-09: the surviving squads fight unarmed (run 279, fort harm,
   cause not found).** 70 own dead in 5 days (62 squad-linked, 32 on
   outside tiles, most at 20-29,30-39,169-175 = the entrance stair), 20
@@ -759,9 +779,15 @@ probe that shows it, and what "fixed" looks like.
    gui/clone-uniform, plus bugfix tools: `uniform-unstick` (report-only
    without options; `--free` takes items out of bins onto the floor, so
    not for automation under the Q20 answer), fix/stuck-squad,
-   fix/archery-practice (DF fixed that bug in 53.01: not needed). Left to
-   check: burial/coffins vs DF's own, and autotraining vs df-ai's
-   training rotation (both DFHack-covered candidates).
+   fix/archery-practice (DF fixed that bug in 53.01: not needed).
+   Run 288 (last two): autotraining = KEEP df-ai's rotation: DFHack's
+   `autotraining` adds and removes squad members by itself, and ai.cpp
+   already runs `disable autotraining` at start (one owner for squads).
+   burial = ALREADY HANDED OFF where it overlaps: DFHack `burial` (1x1
+   tomb zone per unzoned coffin) is run by dfai-catacomb and
+   dfai-ghost-watch; df-ai keeps what DFHack has no tool for (coffin
+   demand in update_deads, tomb flags no_citizens/no_pets, cemetery dig
+   when a member lies unburied). Item closed: every module has a verdict.
 8. **DFHack command during a screen change can crash DF** (race). Probe:
    crashlogs with a dfhack-run in flight. Fixed: our callers check the
    screen is the fort map first.
@@ -995,6 +1021,8 @@ probe that shows it, and what "fixed" looks like.
   tiles in the current season down from 144 to ~9 (r287f), PlantSeeds
   workers down, ProcessPlants/MillPlants jobs worked, free pig tail seeds
   above 2 (r287h). Item 55 rides on this.
+  Run 288: Harvest Fest 279 began right before 279-310k (28 days, every
+  labor parked): judge the planting/workshop probes only after it ends.
 
 - **Workshops never rebuilt: a shrub on the floor (run 286, system
   conflict: room::constructions_done vs Plan::try_furnish_construction;
@@ -1065,29 +1093,6 @@ probe that shows it, and what "fixed" looks like.
   after the swap, at the next deaths: "free bedroom" lines vs
   DestroyBuilding jobs on Bed/Box/Cabinet/Statue (expect 0 new), and a
   later "assign bedroom" for such a room posts no ConstructBuilding.
-
-- **Caravan haul storm: df-ai marked every tradeable item for the depot,
-  so the fort hauled for the caravan's whole stay (run 278, system doing
-  harm; C++ SWAPPED run 284 07:27, md5 49a0d1c3).** Chantedink 277-07-13 (probes r278c/v/x): "[trade] Checked
-  21775 possible trade items, marked 971" for a caravan with
-  `import_value` 7637 (capacity 1700); 926 of our items (81562 dorfbux
-  top-level) already on the depot and ~709 still on the way at 277-07-21;
-  three job snapshots 10 s apart: 68 of 114 adult citizens (56 soldiers,
-  12-15 civilians) on BringItemToDepot, 1 of 61 workshop jobs worked; the
-  broker waits on every BringItemToDepot job until time_remaining < 1000
-  (2313 then). Last caravan (274-08): 326 marked, 65 stacks traded. Fix
-  (trade_manager.cpp mark_goods_for_trade): mark by perceived value,
-  most valuable first, until our goods on the depot + marked reach 4x the
-  caravan's import_value (fallback 5000), max 300 items, skipping goods
-  the civ refuses; the Checked line now prints willing / marked worth /
-  already there / caravan worth. Owner's generosity rule untouched
-  (perform_trade unchanged: 3x / 2x / 1.4x). Probe after the swap at the
-  next caravan: the Checked line's marked count (expect <= 300, worth ~4x
-  import), BringItemToDepot jobs per adult in a job tally a game day
-  after arrival, the "Traded N stacks" line still present and the
-  "Adding N extra items" line still there. Side (not fixed, owner rule
-  says generous): the current caravan's 700 marked items keep hauling
-  until it leaves; no hand clean-up (removing jobs could orphan goods).
 
 - **Catacomb wings dug for dead livestock: 41 wings of 18 stone coffins
   in a stone-short fort (run 277, system not doing its job; Lua DEPLOYED
@@ -3669,6 +3674,41 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Caravan haul storm: df-ai marked every tradeable item for the depot,
+  so the fort hauled for the caravan's whole stay (run 278, system doing
+  harm; C++ SWAPPED run 284 07:27, md5 49a0d1c3).** Chantedink 277-07-13 (probes r278c/v/x): "[trade] Checked
+  21775 possible trade items, marked 971" for a caravan with
+  `import_value` 7637 (capacity 1700); 926 of our items (81562 dorfbux
+  top-level) already on the depot and ~709 still on the way at 277-07-21;
+  three job snapshots 10 s apart: 68 of 114 adult citizens (56 soldiers,
+  12-15 civilians) on BringItemToDepot, 1 of 61 workshop jobs worked; the
+  broker waits on every BringItemToDepot job until time_remaining < 1000
+  (2313 then). Last caravan (274-08): 326 marked, 65 stacks traded. Fix
+  (trade_manager.cpp mark_goods_for_trade): mark by perceived value,
+  most valuable first, until our goods on the depot + marked reach 4x the
+  caravan's import_value (fallback 5000), max 300 items, skipping goods
+  the civ refuses; the Checked line now prints willing / marked worth /
+  already there / caravan worth. Owner's generosity rule untouched
+  (perform_trade unchanged: 3x / 2x / 1.4x). Probe after the swap at the
+  next caravan: the Checked line's marked count (expect <= 300, worth ~4x
+  import), BringItemToDepot jobs per adult in a job tally a game day
+  after arrival, the "Traded N stacks" line still present and the
+  "Adding N extra items" line still there. Side (not fixed, owner rule
+  says generous): the current caravan's 700 marked items keep hauling
+  until it leaves; no hand clean-up (removing jobs could orphan goods).
+  Run 288: VERIFIED. Two caravans since the swap (279-04-11 humans,
+  279-07-11): "Checked 27907 possible trade items (1402 willing), marked
+  0 worth 0 for the depot, 1453 worth 122738 already there (enough for a
+  caravan worth 14436)" and "... marked 0 ..., 1335 worth 99550 already
+  there (... 8148)" (was 971 / 1415 marked); 0 "Bringing item to trade
+  depot" lines after 278-07-15 (1915 before), 0 BringItemToDepot jobs
+  posted at 279-303k. Trades went through ("Traded 19 stacks worth 1526
+  for 10 stacks worth 430", 279-04-13; "Traded 1 stacks worth 367 for 3
+  stacks worth 358", 279-07-13). Side (not this fix): the second trade
+  gave only ~1.03x the caravan's goods, below the owner's 1.4x floor, and
+  no "Adding N extra items" line in the whole 8000-line tail (none
+  before the swap either): check perform_trade at the next caravan.
 
 - **Forbid churn: the refuse pass unforbade held battlefield gear every day,
   the military pass forbade it again (run 283, system conflict; C++ SWAPPED run 284 07:27, md5 49a0d1c3,
