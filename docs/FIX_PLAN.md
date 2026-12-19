@@ -546,6 +546,15 @@ probe that shows it, and what "fixed" looks like.
    arm_soldiers' drop?) - count per weapon id and find the re-adder.
    (3) "[ERROR] no free barracks" 164, "Selecting squad:" 49, "[ERROR]
    Cannot find unit for squad kill order" 28: look later.
+   Run 275 (raid 276-11-16..23, 3 own dead, Q24 (a)): murder-ball orders
+   vs "invader still far off" cancels on the same far invaders, day-scale:
+   4 of ~12 targets flipped (Menacedstalked ordered 16:0935, cancelled
+   17:0735, re-ordered 18:0335; 5 cancel bursts of ~6 squads each in 7
+   days). The order side is invader_close's charge && (army_mustered ||
+   dwarves_dying); either input can drop as soldiers leave the gate box or
+   army_outnumbers changes, and invader_keep then cancels a far target.
+   Which input flipped is not logged: next, log the charge/mustered/dying
+   triple once per flip before latching anything.
    Run 263 on (2): 679 drop lines in the last 40000 df-ai.log lines, ~5 a
    game day, stopped at 273-11-08 ONLY because the draft gate froze
    arm_soldiers (Waiting "Drafting ... frozen"). Weapon 1462701 (steel war
@@ -991,6 +1000,28 @@ probe that shows it, and what "fixed" looks like.
   store jobs (15 worked), StoreItemInBag out of workshops worked, quern
   loose seeds 102 -> 93. No change. Side to watch: a pig tail seed bag
   (144) inside Dyer's 14644 since before the holiday.
+  Run 275 (277-5k..13k, ~70k ticks after the holiday; probes r275w/c/j/k,
+  watcher r275s): the holiday was only part of it. Free pig tail 1, but
+  bag 808002 "pig tail seeds Bag" inside Dyer's 14644 (use_mode 0, not
+  in_job, not forbidden, no links) holds 192 pig tail seeds, ALL recent
+  ids (1806131..1819483 of item_next_id 1820236), up from 144 in run 274:
+  seeds keep going IN. A StoreItemInBag job had that bag as its role-2
+  destination in 2 of 8 watcher samples. So DF picks a seed bag lying in
+  a WORKSHOP as a store destination, and seeds in a shop are unplantable
+  (run 225's seed_in_shop: PlantSeeds never fetches them). Same in Dyer's
+  13445 (59 plump in a bag, in_job) and Kitchen 12884 (18 plump, plus ~40
+  EMPTY bags left by cooking). Likely entry: dye/flour bags emptied by a
+  workshop job stay in the shop, a StoreItemInBag turns one into a seed
+  bag, and it is never hauled out (run 267 saw StoreItemInBarrel carry a
+  seed bag out of a Dyer's once the link was gone, so it CAN leave; why
+  this one doesn't is open). Other workshops: querns/stills/farmer's hold
+  loose seeds with store jobs (normal clutter). No code change. Next:
+  (1) watch whether 808002 ever gets a StoreItemInBarrel/InStockpile job
+  (r275s); (2) candidate lever, untested: df-ai forbids EMPTY bags lying
+  in workshops (use_mode 0) so StoreItemInBag can't pick them, and frees
+  them once hauled; check Stocks' yearly unforbid first; (3) for a seed
+  bag already in a shop, find a non-teleport way out (it is not dumpable:
+  that wastes the seeds).
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
