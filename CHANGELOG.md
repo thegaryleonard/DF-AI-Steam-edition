@@ -1,5 +1,7 @@
 # Unreleased
 
+- The army charges small raids again. Prisoners dropped down the execution pit and still alive at the bottom were counted as invaders when df-ai weighed its army against a raid, so at Chantedink 93 soldiers never "clearly outnumbered" six raiding goblins (the 67 at the pit bottom counted too): the squads never charged as one, were sent out and called back for a week, and three dwarves died. Units shut in a pocket they can't leave no longer count.
+
 - Memorial slabs and coffins get made again when the dead pile up. The ghost watch kept every memorial-slab job it couldn't start yet (no blank slab) waiting in its workshop, one per dead dwarf; a workshop takes only 10 jobs, so at Chantedink 90 waiting slab jobs filled all nine Mason's workshops and the blank slabs and coffins they were waiting for could never be ordered into a shop: 51 dead lay unburied. Waiting slab work is now held on the work order instead of in the workshop, and released as blank slabs are cut, ghosts first.
 
 - Seeds for underground farms are no longer cooked away. DFHack's seedwatch kept only 30 seeds of each crop out of the kitchen, while df-ai lays out dozens of underground plots: Chantedink had 74 such plots on 0-30 free seeds per crop, so most stood fallow every season while the cooks put those seeds into meals. The daily fort-health check now sets seedwatch's target for each underground crop to its share of the underground plot tiles (30-200; dye-only plants stay at 30), and drops every target back to 30 while prepared meals are short.

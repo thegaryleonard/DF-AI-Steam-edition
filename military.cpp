@@ -222,7 +222,13 @@ static bool is_flier(df::unit *u)
 // and 3 levels of it; a siege outside a raised gate stands in the huge surface
 // group, so it still counts. Fliers, and units on an unwalkable tile (group 0,
 // e.g. swimming), never count as shut in.
-static bool shut_in_pocket(AI & ai, df::unit *u)
+// Also used by Population::army_outnumbers (ralph run 276): the 67 pitted
+// marauders at Chantedink's pit bottom counted as invaders there, so 93
+// soldiers never "clearly outnumbered" a 6-goblin raid (needs 2:1), the
+// murder ball never fired, and squads flipped order / "still far off" cancel
+// for a week while 3 dwarves died. Cached per unit and walk group for 600
+// ticks (the scan is up to 31x31x7 tiles and both callers run every pass).
+bool AI::shut_in_pocket(df::unit *u)
 {
     if (is_flier(u))
         return false;
@@ -231,23 +237,36 @@ static bool shut_in_pocket(AI & ai, df::unit *u)
     if (!b)
         return false;
     uint32_t g = b->walkable[p.x & 0xf][p.y & 0xf];
-    uint32_t fg = ai.plan.fort_group();
+    uint32_t fg = plan.fort_group();
     if (!g || !fg || g == fg)
         return false;
+    struct pocket_seen { int64_t at; uint32_t group; bool result; };
+    static std::map<int32_t, pocket_seen> seen;
+    int64_t now = int64_t(*cur_year) * 403200 + *cur_year_tick;
+    auto it = seen.find(u->id);
+    if (it != seen.end() && it->second.group == g && now >= it->second.at && now - it->second.at < 600)
+        return it->second.result;
+    if (seen.size() > 2000)
+        seen.clear();
+    bool result = true;
     int n = 0;
-    for (int16_t z = p.z - 3; z <= p.z + 3; z++)
+    for (int16_t z = p.z - 3; z <= p.z + 3 && result; z++)
     {
-        for (int16_t y = p.y - 15; y <= p.y + 15; y++)
+        for (int16_t y = p.y - 15; y <= p.y + 15 && result; y++)
         {
             for (int16_t x = p.x - 15; x <= p.x + 15; x++)
             {
                 auto tb = Maps::getTileBlock(x, y, z);
                 if (tb && tb->walkable[x & 0xf][y & 0xf] == g && ++n >= 100)
-                    return false;
+                {
+                    result = false;
+                    break;
+                }
             }
         }
     }
-    return true;
+    seen[u->id] = pocket_seen{now, g, result};
+    return result;
 }
 
 static bool agitated_over_fort(AI & ai, df::unit *u)
@@ -774,7 +793,7 @@ bool AI::tag_enemies(color_ostream & out)
                 // as they are meanwhile (no cancel, so no churn).
                 if (u->flags1.bits.projectile)
                     continue;
-                if (shut_in_pocket(*this, u))
+                if (shut_in_pocket(u))
                 {
                     static std::set<int32_t> pocket_logged;
                     if (pocket_logged.insert(u->id).second)

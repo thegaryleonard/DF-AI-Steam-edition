@@ -96,7 +96,7 @@ probe that shows it, and what "fixed" looks like.
    entity, not a squad (runs 248/251 misread it as "squad 104").
    Left: lead (a), owner's call.
 
-45. **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
+45. (CLOSED run 276: superseded, the game runs DFHack 53.18-r1 since run 269.) **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
    We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
    `deleteHandle` no longer frees a texture while the render thread may draw
    it (PR #6059, merged 2026-12-14), on top of rc1's #6045. Our item 41
@@ -907,6 +907,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Pitted prisoners counted as invaders: the army never "outnumbered"
+  a raid, so the murder ball never fired (run 276, system conflict; C++
+  SWAPPED 22:16, md5 a9ed9003, dll-keep/r276).** Run 275's raid
+  (276-11-16..23, ~6 goblins, 3 own dead) showed order / "invader still
+  far off" cancel flips (15 squads x 2 targets at 11-17:0735, again
+  11-19/20) and NO "N soldiers against M invaders" stance line: the last
+  one was 275-11-24 ("67 vs 53: holding the gate"). Probe r276i: the
+  army_outnumbers replica counted 68 invaders with none live: 67 pitted
+  marauders at the pit bottom (z157, walk group 228/232, logged "shut in a
+  pocket" by military.cpp) were excluded only from kill orders, not from
+  that count. So c_invaders never reached 0 (no new stance), and 93
+  soldiers < 2 x 67 kept `charging` false for good: the 40%-mustered /
+  dwarves-dying murder ball can't fire, raids fall back to the 25-tile /
+  10-tile proximity boxes, and goblins skirting them flip. Fix:
+  shut_in_pocket is now AI::shut_in_pocket (cached per unit + walk group
+  600 ticks) and army_outnumbers skips pocket units. Live after swap:
+  df-ai back, Planning complete 8, clock running, pocket lines logged by
+  the new code (277-03-14). Probe at the next raid: a fresh "N soldiers
+  against M invaders" line with M = the raiders only, "clearly
+  outnumbered" when N >= 2M, and no "still far off" cancel on a target
+  the murder ball ordered while dwarves are dying.
+
 - **Messengers aimed at sites their civ doesn't govern: the foreign
   office was refused every game month, and its fallback would have sent
   an envoy to goblins at war (run 270, system not doing its job; Lua
@@ -1022,6 +1044,14 @@ probe that shows it, and what "fixed" looks like.
   them once hauled; check Stocks' yearly unforbid first; (3) for a seed
   bag already in a shop, find a non-teleport way out (it is not dumpable:
   that wastes the seeds).
+  Run 276 (277-80k, r276b/q): bag 808002 LEFT the Dyer's by itself (now in
+  barrel 479730 on pile 13108, 192 seeds): DF does haul them, slowly; no
+  lever needed. Free seeds: pig tail 1 -> 196, cave wheat 135, plump 78
+  (122 in shops), quarry 5 (111 in shops), sweet pod 0 (38 in shops).
+  Season 1 (summer) plan: 29 of 76 fallow (was 47-67 a season); spring
+  55 (only plump/quarry/sweet pod grow then). "no free seeds" lines
+  17/17/8 for 277-01..03, not < 5 yet. Keep waiting a season; the
+  remaining gap is spring crops whose seeds sit in shops.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
