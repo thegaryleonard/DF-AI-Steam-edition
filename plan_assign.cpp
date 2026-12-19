@@ -4,6 +4,8 @@
 #include "modules/Buildings.h"
 #include "Core.h"
 #include "PluginManager.h"
+#include "LuaTools.h"
+#include <fstream>
 #include "df/entity_position.h"
 #include "modules/Units.h"
 
@@ -79,6 +81,37 @@ void Plan::del_citizen(color_ostream & out, int32_t uid)
 void Plan::getbedroom(color_ostream & out, int32_t id)
 {
     room *r = ai.find_room(room_type::bedroom, [id](room *r) -> bool { return r->owner == id; });
+    if (!r || r->status == room_status::plan)
+    {
+        // a fort df-ai took over: the dwarf already sleeps in a bedroom the
+        // player zoned (owner's fort: 86 bedrooms from his rooms.csv stamps).
+        // Don't dig and hand out a second one (76 "can't getbedroom" and 54
+        // new bedroom digs in the first game month of the takeover test).
+        if (df::unit *u = df::unit::find(id))
+        {
+            for (auto b : u->owned_buildings)
+            {
+                if (!b || b->type != civzone_type::Bedroom)
+                    continue;
+                bool ours = false;
+                for (auto pr : rooms_and_corridors)
+                {
+                    if (pr->zone_id == b->id)
+                    {
+                        ours = true;
+                        break;
+                    }
+                }
+                if (!ours)
+                {
+                    // a df-ai bedroom still only planned for them goes back
+                    if (r)
+                        set_owner(out, r, -1);
+                    return;
+                }
+            }
+        }
+    }
     if (!r)
         r = ai.find_room(room_type::bedroom, [](room *r) -> bool { return r->status != room_status::plan && r->owner == -1; });
     if (!r)
@@ -226,21 +259,54 @@ static void reserve_suite_for_role(color_ostream & out, AI & ai, room *base, con
     auto plugin = Core::getInstance().getPluginManager()->getPluginByName("preserve-rooms");
     if (!plugin || !plugin->is_enabled() || code.empty())
         return;
+    // Runs in DFHack's core Lua state and RETURNS whether the zone is
+    // reserved now (a stale global from an earlier call once read as success
+    // when nothing was reserved). preserve-rooms fills its role table on map
+    // load only if its module was loaded by then: fill it here if empty.
+    // A promotion chain with two posts held at once (sheriff and captain of
+    // the guard) is skipped: the reservation would give the sheriff's office
+    // to the captain and df-ai and preserve-rooms would fight over it; those
+    // keep df-ai's own per-person assignment.
+    static const char *chunk =
+        "local zone_id, code = ...\n"
+        "local pr = require('plugins.preserve-rooms')\n"
+        "if next(pr.code_lookup) == nil and dfhack.onStateChange['preserve-rooms'] then dfhack.onStateChange['preserve-rooms'](SC_MAP_LOADED) end\n"
+        "local b = df.building.find(zone_id)\n"
+        "local f = pr.preserve_rooms_getRoleAssignmentForZone\n"
+        "if not b or not f then return false end\n"
+        "if f(b) ~= '' then return true end\n"
+        "local g = pr.code_lookup[code:lower()]\n"
+        "if not g then return false end\n"
+        "local n = 0\n"
+        "for _, c in ipairs(g) do n = n + #dfhack.units.getUnitsByNobleRole(c) end\n"
+        "if n > 1 then return false end\n"
+        "pr.assignToRole(code, b)\n"
+        "return f(b) ~= ''\n";
     for (auto r : ai.plan.all_rooms())
     {
         if (r->type != room_type::nobleroom || r->noblesuite != base->noblesuite || r->zone_id == -1)
             continue;
-        if (r->role_reserved)
-            continue;
-        std::string cmd = stl_sprintf("lua local pr=require('plugins.preserve-rooms') local b=df.building.find(%d) "
-            "if b then local f=pr.preserve_rooms_getRoleAssignmentForZone if not f or f(b)=='' then pr.assignToRole('%s', b) end end",
-            r->zone_id, code.c_str());
-        color_ostream_proxy discard(Core::getInstance().getConsole());
-        if (Core::getInstance().runCommand(discard, cmd) == CR_OK)
+        bool ok = false;
         {
-            r->role_reserved = true;
-            ai.debug(out, stl_sprintf("[nobles] reserved %s for role %s with preserve-rooms", AI::describe_room(r).c_str(), code.c_str()));
+            auto L = DFHack::Core::getInstance().getLuaState();
+            Lua::StackUnwinder top(L);
+            if (luaL_loadbuffer(L, chunk, strlen(chunk), "dfai-preserve-rooms") == 0)
+            {
+                lua_pushinteger(L, r->zone_id);
+                lua_pushstring(L, code.c_str());
+                if (Lua::SafeCall(out, L, 2, 1, false))
+                    ok = lua_toboolean(L, -1);
+            }
         }
+        if (ok && !r->role_reserved)
+            ai.debug(out, stl_sprintf("[nobles] reserved %s for role %s with preserve-rooms", AI::describe_room(r).c_str(), code.c_str()));
+        else if (!ok)
+        {
+            static std::set<int32_t> warned;
+            if (warned.insert(r->zone_id).second)
+                ai.debug(out, stl_sprintf("[nobles] %s stays df-ai's (preserve-rooms not used for role %s)", AI::describe_room(r).c_str(), code.c_str()));
+        }
+        r->role_reserved = ok;
     }
 }
 

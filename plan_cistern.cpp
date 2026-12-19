@@ -966,9 +966,23 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
     std::sort(cands.begin(), cands.end(), [](const cand & l, const cand & r) { return l.dist < r.dist; });
 
     // 2. the shortest sealed tunnel to the nearest of them (level or rising)
+    //
+    // Pressure break (owner's river tap, watch session): on the reserve's
+    // level, before the tunnel climbs toward the water, the tunnel takes at
+    // least one DIAGONAL step - two tiles that touch only at a corner. DF
+    // water pressure doesn't pass a corner-only link, so the water falling
+    // down the tunnel's stairs can't push up through the reserve into the
+    // wells and flood the rooms around them; it only fills the cistern. The
+    // first pass insists on that break; only when no such tunnel exists does
+    // the second pass take the old route (floodgates as the only guard).
     std::map<df::coord, df::coord> from;
     df::coord end, breach;
     int32_t tried = 0;
+    bool has_break = false;
+    for (int pass = 0; pass < 2 && !end.isValid(); pass++)
+    {
+    const bool need_break = pass == 0;
+    tried = 0;
     for (auto & c : cands)
     {
         if (++tried > 8)
@@ -984,8 +998,13 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
         auto worse = [](const node & l, const node & r) { return l.first > r.first; };
         std::priority_queue<node, std::vector<node>, decltype(worse)> open(worse);
         auto h = [&c](df::coord t) { return std::abs(t.x - c.end.x) + std::abs(t.y - c.end.y) + std::abs(t.z - c.end.z); };
-        static const int16_t M5[5][3] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 } };
-        state start(origin, -1);
+        // moves 0-3 level, 4 up, 5-8 diagonal (reserve level only). The
+        // state's int packs the last move and whether the break is behind
+        // us: (move + 1) * 2 + brk.
+        static const int16_t M9[9][3] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 },
+            { 1, 1, 0 }, { 1, -1, 0 }, { -1, 1, 0 }, { -1, -1, 0 } };
+        const bool no_drop = c.end.z == origin.z;
+        state start(origin, 0);
         g[start] = 0;
         open.push(node(h(origin), start));
         int32_t expanded = 0;
@@ -996,26 +1015,57 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
             state cur = top.second;
             if (top.first - h(cur.first) > g[cur])
                 continue;   // stale entry
-            if (cur.first == c.end)
+            const int lastm = cur.second / 2 - 1;
+            const int brk = cur.second % 2;
+            if (cur.first == c.end && (!need_break || brk || no_drop))
             {
+                has_break = need_break && brk;
+                // a path that visits a tile twice (round a corner of its own
+                // break to fake it) can't be laid out: skip it
+                bool loops = false;
                 for (state s2 = cur; ; s2 = came.at(s2))
                 {
                     if (s2.first == origin)
                         break;
+                    if (from.count(s2.first))
+                    {
+                        loops = true;
+                        break;
+                    }
                     from[s2.first] = came.at(s2).first;
+                }
+                if (loops)
+                {
+                    from.clear();
+                    continue;
                 }
                 from[origin] = origin;
                 end = c.end;
                 breach = c.breach;
                 break;
             }
-            for (int m = 0; m < 5; m++)
+            for (int m = 0; m < (need_break ? 9 : 5); m++)
             {
-                df::coord n = cur.first + df::coord(M5[m][0], M5[m][1], M5[m][2]);
+                df::coord n = cur.first + df::coord(M9[m][0], M9[m][1], M9[m][2]);
                 if (n.z > c.end.z || !sealed(n))
                     continue;
-                state ns(n, m);
-                int32_t cost = g[cur] + 1 + (cur.second != -1 && cur.second != m ? 3 : 0);
+                int nbrk = brk;
+                if (m >= 5)
+                {
+                    // corner-only: on the reserve's level, both corner
+                    // tiles stay solid rock
+                    if (cur.first.z != origin.z || brk)
+                        continue;
+                    if (!natural_rock(cur.first + df::coord(M9[m][0], 0, 0)) || !natural_rock(cur.first + df::coord(0, M9[m][1], 0)))
+                        continue;
+                    nbrk = 1;
+                }
+                else if (m == 4 && need_break && !brk)
+                {
+                    continue;   // no climbing before the break
+                }
+                state ns(n, (m + 1) * 2 + nbrk);
+                int32_t cost = g[cur] + 1 + (lastm != -1 && lastm != m ? 3 : 0);
                 auto it = g.find(ns);
                 if (it != g.end() && it->second <= cost)
                     continue;
@@ -1026,6 +1076,9 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
         }
         if (end.isValid())
             break;
+    }
+    if (!end.isValid() && need_break)
+        ai.debug(out, stl_sprintf("[WATER] cistern: no tunnel with a diagonal pressure break from (%d, %d, %d); trying a plain one", origin.x, origin.y, origin.z));
     }
     if (!end.isValid())
     {
@@ -1039,7 +1092,7 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
     for (df::coord c = end; ; c = from.at(c))
     {
         path.insert(path.begin(), c);
-        if (c == origin)
+        if (c == origin || path.size() > from.size() + 2)
             break;
     }
     path.push_back(end + df::coord(0, 0, 1));
@@ -1060,7 +1113,8 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
         }
         else
         {
-            while (j + 1 < path.size() && path[j + 1].z == path[j].z &&
+            auto diag = [](df::coord d) { return d.x != 0 && d.y != 0; };
+            while (j + 1 < path.size() && path[j + 1].z == path[j].z && !diag(path[j + 1] - path[j]) &&
                 !(j + 2 < path.size() && path[j + 2].z != path[j + 1].z) &&
                 (j == i || (path[j + 1] - path[j]) == (path[j] - path[j - 1])))
                 j++;
@@ -1070,9 +1124,28 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
         segs.push_back(seg);
         i = j + 1;
     }
+    // a diagonal step's corner tiles must not be tunnel too, or water walks
+    // round the break
+    df::coord break_at;
+    for (size_t k = 0; k + 1 < path.size(); k++)
+    {
+        df::coord d = path[k + 1] - path[k];
+        if (d.z == 0 && d.x != 0 && d.y != 0)
+        {
+            df::coord c1 = path[k] + df::coord(d.x, 0, 0), c2 = path[k] + df::coord(0, d.y, 0);
+            if (std::find(path.begin(), path.end(), c1) == path.end() && std::find(path.begin(), path.end(), c2) == path.end())
+                break_at = path[k];
+            else
+                has_break = false;
+        }
+    }
+    if (!break_at.isValid())
+        has_break = false;
+    std::string break_note = has_break ? stl_sprintf("; diagonal pressure break at (%d, %d, %d)", break_at.x, break_at.y, break_at.z) :
+        (origin.z == end.z ? "; level tunnel, no drop to break" : "; NO pressure break (floodgates only)");
     if (dry)
     {
-        reason << stl_sprintf("tunnel of %d tiles in %d pieces from (%d, %d, %d) to the wall at (%d, %d, %d); %d possible spots\n", int(path.size()), int(segs.size()), origin.x, origin.y, origin.z, breach.x, breach.y, breach.z, int(cands.size()));
+        reason << stl_sprintf("tunnel of %d tiles in %d pieces from (%d, %d, %d) to the wall at (%d, %d, %d); %d possible spots", int(path.size()), int(segs.size()), origin.x, origin.y, origin.z, breach.x, breach.y, breach.z, int(cands.size())) << break_note << "\n";
         for (auto seg : segs)
         {
             reason << stl_sprintf("  (%d, %d, %d) - (%d, %d, %d)\n", seg->min.x, seg->min.y, seg->min.z, seg->max.x, seg->max.y, seg->max.z);
@@ -1091,7 +1164,7 @@ bool Plan::plan_cistern_tap(color_ostream & out, df::building *gate_bld, std::os
     for (auto seg : segs)
         digroom(out, seg);
 
-    ai.debug(out, stl_sprintf("cistern: tunnel of %d tiles in %d pieces from (%d, %d, %d) to water past (%d, %d, %d)", int(path.size()), int(segs.size()), origin.x, origin.y, origin.z, breach.x, breach.y, breach.z));
+    ai.debug(out, stl_sprintf("cistern: tunnel of %d tiles in %d pieces from (%d, %d, %d) to water past (%d, %d, %d)", int(path.size()), int(segs.size()), origin.x, origin.y, origin.z, breach.x, breach.y, breach.z) + break_note);
     reason << "digging a " << path.size() << "-tile tunnel to water for the cistern";
     return true;
 }
