@@ -142,6 +142,34 @@ void Stocks::count_seeds(color_ostream &)
     updating_seeds = false;
 }
 
+// A food crop is overstocked when its free plants pass 150 per citizen
+// (at least 2000); it counts as wanted again below 3/4 of that, so the
+// verdict doesn't flip as plants are eaten and brewed. Food plots other
+// than the first stop taking an overstocked crop (the first keeps it, so
+// some always grows). Chantedink 279, after the fort fell to 1 and grew
+// back to 47: 17226 free plump helmets, 11416 meals, 4603 drinks, and
+// 17-18 of 33 civilians on PlantSeeds jobs (56 posted) while every
+// farmer's workshop job, the querns' milling and the kitchens sat
+// unworked: replanting a crop the fort can't use took half the hands,
+// and pig tail seeds (made only by processing) stayed at 2.
+bool Stocks::crop_overstocked(color_ostream & out, int32_t pid)
+{
+    auto p = plants.find(pid);
+    int64_t have = p == plants.end() ? 0 : int64_t(p->second);
+    int64_t cap = std::max<int64_t>(2000, 150 * int64_t(ai.pop.citizen.size()));
+    bool was = overstocked_crops.count(pid) != 0;
+    bool now = was ? have >= cap * 3 / 4 : have > cap;
+    if (now != was)
+    {
+        if (now)
+            overstocked_crops.insert(pid);
+        else
+            overstocked_crops.erase(pid);
+        ai.debug(out, stl_sprintf("[FARM] %s: %lld free plants vs %lld wanted: %s", world->raws.plants.all[pid]->id.c_str(), (long long)have, (long long)cap, now ? "only the first food plot keeps growing it" : "grown on every food plot again"));
+    }
+    return now;
+}
+
 void Stocks::farmplot(color_ostream & out, room *r, bool initial)
 {
     df::building_farmplotst *bld = virtual_cast<df::building_farmplotst>(r->dfbuilding());
@@ -185,6 +213,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
     for (int8_t season = 0; season < 4; season++)
     {
         std::vector<int32_t> pids;
+        bool skipped_overstock = false;
         if (r->farm_type == farm_type::food)
         {
             for (auto i = may.begin(); i != may.end(); i++)
@@ -204,6 +233,11 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                     {
                         pids.push_back(*i);
                     }
+                    continue;
+                }
+                if (!initial && crop_overstocked(out, *i))
+                {
+                    skipped_overstock = true;
                     continue;
                 }
                 if (pm.material->flags.is_set(material_flags::EDIBLE_RAW) || pm.material->flags.is_set(material_flags::EDIBLE_COOKED) || p->flags.is_set(plant_raw_flags::DRINK))
@@ -293,7 +327,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
         {
             std::ostringstream str;
             str << r->farm_type;
-            if (!isfirst && r->farm_type != farm_type::cloth && complained_about_no_plants.insert(std::make_tuple(r->farm_type, biome, season)).second)
+            if (!isfirst && !skipped_overstock && r->farm_type != farm_type::cloth && complained_about_no_plants.insert(std::make_tuple(r->farm_type, biome, season)).second)
             {
                 ai.debug(out, stl_sprintf("[ERROR] stocks: no legal plants for %s farm plot (%s) for season %d", str.str().c_str(), enum_item_key_str(biome), season));
             }

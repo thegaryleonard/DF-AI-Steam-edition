@@ -56,6 +56,13 @@ probe that shows it, and what "fixed" looks like.
   holds the civilian alert since 277-09-16, so labor probes are void again;
   free pig tail 5, cave wheat 21 (plants 4161 / 1179). Re-probe after the
   stand-down.
+  Run 287 (279-06, alert 0, no holiday): pig tail seeds 2 free / 2
+  planted, plants 4146; cave wheat 11 / 21, plants 1160. Cause found: the
+  4 farmer's workshops each hold PROCESS_PLANT_TO_BAG first and nobody
+  works it (half the civilians are replanting 144 tiles of plump helmet
+  with 17226 on hand), so ProcessPlants is never posted. Fix built (see
+  Waiting: food plots replant a crop the fort can't use); re-probe after
+  that swap.
 
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
@@ -969,6 +976,25 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Food plots replant a crop the fort can't use (run 287, system
+  conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
+  a96f1ce6 with runs 284/285/286, NOT SWAPPED: 6 h rule, window after
+  13:27).** Chantedink 279-06 (47 citizens, 14 soldiers): 17226 free
+  plump helmets, 24686 plants in all, 11416 meals, 4603 drinks; 684 farm
+  tiles (432 fallow for lack of seeds, 144 plump helmet); 17-18 of 33
+  civilians on PlantSeeds (56 jobs) in two snapshots 8 s apart, while all
+  4 farmer's workshops (PROCESS_PLANT_TO_BAG first, ProcessPlants order
+  16520 at 29/30 since run 278 never posted behind it), the 4 querns (8
+  MillPlants) and the kitchens sat unworked. Not a holiday (`at work`).
+  farmplot had no stock cap for food crops. Fix (stocks_farm.cpp
+  crop_overstocked): a food crop whose free plants pass max(2000, 150 per
+  citizen) is dropped from every food plot but the first; wanted again
+  below 3/4 of that; log "[FARM] <crop>: N free plants vs M wanted".
+  Probe after the swap: that log line for MUSHROOM_HELMET_PLUMP, plump
+  tiles in the current season down from 144 to ~9 (r287f), PlantSeeds
+  workers down, ProcessPlants/MillPlants jobs worked, free pig tail seeds
+  above 2 (r287h). Item 55 rides on this.
 
 - **Workshops never rebuilt: a shrub on the floor (run 286, system
   conflict: room::constructions_done vs Plan::try_furnish_construction;

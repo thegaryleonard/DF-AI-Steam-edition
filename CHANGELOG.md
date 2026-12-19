@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farms stop replanting a food crop the fort already has piles of. With 17,000 plump helmets in stock for 47 dwarves, half the civilians spent their days replanting more, and the farmer's workshops, querns and kitchens sat idle (so no pig tail seeds were made). Once a crop's free stock passes 150 per citizen (at least 2,000), only the first food plot keeps growing it; the others switch to another crop or rest, and it comes back when stock falls to three quarters of that.
+
 - Workshops lost in a siege are rebuilt even when shrubs have sprouted on their floor. Two of df-ai's checks disagreed about a shrub on a room's floor: one called it a finished floor and built nothing, the other waited for a "real" floor before placing the workshop. At Chantedink two carpenter's workshops, a mechanic's and a craftsdwarf's workshop stood missing for a game year and a half, with df-ai noting "rebuild missing" every month. Both checks now treat a shrub as floor (as the game does; only saplings still block).
 
 - The army no longer marches out and back for a far-off invader. When the squads outnumber the invaders, the "go once 40% are mustered" rule sent them after a target and then, once they had left the gate, called them back because it was "still far off". It also stood every squad down mid-chase, then called battle stations again: 30 times per squad in two and a half game months for one riderless mount deep below the fort. A target the army already chases is now kept while the squads still outnumber, and a chase counts as a battle until it ends.

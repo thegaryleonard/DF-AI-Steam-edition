@@ -195,6 +195,9 @@ private:
     // counts them only to KEEP a crop, never to take a new one
     std::map<int32_t, size_t> seeds_held;
     std::map<int32_t, size_t> plants;
+    // food crops with far more free plants than the fort can use: only
+    // the first food plot keeps growing them (see crop_overstocked)
+    std::set<int32_t> overstocked_crops;
     int32_t last_unforbidall_year;
 public:
     // tiles a helper script keeps forbidden on purpose (dfai-pit: the
@@ -366,6 +369,7 @@ public:
     find_item_info find_item_helper_tool(df::tool_uses use, std::function<bool(df::itemdef_toolst *)> pred = [](df::itemdef_toolst *) -> bool { return true; });
 
     void farmplot(color_ostream & out, room *r, bool initial = true);
+    bool crop_overstocked(color_ostream & out, int32_t pid);
     static int32_t farm_seed_need_of(df::building_farmplotst *bld, uint8_t season, int32_t pid);
     void queue_slab(color_ostream & out, int32_t histfig_id);
 
