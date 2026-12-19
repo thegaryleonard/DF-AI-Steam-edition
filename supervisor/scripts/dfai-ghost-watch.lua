@@ -103,7 +103,39 @@ end
 -- held, ConstructSlab jobs get do-now and the front of the queue instead.
 -- Nothing else suspends EngraveSlab jobs, so a suspended one is ours and is
 -- released when blanks turn up (also after a reload).
--- Returns how many wait for an engraver (not held), and how many are held.
+-- A held job must not sit in a workshop, though: a shop takes 10 jobs, and
+-- with one order per dead dwarf the held jobs filled every Mason's workshop
+-- (Chantedink 276: 9 shops x 10 suspended EngraveSlab jobs, 0 blank slabs),
+-- so the ConstructSlab and ConstructCoffin orders could never post a job: no
+-- blank slab was ever cut (deadlock) and 51 dead waited for coffins. A job
+-- that came from a manager order is therefore taken out of its shop and its
+-- ORDER held instead (an AtLeast SLAB_HOLD slabs condition DF never meets,
+-- status reset, never erased); held orders are released, ghosts first, as
+-- blank slabs turn up.
+SLAB_HOLD = 1000003
+local function is_slab_hold(c)
+    return c.compare_type == df.logic_condition_type.AtLeast and c.compare_val == SLAB_HOLD
+end
+local function order_hold(mo, hold)
+    local idx
+    for i, c in ipairs(mo.item_conditions) do if is_slab_hold(c) then idx = i end end
+    if hold and not idx then
+        local c = df.manager_order_condition_item:new()
+        c.compare_type = df.logic_condition_type.AtLeast
+        c.compare_val = SLAB_HOLD
+        c.item_type = df.item_type.SLAB
+        c.item_subtype = -1
+        c.mat_type, c.mat_index = -1, -1
+        c.metal_ore, c.min_dimension, c.reaction_id = -1, -1, -1
+        c.has_tool_use, c.dye_color = -1, -1
+        mo.item_conditions:insert('#', c)
+    elseif not hold and idx then
+        mo.item_conditions[idx]:delete()
+        mo.item_conditions:erase(idx)
+    end
+    mo.status.active = false
+    mo.status.validated = false
+end
 function prioritise_slabs(ghosts, blank)
     ghosts = ghosts or {}
     blank = blank or 0
@@ -115,6 +147,11 @@ function prioritise_slabs(ghosts, blank)
         elseif j and j.job_type == df.job_type.ConstructSlab then construct[#construct + 1] = j end
         l = l.next
     end
+    local orders = {}
+    for _, mo in ipairs(df.global.world.manager_orders.all) do orders[mo.id] = mo end
+    -- orders that have a job now (read before any job below is removed)
+    local posted = {}
+    for _, j in ipairs(engrave) do if j.order_id >= 0 then posted[j.order_id] = true end end
     -- ghosts' slabs first, then oldest job
     table.sort(engrave, function(a, b)
         local ga, gb = ghosts[a.specdata.hist_figure_id] and 1 or 0, ghosts[b.specdata.hist_figure_id] and 1 or 0
@@ -133,11 +170,44 @@ function prioritise_slabs(ghosts, blank)
                     (ghosts[j.specdata.hist_figure_id] and not ghosts[front.specdata.hist_figure_id])
             end)
         else
-            j.flags.do_now = false
-            j.flags.suspend = true
+            local mo = j.order_id >= 0 and orders[j.order_id]
+            if mo and mo.amount_left > 0 then
+                order_hold(mo, true)
+                dfhack.job.removeJob(j)   -- no worker, no items: frees the shop slot
+            else
+                j.flags.do_now = false
+                j.flags.suspend = true
+            end
             held = held + 1
         end
     end
+    -- orders with no job in a shop (held ones and ones not posted yet): as
+    -- many as blank slabs are left over may post, ghosts first, then the
+    -- oldest; the rest are held (so new orders don't refill the shops)
+    local rest = {}
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        if mo.job_type == df.job_type.EngraveSlab and mo.amount_left > 0 and not posted[mo.id] then
+            rest[#rest + 1] = mo
+        end
+    end
+    table.sort(rest, function(a, b)
+        local ga, gb = ghosts[a.specdata.hist_figure_id] and 1 or 0, ghosts[b.specdata.hist_figure_id] and 1 or 0
+        if ga ~= gb then return ga > gb end
+        return a.id < b.id
+    end)
+    local released = 0
+    for _, mo in ipairs(rest) do
+        local was = false
+        for _, c in ipairs(mo.item_conditions) do if is_slab_hold(c) then was = true end end
+        if free > 0 then
+            free = free - 1
+            if was then order_hold(mo, false) released = released + 1 end
+        else
+            if not was then order_hold(mo, true) end
+            held = held + 1
+        end
+    end
+    G.slab_released = (G.slab_released or 0) + released
     if held > 0 then
         for _, j in ipairs(construct) do
             j.flags.do_now = true

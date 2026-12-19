@@ -1116,6 +1116,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Held memorial-slab jobs filled every Mason's workshop: no blank slab
+  and no coffin could be made (run 272, item 00 system conflict:
+  dfai-ghost-watch prioritise_slabs vs the 10-job workshop cap; Lua
+  DEPLOYED md5 92be446a).** Chantedink 276-04 (probes r272i/j/m/o/x):
+  9 Mason's workshops x 10 jobs = 90 EngraveSlab jobs, all suspended by
+  ghost-watch's "held until blank slabs are cut" (0 blank slabs, 727
+  slabs all set/used), one order per dead dwarf (94). DF caps a workshop at
+  10 jobs, so ConstructSlab orders 16437/16459 (6 left, active) and 6
+  ConstructCoffin orders (active, validated) never posted a job: the blank
+  slabs the held jobs waited for were never cut (deadlock), 51 dead
+  unburied, 2 ghosts, 0 loose coffins, 35 catacomb coffins waiting in
+  buildingplan. Gamelog "Construct building: Item blocking site" 210 in
+  the last 16k lines is a separate thing (3 catacomb tiles with rough gems
+  on them; buildingplan, no coffins to place). Changed: a held EngraveSlab
+  job that came from an order is removed from its shop and its ORDER held
+  (AtLeast 1000003 slabs, status reset, never erased); orders with no job
+  get as many releases as blank slabs are left over (ghosts first, then
+  oldest), the rest held so new orders can't refill the shops. Live at
+  276-142.9k (`dfai-ghost-watch now` on a game tick): mason jobs 90 -> 0,
+  94 orders held (left 1 each: removing the job did not consume the
+  order); ~4400 ticks later 6 ConstructSlab + 6 ConstructCoffin (+3 doors)
+  posted, 6 worked. Probe r272x/r272m/r272o: blank slabs > 0, then held
+  orders released (status "N held" falls, G.slab_released > 0) and slabs
+  engraved; coffins made (fort-health "coffins: N unburied" falls from 51);
+  mason shops never full of EngraveSlab again. Side bug noted, not changed:
+  fort-health check_coffins counts unbuilt (planned) Coffin buildings as
+  "empty coffins" (38 = 3 built + 35 planned), understating the shortage;
+  harmless today (10-on-order cap), fix if coffin orders stall again.
+
 - **Messengers aimed at sites their civ doesn't govern: the foreign
   office was refused every game month, and its fallback would have sent
   an envoy to goblins at war (run 270, system not doing its job; Lua
@@ -1186,6 +1215,11 @@ probe that shows it, and what "fixed" looks like.
   Probe: free underground seeds per crop (r271s) rising past ~100 and
   "no free seeds" lines per game month falling below ~5 over the next
   game seasons; meals stay > 3 per citizen.
+  Run 272 (276-04-25, r272s): free plump 29 -> 104, cave wheat 0 -> 56,
+  pig tail 6 -> 12, quarry 0 -> 5, sweet pod 30 -> 4 (plus ~320
+  underground seeds inside querns/farmer's shops from milling/processing);
+  "no free seeds" 18 lines over 276-03..04 (~9 a month). Rising, keep
+  waiting.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
@@ -6256,3 +6290,8 @@ probe that shows it, and what "fixed" looks like.
   "agitated creature over the fort") vs the crossbow let-go prune on a
   wild raven roaming the map edge: ~20 order/let-go pairs a game month.
   Fix: 7-day cooldown after an out-of-range let-go (see Waiting).
+- Run 272: dfai-ghost-watch's held EngraveSlab jobs (suspended, one per
+  dead dwarf) vs DF's 10-job workshop cap: 90 held jobs filled all 9
+  Mason's workshops, so the ConstructSlab/ConstructCoffin orders that would
+  end the hold never posted (deadlock). Fix: hold the ORDER, not the job
+  (see Waiting).
