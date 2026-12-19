@@ -131,8 +131,16 @@ local function was_ours(u)
     return false
 end
 local function check_coffins(out)
-    -- one per dead fort dwarf whose body (or what's left of it) isn't in a coffin
-    local seen, unburied = {}, 0
+    -- one per dead fort dwarf whose body (or what's left of it) isn't in a
+    -- coffin AND can be carried to one (fort walk group): bodies under water,
+    -- on ledges or at the pit bottom never fill a coffin, and each coffin
+    -- costs a stone boulder (run 277: 46 "unburied", all out of reach)
+    local fg
+    do
+        local c = dfhack.units.getCitizens(true)[1]
+        fg = c and dfhack.maps.getWalkableGroup(c.pos)
+    end
+    local seen, unburied, out_of_reach = {}, 0, 0
     for _, i in ipairs(df.global.world.items.other.ANY_CORPSE) do
         local uid = i.unit_id
         if uid and uid ~= -1 and not seen[uid] then
@@ -140,13 +148,22 @@ local function check_coffins(out)
             if u and dfhack.units.isDead(u) and was_ours(u) then
                 seen[uid] = true
                 local b = dfhack.items.getHolderBuilding(i)
-                if not b or b:getType() ~= df.building_type.Coffin then unburied = unburied + 1 end
+                if not b or b:getType() ~= df.building_type.Coffin then
+                    local x, y, z = dfhack.items.getPosition(i)
+                    if x and fg and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == fg then
+                        unburied = unburied + 1
+                    else
+                        out_of_reach = out_of_reach + 1
+                    end
+                end
             end
         end
     end
+    -- empty = BUILT coffins with nothing in them (a planned coffin site still
+    -- waiting for its coffin is not one)
     local empty = 0
-    for _, b in ipairs(df.global.world.buildings.all) do
-        if b:getType() == df.building_type.Coffin and #b.contained_items <= 1 then empty = empty + 1 end
+    for _, b in ipairs(df.global.world.buildings.other.COFFIN) do
+        if b:getBuildStage() >= b:getMaxBuildStage() and #b.contained_items <= 1 then empty = empty + 1 end
     end
     local loose = 0
     for _, i in ipairs(df.global.world.items.other.COFFIN) do if not i.flags.in_building and not i.flags.forbid then loose = loose + 1 end end
@@ -161,7 +178,7 @@ local function check_coffins(out)
     end
     local ghosts = 0
     for _, u in ipairs(df.global.world.units.active) do if dfhack.units.isGhost(u) then ghosts = ghosts + 1 end end   -- ghosts count as dead
-    out[#out + 1] = ('coffins: %d fort dwarves unburied, %d ghosts; %d empty coffins, %d made, %d on order%s'):format(unburied, ghosts, empty, loose, ordered,
+    out[#out + 1] = ('coffins: %d fort dwarves unburied in reach (%d out of reach), %d ghosts; %d empty coffins, %d made, %d on order%s'):format(unburied, out_of_reach, ghosts, empty, loose, ordered,
         short > 0 and (' - ordered %d more'):format(short) or '')
 end
 

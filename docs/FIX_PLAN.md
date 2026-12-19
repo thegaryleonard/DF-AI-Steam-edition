@@ -907,6 +907,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Catacomb wings dug for dead livestock: 41 wings of 18 stone coffins
+  in a stone-short fort (run 277, system not doing its job; Lua DEPLOYED
+  dfai-catacomb md5 75fd89bc, dfai-fort-health md5 cea25eca).**
+  Chantedink 277-152k (probes r277c/d/e/f): `dfai-catacomb status` "113
+  unburied, 49 of them can be carried in, 0 tombs free" with a new wing
+  furnishing 0 of 18 coffins; census() took every dead unit of our CIV
+  with an hf id, and 36 of the 49 reachable were livestock (27 goats on
+  surface floor, hens, sheep, a llama), 13 pets (PetOwner set), 0 fort
+  members (all 44 members' bodies are out of reach: 38 forbidden in g0
+  water, 5 at the pit bottom, 3 on ledges). Site data: 41 finished wings;
+  857 tomb zones. fort-health check_coffins counted those 46 out-of-reach
+  members as unburied and 27 UNBUILT coffin sites as empty (30 "empty",
+  3 real). Changed: census counts hf linked to plotinfo.group_id or
+  `relationship_ids.PetOwner ~= -1`; check_coffins counts unburied only in
+  the fort walk group (prints "(N out of reach)") and empty only built
+  coffins. Live: census 116/49 -> 59 unburied, 13 reachable (pets);
+  fort-health "0 fort dwarves unburied in reach (46 out of reach) ... 3
+  empty coffins". Probe: no new wing ordered while the current one (18
+  tombs) covers the 13 pets (site data `#wings` stays 41 + this one,
+  `queued` 0), coffin orders don't grow. Side, not fixed: 17 tomb zones on
+  unbuilt coffins are assigned to dwarves already buried in another
+  coffin (stuck_tombs treats in_building remains as "not in reach";
+  415 tombs handed on in all): look whether release_stuck_tombs churns.
+
 - **Pitted prisoners counted as invaders: the army never "outnumbered"
   a raid, so the murder ball never fired (run 276, system conflict; C++
   SWAPPED 22:16, md5 a9ed9003, dll-keep/r276).** Run 275's raid
@@ -1052,6 +1076,17 @@ probe that shows it, and what "fixed" looks like.
   55 (only plump/quarry/sweet pod grow then). "no free seeds" lines
   17/17/8 for 277-01..03, not < 5 yet. Keep waiting a season; the
   remaining gap is spring crops whose seeds sit in shops.
+  Run 277 (277-152k, summer, r277seed/p/q): VERIFIED, moved to Done.
+  Free/usable seeds per crop (seedwatch): pig tail 141, cave wheat 139,
+  plump 92-101, quarry 96 (all ~30 or less in run 271); fallow plots per
+  season now spring 60 / summer 27 / autumn 37 / winter 70 (summer was
+  47-67); the autumn plan (351 tiles) uses what the free seeds cover.
+  "no free seeds" 17/17/69 (03 = swap reload)/51 (04 = the autumn plan,
+  once per plot)/6 a month: they now report the real supply, which grows
+  each harvest; the "< 5 a month" target was the wrong probe. The
+  spring-start burst (111 "Needs plump helmet spawn" in 500 gamelog lines
+  at Spring 277, 126 plump tiles vs 101 seeds) is the known season-start
+  shape; 34 plump seeds lie on dining chairs (eaten at table).
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
@@ -3474,6 +3509,12 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(VERIFIED run 277) Every farm plot fallow: seeds in a Dyer's linked to
+  a full pile (run 267), then seeds cooked under seedwatch 30 (run 271).**
+  Full history stays under Waiting "Every farm plot fallow" until the next
+  FIX_PLAN tidy. Free seeds per underground crop ~0-30 -> 92-141; summer
+  fallow plots 47-67 -> 27.
 
 - **(VERIFIED run 273) Held memorial-slab jobs filled every Mason's workshop: no blank slab
   and no coffin could be made (run 272, item 00 system conflict:

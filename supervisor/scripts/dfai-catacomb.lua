@@ -262,9 +262,23 @@ local function census()
         local c = dfhack.units.getCitizens(true)[1]
         fg = c and dfhack.maps.getWalkableGroup(c.pos)
     end
+    -- Only the dead DF buries: fort members (hf linked to our site group) and
+    -- pets. Our civ's dead livestock carry hf ids too (slaughtered or killed
+    -- goats, hens, llamas): counting them as "can be carried in" dug wing
+    -- after wing (Chantedink 277, run 277: 49 "reachable dead", 36 of them
+    -- livestock, 0 fort members; 41 wings of 18 stone coffins in a fort
+    -- short of stone).
+    local group = df.global.plotinfo.group_id
+    local function buried_kind(u)
+        local hf = df.historical_figure.find(u.hist_figure_id)
+        if hf then
+            for _, l in ipairs(hf.entity_links) do if l.entity_id == group then return true end end
+        end
+        return u.relationship_ids.PetOwner ~= -1
+    end
     local dead = {}
     for _, u in ipairs(df.global.world.units.all) do
-        if dfhack.units.isDead(u) and u.civ_id == civ and u.hist_figure_id ~= -1 then dead[u.hist_figure_id] = u end
+        if dfhack.units.isDead(u) and u.civ_id == civ and u.hist_figure_id ~= -1 and buried_kind(u) then dead[u.hist_figure_id] = u end
     end
     local unburied, reachable, body_ok = 0, 0, {}
     for _, i in ipairs(df.global.world.items.other.CORPSE) do
