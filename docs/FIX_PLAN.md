@@ -970,6 +970,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Workshops never rebuilt: a shrub on the floor (run 286, system
+  conflict: room::constructions_done vs Plan::try_furnish_construction;
+  C++ BUILT md5 0fa8f514 with runs 284/285, NOT SWAPPED: 6 h rule, window
+  after 13:27).** Chantedink 277-11 .. 279-03: "rebuild missing workshop
+  (Carpenters) (level 1/2)" + "construct" every 1-2 game months (13 each
+  in the last 30000 df-ai.log lines; also Mechanics 12/5, Craftsdwarfs
+  5/11, Butchers 11, Tanners 9, Still 6). `ai report` tasks: 4
+  construct_workshop tasks stuck on "want construction type Floor ...
+  but have Shrub/ShrubDead (SHRUB) instead of FLOOR" (Carpenters 1 at
+  34..36,26..28,174, Carpenters 2 ~30..32,26..28,174, Mechanics 1
+  32..34,36..38,169, Craftsdwarfs 2 ~20..22,24..26,169). try_furnish
+  calls any basic-Floor tile but a sapling done (builds nothing);
+  constructions_done wanted shape FLOOR exactly. Every tile of the 4 rooms
+  is FLOOR or SHRUB (r286g), DFHack checkFreeTiles true on the shrub tiles.
+  Fix (room.cpp): constructions_done uses try_furnish's test. Probe after
+  the swap: the 4 workshops exist at those boxes (r286w-style count of
+  Carpenters 3 -> 5), the 4 tasks gone from `ai report`, no more "rebuild
+  missing" for them. Side, not ours yet: SAPLINGS grow on the soil floors
+  of stockpiles next to them (30..32,25,174, 37,26..27,174): future trees
+  inside the fort; check whether anything removes saplings indoors.
+
 - **Murder ball / muster flip on a far invader (run 285, system conflict;
   C++ BUILT md5 195e50eb with run 284's fix, NOT SWAPPED: 6 h rule,
   window after 13:27).** Chantedink 278-10..12: one riderless elk bird

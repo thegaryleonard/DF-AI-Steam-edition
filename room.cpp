@@ -468,6 +468,18 @@ bool room::constructions_done(std::ostream & reason) const
             // all the space for grass.
             if (ts == tiletype_shape::SHRUB && type == room_type::pasture)
                 continue;
+
+            // Same test as Plan::try_furnish_construction, which calls any
+            // floor-shaped tile but a sapling a finished Floor and builds
+            // nothing there. A shrub that sprouted on a room's soil floor
+            // (caverns breached: shrubs grow on underground soil) made this
+            // check say "not done" forever while the furnish side said done,
+            // so a workshop lost in a siege was never rebuilt: Chantedink
+            // 277-11 .. 279-03, four workshops (2 carpenters, mechanics,
+            // craftsdwarfs), "rebuild missing" every game month (ralph run
+            // 286). DF and DFHack place buildings over shrubs.
+            if (ENUM_ATTR(tiletype_shape, basic_shape, ts) == tiletype_shape_basic::Floor && ts != tiletype_shape::SAPLING)
+                continue;
         }
 
         if (ts != want)
