@@ -673,7 +673,14 @@ bool AI::tag_enemies(color_ostream & out)
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
-            if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
+            if (u->profession == df::profession::THIEF && !Units::isOwnCiv(u))
+            {
+                // a goblin thief / child snatcher, now seen: the owner put
+                // every squad on it at once (they run for the map edge with
+                // a child or loot, so one squad is too slow)
+                found = pop.military_all_squads_attack_unit(out, u, "thief or child snatcher") || found;
+            }
+            else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
             {
                 found = pop.military_great_beast(out, u, "primary antagonist: megabeast") || found;
             }

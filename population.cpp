@@ -861,8 +861,10 @@ void Population::update_citizenlist(color_ostream & out)
                 doctors.insert(o->unit_id);
             }
         }
-        static const df::unit_labor medical[] = { unit_labor::DIAGNOSE, unit_labor::SURGERY, unit_labor::SUTURING, unit_labor::BONE_SETTING };
-        static const char *const medical_names[] = { "DIAGNOSE", "SURGERY", "SUTURING", "BONE_SETTING" };
+        // suturing stays with everyone (owner's fort: wound dressing,
+        // suturing, feeding patients and carrying the wounded for all)
+        static const df::unit_labor medical[] = { unit_labor::DIAGNOSE, unit_labor::SURGERY, unit_labor::BONE_SETTING };
+        static const char *const medical_names[] = { "DIAGNOSE", "SURGERY", "BONE_SETTING" };
         static bool medical_disabled = false;
         if (doctors.empty())
         {

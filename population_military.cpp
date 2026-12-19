@@ -543,6 +543,21 @@ public:
             indiv_choice.bits.melee = 1;
         }
 
+        // The owner picks the game's built-in uniforms and leaves the
+        // material open; dwarves wear the best in stock and move up to steel
+        // by themselves.
+        {
+            const char *want = ranged ? "Crossbows, metal armor" : "Melee, metal armor";
+            for (auto u : entity->uniforms)
+            {
+                if (u && u->name == want)
+                {
+                    ai.debug(out, std::string("Selected the game's uniform for squad: ") + want);
+                    return u;
+                }
+            }
+        }
+
         auto check_uniform_item = [](df::entity_uniform *u, df::uniform_category cat, df::item_type item_type, df::entity_material_category mat_class = entity_material_category::Armor, df::uniform_indiv_choice indiv_choice = df::uniform_indiv_choice()) -> bool
         {
             return u->uniform_item_types[cat].size() == 1 && u->uniform_item_types[cat].at(0) == item_type && u->uniform_item_info[cat].size() == 1 && u->uniform_item_info[cat].at(0)->material_class == mat_class && u->uniform_item_info[cat].at(0)->indiv_choice.whole == indiv_choice.whole;
@@ -582,6 +597,23 @@ public:
             {
                 info->material_class = entity_material_category::None;
                 info->indiv_choice = indiv_choice;
+                if (ranged)
+                {
+                    // a crossbow, like the game's "Crossbows" uniforms: an
+                    // open "any ranged" choice left marksdwarves with none
+                    for (auto st : entity->resources.weapon_type)
+                    {
+                        auto def = df::itemdef_weaponst::find(st);
+                        if (def && def->skill_ranged != job_skill::NONE && def->ranged_ammo == "BOLT")
+                        {
+                            uniform->uniform_item_types[cat].push_back(type);
+                            uniform->uniform_item_subtypes[cat].push_back(st);
+                            info->indiv_choice.whole = 0;
+                            uniform->uniform_item_info[cat].push_back(info);
+                            return;
+                        }
+                    }
+                }
             }
             else
             {

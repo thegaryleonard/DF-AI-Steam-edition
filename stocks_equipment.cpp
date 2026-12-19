@@ -255,6 +255,38 @@ static df::uniform_category slot_of(stock_item::item what)
     }
 }
 
+// Squad positions whose weapon is a ranged one (a crossbow subtype, or
+// "individual choice: ranged") and still has nothing assigned
+int32_t dfai_unfilled_ranged()
+{
+    int32_t n = 0;
+    for (auto sqid : plotinfo->main.fortress_entity->squads)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        for (auto pos : sq->positions)
+        {
+            if (!pos || pos->occupant == -1)
+                continue;
+            for (auto spec : pos->equipment.uniform[uniform_category::weapon])
+            {
+                if (!spec || !spec->assigned.empty())
+                    continue;
+                bool ranged = spec->indiv_choice.bits.ranged;
+                if (spec->item_subtype != -1)
+                {
+                    auto def = df::itemdef_weaponst::find(spec->item_subtype);
+                    ranged = def && def->skill_ranged != job_skill::NONE;
+                }
+                if (ranged)
+                    n++;
+            }
+        }
+    }
+    return n;
+}
+
 // soldiers short of uniform pieces for an armor stock item (used by num_needed)
 int32_t dfai_unfilled_armor(stock_item::item what)
 {

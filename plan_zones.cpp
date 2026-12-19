@@ -274,12 +274,14 @@ int32_t Plan::create_hospital(color_ostream & out, df::building_civzonest *zone)
     auto hospital = df::allocate<df::abstract_building_hospitalst>();
     generate_location_name(hospital->name, language_name_type::Hospital, ai.rng);
     auto & c = hospital->contents;
-    c.desired_splints = 10;
+    // the owner's hospital (watch session): splints 5, crutches 5, buckets 2,
+    // thread 75000, cloth 50000, plaster 750, soap 750
+    c.desired_splints = 5;
     c.desired_thread = 75000;
     c.desired_cloth = 50000;
-    c.desired_crutches = 10;
+    c.desired_crutches = 5;
     c.desired_powder = 750;
-    c.desired_buckets = 5;
+    c.desired_buckets = 2;
     c.desired_soap = 750;
     c.need_more.bits.splints = 1;
     c.need_more.bits.thread = 1;

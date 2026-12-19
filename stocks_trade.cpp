@@ -1,7 +1,9 @@
 #include "ai.h"
 #include "stocks.h"
 
+#include "modules/Materials.h"
 #include "df/general_ref.h"
+#include "df/material.h"
 #include "df/item_foodst.h"
 #include "df/item_weaponst.h"
 #include "df/itemdef_weaponst.h"
@@ -138,6 +140,44 @@ bool Stocks::want_trader_item(color_ostream &, df::item *item, const std::vector
         // need, or fewer than 10 cookable ingredients per dwarf.
         return need_more(stock_item::meal) ||
             (count_free.count(stock_item::food_ingredients) ? count_free.at(stock_item::food_ingredients) : 0) < 10 * food_headcount();
+    case item_type::ARMOR:
+    case item_type::SHOES:
+    case item_type::GLOVES:
+    case item_type::HELM:
+    case item_type::PANTS:
+    {
+        // clothing (cloth, leather, the elves' wooden boots), not metal
+        // armor: the owner bought 144 cloaks, dresses, robes and shoes from
+        // one elf caravan. Only while the fort is short of that piece.
+        MaterialInfo mi(item);
+        if (!mi.material || mi.material->flags.is_set(material_flags::IS_METAL))
+            return false;
+        stock_item::item key = item->getType() == item_type::ARMOR ? stock_item::clothes_torso :
+            item->getType() == item_type::SHOES ? stock_item::clothes_feet :
+            item->getType() == item_type::GLOVES ? stock_item::clothes_hands :
+            item->getType() == item_type::HELM ? stock_item::clothes_head : stock_item::clothes_legs;
+        df::item_type t = item->getType();
+        int32_t have = count_free.count(key) ? count_free.at(key) : 0;
+        have += int32_t(std::count_if(already_want.begin(), already_want.end(), [t](df::item *i) -> bool { return i->getType() == t; }));
+        return have < num_needed(key);
+    }
+    case item_type::CHAIN:
+    case item_type::BOX:
+    {
+        // ropes and bags (cloth or leather): chests and metal chains we make
+        MaterialInfo mi(item);
+        if (!mi.material || !(mi.material->flags.is_set(material_flags::LEATHER) ||
+            mi.material->flags.is_set(material_flags::THREAD_PLANT) || mi.material->flags.is_set(material_flags::SILK) ||
+            mi.material->flags.is_set(material_flags::YARN)))
+            return false;
+        stock_item::item key = item->getType() == item_type::CHAIN ? stock_item::rope : stock_item::bag;
+        df::item_type t = item->getType();
+        int32_t have = count_free.count(key) ? count_free.at(key) : 0;
+        have += int32_t(std::count_if(already_want.begin(), already_want.end(), [t](df::item *i) -> bool { return i->getType() == t; }));
+        return have < num_needed(key) + 5;
+    }
+    case item_type::DRINK:
+        return need_more(stock_item::drink);
     case item_type::INSTRUMENT:
         // let the dwarves have some fun
         return true;

@@ -2,6 +2,9 @@
 #include "plan.h"
 
 #include "modules/Buildings.h"
+#include "Core.h"
+#include "PluginManager.h"
+#include "df/entity_position.h"
 #include "modules/Units.h"
 
 #include "df/building_civzonest.h"
@@ -190,8 +193,77 @@ void Plan::getdiningroom(color_ostream & out, int32_t id)
     }
 }
 
-void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & id_list)
+// The player (or DFHack preserve-rooms) already housed this noble: they own an
+// office, dining hall or tomb zone that isn't one of df-ai's rooms. That is a
+// hand-built fort df-ai took over (owner's watch session: noble suites stamped
+// by hand and reserved per ROLE with preserve-rooms, so the suite passes to the
+// next holder). Leave those nobles alone instead of digging and assigning a
+// second suite that preserve-rooms and df-ai would then fight over.
+static bool noble_housed_by_player(const std::set<int32_t> & ai_zones, df::unit *u)
 {
+    for (auto b : u->owned_buildings)
+    {
+        if (!b || ai_zones.count(b->id))
+            continue;
+        switch (b->type)
+        {
+        case civzone_type::Office:
+        case civzone_type::DiningHall:
+        case civzone_type::Tomb:
+            return true;
+        default:
+            break;
+        }
+    }
+    return false;
+}
+
+// Hand a df-ai noble suite to DFHack preserve-rooms, reserved for the ROLE
+// (not the person), so a new mayor/baron inherits it like in the owner's fort.
+// Only when preserve-rooms is enabled; idempotent (skips zones already reserved).
+static void reserve_suite_for_role(color_ostream & out, AI & ai, room *base, const std::string & code)
+{
+    auto plugin = Core::getInstance().getPluginManager()->getPluginByName("preserve-rooms");
+    if (!plugin || !plugin->is_enabled() || code.empty())
+        return;
+    for (auto r : ai.plan.all_rooms())
+    {
+        if (r->type != room_type::nobleroom || r->noblesuite != base->noblesuite || r->zone_id == -1)
+            continue;
+        if (r->role_reserved)
+            continue;
+        std::string cmd = stl_sprintf("lua local pr=require('plugins.preserve-rooms') local b=df.building.find(%d) "
+            "if b then local f=pr.preserve_rooms_getRoleAssignmentForZone if not f or f(b)=='' then pr.assignToRole('%s', b) end end",
+            r->zone_id, code.c_str());
+        color_ostream_proxy discard(Core::getInstance().getConsole());
+        if (Core::getInstance().runCommand(discard, cmd) == CR_OK)
+        {
+            r->role_reserved = true;
+            ai.debug(out, stl_sprintf("[nobles] reserved %s for role %s with preserve-rooms", AI::describe_room(r).c_str(), code.c_str()));
+        }
+    }
+}
+
+void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & id_list_in)
+{
+    std::set<int32_t> ai_zones;
+    for (auto r : rooms_and_corridors)
+    {
+        if (r->zone_id != -1)
+            ai_zones.insert(r->zone_id);
+    }
+    std::set<int32_t> id_list;
+    for (auto id : id_list_in)
+    {
+        df::unit *u = df::unit::find(id);
+        if (u && noble_housed_by_player(ai_zones, u))
+        {
+            // drop any df-ai suite they hold too; the player's suite wins
+            continue;
+        }
+        id_list.insert(id);
+    }
+
     // XXX tomb may be populated...
     while (room *old = ai.find_room(room_type::nobleroom, [id_list](room *r) -> bool { return r->owner != -1 && !id_list.count(r->owner); }))
     {
@@ -209,9 +281,19 @@ void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & i
             continue;
         std::vector<Units::NoblePosition> entpos;
         Units::getNoblePositions(&entpos, noble);
-        room *base = ai.find_room(room_type::nobleroom, [it](room *r) -> bool { return r->owner == *it; });
+        // DF's own owner first: preserve-rooms may have handed a reserved
+        // suite to this noble when the role changed hands
+        int32_t uid = *it;
+        room *base = ai.find_room(room_type::nobleroom, [uid](room *r) -> bool {
+            auto z = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
+            return z && z->assigned_unit_id == uid;
+        });
         if (!base)
-            base = ai.find_room(room_type::nobleroom, [](room *r) -> bool { return r->owner == -1; });
+            base = ai.find_room(room_type::nobleroom, [it](room *r) -> bool { return r->owner == *it; });
+        if (!base)
+            base = ai.find_room(room_type::nobleroom, [](room *r) -> bool { return r->owner == -1 && !r->role_reserved; });
+        if (!base)
+            continue;
         std::set<nobleroom_type::type> seen;
         while (room *r = ai.find_room(room_type::nobleroom, [base, seen](room *r_) -> bool { return r_->noblesuite == base->noblesuite && !seen.count(r_->nobleroom_type); }))
         {
@@ -232,6 +314,8 @@ void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & i
             DIG_ROOM_IF(office, office);
 #undef DIG_ROOM_IF
         }
+        if (!entpos.empty() && entpos.front().position)
+            reserve_suite_for_role(out, ai, base, entpos.front().position->code);
     }
 }
 

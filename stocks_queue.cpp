@@ -1,5 +1,6 @@
 #include "ai.h"
 #include "stocks.h"
+int32_t dfai_hospital_short(int kind);
 #include "plan.h"
 
 #include "Error.h"
@@ -628,7 +629,7 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
     }
     case stock_item::gypsum:
     {
-        if (ai.plan.should_search_for_metal)
+        if (ai.plan.should_search_for_metal || dfai_hospital_short(1) > 0)
         {
             for (auto & vein : ai.plan.map_veins)
             {
@@ -852,6 +853,21 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
                 silk++;
             else if (mi.material->flags.is_set(material_flags::YARN))
                 yarn++;
+        }
+        // the hospitals' thread comes first (sutures): keep that many
+        // threads back from the loom, and make more thread when that's all
+        int32_t reserve = dfai_hospital_short(0);
+        if (reserve > 0)
+        {
+            int32_t total = plant + silk + yarn;
+            int32_t keep = std::min(reserve, total);
+            for (int32_t * k : {&yarn, &silk, &plant})
+            {
+                int32_t take = std::min(*k, keep);
+                *k -= take;
+                keep -= take;
+            }
+            reason << "keeping " << std::min(reserve, total) << " thread for the hospital; ";
         }
         int32_t best = std::max(plant, std::max(silk, yarn));
         if (best == 0)
