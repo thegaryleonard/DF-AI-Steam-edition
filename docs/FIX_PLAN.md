@@ -21,6 +21,20 @@ probe that shows it, and what "fixed" looks like.
   goblin-held ground? a drained pocket?) and whether the 1525 include
   binned free stock the squads could equip (uniform assignment vs stock);
   references/military-equipment.md first. Owner's Q24 (a) stance stays.
+  Run 280 (277-354k): the fort is falling (2 citizens left, 130 own dwarf
+  deaths this year, squads 35/37 now empty), so this can't be probed live
+  any more. Correction to run 279: re-counted with a citizen's walk group
+  (r280w), 1239 unassigned melee weapons sat in BINS inside the fort group
+  and 427 loose on its floors (run 279's "0 loose in the fort group" used
+  another reference); only 79 loose unforbidden outside (52 at the pit
+  bottom z158). So stock was there: the open question is why squads
+  35/37 had so few weapons ASSIGNED (squad_armed counts assigned too, and
+  Zon's Squad logged "has no weapons: off duty" 09-17). Probe at the
+  first "has no weapons" line in the next fort: per member, weapon-spec
+  assigned ids, weapon_usable_by on them, free binned weapons of that
+  spec. Lua: the spec list is `pos.equipment.uniform[cat]` (no
+  `pos.uniform`), and squad_uniform_spec has no `item_filter`: read
+  `df.squad_uniform_spec._fields` first.
 
 55. **Pig tail / cave wheat seeds down again: free pig tail 0, cave wheat
   21 (run 278; run 277 had 141 / 139 "free" by seedwatch).** Seed items
@@ -1005,28 +1019,6 @@ probe that shows it, and what "fixed" looks like.
   unbuilt coffins are assigned to dwarves already buried in another
   coffin (stuck_tombs treats in_building remains as "not in reach";
   415 tombs handed on in all): look whether release_stuck_tombs churns.
-
-- **Pitted prisoners counted as invaders: the army never "outnumbered"
-  a raid, so the murder ball never fired (run 276, system conflict; C++
-  SWAPPED 22:16, md5 a9ed9003, dll-keep/r276).** Run 275's raid
-  (276-11-16..23, ~6 goblins, 3 own dead) showed order / "invader still
-  far off" cancel flips (15 squads x 2 targets at 11-17:0735, again
-  11-19/20) and NO "N soldiers against M invaders" stance line: the last
-  one was 275-11-24 ("67 vs 53: holding the gate"). Probe r276i: the
-  army_outnumbers replica counted 68 invaders with none live: 67 pitted
-  marauders at the pit bottom (z157, walk group 228/232, logged "shut in a
-  pocket" by military.cpp) were excluded only from kill orders, not from
-  that count. So c_invaders never reached 0 (no new stance), and 93
-  soldiers < 2 x 67 kept `charging` false for good: the 40%-mustered /
-  dwarves-dying murder ball can't fire, raids fall back to the 25-tile /
-  10-tile proximity boxes, and goblins skirting them flip. Fix:
-  shut_in_pocket is now AI::shut_in_pocket (cached per unit + walk group
-  600 ticks) and army_outnumbers skips pocket units. Live after swap:
-  df-ai back, Planning complete 8, clock running, pocket lines logged by
-  the new code (277-03-14). Probe at the next raid: a fresh "N soldiers
-  against M invaders" line with M = the raiders only, "clearly
-  outnumbered" when N >= 2M, and no "still far off" cancel on a target
-  the murder ball ordered while dwarves are dying.
 
 - **Messengers aimed at sites their civ doesn't govern: the foreign
   office was refused every game month, and its fallback would have sent
@@ -3585,6 +3577,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Done
 
+- **Pitted prisoners counted as invaders: the army never "outnumbered"
+  a raid, so the murder ball never fired (run 276, system conflict; C++
+  SWAPPED 22:16, md5 a9ed9003, dll-keep/r276).** Run 275's raid
+  (276-11-16..23, ~6 goblins, 3 own dead) showed order / "invader still
+  far off" cancel flips (15 squads x 2 targets at 11-17:0735, again
+  11-19/20) and NO "N soldiers against M invaders" stance line: the last
+  one was 275-11-24 ("67 vs 53: holding the gate"). Probe r276i: the
+  army_outnumbers replica counted 68 invaders with none live: 67 pitted
+  marauders at the pit bottom (z157, walk group 228/232, logged "shut in a
+  pocket" by military.cpp) were excluded only from kill orders, not from
+  that count. So c_invaders never reached 0 (no new stance), and 93
+  soldiers < 2 x 67 kept `charging` false for good: the 40%-mustered /
+  dwarves-dying murder ball can't fire, raids fall back to the 25-tile /
+  10-tile proximity boxes, and goblins skirting them flip. Fix:
+  shut_in_pocket is now AI::shut_in_pocket (cached per unit + walk group
+  600 ticks) and army_outnumbers skips pocket units. Live after swap:
+  df-ai back, Planning complete 8, clock running, pocket lines logged by
+  the new code (277-03-14). Probe at the next raid: a fresh "N soldiers
+  against M invaders" line with M = the raiders only, "clearly
+  outnumbered" when N >= 2M, and no "still far off" cancel on a target
+  the murder ball ordered while dwarves are dying.
+  VERIFIED run 280: the 277-09-16 siege logged "62 soldiers against 99
+  invaders: holding the gate" (a fresh stance line; 99 = the raiders,
+  the 74 pitted pocket marauders left out, else M would be ~173), and
+  the murder ball then fired on dwarves dying (3465 "murder ball" orders
+  on 09-16..28, max 4 per squad+target a day: no churn).
 - **(VERIFIED run 277) Every farm plot fallow: seeds in a Dyer's linked to
   a full pile (run 267), then seeds cooked under seedwatch 30 (run 271).**
   Full history stays under Waiting "Every farm plot fallow" until the next
