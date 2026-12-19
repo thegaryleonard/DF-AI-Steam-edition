@@ -1622,7 +1622,7 @@ bool Plan::setup_natural_water_source(color_ostream & out)
                 groups[b->walkable[u->pos.x & 0xf][u->pos.y & 0xf]]++;
         }
     }
-    uint16_t fg = 0;
+    uint32_t fg = 0;
     int best_n = 0;
     for (auto & g : groups)
     {

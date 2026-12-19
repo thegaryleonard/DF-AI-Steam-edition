@@ -954,6 +954,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Walk-group ids still cut to 16 bits in 7 places (run 281, latent
+  system failure; C++ BUILT with the bedroom + caravan fixes, md5
+  d6973aa8, NOT SWAPPED: invaders on the map).** Run 268 widened df-ai's
+  walk-group copies to uint32_t for DFHack 53.17-r2+ (`block.walkable` is
+  int32 in df.block.xml), but `grep -n uint16_t *.cpp *.h` still found:
+  population_military.cpp fort_walk_group's static cache, plan.cpp:1625
+  `fg`, and the fg parameter of Stocks::hold_bar_orders /
+  mine_for_bar_orders / mine_for_fuel_orders / trim_melt_orders /
+  trim_ore_reaction_orders (callers pass uint32_t fort_group()). Harmless
+  while ids stay < 65536 (Chantedink max ~300). Fixed: all uint32_t.
+  Verify after the swap: build loads, "stocks: held/released" and squad
+  kill-order lines keep appearing as before (no behaviour change expected
+  on today's maps); close at the swap.
+
 - **Dead dwarves' bedrooms were torn down and rebuilt: freebedroom
   deconstructed the bed, chest, cabinet and statue and dropped the zone
   (run 279, system conflict: take-down / re-furnish churn; C++ BUILT, NOT

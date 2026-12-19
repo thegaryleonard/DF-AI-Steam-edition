@@ -1097,7 +1097,7 @@ void Stocks::hold_input_orders(color_ostream & out)
 // one-time melt orders, newest first, down to the designated items in the
 // fort's reach (the same items the goblinite count takes); an order left at
 // 0 is retired by the runaway-order pass once no job uses it.
-void Stocks::trim_melt_orders(color_ostream & out, uint16_t fg)
+void Stocks::trim_melt_orders(color_ostream & out, uint32_t fg)
 {
     int32_t usable = 0;
     for (auto i : world->items.other[items_other_id::ANY_MELT_DESIGNATED])
@@ -1177,7 +1177,7 @@ static bool reagent_boulder_matches(df::reaction_reagent_itemst *rri, df::item *
     return true;
 }
 
-void Stocks::trim_ore_reaction_orders(color_ostream & out, uint16_t fg)
+void Stocks::trim_ore_reaction_orders(color_ostream & out, uint32_t fg)
 {
     std::vector<df::item *> boulders;
     bool any_order = false;
@@ -1295,7 +1295,7 @@ static std::vector<int32_t> order_bar_metals(df::manager_order *mo)
 // checking), per metal, released oldest order first while free bars of
 // that metal in reach last. may_forge_bars still sees the held order as
 // "already smelting", so it is not placed twice.
-void Stocks::hold_bar_orders(color_ostream & out, uint16_t fg)
+void Stocks::hold_bar_orders(color_ostream & out, uint32_t fg)
 {
     std::map<int32_t, int32_t> total, usable;
     for (auto i : world->items.other[items_other_id::BAR])
@@ -1453,7 +1453,7 @@ static void ores_for_metal(Stocks & st, int32_t metal, int depth, std::set<int32
     }
 }
 
-void Stocks::mine_for_bar_orders(color_ostream & out, uint16_t fg)
+void Stocks::mine_for_bar_orders(color_ostream & out, uint32_t fg)
 {
     if (!ai.plan.should_search_for_metal || ai.plan.map_veins.empty())
         return;
@@ -1536,7 +1536,7 @@ void Stocks::mine_for_bar_orders(color_ostream & out, uint16_t fg)
 // is above the free coal bars in reach, fewer than 10 raw coke boulders are
 // free in reach and no raw coke vein is still queued, mark the nearest raw
 // coke vein. queue_use_raw_coke turns the boulders into coke.
-void Stocks::mine_for_fuel_orders(color_ostream & out, uint16_t fg)
+void Stocks::mine_for_fuel_orders(color_ostream & out, uint32_t fg)
 {
     if (ai.plan.map_veins.empty())
         return;

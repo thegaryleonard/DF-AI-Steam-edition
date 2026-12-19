@@ -1297,7 +1297,7 @@ static void request_equipment(df::squad *squad)
 static uint32_t fort_walk_group(const std::set<int32_t> & citizen)
 {
     static int32_t cached_tick = -1, cached_year = -1;
-    static uint16_t cached = 0;
+    static uint32_t cached = 0;
     if (cached_tick == *cur_year_tick && cached_year == *cur_year)
         return cached;
     std::map<uint32_t, int32_t> counts;
