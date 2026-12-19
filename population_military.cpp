@@ -3005,11 +3005,14 @@ void Population::update_military(color_ostream & out)
     size_t best_fighters = std::max<size_t>(10, citizen.size() * 30 / 100);
     bool full_militia = everyone_fights && (citizen.size() >= 100 ||
         (citizen.size() >= 90 && citizen_military > best_fighters + 5));
-    bool all_hands = great_danger || invaders_far > 0;
+    // invaders_fought: the murder ball is chasing someone (military.cpp);
+    // the squads stay on Ready until it's over (no civilian alert change)
+    bool all_hands = great_danger || invaders_far > 0 || invaders_fought > 0;
     civilian_alert(out, great_danger || close_threat || flier_threat, great_danger || invaders_far > 0);
     battle_stations(out, all_hands || close_threat, full_militia && !all_hands ? best_fighters : 0);
     ranged_squads_to_ranges(ai, out);
     invaders_far = 0;
+    invaders_fought = 0;
 
     // wait until new arrival status is cleared to draft or dismiss
     static bool arrivals_logged = false;

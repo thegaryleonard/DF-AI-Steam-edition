@@ -1,5 +1,7 @@
 # Unreleased
 
+- The army no longer marches out and back for a far-off invader. When the squads outnumber the invaders, the "go once 40% are mustered" rule sent them after a target and then, once they had left the gate, called them back because it was "still far off". It also stood every squad down mid-chase, then called battle stations again: 30 times per squad in two and a half game months for one riderless mount deep below the fort. A target the army already chases is now kept while the squads still outnumber, and a chase counts as a battle until it ends.
+
 - The new-year "unforbid everything" pass also leaves the soldiers' gear held on a battlefield alone. It used to unlock those pieces once a year, giving soldiers the same fetch trip into danger the site-clearing fix closed.
 
 - Soldiers' gear left on a battlefield stays put while danger lasts. The pass that clears planned building sites used to unlock every forbidden item on them each day, including the uniform pieces the army keeps locked outside so nobody walks into the danger to fetch them, and the army locked them again a few moments later, every day. The site-clearing pass now leaves those pieces alone.

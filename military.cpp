@@ -171,11 +171,20 @@ static bool invader_targeted(df::unit *u)
     return false;
 }
 
-static bool invader_keep(AI & ai, df::unit *u)
+// charge: the squads clearly outnumber the invaders. The murder ball's take
+// test is "charge and 40% mustered at the gate", and the squads it sends
+// leave the gate, so without this a far target flipped: ordered while the
+// army stood at the gate, cancelled "still far off" once it had left, the
+// army walked back, mustered, and was ordered again. Chantedink 278-10..12:
+// one riderless elk bird 50 levels under the gate, ordered and cancelled 30
+// times per squad in 2.5 game months (227 pairs), with a battle stations /
+// stand down pair every ~2 game days (ralph run 285). Once the murder ball
+// has a target it keeps it while the squads still outnumber.
+static bool invader_keep(AI & ai, df::unit *u, bool charge)
 {
     if (!invader_targeted(u))
         return false;
-    if (soldier_engaged(u))
+    if (charge || soldier_engaged(u))
         return true;
     df::coord p = Units::getPosition(u);
     if (ai.plan.entrance())
@@ -820,9 +829,14 @@ bool AI::tag_enemies(color_ostream & out)
                 }
                 else if (invader_close(*this, u, charge) || pop.inside_defenses(u))
                 {
+                    // still a battle: battle_stations must not stand the
+                    // squads down while they chase it (they did, after 8
+                    // passes with invaders_far 0, and the next pass's
+                    // "still far off" cancel called them back)
+                    pop.invaders_fought++;
                     found = pop.military_all_squads_attack_unit(out, u, u->flags1.bits.marauder ? "marauder (murder ball)" : "active invader (murder ball)") || found;
                 }
-                else if (invader_keep(*this, u))
+                else if (invader_keep(*this, u, charge))
                 {
                     // already being chased and still near: keep the orders
                     // as they are (no new squads, no cancel); it still counts

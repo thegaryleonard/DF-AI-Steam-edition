@@ -970,9 +970,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Murder ball / muster flip on a far invader (run 285, system conflict;
+  C++ BUILT md5 195e50eb with run 284's fix, NOT SWAPPED: 6 h rule,
+  window after 13:27).** Chantedink 278-10..12: one riderless elk bird
+  (marauder, 89,44,120, ~50 levels under the gate, in the fort's walk
+  group) got "Ordering squad X ... marauder (murder ball)" / "Cancelling
+  ... invader still far off" 30 times per squad (235 cancels, df-ai.log
+  278-10..12), with 7 battle stations / stand down pairs, each stand-down
+  re-allowing ~15 held outside uniform pieces. Cause: the murder-ball
+  take test (charge AND 40% mustered) has no matching keep test once the
+  squads leave the gate, and an invader on the murder ball did not count
+  toward battle_stations' danger (invaders_far only), so after 8 passes
+  the squads stood down mid-chase, left the gate, and the next pass
+  cancelled. Fix: invader_keep keeps a targeted invader while charge
+  holds; the murder-ball branch counts pop.invaders_fought, which keeps
+  all_hands true (civilian alert unchanged). Probe after the swap (from the
+  second game day after the load): per squad, order/cancel lines for the
+  same target (want 0 cancels while charge holds) and battle stations /
+  stand down pairs per game month (want 0 while an invader is chased).
+
 - **Yearly unforbid-all handed held battlefield gear back (run 284,
   system conflict found while verifying run 283; C++ BUILT md5
-  dada8959, NOT SWAPPED: 6 h rule, swapped 07:27).** Stocks::update's
+  dada8959 (rebuilt run 285 as 195e50eb), NOT SWAPPED: 6 h rule, swapped 07:27).** Stocks::update's
   once-a-year pass (stocks_update.cpp, `last_unforbidall_year`) clears
   `forbid` on every on-ground item except deep water / pit holds /
   constructions, so at each new year it also unforbade the uniform
