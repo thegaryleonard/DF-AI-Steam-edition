@@ -366,28 +366,27 @@ void Plan::getcoffin(color_ostream & out)
     }
 }
 
-// free / deconstruct the bedroom assigned to this dwarf
+// free the bedroom assigned to this dwarf. The furniture and the bedroom
+// zone stay: the next dwarf getbedroom() hands the room to moves into a
+// furnished room (try_furnish skips furniture that still stands). It used to
+// deconstruct the bed, chest, cabinet and statue and drop the zone, then
+// build them all again for the next owner: after Chantedink's 277-09 siege
+// (70 dead in five days) 156 DestroyBuilding jobs (47 beds, 34 boxes, 38
+// cabinets, 37 statues) sat queued, soldiers worked them mid-siege, and
+// every one would be rebuilt at the next assignment (ralph run 279).
 void Plan::freebedroom(color_ostream & out, int32_t id)
 {
     if (room *r = ai.find_room(room_type::bedroom, [id](room *r_) -> bool { return r_->owner == id; }))
     {
         ai.debug(out, "free " + AI::describe_room(r));
         set_owner(out, r, -1);
-        for (auto it = r->layout.begin(); it != r->layout.end(); it++)
+        // furniture that is gone (destroyed, or taken down by an older
+        // build) is built again when the room is next assigned
+        for (auto f : r->layout)
         {
-            furniture *f = *it;
-            if (f->ignore)
-                continue;
-            if (f->type == layout_type::door)
-                continue;
-            if (df::building *bld = df::building::find(f->bld_id))
-            {
-                Buildings::deconstruct(bld);
-            }
-            f->bld_id = -1;
+            if (f->bld_id != -1 && !df::building::find(f->bld_id))
+                f->bld_id = -1;
         }
-        r->bld_id = -1;
-        remove_room_zone(out, r);
     }
 }
 

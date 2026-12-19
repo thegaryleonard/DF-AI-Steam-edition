@@ -7,6 +7,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+56. **Siege 277-09: the surviving squads fight unarmed (run 279, fort harm,
+  cause not found).** 70 own dead in 5 days (62 squad-linked, 32 on
+  outside tiles, most at 20-29,30-39,169-175 = the entrance stair), 20
+  goblins killed; 59 citizens left (33 soldiers), 29 goblins INSIDE the
+  fort group and 13 outside at 277-294k. Squads 35 (9 alive, 2 with a
+  weapon) and 37 (8 alive, 1 with a weapon) hold no kill order
+  (military_squad_attack_unit skips unarmed squads by design); only the
+  1-3-member squads 38/39/47 hold kill lists. Melee weapons (r279w):
+  1525 in inventories/containers, 111 forbidden (51 outside, our
+  battlefield forbid), 0 loose in the fort's walk group, 608 loose
+  unforbidden OUTSIDE it. Next: where those 608 lie (battlefield on
+  goblin-held ground? a drained pocket?) and whether the 1525 include
+  binned free stock the squads could equip (uniform assignment vs stock);
+  references/military-equipment.md first. Owner's Q24 (a) stance stays.
+
 55. **Pig tail / cave wheat seeds down again: free pig tail 0, cave wheat
   21 (run 278; run 277 had 141 / 139 "free" by seedwatch).** Seed items
   of pig tail: only 2 left (planted); no seeds in recent meals (39 seed
@@ -20,6 +35,10 @@ probe that shows it, and what "fixed" looks like.
   Probe after the caravan leaves: ProcessPlants/MillPlants jobs worked,
   free pig tail seeds rising; if not, why df-ai's process-plants
   orders don't cover 4000 pig tails.
+  Run 279: the caravan has left (plotinfo.caravans empty), but a siege
+  holds the civilian alert since 277-09-16, so labor probes are void again;
+  free pig tail 5, cave wheat 21 (plants 4161 / 1179). Re-probe after the
+  stand-down.
 
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
@@ -920,6 +939,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Dead dwarves' bedrooms were torn down and rebuilt: freebedroom
+  deconstructed the bed, chest, cabinet and statue and dropped the zone
+  (run 279, system conflict: take-down / re-furnish churn; C++ BUILT, NOT
+  SWAPPED: invaders on the map and the 6 h rule; window after 04:16 once
+  the siege is gone, rebuild first).** Chantedink 277-09-16..21 siege:
+  70 own dead (62 squad-linked), 66 "free bedroom" lines, and 156
+  DestroyBuilding jobs queued (Bed 47, Box 34, Cabinet 38, Statue 37; 2
+  worked; squad 37 soldiers on 3 of them mid-siege). getbedroom gives the
+  next dwarf the same room and furnish_room builds it all again. Fix
+  (plan_assign.cpp Plan::freebedroom): clear the owner only; furniture and
+  the Bedroom zone stay, and only furniture whose building is gone gets
+  bld_id -1 so it's rebuilt at the next assignment. The 156 queued jobs
+  are left alone (the old plugin already set their bld_id -1; cancelling
+  them would leave df-ai placing a second bed on the same tile). Probe
+  after the swap, at the next deaths: "free bedroom" lines vs
+  DestroyBuilding jobs on Bed/Box/Cabinet/Statue (expect 0 new), and a
+  later "assign bedroom" for such a room posts no ConstructBuilding.
 
 - **Caravan haul storm: df-ai marked every tradeable item for the depot,
   so the fort hauled for the caravan's whole stay (run 278, system doing
