@@ -203,4 +203,9 @@ public:
     static int32_t days_since(int32_t year, int32_t tick);
 };
 
+// ids of the uniform pieces hold_outside_gear keeps forbidden while danger
+// lasts (site data, survives reloads); other passes that unforbid or dump
+// loose items must leave these alone
+std::set<int32_t> outside_gear_held();
+
 // vim: et:sw=4:ts=4

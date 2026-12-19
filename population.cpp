@@ -201,7 +201,13 @@ static void clear_build_sites(AI & ai, color_ostream & out)
     for (auto b : sites)
         by_z[b->z].push_back(b);
 
-    int32_t dumped = 0, melted = 0, unforbidden = 0, kept = 0;
+    int32_t dumped = 0, melted = 0, unforbidden = 0, kept = 0, held_gear = 0;
+    // Chantedink 278: ghost-watch slabs by the gate stood unbuilt on the
+    // siege battlefield, where 77 uniform pieces lay that hold_outside_gear
+    // keeps forbidden; this pass unforbade 30 of them every day and the
+    // military pass forbade them again ~200 ticks later (forbid churn, and a
+    // fetch window into the danger each day). Leave the held pieces alone.
+    auto held = outside_gear_held();
     std::vector<df::job_item *> mood_open;
     mood_open_job_items(mood_open);
     for (auto it : world->items.other[items_other_id::IN_PLAY])
@@ -225,6 +231,11 @@ static void clear_build_sites(AI & ai, color_ostream & out)
         }
         if (!on_site)
             continue;
+        if (held.count(it->id))
+        {
+            held_gear++;
+            continue;
+        }
         // a strange mood needs it: the mood pass released it from the dump,
         // and dumping it again every day kept it out of the mood's reach
         if (mood_wants_item(mood_open, it))
@@ -276,6 +287,10 @@ static void clear_build_sites(AI & ai, color_ostream & out)
         ai.debug(out, stl_sprintf("[REFUSE] cleared planned building sites: %d items to the dump, %d invaders' metal items to melt, %d unforbidden for hauling", dumped, melted, unforbidden));
     if (kept)
         ai.debug(out, stl_sprintf("[REFUSE] left %d item(s) on planned building sites: a strange mood needs them", kept));
+    static int32_t last_held_gear = -1;
+    if (held_gear && held_gear != last_held_gear)
+        ai.debug(out, stl_sprintf("[REFUSE] left %d uniform piece(s) on planned building sites: held forbidden while danger lasts", held_gear));
+    last_held_gear = held_gear;
 }
 
 // One-time orders for rope, bags and clothes in a kind of cloth the fort

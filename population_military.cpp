@@ -1720,6 +1720,20 @@ static void ranged_squads_to_ranges(AI & ai, color_ostream & out)
 // gives back exactly ours (DF's own dead-dwarf forbids are left alone).
 static const char *GEAR_HELD_KEY = "df-ai/gear-held-outside";
 
+std::set<int32_t> outside_gear_held()
+{
+    std::set<int32_t> held;
+    auto pd = World::GetPersistentSiteData(GEAR_HELD_KEY, false);
+    if (!pd.isValid())
+        return held;
+    std::istringstream in(pd.val());
+    std::string tok;
+    while (std::getline(in, tok, ','))
+        if (!tok.empty())
+            held.insert(std::atoi(tok.c_str()));
+    return held;
+}
+
 void Population::hold_outside_gear(color_ostream & out, bool hold)
 {
     auto pd = World::GetPersistentSiteData(GEAR_HELD_KEY, hold);

@@ -970,6 +970,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Forbid churn: the refuse pass unforbade held battlefield gear every day,
+  the military pass forbade it again (run 283, system conflict; C++ BUILT
+  md5 49a0d1c3 with runs 278/279/281 fixes, NOT SWAPPED: riderless elk
+  bird invader, Q26).** Chantedink 278-02..07 (df-ai.log after the last
+  Planning complete): daily "[REFUSE] cleared planned building sites: ...
+  30 unforbidden for hauling" then ~200 ticks later "[MILITARY] danger: 30
+  uniform piece(s) lying outside forbidden (257 held)", 81/83 times. Probe
+  r283g: of the 257 held ids, 77 lie on unbuilt ghost-watch Slab sites by
+  the gate (25968/25975/25979 hold 17/18/27), 56 unforbidden at that
+  moment. Fix (population.cpp clear_build_sites): skip ids in the
+  hold_outside_gear site-data set (new `outside_gear_held()`), log "[REFUSE]
+  left N uniform piece(s) ... held forbidden" once per change. Verify after
+  the swap: the daily "30 unforbidden" / "30 ... forbidden" pair stops
+  (expect "danger: N" lines only for new pieces).
+
 - **Walk-group ids still cut to 16 bits in 7 places (run 281, latent
   system failure; C++ BUILT with the bedroom + caravan fixes, md5
   d6973aa8, NOT SWAPPED: invaders on the map).** Run 268 widened df-ai's
