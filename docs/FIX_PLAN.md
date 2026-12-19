@@ -7,224 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-54. **DFHack 53.18-r1 is out (2026-12-17) for DF 53.18 (run 252 daily
-   sweep).** Our three plugins are built for 53.17-r2rc1 and will not load
-   on DF 53.18; dfai_portrait and dfai_missions also need the new build's
-   function addresses (remote-host.md "Steam updates"). Laptop checked: DF
-   appmanifest buildid 26545836 = TargetBuildID, Steam not running, so no
-   update slips in by itself. Owner's call (RALPH Q25); until then nothing
-   changes. If (a): new tree C:/dfbuild/dfhack-5318r1, rebuild all three,
-   new addresses, swap in one window, check portraits `ok` and messengers.
-   Run 268: owner answered (a) "just swap it". READY, swap at the first run
-   after 13:15 (last_swap 07:15). Prepared: tree C:/dfbuild/dfhack-5318r1
-   (tag 53.18-r1, core + all three plugins built, df-ai md5 7fcf6d93,
-   copies in C:/dfbuild/dll-keep/r268-5318; carries the unswapped r264b +
-   r265 fixes). DF 53.18 = 10 changed files (md5 of this PC's Steam-updated
-   install vs the laptop's; SDL2*.dll and raws other than vanilla_interface
-   info/graphics unchanged; exe PE timestamp 0x6b22816c = DFHack's
-   'v0.53.18 win64 STEAM'). Staged on the laptop: C:/Users/thega/dfupdate-5318/
-   df-53.18-delta.zip (md5 86e36996) and dfhack-53.18-r1-Windows-64bit.zip
-   (ae0f6e51). swap-plugin.sh gained DF_DELTA (backs up the replaced DF files
-   to ~/df-backup-<time>, then unzips; tested on a fake DF dir). Addresses
-   (scratch r268/findfn.py, now skill scripts/find-df-fn.py): portrait
-   0x1401bc340 (+0x120, 7 callers), alloc_ac 0x14013fe80, set_goal
-   0x1401000c0, delete_ac 0x14013ff00 (+0xc0 each). DFHack API change
-   caught: getWalkableGroup now uint32_t; df-ai's uint16_t group copies
-   (fort_group etc., 41 lines) widened (live max group id 296, so no harm
-   yet). Swap command: `DFAI_PLUGIN_DIR=/c/dfbuild/dfhack-5318r1/build/plugins/external/df-ai
-   DFHACK_ZIP=C:/Users/thega/dfupdate-5318/dfhack-53.18-r1-Windows-64bit.zip
-   DF_DELTA=C:/Users/thega/dfupdate-5318/df-53.18-delta.zip timeout 560 bash
-   supervisor/swap-plugin.sh`, right after a supervisor quicksave. Then:
-   hack/dfhack.dll says 53.18-r1, `plug` df-ai enabled + dfai_portrait +
-   dfai_missions loaded, `lua print(require('plugins.dfai_portrait').status())`
-   ok, missions status ok, clock moving, Planning complete still 8, no new
-   crashlog; point build-local.sh DFHACK and swap-plugin.sh B defaults at
-   dfhack-5318r1 and fix README/install.ps1/CI default (53.17 -> 53.18).
-   Rollback: ~/dfhack-backup-* hack/ + dfhooks*, ~/df-backup-* DF files,
-   dll-keep/r265 (53.17 build). After: try DFHack's new `fastsaveload`
-   (lifts the FPS cap during saves/loads; our 20 FPS cap makes saves slow).
-   Run 269: SWAPPED 13:30-13:32 right after a supervisor quicksave (no game
-   time lost: save 275-268798, back at 270099). hack/dfhack.dll 53.18-r1,
-   DF reports v0.53.18 win64 STEAM, md5 match for all three plugins (df-ai
-   7fcf6d93), df-ai enabled, dfai_portrait status ok, dfai_missions status
-   ok, a fresh 96x96 bust served for the followed unit (portrait_texpos
-   built 1 -> 3 citizens in a minute), Planning complete still 8, clock
-   moving, no new crashlog. Defaults (build-local.sh DFHACK, swap-plugin.sh
-   B, CI dfhack_ref) now 53.18-r1. Waiting: ~45 min soak without a crash,
-   and the next real messenger send. README/install.ps1 player text still
-   says 53.17 (matches the last release); change it with the next release.
-   This PC's fallback copy is still 53.17 (update when convenient).
-   Run 270 (275-361k): SOAK VERIFIED: same DF pid 29936 since the swap
-   (~85 real min), no new crashlog (newest 2026-12-13), clock moving,
-   Planning complete 8, Herald/feed/Desk 200. Messenger part: the foreign
-   office said "mission refused for The Cradled Empires" with missions
-   status ok; the refusal is at the plugin's target-civ check, BEFORE any
-   DF function call, so not the 53.18 addresses. Cause was our script (see
-   Waiting "Messengers aimed at sites their civ doesn't govern").
-   CLOSED (move to Done at the next tidy).
-
-53. (CLOSED run 250: pitting flows) **181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
-   system not doing its job; read-only so far).** Chantedink 268-347574:
-   181 live foreign prisoners in cages, all loose on the ground, 178 of them
-   in 6 general animal storerooms (58..64,28..46,168 and 70..76,36..54,172;
-   ~260 cages there with the empties); 147 cage traps, all re-loaded (so
-   the traps still work). df-ai pits only a cage standing within 1 tile of
-   the pit (update_caged, population_justice.cpp: on_ground cage,
-   spiral_search radius 1 of the pitcage room 19,17,169), i.e. the 3-tile
-   "pitting queue" pile 13061 (20,16..18,169, animals, no empty cages,
-   take-from links to the 6 storerooms). df-ai.log "marked ... for
-   pitting": 2-6 a year (258-268), "waiting ... to be stripped" lines
-   with 1-10 items left per prisoner for months. Live: the queue's 3 tiles
-   hold (a) a TAME DINGO of our civ (unit 21496, caught wild and trained by
-   update_pets, never released: own-civ caged units only go to a
-   releasecage room, and this fort has none), (b) a troll miner (21821)
-   whose copper great pick (item 1592005, mode Weapon) is dump-flagged but
-   gets no DumpItem job (sampler r241samp: 0 jobs for it; other prisoners'
-   items do get one, one at a time), (c) Skunkstole (24113), stripped,
-   assigned to pit zone 13457 on 268-07-07; its PitLargeAnimal job
-   9289469 has had no worker for 4 game months (0 "cancels Pit" in 57k
-   gamelog lines; 155 citizens have HAUL_ANIMALS, 18 idle; 0 citizens
-   near the pit). So 2 of 3 queue tiles are blocked for good and the third
-   waits on a job nobody takes. Wiki Zone#Pit/Pond (v53): a caged creature
-   is RELEASED at the cage and led to the pit; Mass pitting: every cage
-   adjacent to a hole, forbidden hatches, one pit zone over all holes,
-   "too many dwarves in the area" and "any creature set to be pitted
-   that is inaccessible" stop all pitting. Note: caged units' `pos` is
-   stale (Skunkstole reads 24,38,175, the trap tile; the cage is at
-   20,18,169). Next: (1) why job 9289469 is never taken: compare with
-   DF's own pit job from the zone menu on a test fort (the stale unit
-   tiles 24,38,175 / 19,28,175 are cage traps in the fort's walk group,
-   so "unreachable via stale pos" is unlikely),
-   (2) generic: queue cages that hold nothing pittable (own-civ tame
-   animal: assign it to a pen, the game releases it; a prisoner whose
-   dump-marked item got no job for N days) must not hold a queue tile,
-   (3) a bigger queue (mass-pitting layout: every pile tile next to a
-   hatch) for forts with sieges. Probe: "marked ... for pitting" lines
-   per game month, caged foreign count falling, PitLargeAnimal job worked.
-   Run 242 (269-66k..89k, probes r242e/p/q/r/z/g/i): the r241 sampler saw
-   the pit job unworked for all 60 samples (~26000 ticks); pen jobs get a
-   worker within ~400 ticks (PenLargeAnimal churn is steady, 3-4 at once),
-   so animal hauling as a whole works and only the PIT job is skipped.
-   RULED OUT: zone (Pond type, keep_filled false = pit, active, 1 tile on
-   forbidden closed hatch 13458 over OpenSpace down to z157: the standard
-   layout, and community reports pitting through closed hatches/bridges in
-   v50); job posting (posting 268 live, not dead, 0 applications = no
-   dwarf even applies); reach (cage, pit and all 176 citizens in one walk
-   group); stale unit pos (synced 24113's pos to its cage 20,18,169 for
-   3700 ticks: no taker; reverted); job age (removeJob -> DF reposted
-   9360292 at once, still no taker after 4000 ticks); stale pit refs on
-   other units (only 24113 holds BUILDING_CIVZONE_ASSIGNED to the pit; every
-   unit assigned to any zone is reachable); labor (job labor NONE, all 176
-   citizens have HAUL_ANIMALS; 0-1 citizens near the pit or the stale pos).
-   Side finds: 2 pitted goblins live at the pit bottom 20,17-18,157 (in
-   their own walk group 347); a citizen Leatherworker stood at 16,19,159
-   near the landing (check the landing is sealed, skill rule). Left to test:
-   the prisoner itself (flags1 marauder/invader_origin: does DF refuse to
-   release a hostile? compare a caged non-marauder, e.g. a caged cave bear
-   assigned by hand on a test fort), the wiki's "too many dwarves in the
-   area" (DF's radius unknown), and whether a dwarf takes it at once if the
-   cage is moved adjacent orthogonally (cage is diagonal to the hatch).
-   Run 243 (269-187k..201k): Skunkstole's job WAS worked at ~269-06-13
-   (pitted, died at the bottom 269-183925; which change, if any, let it go
-   is unknown: nothing of ours touched it after run 242's revert). The
-   next prisoner (Gozru, blind cave bear, marked 06-18, job 9383900) shows
-   the same pattern from the start: the posting's
-   rough_number_of_applications goes 0 -> 2 -> 0 -> 3 -> 1 -> 0 -> 1 every
-   ~700 ticks for 11000+ ticks with no worker: dwarves DO apply, and DF
-   drops every application at its assignment step (so not "nobody
-   wants it" as run 242 read it). Next: find what DF checks when it
-   turns an applicant into the worker for PitLargeAnimal (the wiki's "too
-   many dwarves in the area" fits a reject-at-assignment shape). Side
-   find fixed: the eventual release called battle stations (Waiting).
-   Run 244 (269-290k..299k): pitting does flow now, about one prisoner a
-   game month (Skunkstole 06-13, Gozru ~08-14, Badkindle ~08-24, Sinfulyear;
-   all 4 alive or dead at the pit bottom z157), so "3 a year" is stale.
-   Blocker (2) found exact: 10 caged TROLL miners each hold a dump-marked,
-   unforbidden great pick IN THE HAND (inv mode Weapon, only a UNIT_HOLDER
-   ref, not in_job) with no DumpItem job ever (1 DumpItem job fort-wide, a
-   rotten roast); no other caged prisoner still holds a weapon, so the game
-   strips everyone's gear but never a held great pick (why unknown; not in
-   the Reddit archive). df-ai waited on them forever ("1 items remain").
-   Fix C++ population_justice.cpp update_caged: a held item that stays
-   dump-marked, unforbidden and in no job for 14 game days no longer counts
-   as waiting (log once "still holds X N days after ... it goes to the pit
-   with it"). Built md5 35dfb458 (dll-keep/r244), NOT swapped (swapped r243
-   this run; next window ~12:12). Probe: that line for the trolls, then
-   "marked ... Troll Miner for pitting" for Tode (in the queue at 20,16,169).
-   Run 245 (269-388k..400k): Verminhates (marked 09-20, stripped, the only
-   unit in pit zone 13457's assigned_units) has waited ~3 game months: its
-   PitLargeAnimal job 9416145 (UNIT_CAGEE + BUILDING_HOLDER refs, posting
-   248) never got a worker; cage 1573156 at 20,18,169, the SAME diagonal
-   tile Skunkstole waited 4 months on. Queue now: 20,16 troll Tode (held
-   pick), 20,17 the tame dingo, 20,18 Verminhates. Blocker (a) fixed at the
-   root: update_caged pens a tame own-civ animal from a loose cage when the
-   fort has no finished releasecage room (pen_caged_pet: grazers by grass,
-   others to the active reachable pen with the fewest animals; never
-   citizens, CAN_LEARN/CAN_SPEAK, or units already zoned). Same write done
-   by hand live at 269-397349 (pen 12858): the dingo was OUT of the cage by
-   400010 and walking off (22,18,169); its empty cage still on 20,17.
-   Built md5 7cfaaf60 (dll-keep/r245, carries r244), NOT swapped (window
-   ~12:16). Room sampler r245room (in-game, 45 samples, self-ending) logs
-   who stands in the pit room vs the pit job's worker; at 07:2x an idle
-   messenger stood ON the locked pit hatch 19,17. Next: does a prisoner
-   reach 20,17 (orthogonal to the hatch) and get pitted faster than the
-   diagonal tiles? If yes, diagonal queue tiles are the slow ones.
-
-   Run 246 (270-91k..101k): Verminhates WAS pitted (dead at 19,17,157,
-   between 269-393829 and 270-31039, i.e. within ~30000 ticks of the
-   dingo being penned) and the queue refilled at once: Greenwraiths
-   (marked 270-01-04) on 20,17 and Noiselesshate (01-06) on 20,18; the
-   dingo is out and alive in its pen (pen_caged_pet's write works live).
-   RULED OUT: diagonal tile. Greenwraiths' cage 547488 sits ORTHOGONAL to
-   the hatch (20,17 next to 19,17) and its job 9445329 (UNIT_CAGEE 22902)
-   has had no worker ~2 game months; cage not in_job/forbidden. RULED OUT:
-   crowding. r245room (45 samples 269-391k..270-42k) saw 0-1 dwarves in
-   the pit room per sample (dumpers passing over the closed hatch). Both
-   hatches read closed+forbidden (P 19,17 forbidden once by df-ai's
-   pitcage setup, plan_construct.cpp; chute R 17,17 by dfai-pit); the 8
-   chute drops logged in 269-379k..270-74k touch R only. Sampler r246pit
-   (in-game, read-only, 400 x 300 ticks from 270-101059) logs on change:
-   pit job, cagee, worker, posting applications, P/R hatch state, zone
-   active, so the next hand-out shows what differs at that moment. Not
-   tried (risky): unforbidding P (an unforbidden hatch is a door in the
-   floor over an 11-level drop).
-   Run 247 (270-195k): both queued prisoners went down at ~270-184190
-   (Greenwraiths' job 9445329 went from no worker to done inside one
-   300-tick r246pit sample after ~4 game months; Noiselesshate a few ticks
-   later). 79 samples: applications 0 in 68, 1 in 2; P stayed Cf, R flipped
-   with chute drops; nothing differed in what the sampler sees at the
-   hand-out, so the trigger is outside it (worker side). The fall raised
-   battle stations again (see Waiting, pit alarm). Queue now: 20,16 troll
-   Tode (held pick, r244), 20,18 a tame Coati in a cage (r245 pen_caged_pet
-   case again), 20,17 empty, pit zone has 0 assigned. Both blockers wait
-   for the swap.
-   Run 248 (270-284k): Scorpionsnarls and Thiefbewitched were pitted
-   (bottom z157); queue now 20,16 Tode (held pick), 20,17 Containcrow (elf
-   spearman, marked 08-27, pit job 9514042 no worker yet), 20,18 the tame
-   Coati. Raid 270-08-23..27 (13 own dead: 11 soldiers struck down outside
-   at 45-52,49-54,174-175 in ~800 ticks by goblin hammermen, 2 ex-soldiers
-   of squad 104 died of wounds indoors later; one Metalsmith was a soldier
-   "enraged and taken off duty" mid-fight): owner's Q24 (a) stance, no
-   system fight found (24 "invader still far off" cancels, one per
-   squad/thief).
-   Run 249: r244+r245 SWAPPED 12:35. First pass 271-01-09: the tame Coati
-   "assigned to pasture zone 12861 so the game lets it out" (r245 acts); the
-   10 troll miners still "1 items remain": the 14-game-day give-up counts
-   from the load (in memory), so the "still holds ... goes to the pit with
-   it" line is due ~271-01-23. Sinjackals (goblin pikeman) marked the same
-   pass. Side: 169 StoreSquadEquipmentItem jobs, all AMMO, 0 workers (the
-   run-102 bolt store deadlock; dfai-ammo-unlock running, watching 153).
-   Side: Moldath Slingblocks (Thresher) died COLLISION 270-293535, body in
-   a cavern lake at 28,20,69 (open space z70-77 above): a fall in the deep
-   caverns, cause not traced.
-   Run 250 (271-101k): CLOSED. r244 acted at 271-01-23:1145 ("still holds
-   ... great pick 14 days after ... it goes to the pit with it" for the
-   troll miners), Tode marked the same tick and at the pit bottom by
-   02-01. 13 prisoners marked for pitting 271-01-09..04-01 (was ~1 a game
-   month, 3 a year before run 241); caged foreign prisoners alive 181 ->
-   155 (132 goblins, 14 trolls); queue 20,16 / 20,18 refilled with goblins.
-   Nothing blocks the queue now; reopen only if "marked ... for pitting"
-   stops for a game season with prisoners caged.
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
    savagery 66, `plotinfo.outdoor_irritation` 95400 vs
@@ -1116,35 +898,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Held memorial-slab jobs filled every Mason's workshop: no blank slab
-  and no coffin could be made (run 272, item 00 system conflict:
-  dfai-ghost-watch prioritise_slabs vs the 10-job workshop cap; Lua
-  DEPLOYED md5 92be446a).** Chantedink 276-04 (probes r272i/j/m/o/x):
-  9 Mason's workshops x 10 jobs = 90 EngraveSlab jobs, all suspended by
-  ghost-watch's "held until blank slabs are cut" (0 blank slabs, 727
-  slabs all set/used), one order per dead dwarf (94). DF caps a workshop at
-  10 jobs, so ConstructSlab orders 16437/16459 (6 left, active) and 6
-  ConstructCoffin orders (active, validated) never posted a job: the blank
-  slabs the held jobs waited for were never cut (deadlock), 51 dead
-  unburied, 2 ghosts, 0 loose coffins, 35 catacomb coffins waiting in
-  buildingplan. Gamelog "Construct building: Item blocking site" 210 in
-  the last 16k lines is a separate thing (3 catacomb tiles with rough gems
-  on them; buildingplan, no coffins to place). Changed: a held EngraveSlab
-  job that came from an order is removed from its shop and its ORDER held
-  (AtLeast 1000003 slabs, status reset, never erased); orders with no job
-  get as many releases as blank slabs are left over (ghosts first, then
-  oldest), the rest held so new orders can't refill the shops. Live at
-  276-142.9k (`dfai-ghost-watch now` on a game tick): mason jobs 90 -> 0,
-  94 orders held (left 1 each: removing the job did not consume the
-  order); ~4400 ticks later 6 ConstructSlab + 6 ConstructCoffin (+3 doors)
-  posted, 6 worked. Probe r272x/r272m/r272o: blank slabs > 0, then held
-  orders released (status "N held" falls, G.slab_released > 0) and slabs
-  engraved; coffins made (fort-health "coffins: N unburied" falls from 51);
-  mason shops never full of EngraveSlab again. Side bug noted, not changed:
-  fort-health check_coffins counts unbuilt (planned) Coffin buildings as
-  "empty coffins" (38 = 3 built + 35 planned), understating the shortage;
-  harmless today (10-on-order cap), fix if coffin orders stall again.
-
 - **Messengers aimed at sites their civ doesn't govern: the foreign
   office was refused every game month, and its fallback would have sent
   an envoy to goblins at war (run 270, system not doing its job; Lua
@@ -1220,6 +973,11 @@ probe that shows it, and what "fixed" looks like.
   underground seeds inside querns/farmer's shops from milling/processing);
   "no free seeds" 18 lines over 276-03..04 (~9 a month). Rising, keep
   waiting.
+  Run 273 (276-07, autumn, r273s): free plump 104 -> 62, cave wheat
+  56 -> 0 free but 84 planted (in_shop 18), pig tail 12 -> 0 free (8
+  planted, 83 in shops), sweet pod 4 -> 1 (42 in shops); season fallow
+  63/42/55/67 of 76. Seeds are going INTO plots now (planted 208), so
+  the free pool falls while sowing; judge at the next season start.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
@@ -3642,6 +3400,262 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **(VERIFIED run 273) Held memorial-slab jobs filled every Mason's workshop: no blank slab
+  and no coffin could be made (run 272, item 00 system conflict:
+  dfai-ghost-watch prioritise_slabs vs the 10-job workshop cap; Lua
+  DEPLOYED md5 92be446a).** Chantedink 276-04 (probes r272i/j/m/o/x):
+  9 Mason's workshops x 10 jobs = 90 EngraveSlab jobs, all suspended by
+  ghost-watch's "held until blank slabs are cut" (0 blank slabs, 727
+  slabs all set/used), one order per dead dwarf (94). DF caps a workshop at
+  10 jobs, so ConstructSlab orders 16437/16459 (6 left, active) and 6
+  ConstructCoffin orders (active, validated) never posted a job: the blank
+  slabs the held jobs waited for were never cut (deadlock), 51 dead
+  unburied, 2 ghosts, 0 loose coffins, 35 catacomb coffins waiting in
+  buildingplan. Gamelog "Construct building: Item blocking site" 210 in
+  the last 16k lines is a separate thing (3 catacomb tiles with rough gems
+  on them; buildingplan, no coffins to place). Changed: a held EngraveSlab
+  job that came from an order is removed from its shop and its ORDER held
+  (AtLeast 1000003 slabs, status reset, never erased); orders with no job
+  get as many releases as blank slabs are left over (ghosts first, then
+  oldest), the rest held so new orders can't refill the shops. Live at
+  276-142.9k (`dfai-ghost-watch now` on a game tick): mason jobs 90 -> 0,
+  94 orders held (left 1 each: removing the job did not consume the
+  order); ~4400 ticks later 6 ConstructSlab + 6 ConstructCoffin (+3 doors)
+  posted, 6 worked. Probe r272x/r272m/r272o: blank slabs > 0, then held
+  orders released (status "N held" falls, G.slab_released > 0) and slabs
+  engraved; coffins made (fort-health "coffins: N unburied" falls from 51);
+  mason shops never full of EngraveSlab again. Side bug noted, not changed:
+  fort-health check_coffins counts unbuilt (planned) Coffin buildings as
+  "empty coffins" (38 = 3 built + 35 planned), understating the shortage;
+  harmless today (10-on-order cap), fix if coffin orders stall again.
+  Run 273 (276-221k..234k, r273v): VERIFIED. Mason shops full 9 -> 0
+  (EngraveSlab jobs in shops 90 -> 0-1, other mason jobs 9-10 posted),
+  free blank slabs 0 -> 4-5, engraved slabs waiting for a spot 0 -> 20,
+  held EngraveSlab orders 94 -> 65-69 (about 27 released and engraved),
+  ghosts 2 -> 0, unburied fort dead 51 -> 47. Next limit is the
+  memorial hall (no site found yet; dfai-build queue stockpile-s |
+  memorial, 0 plain stone in reach: 47 of 51 out-of-reach plain
+  boulders lie at the pit/chute bottom z157-158, 79 in constructions).
+
+- **(CLOSED run 270, moved run 273) DFHack 53.18-r1 is out (2026-12-17) for DF 53.18 (run 252 daily
+   sweep).** Our three plugins are built for 53.17-r2rc1 and will not load
+   on DF 53.18; dfai_portrait and dfai_missions also need the new build's
+   function addresses (remote-host.md "Steam updates"). Laptop checked: DF
+   appmanifest buildid 26545836 = TargetBuildID, Steam not running, so no
+   update slips in by itself. Owner's call (RALPH Q25); until then nothing
+   changes. If (a): new tree C:/dfbuild/dfhack-5318r1, rebuild all three,
+   new addresses, swap in one window, check portraits `ok` and messengers.
+   Run 268: owner answered (a) "just swap it". READY, swap at the first run
+   after 13:15 (last_swap 07:15). Prepared: tree C:/dfbuild/dfhack-5318r1
+   (tag 53.18-r1, core + all three plugins built, df-ai md5 7fcf6d93,
+   copies in C:/dfbuild/dll-keep/r268-5318; carries the unswapped r264b +
+   r265 fixes). DF 53.18 = 10 changed files (md5 of this PC's Steam-updated
+   install vs the laptop's; SDL2*.dll and raws other than vanilla_interface
+   info/graphics unchanged; exe PE timestamp 0x6b22816c = DFHack's
+   'v0.53.18 win64 STEAM'). Staged on the laptop: C:/Users/thega/dfupdate-5318/
+   df-53.18-delta.zip (md5 86e36996) and dfhack-53.18-r1-Windows-64bit.zip
+   (ae0f6e51). swap-plugin.sh gained DF_DELTA (backs up the replaced DF files
+   to ~/df-backup-<time>, then unzips; tested on a fake DF dir). Addresses
+   (scratch r268/findfn.py, now skill scripts/find-df-fn.py): portrait
+   0x1401bc340 (+0x120, 7 callers), alloc_ac 0x14013fe80, set_goal
+   0x1401000c0, delete_ac 0x14013ff00 (+0xc0 each). DFHack API change
+   caught: getWalkableGroup now uint32_t; df-ai's uint16_t group copies
+   (fort_group etc., 41 lines) widened (live max group id 296, so no harm
+   yet). Swap command: `DFAI_PLUGIN_DIR=/c/dfbuild/dfhack-5318r1/build/plugins/external/df-ai
+   DFHACK_ZIP=C:/Users/thega/dfupdate-5318/dfhack-53.18-r1-Windows-64bit.zip
+   DF_DELTA=C:/Users/thega/dfupdate-5318/df-53.18-delta.zip timeout 560 bash
+   supervisor/swap-plugin.sh`, right after a supervisor quicksave. Then:
+   hack/dfhack.dll says 53.18-r1, `plug` df-ai enabled + dfai_portrait +
+   dfai_missions loaded, `lua print(require('plugins.dfai_portrait').status())`
+   ok, missions status ok, clock moving, Planning complete still 8, no new
+   crashlog; point build-local.sh DFHACK and swap-plugin.sh B defaults at
+   dfhack-5318r1 and fix README/install.ps1/CI default (53.17 -> 53.18).
+   Rollback: ~/dfhack-backup-* hack/ + dfhooks*, ~/df-backup-* DF files,
+   dll-keep/r265 (53.17 build). After: try DFHack's new `fastsaveload`
+   (lifts the FPS cap during saves/loads; our 20 FPS cap makes saves slow).
+   Run 269: SWAPPED 13:30-13:32 right after a supervisor quicksave (no game
+   time lost: save 275-268798, back at 270099). hack/dfhack.dll 53.18-r1,
+   DF reports v0.53.18 win64 STEAM, md5 match for all three plugins (df-ai
+   7fcf6d93), df-ai enabled, dfai_portrait status ok, dfai_missions status
+   ok, a fresh 96x96 bust served for the followed unit (portrait_texpos
+   built 1 -> 3 citizens in a minute), Planning complete still 8, clock
+   moving, no new crashlog. Defaults (build-local.sh DFHACK, swap-plugin.sh
+   B, CI dfhack_ref) now 53.18-r1. Waiting: ~45 min soak without a crash,
+   and the next real messenger send. README/install.ps1 player text still
+   says 53.17 (matches the last release); change it with the next release.
+   This PC's fallback copy is still 53.17 (update when convenient).
+   Run 270 (275-361k): SOAK VERIFIED: same DF pid 29936 since the swap
+   (~85 real min), no new crashlog (newest 2026-12-13), clock moving,
+   Planning complete 8, Herald/feed/Desk 200. Messenger part: the foreign
+   office said "mission refused for The Cradled Empires" with missions
+   status ok; the refusal is at the plugin's target-civ check, BEFORE any
+   DF function call, so not the 53.18 addresses. Cause was our script (see
+   Waiting "Messengers aimed at sites their civ doesn't govern").
+   CLOSED (move to Done at the next tidy).
+
+- **(CLOSED run 250: pitting flows; moved run 273) 181 caged invaders wait for the pit; about 3 a year get pitted (run 241,
+   system not doing its job; read-only so far).** Chantedink 268-347574:
+   181 live foreign prisoners in cages, all loose on the ground, 178 of them
+   in 6 general animal storerooms (58..64,28..46,168 and 70..76,36..54,172;
+   ~260 cages there with the empties); 147 cage traps, all re-loaded (so
+   the traps still work). df-ai pits only a cage standing within 1 tile of
+   the pit (update_caged, population_justice.cpp: on_ground cage,
+   spiral_search radius 1 of the pitcage room 19,17,169), i.e. the 3-tile
+   "pitting queue" pile 13061 (20,16..18,169, animals, no empty cages,
+   take-from links to the 6 storerooms). df-ai.log "marked ... for
+   pitting": 2-6 a year (258-268), "waiting ... to be stripped" lines
+   with 1-10 items left per prisoner for months. Live: the queue's 3 tiles
+   hold (a) a TAME DINGO of our civ (unit 21496, caught wild and trained by
+   update_pets, never released: own-civ caged units only go to a
+   releasecage room, and this fort has none), (b) a troll miner (21821)
+   whose copper great pick (item 1592005, mode Weapon) is dump-flagged but
+   gets no DumpItem job (sampler r241samp: 0 jobs for it; other prisoners'
+   items do get one, one at a time), (c) Skunkstole (24113), stripped,
+   assigned to pit zone 13457 on 268-07-07; its PitLargeAnimal job
+   9289469 has had no worker for 4 game months (0 "cancels Pit" in 57k
+   gamelog lines; 155 citizens have HAUL_ANIMALS, 18 idle; 0 citizens
+   near the pit). So 2 of 3 queue tiles are blocked for good and the third
+   waits on a job nobody takes. Wiki Zone#Pit/Pond (v53): a caged creature
+   is RELEASED at the cage and led to the pit; Mass pitting: every cage
+   adjacent to a hole, forbidden hatches, one pit zone over all holes,
+   "too many dwarves in the area" and "any creature set to be pitted
+   that is inaccessible" stop all pitting. Note: caged units' `pos` is
+   stale (Skunkstole reads 24,38,175, the trap tile; the cage is at
+   20,18,169). Next: (1) why job 9289469 is never taken: compare with
+   DF's own pit job from the zone menu on a test fort (the stale unit
+   tiles 24,38,175 / 19,28,175 are cage traps in the fort's walk group,
+   so "unreachable via stale pos" is unlikely),
+   (2) generic: queue cages that hold nothing pittable (own-civ tame
+   animal: assign it to a pen, the game releases it; a prisoner whose
+   dump-marked item got no job for N days) must not hold a queue tile,
+   (3) a bigger queue (mass-pitting layout: every pile tile next to a
+   hatch) for forts with sieges. Probe: "marked ... for pitting" lines
+   per game month, caged foreign count falling, PitLargeAnimal job worked.
+   Run 242 (269-66k..89k, probes r242e/p/q/r/z/g/i): the r241 sampler saw
+   the pit job unworked for all 60 samples (~26000 ticks); pen jobs get a
+   worker within ~400 ticks (PenLargeAnimal churn is steady, 3-4 at once),
+   so animal hauling as a whole works and only the PIT job is skipped.
+   RULED OUT: zone (Pond type, keep_filled false = pit, active, 1 tile on
+   forbidden closed hatch 13458 over OpenSpace down to z157: the standard
+   layout, and community reports pitting through closed hatches/bridges in
+   v50); job posting (posting 268 live, not dead, 0 applications = no
+   dwarf even applies); reach (cage, pit and all 176 citizens in one walk
+   group); stale unit pos (synced 24113's pos to its cage 20,18,169 for
+   3700 ticks: no taker; reverted); job age (removeJob -> DF reposted
+   9360292 at once, still no taker after 4000 ticks); stale pit refs on
+   other units (only 24113 holds BUILDING_CIVZONE_ASSIGNED to the pit; every
+   unit assigned to any zone is reachable); labor (job labor NONE, all 176
+   citizens have HAUL_ANIMALS; 0-1 citizens near the pit or the stale pos).
+   Side finds: 2 pitted goblins live at the pit bottom 20,17-18,157 (in
+   their own walk group 347); a citizen Leatherworker stood at 16,19,159
+   near the landing (check the landing is sealed, skill rule). Left to test:
+   the prisoner itself (flags1 marauder/invader_origin: does DF refuse to
+   release a hostile? compare a caged non-marauder, e.g. a caged cave bear
+   assigned by hand on a test fort), the wiki's "too many dwarves in the
+   area" (DF's radius unknown), and whether a dwarf takes it at once if the
+   cage is moved adjacent orthogonally (cage is diagonal to the hatch).
+   Run 243 (269-187k..201k): Skunkstole's job WAS worked at ~269-06-13
+   (pitted, died at the bottom 269-183925; which change, if any, let it go
+   is unknown: nothing of ours touched it after run 242's revert). The
+   next prisoner (Gozru, blind cave bear, marked 06-18, job 9383900) shows
+   the same pattern from the start: the posting's
+   rough_number_of_applications goes 0 -> 2 -> 0 -> 3 -> 1 -> 0 -> 1 every
+   ~700 ticks for 11000+ ticks with no worker: dwarves DO apply, and DF
+   drops every application at its assignment step (so not "nobody
+   wants it" as run 242 read it). Next: find what DF checks when it
+   turns an applicant into the worker for PitLargeAnimal (the wiki's "too
+   many dwarves in the area" fits a reject-at-assignment shape). Side
+   find fixed: the eventual release called battle stations (Waiting).
+   Run 244 (269-290k..299k): pitting does flow now, about one prisoner a
+   game month (Skunkstole 06-13, Gozru ~08-14, Badkindle ~08-24, Sinfulyear;
+   all 4 alive or dead at the pit bottom z157), so "3 a year" is stale.
+   Blocker (2) found exact: 10 caged TROLL miners each hold a dump-marked,
+   unforbidden great pick IN THE HAND (inv mode Weapon, only a UNIT_HOLDER
+   ref, not in_job) with no DumpItem job ever (1 DumpItem job fort-wide, a
+   rotten roast); no other caged prisoner still holds a weapon, so the game
+   strips everyone's gear but never a held great pick (why unknown; not in
+   the Reddit archive). df-ai waited on them forever ("1 items remain").
+   Fix C++ population_justice.cpp update_caged: a held item that stays
+   dump-marked, unforbidden and in no job for 14 game days no longer counts
+   as waiting (log once "still holds X N days after ... it goes to the pit
+   with it"). Built md5 35dfb458 (dll-keep/r244), NOT swapped (swapped r243
+   this run; next window ~12:12). Probe: that line for the trolls, then
+   "marked ... Troll Miner for pitting" for Tode (in the queue at 20,16,169).
+   Run 245 (269-388k..400k): Verminhates (marked 09-20, stripped, the only
+   unit in pit zone 13457's assigned_units) has waited ~3 game months: its
+   PitLargeAnimal job 9416145 (UNIT_CAGEE + BUILDING_HOLDER refs, posting
+   248) never got a worker; cage 1573156 at 20,18,169, the SAME diagonal
+   tile Skunkstole waited 4 months on. Queue now: 20,16 troll Tode (held
+   pick), 20,17 the tame dingo, 20,18 Verminhates. Blocker (a) fixed at the
+   root: update_caged pens a tame own-civ animal from a loose cage when the
+   fort has no finished releasecage room (pen_caged_pet: grazers by grass,
+   others to the active reachable pen with the fewest animals; never
+   citizens, CAN_LEARN/CAN_SPEAK, or units already zoned). Same write done
+   by hand live at 269-397349 (pen 12858): the dingo was OUT of the cage by
+   400010 and walking off (22,18,169); its empty cage still on 20,17.
+   Built md5 7cfaaf60 (dll-keep/r245, carries r244), NOT swapped (window
+   ~12:16). Room sampler r245room (in-game, 45 samples, self-ending) logs
+   who stands in the pit room vs the pit job's worker; at 07:2x an idle
+   messenger stood ON the locked pit hatch 19,17. Next: does a prisoner
+   reach 20,17 (orthogonal to the hatch) and get pitted faster than the
+   diagonal tiles? If yes, diagonal queue tiles are the slow ones.
+
+   Run 246 (270-91k..101k): Verminhates WAS pitted (dead at 19,17,157,
+   between 269-393829 and 270-31039, i.e. within ~30000 ticks of the
+   dingo being penned) and the queue refilled at once: Greenwraiths
+   (marked 270-01-04) on 20,17 and Noiselesshate (01-06) on 20,18; the
+   dingo is out and alive in its pen (pen_caged_pet's write works live).
+   RULED OUT: diagonal tile. Greenwraiths' cage 547488 sits ORTHOGONAL to
+   the hatch (20,17 next to 19,17) and its job 9445329 (UNIT_CAGEE 22902)
+   has had no worker ~2 game months; cage not in_job/forbidden. RULED OUT:
+   crowding. r245room (45 samples 269-391k..270-42k) saw 0-1 dwarves in
+   the pit room per sample (dumpers passing over the closed hatch). Both
+   hatches read closed+forbidden (P 19,17 forbidden once by df-ai's
+   pitcage setup, plan_construct.cpp; chute R 17,17 by dfai-pit); the 8
+   chute drops logged in 269-379k..270-74k touch R only. Sampler r246pit
+   (in-game, read-only, 400 x 300 ticks from 270-101059) logs on change:
+   pit job, cagee, worker, posting applications, P/R hatch state, zone
+   active, so the next hand-out shows what differs at that moment. Not
+   tried (risky): unforbidding P (an unforbidden hatch is a door in the
+   floor over an 11-level drop).
+   Run 247 (270-195k): both queued prisoners went down at ~270-184190
+   (Greenwraiths' job 9445329 went from no worker to done inside one
+   300-tick r246pit sample after ~4 game months; Noiselesshate a few ticks
+   later). 79 samples: applications 0 in 68, 1 in 2; P stayed Cf, R flipped
+   with chute drops; nothing differed in what the sampler sees at the
+   hand-out, so the trigger is outside it (worker side). The fall raised
+   battle stations again (see Waiting, pit alarm). Queue now: 20,16 troll
+   Tode (held pick, r244), 20,18 a tame Coati in a cage (r245 pen_caged_pet
+   case again), 20,17 empty, pit zone has 0 assigned. Both blockers wait
+   for the swap.
+   Run 248 (270-284k): Scorpionsnarls and Thiefbewitched were pitted
+   (bottom z157); queue now 20,16 Tode (held pick), 20,17 Containcrow (elf
+   spearman, marked 08-27, pit job 9514042 no worker yet), 20,18 the tame
+   Coati. Raid 270-08-23..27 (13 own dead: 11 soldiers struck down outside
+   at 45-52,49-54,174-175 in ~800 ticks by goblin hammermen, 2 ex-soldiers
+   of squad 104 died of wounds indoors later; one Metalsmith was a soldier
+   "enraged and taken off duty" mid-fight): owner's Q24 (a) stance, no
+   system fight found (24 "invader still far off" cancels, one per
+   squad/thief).
+   Run 249: r244+r245 SWAPPED 12:35. First pass 271-01-09: the tame Coati
+   "assigned to pasture zone 12861 so the game lets it out" (r245 acts); the
+   10 troll miners still "1 items remain": the 14-game-day give-up counts
+   from the load (in memory), so the "still holds ... goes to the pit with
+   it" line is due ~271-01-23. Sinjackals (goblin pikeman) marked the same
+   pass. Side: 169 StoreSquadEquipmentItem jobs, all AMMO, 0 workers (the
+   run-102 bolt store deadlock; dfai-ammo-unlock running, watching 153).
+   Side: Moldath Slingblocks (Thresher) died COLLISION 270-293535, body in
+   a cavern lake at 28,20,69 (open space z70-77 above): a fall in the deep
+   caverns, cause not traced.
+   Run 250 (271-101k): CLOSED. r244 acted at 271-01-23:1145 ("still holds
+   ... great pick 14 days after ... it goes to the pit with it" for the
+   troll miners), Tode marked the same tick and at the pit bottom by
+   02-01. 13 prisoners marked for pitting 271-01-09..04-01 (was ~1 a game
+   month, 3 a year before run 241); caged foreign prisoners alive 181 ->
+   155 (132 goblins, 14 trolls); queue 20,16 / 20,18 refilled with goblins.
+   Nothing blocks the queue now; reopen only if "marked ... for pitting"
+   stops for a game season with prisoners caged.
 
 - **(VERIFIED run 271) A weapon in a dead recruit's hands churned between uniforms every
   df-ai pass for months (run 264, item 00 system conflict: arm_soldiers'
