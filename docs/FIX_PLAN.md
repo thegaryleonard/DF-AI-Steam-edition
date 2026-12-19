@@ -1023,6 +1023,14 @@ probe that shows it, and what "fixed" looks like.
   above 2 (r287h). Item 55 rides on this.
   Run 288: Harvest Fest 279 began right before 279-310k (28 days, every
   labor parked): judge the planting/workshop probes only after it ends.
+  Run 289: SWAPPED 13:33 (md5 a96f1ce6 on the laptop, Planning complete
+  still 8, no tick lost). The new code acts: "[FARM]
+  MUSHROOM_HELMET_PLUMP: 17460 free plants vs 8100 wanted: only the first
+  food plot keeps growing it" at 280-01-19. PlantSeeds jobs 53 (15
+  worked) at 280-1.9k before the swap -> 24 (1 worked) ~5 game days
+  after. ProcessPlants 0/4 and MillPlants 0/8 still unworked. Next: plump
+  tiles in season 1 (summer), ProcessPlants/MillPlants worked, free pig
+  tail seeds.
 
 - **Workshops never rebuilt: a shrub on the floor (run 286, system
   conflict: room::constructions_done vs Plan::try_furnish_construction;
@@ -1044,6 +1052,11 @@ probe that shows it, and what "fixed" looks like.
   missing" for them. Side, not ours yet: SAPLINGS grow on the soil floors
   of stockpiles next to them (30..32,25,174, 37,26..27,174): future trees
   inside the fort; check whether anything removes saplings indoors.
+  Run 289: SWAPPED 13:33. Within ~5 game days all 4 stuck workshops were
+  placed (r289b: Carpenters 3 built + 2 unbuilt, Mechanics 1 + 1 unbuilt,
+  Craftsdwarfs 3 + 1 unbuilt; before the swap 3/1/3 and none placed). No
+  "rebuild missing" line since the load (last 280-01-15, old plugin).
+  Next: the 4 finish building and stay (Carpenters 5).
 
 - **Murder ball / muster flip on a far invader (run 285, system conflict;
   C++ BUILT md5 195e50eb with run 284's fix, NOT SWAPPED: 6 h rule,
@@ -1063,6 +1076,9 @@ probe that shows it, and what "fixed" looks like.
   second game day after the load): per squad, order/cancel lines for the
   same target (want 0 cancels while charge holds) and battle stations /
   stand down pairs per game month (want 0 while an invader is chased).
+  Run 289: SWAPPED 13:33. The old churn had already stopped by itself
+  (last murder-ball/far-off lines 279-04, nobody chased since), so this
+  waits for the next invader the murder ball takes.
 
 - **Yearly unforbid-all handed held battlefield gear back (run 284,
   system conflict found while verifying run 283; C++ BUILT md5
@@ -1077,6 +1093,9 @@ probe that shows it, and what "fixed" looks like.
   forbidden". Verify after the swap at 279-01-01: that line appears and
   no "[MILITARY] danger: N ... forbidden" burst follows within ~300
   ticks (unless danger has ended and the hold was released).
+  Run 289: SWAPPED 13:33, after 280-01-01 (that new year ran on the old
+  plugin: "left 704 item(s) in deep water", no held gear then). Check at
+  281-01-01.
 
 - **Dead dwarves' bedrooms were torn down and rebuilt: freebedroom
   deconstructed the bed, chest, cabinet and statue and dropped the zone
