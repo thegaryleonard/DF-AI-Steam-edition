@@ -432,7 +432,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 1. **Health check (always, 5 minutes).** Is DF running, is a fort loaded,
    any new `crashlog*`, the supervisor log tail, the Desk (:8767) and the
    Herald (:8765) answering, citizens, invaders, thirst, deaths since the last
-   run (`supervisor/logs/history.json`). If a change of the previous run
+   run (`supervisor/logs/history.json`), and `dfai-holiday status` (a holiday
+   parks every labor, hauling included: any "not worked / not hauled" probe
+   taken mid-holiday is void; run 274 chased stuck seeds for 15 minutes
+   before seeing Harvest Fest). If a change of the previous run
    caused a crash or harm, revert it (git revert, redeploy) first, then
    report. A crashed or stuck game is fixed first (nothing else can run).
    Otherwise, **fort health is the indicator, not the target** (owner's

@@ -978,6 +978,19 @@ probe that shows it, and what "fixed" looks like.
   planted, 83 in shops), sweet pod 4 -> 1 (42 in shops); season fallow
   63/42/55/67 of 76. Seeds are going INTO plots now (planted 208), so
   the free pool falls while sowing; judge at the next season start.
+  Run 274 (276-10, winter, Harvest Fest holiday until ~337k): 500+
+  underground seeds sat in querns/stills/farmer's/a dyer's (pig tail 156,
+  sweet pod 173, cave wheat 109, quarry 63; free pool 1-2 each) with 0
+  seed store jobs. Ruled out live: bags (915 empty free), piles (74
+  seeds-only 3x3 farm piles, 540 of 624 tiles free, same walk group, no
+  workshop links; the 26 general food storerooms are full, 1 free tile),
+  take-from links (hand test r274t: pile 13383's 26 links dropped ~3600
+  ticks, 0 jobs; re-added r274u), barrels (r274y: pile 13169 held at 0
+  barrels 4000 ticks, 0 jobs; back to 9). Cause: the HOLIDAY (hauling
+  parked; ~10 store jobs fort-wide). Within ~100 ticks of its end: 68 seed
+  store jobs (15 worked), StoreItemInBag out of workshops worked, quern
+  loose seeds 102 -> 93. No change. Side to watch: a pig tail seed bag
+  (144) inside Dyer's 14644 since before the holiday.
 
 - **Civilians sheltering at the foot of the entrance stairs were cut down
   in the 274-08 siege (run 265, fort harm -> system not doing its job: the
