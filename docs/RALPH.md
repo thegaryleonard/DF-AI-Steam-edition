@@ -37,7 +37,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q26** Chantedink is down to one citizen (the mayor; the sheriff died
+  of thirst in midspring 278, his drinks kept getting interrupted by a
+  goblin maceman). A plugin update with three fixes is built and waiting.
+  The only thing holding it back is one riderless goblin mount (an elk
+  bird) wandering the deep shaft, 50 levels under the fort. The game
+  still counts it as an invader, and it can walk to the fort, so under
+  your rule I can't swap. It may never leave. Should I: (a) swap anyway,
+  since a lone mount with no rider isn't a fight, (b) keep waiting until
+  it leaves or dies, or until the next fort? Meanwhile (b).
+  Answer:
 
 ### Answered
 

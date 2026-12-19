@@ -34,7 +34,10 @@ probe that shows it, and what "fixed" looks like.
   assigned ids, weapon_usable_by on them, free binned weapons of that
   spec. Lua: the spec list is `pos.equipment.uniform[cat]` (no
   `pos.uniform`), and squad_uniform_spec has no `item_filter`: read
-  `df.squad_uniform_spec._fields` first.
+  `df.squad_uniform_spec._fields` first. Run 282: also run DFHack's
+  read-only `uniform-unstick --all` then (no options = report only): it
+  lists items claimed by two soldiers and wrong worn items, which would
+  show whether DF dropped the weapon assignments itself.
 
 55. **Pig tail / cave wheat seeds down again: free pig tail 0, cave wheat
   21 (run 278; run 277 had 141 / 139 "free" by seedwatch).** Seed items
@@ -739,6 +742,19 @@ probe that shows it, and what "fixed" looks like.
    suspendmanager. One module per run: write the verdict here (keep / hand
    to DFHack / trim) and only change code when the DFHack tool is verified
    doing the job on the live fort.
+   Run 282 (verdicts so far, read from the code + DFHack 53.17 docs):
+   suspendmanager, autochop, autobutcher, tailor, autoslab = ALREADY HANDED
+   OFF (ai.cpp enables them under df-ai.json `dfhack_handoff`); labors =
+   handed to DF work details (`manage_labors` "game"). Uniform / weapon
+   hand-outs (population_military.cpp: uniform specs, pick/axe
+   confiscation with SelectReplacementWeaponType) = KEEP: DFHack has no
+   automatic equivalent, only the manual gui/choose-weapons and
+   gui/clone-uniform, plus bugfix tools: `uniform-unstick` (report-only
+   without options; `--free` takes items out of bins onto the floor, so
+   not for automation under the Q20 answer), fix/stuck-squad,
+   fix/archery-practice (DF fixed that bug in 53.01: not needed). Left to
+   check: burial/coffins vs DF's own, and autotraining vs df-ai's
+   training rotation (both DFHack-covered candidates).
 8. **DFHack command during a screen change can crash DF** (race). Probe:
    crashlogs with a dfhack-run in flight. Fixed: our callers check the
    screen is the fort map first.
