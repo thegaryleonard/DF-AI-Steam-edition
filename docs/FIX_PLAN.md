@@ -970,40 +970,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Forbid churn: the refuse pass unforbade held battlefield gear every day,
-  the military pass forbade it again (run 283, system conflict; C++ BUILT
-  md5 49a0d1c3 with runs 278/279/281 fixes, NOT SWAPPED: riderless elk
-  bird invader, Q26).** Chantedink 278-02..07 (df-ai.log after the last
-  Planning complete): daily "[REFUSE] cleared planned building sites: ...
-  30 unforbidden for hauling" then ~200 ticks later "[MILITARY] danger: 30
-  uniform piece(s) lying outside forbidden (257 held)", 81/83 times. Probe
-  r283g: of the 257 held ids, 77 lie on unbuilt ghost-watch Slab sites by
-  the gate (25968/25975/25979 hold 17/18/27), 56 unforbidden at that
-  moment. Fix (population.cpp clear_build_sites): skip ids in the
-  hold_outside_gear site-data set (new `outside_gear_held()`), log "[REFUSE]
-  left N uniform piece(s) ... held forbidden" once per change. Verify after
-  the swap: the daily "30 unforbidden" / "30 ... forbidden" pair stops
-  (expect "danger: N" lines only for new pieces).
-
-- **Walk-group ids still cut to 16 bits in 7 places (run 281, latent
-  system failure; C++ BUILT with the bedroom + caravan fixes, md5
-  d6973aa8, NOT SWAPPED: invaders on the map).** Run 268 widened df-ai's
-  walk-group copies to uint32_t for DFHack 53.17-r2+ (`block.walkable` is
-  int32 in df.block.xml), but `grep -n uint16_t *.cpp *.h` still found:
-  population_military.cpp fort_walk_group's static cache, plan.cpp:1625
-  `fg`, and the fg parameter of Stocks::hold_bar_orders /
-  mine_for_bar_orders / mine_for_fuel_orders / trim_melt_orders /
-  trim_ore_reaction_orders (callers pass uint32_t fort_group()). Harmless
-  while ids stay < 65536 (Chantedink max ~300). Fixed: all uint32_t.
-  Verify after the swap: build loads, "stocks: held/released" and squad
-  kill-order lines keep appearing as before (no behaviour change expected
-  on today's maps); close at the swap.
+- **Yearly unforbid-all handed held battlefield gear back (run 284,
+  system conflict found while verifying run 283; C++ BUILT md5
+  dada8959, NOT SWAPPED: 6 h rule, swapped 07:27).** Stocks::update's
+  once-a-year pass (stocks_update.cpp, `last_unforbidall_year`) clears
+  `forbid` on every on-ground item except deep water / pit holds /
+  constructions, so at each new year it also unforbade the uniform
+  pieces hold_outside_gear keeps forbidden (258 held at Chantedink
+  278-10), the same fetch-into-danger window run 283 closed in
+  clear_build_sites. Fix: skip `outside_gear_held()` ids, log "stocks:
+  yearly unforbid left N uniform piece(s) on the battlefield
+  forbidden". Verify after the swap at 279-01-01: that line appears and
+  no "[MILITARY] danger: N ... forbidden" burst follows within ~300
+  ticks (unless danger has ended and the hold was released).
 
 - **Dead dwarves' bedrooms were torn down and rebuilt: freebedroom
   deconstructed the bed, chest, cabinet and statue and dropped the zone
-  (run 279, system conflict: take-down / re-furnish churn; C++ BUILT, NOT
-  SWAPPED: invaders on the map and the 6 h rule; window after 04:16 once
-  the siege is gone, rebuild first).** Chantedink 277-09-16..21 siege:
+  (run 279, system conflict: take-down / re-furnish churn; C++ SWAPPED run 284 07:27, md5 49a0d1c3).** Chantedink 277-09-16..21 siege:
   70 own dead (62 squad-linked), 66 "free bedroom" lines, and 156
   DestroyBuilding jobs queued (Bed 47, Box 34, Cabinet 38, Statue 37; 2
   worked; squad 37 soldiers on 3 of them mid-siege). getbedroom gives the
@@ -1019,8 +1002,7 @@ probe that shows it, and what "fixed" looks like.
 
 - **Caravan haul storm: df-ai marked every tradeable item for the depot,
   so the fort hauled for the caravan's whole stay (run 278, system doing
-  harm; C++ BUILT, NOT SWAPPED: next swap window after 04:16, rebuild
-  first).** Chantedink 277-07-13 (probes r278c/v/x): "[trade] Checked
+  harm; C++ SWAPPED run 284 07:27, md5 49a0d1c3).** Chantedink 277-07-13 (probes r278c/v/x): "[trade] Checked
   21775 possible trade items, marked 971" for a caravan with
   `import_value` 7637 (capacity 1700); 926 of our items (81562 dorfbux
   top-level) already on the depot and ~709 still on the way at 277-07-21;
@@ -3621,6 +3603,41 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Forbid churn: the refuse pass unforbade held battlefield gear every day,
+  the military pass forbade it again (run 283, system conflict; C++ SWAPPED run 284 07:27, md5 49a0d1c3,
+  owner Q26 (a); VERIFIED run 284).** Chantedink 278-02..07 (df-ai.log after the last
+  Planning complete): daily "[REFUSE] cleared planned building sites: ...
+  30 unforbidden for hauling" then ~200 ticks later "[MILITARY] danger: 30
+  uniform piece(s) lying outside forbidden (257 held)", 81/83 times. Probe
+  r283g: of the 257 held ids, 77 lie on unbuilt ghost-watch Slab sites by
+  the gate (25968/25975/25979 hold 17/18/27), 56 unforbidden at that
+  moment. Fix (population.cpp clear_build_sites): skip ids in the
+  hold_outside_gear site-data set (new `outside_gear_held()`), log "[REFUSE]
+  left N uniform piece(s) ... held forbidden" once per change. Verify after
+  the swap: the daily "30 unforbidden" / "30 ... forbidden" pair stops
+  (expect "danger: N" lines only for new pieces).
+  Run 284: after the swap the refuse pass logged "0 unforbidden for
+  hauling" + "left 34 uniform piece(s) ... held forbidden" (09-22) and
+  "0 unforbidden" (09-27); no daily refuse/military pair 09-23..09-30
+  (was daily 278-02..09-22). The 09-22:0670 "27 forbidden" line is the
+  reload replaying the pre-save 0420 pass. 10-01 "15" and "8" forbidden
+  lines follow 9 recruitments by ~250 ticks (DF re-assigning uniforms;
+  not a daily pair, watch only).
+
+- **Walk-group ids still cut to 16 bits in 7 places (run 281, latent
+  system failure; SWAPPED run 284 in md5 49a0d1c3; closed at the swap:
+  build loads, "stocks: keeping bars" line right after load).** Run 268 widened df-ai's
+  walk-group copies to uint32_t for DFHack 53.17-r2+ (`block.walkable` is
+  int32 in df.block.xml), but `grep -n uint16_t *.cpp *.h` still found:
+  population_military.cpp fort_walk_group's static cache, plan.cpp:1625
+  `fg`, and the fg parameter of Stocks::hold_bar_orders /
+  mine_for_bar_orders / mine_for_fuel_orders / trim_melt_orders /
+  trim_ore_reaction_orders (callers pass uint32_t fort_group()). Harmless
+  while ids stay < 65536 (Chantedink max ~300). Fixed: all uint32_t.
+  Verify after the swap: build loads, "stocks: held/released" and squad
+  kill-order lines keep appearing as before (no behaviour change expected
+  on today's maps); close at the swap.
 
 - **Pitted prisoners counted as invaders: the army never "outnumbered"
   a raid, so the murder ball never fired (run 276, system conflict; C++

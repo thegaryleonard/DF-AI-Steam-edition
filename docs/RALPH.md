@@ -37,6 +37,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+### Answered
+
 - **Q26** Chantedink is down to one citizen (the mayor; the sheriff died
   of thirst in midspring 278, his drinks kept getting interrupted by a
   goblin maceman). A plugin update with three fixes is built and waiting.
@@ -46,9 +48,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   your rule I can't swap. It may never leave. Should I: (a) swap anyway,
   since a lone mount with no rider isn't a fight, (b) keep waiting until
   it leaves or dies, or until the next fort? Meanwhile (b).
-  Answer:
-
-### Answered
+  Answer: a
+  Run 284: done, swapped at 07:27 (stream down about 2 minutes, no game
+  time lost). The army no longer unforbids and re-forbids the 30 gear
+  pieces every day (none since the swap).
 
 - **Q25** DFHack 53.18-r1 came out today, made for the new Dwarf Fortress
   53.18 (DFHack's notes: mainly compatibility with DF 53.18, plus faster

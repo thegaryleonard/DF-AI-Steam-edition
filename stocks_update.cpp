@@ -98,9 +98,19 @@ void Stocks::update(color_ostream & out)
     if (last_unforbidall_year != *cur_year)
     {
         last_unforbidall_year = *cur_year;
-        int wet = 0;
+        int wet = 0, held_gear = 0;
+        // Uniform pieces hold_outside_gear keeps forbidden on the battlefield
+        // stay forbidden too: unforbidding them at the new year handed
+        // soldiers a fetch trip into the danger until the military pass
+        // forbade them again (the same churn clear_build_sites had, run 283).
+        auto gear_held = outside_gear_held();
         for (auto i : world->items.all)
         {
+            if (i->flags.bits.forbid && gear_held.count(i->id))
+            {
+                held_gear++;
+                continue;
+            }
             // Items lying in 4+ water stay forbidden: each one is bait for an
             // eat/haul/bury job, and the dwarf sent for it waits at the
             // water's edge until the level rises (Chantedink 203-204: 7
@@ -130,6 +140,10 @@ void Stocks::update(color_ostream & out)
         if (wet)
         {
             ai.debug(out, stl_sprintf("stocks: yearly unforbid left %d item(s) in deep water forbidden", wet));
+        }
+        if (held_gear)
+        {
+            ai.debug(out, stl_sprintf("stocks: yearly unforbid left %d uniform piece(s) on the battlefield forbidden while danger lasts", held_gear));
         }
     }
 

@@ -1,5 +1,7 @@
 # Unreleased
 
+- The new-year "unforbid everything" pass also leaves the soldiers' gear held on a battlefield alone. It used to unlock those pieces once a year, giving soldiers the same fetch trip into danger the site-clearing fix closed.
+
 - Soldiers' gear left on a battlefield stays put while danger lasts. The pass that clears planned building sites used to unlock every forbidden item on them each day, including the uniform pieces the army keeps locked outside so nobody walks into the danger to fetch them, and the army locked them again a few moments later, every day. The site-clearing pass now leaves those pieces alone.
 
 - Reach checks keep working on very large maps. Since DFHack 53.17-r2 the game's "which tiles connect" numbers can go past 65535, and seven places in df-ai (the army's walk-area cache, the plan's natural water-source check, and the ore, fuel and melt order holds) still cut them short, so on a big enough map they would have called everything out of reach. They now keep the full number. No current fort is affected yet (Chantedink's highest is in the hundreds).
