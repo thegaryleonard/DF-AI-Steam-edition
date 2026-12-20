@@ -283,18 +283,33 @@ function step(s)
         end)
         local on = {}
         for i = 1, math.min(target, #cand) do on[cand[i].u.id] = true taken[cand[i].u.id] = true end
-        local count, moved = 0, 0
+        local count, moved, recheck = 0, 0, 0
         for _, u in ipairs(cits) do
             local should = on[u.id] == true
-            if u.status.labors[d.labor] ~= should then
+            local changed = u.status.labors[d.labor] ~= should
+            if changed then
                 u.status.labors[d.labor] = should
                 moved = moved + 1
             end
             if should then count = count + 1 end
+            -- A tool labor written straight into status.labors is not enough:
+            -- the game only fetches (or puts away) the pick, axe or bow when
+            -- the unit's equipment re-check flag is set, which is what its own
+            -- labor screen, DFHack manipulator and autolabor all do. Without
+            -- it Chantedink's 24 miners (all given MINE here, or handed back
+            -- by the holiday) held 0 picks for months beside 36 loose free
+            -- ones, and 30 dig jobs sat untaken (run 302). Re-check anyone
+            -- whose labor changed, or who has the labor but not the tool.
+            if d.skill and (changed or (should and not holds_tool(u, d.skill)))
+                    and not u.uniform.pickup_flags.update then
+                u.uniform.pickup_flags.update = true
+                recheck = recheck + 1
+            end
         end
         pcall(sync_detail, d.labor, on)
-        report[#report + 1] = ('%s %d (tools %s, wanted %d%s)'):format(d.name, count, d.skill and tostring(have_tools) or '-', want,
-            d.demand_max and (', %d dig jobs waiting'):format(s.digwait or 0) or '')
+        report[#report + 1] = ('%s %d (tools %s, wanted %d%s%s)'):format(d.name, count, d.skill and tostring(have_tools) or '-', want,
+            d.demand_max and (', %d dig jobs waiting'):format(s.digwait or 0) or '',
+            recheck > 0 and (', %d sent to fetch or put away a tool'):format(recheck) or '')
     end
     s.last = table.concat(report, '; ')
     save(s)

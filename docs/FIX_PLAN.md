@@ -7,7 +7,8 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-60. **Digging stopped: 30 dig jobs, 0 worked, 24 miners and none holds a
+60. **(MOVED to Waiting, run 302: cause found, the equipment re-check
+  flag.) Digging stopped: 30 dig jobs, 0 worked, 24 miners and none holds a
   pick, while two ghosts walk and no plain stone is in reach (run 301,
   system not doing its job; probe again after Harvest Fest 283).**
   Chantedink 283-299k..301k (r301m/p/w/d): dfai-build memorial hall
@@ -1025,6 +1026,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Miners never fetched picks: tool labors set from code without the
+  game's equipment re-check flag (run 302, system not doing its job; was
+  Open 60).** Chantedink 284-27.8k (r302a..g, after Harvest Fest): 24
+  miners with MINE on (dfai-toollabor + Miners detail), 0 holding a pick,
+  36 loose unforbidden picks all on plotinfo equipment.items_unassigned,
+  equipment.work_weapons held no pick (only a hunter's bow+quiver), 0
+  PickupEquipment jobs, 30 Dig jobs 0 worked. Cause: DF only (re)equips a
+  civilian tool when `unit.uniform.pickup_flags.update` is set (DF's labor
+  screen, DFHack manipulator and autolabor all set it); dfai-toollabor
+  wrote `status.labors` only, and the holiday's labor hand-back the same.
+  Fix Lua dfai-toollabor: set the flag for every unit whose tool labor
+  changed or who has MINE/CUTWOOD without the tool. DEPLOYED md5
+  26d24196. Live (r302h, ~50 s apart): picks held 0 -> 7 -> 10,
+  PickupEquipment 5, Dig jobs worked 0 -> 6 -> 7. Still to see: the
+  memorial hall build-101 (0 of 45 at run 301) gets dug, plain stone comes
+  in and the two ghosts (Nomal, Stakud) get slabs; and that miners keep
+  their picks after the next holiday (Spring Break, 284-~01-01).
 
 - **A human caravan left with no trade: bought goods lying on the depot
   counted as our trade goods (run 300, system not doing its job: the
