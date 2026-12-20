@@ -156,6 +156,11 @@ public:
     // (player's or df-ai's, not the indoor one); every tame animal goes
     // there and it grows in place over nearby grass when it is grazed down.
     df::building_civzonest *main_pasture();
+    // Owner: "i make one barracks too on purpose so the soldiers comingle".
+    // The main barracks is the Barracks zone most squads use (ties: the
+    // biggest); every squad is assigned to it with all four uses (sleep,
+    // train, individual and squad equipment) and to no other barracks.
+    df::building_civzonest *main_barracks();
     // Owner's value wall: constructed walls of a precious material (platinum
     // and the like) are added to every noble room, temple and guildhall zone
     // on their z-level (wall tiles can be shared by any number of zones;

@@ -2635,6 +2635,84 @@ static void no_squad_eq_storage(AI & ai, color_ostream & out)
     }
 }
 
+// Owner's barracks (Salvesneaked 105): ONE barracks zone, every squad
+// assigned with Sleep, Train, Individual and Squad equipment, so the
+// soldiers mingle. df-ai had spread the squads over six barracks of its own
+// and stripped Sleep and squad equipment from the owner's. Each pass: every
+// squad of the fort gets all four uses in the main barracks and loses its
+// other Barracks assignments (archery ranges are left alone).
+static void one_shared_barracks(AI & ai, color_ostream & out)
+{
+    auto mb = ai.plan.main_barracks();
+    if (!mb)
+        return;
+    df::squad_use_flags all;
+    all.whole = 0;
+    all.bits.sleep = 1;
+    all.bits.train = 1;
+    all.bits.indiv_eq = 1;
+    all.bits.squad_eq = 1;
+    auto fe = plotinfo->main.fortress_entity;
+    std::set<int32_t> live(fe ? fe->squads.begin() : std::vector<int32_t>::iterator(), fe ? fe->squads.end() : std::vector<int32_t>::iterator());
+    for (auto sqid : live)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        bool ok = false;
+        std::vector<int32_t> other;
+        for (auto r : sq->rooms)
+        {
+            if (!r)
+                continue;
+            if (r->building_id == mb->id)
+                ok = r->mode.whole == all.whole;
+            else if (auto z = virtual_cast<df::building_civzonest>(df::building::find(r->building_id)))
+                if (z->type == civzone_type::Barracks)
+                    other.push_back(z->id);
+        }
+        if (!ok)
+        {
+            Military::updateRoomAssignments(sq->id, mb->id, all);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d: sleeps, trains and keeps its gear in the shared barracks zone %d", sq->id, mb->id));
+        }
+        for (auto zid : other)
+        {
+            df::squad_use_flags none;
+            none.whole = 0;
+            Military::updateRoomAssignments(sq->id, zid, none);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d: off barracks zone %d (one shared barracks)", sq->id, zid));
+        }
+    }
+    // links to squads that no longer exist, and empty (no-use) links, on
+    // every barracks and archery range: they read as "N squads assigned"
+    for (auto b : world->buildings.other.ANY_ZONE)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || (z->type != civzone_type::Barracks && z->type != civzone_type::ArcheryRange))
+            continue;
+        for (size_t i = z->squad_room_info.size(); i-- > 0; )
+        {
+            auto info = z->squad_room_info[i];
+            if (!info)
+                continue;
+            bool gone = !live.count(info->squad_id);
+            if (!gone && info->mode.whole != 0)
+                continue;
+            ai.debug(out, stl_sprintf("[MILITARY] zone %d: dropped the %s link to squad %d", z->id, gone ? "disbanded" : "unused", info->squad_id));
+            if (auto sq = df::squad::find(info->squad_id))
+                for (size_t j = sq->rooms.size(); j-- > 0; )
+                    if (sq->rooms[j] && sq->rooms[j]->building_id == z->id)
+                    {
+                        delete sq->rooms[j];
+                        sq->rooms.erase(sq->rooms.begin() + j);
+                    }
+            delete info;
+            z->squad_room_info.erase(z->squad_room_info.begin() + i);
+        }
+    }
+}
+
 static void fit_barracks_sleep(AI & ai, color_ostream & out)
 {
     for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
@@ -3297,8 +3375,8 @@ void Population::update_military(color_ostream & out)
                 if (z && z->type == civzone_type::Barracks)
                     has = true;
             }
-            if (has)
-                continue;
+            if (has || ai.plan.main_barracks())
+                continue; // one_shared_barracks places it
             auto z = least_loaded_barracks();
             if (!z)
                 break;
@@ -3356,9 +3434,16 @@ void Population::update_military(color_ostream & out)
         return false;
     });
 
-    balance_shared_barracks(ai, out);
-    fit_barracks_sleep(ai, out);
-    no_squad_eq_storage(ai, out);
+    if (ai.plan.main_barracks())
+    {
+        one_shared_barracks(ai, out);
+    }
+    else
+    {
+        balance_shared_barracks(ai, out);
+        fit_barracks_sleep(ai, out);
+        no_squad_eq_storage(ai, out);
+    }
 
     // Check barracks construction status.
     ai.find_room(room_type::barracks, [](room *r) -> bool

@@ -5,6 +5,7 @@
 #include "modules/Maps.h"
 #include "df/tiletype.h"
 #include "df/building_extents_type.h"
+#include "df/building_squad_infost.h"
 #include "Core.h"
 #include "PluginManager.h"
 #include "LuaTools.h"
@@ -470,14 +471,16 @@ void Plan::assign_barrack_squad(color_ostream &, df::building *bld, int32_t squa
         return;
     }
 
+    if (zone->type == civzone_type::Barracks)
+        if (auto mb = main_barracks())
+            if (mb != zone)
+                return; // one barracks for everyone (owner): see one_shared_barracks
+
     df::squad_use_flags flags;
     flags.bits.sleep = 1;
     flags.bits.train = 1;
     flags.bits.indiv_eq = 1;
-    // no squad equipment storage: DF never stores it (bug 1445) and its
-    // StoreSquadEquipmentItem jobs sit workerless holding the squad's bolts
-    // (Population::no_squad_eq_storage)
-    flags.bits.squad_eq = 0;
+    flags.bits.squad_eq = 1; // owner's barracks: all four uses
     Military::updateRoomAssignments(squad_id, zone->id, flags);
 
     // A squad whose room is only an archery range never got a training
@@ -727,6 +730,31 @@ static int32_t zone_tiles(df::building_civzonest *z)
         if (z->room.extents[i])
             n++;
     return n;
+}
+
+df::building_civzonest *Plan::main_barracks()
+{
+    df::building_civzonest *best = nullptr;
+    size_t best_sq = 0;
+    int32_t best_area = 0;
+    for (auto b : world->buildings.other.ZONE_BARRACKS)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || z->type != civzone_type::Barracks || !z->spec_sub_flag.bits.active)
+            continue;
+        size_t sq = 0;
+        for (auto i : z->squad_room_info)
+            if (i && df::squad::find(i->squad_id))
+                sq++;
+        int32_t area = zone_tiles(z);
+        if (!best || sq > best_sq || (sq == best_sq && area > best_area))
+        {
+            best = z;
+            best_sq = sq;
+            best_area = area;
+        }
+    }
+    return best;
 }
 
 df::building_civzonest *Plan::main_pasture()
