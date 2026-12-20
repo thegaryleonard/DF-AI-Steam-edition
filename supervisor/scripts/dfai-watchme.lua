@@ -1,3 +1,4 @@
+local utils = require('utils')
 -- dfai-watchme: READ-ONLY recorder of a human playing a fort, so df-ai can learn from it.
 -- usage: dfai-watchme start | stop | status | mark <note...>
 -- Writes JSON lines to OUT_DIR/events.jsonl: UI focus changes (menus visited), worldgen params,
@@ -96,6 +97,10 @@ local function snap_designations()
     for _, blk in ipairs(df.global.world.map.map_blocks) do
         if blk.flags.designated then
             local z = blk.map_pos.z
+            local prio
+            for _, ev in ipairs(blk.block_events) do
+                if ev:getType() == df.block_square_event_type.designation_priority then prio = ev end
+            end
             for x = 0, 15 do for y = 0, 15 do
                 local d = blk.designation[x][y]
                 local kind
@@ -103,6 +108,25 @@ local function snap_designations()
                 elseif d.smooth == 1 then kind = 'Smooth'
                 elseif d.smooth == 2 then kind = 'Engrave' end
                 if kind then
+                    -- how the owner mines: priority (1-7, default 4), marker/blueprint mode, auto-mine veins,
+                    -- and what rock/ore the designation sits in
+                    local oc = blk.occupancy[x][y]
+                    local pr = prio and prio.priority[x][y] or 0
+                    if pr > 0 then kind = kind .. '/p' .. (pr // 1000) end
+                    if oc.dig_marked then kind = kind .. '/marked' end
+                    if oc.dig_auto then kind = kind .. '/autovein' end
+                    if d.dig ~= df.tile_dig_designation.No then
+                        local okm, mat = pcall(function()
+                            local tt = blk.tiletype[x][y]
+                            local m = df.tiletype.attrs[tt].material
+                            if m == df.tiletype_material.MINERAL then return 'vein'
+                            elseif m == df.tiletype_material.STONE then return 'stone'
+                            elseif m == df.tiletype_material.SOIL then return 'soil'
+                            elseif m == df.tiletype_material.CONSTRUCTION then return 'constr' end
+                            return ename(df.tiletype_material, m)
+                        end)
+                        if okm and mat then kind = kind .. '/' .. mat end
+                    end
                     local key = z .. ':' .. kind
                     local e = r[key]
                     local wx, wy = blk.map_pos.x + x, blk.map_pos.y + y
@@ -355,6 +379,18 @@ local function focus()
     return table.concat(f, ' ; ')
 end
 
+-- items being hauled to the trade depot (what the owner chooses to sell): one line per new job
+local function depot_jobs()
+    local r = {}
+    for _, j in utils.listpairs(df.global.world.jobs.list) do
+        if j.job_type == df.job_type.BringItemToDepot then
+            local it = j.items[0] and j.items[0].item
+            r[j.id] = it and u8(dfhack.items.getReadableDescription(it)) or '?'
+        end
+    end
+    return r
+end
+
 -- trade screen: log both sides' selected goods whenever the selection changes (side 0 = merchant, 1 = fort)
 local function trade_sel()
     local t = df.global.game.main_interface.trade
@@ -452,10 +488,32 @@ local function tick(gen)
             local ok2, r = pcall(trade_sel)
             if ok2 and r then
                 local key = json.encode(r)
-                if key ~= S.trade then S.trade = key emit('trade_sel', r) end
+                if key ~= S.trade then
+                    -- a selection that empties while both goods lists changed size = the deal went through
+                    local t = df.global.game.main_interface.trade
+                    local sizes = #t.good[0] .. '/' .. #t.good[1]
+                    if S.trade_r and #r.merchant == 0 and #r.fort == 0
+                        and (#S.trade_r.merchant > 0 or #S.trade_r.fort > 0) and S.trade_sizes ~= sizes then
+                        emit('trade_done', S.trade_r)
+                    end
+                    S.trade = key S.trade_r = r S.trade_sizes = sizes
+                    emit('trade_sel', r)
+                end
             elseif not ok2 then emit('error', {e = 'trade: ' .. tostring(r)}) end
         end
-        if not f:find('Trade', 1, true) and not f:find('MessageBox', 1, true) then S.trade = nil end
+        if not f:find('Trade', 1, true) and not f:find('MessageBox', 1, true) then
+            if S.trade_r and (#S.trade_r.merchant > 0 or #S.trade_r.fort > 0) then emit('trade_left', S.trade_r) end
+            S.trade = nil S.trade_r = nil S.trade_sizes = nil
+        end
+        if S.n and S.n % SNAP_EVERY == 0 then
+            local okd, dj = pcall(depot_jobs)
+            if okd then
+                if S.dj then
+                    for id, desc in pairs(dj) do if not S.dj[id] then emit('depot+', {job = id, item = desc}) end end
+                end
+                S.dj = dj
+            end
+        end
         S.n = (S.n or 0) + 1
         if S.n % SNAP_EVERY == 0 then snapshot() end
     end)
