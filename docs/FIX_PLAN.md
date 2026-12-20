@@ -1021,6 +1021,11 @@ probe that shows it, and what "fixed" looks like.
   caravan: Offered/Requested by getValue near the 2-3x target, an
   "Adding N extra items" line (or the new line with the weights), the
   trade still completes.
+  Run 293: SWAPPED 19:44-19:48 (laptop dll md5 dfea46e2 = dll-keep/r290,
+  Planning complete still 8, no new crashlog, clock running, ~3000 ticks
+  lost to the swap save). The 281-01-15 elven trade (old dll) did get
+  extras (207 items, 7274 offered for 3190): elves carry light goods, so
+  only heavy-paying caravans (dwarves/humans) show the fix. Waits for the next caravan.
 
 - **Food plots replant a crop the fort can't use (run 287, system
   conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
@@ -1061,23 +1066,6 @@ probe that shows it, and what "fixed" looks like.
   snapshots, but 24 of 68 adult civilians were building furniture for
   ~9 migrants' bedrooms and 9 filling barrels, then ~45 went dumping
   (the backlog above): re-probe once those waves settle.
-
-- **Yearly unforbid-all handed held battlefield gear back (run 284,
-  system conflict found while verifying run 283; C++ BUILT md5
-  dada8959 (rebuilt run 285 as 195e50eb), NOT SWAPPED: 6 h rule, swapped 07:27).** Stocks::update's
-  once-a-year pass (stocks_update.cpp, `last_unforbidall_year`) clears
-  `forbid` on every on-ground item except deep water / pit holds /
-  constructions, so at each new year it also unforbade the uniform
-  pieces hold_outside_gear keeps forbidden (258 held at Chantedink
-  278-10), the same fetch-into-danger window run 283 closed in
-  clear_build_sites. Fix: skip `outside_gear_held()` ids, log "stocks:
-  yearly unforbid left N uniform piece(s) on the battlefield
-  forbidden". Verify after the swap at 279-01-01: that line appears and
-  no "[MILITARY] danger: N ... forbidden" burst follows within ~300
-  ticks (unless danger has ended and the hold was released).
-  Run 289: SWAPPED 13:33, after 280-01-01 (that new year ran on the old
-  plugin: "left 704 item(s) in deep water", no held gear then). Check at
-  281-01-01.
 
 - **Dead dwarves' bedrooms were torn down and rebuilt: freebedroom
   deconstructed the bed, chest, cabinet and statue and dropped the zone
@@ -3675,6 +3663,29 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Yearly unforbid-all handed held battlefield gear back (run 284,
+  system conflict found while verifying run 283; C++ BUILT md5
+  dada8959 (rebuilt run 285 as 195e50eb), NOT SWAPPED: 6 h rule, swapped 07:27).** Stocks::update's
+  once-a-year pass (stocks_update.cpp, `last_unforbidall_year`) clears
+  `forbid` on every on-ground item except deep water / pit holds /
+  constructions, so at each new year it also unforbade the uniform
+  pieces hold_outside_gear keeps forbidden (258 held at Chantedink
+  278-10), the same fetch-into-danger window run 283 closed in
+  clear_build_sites. Fix: skip `outside_gear_held()` ids, log "stocks:
+  yearly unforbid left N uniform piece(s) on the battlefield
+  forbidden". Verify after the swap at 279-01-01: that line appears and
+  no "[MILITARY] danger: N ... forbidden" burst follows within ~300
+  ticks (unless danger has ended and the hold was released).
+  Run 289: SWAPPED 13:33, after 280-01-01 (that new year ran on the old
+  plugin: "left 704 item(s) in deep water", no held gear then). Check at
+  281-01-01.
+  Run 293: CLOSED (no regression; the skip path is unexercised). The
+  281-01-01 pass ran on the new plugin: "left 704 item(s) in deep water
+  forbidden", no battlefield line because nothing was held (no danger at
+  the new year), and no "[MILITARY] danger ... forbidden" burst after it.
+  The skip only matters when a new year falls inside a battle; reopen if
+  a forbid burst follows a new-year unforbid then.
 
 - **The garbage dump went dead after a chute drop: the shut hatch kept
   an unwalkable path index, so DF posted no dump job (run 291, from Open
