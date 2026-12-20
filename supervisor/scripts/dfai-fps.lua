@@ -37,8 +37,28 @@ local function save(c) json.encode_file(c, FILE) end
 F = rawget(_G, 'dfai_fps_state') or {fight = false, quiet_since = nil, why = nil}
 rawset(_G, 'dfai_fps_state', F)
 
+local function is_flier(u)
+    local cr = df.creature_raw.find(u.race)
+    local ca = cr and cr.caste[u.caste]
+    return ca and ca.flags.FLIER or false
+end
+
+-- Can a hostile in walk group g get at citizen c? A walker in another walk
+-- group can't (prisoners dropped into the pit pen: at Chantedink 282 the 27
+-- pitted goblins 3 levels under a pit-side room set battle speed and its
+-- announcement over and over while nothing fought (241 announcements in the
+-- newest 3 MB of gamelog; ralph run 296). Fliers and units on unwalkable
+-- tiles (group 0: swimming, in the air) always count, as in df-ai's own
+-- AI::shut_in_pocket.
+local function can_reach(g, fly, c)
+    if fly or g == 0 then return true end
+    local cg = dfhack.maps.getWalkableGroup(c.pos)
+    return cg == 0 or cg == g
+end
+
 -- a fight: an active invader we can see, or something hostile within 15
--- tiles (and 3 levels) of a citizen. Caged, chained and hidden ones don't count.
+-- tiles (and 3 levels) of a citizen that can walk to that citizen. Caged,
+-- chained and hidden ones don't count.
 local function fight_now()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return nil end
     local cits = dfhack.units.getCitizens(true)
@@ -49,8 +69,10 @@ local function fight_now()
                 local inv = dfhack.units.isInvader(u)
                 if inv and u.flags1.active_invader then return 'invaders: ' .. dfhack.df2utf(dfhack.units.getReadableName(u)) end
                 if inv or dfhack.units.isDanger(u) or dfhack.units.isGreatDanger(u) or dfhack.units.isAgitated(u) then
+                    local g, fly = dfhack.maps.getWalkableGroup(u.pos), is_flier(u)
                     for _, c in ipairs(cits) do
-                        if math.abs(c.pos.z - u.pos.z) <= 3 and math.abs(c.pos.x - u.pos.x) <= 15 and math.abs(c.pos.y - u.pos.y) <= 15 then
+                        if math.abs(c.pos.z - u.pos.z) <= 3 and math.abs(c.pos.x - u.pos.x) <= 15 and math.abs(c.pos.y - u.pos.y) <= 15
+                            and can_reach(g, fly, c) then
                             return dfhack.df2utf(dfhack.units.getReadableName(u)) .. ' near ' .. dfhack.df2utf(dfhack.units.getReadableName(c))
                         end
                     end

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Prisoners dropped into the pit no longer slow the game to "battle speed". The automatic speed control counted any hostile within 15 tiles of a dwarf as a fight, including the goblins sealed in the pit pen three levels under a room by the pit, so the game kept announcing "Battle speed" and capping the speed while nothing was fighting. A hostile now counts only if it can actually walk to that dwarf (fliers always count).
+
 - Goblins that get inside the fort are always fought. Before, the army only went after an attacker near the gate or near a dwarf, and dropped one that slipped deeper into the fort away from everyone ("still far off, holding at the muster point"); in a siege at Chantedink 53 goblins inside the fort were picked up and dropped like that for weeks while most of the dwarves who died were killed indoors.
 
 - In a siege at the gate, the army no longer gets called back from goblins that step just past its home line. An attacker that a squad was already fighting stays its target a few tiles further out than the line that started the fight, so goblins milling around that line don't turn every squad around again and again.

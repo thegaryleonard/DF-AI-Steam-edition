@@ -7,6 +7,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+59. **Other scripts may count pitted prisoners as nearby threats (run 296
+  follow-up of the dfai-fps fix).** dfai-room-tour (threat camera),
+  dfai-yardwatch and dfai-overlay-state test hostiles near citizens; check
+  each for a walk-group / reach filter like dfai-fps can_reach, with the
+  27 pitted goblins at z157 as the live test (probe r296w.lua pattern).
+
 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
   refuse" is off (run 292, system not doing its job; owner's call, RALPH
   Q27).** Chantedink 281-01: 1473 dump-marked loose items in the fort's
@@ -3705,6 +3711,19 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Battle speed held on by pitted prisoners (run 296, system not doing
+  its job; Lua, deployed and VERIFIED).** dfai-fps counted any hostile
+  within 15 tiles / 3 z of a citizen as a fight; the 27 pitted goblins at
+  the pit bottom (z157, walk group 193) matched peasants at 16,19,160
+  (group 247, canWalkBetween false): 241 "Battle speed" announcements in
+  the newest 3 MB of gamelog, fight=true with cap 20 at 282-29339. Fix:
+  the proximity test requires the hostile to reach the citizen (same walk
+  group, flier, or group 0). Deployed md5 aaa75e63 (match); 16 samples
+  282-35269..42684: fight false, cap 100, 0 new announcements, while the
+  old rule still matched 27 units. Note: actual FPS is 4-8 regardless, so
+  the cap was not what slowed the game. Same unguarded pattern may sit in
+  dfai-room-tour / dfai-yardwatch / dfai-overlay-state (not checked).
 
 - **Yearly unforbid-all handed held battlefield gear back (run 284,
   system conflict found while verifying run 283; C++ BUILT md5
