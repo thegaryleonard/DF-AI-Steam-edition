@@ -1,5 +1,7 @@
 # Unreleased
 
+- Goblins that get inside the fort are always fought. Before, the army only went after an attacker near the gate or near a dwarf, and dropped one that slipped deeper into the fort away from everyone ("still far off, holding at the muster point"); in a siege at Chantedink 53 goblins inside the fort were picked up and dropped like that for weeks while most of the dwarves who died were killed indoors.
+
 - In a siege at the gate, the army no longer gets called back from goblins that step just past its home line. An attacker that a squad was already fighting stays its target a few tiles further out than the line that started the fight, so goblins milling around that line don't turn every squad around again and again.
 
 - The garbage dump no longer goes dead after the refuse chute drops its load. The chute's trapdoor opens to drop the refuse and swings shut, but the game kept treating the shut trapdoor as a hole, so nobody carried refuse to it: at Chantedink nothing was dumped for about two game months, 1,774 items piled up, and furniture for new bedrooms couldn't be built because junk waiting for the dump lay on the spots. The pit watcher now asks the game to recheck its paths whenever the shut trapdoor reads as unreachable; dumping restarted within moments and the blocked furniture got built.

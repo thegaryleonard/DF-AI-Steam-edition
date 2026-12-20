@@ -142,14 +142,25 @@ static bool target_at_home(AI & ai, df::unit *u)
     return false;
 }
 
+static bool in_fort_dug(df::coord p);
+
 // charge: the muster rule (40% at the gate, or dwarves dying) only counts
 // when the squads clearly outnumber the invaders; otherwise only invaders
-// that come close are fought
+// that come close are fought. An invader inside the fort (fort-dug space)
+// is always close (owner: "fight only what gets in"): with only the gate
+// and citizen boxes, goblins that got deep into Chantedink (281-07-22 ..
+// 08-09, gate z175, fighting at z168-172) were ordered while a soldier was
+// within 10 tiles and cancelled "invader still far off: holding at the
+// muster point" once they slipped 20 tiles from every citizen: 1521 cancels
+// for 53 goblins, each re-ordered a day or two later, while 98 of the 137
+// dwarves killed in that siege died indoors (ralph run 295).
 static bool invader_close(AI & ai, df::unit *u, bool charge)
 {
     if (charge && (army_mustered(ai) || dwarves_dying()))
         return true;
     df::coord p = Units::getPosition(u);
+    if (in_fort_dug(p))
+        return true;
     if (ai.plan.entrance())
     {
         df::coord e = ai.plan.entrance()->pos();

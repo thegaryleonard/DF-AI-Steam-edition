@@ -1022,6 +1022,26 @@ probe that shows it, and what "fixed" looks like.
   fort" cancels only for targets that really walk off. NOTE: the owner
   session builds from test-build-wd4062 too; if it swaps first, this rides
   along (check the dll md5 / pdb for target_kept_home).
+  Run 295 (281-304k): the siege ran to 08-13 on the old dll and the fort
+  fell from 117 to 7 citizens: 137 own dwarves killed after 281-07
+  (122 in 07, 15 in 08; 98 INSIDE, 39 outside; 89 squad-linked, 48 not;
+  r295p.lua). Over 07-11..08-11: 6026 murder-ball orders vs 2551 "out
+  past the fort" cancels (the run-294 flip, all siege long, 972 on 08-08)
+  AND a second flip: 1521 "invader still far off: holding at the muster
+  point" cancels for 53 goblins from 07-22 (each O/C 4-5 times, a day or
+  two apart; e.g. "Blisterhate" killed a dwarf 07-22:0280, cancelled
+  07-22:1130). Those targets were at home (no out-past cancel) but not
+  close, which with b937a73d's tests can only be an indoor tile >25 tiles
+  / 6 z from the gate and >10 / 2 z from every citizen: goblins inside the
+  fort, dropped by the army. Fix 2 (military.cpp invader_close): an
+  invader in fort-dug space is always close. BUILT md5 d812f95d
+  (C:/dfbuild/dll-keep/r295 = both fixes; stage the two helper dlls from
+  the laptop before swapping), NOT SWAPPED: 6 h rule (owner session swap
+  20:47, window after 02:47). The one invader left above the pit is a
+  riderless? giant cave swallow at the map edge (95,0,190; rider not
+  checked; Q18/Q26 allowed swaps with a lone out-of-reach flier/mount). Probe after the swap, at
+  the next siege: "still far off" cancels for targets on indoor tiles = 0;
+  O/C flips per pair <= 1 for both reasons.
 
 - **Big trades got no extras: payment picked most-valuable-first was all
   heavy food barrels, filling the traders' carry allowance (run 290,
