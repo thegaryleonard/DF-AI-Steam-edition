@@ -7,26 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-57. **"Construct building: Item blocking site" is the top gamelog cancel
-  (run 288, system not doing its job?, cause not found).** Chantedink
-  279: 520 of these in the last 4 MB of gamelog (52838 lines), 313 in the
-  newest ~10000 lines, ~30 in the 1500 lines before Harvest Fest 279
-  started; cancellers are anyone (mayor 34, bookkeeper 22, messengers,
-  smiths), so likely furniture placement. Live at 279-298k: 28
-  ConstructBuilding jobs, 24 stone coffins (catacomb wings, z164/165) and
-  2 doors suspended "Managed by buildingplan" (waiting for stone), 1
-  archery target unsuspended; only 2 coffin sites (40,64 / 41,64,164) have
-  a loose item on them (rough smoky quartz, not forbidden). Report `pos`
-  of the cancel is the WORKER's tile, not the site (r288r: useless for
-  this). Watcher r288w (every 10 ticks: construct jobs that lose their
-  worker in the tick a blocking report appears) saw 0 cancels in ~1200
-  ticks: the game ran ~8 ticks/s, so it needs a game day or more. Next,
-  after the holiday: run that watcher ~3000+ ticks, name the buildings and
-  the blocking items (forbidden? held battlefield gear? a dump-marked
-  corpse? in a stockpile?), then find which of our systems should clear
-  them (df-ai clear_build_sites only covers df-ai's own planned sites;
-  ghost-watch slabs, dfai-catacomb coffins and dfai-build sites may not).
-
 56. **Siege 277-09: the surviving squads fight unarmed (run 279, fort harm,
   cause not found).** 70 own dead in 5 days (62 squad-linked, 32 on
   outside tiles, most at 20-29,30-39,169-175 = the entrance stair), 20
@@ -1003,6 +983,52 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **The garbage dump went dead after a chute drop: the shut hatch kept
+  an unwalkable path index, so DF posted no dump job (run 291, from Open
+  57, system not doing its job: dfai-pit; Lua DEPLOYED dfai-pit).**
+  Chantedink 280-275k: "Construct building: Item blocking site" 199 of
+  the newest ~4500 gamelog lines (512 in 39000), 9 of 56 ConstructBuilding
+  sites had a loose item on them (r291b): 5 of them dump-marked foreign
+  clothing (clear_build_sites dumps foreign gear), plus a bed, 2 rough
+  gems on coffin sites. 2106 dump-marked items on the ground (1774 in the
+  fort's walk group) and 0 DumpItem jobs in 4 samples; the dump zone is
+  df-ai's 1x1 on the pit's chute hatch 16481 (17,17,169), whose tile read
+  `walkable` 0 (other closed hatches 270) and `canWalkBetween` false;
+  last drop 280 t210794 (1032 items, 20 trips cut short), nothing on the
+  hatch since. Tests (r291v/y/k): unlock + trigger cycle -> still 0;
+  unlocked 300 ticks -> still 0; `world.reindex_pathfinding = true`
+  with the hatch LOCKED -> walkable within 20 ticks, then DumpItem jobs
+  0 -> 73-78 (37-49 worked), 108 items on the hatch in ~5000 ticks, and
+  blocked construction sites 9 -> 0 (construct jobs 56 -> 19: the
+  bedroom furniture for the migrants got built). A side test (dump zone on
+  the floor beside the hatch, r291dump, removed after ~3000 ticks) piled 39
+  items on that floor instead of the hatch; they are dump-marked and
+  should go to the hatch. Fix (dfai-pit.lua `refresh_walk`, every
+  running pass and the 150-tick step after each drop): when the shut hatch
+  reads walkable 0, ask DF for one path re-index (at most every 3000
+  ticks); status shows "path index refreshed Nx". Probe next run(s):
+  after the next drop, the status count rises and DumpItem jobs stay > 0
+  while dump-marked items wait; the 39 items at 18,17,169 gone; "Item
+  blocking site" per 1000 gamelog lines well below run 291's ~44.
+  Old item 57 text, for the record: (run 288, system not doing its job?, cause not found).** Chantedink
+    279: 520 of these in the last 4 MB of gamelog (52838 lines), 313 in the
+    newest ~10000 lines, ~30 in the 1500 lines before Harvest Fest 279
+    started; cancellers are anyone (mayor 34, bookkeeper 22, messengers,
+    smiths), so likely furniture placement. Live at 279-298k: 28
+    ConstructBuilding jobs, 24 stone coffins (catacomb wings, z164/165) and
+    2 doors suspended "Managed by buildingplan" (waiting for stone), 1
+    archery target unsuspended; only 2 coffin sites (40,64 / 41,64,164) have
+    a loose item on them (rough smoky quartz, not forbidden). Report `pos`
+    of the cancel is the WORKER's tile, not the site (r288r: useless for
+    this). Watcher r288w (every 10 ticks: construct jobs that lose their
+    worker in the tick a blocking report appears) saw 0 cancels in ~1200
+    ticks: the game ran ~8 ticks/s, so it needs a game day or more. Next,
+    after the holiday: run that watcher ~3000+ ticks, name the buildings and
+    the blocking items (forbidden? held battlefield gear? a dump-marked
+    corpse? in a stockpile?), then find which of our systems should clear
+    them (df-ai clear_build_sites only covers df-ai's own planned sites;
+    ghost-watch slabs, dfai-catacomb coffins and dfai-build sites may not).
+
 - **Big trades got no extras: payment picked most-valuable-first was all
   heavy food barrels, filling the traders' carry allowance (run 290,
   system not doing its job: owner's generous-trade rule; C++ BUILT md5
@@ -1057,6 +1083,12 @@ probe that shows it, and what "fixed" looks like.
   crop part works. Spring Break holiday on (7.6 days left), so
   ProcessPlants 0/4, MillPlants 0/8, PlantSeeds 0/35 are void: re-probe
   the workshop part after the holiday, then close (item 55 rides on it).
+  Run 291 (280-270k, at work): free pig tail seeds 2 -> 28, cave wheat
+  63, PlantSeeds no longer in the top 25 job types. ProcessPlants 0/4,
+  MillPlants 0/8, PROCESS_PLANT_TO_BAG 0/4 still unworked in two
+  snapshots, but 24 of 68 adult civilians were building furniture for
+  ~9 migrants' bedrooms and 9 filling barrels, then ~45 went dumping
+  (the backlog above): re-probe once those waves settle.
 
 - **Yearly unforbid-all handed held battlefield gear back (run 284,
   system conflict found while verifying run 283; C++ BUILT md5

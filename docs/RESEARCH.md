@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-19 (run 291) Wiki "Hatch cover" (v53.17): a garbage dump on the
+  floor NEXT to a hole with an unlinked hatch piles the items on the hatch
+  cover. https://dwarffortresswiki.org/index.php/Hatch_cover. Verified on
+  our fort: NO - a 1x1 dump zone beside Chantedink's closed, locked,
+  unlinked chute hatch got 39 items in ~3000 ticks, all on the floor tile,
+  none on the hatch. The real cause of the dead dump was a stale path index
+  (see FIX_PLAN Waiting, dfai-pit refresh_walk).
+
 - 2026-12-13 (run 175) One melt job melts one whole item: the wiki's
   return table lists "Ammo (full stack of 25)" as a single melt (0.3
   bars) and a single bolt as 1/25 of that.

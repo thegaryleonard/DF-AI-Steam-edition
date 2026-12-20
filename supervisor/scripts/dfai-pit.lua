@@ -123,6 +123,25 @@ local function chute_busy(sh)
         if u.pos.x == sh.r[1] and u.pos.y == sh.r[2] and u.pos.z >= sh.zb and u.pos.z < sh.zt and not dfhack.units.isDead(u) then return u end
     end
 end
+-- A drop opens the hatch (its tile stops being walkable) and it swings shut,
+-- but DF does not re-index pathing for the close: the shut hatch kept
+-- walkable 0, DF called the dump "Drop-off inaccessible" and posted NO dump
+-- job for ~55 game days (Chantedink 280: 1774 dump-marked items waiting,
+-- some of them on furniture sites: "Item blocking site"). One re-index (what
+-- DF does itself after any dig) made the locked hatch walkable again and the
+-- dump trips resumed at once. Ask for it when the shut hatch reads
+-- unwalkable, at most once every 10 passes.
+local function refresh_walk(s, sh)
+    local h = hatch_at(sh.r[1], sh.r[2], sh.zt)
+    if not h or not h.door_flags.closed then return end
+    local b = dfhack.maps.getTileBlock(sh.r[1], sh.r[2], sh.zt)
+    if not b or b.walkable[sh.r[1] % 16][sh.r[2] % 16] ~= 0 then return end
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    if s.reindex_at and now - s.reindex_at < 3000 and now >= s.reindex_at then return end
+    df.global.world.reindex_pathfinding = true
+    s.reindex_at = now
+    s.reindexed = (s.reindexed or 0) + 1
+end
 -- dump jobs a dwarf is carrying out right now (they all need the dump floor)
 local HATCH_HOLD = 40   -- passes of 300 ticks (~10 game days; the dump tile has no capacity limit)
 -- rotten refuse waiting on the hatch gives off miasma inside the fort: drop
@@ -676,6 +695,7 @@ local function step(s)
     end
     if s.phase == 'running' then
         if not hatch_at(sh.r[1], sh.r[2], sh.zt) then s.phase = 'hatch' return 'the chute hatch is gone: rebuilding' end
+        refresh_walk(s, sh)
         -- drop the load (state 0 opens a hatch; it swings shut by itself)
         -- ...but not while dwarves are on their way with more: an open hatch
         -- leaves the dump zone with no floor, and DF cancels EVERY dump job in
@@ -735,7 +755,8 @@ local function step(s)
                 if u.pos.x == t[1] and u.pos.y == t[2] and u.pos.z == zp and not dfhack.units.isDead(u) then alive = alive + 1 end
             end
         end
-        return ('running: %d in the pen alive, %d items crushed, %d dropped down the chute%s'):format(alive, s.crushed or 0, s.dropped or 0, note)
+        return ('running: %d in the pen alive, %d items crushed, %d dropped down the chute%s%s'):format(alive, s.crushed or 0, s.dropped or 0, note,
+            s.reindexed and (', path index refreshed %dx after the hatch shut'):format(s.reindexed) or '')
     end
     return tostring(s.phase)
 end
