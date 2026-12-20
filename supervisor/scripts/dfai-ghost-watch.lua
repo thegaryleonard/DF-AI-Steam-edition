@@ -318,6 +318,64 @@ local function set_slabs(ghost_hf, unburied)
     return set, left, ordered
 end
 
+-- Placed slabs (ConstructBuilding on a Slab) waiting to be set: while a
+-- GHOST's slab waits, only ghosts' slabs are do-now, so builders take them
+-- first. Chantedink 282 (767 dead, 14 citizens): 537 slab constructions, all
+-- do-now, 7 dwarves setting them in no order, and a murderous ghost's placed
+-- slab (job 73 of 537, unworked) waited while its ghost scared a dwarf to
+-- death. With no ghost slab waiting, every slab job is do-now again (as
+-- df-ai marks construction jobs). df-ai plugins older than run 297 re-mark
+-- every construction job do-now each pass; seen that, this step stands down
+-- (no tug of war) and says so in the status.
+local function ghost_slabs_first(ghost_hf)
+    local ghost_jobs, other_jobs = {}, {}
+    for _, b in ipairs(df.global.world.buildings.other.SLAB or {}) do
+        if b:getBuildStage() < b:getMaxBuildStage() then
+            for _, j in ipairs(b.jobs) do
+                if j.job_type == df.job_type.ConstructBuilding then
+                    local ghost = false
+                    for _, r in ipairs(j.items) do
+                        local it = r.item
+                        if it and it:getType() == df.item_type.SLAB and ghost_hf[it.topic] then ghost = true end
+                    end
+                    if ghost then ghost_jobs[#ghost_jobs + 1] = j else other_jobs[#other_jobs + 1] = j end
+                end
+            end
+        end
+    end
+    -- did df-ai put back do-now on the jobs cleared last time?
+    if G.cleared and not G.old_plugin then
+        local back, seen = 0, 0
+        local live = {}
+        for _, j in ipairs(other_jobs) do live[j.id] = j end
+        for id in pairs(G.cleared) do
+            local j = live[id]
+            if j then seen = seen + 1 if j.flags.do_now then back = back + 1 end end
+        end
+        if seen > 0 and back * 2 > seen then G.old_plugin = true end
+    end
+    G.cleared = nil
+    if G.old_plugin then
+        return ('; %d ghost slab%s placed (df-ai re-marks every slab job do-now: needs the run-297 plugin)'):format(#ghost_jobs, #ghost_jobs == 1 and '' or 's')
+    end
+    if #ghost_jobs > 0 then
+        G.cleared = {}
+        local cleared = 0
+        for _, j in ipairs(ghost_jobs) do j.flags.do_now = true end
+        for _, j in ipairs(other_jobs) do
+            if j.flags.do_now and not dfhack.job.getWorker(j) then
+                j.flags.do_now = false
+                G.cleared[j.id] = true
+                cleared = cleared + 1
+            end
+        end
+        return ('; %d ghost slab%s placed go first (%d other slab job%s wait)'):format(#ghost_jobs, #ghost_jobs == 1 and '' or 's', #other_jobs, #other_jobs == 1 and '' or 's')
+    end
+    for _, j in ipairs(other_jobs) do j.flags.do_now = true end
+    return ''
+end
+function ghost_slab_jobs_first(ghost_hf) return ghost_slabs_first(ghost_hf or {}) end
+
 local function step()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
     local I = index()
@@ -441,6 +499,8 @@ local function step()
     local setnote = okset and ((nset > 0 and ('; set %d slab%s in a memorial hall'):format(nset, nset > 1 and 's' or '') or '')
         .. (nleft > 0 and ('; %d engraved slab%s waiting for a spot'):format(nleft, nleft > 1 and 's' or '') or '') .. (sord or ''))
         or ('; slab setting error: ' .. tostring(nset))
+    local okg, gnote = pcall(ghost_slabs_first, ghost_hf)
+    setnote = setnote .. (okg and gnote or ('; ghost slab order error: ' .. tostring(gnote)))
     -- coffins that nobody can be buried in (no tomb zone)
     pcall(dfhack.run_command_silent, 'burial')
     local ghosts = 0

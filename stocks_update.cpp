@@ -5,6 +5,7 @@
 #include "modules/Buildings.h"
 #include "modules/Maps.h"
 #include "modules/Items.h"
+#include "modules/Job.h"
 #include "df/items_other_id.h"
 #include "df/item.h"
 
@@ -359,6 +360,14 @@ void Stocks::update(color_ostream & out)
 
             if (job->job_type == job_type::ConstructBuilding)
             {
+                // memorial slabs are left to the ghost watch, which marks
+                // only GHOSTS' slabs do-now while any wait: with every one
+                // do-now a murderous ghost's slab waited among 537 others
+                // (Chantedink 282, 767 dead, 14 citizens) and its ghost
+                // scared a dwarf to death
+                df::building *holder = Job::getHolder(job);
+                if (holder && holder->getType() == building_type::Slab)
+                    continue;
                 // otherwise dwarves sit in one place
                 job->flags.bits.do_now = true;
                 continue;

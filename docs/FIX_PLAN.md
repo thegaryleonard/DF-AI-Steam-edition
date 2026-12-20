@@ -1007,6 +1007,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Ghosts' placed slabs wait in a queue of 537 equal slab jobs (run 297,
+  system conflict: stocks_update.cpp marks EVERY ConstructBuilding do-now,
+  so ghost-watch's priority means nothing; C++ BUILT md5 85fae489
+  (C:/dfbuild/dll-keep/r297 = runs 294+295+297, supersedes r295), NOT
+  SWAPPED: 6 h rule, window after 02:47; Lua DEPLOYED dfai-ghost-watch md5
+  9756cbfc).** Chantedink 282-04-03: Udil Fencedglided scared to death by
+  the murderous ghost Ustuth Freshclasped (hf 4039), whose engraved slab
+  was already placed (slab bld 27012, job 73 of 537, unworked). 767 dead
+  without a slab set, 14 citizens, 7 of them setting slabs (~14 set per 25
+  real min). Fix: C++ leaves Slab construction jobs out of the blanket
+  do-now; ghost-watch `ghost_slabs_first` makes only ghosts' placed slabs
+  do-now while any wait (unworked others cleared), all of them again when
+  none wait, and stands down if the plugin re-marks them (old dll: seen
+  live, 8 -> 515 of 515 do-now within ~75 s; status says "needs the
+  run-297 plugin"). Ustuth's slab is still unset at 282-179k. Probe
+  after the swap: `dfai-ghost-watch status` shows "N ghost slabs placed go
+  first", r297k.lua do_now count = ghost slabs only, the ghosts' placed
+  slabs built within a game day or two, ghosts walking 5 -> fewer.
+
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
   system conflict: target_at_home's 15-tile box was both the take and the
@@ -1041,7 +1060,7 @@ probe that shows it, and what "fixed" looks like.
   / 6 z from the gate and >10 / 2 z from every citizen: goblins inside the
   fort, dropped by the army. Fix 2 (military.cpp invader_close): an
   invader in fort-dug space is always close. BUILT md5 d812f95d
-  (C:/dfbuild/dll-keep/r295 = both fixes; stage the two helper dlls from
+  (C:/dfbuild/dll-keep/r295 = both fixes; SUPERSEDED by dll-keep/r297 (run 297, adds the slab do-now fix): swap r297; stage the two helper dlls from
   the laptop before swapping), NOT SWAPPED: 6 h rule (owner session swap
   20:47, window after 02:47). The one invader left above the pit is a
   riderless? giant cave swallow at the map edge (95,0,190; rider not
