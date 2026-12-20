@@ -1,5 +1,6 @@
 # Unreleased
 
+- The "gather outdoor refuse" order also stays off while any garbage dump is under the open sky (or drops onto open ground): haulers would carry the dumped refuse back out of the pit and get hit by the next load.
 - The refuse yard also switches the game's "gather outdoor refuse" order on while nothing dangerous is about and off when invaders, a big monster or angry animals show up, so battlefield junk outside is cleared too (owner Q28).
 - Every fort gets one open-air stockpile for corpses and refuse near the gate (like the owner's own fort), so butcher scraps and bodies stop rotting indoors; `dfai-refuse-yard status`.
 

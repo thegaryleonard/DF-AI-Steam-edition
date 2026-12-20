@@ -1037,6 +1037,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Outdoor refuse order stays off while a garbage dump is open-air (run
+  308, system conflict found in our own code: run 307's dfai-refuse-yard
+  turns on standing_orders_gather_refuse_outside, which population.cpp
+  never sets because at Quakefocus haulers fetched dumped refuse back out
+  of an open-air pit and the next load killed 8; Lua DEPLOYED).** danger()
+  now first asks outdoor_dump(): any active Dump zone tile that is outside,
+  or whose refuse lands on an outside tile (walk down through EMPTY /
+  RAMP_TOP, or a Hatch on the zone tile, up to 40 z), keeps the order off
+  ("garbage dump N drops refuse under the open sky at x,y,z"); cached 1200
+  ticks. New `dumpcheck X Y Z` dry run. Furynet 103-120k: its one dump
+  (317, 1 tile at 2,52,168, constructed floor over an 11-level shaft to
+  z157, all inside) -> no block, order stays on; dumpcheck on a refuse-yard
+  tile (67,22,171, open air) -> "order would stay off". Verify: in a fort
+  with an outdoor dump (an owner fort df-ai takes over), status shows
+  "off (garbage dump ...)".
+
 - **Outdoor refuse order on only while safe (run 307, owner Q28 answer
   "a"; Lua DEPLOYED in dfai-refuse-yard).** New `order_tick` every 100
   ticks owns `standing_orders_gather_refuse_outside`: ON when `danger()`

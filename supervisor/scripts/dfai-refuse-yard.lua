@@ -25,7 +25,12 @@
 -- visible great danger under the open sky, nothing yardwatch counts as a
 -- threat over the yard) and OFF otherwise, so haulers never walk out to a
 -- body while its killers are still around. The pile check stays daily.
---   dfai-refuse-yard start | stop | status | now | dry
+-- It also stays OFF while any garbage dump lies under the open sky, or drops
+-- its refuse onto an open-air tile (a channel or chute whose landing is
+-- outside): with the order on, haulers fetch the dumped refuse back out of
+-- the pit and the next load thrown in falls on them (8 dead at Quakefocus,
+-- the reason population.cpp never set this order).
+--   dfai-refuse-yard start | stop | status | now | dry | dumpcheck X Y Z
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -102,8 +107,64 @@ function tick()
     save(s)
 end
 
+-- Where does refuse thrown on this dump tile come to rest? The tile itself
+-- if it has a floor, else the first floored tile below (open space, a hatch
+-- over a chute). Returns true when that tile or the dump tile is open-air.
+local OPEN = {[df.tiletype_shape.EMPTY] = true, [df.tiletype_shape.RAMP_TOP] = true}
+function dump_outside_at(x, y, z)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if not f then return false end
+    if f.outside then return true, x, y, z end
+    local zz = z
+    while zz > z - 40 do
+        local tt = dfhack.maps.getTileType(x, y, zz)
+        local open = tt and OPEN[df.tiletype.attrs[tt].shape]
+        if not open and zz == z then
+            -- a hatch chute (dfai-pit): the refuse drops when it opens
+            local hb = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+            open = hb and hb:getType() == df.building_type.Hatch
+        end
+        if not open then break end
+        zz = zz - 1
+        local g = dfhack.maps.getTileFlags(x, y, zz)
+        if not g then break end
+        if g.outside then return true, x, y, zz end
+    end
+    return false
+end
+
+-- first active Dump zone that is (or lands its refuse) under the open sky;
+-- cached for 1200 ticks (zones rarely change, the order check runs often)
+local dump_cache = {}
+function outdoor_dump()
+    local key = df.global.cur_year * 1000 + df.global.cur_year_tick // 1200
+    if dump_cache.key == key then return dump_cache.why end
+    local why
+    for _, b in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
+        if b.type == df.civzone_type.Dump and b.spec_sub_flag.active then
+            for x = b.x1, b.x2 do
+                for y = b.y1, b.y2 do
+                    if dfhack.buildings.containsTile(b, x, y) then
+                        local hit, lx, ly, lz = dump_outside_at(x, y, b.z)
+                        if hit then
+                            why = ('garbage dump %d drops refuse under the open sky at %d,%d,%d'):format(b.id, lx, ly, lz)
+                            break
+                        end
+                    end
+                end
+                if why then break end
+            end
+        end
+        if why then break end
+    end
+    dump_cache.key, dump_cache.why = key, why
+    return why
+end
+
 -- why outdoor refuse gathering must stay off right now (nil = safe)
 function danger()
+    local dw = outdoor_dump()
+    if dw then return dw end
     if df.global.plotinfo.alerts.civ_alert_idx > 0 then return 'civilian alert on' end
     for _, u in ipairs(df.global.world.units.active) do
         if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not u.flags1.caged and not u.flags1.chained
@@ -173,6 +234,11 @@ elseif cmd == 'dry' then
     if site then print(('would place %dx%d at %d,%d,%d'):format(wh[1], wh[2], site.x1, site.y1, site.z))
     else print('no site: ' .. tostring(wh)) end
     print('outdoor refuse: ' .. (danger() or 'safe, would be on'))
+elseif cmd == 'dumpcheck' then
+    -- dry run of the dump rule on any tile: dfai-refuse-yard dumpcheck X Y Z
+    local a = {...}
+    local hit, lx, ly, lz = dump_outside_at(tonumber(a[2]), tonumber(a[3]), tonumber(a[4]))
+    print(hit and ('open-air landing at %d,%d,%d: order would stay off'):format(lx, ly, lz) or 'indoor landing: no block')
 else
     print(status())
 end
