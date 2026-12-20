@@ -7,6 +7,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+64. **The same civilian is recruited into a squad every game day with no
+  dismiss line (run 309, system conflict, writer not found).** Furynet
+  df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
+  times (daily through 102-11..12, no "Creating new squad" or "disbanded"
+  then), Kikrost/Dishmab/Zutthan (Miners) 29-37 each; gamelog "X has become
+  a Recruit." then "X has become a Clothier/Peasant." on the next lines (~900
+  Recruit lines in the last 80000). Not dfai-tantrum-guard (0 benched in
+  its Furynet log), not a disband (none 102-10..12). Next: on the next
+  repeat, watch one such dwarf every 10 ticks (military.squad_id, squad
+  position occupant) to see who clears it; candidates: DF refusing the
+  add (Military::addToSquad on a position DF then drops), dfai-holiday's
+  squad_position code, the tool-crew rule (miners).
+  Also seen at 104-06 (not churn yet, just noted): "[STOCKS] containers
+  allowed on 1 stockpiles" every game day.
+
 63. (C++, next swap batch) **dump_rotten marks rotten refuse for a dump
   zone the fort may not have (run 306, system not doing its job).** Furynet
   101-04 (20 citizens): 0 Dump zones, 12 loose CORPSE outside all
@@ -1037,6 +1052,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Squads made and disbanded every game day (run 309, system conflict:
+  the draft vs merge_small_squads; C++ SWAPPED 15:22, md5 f01c2545).**
+  Furynet 100-104: 115 "Creating new squad", 111 "had only N soldier(s):
+  disbanded ... (12 places free)", in bursts (102-02 28/28, 103-09 28/27),
+  each pair one game day apart, the same captains made and unmade, and
+  every disband/create re-shuffled every squad's training rotation. Cause:
+  merge counted DF's 10 places per squad as room, the draft fills only up
+  to its own cap (6 below 24 soldiers, 8 below 32), so the freed soldiers
+  found no squad "with room" and a new squad was made. Fix: one shared
+  `draft_squad_size()`; merge counts room up to that cap. Live 104-122k:
+  squads of 7/6/6/4 (23 soldiers, cap 6), no squad <= 3 now, so nothing to
+  see yet. Verify: in the Furynet slice of df-ai.log after line
+  3956726, no "disbanded" followed by "Creating new squad" within 2 game
+  days (r309ai2.sh's counts per month), and squads <= 3 kept while the
+  others are at the cap.
+
 - **Outdoor refuse order stays off while a garbage dump is open-air (run
   308, system conflict found in our own code: run 307's dfai-refuse-yard
   turns on standing_orders_gather_refuse_outside, which population.cpp
@@ -1054,7 +1085,12 @@ probe that shows it, and what "fixed" looks like.
   "off (garbage dump ...)".
 
 - **Outdoor refuse order on only while safe (run 307, owner Q28 answer
-  "a"; Lua DEPLOYED in dfai-refuse-yard).** New `order_tick` every 100
+  "a"; Lua DEPLOYED in dfai-refuse-yard).** Run 309: the OFF switch worked
+  at the first real threat: brush titan 104-04-11..13 (civilian alert
+  04-11:0100 -> lifted 04-13:0700; killed a goat and Ustuth, a soldier
+  drafted 104-02-16; the titan was slain by Kumil); status went on -> off -> on (3 switches, back on
+  at 104-116044 = right after the lift). The off reason is not kept (only
+  the last state); 0 haulers died outside. One more quiet check, then Done. New `order_tick` every 100
   ticks owns `standing_orders_gather_refuse_outside`: ON when `danger()`
   is nil (civ_alert_idx <= 0; no visible, uncaged active_invader/marauder
   anywhere; no visible great danger on an outside tile; yardwatch

@@ -116,6 +116,26 @@ static std::string squad_label(df::squad *squad)
     return "squad " + std::to_string(squad->id);
 }
 
+// How many soldiers the draft puts in one squad before it opens a new one
+// (DF gives every squad 10 places; df-ai fills smaller squads in a small
+// army). The draft (find_good_squad) and merge_small_squads must use the SAME
+// cap: run 309 found merge counting DF's 10 places as room while the draft
+// counted only up to this cap, so every game day merge disbanded a 1-3
+// soldier squad "into squads with room" and the draft, seeing every squad
+// full, created a new one (Furynet 100-104: 115 squads created, 111
+// disbanded, the same captains made and unmade each day).
+static int32_t draft_squad_size(int32_t num_soldiers)
+{
+    int32_t squad_size = 10;
+    if (num_soldiers < 4 * 8)
+        squad_size = 8;
+    if (num_soldiers < 4 * 6)
+        squad_size = 6;
+    if (num_soldiers < 3 * 4)
+        squad_size = 4;
+    return squad_size;
+}
+
 // In DF 0.47 these exclusive callbacks drove the military screen with
 // simulated keypresses. In v50+ they edit squads directly through DFHack's
 // Military module and the underlying structures.
@@ -416,13 +436,7 @@ public:
             }
         }
 
-        int32_t squad_size = 10;
-        if (num_soldiers < 4 * 8)
-            squad_size = 8;
-        if (num_soldiers < 4 * 6)
-            squad_size = 6;
-        if (num_soldiers < 3 * 4)
-            squad_size = 4;
+        int32_t squad_size = draft_squad_size(num_soldiers);
 
         df::squad *selected_squad = find_good_squad(squad_size);
 
@@ -2868,12 +2882,19 @@ static void merge_small_squads(AI & ai, color_ostream & out)
         }
         if (fixed)
             continue;
+        // room the draft will really use: up to its squad-size cap, not
+        // DF's 10 places (draft_squad_size; else disband/recreate daily)
+        int32_t soldiers = 0;
+        for (auto oid : fe->squads)
+            if (auto o = df::squad::find(oid))
+                soldiers += members(o);
+        int32_t cap = draft_squad_size(soldiers);
         int32_t room_elsewhere = 0;
         for (auto oid : fe->squads)
         {
             auto o = df::squad::find(oid);
-            if (o && o != sq && o->assigned_army_controller_id == -1)
-                room_elsewhere += int32_t(o->positions.size()) - members(o);
+            if (o && o != sq && o->assigned_army_controller_id == -1 && o->entity_id == fe->id)
+                room_elsewhere += std::max(0, std::min(cap, int32_t(o->positions.size())) - members(o));
         }
         if (room_elsewhere < n)
             continue;
