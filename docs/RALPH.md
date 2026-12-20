@@ -523,6 +523,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
    didn't create), outdated FIX_PLAN entries.
 7. **Ship and log.** Commit (by file name, never globs), CHANGELOG line under
    `# Unreleased`, push to `test-build-wd4062`, confirm with `git ls-remote`.
+   If the main clone is checked out on another branch (an owner/watch
+   session's, with its uncommitted files), never switch it: work in a
+   `git worktree add <dir> test-build-wd4062` (copy `supervisor/remote_host.txt`
+   in before any deploy) and remove the worktree at the end.
    Append to `runs.md`: time, item, what changed, verified or waiting, lesson
    saved, cleanup done. Update FIX_PLAN. Anything you'd like the
    owner to decide goes in the Q&A section (not only in runs.md, which the
