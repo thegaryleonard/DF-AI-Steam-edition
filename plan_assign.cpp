@@ -813,9 +813,18 @@ void Plan::grow_main_pasture(color_ostream & out)
         return;
     int32_t tiles = zone_tiles(z);
     int32_t grass = zone_grass(z);
-    if (tiles >= 4000 || grass * 3 >= tiles)
+    // the herd's grazing need: a small pen chosen as the one pasture for
+    // every animal (stream fort: a 9x9 with 50 grass for 27 grazers) has to
+    // grow to fit the herd at once, not 20 tiles at a time as it starves
+    int32_t need = 0;
+    for (auto uid : z->assigned_units)
+        need += grass_need(df::unit::find(uid));
+    bool short_of_need = grass < need + need / 4;
+    if (tiles >= 4000 || (grass * 3 >= tiles && !short_of_need))
         return;
     int32_t want = std::max<int32_t>(20, tiles / 10);
+    if (short_of_need)
+        want = std::max<int32_t>(want, std::min<int32_t>(400, need + need / 4 - grass + 10));
 
     std::set<df::coord> in, add;
     for (int16_t dx = 0; dx < z->room.width; dx++)
@@ -823,7 +832,7 @@ void Plan::grow_main_pasture(color_ostream & out)
             if (z->room.extents[dx + z->room.width * dy])
                 in.insert(df::coord(z->room.x + dx, z->room.y + dy, z->z));
     std::vector<df::coord> frontier(in.begin(), in.end());
-    for (int ring = 0; ring < 12 && int32_t(add.size()) < want && !frontier.empty(); ring++)
+    for (int ring = 0; ring < 30 && int32_t(add.size()) < want && !frontier.empty(); ring++)
     {
         std::vector<df::coord> next;
         for (auto c : frontier)
@@ -847,7 +856,7 @@ void Plan::grow_main_pasture(color_ostream & out)
         if (warned != z->id)
         {
             warned = z->id;
-            ai.debug(out, stl_sprintf("[PASTURE] main pasture %d is grazed down (%d grass of %d tiles) and has no free grass next to it to grow into", z->id, grass, tiles));
+            ai.debug(out, stl_sprintf("[PASTURE] main pasture %d is grazed down or too small (%d grass of %d tiles, herd needs %d) and has no free grass next to it to grow into", z->id, grass, tiles, need));
         }
         return;
     }
@@ -872,7 +881,7 @@ void Plan::grow_main_pasture(color_ostream & out)
     z->x1 = x1; z->y1 = y1; z->x2 = x2; z->y2 = y2;
     z->centerx = (x1 + x2) / 2;
     z->centery = (y1 + y2) / 2;
-    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d grazed down (%d grass of %d tiles): grew by %d grass tiles to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, int(add.size()), tiles + int(add.size()), x1, y1, x2, y2, z->z));
+    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d short of grass (%d grass of %d tiles, herd needs %d): grew by %d grass tiles to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, need, int(add.size()), tiles + int(add.size()), x1, y1, x2, y2, z->z));
 }
 
 // keep_if_full: an animal already in an overgrazed or overcrowded pasture
