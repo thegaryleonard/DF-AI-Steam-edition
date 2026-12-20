@@ -21,6 +21,7 @@ Config::Config() :
     camera(true),
     manage_labors("game"),
     manage_nobles(true),
+    manage_squads(false),
     cancel_announce(0),
     allow_pause(true),
     direct_trade(true),
@@ -82,6 +83,10 @@ void Config::load(color_ostream & out)
             if (v.isMember("manage_nobles"))
             {
                 manage_nobles = v["manage_nobles"].asBool();
+            }
+            if (v.isMember("manage_squads"))
+            {
+                manage_squads = v["manage_squads"].asBool();
             }
             if (v.isMember("cancel_announce"))
             {
@@ -180,6 +185,7 @@ void Config::save(color_ostream & out)
     setComment(v["camera"], camera, "// true or false: should the AI automatically follow dwarves it thinks are interesting?");
     setComment(v["manage_labors"], manage_labors, "// \"game\" (default): the game's own labor system, with df-ai keeping the Miners, Woodcutters and Hunters work details staffed; \"autolabor\" for DFHack's autolabor; \"\" to leave labors alone.");
     setComment(v["manage_nobles"], manage_nobles, "// true or false: should the AI assign administrators in the fortress?");
+    setComment(v["manage_squads"], manage_squads, "// true or false: should the AI create squads and draft, merge or dismiss soldiers? false leaves squad membership to the player (the AI still arms, trains and commands the squads).");
     setComment(v["cancel_announce"], Json::Int(cancel_announce), "// how many job cancellation notices to show. 0: none, 1: some, 2: most, 3: all");
     setComment(v["allow_pause"], allow_pause, "// true or false: should df-ai allow the game to be paused?");
     setComment(v["direct_trade"], direct_trade, "// true or false: (experimental) should df-ai complete caravan trades itself? if false, goods are moved to the depot and you trade by hand.");

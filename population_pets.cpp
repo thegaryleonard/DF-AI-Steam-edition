@@ -232,7 +232,10 @@ static bool resting_animal(df::unit *u)
 void Population::update_pets(color_ostream & out)
 {
     ai.plan.update_indoor_pasture(out);
-    fill_indoor_pasture(ai, *this, out);
+    // one big pasture (owner): nobody is moved off to the indoor pen while
+    // a main pasture exists
+    if (!ai.plan.main_pasture())
+        fill_indoor_pasture(ai, *this, out);
     place_indoor_nest_boxes(ai, out);
 
     if (!ai.plan.pastures_ready(out))
@@ -302,10 +305,13 @@ void Population::update_pets(color_ostream & out)
 
         int32_t age = days_since(u->birth_year, u->birth_time);
 
+        // Owner: "slaughter only happens when autobutcher designates it".
+        // df-ai never marks an animal for slaughter itself any more (it did
+        // for trained wild animals, geldings, starving grazers with no pen,
+        // and "too many adults"); DFHack autobutcher, on its defaults, owns
+        // herd sizes.
         if (u->training_level > animal_training_level::SemiWild && u->training_level < animal_training_level::Domesticated)
         {
-            u->flags2.bits.slaughter = 1;
-            ai.debug(out, stl_sprintf("marked %dy%dm%dd old %s:%s for slaughter (trained wild animal)", age / 12 / 28, (age / 28) % 12, age % 28, race->creature_id.c_str(), cst->caste_id.c_str()));
             continue;
         }
 
@@ -319,15 +325,7 @@ void Population::update_pets(color_ostream & out)
                 u->relationship_ids[unit_relationship_type::PetOwner] == -1) // not owned
             {
                 // (herd sizes are DFHack autobutcher's job when handed off)
-                if (!config.dfhack_handoff && (std::find_if(u->body.wounds.begin(), u->body.wounds.end(), [](df::unit_wound *w) -> bool { return std::find_if(w->parts.begin(), w->parts.end(), [](df::unit_wound_layerst *p) -> bool { return p->flags2.bits.gelded; }) != w->parts.end(); }) != u->body.wounds.end() || cst->sex == pronoun_type::it))
-                {
-                    // animal can't reproduce, can't work, and will provide maximum butchering reward. kill it.
-                    u->flags2.bits.slaughter = true;
-                    ai.debug(out, stl_sprintf("marked %dy%dm%dd old %s:%s for slaughter (can't reproduce)", age / 12 / 28, (age / 28) % 12, age % 28, race->creature_id.c_str(), cst->caste_id.c_str()));
-                    continue;
-                }
-
-                forSlaughter[cst].insert(std::make_pair(age, u));
+                // (no slaughter of geldings or of "too many adults": autobutcher's job)
             }
 
             // grazers already placed: move them off an overgrazed or
@@ -383,9 +381,25 @@ void Population::update_pets(color_ostream & out)
                 }
                 else if (!keep)
                 {
-                    u->flags2.bits.slaughter = 1;
+                    // no slaughter (owner): the main pasture grows instead
                     culled++;
-                    ai.debug(out, stl_sprintf("[PASTURE] %s marked for slaughter: no pasture has grass for it", race->creature_id.c_str()));
+                }
+            }
+
+            // every animal, not only grazers, lives in the main pasture
+            // (owner put all 83 - cats, dogs, birds - in one pen). Not one
+            // that is resting (see above), caged, chained, or already in a
+            // zone of any kind.
+            if (!pet.at(u->id).bits.grazer && !u->flags1.bits.caged && !u->flags1.bits.chained && !resting_animal(u))
+            {
+                auto mp = ai.plan.main_pasture();
+                auto ref = Units::getGeneralRef(u, general_ref_type::BUILDING_CIVZONE_ASSIGNED);
+                auto inz = ref ? virtual_cast<df::building_civzonest>(ref->getBuilding()) : nullptr;
+                // unassigned, or in some other pen (df-ai's small ones)
+                if (mp && inz != mp && (!inz || inz->type == civzone_type::Pen))
+                {
+                    assign_unit_to_zone(u, mp);
+                    ai.debug(out, stl_sprintf("[PASTURE] %s %d put in the main pasture (zone %d)", race->creature_id.c_str(), u->id, mp->id));
                 }
             }
 
@@ -470,13 +484,7 @@ void Population::update_pets(color_ostream & out)
                 assign_unit_to_zone(u, bld);
                 // TODO monitor grass levels
             }
-            else if (u->relationship_ids[df::unit_relationship_type::PetOwner] == -1 && !cst->flags.is_set(caste_raw_flags::CAN_LEARN) &&
-                u->counters2.hunger_timer >= 50000) // only a starving one (see the grazer branch above)
-            {
-                // TODO slaughter best candidate, keep this one
-                u->flags2.bits.slaughter = 1;
-                ai.debug(out, stl_sprintf("marked %dy%dm%dd old %s:%s for slaughter (no pasture)", age / 12 / 28, (age / 28) % 12, age % 28, race->creature_id.c_str(), cst->caste_id.c_str()));
-            }
+            // (no pasture: no slaughter either; autobutcher decides)
         }
 
         if (cst->flags.is_set(caste_raw_flags::LAYS_EGGS))
@@ -493,10 +501,11 @@ void Population::update_pets(color_ostream & out)
         pet.erase(p.first);
     }
 
+    ai.plan.grow_main_pasture(out);
+
     for (auto & cst : forSlaughter)
     {
-        if (config.dfhack_handoff)
-            break; // DFHack autobutcher keeps the herds (4 females, 2 males per age group)
+        break; // DFHack autobutcher keeps the herds (owner: only autobutcher slaughters)
         // we have reproductively viable animals, but there are more than 3 of
         // this sex (full-grown). kill the oldest ones for meat/leather/bones.
 

@@ -2,6 +2,9 @@
 #include "plan.h"
 
 #include "modules/Buildings.h"
+#include "modules/Maps.h"
+#include "df/tiletype.h"
+#include "df/building_extents_type.h"
 #include "Core.h"
 #include "PluginManager.h"
 #include "LuaTools.h"
@@ -715,6 +718,135 @@ int32_t Plan::pasture_grass_need(df::unit *u)
     return grass_need(u);
 }
 
+static int32_t zone_tiles(df::building_civzonest *z)
+{
+    if (!z->room.extents)
+        return zone_area(z);
+    int32_t n = 0;
+    for (int32_t i = 0; i < z->room.width * z->room.height; i++)
+        if (z->room.extents[i])
+            n++;
+    return n;
+}
+
+df::building_civzonest *Plan::main_pasture()
+{
+    auto indoor = indoor_pasture_zone();
+    df::building_civzonest *best = nullptr;
+    int32_t best_n = 0;
+    for (auto b : world->buildings.other.ZONE_PEN)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || z == indoor || z->type != civzone_type::Pen || !z->spec_sub_flag.bits.active)
+            continue;
+        int32_t n = zone_tiles(z);
+        if (n > best_n)
+        {
+            best = z;
+            best_n = n;
+        }
+    }
+    return best;
+}
+
+static bool pasture_tile_ok(df::coord t)
+{
+    auto tt = Maps::getTileType(t);
+    if (!tt)
+        return false;
+    auto tm = ENUM_ATTR(tiletype, material, *tt);
+    auto ts = ENUM_ATTR(tiletype, shape, *tt);
+    if (tm != tiletype_material::GRASS_LIGHT && tm != tiletype_material::GRASS_DARK)
+        return false;
+    if (ts != tiletype_shape::FLOOR && ts != tiletype_shape::SHRUB && ts != tiletype_shape::SAPLING)
+        return false;
+    auto des = Maps::getTileDesignation(t);
+    if (!des || des->bits.hidden || des->bits.flow_size > 0)
+        return false;
+    // no real building on it, and no other zone (no overlap with farms,
+    // meeting areas or another pen)
+    if (auto b = Buildings::findAtTile(t))
+        if (b->getType() != building_type::Civzone)
+            return false;
+    std::vector<df::building_civzonest *> zs;
+    if (Buildings::findCivzonesAt(&zs, t) && !zs.empty())
+        return false;
+    return true;
+}
+
+// Grow the main pasture in place, one ring of neighbouring grass at a time,
+// when its own grass is grazed down below a third of its tiles. The zone's
+// tile mask (room.extents) is rebuilt over the new bounds, the same way the
+// game's own "paint into zone" does it.
+void Plan::grow_main_pasture(color_ostream & out)
+{
+    auto z = main_pasture();
+    if (!z || !z->room.extents)
+        return;
+    int32_t tiles = zone_tiles(z);
+    int32_t grass = zone_grass(z);
+    if (tiles >= 4000 || grass * 3 >= tiles)
+        return;
+    int32_t want = std::max<int32_t>(20, tiles / 10);
+
+    std::set<df::coord> in, add;
+    for (int16_t dx = 0; dx < z->room.width; dx++)
+        for (int16_t dy = 0; dy < z->room.height; dy++)
+            if (z->room.extents[dx + z->room.width * dy])
+                in.insert(df::coord(z->room.x + dx, z->room.y + dy, z->z));
+    std::vector<df::coord> frontier(in.begin(), in.end());
+    for (int ring = 0; ring < 12 && int32_t(add.size()) < want && !frontier.empty(); ring++)
+    {
+        std::vector<df::coord> next;
+        for (auto c : frontier)
+        {
+            for (auto d : { df::coord(1, 0, 0), df::coord(-1, 0, 0), df::coord(0, 1, 0), df::coord(0, -1, 0) })
+            {
+                df::coord n = c + d;
+                if (int32_t(add.size()) >= want)
+                    break;
+                if (in.count(n) || add.count(n) || !pasture_tile_ok(n))
+                    continue;
+                add.insert(n);
+                next.push_back(n);
+            }
+        }
+        frontier = next;
+    }
+    if (add.empty())
+    {
+        static int32_t warned = -1;
+        if (warned != z->id)
+        {
+            warned = z->id;
+            ai.debug(out, stl_sprintf("[PASTURE] main pasture %d is grazed down (%d grass of %d tiles) and has no free grass next to it to grow into", z->id, grass, tiles));
+        }
+        return;
+    }
+    int16_t x1 = z->x1, y1 = z->y1, x2 = z->x2, y2 = z->y2;
+    for (auto c : add)
+    {
+        x1 = std::min(x1, c.x); y1 = std::min(y1, c.y);
+        x2 = std::max(x2, c.x); y2 = std::max(y2, c.y);
+    }
+    int16_t w = x2 - x1 + 1, h = y2 - y1 + 1;
+    auto ext = new df::building_extents_type[w * h]();
+    for (auto c : in)
+        ext[(c.x - x1) + w * (c.y - y1)] = building_extents_type::Stockpile;
+    for (auto c : add)
+        ext[(c.x - x1) + w * (c.y - y1)] = building_extents_type::Stockpile;
+    delete[] z->room.extents;
+    z->room.extents = ext;
+    z->room.x = x1;
+    z->room.y = y1;
+    z->room.width = w;
+    z->room.height = h;
+    z->x1 = x1; z->y1 = y1; z->x2 = x2; z->y2 = y2;
+    z->centerx = (x1 + x2) / 2;
+    z->centery = (y1 + y2) / 2;
+    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d grazed down (%d grass of %d tiles): grew by %d grass tiles to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, int(add.size()), tiles + int(add.size()), x1, y1, x2, y2, z->z));
+}
+
 // keep_if_full: an animal already in an overgrazed or overcrowded pasture
 // stays there when no other has room (false: it is let go, and the caller
 // decides, e.g. to slaughter it)
@@ -723,6 +855,21 @@ df::building *Plan::getpasture(color_ostream & out, int32_t pet_id, bool keep_if
     df::unit *pet = df::unit::find(pet_id);
     if (!pet)
         return nullptr;
+
+    // one big pasture (owner): every animal goes to the main pasture, which
+    // grows instead of turning animals away
+    if (auto mp = main_pasture())
+    {
+        ai.find_room(room_type::pasture, [&](room *r_) -> bool
+        {
+            if (r_->dfbuilding() == mp)
+                r_->users.insert(pet_id);
+            else
+                r_->users.erase(pet_id);
+            return false;
+        });
+        return mp;
+    }
 
     int32_t own = grass_need(pet);
     room *was = nullptr;

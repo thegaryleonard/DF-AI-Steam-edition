@@ -151,6 +151,12 @@ public:
     void freesoldierbarrack(color_ostream & out, int32_t id);
 
     df::building *getpasture(color_ostream & out, int32_t pet_id, bool keep_if_full = true);
+    // Owner: "one big pasture that expands and gets every animal assigned
+    // routinely". The main pasture is the largest Pen zone on the map
+    // (player's or df-ai's, not the indoor one); every tame animal goes
+    // there and it grows in place over nearby grass when it is grazed down.
+    df::building_civzonest *main_pasture();
+    void grow_main_pasture(color_ostream & out);
     void freepasture(color_ostream & out, int32_t pet_id);
     bool pastures_ready(color_ostream & out);
     // grass a pen zone can still feed and what one animal needs, by the same
