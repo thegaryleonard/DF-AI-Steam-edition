@@ -43,6 +43,7 @@ static df::building_tradedepotst *find_ready_depot(AI & ai);
 static void release_orphan_trade_goods(color_ostream & out, AI & ai);
 static int32_t perceived_value(df::item *item, df::caravan_state *caravan);
 static bool any_refused_or_mandated(df::historical_entity *entity, df::item *item);
+static bool offered_depot_good(color_ostream & out, AI & ai, df::historical_entity *entity, df::building_item_role_type use_mode, df::item *item);
 
 void Population::update_trading(color_ostream & out)
 {
@@ -267,13 +268,19 @@ static size_t mark_goods_for_trade(color_ostream & out, AI & ai, df::building_tr
     int64_t budget = (import_value > 0 ? import_value : TRADE_MARK_VALUE_FALLBACK) * TRADE_MARK_VALUE_X;
     df::historical_entity *entity = caravan ? df::historical_entity::find(caravan->entity) : nullptr;
 
-    // our goods already lying on the depot count first
+    // Our goods already lying on the depot count first, but only those the
+    // barter would offer (the same test as PerformTradeExclusive's list).
+    // Goods BOUGHT in earlier trades stay on the depot until hauled off, and
+    // most are kinds df-ai won't sell (bars, weapons, chests, instruments):
+    // Chantedink 283-04 had 298 of them (83969) there, so the budget and the
+    // 300-item cap read as full, nothing was marked, and the barter found
+    // 0 dorfbux to offer a human caravan worth 14896: no trade at all.
     int64_t have = 0;
     size_t have_n = 0;
     for (auto bi : bld->contained_items)
     {
         df::item *item = bi->item;
-        if (!item || item->flags.bits.trader || bi->use_mode != df::building_item_role_type::TEMP)
+        if (!item || item->flags.bits.trader || !offered_depot_good(out, ai, entity, bi->use_mode, item))
             continue;
         have += perceived_value(item, caravan);
         have_n++;
@@ -698,6 +705,19 @@ static bool usable_depot_item(df::item *item)
     return !(flags.in_job || flags.removed || flags.garbage_collect || flags.artifact || flags.owned || flags.on_fire) && item->specific_refs.empty();
 }
 
+// One of our items on the depot that the barter would put on our side: the
+// single test for both the marker's "already there" count and the trade list.
+static bool offered_depot_good(color_ostream & out, AI & ai, df::historical_entity *entity, df::building_item_role_type use_mode, df::item *item)
+{
+    if (use_mode != df::building_item_role_type::TEMP || item->flags.bits.trader || !usable_depot_item(item))
+        return false;
+    if (item->getType() == item_type::BIN && !Items::getGeneralRef(item, general_ref_type::CONTAINS_ITEM))
+        return false;
+    if (contains_unit(item) || (entity && any_refused_or_mandated(entity, item)))
+        return false;
+    return ai.stocks.willing_to_trade_item(out, item);
+}
+
 class PerformTradeExclusive : public ExclusiveCallback
 {
 public:
@@ -796,11 +816,7 @@ void PerformTradeExclusive::Run(color_ostream & out)
         }
         else
         {
-            if (item->getType() == item_type::BIN && !Items::getGeneralRef(item, general_ref_type::CONTAINS_ITEM))
-            {
-                continue;
-            }
-            if (contains_unit(item) || any_refused_or_mandated(entity, item) || !ai.stocks.willing_to_trade_item(out, item))
+            if (!offered_depot_good(out, ai, entity, bi->use_mode, item))
             {
                 continue;
             }

@@ -1007,6 +1007,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **A human caravan left with no trade: bought goods lying on the depot
+  counted as our trade goods (run 300, system not doing its job: the
+  marker's "already there" count and the barter's offer list used
+  different filters; owner's trade-every-caravan rule; C++ BUILT md5
+  13190ec8 (C:/dfbuild/dll-keep/r300 = r298 + this), NOT SWAPPED: 6 h rule,
+  window after 09:06).** Chantedink 283-04-11 Wuspindur (HUMAN, import
+  14896): "Checked 27638 possible trade items (1977 willing), marked 0 ...
+  301 worth 83969 already there", then 04-19 "We have 0 dorfbux ... of items
+  we're willing to trade", every request "Cannot afford", "Nothing we want
+  and can afford"; the caravan left (state 3 at 283-175k). r300d/e: 298 of
+  our items on the depot (TEMP, not trader), ids 1299024..1849924 = goods
+  BOUGHT over years and never hauled off (44 bars, 43 chests, 38 weapons, 22
+  instruments, 19 tools, 16 ammo...; 3 store jobs on them), none of a kind
+  willing_to_trade_item sells, but mark_goods_for_trade counted every TEMP
+  non-trader item, so budget (4x import = 59584) and the 300-item cap read
+  as full. Fix (trade_manager.cpp offered_depot_good): one test for both
+  lists (TEMP, usable, non-empty bin, no unit, not refused, willing).
+  Replica r300f on today's depot: old have 298 / 80696 -> new 0 / 0. Probe
+  after the swap, next caravan: the "Checked ... marked N" line with N > 0
+  and "already there" counting only sellable goods, "We have N dorfbux"
+  > 0, a trade (and the run-290 extras item rides on it: this caravan was
+  the heavy-paying kind it waits for).
+
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
   system conflict: target_at_home's 15-tile box was both the take and the
@@ -1076,6 +1099,9 @@ probe that shows it, and what "fixed" looks like.
   lost to the swap save). The 281-01-15 elven trade (old dll) did get
   extras (207 items, 7274 offered for 3190): elves carry light goods, so
   only heavy-paying caravans (dwarves/humans) show the fix. Waits for the next caravan.
+  Run 300: the 283-04 human caravan (the right kind) got NO trade at all
+  (run 300 item: bought goods on the depot filled the marker's count), so
+  this still waits, now on the r300 swap too.
 
 - **Food plots replant a crop the fort can't use (run 287, system
   conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
