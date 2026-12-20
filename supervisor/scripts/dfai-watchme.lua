@@ -171,6 +171,30 @@ local function snap_details()
     return r
 end
 
+-- pens/pastures: which animals are assigned to each (counted by creature, plus total)
+local function snap_pens()
+    local r = {}
+    pcall(function()
+        for _, z in ipairs(df.global.world.buildings.other.ANY_ZONE) do
+            if z.type == df.civzone_type.Pen then
+                local by, n = {}, 0
+                for _, uid in ipairs(z.assigned_units) do
+                    local u = df.unit.find(uid)
+                    local c = u and df.creature_raw.find(u.race).creature_id or '?'
+                    by[c] = (by[c] or 0) + 1
+                    n = n + 1
+                end
+                local parts = {}
+                for c, k in pairs(by) do parts[#parts + 1] = c .. '=' .. k end
+                table.sort(parts)
+                r[z.id] = {n = n, animals = table.concat(parts, ','), x1 = z.x1, y1 = z.y1, x2 = z.x2, y2 = z.y2, z = z.z,
+                    w = z.x2 - z.x1 + 1, h = z.y2 - z.y1 + 1}
+            end
+        end
+    end)
+    return r
+end
+
 local function snap_squads()
     local r = {}
     pcall(function()
@@ -180,8 +204,33 @@ local function snap_squads()
             if sq then
                 local filled = 0
                 for _, p in ipairs(sq.positions) do if p.occupant ~= -1 then filled = filled + 1 end end
+                -- what each order IS (siege watch: kill targets, move points)
+                local od = {}
+                for _, o in ipairs(sq.orders) do
+                    local t = tostring(o._type):match('squad_order_(.-)st') or '?'
+                    if df.squad_order_kill_listst:is_instance(o) then
+                        local names = {}
+                        for _, uid in ipairs(o.units) do
+                            local u = df.unit.find(uid)
+                            if u then
+                                names[#names + 1] = ('%s#%d'):format(df.creature_raw.find(u.race).creature_id, uid)
+                            end
+                        end
+                        t = 'kill[' .. #o.units .. ']:' .. table.concat(names, ' ')
+                    elseif df.squad_order_movest:is_instance(o) then
+                        t = ('move:%d,%d,%d'):format(o.pos.x, o.pos.y, o.pos.z)
+                    end
+                    od[#od + 1] = t
+                end
+                local near = 0
+                for _, p in ipairs(sq.positions) do
+                    local hf = p.occupant ~= -1 and df.historical_figure.find(p.occupant)
+                    local u = hf and df.unit.find(hf.unit_id)
+                    if u and dfhack.units.isActive(u) and not dfhack.units.isDead(u) then near = near + 1 end
+                end
                 r[sid] = {name = u8(dfhack.translation.translateName(sq.name, true)), alias = u8(sq.alias),
-                    filled = filled, slots = #sq.positions, routine = sq.cur_routine_idx, orders = #sq.orders}
+                    filled = filled, slots = #sq.positions, routine = sq.cur_routine_idx, orders = #sq.orders,
+                    ord = table.concat(od, ' | '), on_map = near}
             end
         end
     end)
@@ -372,6 +421,9 @@ local function snapshot(first)
     local q = snap_squads()
     if S.q then diff_map('squad', S.q, q) end
     S.q = q
+    local pn = snap_pens()
+    if S.pn then diff_map('pen', S.pn, pn) end
+    S.pn = pn
     local so = snap_standing()
     if S.so then diff_map('standing', S.so, so, tostring) end
     S.so = so
