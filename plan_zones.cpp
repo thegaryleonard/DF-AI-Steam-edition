@@ -22,6 +22,12 @@
 #include "df/abstract_building_templest.h"
 #include "df/building_civzonest.h"
 #include "df/world.h"
+#include "df/construction.h"
+#include "df/material.h"
+#include "df/abstract_building.h"
+#include "df/plotinfost.h"
+#include "modules/Materials.h"
+#include "modules/Maps.h"
 #include "df/buildings_other_id.h"
 #include "df/tiletype.h"
 #include "df/building_stockpilest.h"
@@ -35,6 +41,121 @@
 
 REQUIRE_GLOBAL(world);
 REQUIRE_GLOBAL(cur_year_tick);
+REQUIRE_GLOBAL(cur_year);
+REQUIRE_GLOBAL(plotinfo);
+
+// A constructed wall tile of a material worth at least this much (platinum
+// 40, gold 30, aluminum 40; steel 10, silver 10 don't qualify). A placed
+// wall counts 9 x material value toward room value (DF wiki, Zone: Quality
+// and value), so one platinum tile is 360: 7 make a Grand room (2500), 28 a
+// Royal one or a temple complex / grand guildhall (10000).
+static const int32_t VALUE_WALL_MIN_MAT = 30;
+
+static bool is_value_wall(df::coord t)
+{
+    auto tt = Maps::getTileType(t);
+    if (!tt || ENUM_ATTR(tiletype, material, *tt) != tiletype_material::CONSTRUCTION ||
+        ENUM_ATTR(tiletype, shape, *tt) != tiletype_shape::WALL)
+        return false;
+    auto c = df::construction::find(t);
+    if (!c)
+        return false;
+    MaterialInfo mi(c->mat_type, c->mat_index);
+    return mi.isValid() && mi.material && mi.material->material_value >= VALUE_WALL_MIN_MAT;
+}
+
+// add tiles to a zone's tile mask (growing its bounds); returns how many
+// were new
+static int32_t zone_add_tiles(df::building_civzonest *z, const std::vector<df::coord> & tiles)
+{
+    if (!z->room.extents)
+        return 0;
+    auto inside = [z](df::coord t) -> bool
+    {
+        return t.x >= z->room.x && t.x < z->room.x + z->room.width && t.y >= z->room.y && t.y < z->room.y + z->room.height &&
+            z->room.extents[(t.x - z->room.x) + z->room.width * (t.y - z->room.y)];
+    };
+    std::vector<df::coord> add;
+    for (auto t : tiles)
+        if (t.z == z->z && !inside(t))
+            add.push_back(t);
+    if (add.empty())
+        return 0;
+    int16_t x1 = z->room.x, y1 = z->room.y, x2 = z->room.x + z->room.width - 1, y2 = z->room.y + z->room.height - 1;
+    for (auto t : add)
+    {
+        x1 = std::min(x1, t.x); y1 = std::min(y1, t.y);
+        x2 = std::max(x2, t.x); y2 = std::max(y2, t.y);
+    }
+    int16_t w = x2 - x1 + 1, h = y2 - y1 + 1;
+    auto ext = new df::building_extents_type[w * h]();
+    for (int16_t dx = 0; dx < z->room.width; dx++)
+        for (int16_t dy = 0; dy < z->room.height; dy++)
+            ext[(z->room.x + dx - x1) + w * (z->room.y + dy - y1)] = z->room.extents[dx + z->room.width * dy];
+    for (auto t : add)
+        ext[(t.x - x1) + w * (t.y - y1)] = building_extents_type::Stockpile;
+    delete[] z->room.extents;
+    z->room.extents = ext;
+    z->room.x = x1; z->room.y = y1; z->room.width = w; z->room.height = h;
+    z->x1 = std::min<int32_t>(z->x1, x1); z->y1 = std::min<int32_t>(z->y1, y1);
+    z->x2 = std::max<int32_t>(z->x2, x2); z->y2 = std::max<int32_t>(z->y2, y2);
+    return int32_t(add.size());
+}
+
+void Plan::attach_value_walls(color_ostream & out, const std::set<int32_t> & noble_units)
+{
+    static int32_t last_day = -1;
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_day)
+        return;
+    last_day = day;
+
+    auto site = df::world_site::find(plotinfo->site_id);
+    std::map<int32_t, std::vector<df::building_civzonest *>> by_z;
+    for (auto b : world->buildings.other.ANY_ZONE)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || !z->room.extents)
+            continue;
+        bool want = false;
+        if ((z->type == civzone_type::Bedroom || z->type == civzone_type::DiningHall || z->type == civzone_type::Office || z->type == civzone_type::Tomb) &&
+            z->assigned_unit_id != -1 && noble_units.count(z->assigned_unit_id))
+            want = true;
+        if (!want && z->location_id != -1 && site)
+        {
+            for (auto loc : site->buildings)
+            {
+                if (loc->id != z->location_id)
+                    continue;
+                auto t = loc->getType();
+                want = t == df::abstract_building_type::TEMPLE || t == df::abstract_building_type::GUILDHALL;
+                break;
+            }
+        }
+        if (want)
+            by_z[z->z].push_back(z);
+    }
+    int32_t xs = world->map.x_count, ys = world->map.y_count;
+    for (auto & lvl : by_z)
+    {
+        std::vector<df::coord> wall;
+        for (int16_t x = 0; x < xs; x++)
+            for (int16_t y = 0; y < ys; y++)
+            {
+                df::coord t(x, y, lvl.first);
+                if (is_value_wall(t))
+                    wall.push_back(t);
+            }
+        if (wall.empty())
+            continue;
+        for (auto z : lvl.second)
+        {
+            int32_t added = zone_add_tiles(z, wall);
+            if (added)
+                ai.debug(out, stl_sprintf("[VALUE] zone %d (%s) on z%d: added %d tiles of the precious wall (%d tiles there, about %d room value)", z->id, enum_item_key(z->type).c_str(), z->z, added, int(wall.size()), int(wall.size()) * 360));
+        }
+    }
+}
 
 df::building_civzonest *Plan::create_zone(color_ostream & out, df::civzone_type type, df::coord min, df::coord max, const std::function<bool(df::coord)> & include)
 {

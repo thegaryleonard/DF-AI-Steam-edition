@@ -156,6 +156,11 @@ public:
     // (player's or df-ai's, not the indoor one); every tame animal goes
     // there and it grows in place over nearby grass when it is grazed down.
     df::building_civzonest *main_pasture();
+    // Owner's value wall: constructed walls of a precious material (platinum
+    // and the like) are added to every noble room, temple and guildhall zone
+    // on their z-level (wall tiles can be shared by any number of zones;
+    // floor tiles can't). noble_units: units whose posts demand rooms.
+    void attach_value_walls(color_ostream & out, const std::set<int32_t> & noble_units);
     void grow_main_pasture(color_ostream & out);
     void freepasture(color_ostream & out, int32_t pet_id);
     bool pastures_ready(color_ostream & out);
