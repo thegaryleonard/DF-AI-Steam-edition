@@ -184,6 +184,25 @@ def new_world():
         time.sleep(2)
         shown = [l for l in dump().splitlines() if "size" in l.lower()]
         log(f"new fort: world size set to {want}: {out} {shown[:2]}")
+    # savagery (supervisor.json "world_savagery", default low; owner: new
+    # worlds with low savagery). Basic settings hold it in simple_savagery;
+    # the value that reads "low" on screen is found by trying, not assumed.
+    want_sav = str(CFG.get("world_savagery", "low")).lower()
+    if want_sav in ("low", "medium", "high"):
+        got, shown = None, []
+        for val in range(0, 5):
+            out = lua("local v=dfhack.gui.getViewscreenByType(df.viewscreen_new_regionst,0) "
+                      f"if v then v.simple_savagery={val} print('SAV '..v.simple_savagery) else print('NOSCREEN') end")
+            if "NOSCREEN" in (out or ""):
+                break
+            time.sleep(1.5)
+            shown = [l for l in dump().splitlines() if "savag" in l.lower()]
+            if shown and want_sav in shown[0].lower():
+                got = (val, shown[0].strip())
+                break
+        log(f"new fort: world savagery {want_sav}: {got if got else 'NOT SET (screen shows ' + str(shown[:1]) + ')'}")
+        if not got:
+            raise Failed(f"could not set world savagery to {want_sav} on the world generation screen")
     for t in ["Create world", "Create new world", "Generate world"]:
         if click(t, must=False):
             break
