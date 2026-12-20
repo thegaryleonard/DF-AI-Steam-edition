@@ -7,6 +7,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+61. (watch) **Squad-equipment store jobs are back with the owner's shared
+  barracks: 62 StoreSquadEquipmentItem jobs, all AMMO, 0 worked (run 304;
+  owner rule, not a bug yet).** one_shared_barracks (watch-lessons, owner
+  rule) gives every squad squad_eq in the main barracks 13282 (mode 15)
+  and skips no_squad_eq_storage. DF never works those jobs (wiki Barracks,
+  bug 1445; run 257 A/B), and a stack held by one can't be picked up.
+  Chantedink 284-263k..272k: 11-45 such jobs in six samples, 0 worked;
+  at 272k 62, all AMMO. Harm now: none seen, 10 of 10 soldiers with a
+  ranged weapon have bolts in the quiver (squads 35/38 hold 76/74
+  assigned stacks). Probe (r304s): quivers with bolts / ranged soldiers
+  and the job count. Reopen (ask the owner, Q&A) if quivers drop below
+  ~3/4 or the job count passes ~150: the lever is squad_eq off in the
+  shared barracks (no_squad_eq_storage) while Sleep/Train/Indiv stay.
+
+62. (low) **A plugin swap within 10 minutes of the last load counts as a
+  load crash (run 304, our supervisor).** 2026-12-20 the owner session
+  swapped at 08:26 and again at 08:36; the second stop came 9.5 min after
+  the 08:27 load, so restart() ran note_load_crash before its
+  planned-restart check: "load crash 1 on autosave 3", load_crashes.json
+  n=1. Harmless at load_crash_limit 2 (the swap's fresh save was loaded,
+  no time lost), but two quick swaps on one save would skip it for an
+  older one. Fix: test the planned-restart file before note_load_crash.
+  Not done this run: dfai_supervisor.py holds another session's
+  uncommitted launch_via_steam hunks (deployed on the laptop already).
+
 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
   refuse" is off (run 292, system not doing its job; owner's call, RALPH
   Q27).** Chantedink 281-01: 1473 dump-marked loose items in the fort's
@@ -88,6 +113,12 @@ probe that shows it, and what "fixed" looks like.
   prioritize defaults: do_now for food hauls). Pig tail cancels 0 since
   spring 284 (sweet pod 17, rock nuts 13). Re-sample over ~10 minutes
   before blaming the barrel hauls.
+  Run 304 (284-263k..272k, six samples ~75 s apart, at work): barrel
+  hauls 9-14 (was 44); MillPlants 0-3 of 8 worked, PROCESS_PLANT_TO_BAG
+  0-2 of 4, ProcessPlants 0-1 of 4: worked now and then, not never. Free
+  pig tail seeds 14-16 (2 in run 287), cave wheat 9. The hauling backlog
+  (StoreItemInStockpile 88-168, ~10 worked) is the bigger queue now.
+  Keep open; re-probe free seeds next season.
 
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
@@ -1008,34 +1039,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **A human caravan left with no trade: bought goods lying on the depot
-  counted as our trade goods (run 300, system not doing its job: the
-  marker's "already there" count and the barter's offer list used
-  different filters; owner's trade-every-caravan rule; C++ BUILT md5
-  13190ec8 (C:/dfbuild/dll-keep/r300 = r298 + this), NOT SWAPPED: 6 h rule,
-  window after 09:06).** Chantedink 283-04-11 Wuspindur (HUMAN, import
-  14896): "Checked 27638 possible trade items (1977 willing), marked 0 ...
-  301 worth 83969 already there", then 04-19 "We have 0 dorfbux ... of items
-  we're willing to trade", every request "Cannot afford", "Nothing we want
-  and can afford"; the caravan left (state 3 at 283-175k). r300d/e: 298 of
-  our items on the depot (TEMP, not trader), ids 1299024..1849924 = goods
-  BOUGHT over years and never hauled off (44 bars, 43 chests, 38 weapons, 22
-  instruments, 19 tools, 16 ammo...; 3 store jobs on them), none of a kind
-  willing_to_trade_item sells, but mark_goods_for_trade counted every TEMP
-  non-trader item, so budget (4x import = 59584) and the 300-item cap read
-  as full. Fix (trade_manager.cpp offered_depot_good): one test for both
-  lists (TEMP, usable, non-empty bin, no unit, not refused, willing).
-  Replica r300f on today's depot: old have 298 / 80696 -> new 0 / 0. Probe
-  after the swap, next caravan: the "Checked ... marked N" line with N > 0
-  and "already there" counting only sellable goods, "We have N dorfbux"
-  > 0, a trade (and the run-290 extras item rides on it: this caravan was
-  the heavy-paying kind it waits for).
-  Run 303: a FOURTH caravan lost the same way on the old dll (284-04-15
-  Wuspindur humans: "We have 0 dorfbux", "Nothing we want"). LIVE since
-  07:58: the owner session swapped a build of f355c0b (md5 c538ced9,
-  pdb holds offered_depot_good and target_kept_home), so this and the
-  run-290 extras item now wait only for the next caravan.
-
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
   system conflict: target_at_home's 15-tile box was both the take and the
@@ -1079,39 +1082,6 @@ probe that shows it, and what "fixed" looks like.
   O/C flips per pair <= 1 for both reasons.
   Run 299: SWAPPED 03:06 (r298 carries runs 294+295, md5 aa53b092);
   waits for the next siege.
-
-- **Big trades got no extras: payment picked most-valuable-first was all
-  heavy food barrels, filling the traders' carry allowance (run 290,
-  system not doing its job: owner's generous-trade rule; C++ BUILT md5
-  dfea46e2 (C:/dfbuild/dll-keep/r290), NOT SWAPPED: 6 h rule, window
-  after 19:33).** Chantedink 280-04-18 (Wuspindur caravan, df-ai.log):
-  "We have 23532 dorfbux" vs request 4902 (>= 4x, so the target was 3x =
-  14706), yet "Offered ... 5931" (1.21x) and no "Adding extra items"
-  line; the 33 stacks paid were 20 Prepared Food pots + 4 food barrels +
-  9 bone crafts. r290w: a food barrel/pot weighs 6000-8000 (value
-  110-320), an amulet 50 (10), a cut gem 20 (40), a book 100, a bar 600;
-  the carry cap is request weight x1.5 + 200, so the food alone was many
-  times the cap and every extra was skipped. Run 288's 279-07 trade
-  (~1.03x, no extras) is the same shape. The small 280-01-22 trade did
-  get extras (551 for 253). Fix (trade_manager.cpp): the paying part is
-  picked in the same light-first gift_score order as the extras; new log
-  "[trade] No extra items fit the traders' packs (our side weighs N of
-  the M they can take ...)" when none fit. Probe after the swap, next
-  caravan: Offered/Requested by getValue near the 2-3x target, an
-  "Adding N extra items" line (or the new line with the weights), the
-  trade still completes.
-  Run 293: SWAPPED 19:44-19:48 (laptop dll md5 dfea46e2 = dll-keep/r290,
-  Planning complete still 8, no new crashlog, clock running, ~3000 ticks
-  lost to the swap save). The 281-01-15 elven trade (old dll) did get
-  extras (207 items, 7274 offered for 3190): elves carry light goods, so
-  only heavy-paying caravans (dwarves/humans) show the fix. Waits for the next caravan.
-  Run 300: the 283-04 human caravan (the right kind) got NO trade at all
-  (run 300 item: bought goods on the depot filled the marker's count), so
-  this still waits, now on the r300 swap too.
-  Run 301: a THIRD caravan lost the same way (283-07-10 elves Ineth Iseth,
-  import 10449: "marked 0 ... 298 worth 80673 already there", then "We have
-  0 dorfbux"); 282-07-11 was the same too (322 already there). Swap r300 at
-  the 09:06 window.
 
 - **Food plots replant a crop the fort can't use (run 287, system
   conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
@@ -3749,6 +3719,76 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **A human caravan left with no trade: bought goods lying on the depot
+  counted as our trade goods (run 300, system not doing its job: the
+  marker's "already there" count and the barter's offer list used
+  different filters; owner's trade-every-caravan rule; C++ BUILT md5
+  13190ec8 (C:/dfbuild/dll-keep/r300 = r298 + this), NOT SWAPPED: 6 h rule,
+  window after 09:06).** Chantedink 283-04-11 Wuspindur (HUMAN, import
+  14896): "Checked 27638 possible trade items (1977 willing), marked 0 ...
+  301 worth 83969 already there", then 04-19 "We have 0 dorfbux ... of items
+  we're willing to trade", every request "Cannot afford", "Nothing we want
+  and can afford"; the caravan left (state 3 at 283-175k). r300d/e: 298 of
+  our items on the depot (TEMP, not trader), ids 1299024..1849924 = goods
+  BOUGHT over years and never hauled off (44 bars, 43 chests, 38 weapons, 22
+  instruments, 19 tools, 16 ammo...; 3 store jobs on them), none of a kind
+  willing_to_trade_item sells, but mark_goods_for_trade counted every TEMP
+  non-trader item, so budget (4x import = 59584) and the 300-item cap read
+  as full. Fix (trade_manager.cpp offered_depot_good): one test for both
+  lists (TEMP, usable, non-empty bin, no unit, not refused, willing).
+  Replica r300f on today's depot: old have 298 / 80696 -> new 0 / 0. Probe
+  after the swap, next caravan: the "Checked ... marked N" line with N > 0
+  and "already there" counting only sellable goods, "We have N dorfbux"
+  > 0, a trade (and the run-290 extras item rides on it: this caravan was
+  the heavy-paying kind it waits for).
+  Run 303: a FOURTH caravan lost the same way on the old dll (284-04-15
+  Wuspindur humans: "We have 0 dorfbux", "Nothing we want"). LIVE since
+  07:58: the owner session swapped a build of f355c0b (md5 c538ced9,
+  pdb holds offered_depot_good and target_kept_home), so this and the
+  run-290 extras item now wait only for the next caravan.
+  Run 304: VERIFIED. 284-07-15 our own civ's caravan (import 7686):
+  "marked 77 worth 30940 for the depot, 0 worth 0 already there" (was
+  "marked 0 ... 286-301 already there" for the last four caravans), then
+  07-25 "We have 30690 dorfbux" (was 0) and "Traded 1 stacks worth 2826
+  dorfbux for 10 stacks worth 1275".
+
+- **Big trades got no extras: payment picked most-valuable-first was all
+  heavy food barrels, filling the traders' carry allowance (run 290,
+  system not doing its job: owner's generous-trade rule; C++ BUILT md5
+  dfea46e2 (C:/dfbuild/dll-keep/r290), NOT SWAPPED: 6 h rule, window
+  after 19:33).** Chantedink 280-04-18 (Wuspindur caravan, df-ai.log):
+  "We have 23532 dorfbux" vs request 4902 (>= 4x, so the target was 3x =
+  14706), yet "Offered ... 5931" (1.21x) and no "Adding extra items"
+  line; the 33 stacks paid were 20 Prepared Food pots + 4 food barrels +
+  9 bone crafts. r290w: a food barrel/pot weighs 6000-8000 (value
+  110-320), an amulet 50 (10), a cut gem 20 (40), a book 100, a bar 600;
+  the carry cap is request weight x1.5 + 200, so the food alone was many
+  times the cap and every extra was skipped. Run 288's 279-07 trade
+  (~1.03x, no extras) is the same shape. The small 280-01-22 trade did
+  get extras (551 for 253). Fix (trade_manager.cpp): the paying part is
+  picked in the same light-first gift_score order as the extras; new log
+  "[trade] No extra items fit the traders' packs (our side weighs N of
+  the M they can take ...)" when none fit. Probe after the swap, next
+  caravan: Offered/Requested by getValue near the 2-3x target, an
+  "Adding N extra items" line (or the new line with the weights), the
+  trade still completes.
+  Run 293: SWAPPED 19:44-19:48 (laptop dll md5 dfea46e2 = dll-keep/r290,
+  Planning complete still 8, no new crashlog, clock running, ~3000 ticks
+  lost to the swap save). The 281-01-15 elven trade (old dll) did get
+  extras (207 items, 7274 offered for 3190): elves carry light goods, so
+  only heavy-paying caravans (dwarves/humans) show the fix. Waits for the next caravan.
+  Run 300: the 283-04 human caravan (the right kind) got NO trade at all
+  (run 300 item: bought goods on the depot filled the marker's count), so
+  this still waits, now on the r300 swap too.
+  Run 301: a THIRD caravan lost the same way (283-07-10 elves Ineth Iseth,
+  import 10449: "marked 0 ... 298 worth 80673 already there", then "We have
+  0 dorfbux"); 282-07-11 was the same too (322 already there). Swap r300 at
+  the 09:06 window.
+  Run 304: VERIFIED on the first heavy-paying caravan since the swap (our
+  own dwarven civ, 284-07-25): "Adding 1 extra items to our side of the
+  trade", Requested 1275 / Offered 2826 by trader value (2.2x, was 1.21x
+  and no extras at 280-04), trade completed.
 
 - **Miners never fetched picks: tool labors set from code without the
   game's equipment re-check flag (run 302, system not doing its job; was
