@@ -2,6 +2,15 @@
 #include "plan.h"
 
 #include "modules/Buildings.h"
+#include "modules/Maps.h"
+#include "df/tiletype.h"
+#include "df/building_extents_type.h"
+#include "df/building_squad_infost.h"
+#include "Core.h"
+#include "PluginManager.h"
+#include "LuaTools.h"
+#include <fstream>
+#include "df/entity_position.h"
 #include "modules/Units.h"
 
 #include "df/building_civzonest.h"
@@ -76,6 +85,37 @@ void Plan::del_citizen(color_ostream & out, int32_t uid)
 void Plan::getbedroom(color_ostream & out, int32_t id)
 {
     room *r = ai.find_room(room_type::bedroom, [id](room *r) -> bool { return r->owner == id; });
+    if (!r || r->status == room_status::plan)
+    {
+        // a fort df-ai took over: the dwarf already sleeps in a bedroom the
+        // player zoned (owner's fort: 86 bedrooms from his rooms.csv stamps).
+        // Don't dig and hand out a second one (76 "can't getbedroom" and 54
+        // new bedroom digs in the first game month of the takeover test).
+        if (df::unit *u = df::unit::find(id))
+        {
+            for (auto b : u->owned_buildings)
+            {
+                if (!b || b->type != civzone_type::Bedroom)
+                    continue;
+                bool ours = false;
+                for (auto pr : rooms_and_corridors)
+                {
+                    if (pr->zone_id == b->id)
+                    {
+                        ours = true;
+                        break;
+                    }
+                }
+                if (!ours)
+                {
+                    // a df-ai bedroom still only planned for them goes back
+                    if (r)
+                        set_owner(out, r, -1);
+                    return;
+                }
+            }
+        }
+    }
     if (!r)
         r = ai.find_room(room_type::bedroom, [](room *r) -> bool { return r->status != room_status::plan && r->owner == -1; });
     if (!r)
@@ -190,8 +230,110 @@ void Plan::getdiningroom(color_ostream & out, int32_t id)
     }
 }
 
-void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & id_list)
+// The player (or DFHack preserve-rooms) already housed this noble: they own an
+// office, dining hall or tomb zone that isn't one of df-ai's rooms. That is a
+// hand-built fort df-ai took over (owner's watch session: noble suites stamped
+// by hand and reserved per ROLE with preserve-rooms, so the suite passes to the
+// next holder). Leave those nobles alone instead of digging and assigning a
+// second suite that preserve-rooms and df-ai would then fight over.
+static bool noble_housed_by_player(const std::set<int32_t> & ai_zones, df::unit *u)
 {
+    for (auto b : u->owned_buildings)
+    {
+        if (!b || ai_zones.count(b->id))
+            continue;
+        switch (b->type)
+        {
+        case civzone_type::Office:
+        case civzone_type::DiningHall:
+        case civzone_type::Tomb:
+            return true;
+        default:
+            break;
+        }
+    }
+    return false;
+}
+
+// Hand a df-ai noble suite to DFHack preserve-rooms, reserved for the ROLE
+// (not the person), so a new mayor/baron inherits it like in the owner's fort.
+// Only when preserve-rooms is enabled; idempotent (skips zones already reserved).
+static void reserve_suite_for_role(color_ostream & out, AI & ai, room *base, const std::string & code)
+{
+    auto plugin = Core::getInstance().getPluginManager()->getPluginByName("preserve-rooms");
+    if (!plugin || !plugin->is_enabled() || code.empty())
+        return;
+    // Runs in DFHack's core Lua state and RETURNS whether the zone is
+    // reserved now (a stale global from an earlier call once read as success
+    // when nothing was reserved). preserve-rooms fills its role table on map
+    // load only if its module was loaded by then: fill it here if empty.
+    // A promotion chain with two posts held at once (sheriff and captain of
+    // the guard) is skipped: the reservation would give the sheriff's office
+    // to the captain and df-ai and preserve-rooms would fight over it; those
+    // keep df-ai's own per-person assignment.
+    static const char *chunk =
+        "local zone_id, code = ...\n"
+        "local pr = require('plugins.preserve-rooms')\n"
+        "if next(pr.code_lookup) == nil and dfhack.onStateChange['preserve-rooms'] then dfhack.onStateChange['preserve-rooms'](SC_MAP_LOADED) end\n"
+        "local b = df.building.find(zone_id)\n"
+        "local f = pr.preserve_rooms_getRoleAssignmentForZone\n"
+        "if not b or not f then return false end\n"
+        "if f(b) ~= '' then return true end\n"
+        "local g = pr.code_lookup[code:lower()]\n"
+        "if not g then return false end\n"
+        "local n = 0\n"
+        "for _, c in ipairs(g) do n = n + #dfhack.units.getUnitsByNobleRole(c) end\n"
+        "if n > 1 then return false end\n"
+        "pr.assignToRole(code, b)\n"
+        "return f(b) ~= ''\n";
+    for (auto r : ai.plan.all_rooms())
+    {
+        if (r->type != room_type::nobleroom || r->noblesuite != base->noblesuite || r->zone_id == -1)
+            continue;
+        bool ok = false;
+        {
+            auto L = DFHack::Core::getInstance().getLuaState();
+            Lua::StackUnwinder top(L);
+            if (luaL_loadbuffer(L, chunk, strlen(chunk), "dfai-preserve-rooms") == 0)
+            {
+                lua_pushinteger(L, r->zone_id);
+                lua_pushstring(L, code.c_str());
+                if (Lua::SafeCall(out, L, 2, 1, false))
+                    ok = lua_toboolean(L, -1);
+            }
+        }
+        if (ok && !r->role_reserved)
+            ai.debug(out, stl_sprintf("[nobles] reserved %s for role %s with preserve-rooms", AI::describe_room(r).c_str(), code.c_str()));
+        else if (!ok)
+        {
+            static std::set<int32_t> warned;
+            if (warned.insert(r->zone_id).second)
+                ai.debug(out, stl_sprintf("[nobles] %s stays df-ai's (preserve-rooms not used for role %s)", AI::describe_room(r).c_str(), code.c_str()));
+        }
+        r->role_reserved = ok;
+    }
+}
+
+void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & id_list_in)
+{
+    std::set<int32_t> ai_zones;
+    for (auto r : rooms_and_corridors)
+    {
+        if (r->zone_id != -1)
+            ai_zones.insert(r->zone_id);
+    }
+    std::set<int32_t> id_list;
+    for (auto id : id_list_in)
+    {
+        df::unit *u = df::unit::find(id);
+        if (u && noble_housed_by_player(ai_zones, u))
+        {
+            // drop any df-ai suite they hold too; the player's suite wins
+            continue;
+        }
+        id_list.insert(id);
+    }
+
     // XXX tomb may be populated...
     while (room *old = ai.find_room(room_type::nobleroom, [id_list](room *r) -> bool { return r->owner != -1 && !id_list.count(r->owner); }))
     {
@@ -209,9 +351,19 @@ void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & i
             continue;
         std::vector<Units::NoblePosition> entpos;
         Units::getNoblePositions(&entpos, noble);
-        room *base = ai.find_room(room_type::nobleroom, [it](room *r) -> bool { return r->owner == *it; });
+        // DF's own owner first: preserve-rooms may have handed a reserved
+        // suite to this noble when the role changed hands
+        int32_t uid = *it;
+        room *base = ai.find_room(room_type::nobleroom, [uid](room *r) -> bool {
+            auto z = virtual_cast<df::building_civzonest>(df::building::find(r->zone_id));
+            return z && z->assigned_unit_id == uid;
+        });
         if (!base)
-            base = ai.find_room(room_type::nobleroom, [](room *r) -> bool { return r->owner == -1; });
+            base = ai.find_room(room_type::nobleroom, [it](room *r) -> bool { return r->owner == *it; });
+        if (!base)
+            base = ai.find_room(room_type::nobleroom, [](room *r) -> bool { return r->owner == -1 && !r->role_reserved; });
+        if (!base)
+            continue;
         std::set<nobleroom_type::type> seen;
         while (room *r = ai.find_room(room_type::nobleroom, [base, seen](room *r_) -> bool { return r_->noblesuite == base->noblesuite && !seen.count(r_->nobleroom_type); }))
         {
@@ -232,6 +384,8 @@ void Plan::attribute_noblerooms(color_ostream & out, const std::set<int32_t> & i
             DIG_ROOM_IF(office, office);
 #undef DIG_ROOM_IF
         }
+        if (!entpos.empty() && entpos.front().position)
+            reserve_suite_for_role(out, ai, base, entpos.front().position->code);
     }
 }
 
@@ -317,14 +471,16 @@ void Plan::assign_barrack_squad(color_ostream &, df::building *bld, int32_t squa
         return;
     }
 
+    if (zone->type == civzone_type::Barracks)
+        if (auto mb = main_barracks())
+            if (mb != zone)
+                return; // one barracks for everyone (owner): see one_shared_barracks
+
     df::squad_use_flags flags;
     flags.bits.sleep = 1;
     flags.bits.train = 1;
     flags.bits.indiv_eq = 1;
-    // no squad equipment storage: DF never stores it (bug 1445) and its
-    // StoreSquadEquipmentItem jobs sit workerless holding the squad's bolts
-    // (Population::no_squad_eq_storage)
-    flags.bits.squad_eq = 0;
+    flags.bits.squad_eq = 1; // owner's barracks: all four uses
     Military::updateRoomAssignments(squad_id, zone->id, flags);
 
     // A squad whose room is only an archery range never got a training
@@ -565,6 +721,160 @@ int32_t Plan::pasture_grass_need(df::unit *u)
     return grass_need(u);
 }
 
+static int32_t zone_tiles(df::building_civzonest *z)
+{
+    if (!z->room.extents)
+        return zone_area(z);
+    int32_t n = 0;
+    for (int32_t i = 0; i < z->room.width * z->room.height; i++)
+        if (z->room.extents[i])
+            n++;
+    return n;
+}
+
+df::building_civzonest *Plan::main_barracks()
+{
+    df::building_civzonest *best = nullptr;
+    size_t best_sq = 0;
+    int32_t best_area = 0;
+    for (auto b : world->buildings.other.ZONE_BARRACKS)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || z->type != civzone_type::Barracks || !z->spec_sub_flag.bits.active)
+            continue;
+        size_t sq = 0;
+        for (auto i : z->squad_room_info)
+            if (i && df::squad::find(i->squad_id))
+                sq++;
+        int32_t area = zone_tiles(z);
+        if (!best || sq > best_sq || (sq == best_sq && area > best_area))
+        {
+            best = z;
+            best_sq = sq;
+            best_area = area;
+        }
+    }
+    return best;
+}
+
+df::building_civzonest *Plan::main_pasture()
+{
+    auto indoor = indoor_pasture_zone();
+    df::building_civzonest *best = nullptr;
+    int32_t best_n = 0;
+    for (auto b : world->buildings.other.ZONE_PEN)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || z == indoor || z->type != civzone_type::Pen || !z->spec_sub_flag.bits.active)
+            continue;
+        int32_t n = zone_tiles(z);
+        if (n > best_n)
+        {
+            best = z;
+            best_n = n;
+        }
+    }
+    return best;
+}
+
+static bool pasture_tile_ok(df::coord t)
+{
+    auto tt = Maps::getTileType(t);
+    if (!tt)
+        return false;
+    auto tm = ENUM_ATTR(tiletype, material, *tt);
+    auto ts = ENUM_ATTR(tiletype, shape, *tt);
+    if (tm != tiletype_material::GRASS_LIGHT && tm != tiletype_material::GRASS_DARK)
+        return false;
+    if (ts != tiletype_shape::FLOOR && ts != tiletype_shape::SHRUB && ts != tiletype_shape::SAPLING)
+        return false;
+    auto des = Maps::getTileDesignation(t);
+    if (!des || des->bits.hidden || des->bits.flow_size > 0)
+        return false;
+    // no real building on it, and no other zone (no overlap with farms,
+    // meeting areas or another pen)
+    if (auto b = Buildings::findAtTile(t))
+        if (b->getType() != building_type::Civzone)
+            return false;
+    std::vector<df::building_civzonest *> zs;
+    if (Buildings::findCivzonesAt(&zs, t) && !zs.empty())
+        return false;
+    return true;
+}
+
+// Grow the main pasture in place, one ring of neighbouring grass at a time,
+// when its own grass is grazed down below a third of its tiles. The zone's
+// tile mask (room.extents) is rebuilt over the new bounds, the same way the
+// game's own "paint into zone" does it.
+void Plan::grow_main_pasture(color_ostream & out)
+{
+    auto z = main_pasture();
+    if (!z || !z->room.extents)
+        return;
+    int32_t tiles = zone_tiles(z);
+    int32_t grass = zone_grass(z);
+    if (tiles >= 4000 || grass * 3 >= tiles)
+        return;
+    int32_t want = std::max<int32_t>(20, tiles / 10);
+
+    std::set<df::coord> in, add;
+    for (int16_t dx = 0; dx < z->room.width; dx++)
+        for (int16_t dy = 0; dy < z->room.height; dy++)
+            if (z->room.extents[dx + z->room.width * dy])
+                in.insert(df::coord(z->room.x + dx, z->room.y + dy, z->z));
+    std::vector<df::coord> frontier(in.begin(), in.end());
+    for (int ring = 0; ring < 12 && int32_t(add.size()) < want && !frontier.empty(); ring++)
+    {
+        std::vector<df::coord> next;
+        for (auto c : frontier)
+        {
+            for (auto d : { df::coord(1, 0, 0), df::coord(-1, 0, 0), df::coord(0, 1, 0), df::coord(0, -1, 0) })
+            {
+                df::coord n = c + d;
+                if (int32_t(add.size()) >= want)
+                    break;
+                if (in.count(n) || add.count(n) || !pasture_tile_ok(n))
+                    continue;
+                add.insert(n);
+                next.push_back(n);
+            }
+        }
+        frontier = next;
+    }
+    if (add.empty())
+    {
+        static int32_t warned = -1;
+        if (warned != z->id)
+        {
+            warned = z->id;
+            ai.debug(out, stl_sprintf("[PASTURE] main pasture %d is grazed down (%d grass of %d tiles) and has no free grass next to it to grow into", z->id, grass, tiles));
+        }
+        return;
+    }
+    int16_t x1 = z->x1, y1 = z->y1, x2 = z->x2, y2 = z->y2;
+    for (auto c : add)
+    {
+        x1 = std::min(x1, c.x); y1 = std::min(y1, c.y);
+        x2 = std::max(x2, c.x); y2 = std::max(y2, c.y);
+    }
+    int16_t w = x2 - x1 + 1, h = y2 - y1 + 1;
+    auto ext = new df::building_extents_type[w * h]();
+    for (auto c : in)
+        ext[(c.x - x1) + w * (c.y - y1)] = building_extents_type::Stockpile;
+    for (auto c : add)
+        ext[(c.x - x1) + w * (c.y - y1)] = building_extents_type::Stockpile;
+    delete[] z->room.extents;
+    z->room.extents = ext;
+    z->room.x = x1;
+    z->room.y = y1;
+    z->room.width = w;
+    z->room.height = h;
+    z->x1 = x1; z->y1 = y1; z->x2 = x2; z->y2 = y2;
+    z->centerx = (x1 + x2) / 2;
+    z->centery = (y1 + y2) / 2;
+    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d grazed down (%d grass of %d tiles): grew by %d grass tiles to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, int(add.size()), tiles + int(add.size()), x1, y1, x2, y2, z->z));
+}
+
 // keep_if_full: an animal already in an overgrazed or overcrowded pasture
 // stays there when no other has room (false: it is let go, and the caller
 // decides, e.g. to slaughter it)
@@ -573,6 +883,21 @@ df::building *Plan::getpasture(color_ostream & out, int32_t pet_id, bool keep_if
     df::unit *pet = df::unit::find(pet_id);
     if (!pet)
         return nullptr;
+
+    // one big pasture (owner): every animal goes to the main pasture, which
+    // grows instead of turning animals away
+    if (auto mp = main_pasture())
+    {
+        ai.find_room(room_type::pasture, [&](room *r_) -> bool
+        {
+            if (r_->dfbuilding() == mp)
+                r_->users.insert(pet_id);
+            else
+                r_->users.erase(pet_id);
+            return false;
+        });
+        return mp;
+    }
 
     int32_t own = grass_need(pet);
     room *was = nullptr;

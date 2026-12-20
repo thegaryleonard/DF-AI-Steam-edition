@@ -205,6 +205,7 @@ struct room
     int32_t squad_id;
     int32_t level;
     int32_t noblesuite;
+    bool role_reserved; // noble suite handed to DFHack preserve-rooms for its role
     int32_t queue;
     room *workshop;
     std::set<int32_t> users;

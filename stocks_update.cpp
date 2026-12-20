@@ -691,6 +691,8 @@ void Stocks::update_slabs(color_ostream & out)
 
 int32_t dfai_unfilled_armor(stock_item::item what);
 int32_t dfai_unfilled_supply(stock_item::item what);
+int32_t dfai_unfilled_ranged();
+int32_t dfai_hospital_short(int kind);
 
 // Citizens now, plus the growth of the last three game months: migrant
 // waves come in runs (Divedfountain: 15 waves, 7 -> 77 citizens in about a
@@ -736,6 +738,15 @@ int32_t Stocks::num_needed(stock_item::item key)
         // soldiers DF has no quiver/backpack/flask for; 10 per round, as
         // assigned items stop counting free (is_free_unassigned)
         amount = std::max(amount, std::min(dfai_unfilled_supply(key), 10));
+        break;
+    case stock_item::plaster_powder: case stock_item::gypsum:
+        // what the hospitals still ask for, a few bags at a time
+        amount = std::max(amount, std::min(dfai_hospital_short(1), 5));
+        break;
+    case stock_item::weapon_ranged:
+        // crossbowmen with no crossbow: the owner's crossbow squad fought
+        // goblin snatchers with their fists
+        amount = std::max(amount, std::min(dfai_unfilled_ranged(), 20));
         break;
     default:
         break;

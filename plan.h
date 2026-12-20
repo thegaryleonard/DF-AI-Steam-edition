@@ -151,6 +151,27 @@ public:
     void freesoldierbarrack(color_ostream & out, int32_t id);
 
     df::building *getpasture(color_ostream & out, int32_t pet_id, bool keep_if_full = true);
+    // Owner: "one big pasture that expands and gets every animal assigned
+    // routinely". The main pasture is the largest Pen zone on the map
+    // (player's or df-ai's, not the indoor one); every tame animal goes
+    // there and it grows in place over nearby grass when it is grazed down.
+    df::building_civzonest *main_pasture();
+    // Owner: "i make one barracks too on purpose so the soldiers comingle".
+    // The main barracks is the Barracks zone most squads use (ties: the
+    // biggest); every squad is assigned to it with all four uses (sleep,
+    // train, individual and squad equipment) and to no other barracks.
+    df::building_civzonest *main_barracks();
+    // Owner's value wall: constructed walls of a precious material (platinum
+    // and the like) are added to every noble room, temple and guildhall zone
+    // on their z-level (wall tiles can be shared by any number of zones;
+    // floor tiles can't). noble_units: units whose posts demand rooms.
+    void attach_value_walls(color_ostream & out, const std::set<int32_t> & noble_units);
+    // build the value wall on the level with the most noble rooms, temples
+    // and guildhalls, out of precious bars/blocks the fort has spare: a
+    // block 2 tiles thick with a ring of open floor round it (every tile
+    // reachable, no path cut). dry: only report the spot.
+    bool build_value_wall(color_ostream & out, std::ostream & why, const std::set<int32_t> & noble_units, bool dry);
+    void grow_main_pasture(color_ostream & out);
     void freepasture(color_ostream & out, int32_t pet_id);
     bool pastures_ready(color_ostream & out);
     // grass a pen zone can still feed and what one animal needs, by the same

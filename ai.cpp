@@ -118,6 +118,12 @@ command_result AI::startup(color_ostream & out)
             Core::getInstance().runCommand(out, std::string("disable ") + t);
         debug(out, "handed to DFHack: unsuspending (suspendmanager), tree felling (autochop), livestock culling (autobutcher), clothing (tailor), ghosts' slabs (autoslab)");
     }
+    // Owner: "slaughter only happens when autobutcher designates it ... just
+    // let autobutcher drive". df-ai has no culling of its own any more, so
+    // autobutcher is on (with autowatch, its default targets) whatever the
+    // handoff setting.
+    Core::getInstance().runCommand(out, "enable autobutcher");
+    Core::getInstance().runCommand(out, "autobutcher autowatch");
     if (res == CR_OK)
         res = pop.startup(out);
     if (res == CR_OK)

@@ -247,6 +247,8 @@ void Plan::save(std::ostream & out)
         r["squad_id"] = Json::Int((*it)->squad_id);
         r["level"] = Json::Int((*it)->level);
         r["noblesuite"] = Json::Int((*it)->noblesuite);
+        if ((*it)->role_reserved)
+            r["role_reserved"] = true;
         r["queue"] = (*it)->queue;
         if ((*it)->workshop)
         {
@@ -562,6 +564,7 @@ void Plan::load(std::istream & in)
         (*it)->squad_id = r["squad_id"].asInt();
         (*it)->level = r["level"].asInt();
         (*it)->noblesuite = r["noblesuite"].asInt();
+        (*it)->role_reserved = r.isMember("role_reserved") && r["role_reserved"].asBool();
         if (r.isMember("queue"))
         {
             (*it)->queue = r["queue"].asInt();

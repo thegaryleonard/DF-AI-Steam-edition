@@ -119,6 +119,29 @@ static bool soldier_engaged(df::unit *u)
     return false;
 }
 
+// Owner: "stop sending troops out just keep everyone at home". A target is
+// the army's business only when it is AT HOME: indoors or underground (not
+// an open-sky tile), inside the curtain wall's ring, or within 15 tiles / 3
+// levels of the gate. Anything else - invaders on the map edge, a snatcher
+// running off with loot, a beast in the hills - is left alone; it can come
+// to the gate. No squad ever crosses the map to chase.
+static bool target_at_home(AI & ai, df::unit *u)
+{
+    df::coord p = Units::getPosition(u);
+    df::tile_designation *td = Maps::getTileDesignation(p);
+    if (td && !td->bits.outside)
+        return true;
+    if (ai.pop.inside_defenses(u))
+        return true;
+    if (ai.plan.entrance())
+    {
+        df::coord e = ai.plan.entrance()->pos();
+        if (std::abs(p.x - e.x) <= 15 && std::abs(p.y - e.y) <= 15 && std::abs(p.z - e.z) <= 3)
+            return true;
+    }
+    return false;
+}
+
 // charge: the muster rule (40% at the gate, or dwarves dying) only counts
 // when the squads clearly outnumber the invaders; otherwise only invaders
 // that come close are fought
@@ -673,7 +696,23 @@ bool AI::tag_enemies(color_ostream & out)
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
-            if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
+            if (!target_at_home(*this, u) && !soldier_engaged(u) && !Units::isOwnCiv(u))
+            {
+                // out past home: no squad goes after it (owner: keep
+                // everyone at home); it still counts as a far invader for
+                // the alert, so civilians are called in
+                if (u->flags1.bits.active_invader || u->flags1.bits.marauder)
+                    pop.invaders_far++;
+                found = pop.military_cancel_attack_order(out, u, "out past the fort: the army stays home") || found;
+            }
+            else if (u->profession == df::profession::THIEF && !Units::isOwnCiv(u))
+            {
+                // a goblin thief / child snatcher, now seen: the owner put
+                // every squad on it at once (they run for the map edge with
+                // a child or loot, so one squad is too slow)
+                found = pop.military_all_squads_attack_unit(out, u, "thief or child snatcher") || found;
+            }
+            else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
             {
                 found = pop.military_great_beast(out, u, "primary antagonist: megabeast") || found;
             }
@@ -821,7 +860,8 @@ bool AI::tag_enemies(color_ostream & out)
                 // outside the wall; at Wetpage 105 soldiers chased a siege
                 // back and forth through the gate and 23 came back.
                 int32_t soldiers = 0, invaders = 0;
-                bool charge = pop.army_outnumbers(soldiers, invaders);
+                pop.army_outnumbers(soldiers, invaders);
+                const bool charge = false; // the army stays home: never charges out
                 if (pop.outside_defenses(u) && !charge && !soldier_engaged(u))
                 {
                     pop.invaders_far++;

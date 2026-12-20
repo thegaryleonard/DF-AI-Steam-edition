@@ -764,6 +764,30 @@ private:
 // no room left for drink (Showerwheels: 56 empty barrels on 5 tiles, 3 drinks).
 // When 10+ empty barrels lie loose (not in a stockpile that wants them), give
 // them a barrels-only stockpile near the still, where brewers need them anyway.
+// Hospital supply shortfall across the fort's hospitals, for the stocks
+// code: kind 0 = thread (in whole 15000-long threads), 1 = plaster powder
+// (in bags, 150 a bag). The owner's hospital sat at thread 0 and plaster 0:
+// the loom wove every thread and only one bag of plaster was ever kept.
+int32_t dfai_hospital_short(int kind)
+{
+    auto site = plotinfo->main.fortress_site;
+    if (!site)
+        return 0;
+    int32_t n = 0;
+    for (auto ab : site->buildings)
+    {
+        auto loc = virtual_cast<df::abstract_building_hospitalst>(ab);
+        if (!loc || loc->flags.is_set(abstract_building_flags::DOES_NOT_EXIST) || loc->contents.building_ids.empty())
+            continue;
+        auto & c = loc->contents;
+        if (kind == 0 && c.desired_thread > c.count_thread)
+            n += (c.desired_thread - c.count_thread + 14999) / 15000;
+        else if (kind == 1 && c.desired_powder > c.count_powder)
+            n += (c.desired_powder - c.count_powder + 149) / 150;
+    }
+    return n;
+}
+
 static bool barrel_ok_tile(df::coord t)
 {
     auto tt = Maps::getTileType(t);
@@ -1268,6 +1292,7 @@ void Population::update_locations(color_ostream & out)
             }
         }
     }
+    bool main_hospital = true;
     for (int32_t loc_id : hospital_locs)
     {
         auto loc = virtual_cast<df::abstract_building_hospitalst>(plotinfo->main.fortress_site ? binsearch_in_vector(plotinfo->main.fortress_site->buildings, loc_id) : nullptr);
@@ -1275,7 +1300,31 @@ void Population::update_locations(color_ostream & out)
         {
             continue;
         }
-        bool staffed = false;
+        // Hospitals df-ai didn't create (quickfort, helper scripts, a hand-
+        // built fort it took over) may request no supplies at all, and then
+        // nothing is ever brought: give them the owner's list. A hospital
+        // whose player set any supply is left exactly as it is.
+        auto & c = loc->contents;
+        if (!c.desired_splints && !c.desired_thread && !c.desired_cloth && !c.desired_crutches &&
+            !c.desired_powder && !c.desired_buckets && !c.desired_soap)
+        {
+            c.desired_splints = 5;
+            c.desired_thread = 75000;
+            c.desired_cloth = 50000;
+            c.desired_crutches = 5;
+            c.desired_powder = 750;
+            c.desired_buckets = 2;
+            c.desired_soap = 750;
+            c.need_more.bits.splints = 1;
+            c.need_more.bits.thread = 1;
+            c.need_more.bits.cloth = 1;
+            c.need_more.bits.crutches = 1;
+            c.need_more.bits.powder = 1;
+            c.need_more.bits.buckets = 1;
+            c.need_more.bits.soap = 1;
+            ai.debug(out, "[Population] hospital " + AI::describe_name(loc->name, true) + " requested no supplies: set splints/crutches 5, buckets 2, thread, cloth, plaster and soap");
+        }
+        int32_t staffed = 0;
         for (auto occ : loc->occupations)
         {
             if (occ && occ->unit_id != -1 && occ->type == occupation_type::DOCTOR)
@@ -1283,11 +1332,15 @@ void Population::update_locations(color_ostream & out)
                 auto doc = df::unit::find(occ->unit_id);
                 if (doc && !Units::isDead(doc))
                 {
-                    staffed = true;
+                    staffed++;
                 }
             }
         }
-        if (!staffed)
+        // the owner keeps two doctors at the main hospital once the fort is
+        // past ~30 dwarves; every other hospital one
+        int32_t want = main_hospital && citizen.size() >= 30 ? 2 : 1;
+        main_hospital = false;
+        if (staffed < want)
         {
             events.queue_exclusive(std::make_unique<AssignOccupationExclusive>(ai, loc->id, occupation_type::DOCTOR));
         }

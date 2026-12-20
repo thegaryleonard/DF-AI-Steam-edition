@@ -30,6 +30,11 @@ struct Config
     bool camera;
     std::string manage_labors;
     bool manage_nobles;
+    // false (default, owner: "turn off the squad maker ... im leading by
+    // example"): df-ai never creates, fills, merges or dismisses squads; the
+    // player owns squad membership. df-ai still arms, trains, schedules and
+    // commands the squads that exist.
+    bool manage_squads;
     uint8_t cancel_announce;
     bool allow_pause;
     bool direct_trade;

@@ -727,4 +727,5 @@ void Population::check_noble_apartments(color_ostream & out)
     }
 
     ai.plan.attribute_noblerooms(out, noble_ids);
+    ai.plan.attach_value_walls(out, noble_ids);
 }

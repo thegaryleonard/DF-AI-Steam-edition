@@ -1,6 +1,11 @@
 // a dwarf fortress autonomous artificial intelligence (more or less)
 
 #include "ai.h"
+#include "df/historical_entity.h"
+#include "df/historical_figure.h"
+#include "df/entity_position.h"
+#include "df/entity_position_assignment.h"
+#include "df/plotinfost.h"
 #include "df/building_bridgest.h"
 #include "df/building_hatchst.h"
 #include "blueprint.h"
@@ -405,6 +410,31 @@ command_result ai_command(color_ostream & out, std::vector<std::string> & args)
         }
         bld->setTriggerState(atoi(args[2].c_str()) ? 1 : 0);
         out << "building " << bld->id << " triggered " << (atoi(args[2].c_str()) ? 1 : 0) << std::endl;
+        return CR_OK;
+    }
+
+    if ((args.size() == 1 || args.size() == 2) && args[0] == "value-wall")
+    {
+        // "ai value-wall": where df-ai would build the precious wall (and how
+        // much of it); "ai value-wall now" places it
+        if (!dwarfAI)
+        {
+            out << "df-ai is not running" << std::endl;
+            return CR_OK;
+        }
+        std::ostringstream why;
+        std::set<int32_t> nobles;
+        if (auto fe = plotinfo->main.fortress_entity)
+            for (auto asn : fe->positions.assignments)
+                if (auto pos = binsearch_in_vector(fe->positions.own, asn->position_id))
+                    if (pos->required_office > 0 || pos->required_dining > 0 || pos->required_tomb > 0 || pos->required_bedroom > 0)
+                        if (auto hf = df::historical_figure::find(asn->histfig))
+                            nobles.insert(hf->unit_id);
+        extern bool value_wall_test;
+        value_wall_test = args.size() == 2 && args[1] == "test";
+        bool ok = dwarfAI->plan.build_value_wall(out, why, nobles, !(args.size() == 2 && args[1] == "now"));
+        value_wall_test = false;
+        out << (ok ? "" : "no value wall: ") << why.str() << std::endl;
         return CR_OK;
     }
 

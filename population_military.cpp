@@ -70,6 +70,7 @@
 #include "df/buildings_other_id.h"
 #include "df/squad_use_flags.h"
 #include "df/building_civzonest.h"
+#include "df/building_squad_infost.h"
 #include "df/alert_statest.h"
 #include "df/burrow.h"
 #include "df/weapon_flags.h"
@@ -543,6 +544,21 @@ public:
             indiv_choice.bits.melee = 1;
         }
 
+        // The owner picks the game's built-in uniforms and leaves the
+        // material open; dwarves wear the best in stock and move up to steel
+        // by themselves.
+        {
+            const char *want = ranged ? "Crossbows, metal armor" : "Melee, metal armor";
+            for (auto u : entity->uniforms)
+            {
+                if (u && u->name == want)
+                {
+                    ai.debug(out, std::string("Selected the game's uniform for squad: ") + want);
+                    return u;
+                }
+            }
+        }
+
         auto check_uniform_item = [](df::entity_uniform *u, df::uniform_category cat, df::item_type item_type, df::entity_material_category mat_class = entity_material_category::Armor, df::uniform_indiv_choice indiv_choice = df::uniform_indiv_choice()) -> bool
         {
             return u->uniform_item_types[cat].size() == 1 && u->uniform_item_types[cat].at(0) == item_type && u->uniform_item_info[cat].size() == 1 && u->uniform_item_info[cat].at(0)->material_class == mat_class && u->uniform_item_info[cat].at(0)->indiv_choice.whole == indiv_choice.whole;
@@ -582,6 +598,23 @@ public:
             {
                 info->material_class = entity_material_category::None;
                 info->indiv_choice = indiv_choice;
+                if (ranged)
+                {
+                    // a crossbow, like the game's "Crossbows" uniforms: an
+                    // open "any ranged" choice left marksdwarves with none
+                    for (auto st : entity->resources.weapon_type)
+                    {
+                        auto def = df::itemdef_weaponst::find(st);
+                        if (def && def->skill_ranged != job_skill::NONE && def->ranged_ammo == "BOLT")
+                        {
+                            uniform->uniform_item_types[cat].push_back(type);
+                            uniform->uniform_item_subtypes[cat].push_back(st);
+                            info->indiv_choice.whole = 0;
+                            uniform->uniform_item_info[cat].push_back(info);
+                            return;
+                        }
+                    }
+                }
             }
             else
             {
@@ -1374,16 +1407,13 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
                 !ai.shut_in_pocket(u)) // pitted prisoners at the pit bottom (ralph run 276)
                 c_invaders++;
         }
-        if (c_invaders == 0)
-            charging = false;
-        else if (!charging && c_soldiers >= 2 * c_invaders)
-            charging = true;
-        else if (charging && 2 * c_soldiers < 3 * c_invaders)
-            charging = false;
+        // owner: "stop sending troops out just keep everyone at home" - the
+        // army never charges out, however many it outnumbers
+        charging = false;
         int stance = c_invaders == 0 ? -1 : (charging ? 1 : 0);
         if (stance != last_stance && stance >= 0)
             ai.debug(Core::getInstance().getConsole(), stl_sprintf("[MILITARY] %d soldiers against %d invaders: %s", int(c_soldiers), int(c_invaders),
-                stance ? "clearly outnumbered, the squads go out after them" : "holding the gate inside the wall; nobody charges out"));
+                "the army stays home: it fights what reaches the fort, nobody goes out"));
         last_stance = stance;
     }
     soldiers = c_soldiers;
@@ -2605,6 +2635,84 @@ static void no_squad_eq_storage(AI & ai, color_ostream & out)
     }
 }
 
+// Owner's barracks (Salvesneaked 105): ONE barracks zone, every squad
+// assigned with Sleep, Train, Individual and Squad equipment, so the
+// soldiers mingle. df-ai had spread the squads over six barracks of its own
+// and stripped Sleep and squad equipment from the owner's. Each pass: every
+// squad of the fort gets all four uses in the main barracks and loses its
+// other Barracks assignments (archery ranges are left alone).
+static void one_shared_barracks(AI & ai, color_ostream & out)
+{
+    auto mb = ai.plan.main_barracks();
+    if (!mb)
+        return;
+    df::squad_use_flags all;
+    all.whole = 0;
+    all.bits.sleep = 1;
+    all.bits.train = 1;
+    all.bits.indiv_eq = 1;
+    all.bits.squad_eq = 1;
+    auto fe = plotinfo->main.fortress_entity;
+    std::set<int32_t> live(fe ? fe->squads.begin() : std::vector<int32_t>::iterator(), fe ? fe->squads.end() : std::vector<int32_t>::iterator());
+    for (auto sqid : live)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq)
+            continue;
+        bool ok = false;
+        std::vector<int32_t> other;
+        for (auto r : sq->rooms)
+        {
+            if (!r)
+                continue;
+            if (r->building_id == mb->id)
+                ok = r->mode.whole == all.whole;
+            else if (auto z = virtual_cast<df::building_civzonest>(df::building::find(r->building_id)))
+                if (z->type == civzone_type::Barracks)
+                    other.push_back(z->id);
+        }
+        if (!ok)
+        {
+            Military::updateRoomAssignments(sq->id, mb->id, all);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d: sleeps, trains and keeps its gear in the shared barracks zone %d", sq->id, mb->id));
+        }
+        for (auto zid : other)
+        {
+            df::squad_use_flags none;
+            none.whole = 0;
+            Military::updateRoomAssignments(sq->id, zid, none);
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d: off barracks zone %d (one shared barracks)", sq->id, zid));
+        }
+    }
+    // links to squads that no longer exist, and empty (no-use) links, on
+    // every barracks and archery range: they read as "N squads assigned"
+    for (auto b : world->buildings.other.ANY_ZONE)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z || (z->type != civzone_type::Barracks && z->type != civzone_type::ArcheryRange))
+            continue;
+        for (size_t i = z->squad_room_info.size(); i-- > 0; )
+        {
+            auto info = z->squad_room_info[i];
+            if (!info)
+                continue;
+            bool gone = !live.count(info->squad_id);
+            if (!gone && info->mode.whole != 0)
+                continue;
+            ai.debug(out, stl_sprintf("[MILITARY] zone %d: dropped the %s link to squad %d", z->id, gone ? "disbanded" : "unused", info->squad_id));
+            if (auto sq = df::squad::find(info->squad_id))
+                for (size_t j = sq->rooms.size(); j-- > 0; )
+                    if (sq->rooms[j] && sq->rooms[j]->building_id == z->id)
+                    {
+                        delete sq->rooms[j];
+                        sq->rooms.erase(sq->rooms.begin() + j);
+                    }
+            delete info;
+            z->squad_room_info.erase(z->squad_room_info.begin() + i);
+        }
+    }
+}
+
 static void fit_barracks_sleep(AI & ai, color_ostream & out)
 {
     for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
@@ -2673,6 +2781,109 @@ static void fit_barracks_sleep(AI & ai, color_ostream & out)
             Military::updateRoomAssignments(sr.first->id, z->id, flags);
             ai.debug(out, stl_sprintf("[MILITARY] squad %d sleeps at home, not in barracks zone %d (%d members, %d of %d beds taken)", sr.first->id, z->id, members, used, beds));
         }
+    }
+}
+
+// Squads thinned out by deaths are folded into the others (owner's siege at
+// Salvesneaked 104: df-ai's squads of 1, 3, 3 and 3 went in as tiny groups
+// and were killed one by one). Once a game day, with no fight on: a squad of
+// 3 or fewer whose soldiers fit in the other squads' empty places is
+// disbanded; its soldiers leave and the draft (everyone fights) puts them
+// back into the squads with room. Squads led by a fixed post (militia
+// commander, captain of the guard) and squads abroad are left alone.
+static void merge_small_squads(AI & ai, color_ostream & out)
+{
+    static int32_t last_day = -1;
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_day)
+        return;
+    last_day = day;
+
+    auto fe = plotinfo->main.fortress_entity;
+    if (!fe)
+        return;
+    auto members = [](df::squad *sq) -> int32_t
+    {
+        int32_t n = 0;
+        for (auto p : sq->positions)
+            if (p && p->occupant != -1)
+                n++;
+        return n;
+    };
+    for (auto sqid : fe->squads)
+    {
+        auto sq = df::squad::find(sqid);
+        if (!sq || sq->assigned_army_controller_id != -1 || !sq->orders.empty())
+            continue;
+        int32_t n = members(sq);
+        if (n > 3)
+            continue;
+        // the leader's post: only "as needed" ones (militia captain)
+        df::entity_position_assignment *lead = nullptr;
+        bool fixed = false;
+        for (auto asn : fe->positions.assignments)
+        {
+            if (asn->squad_id != sq->id)
+                continue;
+            lead = asn;
+            auto pos = binsearch_in_vector(fe->positions.own, asn->position_id);
+            if (!pos || pos->number != -1)
+                fixed = true;
+        }
+        if (fixed)
+            continue;
+        int32_t room_elsewhere = 0;
+        for (auto oid : fe->squads)
+        {
+            auto o = df::squad::find(oid);
+            if (o && o != sq && o->assigned_army_controller_id == -1)
+                room_elsewhere += int32_t(o->positions.size()) - members(o);
+        }
+        if (room_elsewhere < n)
+            continue;
+
+        std::string label = AI::describe_name(sq->name, true);
+        int32_t moved = 0;
+        for (auto p : sq->positions)
+        {
+            if (!p || p->occupant == -1)
+                continue;
+            auto hf = df::historical_figure::find(p->occupant);
+            auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
+            if (u && Military::removeFromSquad(u->id))
+                moved++;
+        }
+        if (members(sq) != 0)
+            continue; // someone couldn't be removed: keep the squad
+        // disband the empty squad: off the fort's list, its leader's post
+        // freed, and its barracks/archery assignments cleared
+        for (size_t i = 0; i < fe->squads.size(); i++)
+        {
+            if (fe->squads[i] == sq->id)
+            {
+                fe->squads.erase(fe->squads.begin() + i);
+                break;
+            }
+        }
+        if (lead)
+            lead->squad_id = -1;
+        for (auto b : world->buildings.other.ANY_ZONE)
+        {
+            auto z = virtual_cast<df::building_civzonest>(b);
+            if (!z)
+                continue;
+            for (size_t i = z->squad_room_info.size(); i-- > 0; )
+                if (z->squad_room_info[i] && z->squad_room_info[i]->squad_id == sq->id)
+                    z->squad_room_info.erase(z->squad_room_info.begin() + i);
+        }
+        ai.find_room(room_type::barracks, [sq](room *r) -> bool
+        {
+            if (r->squad_id == sq->id)
+                r->squad_id = -1;
+            return false;
+        });
+        ai.debug(out, stl_sprintf("[MILITARY] squad %d %s had only %d soldier(s): disbanded, its soldiers go to squads with room (%d places free)", sq->id, label.c_str(), moved, room_elsewhere));
+        return; // one a day: the draft refills before the next
     }
 }
 
@@ -2883,7 +3094,7 @@ void Population::update_military(color_ostream & out)
                         {
                             std::vector<df::unit *> dismiss;
                             dismiss.push_back(u);
-                            events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, dismiss.begin(), dismiss.end()));
+                            if (config.manage_squads) events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, dismiss.begin(), dismiss.end()));
                             break;
                         }
                     }
@@ -3025,6 +3236,9 @@ void Population::update_military(color_ostream & out)
     }
     arrivals_logged = false;
 
+    if (config.manage_squads && !under_attack && !all_hands && !close_threat)
+        merge_small_squads(ai, out);
+
     // A grown fort is a militia (user: "ensure everyone is in a squad and
     // gets rotated through training regularly" - Divedfountain was about to
     // fall to waves of invaders with 11 of 26 under arms). Everyone the draft
@@ -3106,14 +3320,14 @@ void Population::update_military(color_ostream & out)
             auto mid = soldiers.begin() + std::min(std::min(citizen_military - target, soldiers.size()), size_t(4));
             ai.debug(out, stl_sprintf("[MILITARY] army of %d is over its %d best fighters: %d of the least skilled go back to their trades",
                 int(citizen_military), int(target), int(mid - soldiers.begin())));
-            events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, soldiers.begin(), mid));
+            if (config.manage_squads) events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, soldiers.begin(), mid));
         }
     }
     else if (citizen_military > max_military && !under_attack)
     {
         auto mid = soldiers.begin() + std::min(citizen_military - max_military, soldiers.size());
         std::partial_sort(soldiers.begin(), mid, soldiers.end(), &MilitarySetupExclusive::Dismiss::compare);
-        events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, soldiers.begin(), mid));
+        if (config.manage_squads) events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, soldiers.begin(), mid));
     }
     else if (citizen_military < min_military)
     {
@@ -3122,9 +3336,16 @@ void Population::update_military(color_ostream & out)
         want_draft.insert(want_draft.end(), draft_pool.begin(), mid);
     }
 
-    if (!want_draft.empty())
+    if (!want_draft.empty() && config.manage_squads)
     {
         events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Draft>(ai, want_draft.begin(), want_draft.end()));
+    }
+    else if (!want_draft.empty())
+    {
+        static bool logged = false;
+        if (!logged)
+            ai.debug(out, "[MILITARY] squad making is off (manage_squads false): the player makes and fills squads");
+        logged = true;
     }
 
     arm_soldiers(out);
@@ -3154,8 +3375,8 @@ void Population::update_military(color_ostream & out)
                 if (z && z->type == civzone_type::Barracks)
                     has = true;
             }
-            if (has)
-                continue;
+            if (has || ai.plan.main_barracks())
+                continue; // one_shared_barracks places it
             auto z = least_loaded_barracks();
             if (!z)
                 break;
@@ -3213,9 +3434,16 @@ void Population::update_military(color_ostream & out)
         return false;
     });
 
-    balance_shared_barracks(ai, out);
-    fit_barracks_sleep(ai, out);
-    no_squad_eq_storage(ai, out);
+    if (ai.plan.main_barracks())
+    {
+        one_shared_barracks(ai, out);
+    }
+    else
+    {
+        balance_shared_barracks(ai, out);
+        fit_barracks_sleep(ai, out);
+        no_squad_eq_storage(ai, out);
+    }
 
     // Check barracks construction status.
     ai.find_room(room_type::barracks, [](room *r) -> bool
