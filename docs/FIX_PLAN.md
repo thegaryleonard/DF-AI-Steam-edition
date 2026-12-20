@@ -1007,53 +1007,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Placed memorial slabs stand on tiles where another slab's stone lies
-  (run 298, system conflict: df-ai's cemetery slab placer
-  Stocks::update_slabs and dfai-ghost-watch's set_slabs both took any floor
-  tile with no BUILDING, never looking for items; C++ BUILT md5 aa53b092
-  C:/dfbuild/dll-keep/r298 = runs 294+295+297+298, SUPERSEDES r297, NOT
-  SWAPPED (window after 02:47); Lua DEPLOYED dfai-ghost-watch).**
-  Chantedink 282-09: two more dwarves scared to death by murderous ghosts
-  (Ezum Trammellabor by Muthkat Pulleytooth 09-06, Ducim Diamondswamp by
-  Likot Flaxwhip 09-10; 14 -> 12 citizens). The 281 siege toppled placed
-  slabs; each fallen stone was re-set elsewhere (so it is in a job) but lay
-  on its old tile, which the next pass gave to another slab: 49 slab sites
-  suspended for good (DF's "Item blocking site" cancel, 592 in the 3 MB
-  gamelog tail; suspendmanager does not keep them, nobody unsuspends),
-  Uvash Ardesalath's ghost slab among them. Fix Lua: spots (hall and by the
-  gate) must hold no loose item (`blocker_at`); a placed, unworked slab whose
-  tile holds a foreign item is taken down (`unblock_slab_sites`, before
-  set_slabs so a ghost's slab is set again in the same tick); while the old
-  plugin is live only ghosts' slabs are taken down, because update_slabs put
-  slabs straight back on the same tiles (37-39 a pass, seen twice). C++:
-  update_slabs skips tiles with a loose item (`slab_tile_cluttered`).
-  Live so far: suspended slab constructions 49 -> 0; the 3 ghosts' slabs
-  re-set on clear tiles (Uvash 19,23,175, Likot 32,43,175; Muthkat's
-  original 23,72,168 was clear and got a carrier during the run); 38
-  non-ghost sites still blocked (waiting for the plugin). Verify after the
-  swap: probe r298u (blocked sites -> ~0 within a few passes, ghost-watch
-  status "took down N" then 0, no new slab building ids on downed tiles),
-  ghosts walking 3 -> 0, no more "scared to death".
-
-- **Ghosts' placed slabs wait in a queue of 537 equal slab jobs (run 297,
-  system conflict: stocks_update.cpp marks EVERY ConstructBuilding do-now,
-  so ghost-watch's priority means nothing; C++ BUILT md5 85fae489
-  (C:/dfbuild/dll-keep/r297 = runs 294+295+297, supersedes r295; itself
-  superseded by r298), NOT SWAPPED: 6 h rule, window after 02:47; Lua DEPLOYED dfai-ghost-watch md5
-  9756cbfc).** Chantedink 282-04-03: Udil Fencedglided scared to death by
-  the murderous ghost Ustuth Freshclasped (hf 4039), whose engraved slab
-  was already placed (slab bld 27012, job 73 of 537, unworked). 767 dead
-  without a slab set, 14 citizens, 7 of them setting slabs (~14 set per 25
-  real min). Fix: C++ leaves Slab construction jobs out of the blanket
-  do-now; ghost-watch `ghost_slabs_first` makes only ghosts' placed slabs
-  do-now while any wait (unworked others cleared), all of them again when
-  none wait, and stands down if the plugin re-marks them (old dll: seen
-  live, 8 -> 515 of 515 do-now within ~75 s; status says "needs the
-  run-297 plugin"). Ustuth's slab is still unset at 282-179k. Probe
-  after the swap: `dfai-ghost-watch status` shows "N ghost slabs placed go
-  first", r297k.lua do_now count = ghost slabs only, the ghosts' placed
-  slabs built within a game day or two, ghosts walking 5 -> fewer.
-
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
   system conflict: target_at_home's 15-tile box was both the take and the
@@ -1095,6 +1048,8 @@ probe that shows it, and what "fixed" looks like.
   checked; Q18/Q26 allowed swaps with a lone out-of-reach flier/mount). Probe after the swap, at
   the next siege: "still far off" cancels for targets on indoor tiles = 0;
   O/C flips per pair <= 1 for both reasons.
+  Run 299: SWAPPED 03:06 (r298 carries runs 294+295, md5 aa53b092);
+  waits for the next siege.
 
 - **Big trades got no extras: payment picked most-valuable-first was all
   heavy food barrels, filling the traders' carry allowance (run 290,
@@ -3758,6 +3713,62 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Placed memorial slabs stand on tiles where another slab's stone lies
+  (run 298, system conflict: df-ai's cemetery slab placer
+  Stocks::update_slabs and dfai-ghost-watch's set_slabs both took any floor
+  tile with no BUILDING, never looking for items; C++ BUILT md5 aa53b092
+  C:/dfbuild/dll-keep/r298 = runs 294+295+297+298, SUPERSEDES r297, NOT
+  SWAPPED (window after 02:47); Lua DEPLOYED dfai-ghost-watch).**
+  Chantedink 282-09: two more dwarves scared to death by murderous ghosts
+  (Ezum Trammellabor by Muthkat Pulleytooth 09-06, Ducim Diamondswamp by
+  Likot Flaxwhip 09-10; 14 -> 12 citizens). The 281 siege toppled placed
+  slabs; each fallen stone was re-set elsewhere (so it is in a job) but lay
+  on its old tile, which the next pass gave to another slab: 49 slab sites
+  suspended for good (DF's "Item blocking site" cancel, 592 in the 3 MB
+  gamelog tail; suspendmanager does not keep them, nobody unsuspends),
+  Uvash Ardesalath's ghost slab among them. Fix Lua: spots (hall and by the
+  gate) must hold no loose item (`blocker_at`); a placed, unworked slab whose
+  tile holds a foreign item is taken down (`unblock_slab_sites`, before
+  set_slabs so a ghost's slab is set again in the same tick); while the old
+  plugin is live only ghosts' slabs are taken down, because update_slabs put
+  slabs straight back on the same tiles (37-39 a pass, seen twice). C++:
+  update_slabs skips tiles with a loose item (`slab_tile_cluttered`).
+  Live so far: suspended slab constructions 49 -> 0; the 3 ghosts' slabs
+  re-set on clear tiles (Uvash 19,23,175, Likot 32,43,175; Muthkat's
+  original 23,72,168 was clear and got a carrier during the run); 38
+  non-ghost sites still blocked (waiting for the plugin). Verify after the
+  swap: probe r298u (blocked sites -> ~0 within a few passes, ghost-watch
+  status "took down N" then 0, no new slab building ids on downed tiles),
+  ghosts walking 3 -> 0, no more "scared to death".
+  Run 299: VERIFIED. Before the swap (Lua part only) the 3 ghosts were all
+  put to rest (Muthkat 282-10-26, Likot 11-07, Uvash 12-02; ghosts walking
+  3 -> 0, no "scared to death" since 09-10). SWAPPED r298 (md5 aa53b092)
+  03:06; blocked unworked slab sites 17 -> 0 within ~7000 ticks
+  (ghost-watch took down 18 in one pass), none re-placed on a blocked tile;
+  dead without a set slab 767 (run 297) -> 344.
+
+- **Ghosts' placed slabs wait in a queue of 537 equal slab jobs (run 297,
+  system conflict: stocks_update.cpp marks EVERY ConstructBuilding do-now,
+  so ghost-watch's priority means nothing; C++ BUILT md5 85fae489
+  (C:/dfbuild/dll-keep/r297 = runs 294+295+297, supersedes r295; itself
+  superseded by r298), NOT SWAPPED: 6 h rule, window after 02:47; Lua DEPLOYED dfai-ghost-watch md5
+  9756cbfc).** Chantedink 282-04-03: Udil Fencedglided scared to death by
+  the murderous ghost Ustuth Freshclasped (hf 4039), whose engraved slab
+  was already placed (slab bld 27012, job 73 of 537, unworked). 767 dead
+  without a slab set, 14 citizens, 7 of them setting slabs (~14 set per 25
+  real min). Fix: C++ leaves Slab construction jobs out of the blanket
+  do-now; ghost-watch `ghost_slabs_first` makes only ghosts' placed slabs
+  do-now while any wait (unworked others cleared), all of them again when
+  none wait, and stands down if the plugin re-marks them (old dll: seen
+  live, 8 -> 515 of 515 do-now within ~75 s; status says "needs the
+  run-297 plugin"). Ustuth's slab is still unset at 282-179k. Probe
+  after the swap: `dfai-ghost-watch status` shows "N ghost slabs placed go
+  first", r297k.lua do_now count = ghost slabs only, the ghosts' placed
+  slabs built within a game day or two, ghosts walking 5 -> fewer.
+  Run 299: VERIFIED with run 298's item: all 5 ghosts of run 297 laid to
+  rest (0 walking at 283-58k), C++ part swapped 03:06 (r298 carries it);
+  ghost-watch status no longer reports df-ai re-marking slab jobs do-now.
 
 - **Battle speed held on by pitted prisoners (run 296, system not doing
   its job; Lua, deployed and VERIFIED).** dfai-fps counted any hostile
