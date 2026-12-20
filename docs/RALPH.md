@@ -37,6 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+(none)
+
+### Answered
+
 - **Q28** The refuse and corpse pile from your own fort is built (see Q27
   below). One thing it can't do by itself: the game only fetches rubbish
   that lies OUTSIDE (dead goblins and animals on the hillside, their gear)
@@ -46,10 +50,15 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   junk ends up on the pile too, (b) leave it off (the pile takes what the
   fort makes indoors: butcher and kitchen scraps, bodies found inside)?
   Meanwhile (b).
-  Answer:
-
-
-### Answered
+  Answer: a
+  Run 307: done, for every fort. The refuse-yard helper now owns that
+  setting: it is on while nothing dangerous is about (no alert, no
+  invader or marauder in sight, no big monster under the open sky, no
+  angry animal over the yard) and is switched off within a few seconds
+  when one shows up (that part waits for a real threat to be seen
+  working). In the new fort it switched on at once, and within about 3
+  minutes the 13 bits of rubbish lying outside went down to 1 (12 to the
+  fort's new garbage dump, the rest to the pile).
 
 - **Q27** About 1,470 items df-ai marked for the garbage dump lie outside
   on the old siege battlefield (goblin bodies, their boots, gloves and

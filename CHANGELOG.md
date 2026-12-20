@@ -1,5 +1,6 @@
 # Unreleased
 
+- The refuse yard also switches the game's "gather outdoor refuse" order on while nothing dangerous is about and off when invaders, a big monster or angry animals show up, so battlefield junk outside is cleared too (owner Q28).
 - Every fort gets one open-air stockpile for corpses and refuse near the gate (like the owner's own fort), so butcher scraps and bodies stop rotting indoors; `dfai-refuse-yard status`.
 
 - A brand-new fort no longer stops work for a calendar holiday. The new fort's 7 founders got the 28-day Spring Break in their first summer, before a farm or a still stood, with every job parked; calendar holidays now wait until the fort has at least 20 dwarves (the Overseer's Desk can still start one by hand).

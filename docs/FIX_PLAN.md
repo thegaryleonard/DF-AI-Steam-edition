@@ -17,6 +17,9 @@ probe that shows it, and what "fixed" looks like.
   civzone exists in the fort group, and clears its own marks on items
   that a refuse/corpse pile accepts when none does. Probe: dump zones,
   dump-marked loose refuse by outside/inside, DumpItem jobs.
+  Run 307: Furynet now has a dump zone (317 at 2,52,168) and, with the
+  outdoor order on, its 12 stranded marks were dumped (0 left); the bug
+  stays for any fort without a dump zone.
 
 61. (watch) **Squad-equipment store jobs are back with the owner's shared
   barracks: 62 StoreSquadEquipmentItem jobs, all AMMO, 0 worked (run 304;
@@ -1034,6 +1037,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Outdoor refuse order on only while safe (run 307, owner Q28 answer
+  "a"; Lua DEPLOYED in dfai-refuse-yard).** New `order_tick` every 100
+  ticks owns `standing_orders_gather_refuse_outside`: ON when `danger()`
+  is nil (civ_alert_idx <= 0; no visible, uncaged active_invader/marauder
+  anywhere; no visible great danger on an outside tile; yardwatch
+  threats() empty), OFF otherwise; state `order`/`order_at`/
+  `order_changes` in site data, `status` prints it. Furynet 102-140344:
+  switched on (2 hidden underworld demons correctly ignored). Probe r307j:
+  loose refuse outside 13 (12 dump-marked) at 142.7k -> 4 at 147.8k -> 1
+  (0 dump-marked) at 153.1k; the 12 went to dump zone 317 (2,52,168),
+  which appeared since run 306. Verify: at the next real invader, beast or
+  agitated animal over the yard, status shows "off (<why>)" and it comes
+  back on after; no hauler deaths outside while it is on.
+
 - **Refuse and corpse pile like the owner's fort (run 306, owner Q27
   answer; Lua DEPLOYED, new loop `dfai-refuse-yard`, onMapLoad).** Owner's
   watch-session fort (events.jsonl): pile 8 at 100-02-17, corpses+refuse
@@ -1049,7 +1066,8 @@ probe that shows it, and what "fixed" looks like.
   worked). Verify: next run, items on pile 220 rising, no second pile, no
   miasma complaint; if the pile fills (48 tiles), grow or add a second.
   Outdoor rubbish needs the standing order (Q28); stranded dump marks are
-  Open 63. Old item 58 (owner chose this): 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
+  Open 63. Run 307: still pile 220 only, 1-2 refuse items on it (was 10
+  at run 306; not checked where they went). Old item 58 (owner chose this): 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
 
 - **Calendar holidays on a brand-new fort (run 305, system conflict:
   dfai-holiday's calendar vs df-ai's food-first embark).** The owner's

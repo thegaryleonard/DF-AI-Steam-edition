@@ -15,10 +15,16 @@
 -- off every project box, the curtain wall ring and df-ai's planned rooms).
 -- A pile the player or anyone else made that already does the job counts.
 -- One pile per fort; if it is removed, the next pass places another.
--- Owner of the decision and the pile: this script. Note: DF only gathers
--- refuse lying OUTSIDE into any pile while the standing order "Workers
--- gather outdoor refuse" is on (default off; RALPH Q28): the yard collects
--- what the fort makes indoors.
+-- Owner of the decision and the pile: this script.
+--
+-- Outdoor refuse (owner's RALPH Q28 answer "a"): DF only gathers refuse
+-- lying OUTSIDE (dead invaders and animals, their gear) while the standing
+-- order "Workers gather outdoor refuse" is on (game default off). This
+-- script owns that order: every 100 ticks it is ON while nothing dangerous is
+-- about (no civilian alert, no visible invader or marauder on the map, no
+-- visible great danger under the open sky, nothing yardwatch counts as a
+-- threat over the yard) and OFF otherwise, so haulers never walk out to a
+-- body while its killers are still around. The pile check stays daily.
 --   dfai-refuse-yard start | stop | status | now | dry
 --@module = true
 
@@ -96,17 +102,67 @@ function tick()
     save(s)
 end
 
-function status() return load().last or 'refuse yard: not checked yet' end
+-- why outdoor refuse gathering must stay off right now (nil = safe)
+function danger()
+    if df.global.plotinfo.alerts.civ_alert_idx > 0 then return 'civilian alert on' end
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not u.flags1.caged and not u.flags1.chained
+            and not dfhack.units.isCitizen(u) and not dfhack.units.isTame(u) then
+            local inv = u.flags1.active_invader or u.flags1.marauder
+            local gd = not inv and dfhack.units.isGreatDanger(u)
+            if inv or gd then
+                local f = dfhack.maps.getTileFlags(u.pos)
+                -- invaders anywhere in sight; great dangers only under the
+                -- open sky (a beast sealed in the caverns or the underworld
+                -- doesn't make the hillside unsafe)
+                if f and not f.hidden and (inv or f.outside) then
+                    return (inv and 'invader ' or 'great danger ') .. dfhack.df2console(dfhack.units.getReadableName(u))
+                end
+            end
+        end
+    end
+    local okY, YW = pcall(reqscript, 'dfai-yardwatch')
+    if okY then
+        local ts = YW.threats()
+        if #ts > 0 then return 'threat over the yard: ' .. dfhack.df2console(dfhack.units.getReadableName(ts[1])) end
+    end
+end
+
+function order_tick()
+    if df.global.gamemode ~= df.game_mode.DWARF or not dfhack.isMapLoaded() then return end
+    local ok, why = pcall(danger)
+    if not ok then why = 'check failed: ' .. tostring(why) end
+    local want = why == nil
+    local cur = df.global.standing_orders_gather_refuse_outside ~= 0
+    if cur ~= want then
+        df.global.standing_orders_gather_refuse_outside = want and 1 or 0
+        local s = load()
+        s.order = want and 'on' or ('off (' .. why .. ')')
+        s.order_changes = (s.order_changes or 0) + 1
+        s.order_at = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+        save(s)
+        print('[refuse-yard] outdoor refuse gathering ' .. s.order)
+    end
+end
+
+function status()
+    local s = load()
+    return (s.last or 'refuse yard: not checked yet') .. ('\noutdoor refuse gathering: %s (now %s, since %s, %d switches)'):format(
+        s.order or 'not set by us', df.global.standing_orders_gather_refuse_outside ~= 0 and 'on' or 'off',
+        s.order_at or '-', s.order_changes or 0)
+end
 
 if dfhack_flags.module then return end
 local cmd = ({...})[1]
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
+    repeatUtil.scheduleEvery(KEY .. '-order', 100, 'ticks', order_tick)
     dfhack.timeout(1, 'ticks', tick)
     print('refuse yard: watching (once a game day)')
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
-    print('refuse yard: stopped')
+    repeatUtil.cancel(KEY .. '-order')
+    print('refuse yard: stopped (the outdoor refuse order stays as it is)')
 elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', tick)   -- on a game tick, never from the console mid-save
     print('refuse yard: checking on the next tick; see dfai-refuse-yard status')
@@ -116,6 +172,7 @@ elseif cmd == 'dry' then
     local site, wh = find_site()
     if site then print(('would place %dx%d at %d,%d,%d'):format(wh[1], wh[2], site.x1, site.y1, site.z))
     else print('no site: ' .. tostring(wh)) end
+    print('outdoor refuse: ' .. (danger() or 'safe, would be on'))
 else
     print(status())
 end
