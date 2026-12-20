@@ -1,5 +1,7 @@
 # Unreleased
 
+- Every fort gets one open-air stockpile for corpses and refuse near the gate (like the owner's own fort), so butcher scraps and bodies stop rotting indoors; `dfai-refuse-yard status`.
+
 - A brand-new fort no longer stops work for a calendar holiday. The new fort's 7 founders got the 28-day Spring Break in their first summer, before a farm or a still stood, with every job parked; calendar holidays now wait until the fort has at least 20 dwarves (the Overseer's Desk can still start one by hand).
 
 - Miners fetch their picks again. The tool-labor helper switched mining (and woodcutting) on by writing the labor directly, but the game only sends a dwarf to pick up a pick or axe when its equipment check is flagged, which the game's own labor screen does; 24 miners held no pick beside 36 free ones and 30 dig jobs sat untaken. The helper now flags that check, and within a minute 10 miners had picks and 7 were digging.

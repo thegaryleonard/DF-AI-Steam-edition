@@ -37,6 +37,20 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q28** The refuse and corpse pile from your own fort is built (see Q27
+  below). One thing it can't do by itself: the game only fetches rubbish
+  that lies OUTSIDE (dead goblins and animals on the hillside, their gear)
+  while "Workers gather outdoor refuse" is on, and that is off, as it was
+  in your fort. Should df-ai: (a) switch it on whenever nothing dangerous
+  is around (no alert, no invaders) and off again otherwise, so battlefield
+  junk ends up on the pile too, (b) leave it off (the pile takes what the
+  fort makes indoors: butcher and kitchen scraps, bodies found inside)?
+  Meanwhile (b).
+  Answer:
+
+
+### Answered
+
 - **Q27** About 1,470 items df-ai marked for the garbage dump lie outside
   on the old siege battlefield (goblin bodies, their boots, gloves and
   armour) and never move. The game only carries rubbish in from outside
@@ -49,9 +63,15 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   otherwise, (b) stop marking outside items for the dump, since it does
   nothing while the setting is off, or (c) leave things as they are?
   Meanwhile (c): nothing changes.
-  Answer:
-
-### Answered
+  Answer: make a refuse and corpse pile as per the manual fort example. the trash pit isnt working as well as the execution pit.
+  Run 306: done, for every fort. A new helper puts ONE stockpile for
+  corpses and refuse on open ground near the gate, like yours (8x6 when
+  the ground allows, smaller if not; any pile that already does the job
+  counts, and it comes back if removed). Under the open sky rotting refuse
+  makes no smell inside the fort. In the new fort it went down 26 tiles
+  north of the gate, and right after the holiday ended the first 8 butcher
+  scraps were on it within minutes, with 8 more on the way. Outside rubbish
+  is Q28.
 
 - **Q26** Chantedink is down to one citizen (the mayor; the sheriff died
   of thirst in midspring 278, his drinks kept getting interrupted by a

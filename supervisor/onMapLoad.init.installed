@@ -48,6 +48,8 @@ dfai-prison-watch start
 dfai-digboost start
 dfai-toollabor start
 dfai-housing start
+# an open-air refuse and corpse pile by the gate (owner, RALPH Q27)
+dfai-refuse-yard start
 # second line of defence: the cistern's two floodgates never stand open together with water behind the inlet
 dfai-floodguard start
 # pings the owner when a bolt thrower kills something

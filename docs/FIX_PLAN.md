@@ -7,6 +7,17 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+63. (C++, next swap batch) **dump_rotten marks rotten refuse for a dump
+  zone the fort may not have (run 306, system not doing its job).** Furynet
+  101-04 (20 citizens): 0 Dump zones, 12 loose CORPSE outside all
+  dump-marked, 2 of 9 corpse pieces dump-marked. A dump-marked item only
+  goes to a garbage dump, never to a stockpile, so with no dump zone those
+  marks strand it even though the run-306 refuse yard would take it. Fix
+  idea: Population::dump_rotten (population.cpp) marks only while a Dump
+  civzone exists in the fort group, and clears its own marks on items
+  that a refuse/corpse pile accepts when none does. Probe: dump zones,
+  dump-marked loose refuse by outside/inside, DumpItem jobs.
+
 61. (watch) **Squad-equipment store jobs are back with the owner's shared
   barracks: 62 StoreSquadEquipmentItem jobs, all AMMO, 0 worked (run 304;
   owner rule, not a bug yet).** one_shared_barracks (watch-lessons, owner
@@ -31,24 +42,6 @@ probe that shows it, and what "fixed" looks like.
   older one. Fix: test the planned-restart file before note_load_crash.
   Not done this run: dfai_supervisor.py holds another session's
   uncommitted launch_via_steam hunks (deployed on the laptop already).
-
-58. **Dump-marked items outside are never dumped: "Workers gather outdoor
-  refuse" is off (run 292, system not doing its job; owner's call, RALPH
-  Q27).** Chantedink 281-01: 1473 dump-marked loose items in the fort's
-  walk group, all outside (z175 1255, mostly the siege battlefield south of
-  the entrance: 478 corpses, 185 pieces, 321 shoes, 221 gloves, 120 pants,
-  111 armor, 13 weapons; 806 foreign), 0 DumpItem jobs for them.
-  `standing_orders_gather_refuse_outside` = 0 (DF default; nothing of ours
-  sets it). Live test r292t (guarded: alert 0, no free invader above the
-  pit): set to 1 at 281-11.8k, outside dump jobs 0 -> 21, 78, 72, ... 40
-  (20-38 worked), citizens outside 6 -> 13-27; restored to 0 at 18.0k;
-  outside waiting items 1473 -> 1333. So every dump mark df-ai puts on an
-  outside item (battlefield stripping, clear_build_sites on outside sites,
-  dump_rotten) is a no-op in a default fort. Options (Q27): (a) df-ai turns
-  the order on while dump-marked items wait outside in reach and there is
-  no danger (no alert, no invader, no hostile flier seen), off otherwise,
-  one owner; (b) stop dump-marking outside items while it is off; (c)
-  leave it. Probe: r292e (dump-marked by z/outside) and r292t.
 
 56. **Siege 277-09: the surviving squads fight unarmed (run 279, fort harm,
   cause not found).** 70 own dead in 5 days (62 squad-linked, 32 on
@@ -1041,6 +1034,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Refuse and corpse pile like the owner's fort (run 306, owner Q27
+  answer; Lua DEPLOYED, new loop `dfai-refuse-yard`, onMapLoad).** Owner's
+  watch-session fort (events.jsonl): pile 8 at 100-02-17, corpses+refuse
+  (sp_flags 24), 4x3 on open ground by the entrance, grown to 8x9 at
+  104-11-25. Now once a game day: if no pile taking both corpses and refuse
+  stands on an open-air tile, place one (8x6 / 6x5 / 5x4 / 4x3) via
+  quickfort `yr{name="refuse yard"}` with dfai-surface.find_near_gate
+  (open-air, walkable, no zone, not a df-ai planned room, off project
+  boxes). Furynet 101: placed pile 220 (8x6 at 67,22,171, entrance
+  72,48,171), every refuse/corpse sub-list on (1061/1061), next pass
+  adopted it (no second pile). Right after Spring Break ended (tick
+  ~145.9k): 8 CORPSEPIECE on it, 8 StoreItemInStockpile jobs to it (2
+  worked). Verify: next run, items on pile 220 rising, no second pile, no
+  miasma complaint; if the pile fills (48 tiles), grow or add a second.
+  Outdoor rubbish needs the standing order (Q28); stranded dump marks are
+  Open 63. Old item 58 (owner chose this): 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
+
 - **Calendar holidays on a brand-new fort (run 305, system conflict:
   dfai-holiday's calendar vs df-ai's food-first embark).** The owner's
   session retired Chantedink for a new world (09:36-10:14; region4, fort
@@ -1053,6 +1063,10 @@ probe that shows it, and what "fixed" looks like.
   tick 135k). Verify: Harvest Fest (Moonstone 1, tick 302400) in Furynet
   logs "[holiday] Harvest Fest! is skipped this year" while pop < 20 and
   `dfai-holiday status` stays "at work".
+  Run 306 (101-145k): Furynet reached exactly 20 citizens before the next
+  calendar date, so Spring Break 101 ran (allowed at 20; 28 days, labors
+  back at its end) and no skip line exists. Can't verify here any more:
+  waits for the next new fort's first holiday date.
 
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
