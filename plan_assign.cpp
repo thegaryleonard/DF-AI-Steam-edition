@@ -796,9 +796,19 @@ static bool pasture_tile_ok(df::coord t)
     if (auto b = Buildings::findAtTile(t))
         if (b->getType() != building_type::Civzone)
             return false;
+    // overlapping a fruit-gathering zone or an EMPTY pen is harmless (the
+    // stream fort's pasture sat boxed in by two 31x31 gathering zones and an
+    // emptied old pen while its herd needed twice the grass)
     std::vector<df::building_civzonest *> zs;
-    if (Buildings::findCivzonesAt(&zs, t) && !zs.empty())
-        return false;
+    if (Buildings::findCivzonesAt(&zs, t))
+        for (auto z : zs)
+        {
+            if (z->type == civzone_type::PlantGathering)
+                continue;
+            if (z->type == civzone_type::Pen && z->assigned_units.empty())
+                continue;
+            return false;
+        }
     return true;
 }
 
