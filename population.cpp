@@ -485,9 +485,34 @@ static void unlink_storage_relays(AI & ai, color_ostream & out)
         ai.debug(out, stl_sprintf("[STOCKS] removed %d link(s) between plain storage piles: items stay where they were stored until a workshop or tavern pile takes them", removed));
 }
 
+// Migrants stop coming when the fort's unit list gets long: from 1000 units
+// waves are capped at 10, smaller at each step to 2900, none at 3000 (DF
+// wiki, Immigration). Every dead goblin, animal and visitor stays on that
+// list; the stream fort Salvesneaked had 5842 (5523 dead) at year 281 and
+// got no migrants. Once a season, past 800, DFHack's fix/dead-units scrubs
+// the dead non-dwarves (it keeps the last month's dead, and every dwarf).
+static void scrub_dead_units(AI & ai, color_ostream & out)
+{
+    static int32_t last_season = -1;
+    int32_t season = *cur_year * 4 + *cur_year_tick / (1200 * 28 * 3);
+    if (season == last_season)
+        return;
+    last_season = season;
+    size_t before = world->units.active.size();
+    if (before < 800)
+        return;
+    std::ostringstream discard_s;
+    color_ostream_wrapper discard(discard_s);
+    Core::getInstance().runCommand(discard, "fix/dead-units --active --burrows -q");
+    size_t after = world->units.active.size();
+    ai.debug(out, stl_sprintf("[POP] unit list at %d (migrant waves shrink from 1000 and stop at 3000): fix/dead-units scrubbed it to %d", int(before), int(after)));
+}
+
 void Population::update(color_ostream & out)
 {
     update_counter++;
+    if (update_counter % 10 == 1)
+        scrub_dead_units(ai, out);
     switch (update_counter % 10)
     {
     case 0:
