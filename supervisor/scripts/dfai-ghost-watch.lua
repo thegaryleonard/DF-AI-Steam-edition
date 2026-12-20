@@ -241,6 +241,23 @@ end
 -- memorial halls (dfai-build 'memorial'): ghosts' first, up to SET_PER_DAY a
 -- day. With slabs waiting and no spot free, one more hall is ordered.
 local SET_PER_DAY = 20
+-- items lying loose on a tile, other than the ids in `own`: a slab set on a
+-- tile where something lies is never built ("Construct building: Item
+-- blocking site"), and DF never clears a tile for it
+local function blocker_at(x, y, z, own)
+    local blk = dfhack.maps.getTileBlock(x, y, z)
+    -- (no occupancy.item shortcut: it reads false in the tick a building on
+    -- the tile is taken down, with the stone still lying there)
+    if not blk then return nil end
+    for _, id in ipairs(blk.items) do
+        local it = df.item.find(id)
+        if it and it.pos.x == x and it.pos.y == y and it.pos.z == z and not (own and own[id])
+            and not (it.flags.in_inventory or it.flags.in_building or it.flags.construction) then
+            return it
+        end
+    end
+    return nil
+end
 -- one free open-sky floor tile near the fort entrance for a slab, or nil
 function outside_spot()
     local okS, S = pcall(reqscript, 'dfai-surface')
@@ -249,7 +266,8 @@ function outside_spot()
         local a = df.tiletype.attrs[dfhack.maps.getTileType(x, y, z) or 0]
         local d = dfhack.maps.getTileFlags(x, y, z)
         return a and a.shape == df.tiletype_shape.FLOOR and d and d.outside and not d.hidden
-            and d.flow_size == 0 and not dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+            and d.flow_size == 0 and not dfhack.buildings.findAtTile(xyz2pos(x, y, z)) and not blocker_at(x, y, z)
+            and not (G.downed and G.downed[('%d,%d,%d'):format(x, y, z)])
     end, {min_dist = 3, max_dist = 12, levels = {0}})
     return p and {p.x1, p.y1, p.z}
 end
@@ -267,6 +285,57 @@ local function order_memorial()
         dfhack.persistent.saveSiteData('dfai-build', b)
     end)
 end
+
+-- Placed slabs (unbuilt Slab buildings) whose tile holds another item are
+-- taken down, so their slab is set again on a clear spot next pass. Chantedink
+-- 282 after a siege toppled slabs: 88 of 237 placed slabs stood on a tile
+-- where ANOTHER placed slab's stone lay (43 of them suspended, each one's
+-- stone blocking the next: none could ever be built), a murderous ghost's
+-- slab among them; 592 "Item blocking site" cancels. Any slab placer's.
+local UNBLOCK_PER_PASS = 60
+local function unblock_slab_sites(ghost_hf)
+    ghost_hf = ghost_hf or {}
+    local doomed = {}
+    for _, b in ipairs(df.global.world.buildings.other.SLAB or {}) do
+        if #doomed >= UNBLOCK_PER_PASS then break end
+        if b:getBuildStage() == 0 then
+            local own, worked, cj = {}, false, nil
+            for _, j in ipairs(b.jobs) do
+                if j.job_type == df.job_type.ConstructBuilding then cj = j end
+                if dfhack.job.getWorker(j) then worked = true end
+                for _, r in ipairs(j.items) do if r.item then own[r.item.id] = true end end
+            end
+            for _, ci in ipairs(b.contained_items) do own[ci.item.id] = true end
+            -- df-ai plugins before run 298 set free slabs in their cemetery
+            -- rooms with no look at what lies on the tile, straight back onto
+            -- the tiles taken down here (37 a pass, live): with such a plugin
+            -- only ghosts' slabs are taken down (set_slabs sets them again in
+            -- this tick, ghosts first, on a clear spot)
+            local ghost = false
+            for id in pairs(own) do
+                local it = df.item.find(id)
+                if it and it:getType() == df.item_type.SLAB and ghost_hf[it.topic] then ghost = true end
+            end
+            if cj and not worked and (ghost or not G.old_plugin) and blocker_at(b.x1, b.y1, b.z, own) then doomed[#doomed + 1] = b end
+        end
+    end
+    -- a tile taken down here is not offered as a spot for two passes: in
+    -- the pass that took it down the stone lying on it did not show yet,
+    -- and the next slab went straight back onto it (live: 143 taken down
+    -- and re-set onto the same 37 blocked tiles over two passes; the re-setter
+    -- was df-ai's own cemetery slab placer, see unblock_slab_sites)
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    G.downed = G.downed or {}
+    for k, t in pairs(G.downed) do if now - t > 2400 or now < t then G.downed[k] = nil end end
+    local n = 0
+    for _, b in ipairs(doomed) do
+        local k = ('%d,%d,%d'):format(b.x1, b.y1, b.z)
+        if pcall(dfhack.buildings.deconstruct, b) then n = n + 1 G.downed[k] = now end
+    end
+    G.unblocked = (G.unblocked or 0) + n
+    return n
+end
+function unblock_slabs(ghost_hf) return unblock_slab_sites(ghost_hf) end
 
 local function set_slabs(ghost_hf, unburied)
     unburied = unburied or {}
@@ -287,7 +356,8 @@ local function set_slabs(ghost_hf, unburied)
     local spots = {}
     for _, p in ipairs(B.memorial_spots()) do
         local a = df.tiletype.attrs[dfhack.maps.getTileType(p[1], p[2], p[3]) or 0]
-        if a and a.shape == df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p[1], p[2], p[3])) then spots[#spots + 1] = p end
+        if a and a.shape == df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p[1], p[2], p[3]))
+            and not blocker_at(p[1], p[2], p[3]) and not (G.downed and G.downed[('%d,%d,%d'):format(p[1], p[2], p[3])]) then spots[#spots + 1] = p end
     end
     -- no hall spot free (owner: "slap them engraved slabs outside if
     -- necessary"): a ghost's slab, the slab of anyone whose body lies in no
@@ -495,10 +565,13 @@ local function step()
     engravers(waiting)
     local unburied = {}
     for _, r in ipairs(rows) do if not r.ghost and not I.coffin[r.hf] then unburied[r.hf] = true end end
+    local okub, nub = pcall(unblock_slab_sites, ghost_hf)
     local okset, nset, nleft, sord = pcall(set_slabs, ghost_hf, unburied)
     local setnote = okset and ((nset > 0 and ('; set %d slab%s in a memorial hall'):format(nset, nset > 1 and 's' or '') or '')
         .. (nleft > 0 and ('; %d engraved slab%s waiting for a spot'):format(nleft, nleft > 1 and 's' or '') or '') .. (sord or ''))
         or ('; slab setting error: ' .. tostring(nset))
+    if not okub then setnote = setnote .. '; unblock error: ' .. tostring(nub)
+    elseif nub > 0 then setnote = setnote .. ('; took down %d placed slab%s whose tile something else lay on'):format(nub, nub == 1 and '' or 's') end
     local okg, gnote = pcall(ghost_slabs_first, ghost_hf)
     setnote = setnote .. (okg and gnote or ('; ghost slab order error: ' .. tostring(gnote)))
     -- coffins that nobody can be buried in (no tomb zone)

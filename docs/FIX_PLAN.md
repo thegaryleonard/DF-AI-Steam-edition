@@ -1007,11 +1007,39 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Placed memorial slabs stand on tiles where another slab's stone lies
+  (run 298, system conflict: df-ai's cemetery slab placer
+  Stocks::update_slabs and dfai-ghost-watch's set_slabs both took any floor
+  tile with no BUILDING, never looking for items; C++ BUILT md5 aa53b092
+  C:/dfbuild/dll-keep/r298 = runs 294+295+297+298, SUPERSEDES r297, NOT
+  SWAPPED (window after 02:47); Lua DEPLOYED dfai-ghost-watch).**
+  Chantedink 282-09: two more dwarves scared to death by murderous ghosts
+  (Ezum Trammellabor by Muthkat Pulleytooth 09-06, Ducim Diamondswamp by
+  Likot Flaxwhip 09-10; 14 -> 12 citizens). The 281 siege toppled placed
+  slabs; each fallen stone was re-set elsewhere (so it is in a job) but lay
+  on its old tile, which the next pass gave to another slab: 49 slab sites
+  suspended for good (DF's "Item blocking site" cancel, 592 in the 3 MB
+  gamelog tail; suspendmanager does not keep them, nobody unsuspends),
+  Uvash Ardesalath's ghost slab among them. Fix Lua: spots (hall and by the
+  gate) must hold no loose item (`blocker_at`); a placed, unworked slab whose
+  tile holds a foreign item is taken down (`unblock_slab_sites`, before
+  set_slabs so a ghost's slab is set again in the same tick); while the old
+  plugin is live only ghosts' slabs are taken down, because update_slabs put
+  slabs straight back on the same tiles (37-39 a pass, seen twice). C++:
+  update_slabs skips tiles with a loose item (`slab_tile_cluttered`).
+  Live so far: suspended slab constructions 49 -> 0; the 3 ghosts' slabs
+  re-set on clear tiles (Uvash 19,23,175, Likot 32,43,175; Muthkat's
+  original 23,72,168 was clear and got a carrier during the run); 38
+  non-ghost sites still blocked (waiting for the plugin). Verify after the
+  swap: probe r298u (blocked sites -> ~0 within a few passes, ghost-watch
+  status "took down N" then 0, no new slab building ids on downed tiles),
+  ghosts walking 3 -> 0, no more "scared to death".
+
 - **Ghosts' placed slabs wait in a queue of 537 equal slab jobs (run 297,
   system conflict: stocks_update.cpp marks EVERY ConstructBuilding do-now,
   so ghost-watch's priority means nothing; C++ BUILT md5 85fae489
-  (C:/dfbuild/dll-keep/r297 = runs 294+295+297, supersedes r295), NOT
-  SWAPPED: 6 h rule, window after 02:47; Lua DEPLOYED dfai-ghost-watch md5
+  (C:/dfbuild/dll-keep/r297 = runs 294+295+297, supersedes r295; itself
+  superseded by r298), NOT SWAPPED: 6 h rule, window after 02:47; Lua DEPLOYED dfai-ghost-watch md5
   9756cbfc).** Chantedink 282-04-03: Udil Fencedglided scared to death by
   the murderous ghost Ustuth Freshclasped (hf 4039), whose engraved slab
   was already placed (slab bld 27012, job 73 of 537, unworked). 767 dead

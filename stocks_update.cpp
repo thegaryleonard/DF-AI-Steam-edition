@@ -8,6 +8,7 @@
 #include "modules/Job.h"
 #include "df/items_other_id.h"
 #include "df/item.h"
+#include "df/map_block.h"
 
 #include "df/building_slabst.h"
 #include "df/building_stockpilest.h"
@@ -643,6 +644,25 @@ void Stocks::update_corpses(color_ostream & out)
     updating_corpses = false;
 }
 
+// an item lying loose on the tile (not carried, not built in)
+static bool slab_tile_cluttered(df::coord t)
+{
+    auto block = Maps::getTileBlock(t);
+    if (!block)
+        return true;
+    for (auto id : block->items)
+    {
+        auto it = df::item::find(id);
+        if (!it || it->pos != t)
+            continue;
+        auto & f = it->flags.bits;
+        if (f.in_inventory || f.in_building || f.construction || f.removed)
+            continue;
+        return true;
+    }
+    return false;
+}
+
 void Stocks::update_slabs(color_ostream & out)
 {
     for (auto i : world->items.other[items_other_id::SLAB])
@@ -673,7 +693,13 @@ void Stocks::update_slabs(color_ostream & out)
                                     break;
                                 }
                             }
-                            if (!any)
+                            // never on a tile where something lies: a slab set
+                            // there is never built ("Item blocking site"), and
+                            // after a siege toppled slabs each fallen stone
+                            // (already re-set elsewhere, so in a job) sat on a
+                            // tile this loop gave the next slab: Chantedink 282,
+                            // 49 slab sites suspended for good, one a ghost's
+                            if (!any && !slab_tile_cluttered(t))
                             {
                                 pos = t;
                                 return true;

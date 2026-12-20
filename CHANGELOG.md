@@ -1,5 +1,6 @@
 # Unreleased
 
+- Memorial slabs are no longer set on a tile where something already lies. After a siege toppled slabs, their fallen stones sat on tiles that the next slabs were given, and those slabs could never be built (49 stuck, one a ghost's). Blocked slabs are now taken down and set again on a clear tile, ghosts' first.
 - Ghosts' memorial slabs are set first. df-ai marked every construction job "do now", so a ghost's placed slab waited among hundreds of other slabs (537 at Chantedink after a lost siege) while its murderous ghost scared a dwarf to death. Slab constructions are now left to the ghost watch, which makes only ghosts' slabs urgent while any wait.
 
 - Prisoners dropped into the pit no longer slow the game to "battle speed". The automatic speed control counted any hostile within 15 tiles of a dwarf as a fight, including the goblins sealed in the pit pen three levels under a room by the pit, so the game kept announcing "Battle speed" and capping the speed while nothing was fighting. A hostile now counts only if it can actually walk to that dwarf (fliers always count).
