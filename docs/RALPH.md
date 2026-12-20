@@ -37,6 +37,20 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q27** About 1,470 items df-ai marked for the garbage dump lie outside
+  on the old siege battlefield (goblin bodies, their boots, gloves and
+  armour) and never move. The game only carries rubbish in from outside
+  when the setting "Workers gather outdoor refuse" is on, and it's off (the
+  game's default). I tested it for a few minutes: with it on, dwarves
+  started carrying 20-40 of those items to the dump at once, and the number
+  of dwarves outside went from 6 to about 20; then I switched it back off.
+  Should df-ai: (a) switch it on by itself while such items wait and
+  nothing dangerous is around (no alarm, no invaders), and off again
+  otherwise, (b) stop marking outside items for the dump, since it does
+  nothing while the setting is off, or (c) leave things as they are?
+  Meanwhile (c): nothing changes.
+  Answer:
+
 ### Answered
 
 - **Q26** Chantedink is down to one citizen (the mayor; the sheriff died

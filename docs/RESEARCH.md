@@ -17,6 +17,12 @@ facts.
 
 ## Findings
 
+- 2026-12-19 (run 292) Wiki "Standing orders" (v53.17): "Workers gather
+  outdoor refuse" toggles whether dwarves gather refuse outside.
+  https://dwarffortresswiki.org/index.php/Standing_orders. Verified on our
+  fort: YES, and wider than the wording: with it off (default) no dump job
+  is posted for ANY dump-marked item on an outside tile (clothing, armour,
+  weapons, corpses); on for ~6700 ticks gave 21-78 outside dump jobs.
 - 2026-12-19 (run 291) Wiki "Hatch cover" (v53.17): a garbage dump on the
   floor NEXT to a hole with an unlinked hatch piles the items on the hatch
   cover. https://dwarffortresswiki.org/index.php/Hatch_cover. Verified on
