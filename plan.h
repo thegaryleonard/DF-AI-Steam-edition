@@ -161,6 +161,11 @@ public:
     // on their z-level (wall tiles can be shared by any number of zones;
     // floor tiles can't). noble_units: units whose posts demand rooms.
     void attach_value_walls(color_ostream & out, const std::set<int32_t> & noble_units);
+    // build the value wall on the level with the most noble rooms, temples
+    // and guildhalls, out of precious bars/blocks the fort has spare: a
+    // block 2 tiles thick with a ring of open floor round it (every tile
+    // reachable, no path cut). dry: only report the spot.
+    bool build_value_wall(color_ostream & out, std::ostream & why, const std::set<int32_t> & noble_units, bool dry);
     void grow_main_pasture(color_ostream & out);
     void freepasture(color_ostream & out, int32_t pet_id);
     bool pastures_ready(color_ostream & out);

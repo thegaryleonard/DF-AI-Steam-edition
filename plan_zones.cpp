@@ -27,6 +27,11 @@
 #include "df/abstract_building.h"
 #include "df/plotinfost.h"
 #include "modules/Materials.h"
+#include "stocks.h"
+#include "df/construction_type.h"
+#include "df/items_other_id.h"
+#include "df/item.h"
+#include <sstream>
 #include "modules/Maps.h"
 #include "df/buildings_other_id.h"
 #include "df/tiletype.h"
@@ -135,6 +140,10 @@ void Plan::attach_value_walls(color_ostream & out, const std::set<int32_t> & nob
         if (want)
             by_z[z->z].push_back(z);
     }
+    {
+        std::ostringstream why;
+        build_value_wall(out, why, noble_units, false);
+    }
     int32_t xs = world->map.x_count, ys = world->map.y_count;
     for (auto & lvl : by_z)
     {
@@ -155,6 +164,206 @@ void Plan::attach_value_walls(color_ostream & out, const std::set<int32_t> & nob
                 ai.debug(out, stl_sprintf("[VALUE] zone %d (%s) on z%d: added %d tiles of the precious wall (%d tiles there, about %d room value)", z->id, enum_item_key(z->type).c_str(), z->z, added, int(wall.size()), int(wall.size()) * 360));
         }
     }
+}
+
+static const int32_t VALUE_WALL_TARGET = 40; // 14,400: Royal rooms with margin
+bool value_wall_test = false; // "ai value-wall test": ignore the wall already there (dry run only)
+
+bool Plan::build_value_wall(color_ostream & out, std::ostream & why, const std::set<int32_t> & noble_units, bool dry)
+{
+    // 1. the value level: most noble rooms / temples / guildhalls
+    auto site = df::world_site::find(plotinfo->site_id);
+    std::map<int16_t, int32_t> count;
+    std::map<int16_t, std::pair<int64_t, int64_t>> centre;
+    for (auto b : world->buildings.other.ANY_ZONE)
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (!z)
+            continue;
+        bool want = (z->type == civzone_type::Bedroom || z->type == civzone_type::DiningHall || z->type == civzone_type::Office || z->type == civzone_type::Tomb) &&
+            z->assigned_unit_id != -1 && noble_units.count(z->assigned_unit_id);
+        if (!want && z->location_id != -1 && site)
+            for (auto loc : site->buildings)
+                if (loc->id == z->location_id)
+                    want = loc->getType() == df::abstract_building_type::TEMPLE || loc->getType() == df::abstract_building_type::GUILDHALL;
+        if (!want)
+            continue;
+        count[z->z]++;
+        centre[z->z].first += z->centerx;
+        centre[z->z].second += z->centery;
+    }
+    if (count.empty())
+    {
+        why << "no noble rooms, temples or guildhalls yet";
+        return false;
+    }
+    int16_t L = count.begin()->first;
+    for (auto & c : count)
+        if (c.second > count[L])
+            L = c.first;
+    int32_t cx = int32_t(centre[L].first / count[L]), cy = int32_t(centre[L].second / count[L]);
+
+    // 2. how much is there, or on order
+    int32_t xs = world->map.x_count, ys = world->map.y_count;
+    int32_t have = 0, pending = 0;
+    for (int16_t x = 0; x < xs; x++)
+        for (int16_t y = 0; y < ys; y++)
+            if (is_value_wall(df::coord(x, y, L)))
+                have++;
+    for (auto b : world->buildings.other.IN_PLAY)
+    {
+        if (b->z != L || b->getType() != building_type::Construction || b->getBuildStage() >= b->getMaxBuildStage())
+            continue;
+        MaterialInfo mi(b->mat_type, b->mat_index);
+        if (mi.isValid() && mi.material && mi.material->material_value >= VALUE_WALL_MIN_MAT)
+            pending++;
+    }
+    if (value_wall_test && dry)
+        have = pending = 0;
+    int32_t need = VALUE_WALL_TARGET - have - pending;
+    if (need <= 0)
+    {
+        why << stl_sprintf("z%d has %d precious wall tiles (+%d being built): enough", L, have, pending);
+        return true;
+    }
+
+    // 3. spare precious bars and blocks, one wall tile each
+    std::vector<df::item *> mats;
+    for (auto oid : { items_other_id::BLOCKS, items_other_id::BAR })
+        for (auto it : world->items.other[oid])
+        {
+            if (int32_t(mats.size()) >= need)
+                break;
+            if (!Stocks::is_item_free(it))
+                continue;
+            MaterialInfo mi(it);
+            if (mi.isValid() && mi.material && mi.material->material_value >= VALUE_WALL_MIN_MAT && mi.mode == MaterialInfo::Inorganic)
+                mats.push_back(it);
+        }
+    // a block at a time, not a scatter of single tiles: wait for 10 (or all
+    // that is still needed)
+    if (!(value_wall_test && dry) && int32_t(mats.size()) < std::min<int32_t>(10, need))
+    {
+        why << stl_sprintf("z%d has %d precious wall tiles, wants %d: %d spare platinum/gold bars or blocks, waiting for %d", L, have, VALUE_WALL_TARGET, int(mats.size()), std::min<int32_t>(10, need));
+        return false;
+    }
+
+    // 4. the spot: a block 2 thick and up to 20 long, with a walkway 2 tiles
+    // wide of open, unbuilt floor round it (so it stands in a hall, never in
+    // a corridor: a 3-wide corridor by the noble suites' doors was the first
+    // pick with a 1-tile ring), nearest the rooms it serves
+    std::vector<uint8_t> open(size_t(xs * ys), 0), zoned(size_t(xs * ys), 0);
+    for (int16_t x = 0; x < xs; x++)
+        for (int16_t y = 0; y < ys; y++)
+        {
+            df::coord t(x, y, L);
+            auto tt = Maps::getTileType(t);
+            auto des = Maps::getTileDesignation(t);
+            if (!tt || !des || des->bits.hidden || des->bits.flow_size > 0 || des->bits.outside)
+                continue;
+            if (ENUM_ATTR(tiletype, shape, *tt) != tiletype_shape::FLOOR)
+                continue;
+            open[x + xs * y] = 1;
+        }
+    for (auto b : world->buildings.all)
+    {
+        if (b->z != L)
+            continue;
+        bool zone = b->getType() == building_type::Civzone;
+        // halls (meeting areas, locations) may hold the block; rooms that
+        // are someone's, or barracks, ranges and pens may not
+        if (zone)
+        {
+            auto cz = virtual_cast<df::building_civzonest>(b);
+            auto ct = df::civzone_type(b->getSubtype());
+            if (cz && (ct == civzone_type::MeetingHall || ct == civzone_type::Dormitory))
+            {
+                // not in a tavern's or temple's dance floor
+                bool dance = false;
+                if (cz->location_id != -1 && site)
+                    for (auto loc : site->buildings)
+                        if (loc->id == cz->location_id)
+                            dance = loc->getType() == df::abstract_building_type::INN_TAVERN || loc->getType() == df::abstract_building_type::TEMPLE;
+                if (!dance)
+                    continue;
+            }
+        }
+        for (int32_t x = b->x1; x <= b->x2; x++)
+            for (int32_t y = b->y1; y <= b->y2; y++)
+            {
+                if (x < 0 || y < 0 || x >= xs || y >= ys)
+                    continue;
+                if (b->room.extents && x >= b->room.x && x < b->room.x + b->room.width && y >= b->room.y && y < b->room.y + b->room.height &&
+                    !b->room.extents[(x - b->room.x) + b->room.width * (y - b->room.y)])
+                    continue;
+                if (zone)
+                    zoned[x + xs * y] = 1;
+                else
+                    open[x + xs * y] = 0; // furniture, workshop, stockpile, construction site
+            }
+    }
+    int32_t len = std::min<int32_t>(20, (int32_t(mats.size()) + 1) / 2);
+    if (value_wall_test && dry)
+        len = 20; // test: as if the whole wall's metal were in stock
+    int32_t best_d = INT32_MAX;
+    df::coord best_at;
+    bool best_vertical = false;
+    int32_t best_len = len;
+    for (; len >= 1 && !best_at.isValid(); len = len > 10 ? 10 : len - 5)
+    for (int vert = 0; vert < 2; vert++)
+    {
+        int32_t w = vert ? 2 : len, h = vert ? len : 2;
+        for (int32_t x0 = 2; x0 + w + 2 < xs; x0++)
+            for (int32_t y0 = 2; y0 + h + 2 < ys; y0++)
+            {
+                int32_t d = std::abs(x0 + w / 2 - cx) + std::abs(y0 + h / 2 - cy);
+                if (d >= best_d)
+                    continue;
+                bool ok = true;
+                for (int32_t x = x0 - 2; ok && x <= x0 + w + 1; x++)
+                    for (int32_t y = y0 - 2; ok && y <= y0 + h + 1; y++)
+                    {
+                        bool inner = x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
+                        if (!open[x + xs * y] || (inner && zoned[x + xs * y]))
+                            ok = false;
+                    }
+                if (ok)
+                {
+                    best_d = d;
+                    best_at = df::coord(x0, y0, L);
+                    best_vertical = vert;
+                    best_len = len;
+                }
+            }
+    }
+    if (!best_at.isValid())
+    {
+        why << stl_sprintf("z%d: no open hall with room for a %dx2 block plus a 2-tile walkway round it", L, best_len);
+        return false;
+    }
+    int32_t w = best_vertical ? 2 : best_len, h = best_vertical ? best_len : 2;
+    std::string desc = stl_sprintf("z%d (%d rooms/locations there) has %d precious wall tiles (+%d being built), wants %d: %d spare bars/blocks; spot %dx%d at (%d, %d, %d), %d tiles from their centre",
+        L, count[L], have, pending, VALUE_WALL_TARGET, int(mats.size()), w, h, best_at.x, best_at.y, L, best_d);
+    why << desc;
+    if (dry)
+        return true;
+
+    // 5. one wall per item, its material fixed by the item given
+    int32_t placed = 0;
+    for (int32_t dx = 0; dx < w && placed < int32_t(mats.size()); dx++)
+        for (int32_t dy = 0; dy < h && placed < int32_t(mats.size()); dy++)
+        {
+            df::coord t = best_at + df::coord(dx, dy, 0);
+            df::building *bld = Buildings::allocInstance(t, building_type::Construction, construction_type::Wall);
+            if (!bld)
+                continue;
+            Buildings::setSize(bld, df::coord(1, 1, 1));
+            std::vector<df::item *> item{ mats[size_t(placed)] };
+            if (Buildings::constructWithItems(bld, item))
+                placed++;
+        }
+    ai.debug(out, "[VALUE] building the precious wall: " + desc + stl_sprintf("; placed %d walls", placed));
+    return placed > 0;
 }
 
 df::building_civzonest *Plan::create_zone(color_ostream & out, df::civzone_type type, df::coord min, df::coord max, const std::function<bool(df::coord)> & include)
