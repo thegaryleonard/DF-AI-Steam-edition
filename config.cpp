@@ -21,7 +21,7 @@ Config::Config() :
     camera(true),
     manage_labors("game"),
     manage_nobles(true),
-    manage_squads(false),
+    manage_squads(true),
     cancel_announce(0),
     allow_pause(true),
     direct_trade(true),
