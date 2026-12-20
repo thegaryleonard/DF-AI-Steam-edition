@@ -734,6 +734,20 @@ bool Plan::try_furnish_well(color_ostream & out, room *r, furniture *f, df::coor
     return false;
 }
 
+// a target for the owner's two-level range (Plan::update_archery_range)
+df::building *Plan::place_archery_target(df::coord t)
+{
+    df::item *bould = nullptr;
+    if (!find_item(items_other_id::BOULDER, bould, false, true))
+        return nullptr;
+    df::building *bld = Buildings::allocInstance(t, building_type::ArcheryTarget);
+    Buildings::setSize(bld, df::coord(1, 1, 1));
+    std::vector<df::item *> item;
+    item.push_back(bould);
+    Buildings::constructWithItems(bld, item);
+    return bld;
+}
+
 bool Plan::try_furnish_archerytarget(color_ostream &, room *r, furniture *f, df::coord t, std::ostream & reason)
 {
     df::item *bould = nullptr;

@@ -1330,3 +1330,348 @@ void Plan::update_indoor_pasture(color_ostream & out)
         ai.debug(out, stl_sprintf("[PASTURE] indoor pasture dug; pen zone %d is open for the herd", zone->id));
     }
 }
+
+// ---------------------------------------------------------------------------
+// The owner's archery range (Salvesneaked, z148 over z147), built for any
+// fort once it has a barracks. Local frame: u across (0..AR_W-1), v along
+// (0..AR_L-1); v=0 is the target ledge, v=1 the channel, v>=2 the shooting
+// floor. The level below has a recovery corridor under the channel (v=1)
+// reached by a stair at (0,2): bolts that miss or bounce off a target fall
+// into the channel and are picked up there, so the range eats far less ammo,
+// and the channel keeps everyone off the target ledge. Targets are built
+// before the channel is opened (nobody could reach the ledge after).
+// Every squad trains here (Train only), the way all five of the owner's
+// squads used his one range.
+
+static const int16_t AR_W = 10, AR_L = 14, AR_TARGETS_FROM = 1, AR_TARGETS_TO = AR_W - 2;
+static std::set<df::coord> ar_bad_origins;
+
+static df::coord ar_at(int32_t x0, int32_t y0, int32_t z, int32_t dir, int16_t u, int16_t v, int16_t dz = 0)
+{
+    switch (dir)
+    {
+    case 0: return df::coord(x0 + u, y0 + v, z + dz);   // targets north
+    case 1: return df::coord(x0 + u, y0 - v, z + dz);   // targets south
+    case 2: return df::coord(x0 + v, y0 + u, z + dz);   // targets west
+    default: return df::coord(x0 - v, y0 + u, z + dz);  // targets east
+    }
+}
+
+// rock, soil or ore wall, indoors, dry
+static bool ar_wall(df::coord t)
+{
+    auto tt = Maps::getTileType(t);
+    auto des = Maps::getTileDesignation(t);
+    if (!tt || !des || des->bits.outside || des->bits.water_table || des->bits.flow_size)
+        return false;
+    auto m = ENUM_ATTR(tiletype, material, *tt);
+    if (ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Wall)
+        return false;
+    return m == tiletype_material::SOIL || m == tiletype_material::STONE || m == tiletype_material::MINERAL;
+}
+
+static bool ar_open(df::coord t)
+{
+    auto tt = Maps::getTileType(t);
+    if (!tt)
+        return false;
+    auto bs = ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt));
+    return bs != tiletype_shape_basic::Wall;
+}
+
+struct ar_dig { df::coord t; df::tile_dig_designation d; };
+
+static std::vector<ar_dig> ar_digs(const std::vector<int32_t> & a)
+{
+    std::vector<ar_dig> r;
+    for (int16_t u = 0; u < AR_W; u++)
+        for (int16_t v = 0; v < AR_L; v++)
+            r.push_back({ar_at(a[0], a[1], a[2], a[3], u, v), (u == 0 && v == 2) ? tile_dig_designation::DownStair : tile_dig_designation::Default});
+    for (int16_t u = 0; u < AR_W; u++)
+        r.push_back({ar_at(a[0], a[1], a[2], a[3], u, 1, -1), tile_dig_designation::Default});
+    r.push_back({ar_at(a[0], a[1], a[2], a[3], 0, 2, -1), tile_dig_designation::UpStair});
+    df::coord ta(a[6], a[7], a[2]), tb(a[8], a[9], a[2]);
+    for (df::coord t = ta;; )
+    {
+        r.push_back({t, tile_dig_designation::Default});
+        if (t == tb)
+            break;
+        t.x += (tb.x > t.x) - (tb.x < t.x);
+        t.y += (tb.y > t.y) - (tb.y < t.y);
+    }
+    return r;
+}
+
+df::building_civzonest *Plan::main_range()
+{
+    if (archery_range.size() != 10 || archery_range[4] < 4)
+        return nullptr;
+    auto z = virtual_cast<df::building_civzonest>(df::building::find(archery_range[5]));
+    if (!z || z->type != civzone_type::ArcheryRange)
+    {
+        archery_range[4] = 3; // zone gone: paint it again
+        archery_range[5] = -1;
+        return nullptr;
+    }
+    return z;
+}
+
+void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why)
+{
+    auto say = [&](const std::string & s)
+    {
+        if (why)
+            *why << s;
+    };
+    if (archery_range.empty() || dry)
+    {
+        auto mb = main_barracks();
+        if (!mb)
+        {
+            say("no barracks yet");
+            return;
+        }
+        // the player's own range counts when it is a real one (4+ targets)
+        for (auto b : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
+        {
+            auto z = virtual_cast<df::building_civzonest>(b);
+            if (!z || z->type != civzone_type::ArcheryRange || !z->spec_sub_flag.bits.active)
+                continue;
+            int targets = 0;
+            for (auto t : world->buildings.other[buildings_other_id::ARCHERY_TARGET])
+                if (t->z == z->z && Buildings::containsTile(z, df::coord(t->centerx, t->centery, t->z)))
+                    targets++;
+            if (targets >= 4)
+            {
+                if (!dry)
+                {
+                    archery_range = {z->x1, z->y1, z->z, 0, 4, z->id, z->x1, z->y1, z->x1, z->y1};
+                    ai.debug(out, stl_sprintf("[MILITARY] adopted archery range zone %d (%d targets) as the one range for every squad", z->id, targets));
+                }
+                say(stl_sprintf("zone %d already has %d targets: adopted", z->id, targets));
+                return;
+            }
+        }
+        if (!dry)
+        {
+            static int32_t last_try = -1;
+            if (last_try != -1 && *cur_year_tick >= last_try && *cur_year_tick - last_try < 12000)
+                return; // about every ten days
+            last_try = *cur_year_tick;
+        }
+
+        df::coord home(mb->centerx, mb->centery, mb->z);
+        uint32_t group = fort_group();
+        // planned (maybe not yet dug) df-ai rooms keep 2 tiles clear; a
+        // tunnel may break into a corridor but never into a room
+        auto reserved = [this](df::coord t, int16_t ring, bool corridors) -> bool
+        {
+            for (auto r : rooms_and_corridors)
+            {
+                if (!corridors && r->type == room_type::corridor)
+                    continue;
+                if (t.z >= r->min.z && t.z <= r->max.z && t.x >= r->min.x - ring && t.x <= r->max.x + ring && t.y >= r->min.y - ring && t.y <= r->max.y + ring)
+                    return true;
+            }
+            return false;
+        };
+        const int16_t R = 40;
+        int32_t best_cost = INT32_MAX;
+        std::vector<int32_t> best;
+        for (int16_t z = home.z; z >= home.z - 3 && z > 1; z--)
+            for (int dir = 0; dir < 4; dir++)
+                for (int16_t ox = home.x - R; ox <= home.x + R; ox++)
+                    for (int16_t oy = home.y - R; oy <= home.y + R; oy++)
+                    {
+                        if (ar_bad_origins.count(df::coord(ox, oy, z)))
+                            continue;
+                        // cheap rejects first: the four corners and the middle
+                        if (!ar_wall(ar_at(ox, oy, z, dir, 0, 0)) || !ar_wall(ar_at(ox, oy, z, dir, AR_W - 1, AR_L - 1)) ||
+                            !ar_wall(ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2)) || !ar_wall(ar_at(ox, oy, z, dir, AR_W - 1, 0)) ||
+                            !ar_wall(ar_at(ox, oy, z, dir, 0, AR_L - 1)))
+                            continue;
+                        bool ok = true;
+                        // the room and its wall ring; solid rock over it
+                        for (int16_t u = -1; ok && u <= AR_W; u++)
+                            for (int16_t v = -1; ok && v <= AR_L; v++)
+                            {
+                                df::coord t = ar_at(ox, oy, z, dir, u, v);
+                                ok = ar_wall(t) && ar_wall(t + df::coord(0, 0, 1)) && !reserved(t, 2, true);
+                            }
+                        // the recovery level: the corridor, the stair and their ring
+                        for (int16_t u = -1; ok && u <= AR_W; u++)
+                            for (int16_t v = 0; ok && v <= 3; v++)
+                            {
+                                df::coord t = ar_at(ox, oy, z, dir, u, v, -1);
+                                ok = ar_wall(t) && !reserved(t, 2, true);
+                            }
+                        if (!ok)
+                            continue;
+                        // a straight tunnel (up to 12 tiles) from the back or a
+                        // side wall to a fort floor tile walkable from home
+                        struct door { int16_t u, v, du, dv; };
+                        static const door doors[] = {
+                            {AR_W / 2, AR_L, 0, 1}, {1, AR_L, 0, 1}, {AR_W - 2, AR_L, 0, 1},
+                            {-1, AR_L - 1, -1, 0}, {AR_W, AR_L - 1, 1, 0}, {-1, AR_L - 4, -1, 0}, {AR_W, AR_L - 4, 1, 0},
+                        };
+                        for (auto & d : doors)
+                        {
+                            df::coord start = ar_at(ox, oy, z, dir, d.u, d.v);
+                            for (int16_t step = 0; step < 12; step++)
+                            {
+                                df::coord t = ar_at(ox, oy, z, dir, d.u + d.du * step, d.v + d.dv * step);
+                                if (ar_wall(t))
+                                {
+                                    if (step > 0 && reserved(t, 1, false))
+                                        break;
+                                    continue;
+                                }
+                                auto tt = Maps::getTileType(t);
+                                auto des = Maps::getTileDesignation(t);
+                                if (step == 0 || !tt || !des || des->bits.outside)
+                                    break;
+                                auto bs = ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt));
+                                if ((bs == tiletype_shape_basic::Floor || bs == tiletype_shape_basic::Stair) && (!group || Maps::getWalkableGroup(t) == group))
+                                {
+                                    df::coord mid = ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2);
+                                    int32_t cost = std::abs(mid.x - home.x) + std::abs(mid.y - home.y) + 6 * std::abs(z - home.z) + 2 * step;
+                                    if (cost < best_cost)
+                                    {
+                                        df::coord last = ar_at(ox, oy, z, dir, d.u + d.du * (step - 1), d.v + d.dv * (step - 1));
+                                        best_cost = cost;
+                                        best = {ox, oy, z, dir, 0, -1, start.x, start.y, last.x, last.y};
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+        if (best.empty())
+        {
+            say(stl_sprintf("no %dx%d block of solid rock (with the level below) and a short tunnel to the fort within %d tiles of barracks zone %d", AR_W, AR_L, R, mb->id));
+            if (!dry)
+                ai.debug(out, "[MILITARY] archery range: no spot yet (" + std::string(why ? "" : "") + "solid rock for a 10x14 range over a recovery corridor, near the barracks)");
+            return;
+        }
+        static const char *dirs[] = {"north", "south", "west", "east"};
+        std::string desc = stl_sprintf("a %dx%d two-level archery range at (%d, %d, %d), targets to the %s, recovery corridor on z%d, tunnel (%d, %d)-(%d, %d), cost %d",
+            AR_W, AR_L, best[0], best[1], best[2], dirs[best[3]], best[2] - 1, best[6], best[7], best[8], best[9], best_cost);
+        say(desc);
+        if (dry)
+            return;
+        archery_range = best;
+        for (auto & d : ar_digs(archery_range))
+            if (ar_wall(d.t))
+                AI::dig_tile(d.t, d.d);
+        ai.debug(out, "[MILITARY] digging " + desc);
+        return;
+    }
+
+    auto & a = archery_range;
+    if (a.size() != 10)
+    {
+        a.clear();
+        return;
+    }
+    int32_t stage = a[4];
+    if (stage == 0)
+    {
+        int solid = 0;
+        for (auto & d : ar_digs(a))
+        {
+            if (!ar_open(d.t))
+            {
+                solid++;
+                auto des = Maps::getTileDesignation(d.t);
+                if (des && des->bits.dig == tile_dig_designation::No)
+                    AI::dig_tile(d.t, d.d);
+            }
+        }
+        static int32_t last_solid = -1, stall_since = -1;
+        if (solid && solid != last_solid)
+        {
+            last_solid = solid;
+            stall_since = *cur_year_tick;
+        }
+        else if (solid && stall_since != -1 && *cur_year_tick < stall_since)
+        {
+            stall_since = *cur_year_tick;
+        }
+        else if (solid && stall_since != -1 && *cur_year_tick - stall_since > 1200 * 28 * 2)
+        {
+            // two months without a single tile dug: give the spot up
+            for (auto & d : ar_digs(a))
+                if (auto des = Maps::getTileDesignation(d.t))
+                    if (!ar_open(d.t))
+                        des->bits.dig = tile_dig_designation::No;
+            ar_bad_origins.insert(df::coord(a[0], a[1], a[2]));
+            ai.debug(out, stl_sprintf("[MILITARY] archery range dig at (%d, %d, %d) made no progress in two months: choosing another spot", a[0], a[1], a[2]));
+            a.clear();
+            last_solid = stall_since = -1;
+            return;
+        }
+        if (solid)
+            return;
+        a[4] = stage = 1;
+        ai.debug(out, stl_sprintf("[MILITARY] archery range at (%d, %d, %d) dug: building the targets", a[0], a[1], a[2]));
+    }
+    if (stage == 1)
+    {
+        int done = 0;
+        for (int16_t u = AR_TARGETS_FROM; u <= AR_TARGETS_TO; u++)
+        {
+            df::coord t = ar_at(a[0], a[1], a[2], a[3], u, 0);
+            auto b = Buildings::findAtTile(t);
+            if (b && b->getType() == building_type::ArcheryTarget)
+            {
+                if (b->getBuildStage() >= b->getMaxBuildStage())
+                    done++;
+                continue;
+            }
+            if (b)
+                continue; // something else is there
+            place_archery_target(t);
+        }
+        if (done < AR_TARGETS_TO - AR_TARGETS_FROM + 1)
+            return;
+        a[4] = stage = 2;
+        ai.debug(out, stl_sprintf("[MILITARY] archery range at (%d, %d, %d): %d targets up, opening the channel in front of them", a[0], a[1], a[2], done));
+    }
+    if (stage == 2)
+    {
+        int left = 0;
+        for (int16_t u = 0; u < AR_W; u++)
+        {
+            df::coord t = ar_at(a[0], a[1], a[2], a[3], u, 1);
+            auto tt = Maps::getTileType(t);
+            if (!tt)
+                continue;
+            auto bs = ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt));
+            if (bs == tiletype_shape_basic::Open || bs == tiletype_shape_basic::Ramp)
+                continue;
+            left++;
+            auto des = Maps::getTileDesignation(t);
+            if (des && des->bits.dig == tile_dig_designation::No)
+                AI::dig_tile(t, tile_dig_designation::Channel);
+        }
+        if (left)
+            return;
+        a[4] = stage = 3;
+    }
+    if (stage == 3)
+    {
+        df::coord c1 = ar_at(a[0], a[1], a[2], a[3], 0, 0), c2 = ar_at(a[0], a[1], a[2], a[3], AR_W - 1, AR_L - 1);
+        df::coord mn(std::min(c1.x, c2.x), std::min(c1.y, c2.y), a[2]), mx(std::max(c1.x, c2.x), std::max(c1.y, c2.y), a[2]);
+        auto zone = create_zone(out, civzone_type::ArcheryRange, mn, mx);
+        if (!zone)
+            return;
+        // archers stand at the far end and shoot toward the target ledge
+        static const int8_t DX[4] = {0, 0, -1, 1}, DY[4] = {-1, 1, 0, 0};
+        zone->zone_settings.archery.dir_x = DX[a[3]];
+        zone->zone_settings.archery.dir_y = DY[a[3]];
+        a[5] = zone->id;
+        a[4] = 4;
+        ai.debug(out, stl_sprintf("[MILITARY] archery range zone %d ready: %d targets, bolts drop to the recovery corridor on z%d", zone->id, AR_TARGETS_TO - AR_TARGETS_FROM + 1, a[2] - 1));
+    }
+    main_range();
+}

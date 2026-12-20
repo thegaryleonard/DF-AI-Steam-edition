@@ -338,6 +338,13 @@ void Plan::save(std::ostream & out)
     all["p"] = priorities_to_json(priorities);
     all["s"] = Watch.to_json();
     all["military_min"] = ai.pop.military_min;
+    if (!archery_range.empty())
+    {
+        Json::Value ar(Json::arrayValue);
+        for (auto v : archery_range)
+            ar.append(Json::Int(v));
+        all["archery_range"] = ar;
+    }
     if (!indoor_pasture.empty())
     {
         Json::Value ip(Json::arrayValue);
@@ -835,6 +842,11 @@ void Plan::load(std::istream & in)
         std::string error;
         Watch.from_json(all["s"], error);
     }
+
+    archery_range.clear();
+    if (all.isMember("archery_range") && all["archery_range"].isArray() && all["archery_range"].size() == 10)
+        for (auto & v : all["archery_range"])
+            archery_range.push_back(v.asInt());
 
     indoor_pasture.clear();
     indoor_pasture_mask.clear();

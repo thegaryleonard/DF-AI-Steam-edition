@@ -2684,6 +2684,42 @@ static void one_shared_barracks(AI & ai, color_ostream & out)
             ai.debug(out, stl_sprintf("[MILITARY] squad %d: off barracks zone %d (one shared barracks)", sq->id, zid));
         }
     }
+    // the owner's range: every squad trains there, and on no other range
+    if (auto mr = ai.plan.main_range())
+    {
+        df::squad_use_flags train;
+        train.whole = 0;
+        train.bits.train = 1;
+        for (auto sqid : live)
+        {
+            auto sq = df::squad::find(sqid);
+            if (!sq)
+                continue;
+            bool on = false;
+            std::vector<int32_t> other;
+            for (auto r : sq->rooms)
+            {
+                if (!r)
+                    continue;
+                if (r->building_id == mr->id)
+                    on = r->mode.bits.train;
+                else if (auto z = virtual_cast<df::building_civzonest>(df::building::find(r->building_id)))
+                    if (z->type == civzone_type::ArcheryRange)
+                        other.push_back(z->id);
+            }
+            if (!on)
+            {
+                Military::updateRoomAssignments(sq->id, mr->id, train);
+                ai.debug(out, stl_sprintf("[MILITARY] squad %d: trains on the shared archery range zone %d", sq->id, mr->id));
+            }
+            for (auto zid : other)
+            {
+                df::squad_use_flags none;
+                none.whole = 0;
+                Military::updateRoomAssignments(sq->id, zid, none);
+            }
+        }
+    }
     // links to squads that no longer exist, and empty (no-use) links, on
     // every barracks and archery range: they read as "N squads assigned"
     for (auto b : world->buildings.other.ANY_ZONE)
@@ -3434,6 +3470,7 @@ void Population::update_military(color_ostream & out)
         return false;
     });
 
+    ai.plan.update_archery_range(out);
     if (ai.plan.main_barracks())
     {
         one_shared_barracks(ai, out);

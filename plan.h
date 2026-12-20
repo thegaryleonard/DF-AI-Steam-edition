@@ -185,6 +185,15 @@ public:
     df::building_civzonest *create_zone(color_ostream & out, df::civzone_type type, df::coord min, df::coord max, const std::function<bool(df::coord)> & include = nullptr);
     // indoor pasture (user request): dug in underground soil once the caverns
     // are open; {x1, y1, x2, y2, z, zone id or -1[, tunnel x1, y1, x2, y2]}, empty until a site is chosen
+    // Owner's two-level archery range (Salvesneaked z148/z147): one range for
+    // every squad, targets on a ledge, a channel in front of them so missed
+    // and spent bolts drop to a recovery corridor on the level below (its own
+    // stair), and the shooting floor behind. State:
+    // {x0, y0, z, dir, stage, zone_id, tun_ax, tun_ay, tun_bx, tun_by}
+    std::vector<int32_t> archery_range;
+    void update_archery_range(color_ostream & out, bool dry = false, std::ostream *why = nullptr);
+    df::building_civzonest *main_range();
+    df::building *place_archery_target(df::coord t);
     std::vector<int32_t> indoor_pasture;
     std::string indoor_pasture_mask; // row-major over the box, '1' = pasture tile
     void update_indoor_pasture(color_ostream & out);
