@@ -1001,6 +1001,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Siege kill orders flip at the stay-home line: "murder ball" order /
+  "out past the fort: the army stays home" cancel / order again (run 294,
+  system conflict: target_at_home's 15-tile box was both the take and the
+  keep test; C++ BUILT md5 4802503a (C:/dfbuild/dll-keep/r294, base = the
+  owner session's 20:45 swap b937a73d), NOT SWAPPED: siege on the map, and
+  the owner session swapped at 20:47).** Chantedink 281-07-11.. goblin siege
+  (123 goblins, 3 trolls, 30 giant cave swallows at 281-216k; alert on,
+  battle stations): in the timeline since the 281-07-06 load, 240
+  squad/target pairs, 160 of them flipped 2-3 times (O-C-O / O-C-O-C) in two
+  game days; 176 "out past the fort" cancels in 3 bursts (07-12:0528 32,
+  07-13:0328 128, 07-14:0128 16), each followed by the same targets ordered
+  to all 16 squads again ~200-400 ticks later. 14 own dwarves struck down on
+  the entrance slope 32-39,20-31,175-176 at 281-215.7k..216.4k (Recruits,
+  Wrestlers, Speardwarves). Fix (military.cpp target_kept_home): a target a
+  squad already holds stays at home while within 20 tiles / 4 levels of the
+  gate (take stays 15 / 3). Probe after a swap, at the next siege: per
+  squad/target O/C state changes in the df-ai.log slice (r294n.sh's awk),
+  expect max 1 (O then a final C when it leaves or dies), and "out past the
+  fort" cancels only for targets that really walk off. NOTE: the owner
+  session builds from test-build-wd4062 too; if it swaps first, this rides
+  along (check the dll md5 / pdb for target_kept_home).
+
 - **Big trades got no extras: payment picked most-valuable-first was all
   heavy food barrels, filling the traders' carry allowance (run 290,
   system not doing its job: owner's generous-trade rule; C++ BUILT md5

@@ -1,5 +1,7 @@
 # Unreleased
 
+- In a siege at the gate, the army no longer gets called back from goblins that step just past its home line. An attacker that a squad was already fighting stays its target a few tiles further out than the line that started the fight, so goblins milling around that line don't turn every squad around again and again.
+
 - The garbage dump no longer goes dead after the refuse chute drops its load. The chute's trapdoor opens to drop the refuse and swings shut, but the game kept treating the shut trapdoor as a hole, so nobody carried refuse to it: at Chantedink nothing was dumped for about two game months, 1,774 items piled up, and furniture for new bedrooms couldn't be built because junk waiting for the dump lay on the spots. The pit watcher now asks the game to recheck its paths whenever the shut trapdoor reads as unreachable; dumping restarted within moments and the blocked furniture got built.
 
 - Caravans leave with the extra goods they were meant to get. df-ai pays for what it buys and then adds extra items to keep the merchants happy, as long as the merchants can carry them. It used to pay with its most valuable goods first, which at Chantedink meant 24 heavy barrels and pots of prepared food. They used up everything the merchants could carry, so a big trade ended at 1.2 times the value of what we bought, with no extras. It now pays with light, valuable goods first (cut gems, crafts), the same way it picks the extras, and logs it when nothing more fits.

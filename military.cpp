@@ -228,6 +228,24 @@ static bool invader_keep(AI & ai, df::unit *u, bool charge)
     return false;
 }
 
+// Keep test for target_at_home's take test (ralph run 294): a target a squad
+// already holds stays the army's business while it is within 20 tiles / 4
+// levels of the gate, looser than the 15 / 3 box that gave the order, or the
+// two flip each other. Chantedink 281-07-12..14 (123 goblins at the entrance
+// slope): a siege milling around the 15-tile line was ordered to all 16
+// squads ("murder ball"), cancelled "out past the fort: the army stays
+// home" the next pass, and ordered again: 160 of 240 squad/target pairs
+// flipped 2-3 times in two game days, 176 cancels, each walking the squads
+// back from the fight while 14 dwarves died on that slope.
+static bool target_kept_home(AI & ai, df::unit *u)
+{
+    if (!ai.plan.entrance() || !invader_targeted(u))
+        return false;
+    df::coord p = Units::getPosition(u);
+    df::coord e = ai.plan.entrance()->pos();
+    return std::abs(p.x - e.x) <= 20 && std::abs(p.y - e.y) <= 20 && std::abs(p.z - e.z) <= 4;
+}
+
 // Wildlife is only the army's business at home (user: "i issued some 'stay at
 // home' orders but people are deployed" - squads of hungry wrestlers chased
 // platybelodon herds across the whole surface because one had swiped at a
@@ -696,7 +714,7 @@ bool AI::tag_enemies(color_ostream & out)
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
-            if (!target_at_home(*this, u) && !soldier_engaged(u) && !Units::isOwnCiv(u))
+            if (!target_at_home(*this, u) && !target_kept_home(*this, u) && !soldier_engaged(u) && !Units::isOwnCiv(u))
             {
                 // out past home: no squad goes after it (owner: keep
                 // everyone at home); it still counts as a far invader for
