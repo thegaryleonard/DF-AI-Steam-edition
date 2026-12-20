@@ -185,24 +185,20 @@ def new_world():
         shown = [l for l in dump().splitlines() if "size" in l.lower()]
         log(f"new fort: world size set to {want}: {out} {shown[:2]}")
     # savagery (supervisor.json "world_savagery", default low; owner: new
-    # worlds with low savagery). Basic settings hold it in simple_savagery;
-    # the value that reads "low" on screen is found by trying, not assumed.
-    want_sav = str(CFG.get("world_savagery", "low")).lower()
-    if want_sav in ("low", "medium", "high"):
-        got, shown = None, []
-        for val in range(0, 5):
-            out = lua("local v=dfhack.gui.getViewscreenByType(df.viewscreen_new_regionst,0) "
-                      f"if v then v.simple_savagery={val} print('SAV '..v.simple_savagery) else print('NOSCREEN') end")
-            if "NOSCREEN" in (out or ""):
-                break
-            time.sleep(1.5)
-            shown = [l for l in dump().splitlines() if "savag" in l.lower()]
-            if shown and want_sav in shown[0].lower():
-                got = (val, shown[0].strip())
-                break
-        log(f"new fort: world savagery {want_sav}: {got if got else 'NOT SET (screen shows ' + str(shown[:1]) + ')'}")
-        if not got:
-            raise Failed(f"could not set world savagery to {want_sav} on the world generation screen")
+    # worlds with low savagery). The basic screen shows a row of five
+    # choices (Very low, Low, Medium, High, Very high) and simple_savagery
+    # is the index, like simple_world_size; the chosen one is marked only
+    # by colour, so the value is read back from the screen object.
+    levels = ["very low", "low", "medium", "high", "very high"]
+    want_sav = str(CFG.get("world_savagery", "low")).lower().replace("_", " ")
+    if want_sav in levels:
+        i = levels.index(want_sav)
+        out = lua("local v=dfhack.gui.getViewscreenByType(df.viewscreen_new_regionst,0) "
+                  f"if v then v.simple_savagery={i} print('SAV '..v.simple_savagery) else print('NOSCREEN') end") or ""
+        log(f"new fort: world savagery set to {want_sav}: {out.strip()}")
+        if f"SAV {i}" not in out:
+            raise Failed(f"could not set world savagery to {want_sav} ({out.strip()})")
+        time.sleep(1)
     for t in ["Create world", "Create new world", "Generate world"]:
         if click(t, must=False):
             break
