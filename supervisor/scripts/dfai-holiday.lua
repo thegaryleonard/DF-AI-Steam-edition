@@ -523,6 +523,7 @@ local function invaders()
             and not dfhack.maps.getTileFlags(u.pos).hidden then return true end -- (sealed-off beasts don't count)
     end
 end
+local MIN_CAL_POP = 20
 local function calendar_check(s)
     local yt = df.global.cur_year_tick
     local month, day = yt // 33600, (yt % 33600) // 1200 + 1
@@ -531,6 +532,16 @@ local function calendar_check(s)
         local m = month_of(h.month)
         local key = ('%d:%s'):format(df.global.cur_year, tostring(h.name))
         if m == month and h.day and day >= h.day and day <= h.day + 6 and not s.cal_done[key] then
+            -- a young fort skips the calendar (run 305: a fresh 7-dwarf embark
+            -- got the 28-day Spring Break in its first summer, every labor
+            -- parked before a farm or still stood). The desk's start still works.
+            local pop = #dfhack.units.getCitizens(true)
+            if pop < MIN_CAL_POP then
+                s.cal_done[key] = true
+                save(s)
+                announce(('%s is skipped this year: only %d dwarves, the fort needs at least %d before it can down tools.'):format(dfhack.utf2df(h.name or 'The holiday'), pop, MIN_CAL_POP))
+                return
+            end
             if invaders() then
                 if s.cal_wait ~= key then
                     s.cal_wait = key

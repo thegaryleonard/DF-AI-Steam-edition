@@ -119,6 +119,8 @@ probe that shows it, and what "fixed" looks like.
   pig tail seeds 14-16 (2 in run 287), cave wheat 9. The hauling backlog
   (StoreItemInStockpile 88-168, ~10 worked) is the bigger queue now.
   Keep open; re-probe free seeds next season.
+  Run 305: Chantedink retired (owner, new world region4, fort Furynet):
+  this probe is void until Furynet grows pig tail / cave wheat.
 
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
@@ -1038,6 +1040,19 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Calendar holidays on a brand-new fort (run 305, system conflict:
+  dfai-holiday's calendar vs df-ai's food-first embark).** The owner's
+  session retired Chantedink for a new world (09:36-10:14; region4, fort
+  Furynet, 7 dwarves, year 100). Spring Break (Hematite 1, 28 days) fired
+  in its first summer and parked all 637 labors of the 7 founders (8
+  drinks, no farm yet); calendar_check had no size test. Fix Lua: a
+  calendar holiday is skipped for the year (announced) while citizens <
+  20 (`MIN_CAL_POP`); the Desk's `start` is unchanged. DEPLOYED 10:33
+  (parse ok). That holiday ended by itself at ~100 FPS (labors 637 back,
+  tick 135k). Verify: Harvest Fest (Moonstone 1, tick 302400) in Furynet
+  logs "[holiday] Harvest Fest! is skipped this year" while pop < 20 and
+  `dfai-holiday status` stays "at work".
 
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
