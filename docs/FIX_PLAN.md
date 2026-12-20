@@ -7,32 +7,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-60. **(MOVED to Waiting, run 302: cause found, the equipment re-check
-  flag.) Digging stopped: 30 dig jobs, 0 worked, 24 miners and none holds a
-  pick, while two ghosts walk and no plain stone is in reach (run 301,
-  system not doing its job; probe again after Harvest Fest 283).**
-  Chantedink 283-299k..301k (r301m/p/w/d): dfai-build memorial hall
-  build-101 (44..52,74..78 z166, door 48,73 dug) at 0 of 45 (42
-  designated, 3 Dig jobs on its edge, all reachable); catacomb wing 35 of
-  45; fort-wide 30 Dig jobs (do_now on 9 from dfai-digboost, which counts
-  "21 never taken, left alone"), 0 worked in three samples ~50 s apart.
-  Miners work detail: 24 members (sorted, OnlySelectedDoesThis), all
-  migrants since the 281 siege (ids 26622+), 0 holding a pick; 35 picks lie
-  loose and reachable (14 on showcase pile 14026, the rest on beds, chairs
-  and doors where the dead dropped them), 23 in bins, 0 squad-assigned. At
-  that moment 35 of 47 citizens were on StoreItemInBarrel (DFHack
-  prioritize lists it: do_now), 5 a few minutes later. dfai-ghost-watch: 2
-  ghosts (Nomal, Stakud), 0 blank slabs, "no plain stone in reach (0):
-  waiting for the memorial hall on order"; dfai-standing-orders holds 16
-  stone orders. Run 188 saw the same shape (7 of 8 miners never fetched a
-  pick under do_now hauls) and ruled out the specialist flag, HAUL_* off and
-  MINE off/on by hand. Harvest Fest began at 283-~309k (23 days, every
-  labor parked), so the labor side could not be probed further. Next, after
-  the holiday: sample PickupEquipment jobs, pick holders and dig jobs worked
-  over ~10 real minutes; if still 0, find what DF needs before a pickless
-  miner takes a Dig job (wiki Miner, DFHack issues) and whether the do_now
-  hauls starve it. No teleporting picks (owner Q19).
-
 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
   refuse" is off (run 292, system not doing its job; owner's call, RALPH
   Q27).** Chantedink 281-01: 1473 dump-marked loose items in the fort's
@@ -107,6 +81,13 @@ probe that shows it, and what "fixed" looks like.
   with 17226 on hand), so ProcessPlants is never posted. Fix built (see
   Waiting: food plots replant a crop the fort can't use); re-probe after
   that swap.
+  Run 303 (284-181k, at work, 15 min after a reload): ProcessPlants 4 /
+  PROCESS_PLANT_TO_BAG 4 / MillPlants 8 jobs, 0-1 worked; 71 of 72
+  citizens hold PROCESS_PLANT and MILLER, no workshop profile limits,
+  but 44 of them were on StoreItemInBarrel at that moment (DFHack
+  prioritize defaults: do_now for food hauls). Pig tail cancels 0 since
+  spring 284 (sweet pod 17, rock nuts 13). Re-sample over ~10 minutes
+  before blaming the barrel hauls.
 
 51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
    fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
@@ -1027,24 +1008,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Miners never fetched picks: tool labors set from code without the
-  game's equipment re-check flag (run 302, system not doing its job; was
-  Open 60).** Chantedink 284-27.8k (r302a..g, after Harvest Fest): 24
-  miners with MINE on (dfai-toollabor + Miners detail), 0 holding a pick,
-  36 loose unforbidden picks all on plotinfo equipment.items_unassigned,
-  equipment.work_weapons held no pick (only a hunter's bow+quiver), 0
-  PickupEquipment jobs, 30 Dig jobs 0 worked. Cause: DF only (re)equips a
-  civilian tool when `unit.uniform.pickup_flags.update` is set (DF's labor
-  screen, DFHack manipulator and autolabor all set it); dfai-toollabor
-  wrote `status.labors` only, and the holiday's labor hand-back the same.
-  Fix Lua dfai-toollabor: set the flag for every unit whose tool labor
-  changed or who has MINE/CUTWOOD without the tool. DEPLOYED md5
-  26d24196. Live (r302h, ~50 s apart): picks held 0 -> 7 -> 10,
-  PickupEquipment 5, Dig jobs worked 0 -> 6 -> 7. Still to see: the
-  memorial hall build-101 (0 of 45 at run 301) gets dug, plain stone comes
-  in and the two ghosts (Nomal, Stakud) get slabs; and that miners keep
-  their picks after the next holiday (Spring Break, 284-~01-01).
-
 - **A human caravan left with no trade: bought goods lying on the depot
   counted as our trade goods (run 300, system not doing its job: the
   marker's "already there" count and the barter's offer list used
@@ -1067,6 +1030,11 @@ probe that shows it, and what "fixed" looks like.
   and "already there" counting only sellable goods, "We have N dorfbux"
   > 0, a trade (and the run-290 extras item rides on it: this caravan was
   the heavy-paying kind it waits for).
+  Run 303: a FOURTH caravan lost the same way on the old dll (284-04-15
+  Wuspindur humans: "We have 0 dorfbux", "Nothing we want"). LIVE since
+  07:58: the owner session swapped a build of f355c0b (md5 c538ced9,
+  pdb holds offered_depot_good and target_kept_home), so this and the
+  run-290 extras item now wait only for the next caravan.
 
 - **Siege kill orders flip at the stay-home line: "murder ball" order /
   "out past the fort: the army stays home" cancel / order again (run 294,
@@ -3781,6 +3749,32 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Miners never fetched picks: tool labors set from code without the
+  game's equipment re-check flag (run 302, system not doing its job; was
+  Open 60).** Chantedink 284-27.8k (r302a..g, after Harvest Fest): 24
+  miners with MINE on (dfai-toollabor + Miners detail), 0 holding a pick,
+  36 loose unforbidden picks all on plotinfo equipment.items_unassigned,
+  equipment.work_weapons held no pick (only a hunter's bow+quiver), 0
+  PickupEquipment jobs, 30 Dig jobs 0 worked. Cause: DF only (re)equips a
+  civilian tool when `unit.uniform.pickup_flags.update` is set (DF's labor
+  screen, DFHack manipulator and autolabor all set it); dfai-toollabor
+  wrote `status.labors` only, and the holiday's labor hand-back the same.
+  Fix Lua dfai-toollabor: set the flag for every unit whose tool labor
+  changed or who has MINE/CUTWOOD without the tool. DEPLOYED md5
+  26d24196. Live (r302h, ~50 s apart): picks held 0 -> 7 -> 10,
+  PickupEquipment 5, Dig jobs worked 0 -> 6 -> 7. Still to see: the
+  memorial hall build-101 (0 of 45 at run 301) gets dug, plain stone comes
+  in and the two ghosts (Nomal, Stakud) get slabs; and that miners keep
+  their picks after the next holiday (Spring Break, 284-~01-01).
+  Run 303 (284-164k, after Spring Break 284): VERIFIED. Miners with a
+  pick 24 of 24 (0 of 24 at run 302); the memorial hall build-101 that
+  sat at 0 of 45 is dug and holds 8 set slabs, and the next one
+  (build-102, 3..11,59..63 z168) is dug too; 101 plain-stone slabs set
+  in buildings among the newest 40000 items. Ghosts: Nomal's slab is
+  engraved and waits to be set, Stakud's is on order (249 dead still
+  without a slab after the 281 siege: stone throughput, not a stall).
+
 
 - **The Herald's war office counted the pit's prisoners as invaders on the
   map (run 301, FIX_PLAN 59, Lua dfai-overlay-state DEPLOYED md5 61042c23).**
