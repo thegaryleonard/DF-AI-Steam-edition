@@ -777,25 +777,32 @@ df::building_civzonest *Plan::main_pasture()
     return best;
 }
 
-static bool pasture_tile_ok(df::coord t)
+// 0: not pasture, 1: open floor the pasture may take in (patchy surface:
+// shrubs, pebbles and bare soil break the grass up, and growth that only
+// crossed grass stopped at the first gap), 2: grass
+static int pasture_tile_ok(df::coord t)
 {
     auto tt = Maps::getTileType(t);
     if (!tt)
-        return false;
+        return 0;
     auto tm = ENUM_ATTR(tiletype, material, *tt);
     auto ts = ENUM_ATTR(tiletype, shape, *tt);
-    if (tm != tiletype_material::GRASS_LIGHT && tm != tiletype_material::GRASS_DARK)
-        return false;
-    if (ts != tiletype_shape::FLOOR && ts != tiletype_shape::SHRUB && ts != tiletype_shape::SAPLING)
-        return false;
+    if (ts != tiletype_shape::FLOOR && ts != tiletype_shape::SHRUB && ts != tiletype_shape::SAPLING && ts != tiletype_shape::PEBBLES && ts != tiletype_shape::BOULDER)
+        return 0;
+    bool grass = tm == tiletype_material::GRASS_LIGHT || tm == tiletype_material::GRASS_DARK;
+    if (!grass && tm != tiletype_material::SOIL && tm != tiletype_material::PLANT && tm != tiletype_material::STONE && tm != tiletype_material::MINERAL && tm != tiletype_material::GRASS_DRY && tm != tiletype_material::GRASS_DEAD)
+        return 0;
     auto des = Maps::getTileDesignation(t);
     if (!des || des->bits.hidden || des->bits.flow_size > 0)
-        return false;
+        return 0;
+    // only open ground under the sky (never into the fort)
+    if (!grass && !des->bits.outside)
+        return 0;
     // no real building on it, and no other zone (no overlap with farms,
     // meeting areas or another pen)
     if (auto b = Buildings::findAtTile(t))
         if (b->getType() != building_type::Civzone)
-            return false;
+            return 0;
     // overlapping a fruit-gathering zone or an EMPTY pen is harmless (the
     // stream fort's pasture sat boxed in by two 31x31 gathering zones and an
     // emptied old pen while its herd needed twice the grass)
@@ -807,9 +814,9 @@ static bool pasture_tile_ok(df::coord t)
                 continue;
             if (z->type == civzone_type::Pen && z->assigned_units.empty())
                 continue;
-            return false;
+            return 0;
         }
-    return true;
+    return grass ? 2 : 1;
 }
 
 // Grow the main pasture in place, one ring of neighbouring grass at a time,
@@ -837,12 +844,13 @@ void Plan::grow_main_pasture(color_ostream & out)
         want = std::max<int32_t>(want, std::min<int32_t>(400, need + need / 4 - grass + 10));
 
     std::set<df::coord> in, add;
+    int32_t added_grass = 0;
     for (int16_t dx = 0; dx < z->room.width; dx++)
         for (int16_t dy = 0; dy < z->room.height; dy++)
             if (z->room.extents[dx + z->room.width * dy])
                 in.insert(df::coord(z->room.x + dx, z->room.y + dy, z->z));
     std::vector<df::coord> frontier(in.begin(), in.end());
-    for (int ring = 0; ring < 30 && int32_t(add.size()) < want && !frontier.empty(); ring++)
+    for (int ring = 0; ring < 30 && added_grass < want && int32_t(add.size()) < 3 * want && !frontier.empty(); ring++)
     {
         std::vector<df::coord> next;
         for (auto c : frontier)
@@ -850,17 +858,22 @@ void Plan::grow_main_pasture(color_ostream & out)
             for (auto d : { df::coord(1, 0, 0), df::coord(-1, 0, 0), df::coord(0, 1, 0), df::coord(0, -1, 0) })
             {
                 df::coord n = c + d;
-                if (int32_t(add.size()) >= want)
+                if (added_grass >= want || int32_t(add.size()) >= 3 * want)
                     break;
-                if (in.count(n) || add.count(n) || !pasture_tile_ok(n))
+                if (in.count(n) || add.count(n))
                     continue;
+                int ok = pasture_tile_ok(n);
+                if (!ok)
+                    continue;
+                if (ok == 2)
+                    added_grass++;
                 add.insert(n);
                 next.push_back(n);
             }
         }
         frontier = next;
     }
-    if (add.empty())
+    if (added_grass == 0)
     {
         static int32_t warned = -1;
         if (warned != z->id)
@@ -891,7 +904,7 @@ void Plan::grow_main_pasture(color_ostream & out)
     z->x1 = x1; z->y1 = y1; z->x2 = x2; z->y2 = y2;
     z->centerx = (x1 + x2) / 2;
     z->centery = (y1 + y2) / 2;
-    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d short of grass (%d grass of %d tiles, herd needs %d): grew by %d grass tiles to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, need, int(add.size()), tiles + int(add.size()), x1, y1, x2, y2, z->z));
+    ai.debug(out, stl_sprintf("[PASTURE] main pasture %d short of grass (%d grass of %d tiles, herd needs %d): grew by %d tiles (%d grass) to %d (bounds %d,%d-%d,%d z%d)", z->id, grass, tiles, need, int(add.size()), added_grass, tiles + int(add.size()), x1, y1, x2, y2, z->z));
 }
 
 // keep_if_full: an animal already in an overgrazed or overcrowded pasture
