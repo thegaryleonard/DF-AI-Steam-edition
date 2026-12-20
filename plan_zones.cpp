@@ -1370,6 +1370,17 @@ static bool ar_wall(df::coord t)
     return m == tiletype_material::SOIL || m == tiletype_material::STONE || m == tiletype_material::MINERAL;
 }
 
+// untouched: a wall nobody has marked for digging (a dig already designated
+// next to the range would merge it into someone else's room: the first
+// stream test sat flush against a df-ai dig)
+static bool ar_virgin(df::coord t)
+{
+    if (!ar_wall(t))
+        return false;
+    auto des = Maps::getTileDesignation(t);
+    return des && des->bits.dig == tile_dig_designation::No;
+}
+
 static bool ar_open(df::coord t)
 {
     auto tt = Maps::getTileType(t);
@@ -1486,9 +1497,9 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
                         if (ar_bad_origins.count(df::coord(ox, oy, z)))
                             continue;
                         // cheap rejects first: the four corners and the middle
-                        if (!ar_wall(ar_at(ox, oy, z, dir, 0, 0)) || !ar_wall(ar_at(ox, oy, z, dir, AR_W - 1, AR_L - 1)) ||
-                            !ar_wall(ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2)) || !ar_wall(ar_at(ox, oy, z, dir, AR_W - 1, 0)) ||
-                            !ar_wall(ar_at(ox, oy, z, dir, 0, AR_L - 1)))
+                        if (!ar_virgin(ar_at(ox, oy, z, dir, 0, 0)) || !ar_virgin(ar_at(ox, oy, z, dir, AR_W - 1, AR_L - 1)) ||
+                            !ar_virgin(ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2)) || !ar_virgin(ar_at(ox, oy, z, dir, AR_W - 1, 0)) ||
+                            !ar_virgin(ar_at(ox, oy, z, dir, 0, AR_L - 1)))
                             continue;
                         bool ok = true;
                         // the room and its wall ring; solid rock over it
@@ -1496,14 +1507,14 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
                             for (int16_t v = -1; ok && v <= AR_L; v++)
                             {
                                 df::coord t = ar_at(ox, oy, z, dir, u, v);
-                                ok = ar_wall(t) && ar_wall(t + df::coord(0, 0, 1)) && !reserved(t, 2, true);
+                                ok = ar_virgin(t) && ar_wall(t + df::coord(0, 0, 1)) && !reserved(t, 2, true);
                             }
                         // the recovery level: the corridor, the stair and their ring
                         for (int16_t u = -1; ok && u <= AR_W; u++)
                             for (int16_t v = 0; ok && v <= 3; v++)
                             {
                                 df::coord t = ar_at(ox, oy, z, dir, u, v, -1);
-                                ok = ar_wall(t) && !reserved(t, 2, true);
+                                ok = ar_virgin(t) && !reserved(t, 2, true);
                             }
                         if (!ok)
                             continue;
@@ -1522,10 +1533,13 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
                                 df::coord t = ar_at(ox, oy, z, dir, d.u + d.du * step, d.v + d.dv * step);
                                 if (ar_wall(t))
                                 {
-                                    if (step > 0 && reserved(t, 1, false))
+                                    // df-ai cancels digs in its rooms' walls
+                                    if (reserved(t, 1, false) || !ar_virgin(t))
                                         break;
                                     continue;
                                 }
+                                if (reserved(t, 0, false))
+                                    break; // breaks into a room, not a corridor
                                 auto tt = Maps::getTileType(t);
                                 auto des = Maps::getTileDesignation(t);
                                 if (step == 0 || !tt || !des || des->bits.outside)

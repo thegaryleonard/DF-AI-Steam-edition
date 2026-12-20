@@ -430,6 +430,13 @@ command_result ai_command(color_ostream & out, std::vector<std::string> & args)
             out << why.str() << std::endl;
             return CR_OK;
         }
+        if (args.size() == 2 && args[1] == "reset")
+        {
+            // forget the planned range (the dig marks stay: clear them by hand)
+            a.clear();
+            out << "archery range plan cleared" << std::endl;
+            return CR_OK;
+        }
         if (a.size() == 10)
             out << stl_sprintf("range at (%d, %d, %d) dir %d stage %d (0 dig, 1 targets, 2 channel, 3 zone, 4 ready) zone %d", a[0], a[1], a[2], a[3], a[4], a[5]) << std::endl;
         else
