@@ -1,5 +1,6 @@
 # Unreleased
 
+- The newspaper's war office no longer counts the execution pit's prisoners as invaders on the map. Raiders dropped into the pit keep their invader mark, so the paper read "28 invaders are on the map" with 27 of them walled in at the pit bottom; they are counted as captives now.
 - Caravans are traded with again when old purchases lie on the depot. Goods bought from earlier caravans stay on the depot until hauled off, and df-ai counted them as goods it had brought to sell, so it brought nothing; a human caravan then left with no trade at all (298 bought items worth 83969 on the depot, 0 offered). Only goods df-ai would actually sell count now.
 - Memorial slabs are no longer set on a tile where something already lies. After a siege toppled slabs, their fallen stones sat on tiles that the next slabs were given, and those slabs could never be built (49 stuck, one a ghost's). Blocked slabs are now taken down and set again on a clear tile, ghosts' first.
 - Ghosts' memorial slabs are set first. df-ai marked every construction job "do now", so a ghost's placed slab waited among hundreds of other slabs (537 at Chantedink after a lost siege) while its murderous ghost scared a dwarf to death. Slab constructions are now left to the ghost watch, which makes only ghosts' slabs urgent while any wait.

@@ -463,9 +463,19 @@ if out.ok then
         if okc and n > 0 then M.squads, M.soldiers, M.armed = M.squads + 1, M.soldiers + n, M.armed + a end
       end
     end
+    -- captives don't count: the execution pit's pen keeps raiders with their
+    -- invader flags, walled off underground (run 301: the war office read "28
+    -- invaders on the map" with 27 of them at the pit bottom, alert 0). Same
+    -- test as the room tour's captive(): an indoor tile outside the fort's
+    -- walk group.
+    local okS, S = pcall(reqscript, 'dfai-surface')
+    local fg = okS and S.fort_group and S.fort_group() or 0
     for _, u in ipairs(df.global.world.units.active) do
       if dfhack.units.isInvader(u) and dfhack.units.isAlive(u) and not u.flags1.caged and not u.flags1.chained then
-        M.invaders = M.invaders + 1
+        local f = dfhack.maps.getTileFlags(u.pos)
+        local g = dfhack.maps.getWalkableGroup(u.pos)
+        local pen = f and not f.outside and fg ~= 0 and g ~= 0 and g ~= fg
+        if pen then M.captives = (M.captives or 0) + 1 else M.invaders = M.invaders + 1 end
       end
     end
     local okg, g = pcall(reqscript, 'dfai-guard')

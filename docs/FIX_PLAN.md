@@ -7,11 +7,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-59. **Other scripts may count pitted prisoners as nearby threats (run 296
-  follow-up of the dfai-fps fix).** dfai-room-tour (threat camera),
-  dfai-yardwatch and dfai-overlay-state test hostiles near citizens; check
-  each for a walk-group / reach filter like dfai-fps can_reach, with the
-  27 pitted goblins at z157 as the live test (probe r296w.lua pattern).
+60. **Digging stopped: 30 dig jobs, 0 worked, 24 miners and none holds a
+  pick, while two ghosts walk and no plain stone is in reach (run 301,
+  system not doing its job; probe again after Harvest Fest 283).**
+  Chantedink 283-299k..301k (r301m/p/w/d): dfai-build memorial hall
+  build-101 (44..52,74..78 z166, door 48,73 dug) at 0 of 45 (42
+  designated, 3 Dig jobs on its edge, all reachable); catacomb wing 35 of
+  45; fort-wide 30 Dig jobs (do_now on 9 from dfai-digboost, which counts
+  "21 never taken, left alone"), 0 worked in three samples ~50 s apart.
+  Miners work detail: 24 members (sorted, OnlySelectedDoesThis), all
+  migrants since the 281 siege (ids 26622+), 0 holding a pick; 35 picks lie
+  loose and reachable (14 on showcase pile 14026, the rest on beds, chairs
+  and doors where the dead dropped them), 23 in bins, 0 squad-assigned. At
+  that moment 35 of 47 citizens were on StoreItemInBarrel (DFHack
+  prioritize lists it: do_now), 5 a few minutes later. dfai-ghost-watch: 2
+  ghosts (Nomal, Stakud), 0 blank slabs, "no plain stone in reach (0):
+  waiting for the memorial hall on order"; dfai-standing-orders holds 16
+  stone orders. Run 188 saw the same shape (7 of 8 miners never fetched a
+  pick under do_now hauls) and ruled out the specialist flag, HAUL_* off and
+  MINE off/on by hand. Harvest Fest began at 283-~309k (23 days, every
+  labor parked), so the labor side could not be probed further. Next, after
+  the holiday: sample PickupEquipment jobs, pick holders and dig jobs worked
+  over ~10 real minutes; if still 0, find what DF needs before a pickless
+  miner takes a Dig job (wiki Miner, DFHack issues) and whether the do_now
+  hauls starve it. No teleporting picks (owner Q19).
 
 58. **Dump-marked items outside are never dumped: "Workers gather outdoor
   refuse" is off (run 292, system not doing its job; owner's call, RALPH
@@ -1102,6 +1121,10 @@ probe that shows it, and what "fixed" looks like.
   Run 300: the 283-04 human caravan (the right kind) got NO trade at all
   (run 300 item: bought goods on the depot filled the marker's count), so
   this still waits, now on the r300 swap too.
+  Run 301: a THIRD caravan lost the same way (283-07-10 elves Ineth Iseth,
+  import 10449: "marked 0 ... 298 worth 80673 already there", then "We have
+  0 dorfbux"); 282-07-11 was the same too (322 already there). Swap r300 at
+  the 09:06 window.
 
 - **Food plots replant a crop the fort can't use (run 287, system
   conflict: Stocks::farmplot vs every workshop queue; C++ BUILT md5
@@ -3739,6 +3762,20 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **The Herald's war office counted the pit's prisoners as invaders on the
+  map (run 301, FIX_PLAN 59, Lua dfai-overlay-state DEPLOYED md5 61042c23).**
+  Of the scripts that test hostiles near the fort, dfai-room-tour (captive():
+  indoor tile outside the fort walk group), dfai-yardwatch (40 tiles of the
+  entrance and z >= entrance-6; deep threats need the fort walk group) and
+  dfai-fps (run 296 can_reach) already skip the execution pit's pen. The
+  overlay state's military block counted every live uncaged isInvader unit:
+  /state.json military.invaders 28 with 27 at the pit bottom z157 (alert 0,
+  crawl count 0), so the war office article read "28 invaders are on the
+  map" and its stance "hold". Now an invader on an indoor tile outside the
+  fort's walk group counts as a captive (new field `captives`). VERIFIED
+  live: military.invaders 28 -> 1 (the giant cave swallow at the map edge),
+  captives 27.
 
 - **Placed memorial slabs stand on tiles where another slab's stone lies
   (run 298, system conflict: df-ai's cemetery slab placer
