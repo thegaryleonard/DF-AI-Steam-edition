@@ -1,5 +1,6 @@
 # Unreleased
 
+- Archer posts: the crossbow squads no longer walk out to a great beast that is out past the fort (open sky, outside the wall, over 15 tiles from the gate); they take a post only once it comes home, and the post itself stays home too.
 - Farm house: the status line says when the roof guns are unmanned because the civilian alert keeps their operators indoors.
 
 - generic01 dining halls load again: both templates listed 16 optional tables and chairs outside the hall's layout, so the game's blueprint loader rejected them; the hall now holds all 20 tables.

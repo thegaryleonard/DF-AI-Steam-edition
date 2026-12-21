@@ -11,8 +11,10 @@
 -- straight line to the beast, reachable by the squad, and not next to it. The
 -- squad goes on its Ready routine (full gear). Stationed marksdwarves fire at
 -- what they can see. The post moves when the beast moves; when the beast dies
--- or goes back down, the orders are dropped.
---   dfai-archer-posts start | stop | status
+-- or goes back down, the orders are dropped. A beast out past the fort
+-- (open sky, outside the wall ring, over 15 tiles from the gate) gets no post:
+-- the army stays home (owner rule), and the posts themselves stay home too.
+--   dfai-archer-posts start | stop | status | test
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -108,12 +110,36 @@ local function drop_ours(sq)
     end
 end
 
+-- Owner rule, the army stays home (military.cpp target_at_home): posts are
+-- only for a beast that is AT HOME - indoors or underground (not an open-sky
+-- tile), inside the curtain wall's ring, or within 15 tiles / 3 levels of the
+-- fort entrance - and the post tile must pass the same test. Without it a
+-- citizen in an outdoor pen made a cyclops 30 tiles out "close", the posted
+-- crossbow squad walked out to it, and the cyclops caught a Recruit in the
+-- pen (Sculpturebells 116-11-07, ralph run 326) while df-ai's own kill
+-- orders still waited for it to come to the gate.
+function home_ctx()
+    local ok, S = pcall(reqscript, 'dfai-surface')
+    local e = ok and S.entrance and S.entrance() or nil
+    local w = dfhack.persistent.getSiteData('dfai-walls', {})
+    return {e = e and e.x and e or nil, box = w.box and w.z and w.box or nil, wz = w.z}
+end
+function at_home(x, y, z, h)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if f and not f.outside then return true end
+    local b = h.box
+    if b and math.abs(z - h.wz) <= 8 and x > b.x1 and x < b.x2 and y > b.y1 and y < b.y2 then return true end
+    local e = h.e
+    return e ~= nil and math.abs(x - e.x) <= 15 and math.abs(y - e.y) <= 15 and math.abs(z - e.z) <= 3
+end
+
 -- a post 5-12 tiles from the beast - on its level, or up to 3 levels below or
 -- 1 above when there's open air between (a beast on a ledge over a cavern gets
 -- shot from the floor below) - with a clear line of fire, reachable by the
 -- squad, and out of the beast's reach (not next to it, and not on its walkable
 -- patch if it can't walk to the fort)
-local function find_post(b, from)
+local function find_post(b, from, h)
+    h = h or home_ctx()
     local best, bs
     local bx, by, bz = b.pos.x, b.pos.y, b.pos.z
     local bgroup = dfhack.maps.getWalkableGroup(b.pos)
@@ -124,7 +150,7 @@ local function find_post(b, from)
             if d >= 4 and d <= 12 and (flat >= 4 or math.abs(z - bz) >= 2) and STAND[shape(x, y, z)] and not blocked_by_building(x, y, z) then
                 local f = dfhack.maps.getTileFlags(x, y, z)
                 local p = xyz2pos(x, y, z)
-                if f and not f.hidden and f.flow_size == 0 and dfhack.maps.canWalkBetween(from, p)
+                if f and not f.hidden and f.flow_size == 0 and at_home(x, y, z, h) and dfhack.maps.canWalkBetween(from, p)
                     and (z == bz and clear_line(x, y, bx, by, bz) or z ~= bz and clear_line3(x, y, z, bx, by, bz)) then
                     -- ~8 tiles off, close to where the archers are, and not where the beast can walk
                     local sc = math.abs(d - 8) * 4 + (math.abs(x - from.x) + math.abs(y - from.y) + 10 * math.abs(z - from.z)) / 10
@@ -149,10 +175,13 @@ local function step()
     if not dfhack.isMapLoaded() then return end
     local cits = {}
     for _, c in ipairs(dfhack.units.getCitizens(true)) do cits[#cits + 1] = c.pos end
-    local beasts = {}
+    local beasts, away = {}, nil
+    local home = home_ctx()
     for _, u in ipairs(df.global.world.units.active) do
         if great_beast(u) and dfhack.units.isActive(u) and not dfhack.units.isDead(u) and not u.flags1.caged
-            and not dfhack.maps.getTileFlags(u.pos).hidden and close(u, cits) then beasts[#beasts + 1] = u end
+            and not dfhack.maps.getTileFlags(u.pos).hidden and close(u, cits) then
+            if at_home(u.pos.x, u.pos.y, u.pos.z, home) then beasts[#beasts + 1] = u else away = away or u end
+        end
     end
     local squads = ranged_squads()
     if #beasts == 0 then
@@ -163,6 +192,10 @@ local function step()
             P.last = 'stood down: no beast near the fort'
             dfhack.gui.showAnnouncement('The archers stand down.', COLOR_LIGHTCYAN, false)
         end
+        if away then
+            P.last = ('%s is out past the fort at %d,%d,%d: the archers stay home'):format(
+                dfhack.df2utf(dfhack.units.getReadableName(away)):gsub(',.*$', ''), away.pos.x, away.pos.y, away.pos.z)
+        end
         return
     end
     local b = beasts[1]
@@ -172,7 +205,7 @@ local function step()
         local cur = P.posts[h.sq.id]
         local moved = not cur or cur.beast ~= b.id or math.max(math.abs(cur.bx - b.pos.x), math.abs(cur.by - b.pos.y)) > 5 or cur.bz ~= b.pos.z
         if moved then
-            local post = find_post(b, h.members[1].pos)
+            local post = find_post(b, h.members[1].pos, home)
             if post then
                 -- spread squads a little: the second squad a few tiles over
                 drop_ours(h.sq)
@@ -224,7 +257,7 @@ elseif cmd == 'test' then
     print(('%d ranged squads'):format(#sq))
     for _, u in ipairs(df.global.world.units.active) do
         if great_beast(u) and not dfhack.units.isDead(u) and not dfhack.maps.getTileFlags(u.pos).hidden then
-            print(dfhack.df2console(dfhack.units.getReadableName(u)), u.pos.x, u.pos.y, u.pos.z, 'close', close(u, cits))
+            print(dfhack.df2console(dfhack.units.getReadableName(u)), u.pos.x, u.pos.y, u.pos.z, 'close', close(u, cits), 'at home', at_home(u.pos.x, u.pos.y, u.pos.z, home_ctx()))
             if sq[1] then local p = find_post(u, sq[1].members[1].pos) print('  post', p and table.concat(p, ',') or 'none (unreachable)') end
         end
     end

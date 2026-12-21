@@ -1152,6 +1152,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **79. Archer posts sent a crossbow squad out past the fort to a cyclops
+  (run 326, system conflict; Lua DEPLOYED md5 fd6603cb).** Sculpturebells
+  116-11-05..08: the cyclops Deler Agesglows came onto the surface pens
+  (~30 tiles SE of the gate 42,62,168), killed a peacock, then Recruit Ilral
+  Glowmirrored in the Pen at 64,83,168 (116-11-07), and died 11-08 to
+  Oddom Siegeabbeys. df-ai's own kill orders came only 11-08:0931, once it
+  reached the home box (stay-home rule, as the owner wants), but
+  dfai-archer-posts had already posted the ranged squads ("is in the fort!
+  The archers take up a post 8 tiles off"): its `close` test is "within 15
+  tiles / 3 z of ANY citizen", and citizens in the outdoor pen made it
+  close. Ilral's hf FORMER_SQUAD link = squad 156, one of the 3 ranged
+  squads. df-ai's stay-home cancel strips only KILL orders, never the
+  script's MOVE orders. Fix: posts only for a beast that is at home by
+  military.cpp target_at_home's rule (not outside, or inside the dfai-walls
+  box, or within 15/15/3 of the entrance), and every post tile must pass
+  the same test; an away beast gets the status "X is out past the fort:
+  the archers stay home". Dry run live: at_home(64,83,168) false,
+  (42,34,167, run 325's death spot) false, entrance and 8 tiles off it true;
+  a pretend beast at the cyclops spot gets no post, one at 48,66,168 gets
+  40,62,168. Verify at the next great beast on the surface: no "Archers
+  posted" announcement while it is out past the home box, the status line
+  says so, and a post once it comes within 15 tiles of the gate. Also
+  Nish Shotcopper (Wrestler, civilian) died to forgotten beast Mevena
+  Holeswam at 21,82,111 (indoors, 116-11-02) during the alert; not looked
+  at this run.
+
+
 - **76. Owner's floor bars and farm-house roof guns (region18; Lua only, no
   swap).** New `dfai-grates` (onMapLoad line 76 on the host) finds every
   open hole in the ground that drops onto roofed fort floor and puts floor
@@ -1231,6 +1258,13 @@ probe that shows it, and what "fixed" looks like.
   the north map edge (45,2 / 41,12) to fetch uniform pieces of the 114-09
   dead that the stand-down had unforbidden; one met the raid there. Now
   only 1 assigned piece lies outside (7,12, 50 tiles out), so no fix yet.
+  Run 326: SWAPPED 12:31-12:35 (dll 084bf2bc on the laptop = dll-keep/r322,
+  no C++ change since 48a6d3d; loaded the swap's autosave 1, no new
+  crashlog, clock running, no re-plan). The lone marauder (goblin spearman
+  3396, sealed in walk group 107 at z153 since ~115, 0 kill orders, no
+  citizen can reach it; Q26 precedent) did not hold it; it was gone from
+  the active list after the reload. Now waits for the next raid: Ordering
+  vs "out past the fort" flips per squad/target pair.
 
 - **71. Owner's barracks and tavern (main session, 2026-12-21, commit
   35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs
