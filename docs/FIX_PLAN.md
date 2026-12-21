@@ -9,6 +9,12 @@ probe that shows it, and what "fixed" looks like.
 
 (65 moved to Waiting to verify, run 312.)
 
+66. (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
+  "generic01_dininghall/north|south + generic: furniture 23: not included
+  in any room layout". generic01 is not installed on the game host (only
+  tlg01), so no fort is hit; fix the template (or its generator) when a
+  run has time, then re-run `tools/bpcheck.py`.
+
 65-old. **Mid-beast stand-downs: "stand down: squads back to staggered
   training" x5 and "army of N is over its N best fighters: N go back to
   their trades" x5 between 105-11-25 and 12-03 while forgotten beast Oggez
@@ -1062,6 +1068,24 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **A new site thrown away because df-ai's plan "didn't fit" (run 313,
+  system not doing its job; blueprint data DEPLOYED 20:15).** Furynet fell
+  18:13; the next site, Mortaldyes (region tile 12,23), failed all 50
+  planning attempts (25 full + 25 half-scale, "Failed to build blueprint"),
+  the supervisor abandoned it after 5 min and burned a site (~7 min of
+  menus on stream); Sculpturebells then passed only at attempt 24 of 25.
+  Per-attempt unmet sets (df-ai.log 3967343..3968040): the mining shaft
+  segment (`tlg01_mineshaft_segment`, min 1) was missing in 43 of 50
+  attempts, and 4 half-scale attempts (the first one included) failed on
+  it ALONE; the half-scale retry keeps a min of 1 at 1. Fix: min 0 for the
+  segment in plans/tlg01.json (via tools/gen_tlg01.py) and generic01.json
+  (the surface mining shaft is optional; nothing in the C++ needs it);
+  the well stays at 1. bpcheck: tlg01 5/5, generic01 3/3 sims meet all
+  minimums. Installed on the game host (df-ai-blueprints/plans/tlg01.json
+  md5 4a930f8a); plans are read only at a new embark. Verify at the next
+  embark: "Planning complete" with no "rejected after embark", and the
+  attempt number it took.
 
 - **Alert lifted / army stood down / soldiers dismissed while forgotten
   beasts were still killing (run 312, was Open 65, system conflict).**

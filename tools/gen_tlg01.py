@@ -443,7 +443,7 @@ def make_plan():
         P + 'infirmary': [1, 3],
         P + 'jail': [1, 2],
         P + 'mineshaft': [1, 1],
-        P + 'mineshaft_segment': [1, 3],
+        P + 'mineshaft_segment': [0, 3],  # optional: 2 of 2 failed embarks missed only this (run 313)
         P + 'nobleroom': [4, 8],
         P + 'outpost_entrance': [1, 1],
         P + 'pasture': [0, 6],

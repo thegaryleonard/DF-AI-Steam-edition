@@ -1,5 +1,7 @@
 # Unreleased
 
+- New embarks are no longer thrown away when the surface mining shaft won't fit: both plans now treat its shaft segments as optional (min 0), since one site failed all 50 planning attempts and four of them lacked only that.
+
 - The army no longer stands down in the middle of a fight with a forgotten beast: the danger check tested reach from one citizen while kill orders used the area most citizens are in, so the alert was lifted and soldiers were sent back to their trades while the beast was still killing. Both now use the same test.
 - Crossbow squads get their bolts again: squads using the game's "Crossbows" uniforms (which name the crossbow itself) were set up with no ammunition at all, so marksdwarves carried empty quivers and a forgotten beast was fought by melee squads only. New squads get metal bolts for combat and bone/wood for training, and existing crossbow squads with no bolts are repaired once a game day.
 - A fort with no garbage dump zone no longer marks rotting corpses and refuse for dumping (a dump mark sends items only to a dump, so they lay stranded); old marks come off so the refuse pile can take them.
