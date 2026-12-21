@@ -7,6 +7,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+67. **A riverless fort can't farm past its first soil plots: every planned
+  stone farm plot waits "for irrigation (0/9)" (run 316, system not doing
+  its job; needs a bigger Lua change).** Sculpturebells 110-237k, 111
+  citizens: 5 FARM_PLOT buildings (18 food tiles a season), `ai report`
+  "Remaining Farm Plots" 24 construct_farmplot tasks all "waiting for
+  irrigation (0/9)"; bucket_water_available() is false (no water source,
+  no well over water). It turns true once dfai-wellshaft's 65,17 well is
+  built (20 of 39 levels to go at 00:02; the check counts any finished well
+  over water). Root for the next riverless fort: dfai-wellshaft's
+  find_site needs an EXISTING fort floor straight over the water, so a fort
+  whose floors don't lie over the lake gets no shaft for years (here it
+  started only in 109, three years in). Design (not built): a fallback pass
+  that lets the well tile be rock at the end of a straight tunnel of up to
+  12 rock tiles from a fort floor (stair off the tunnel axis so walling it
+  keeps the well reachable; tunnel + well tile dug as a 'tunnel' phase
+  before 'dig'); keep the scan cheap (fort floors with a rock neighbour
+  only). Probe now: `dfai-wellshaft status`; after the well: irrigation
+  ponds filling and FARM_PLOT count rising.
+
 (65 moved to Waiting to verify, run 312.)
 
 66. (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
@@ -1068,6 +1087,22 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Holidays drank the fort dry (run 316, system conflict: dfai-holiday's
+  calendar vs drink supply; Lua DEPLOYED md5 7cd1fab5).** Sculpturebells
+  (riverless, no water at all): Harvest Fest 109 began at 109-302k with
+  215 drinks for 89 dwarves and ended at 336k with 109 (history.json); with
+  brewers and farmers parked and only 18 food tiles planted, brewing then
+  failed ("Brew drink from plant/fruit: Needs unrotten fermentable ..."
+  814 cancels after it), drinks hit 22-30 at 110-0..33k, and 4 healthy,
+  unwounded civilians died of thirst 110-02-19..03-19 (Såkzul, Deler, Thob,
+  Logem; all in the fort walk group, 0 wounds). Fix: a calendar holiday
+  waits inside its 7-day window until drinks >= 3 per citizen ("is put
+  off: only N drinks in the barrels"), and any holiday ends early under 1
+  per citizen ("the barrels are running dry"); status prints the drink
+  line. Live at deploy: 352 drinks for 110 (needs 330), Harvest Fest 110 in
+  22 days, drinks falling ~100 per 20k ticks. Verify: the put-off line (or
+  the fest starting with >= 3 per dwarf), and no thirst deaths after it.
 
 - **Deep fort corridor dug away from the lake, so its well was never
   possible (run 315, system not doing its job; Lua DEPLOYED 22:55).**

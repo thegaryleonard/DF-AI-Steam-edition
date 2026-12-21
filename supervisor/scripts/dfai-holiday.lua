@@ -524,6 +524,19 @@ local function invaders()
     end
 end
 local MIN_CAL_POP = 20
+-- Drink before a party (run 316): a holiday parks the brewers and the
+-- farmers, and partygoers drink more. Sculpturebells (riverless, no water
+-- at all) went into Harvest Fest 109 with 215 drinks for 89 dwarves, came
+-- out with 109, had no plants left to brew, and four healthy dwarves died
+-- of thirst early in 110. A calendar holiday waits (its 7-day window) until
+-- the barrels hold DRINK_START per citizen, and any holiday ends early once
+-- they fall under DRINK_END per citizen.
+DRINK_START, DRINK_END = 3, 1
+function drink_short(per)
+    local pop = #dfhack.units.getCitizens(true)
+    local d = drinks()
+    return d < per * pop, d, pop
+end
 local function calendar_check(s)
     local yt = df.global.cur_year_tick
     local month, day = yt // 33600, (yt % 33600) // 1200 + 1
@@ -542,7 +555,14 @@ local function calendar_check(s)
                 announce(('%s is skipped this year: only %d dwarves, the fort needs at least %d before it can down tools.'):format(dfhack.utf2df(h.name or 'The holiday'), pop, MIN_CAL_POP))
                 return
             end
-            if invaders() then
+            local short, d = drink_short(DRINK_START)
+            if short then
+                if s.cal_wait ~= key .. ':drink' then
+                    s.cal_wait = key .. ':drink'
+                    save(s)
+                    announce(('%s is put off: only %d drinks in the barrels for %d dwarves.'):format(dfhack.utf2df(h.name or 'The holiday'), d, pop))
+                end
+            elseif invaders() then
                 if s.cal_wait ~= key then
                     s.cal_wait = key
                     save(s)
@@ -574,6 +594,11 @@ local function tick()
         local ok, c = pcall(update_mood_crew, s)
         crew = ok and c or {}
         save(s)
+        local okd, short = pcall(drink_short, DRINK_END)
+        if okd and short then
+            finish('the barrels are running dry')
+            return
+        end
     end
     -- citizens who arrived during the holiday join the party too
     for _, u in ipairs(dfhack.units.getCitizens(true)) do
@@ -655,7 +680,9 @@ function status()
         local care = s.care_line and ('; %d tending %d wounded'):format(s.care_line.crew or 0, s.care_line.patients or 0) or ''
         return ('on holiday%s: %d dwarves partying, %.1f days left%s'):format(s.title and (' (' .. s.title .. ')') or '', s.people or 0, math.max(0, (s.until_tick - now_abs()) / 1200), care)
     end
-    return 'at work' .. (s.last and (' (last holiday: %d dwarves came back)'):format(s.last.people or 0) or '') .. next_line
+    local okd, short, d, pop = pcall(drink_short, DRINK_START)
+    local drink_line = okd and ('; drinks %d for %d dwarves (a holiday needs %d)%s'):format(d, pop, DRINK_START * pop, short and ', the next one waits' or '') or ''
+    return 'at work' .. (s.last and (' (last holiday: %d dwarves came back)'):format(s.last.people or 0) or '') .. next_line .. drink_line
 end
 
 -- for other scripts (room tour, spectate keeper): a holiday on THIS fort?
