@@ -3272,21 +3272,33 @@ void Population::update_military(color_ostream & out)
     // revealed marauders is an invasion too; a lone thief is not (the
     // murder ball still hunts it).
     size_t raiders = 0;
+    // Reach is tested against the walkable area most citizens are in, the
+    // same test tag_enemies uses for kill orders (military_target_reachable).
+    // Asking only the lowest-id citizen made the two disagree: at Furynet
+    // (105-11-25..27 and 12-09..15, ralph run 312) squads were still ordered
+    // onto forgotten beasts Oggez and Tob while this check found no danger,
+    // so the alert was lifted, the army stood down to training and 20
+    // soldiers were sent back to their trades mid-fight.
+    uint32_t fg = fort_walk_group(citizen);
     df::unit *anchor = nullptr;
-    for (auto id : citizen)
+    if (!fg)
     {
-        anchor = df::unit::find(id);
-        if (anchor)
-            break;
+        for (auto id : citizen)
+        {
+            anchor = df::unit::find(id);
+            if (anchor)
+                break;
+        }
     }
-    if (anchor)
+    if (fg || anchor)
     {
         for (auto u : world->units.active)
         {
             // an invader's flying mount that lands walkable is not an
             // invasion (tag_enemies handles it; ralph run 186)
             if (u && Units::isAlive(u) && Units::isDanger(u) && !u->flags1.bits.caged && !u->flags1.bits.inactive &&
-                !AI::is_invader_mount_flier(u) && !AI::being_pitted(u) && Maps::canWalkBetween(anchor->pos, u->pos))
+                !AI::is_invader_mount_flier(u) && !AI::being_pitted(u) &&
+                (fg ? Maps::getWalkableGroup(Units::getPosition(u)) == fg : Maps::canWalkBetween(Units::getPosition(anchor), Units::getPosition(u))))
             {
                 under_attack = true;
                 if (u->flags1.bits.marauder && !u->flags1.bits.hidden_in_ambush && ++raiders >= 3)

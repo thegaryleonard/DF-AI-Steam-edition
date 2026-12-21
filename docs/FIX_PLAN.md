@@ -7,7 +7,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-65. **Mid-beast stand-downs: "stand down: squads back to staggered
+(65 moved to Waiting to verify, run 312.)
+
+65-old. **Mid-beast stand-downs: "stand down: squads back to staggered
   training" x5 and "army of N is over its N best fighters: N go back to
   their trades" x5 between 105-11-25 and 12-03 while forgotten beast Oggez
   was killing dwarves inside the fort (run 311, likely system conflict).**
@@ -1061,9 +1063,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Alert lifted / army stood down / soldiers dismissed while forgotten
+  beasts were still killing (run 312, was Open 65, system conflict).**
+  Furynet fell 105-11..106-02 to three forgotten beasts in a row (RIP lines naming Oggez
+  64, Tob 17, Uzod 31; 162 RIP lines in all). Twice the danger check lost the
+  beast while tag_enemies kept ordering squads onto it: 105-11-25:0160
+  "danger gone: civilian alert lifted" + 5 "stand down" + 5x4 "army of N
+  is over its N best fighters" (65 -> 45 soldiers) while Oggez killed 9
+  more on 11-26/27 and kill orders went out at 11-26:0736 and 11-27:0140;
+  again 12-09..12-15 with Tob alive (badly wounded only 12-20). Cause (by
+  elimination, both tests see the same unit flags): Population::update's
+  great_danger reach test used canWalkBetween from the LOWEST-ID citizen,
+  tag_enemies uses fort_walk_group (most citizens' group). Fix C++: the
+  danger check uses fort_walk_group (anchor citizen only when it is 0).
+  BUILT md5 d1d30ba0 (C:/dfbuild/dll-keep/r312 = runs 310+311+312), NOT
+  swapped (window 21:22). Replica on Sculpturebells: old and new agree
+  (0 reachable dangers; 3 underworld great dangers unreachable both ways),
+  so no false alert from the change. Verify: at the next great beast or
+  siege, no "danger gone"/"stand down"/"best fighters" line while
+  "Ordering squad ... to kill" lines for it continue.
+
 - **Crossbow squads set up with NO bolts (run 311, system not doing its
   job; C++ BUILT md5 cc5fe901, kept in C:/dfbuild/dll-keep/r311, NOT
   swapped: 6 h window opens 21:22 and two great beasts are on the map).**
+  Run 312: Furynet fell (106-02); r311 superseded by dll-keep/r312 (same
+  fix + run 312). Verify in Sculpturebells once it has a crossbow squad:
+  its ammo.ammunition holds bolt specs and quivers fill.
   Furynet 105-11-15..12-03: forgotten beast Oggez (fire, 1420) killed 48
   dwarves (pop 104 -> 55). df-ai logged "no squad with ammunition at home,
   melee squads go in" for 13 game days while squads 7/133/136 carried 24
