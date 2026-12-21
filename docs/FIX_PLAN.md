@@ -1093,32 +1093,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **69. A deep well can't water a fort: one bucket 42 levels down (run
-  318, system not doing its job; Lua DEPLOYED).** Sculpturebells 112-08k:
-  47 of 103 citizens thirsty, 14 own thirst deaths in summer 111 (41 own
-  deaths this year), 31 drinks; the only well (6053, 65,17,164, water 6/7 at
-  122) cycles its bucket 164 -> 122 -> 164 in ~2900 ticks (bucket_z sampled
-  every 20 ticks), i.e. ~0.4 draws a game day for Drink + FillPond +
-  GiveWater; gamelog tail: 725 Give water / 535 Fill pond / 709 Clean
-  patient "No water source". Thirsty dwarves kept hauling (only 2 Drink
-  jobs at the well). Lake shore is NOT in the fort walk group (0 tiles), so
-  no Water Source zone is possible. Fix dfai-wellshaft: a finished shaft
-  more than DEEP=10 levels over the water reopens its stair (seal wall
-  removed, stair head re-carved) and stacks LOW_WELLS=4 wells in the shaft
-  column at zlo..wz+8 (here 126-129, 4-7 levels over the water); new deep
-  shafts skip the seal. Live: wall down, stair head 66,17,164 StoneStairD,
-  66,17,126 in fort group 478, low well 1 ordered 112-42k. Live result:
-  all 4 low wells (126-129) built 112-44k..~88k (each in ~1500-2000
-  ticks), the top well taken down, floor ordered over its hole; thirsty
-  citizens 47 (112-08k) -> 36 (46k) -> 10 (79k) -> 4-7 (83k-92k); bucket
-  jobs (FillPond/GiveWater) 1-4 -> 6-10 at once; drinks 31 -> 150. Still
-  21 own THIRST deaths in 112 up to 72k (the last at 72395, dwarves already
-  dry when the wells came). Verify over a season: no new THIRST death after
-  112-73k, thirsty stays low, the top floor built. Holeevil (forgotten
-  beast) at 49,72,121 can't walk to 66,17,126 (checked).
-  Verify: 4 low
-  wells finished, Drink jobs at 66,17,126-129, thirsty count well under 47
-  and no new THIRST deaths over a game season; FillPond cancels down.
+- **70. Low wells hung right over an open cavern let dwarves fall into a
+  beast's lake (run 319, harm from run 318's own change; Lua DEPLOYED md5
+  see runs.md).** Sculpturebells 112: run 318's low wells (65,17,126-129)
+  stood one level over the open cavern air (123-125) above the lake (122)
+  where forgotten beast Holeevil (CAN_SWIM, not a flier, walk group never
+  the fort's) hunts. Well users cancelled "Fill pond: Interrupted by a
+  forgotten beast" (3 at once), a weaver fell through ("The forgotten beast
+  jumps out of the weaver's flight path!"), and 2 dwarves were struck down
+  by Holeevil (112-111623 at 66,18,122, 112-155325 at 83,25,122), bodies
+  with a recruit's in the lake under the wells. Wiki Well: "a well is
+  essentially a hole in the floor, so dwarves can fall through it ...
+  fighting near a well may not be [safe]". Fix dfai-wellshaft: when any
+  neighbour of the shaft column under its last rock level is open, low
+  wells start GUARD=3 levels up (over a closed 1x1 rock shaft) and older
+  wells below that line come down once one guarded well stands (their
+  ropes go to the new ones). Live 112-340k..360k: 126/127/128 taken down,
+  wells at 129/130 built, 131 ordered within ~20k ticks. Verify: 4 wells
+  129-132, no more "Interrupted by a forgotten beast" on Fill pond/Drink at
+  the wells, no own deaths in the lake under them, thirsty stays low.
 
 - **68. Cloth farm plots lie fallow for years where no thread crop has
   seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,
@@ -4024,6 +4017,36 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **69. A deep well can't water a fort: one bucket 42 levels down (run
+  318, system not doing its job; Lua DEPLOYED).** Sculpturebells 112-08k:
+  47 of 103 citizens thirsty, 14 own thirst deaths in summer 111 (41 own
+  deaths this year), 31 drinks; the only well (6053, 65,17,164, water 6/7 at
+  122) cycles its bucket 164 -> 122 -> 164 in ~2900 ticks (bucket_z sampled
+  every 20 ticks), i.e. ~0.4 draws a game day for Drink + FillPond +
+  GiveWater; gamelog tail: 725 Give water / 535 Fill pond / 709 Clean
+  patient "No water source". Thirsty dwarves kept hauling (only 2 Drink
+  jobs at the well). Lake shore is NOT in the fort walk group (0 tiles), so
+  no Water Source zone is possible. Fix dfai-wellshaft: a finished shaft
+  more than DEEP=10 levels over the water reopens its stair (seal wall
+  removed, stair head re-carved) and stacks LOW_WELLS=4 wells in the shaft
+  column at zlo..wz+8 (here 126-129, 4-7 levels over the water); new deep
+  shafts skip the seal. Live: wall down, stair head 66,17,164 StoneStairD,
+  66,17,126 in fort group 478, low well 1 ordered 112-42k. Live result:
+  all 4 low wells (126-129) built 112-44k..~88k (each in ~1500-2000
+  ticks), the top well taken down, floor ordered over its hole; thirsty
+  citizens 47 (112-08k) -> 36 (46k) -> 10 (79k) -> 4-7 (83k-92k); bucket
+  jobs (FillPond/GiveWater) 1-4 -> 6-10 at once; drinks 31 -> 150. Still
+  21 own THIRST deaths in 112 up to 72k (the last at 72395, dwarves already
+  dry when the wells came). Verify over a season: no new THIRST death after
+  112-73k, thirsty stays low, the top floor built. Holeevil (forgotten
+  beast) at 49,72,121 can't walk to 66,17,126 (checked).
+  Verify: 4 low
+  wells finished, Drink jobs at 66,17,126-129, thirsty count well under 47
+  and no new THIRST deaths over a game season; FillPond cancels down.
+  Run 319 (112-302k): CONFIRMED. No own THIRST death after 112-72395
+  (0 in ~230k ticks, over two seasons), thirsty 5 of 85, drinks 444. The
+  wells sat too close to the cavern, though: see 70 (two beast deaths).
 
 - **Squads made and disbanded every game day (run 309, system conflict:
   the draft vs merge_small_squads; C++ SWAPPED 15:22, md5 f01c2545).**

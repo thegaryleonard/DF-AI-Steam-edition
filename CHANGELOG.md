@@ -1,5 +1,6 @@
 # Unreleased
 
+- Stacked low wells no longer hang right over an open cavern: when the space under a well shaft is open, the wells start three levels up over a closed rock shaft, and older wells below that line come down (dwarves at wells one level over a cavern lake saw a forgotten beast below, one fell through, and two died in the lake).
 - A fort whose only well hangs far over its water no longer goes thirsty at it: a well shaft more than 10 levels deep gets four more wells stacked in the same shaft just over the water, reached by the shaft's stair, and the slow top well comes down once two of them stand (one fort's 42-level well gave about one drink every two game days and 14 dwarves died of thirst in a summer).
 - Cloth farm plots no longer lie empty for years where nothing they could grow has seeds: a cloth plot with no thread (or wanted dye) seed that season grows food and drink crops instead, and goes back to cloth once thread seeds turn up (one fort had 39 of its 57 farm tiles idle for two years while dwarves died of thirst, with potato and berry seeds in stock).
 - Holidays no longer drink a fort dry: a calendar holiday waits until the barrels hold 3 drinks per dwarf, and any holiday ends early when they fall under 1 per dwarf (one fort with no water came out of a holiday with half its drink, could not brew, and lost four dwarves to thirst).

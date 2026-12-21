@@ -611,9 +611,34 @@ end
 -- column don't block each other, wiki Well). Each bucket travels a few levels.
 DEEP = 10
 LOW_WELLS = 4
+-- A well is a hole in the floor: dwarves can fall through it when they
+-- flee or dodge (wiki Well). Wells hung straight over an open cavern see
+-- what lives there: Sculpturebells 112, low wells one level over a cavern
+-- lake, forgotten beast Holeevil swimming below; well users cancelled
+-- "Fill pond: Interrupted by a forgotten beast", a weaver fell through
+-- ("jumps out of the weaver's flight path") and two dwarves died in the
+-- lake under the wells. So when the space under the shaft's last rock level
+-- is wide open, the low wells start GUARD levels up, over a closed 1x1 rock
+-- shaft, and any older well below that line comes down.
+GUARD = 3
+local function open_below(p)
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            if dx ~= 0 or dy ~= 0 then
+                local a = attrs(p.x + dx, p.y + dy, p.zlo - 1)
+                if a and a.shape ~= Sh.WALL then return true end
+            end
+        end
+    end
+    return false
+end
+local function low_start(p)
+    return p.zlo + (open_below(p) and GUARD or 0)
+end
 local function low_levels(p)
     local t = {}
-    for z = p.zlo, math.min(p.top - 2, p.wz + 8) do
+    local z0 = low_start(p)
+    for z = z0, math.min(p.top - 2, math.max(p.wz + 8, z0 + LOW_WELLS - 1)) do
         if #t >= LOW_WELLS then break end
         t[#t + 1] = z
     end
@@ -660,6 +685,35 @@ local function low_wells(s)
     end
     -- 3. the wells, lowest first, one order at a time
     local built, levels = 0, low_levels(p)
+    -- 3a. wells below the guard line (an older pass hung them right over the
+    -- open space) come down once one guarded well stands; their ropes and
+    -- buckets then go into the guarded ones
+    local guarded = false
+    for _, z in ipairs(levels) do
+        local b = dfhack.buildings.findAtTile(xyz2pos(p.x, p.y, z))
+        if b and b:getType() == df.building_type.Well and b:getBuildStage() >= b:getMaxBuildStage() then guarded = true end
+    end
+    if guarded then
+        local busy = false
+        for z = p.zlo, low_start(p) - 1 do
+            local b = dfhack.buildings.findAtTile(xyz2pos(p.x, p.y, z))
+            if b and b:getType() == df.building_type.Well then
+                local queued = false
+                for _, j in ipairs(b.jobs) do
+                    if j.job_type == df.job_type.DestroyBuilding then j.flags.do_now = true queued = true end
+                end
+                if not queued then
+                    dfhack.buildings.deconstruct(b)
+                    print(('[wellshaft] the low well at %d,%d level %d comes down: it hangs right over open space (%d levels of closed shaft wanted)'):format(p.x, p.y, z, GUARD))
+                end
+                busy = true
+            end
+        end
+        if busy then
+            s.last = ('taking down the wells at %d,%d below level %d: they hang right over open space'):format(p.x, p.y, low_start(p))
+            return true
+        end
+    end
     for _, z in ipairs(levels) do
         local pos = xyz2pos(p.x, p.y, z)
         local b = dfhack.buildings.findAtTile(pos)
