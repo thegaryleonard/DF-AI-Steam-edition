@@ -37,6 +37,23 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q31** The five bolt throwers on the farm-house roof (your design) have
+  never fired in a raid. The dwarves who work them are civilians, and when
+  invaders show up df-ai sends every civilian into its shelter, which is the
+  inside of the fort only. The farm house stands about 28 tiles out across
+  the open yard (outside where the curtain wall is planned), so in the two
+  ambushes since the guns went up their operators were told 44 times
+  "forbidden area" and stayed in; the guns did nothing. Should df-ai:
+  (a) leave it (the guns only shoot at things that come when there is no
+  alarm), (b) add the farm house, its roof and the way to it from the gate
+  to the shelter during an alarm, so the guns are manned (civilians then
+  cross the open yard while goblins are about), (c) build the roof guns
+  somewhere the shelter already reaches, e.g. on a roof over the fort's own
+  entrance, and leave the farm house unarmed, or (d) something else?
+  Meanwhile (a): nothing changes; the farm-house status now says when the
+  guns are unmanned.
+  Answer:
+
 - **Q30** A miner died this spring by falling down one of the fort's low
   wells. The fort has no surface water, so its only water is a cavern lake
   far below, reached by a narrow shaft with four wells stacked in it (built

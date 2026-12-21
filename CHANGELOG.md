@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farm house: the status line says when the roof guns are unmanned because the civilian alert keeps their operators indoors.
+
 - generic01 dining halls load again: both templates listed 16 optional tables and chairs outside the hall's layout, so the game's blueprint loader rejected them; the hall now holds all 20 tables.
 - During a siege the army no longer flips its kill orders on and off at the edge of home ground: a soldier standing next to a goblin out past the fort only keeps an order the squads already have, and only within 30 tiles of the gate, instead of handing that goblin to every squad wherever it was (one chasing soldier used to drag the whole army to the map edge).
 

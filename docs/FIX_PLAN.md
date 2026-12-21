@@ -7,6 +7,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+78. **The farm-house roof guns never fire in a raid: siege operators are
+  civilians, and df-ai's civilian alert keeps them in the Safety burrow,
+  which holds only the indoor fort (run 325, system conflict: dfai-farmhouse
+  guns vs Population::civilian_alert; needs the owner, Q31).**
+  Sculpturebells: 5 of 5 bolt throwers stand on the farm-house roof at
+  70-74,57-65,169, 28 tiles from the gate 42,62,168 across open yard, and
+  outside the planned curtain-wall box (21,41..63,83). Two ambushes since
+  they were built (gamelog lines 533337 and 552297 of the last 40 MB): 44
+  "Fire bolt thrower: Forbidden area" cancels by civilians (siege operator,
+  milker, bowyer ...), 0 shots by a roof gun (the only 2 bolt-thrower kills
+  in that slice came from dfai-bunker's guns). The roof IS reachable (gate,
+  yard, door, stair and roof all in walk group 383 with every citizen), and
+  0 of 180 house+roof tiles are in Safety (the flood covers indoor tiles and
+  leaves the doorways out). No code can fix this without a choice: putting
+  the house and its path in the shelter sends civilians across ~28 tiles of
+  open yard during a raid. Run 325 (Lua, deployed md5 3a7e7b42): status now
+  says "(N unmanned: the civilian alert keeps the operators indoors)" while
+  an alert is up (check verified on the live burrow: 5 of 5 guns outside
+  Safety; the line itself shows only at the next alert). Probe: r325f.lua
+  (engines, groups, Safety), r325b.sh (gamelog bolt-thrower lines).
+
 77. **A miner fell down a low well into the forgotten-beast lake and was
   killed (run 323, harm from runs 318-319's low wells; needs the owner, Q30).**
   Sculpturebells 115-29640: Mafol (Miner) on the shaft stair 66,17,131,
@@ -1152,6 +1173,9 @@ probe that shows it, and what "fixed" looks like.
     stay put.
   - Run 323 (115-177k): roof guns 5 of 5 built; still 6 bars, 0 floors.
     Left: the guns firing at a real invader.
+  - Run 325 (116-222k): 10 holes barred, 0 floors. The guns FAILED their
+    test: two ambushes, 0 shots, 44 "Forbidden area" cancels (civilian
+    alert), see Open 78 / Q31.
 
 - **75. Owner's farm house and river hospital complex (read from his manual
   save region18; Lua only, no swap).** `dfai-farmhouse` puts up a walled,
@@ -1198,6 +1222,11 @@ probe that shows it, and what "fixed" looks like.
   69,32) 260-950 ticks after the alert (the raid was seen at the map edge
   only ~170 ticks before the alert; no system fault found for those).
   That raid is this item's "before"; still waiting for the swap.
+  Run 325: a third raid on the old plugin, 116-05-05..08 (alert 05-05,
+  lifted 05-08): 126 murder-ball orders vs 72 "out past the fort" cancels in
+  df-ai.log 116-04..05; 2 soldiers struck down outside by goblins, 28 and 46
+  tiles north of the gate (42,34,167 and 39,16,166). Swap window opens
+  ~12:21 (last_swap + 6 h); 1 goblin marauder still alive on the map.
   Side note (watch, no item): before the raid, fresh recruits walked to
   the north map edge (45,2 / 41,12) to fetch uniform pieces of the 114-09
   dead that the stand-down had unforbidden; one met the raid there. Now

@@ -331,7 +331,25 @@ local function guns(s, h)
         end
     end
     if ready > 0 then dfhack.run_command_silent('autolabor', 'SIEGEOPERATE', '2', '6') end
-    return ready, #GUNS
+    -- Siege operators are civilians: while df-ai's civilian alert holds
+    -- them in its Safety burrow (indoor fort only), a gun outside it is
+    -- unmanned (gamelog "Fire bolt thrower: Forbidden area"). Said in the
+    -- status so nobody counts these guns as the fort's defence during raids
+    -- (FIX_PLAN 78, owner question Q31 in RALPH.md).
+    local unmanned = 0
+    if df.global.plotinfo.alerts.civ_alert_idx > 0 then
+        local okh, HW = pcall(reqscript, 'dfai-hospital-water')
+        local bs = okh and HW.alert_burrows() or {}
+        for _, g in ipairs(GUNS) do
+            local x, y = at(h, g[1], g[2])
+            local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+            if b and b:getType() == df.building_type.SiegeEngine and b:getBuildStage() >= b:getMaxBuildStage()
+                and okh and not HW.in_shelter(bs, x, y, z) then
+                unmanned = unmanned + 1
+            end
+        end
+    end
+    return ready, #GUNS, unmanned
 end
 
 local function house_plots(h)
@@ -382,8 +400,9 @@ local function step(s)
                 local pr = df.plant_raw.find(p.plant_id[df.global.cur_season])
                 crops[#crops + 1] = pr and pr.name or 'fallow'
             end
-            local r, t = guns(s, h)
-            s.last = ('farm house: standing, growing %s; roof guns %d of %d'):format(table.concat(crops, ', '), r, t)
+            local r, t, un = guns(s, h)
+            s.last = ('farm house: standing, growing %s; roof guns %d of %d%s'):format(table.concat(crops, ', '), r, t,
+                un > 0 and (' (%d unmanned: the civilian alert keeps the operators indoors)'):format(un) or '')
         end
     end
 end
