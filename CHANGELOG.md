@@ -1,5 +1,7 @@
 # Unreleased
 
+- The first-cavern clearing no longer hands every squad a kill list of every creature it can see down there each day: only creatures the soldiers can actually walk to count, one squad gets the list, and a bat flying out of reach no longer keeps the cavern "not clear" forever (it had been put on 12 squads and taken off again every day, and the cavern's ore was never mined).
+
 - The army no longer swaps one civilian in and another out of a squad every game day: a small squad is only broken up when every soldier in it can really leave (a captain away off the map can't, so the squad stays as it is), and the draft no longer picks a squad whose only free place is its leader's (one fort logged about 1,500 failed recruit attempts and two dwarves traded places in a squad 84 times each).
 
 - Stacked low wells no longer hang right over an open cavern: when the space under a well shaft is open, the wells start three levels up over a closed rock shaft, and older wells below that line come down (dwarves at wells one level over a cavern lake saw a forgotten beast below, one fell through, and two died in the lake).

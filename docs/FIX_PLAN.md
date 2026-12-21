@@ -7,6 +7,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+73. **A forgotten beast inside the fort killed 5 dwarves in 20 days while
+  the melee squads held back for the archers (run 321, fort harm, cause not
+  proven).** Sculpturebells 113-10-13: Ibruk Gnarledmine reached z158;
+  df-ai "crossbow squads shoot it; melee squads hold at home until it is
+  badly wounded", 4 crossbow squads ordered. Dead 113-10-19..10-27 at
+  17-43,66-79,158: Vucar (Wrestler), Kadol (Scholar), Avuz (Doctor), Tosid
+  (Miner), Udil (Siege Operator); no "badly wounded: melee in" line; the
+  beast was killed 11-02 by Ablel Windygolds with a bone scepter. Open
+  questions: did the archers ever shoot (bolts in quivers then: run 315 saw
+  0), and should melee go in when the beast is INSIDE the fort among
+  civilians (owner's rule was written for beasts kept out). Probe at the
+  next one: per crossbow squad quiver bolts, members' path.dest vs the
+  beast, gamelog "bolt strikes" lines. Owner's call if the rule changes.
+
 67. **A riverless fort can't farm past its first soil plots: every planned
   stone farm plot waits "for irrigation (0/9)" (run 316, system not doing
   its job; needs a bigger Lua change).** Sculpturebells 110-237k, 111
@@ -52,7 +66,7 @@ probe that shows it, and what "fixed" looks like.
   keep all hands until it is dead or off the map). A second beast (Tob
   Deepmine the Pulpy) arrived 12-03.
 
-64. (moved to Waiting to verify, run 320: cause found, C++ staged)
+64. (DONE run 321: confirmed after the 06:22 swap, see Done)
   **The same civilian is recruited into a squad every game day with no
   dismiss line (run 309, system conflict, writer not found).** Furynet
   df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
@@ -1094,6 +1108,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **72. dfai-cavern-seal kept one unreachable bat on every squad's kill
+  list, so the first cavern was never cleared (run 321, system conflict;
+  Lua DEPLOYED md5 46f3d3c1).** Sculpturebells 114-03..04: df-ai.log
+  "[MILITARY] crossbow squad 150/153/156 lets go of Bugbat at 67,3,111:
+  out of range" 30 times in 36 game days, with no "Ordering" line for it:
+  the writer was dfai-cavern-seal's first-cavern "clearing" phase, which
+  every game day erased and re-made a 'Clear the caverns' kill list of
+  every creature seen in the cavern on ALL 12 squads; df-ai stripped the
+  bat (a flier, walk group 0) and the extra squads, and the bat kept the
+  quiet-day count at 0 (status "clearing the first cavern: 1 creatures out
+  there, 0 of 3 quiet days"), so dfai-cavern-ore never started. Fix: only
+  creatures in the fort's walk group are foes (others listed as "out of
+  reach (ignored)"), the list goes to ONE squad (most armed+armored members
+  at home) and is left alone while unchanged, quiet days count once per game
+  day. Live: status went to "0 creatures out there, 1 more out of reach
+  (ignored)"; the phase reached "mining" right after the redeploy (2 of the
+  3 quiet counts came from the same game day: my `now` before the per-day
+  fix) and dfai-cavern-ore is watching (0 marked, Holeevil nearby rule).
+  Verify: no more Bugbat let-go lines after the deploy (~114-05-04; 0 by
+  05-11, the last at 04-25, normally every 3-8 days); no 'Clear the
+  caverns' order on more than one squad (0 on any at 114-145998).
+
 - **71. Owner's barracks and tavern (main session, 2026-12-21, commit
   35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs
   317-320 incl. items 64 and 68 below: they are LIVE now, verify them too).**
@@ -1115,30 +1151,6 @@ probe that shows it, and what "fixed" looks like.
   tavern dug, zoned and opened to visitors ("opened <name> to visitors"),
   dfai-instruments placing instruments in it, rented rooms built and in the
   tavern's building_ids, no tables in it; squads training on 4229/7632.
-
-- **64. A daily squad swap: merge_small_squads strips a squad it can't
-  disband, the draft refills it (run 320, system conflict; C++ BUILT md5
-  88e0cdfe, /c/dfbuild/dll-keep/r320 = r317 + this, NOT swapped: forgotten
-  beasts on the map, RALPH Q29).** Sculpturebells 113-07: df-ai.log tail
-  (20000 lines) "Recruiting new squad member" Kel "Oartheater" 84 and
-  Bomrek "Pulleyhair" 84 (alternate days), "Failed to recruit ... no free
-  position in" 357+337+5x121, "Selecting squad:" 1584. Live watcher (every
-  5 ticks, 113-203669..206839): once a game day one leaves squad 147 slot 1
-  and the other enters slot 1 within 5-21 ticks; no Dismissed/disbanded
-  line. Cause: 10 of 12 squads (147, 148, 150-158) are led by militia
-  captains with NO unit on the map (hf 4143/4217/4204/4076..., the Q7
-  commuters); merge_small_squads (2 members <= 3, leader post number -1)
-  removed every removable member, then `members(sq) != 0` kept the squad
-  silently, and the draft put the next civilian back in. The "Failed"
-  spam: find_good_squad chose captain-of-the-guard squad 143 (9 soldiers,
-  only place 0 empty; Udib reads 143/0 but the slot's occupant is -1)
-  though Run fills places 1.. only. Fix (population_military.cpp): merge
-  skips a squad with any occupant lacking an active unit; find_good_squad
-  needs a free place >= 1. Gamelog side effect seen with it: each swap is
-  followed by a burst of "X has become a Speardwarf / Stoneworker" for all
-  of squads 143 and 148 (~75 pairs each in 30000 lines); see if that stops
-  too. Verify after the swap: 0 recruit lines naming the same dwarf twice,
-  "Failed to recruit" ~0, Kel/Bomrek squad ids steady over 3 game days.
 
 - **70. Low wells hung right over an open cavern let dwarves fall into a
   beast's lake (run 319, harm from run 318's own change; Lua DEPLOYED md5
@@ -1168,31 +1180,10 @@ probe that shows it, and what "fixed" looks like.
   fort at z158 (killed Nomal 113-99780; the beast is dead now). No own
   death in the lake since 112-155325, thirsty 2 of 78, drinks 712. One
   more check next run, then Done.
-
-- **68. Cloth farm plots lie fallow for years where no thread crop has
-  seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,
-  dll-keep/r317, NOT swapped: window opens 03:34, and a forgotten beast
-  was on the map).** Sculpturebells 111-148k (temperate shrubland, 113
-  citizens): of the 5 built FARM_PLOTs, 3 are df-ai cloth plots (4804,
-  4805, 4813 on the surface, 39 of 57 farm tiles, plant_id -1 in all four
-  seasons since 109-10: "[FARM] farm plot N left fallow for season S: no
-  free seeds of any crop it may grow"). The biome's thread crops are hemp
-  and rope reed, 0 seeds of either; dye is stocked (30/10), so no dye
-  crop either. Meanwhile 59 free potato, 52 bilberry, 38 prickleberry
-  seeds (all brewable), and the fort ran dry every winter: drinks 351 ->
-  15 over 110-296k..111-22k (history.json), 7 more citizens died of thirst
-  111-02-11..03-04 (Solon, Dastot, Rovod, Asob, Såkzul, Thob, Inod), with
-  no holiday on (Harvest Fest 110 was put off, Spring Break 111 came
-  after). Half the 44 planned plots (22) are cloth, so irrigation (now
-  running, item 67) would add more idle tiles. Fix (stocks_farm.cpp
-  farmplot): a cloth plot with no free or held seed of a thread crop (or
-  of a dye crop while dye is wanted) for that season picks from the food
-  list (non-first rules: overstock check applies), logged once per plot
-  and season "[FARM] cloth farm plot N grows food in season S"; it
-  returns to cloth once a thread seed exists. Probe after the swap:
-  plant_id of 4804/4805/4813 for the current season >= 0, PlantSeeds jobs
-  on them, the log line; then the winter drink low in history.json vs 15
-  last winter.
+  Run 321 (114-106k): CONFIRMED, move to Done at the next tidy: wellshaft
+  status "4 low wells ... levels 129,130,131,132", every own death since
+  (6, 113-99780..333610) was at z158 to beasts inside the fort, none in the
+  lake; thirsty 1 of 95, drinks 1529.
 
 - **Holidays drank the fort dry (run 316, system conflict: dfai-holiday's
   calendar vs drink supply; Lua DEPLOYED md5 7cd1fab5).** Sculpturebells
@@ -1253,27 +1244,6 @@ probe that shows it, and what "fixed" looks like.
   md5 4a930f8a); plans are read only at a new embark. Verify at the next
   embark: "Planning complete" with no "rejected after embark", and the
   attempt number it took.
-
-- **Alert lifted / army stood down / soldiers dismissed while forgotten
-  beasts were still killing (run 312, was Open 65, system conflict).**
-  Furynet fell 105-11..106-02 to three forgotten beasts in a row (RIP lines naming Oggez
-  64, Tob 17, Uzod 31; 162 RIP lines in all). Twice the danger check lost the
-  beast while tag_enemies kept ordering squads onto it: 105-11-25:0160
-  "danger gone: civilian alert lifted" + 5 "stand down" + 5x4 "army of N
-  is over its N best fighters" (65 -> 45 soldiers) while Oggez killed 9
-  more on 11-26/27 and kill orders went out at 11-26:0736 and 11-27:0140;
-  again 12-09..12-15 with Tob alive (badly wounded only 12-20). Cause (by
-  elimination, both tests see the same unit flags): Population::update's
-  great_danger reach test used canWalkBetween from the LOWEST-ID citizen,
-  tag_enemies uses fort_walk_group (most citizens' group). Fix C++: the
-  danger check uses fort_walk_group (anchor citizen only when it is 0).
-  BUILT md5 d1d30ba0 (C:/dfbuild/dll-keep/r312 = runs 310+311+312), SWAPPED
-  run 314 21:34 (laptop md5 match, loaded the swap's autosave 1, no new
-  crashlog, Planning complete count 10 unchanged). Replica on Sculpturebells: old and new agree
-  (0 reachable dangers; 3 underworld great dangers unreachable both ways),
-  so no false alert from the change. Verify: at the next great beast or
-  siege, no "danger gone"/"stand down"/"best fighters" line while
-  "Ordering squad ... to kill" lines for it continue.
 
 - **Crossbow squads set up with NO bolts (run 311, system not doing its
   job; C++ BUILT md5 cc5fe901, kept in C:/dfbuild/dll-keep/r311, NOT
@@ -4073,6 +4043,89 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **64. A daily squad swap: merge_small_squads strips a squad it can't
+  disband, the draft refills it (run 320, system conflict; C++ BUILT md5
+  88e0cdfe, /c/dfbuild/dll-keep/r320 = r317 + this, NOT swapped: forgotten
+  beasts on the map, RALPH Q29).** Sculpturebells 113-07: df-ai.log tail
+  (20000 lines) "Recruiting new squad member" Kel "Oartheater" 84 and
+  Bomrek "Pulleyhair" 84 (alternate days), "Failed to recruit ... no free
+  position in" 357+337+5x121, "Selecting squad:" 1584. Live watcher (every
+  5 ticks, 113-203669..206839): once a game day one leaves squad 147 slot 1
+  and the other enters slot 1 within 5-21 ticks; no Dismissed/disbanded
+  line. Cause: 10 of 12 squads (147, 148, 150-158) are led by militia
+  captains with NO unit on the map (hf 4143/4217/4204/4076..., the Q7
+  commuters); merge_small_squads (2 members <= 3, leader post number -1)
+  removed every removable member, then `members(sq) != 0` kept the squad
+  silently, and the draft put the next civilian back in. The "Failed"
+  spam: find_good_squad chose captain-of-the-guard squad 143 (9 soldiers,
+  only place 0 empty; Udib reads 143/0 but the slot's occupant is -1)
+  though Run fills places 1.. only. Fix (population_military.cpp): merge
+  skips a squad with any occupant lacking an active unit; find_good_squad
+  needs a free place >= 1. Gamelog side effect seen with it: each swap is
+  followed by a burst of "X has become a Speardwarf / Stoneworker" for all
+  of squads 143 and 148 (~75 pairs each in 30000 lines); see if that stops
+  too. Verify after the swap: 0 recruit lines naming the same dwarf twice,
+  "Failed to recruit" ~0, Kel/Bomrek squad ids steady over 3 game days.
+  Run 321: CONFIRMED (live since the main session's 06:22 swap, md5
+  7f807650): in the 36 game days after the load (114-03-03..04-09) 7
+  recruit lines, each a different dwarf, 0 "Failed to recruit" (was ~1500
+  in the 20000 lines before), Bomrek stays in squad 147 slot 1, Kel not
+  re-recruited.
+
+- **68. Cloth farm plots lie fallow for years where no thread crop has
+  seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,
+  dll-keep/r317, NOT swapped: window opens 03:34, and a forgotten beast
+  was on the map).** Sculpturebells 111-148k (temperate shrubland, 113
+  citizens): of the 5 built FARM_PLOTs, 3 are df-ai cloth plots (4804,
+  4805, 4813 on the surface, 39 of 57 farm tiles, plant_id -1 in all four
+  seasons since 109-10: "[FARM] farm plot N left fallow for season S: no
+  free seeds of any crop it may grow"). The biome's thread crops are hemp
+  and rope reed, 0 seeds of either; dye is stocked (30/10), so no dye
+  crop either. Meanwhile 59 free potato, 52 bilberry, 38 prickleberry
+  seeds (all brewable), and the fort ran dry every winter: drinks 351 ->
+  15 over 110-296k..111-22k (history.json), 7 more citizens died of thirst
+  111-02-11..03-04 (Solon, Dastot, Rovod, Asob, Såkzul, Thob, Inod), with
+  no holiday on (Harvest Fest 110 was put off, Spring Break 111 came
+  after). Half the 44 planned plots (22) are cloth, so irrigation (now
+  running, item 67) would add more idle tiles. Fix (stocks_farm.cpp
+  farmplot): a cloth plot with no free or held seed of a thread crop (or
+  of a dye crop while dye is wanted) for that season picks from the food
+  list (non-first rules: overstock check applies), logged once per plot
+  and season "[FARM] cloth farm plot N grows food in season S"; it
+  returns to cloth once a thread seed exists. Probe after the swap:
+  plant_id of 4804/4805/4813 for the current season >= 0, PlantSeeds jobs
+  on them, the log line; then the winter drink low in history.json vs 15
+  last winter.
+  Run 321: CONFIRMED (same swap): "[FARM] cloth farm plot 4804/4805 grows
+  food in season N" lines at 114-03-04; spring plant_id 4804=84, 4805=35,
+  4813=54 (all -1 before), 31 PlantSeeds jobs. Left to watch: next winter's
+  drink low in history.json vs 15.
+
+- **Alert lifted / army stood down / soldiers dismissed while forgotten
+  beasts were still killing (run 312, was Open 65, system conflict).**
+  Furynet fell 105-11..106-02 to three forgotten beasts in a row (RIP lines naming Oggez
+  64, Tob 17, Uzod 31; 162 RIP lines in all). Twice the danger check lost the
+  beast while tag_enemies kept ordering squads onto it: 105-11-25:0160
+  "danger gone: civilian alert lifted" + 5 "stand down" + 5x4 "army of N
+  is over its N best fighters" (65 -> 45 soldiers) while Oggez killed 9
+  more on 11-26/27 and kill orders went out at 11-26:0736 and 11-27:0140;
+  again 12-09..12-15 with Tob alive (badly wounded only 12-20). Cause (by
+  elimination, both tests see the same unit flags): Population::update's
+  great_danger reach test used canWalkBetween from the LOWEST-ID citizen,
+  tag_enemies uses fort_walk_group (most citizens' group). Fix C++: the
+  danger check uses fort_walk_group (anchor citizen only when it is 0).
+  BUILT md5 d1d30ba0 (C:/dfbuild/dll-keep/r312 = runs 310+311+312), SWAPPED
+  run 314 21:34 (laptop md5 match, loaded the swap's autosave 1, no new
+  crashlog, Planning complete count 10 unchanged). Replica on Sculpturebells: old and new agree
+  (0 reachable dangers; 3 underworld great dangers unreachable both ways),
+  so no false alert from the change. Verify: at the next great beast or
+  siege, no "danger gone"/"stand down"/"best fighters" line while
+  "Ordering squad ... to kill" lines for it continue.
+  Run 321: CONFIRMED at forgotten beast Ibruk Gnarledmine (in the fort,
+  z158): alert + battle stations 113-10-13:0300, held through 5 own deaths,
+  beast killed 113-11-02:0845, "danger gone ... lifted" and "stand down"
+  only at 113-11-04:0250; no "best fighters" line in between.
 
 - **69. A deep well can't water a fort: one bucket 42 levels down (run
   318, system not doing its job; Lua DEPLOYED).** Sculpturebells 112-08k:

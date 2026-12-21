@@ -82,28 +82,95 @@ local function armed_armored_squads()
     end
     return n
 end
--- what's out there in that cavern: hostile/wild creatures and great dangers
+-- the walk group most citizens stand in (the fort's)
+local function fort_group()
+    local n, best, bn = {}, 0, 0
+    for _, u in ipairs(dfhack.units.getCitizens(true)) do
+        local g = dfhack.maps.getWalkableGroup(u.pos)
+        if g ~= 0 then
+            n[g] = (n[g] or 0) + 1
+            if n[g] > bn then best, bn = g, n[g] end
+        end
+    end
+    return best
+end
+-- what's out there in that cavern: hostile/wild creatures and great dangers.
+-- Only creatures standing in the fort's walk group are foes (ordered and
+-- counted against the quiet days); the rest (a bat in the air, a beast across
+-- the lake) are returned as `far`. Sculpturebells 114: one giant bat flying
+-- over the first cavern was put on all 12 squads' kill lists every game day,
+-- df-ai's military pass dropped it again ("out of range" / one squad per
+-- ordinary target), and the clearing never got a quiet day, so the cavern
+-- was never mined (ralph run 321).
 local function cavern_creatures(region)
-    local foes, great = {}, nil
+    local foes, far, great = {}, {}, nil
+    local fg = fort_group()
     for _, u in ipairs(df.global.world.units.active) do
         if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not dfhack.units.isCitizen(u)
             and not dfhack.units.isTame(u) and not u.flags1.caged and not dfhack.maps.getTileFlags(u.pos).hidden
             and dfhack.maps.getTileFlags(u.pos).feature_global and region_of(u.pos.x, u.pos.y, u.pos.z) == region then
             if dfhack.units.isGreatDanger(u) then great = u end
-            if dfhack.units.isDanger(u) or dfhack.units.isWildlife(u) or dfhack.units.isGreatDanger(u) then foes[#foes + 1] = u.id end
+            if dfhack.units.isDanger(u) or dfhack.units.isWildlife(u) or dfhack.units.isGreatDanger(u) then
+                if fg ~= 0 and dfhack.maps.getWalkableGroup(u.pos) == fg then foes[#foes + 1] = u.id else far[#far + 1] = u.id end
+            end
         end
     end
-    return foes, great
+    return foes, great, far
 end
-local function kill_list(ids)
+-- the squad that clears the cavern: ONE squad, the one with the most armed and
+-- armored members at home (df-ai gives an ordinary creature to one squad only
+-- and strips it from the others, so a list on every squad was undone daily)
+local function squad_ready_count(sq)
+    local good = 0
+    for _, pos in ipairs(sq.positions) do
+        if pos.occupant ~= -1 then
+            local hf = df.historical_figure.find(pos.occupant)
+            local u = hf and df.unit.find(hf.unit_id)
+            if u and not dfhack.units.isDead(u) and dfhack.units.isActive(u) then
+                local ok = true
+                for _, cat in ipairs({'weapon', 'body', 'head', 'pants'}) do
+                    for _, spec in ipairs(pos.equipment.uniform[cat]) do
+                        if #spec.assigned == 0 then ok = false end
+                    end
+                end
+                if ok then good = good + 1 end
+            end
+        end
+    end
+    return good
+end
+local function clearing_squad()
+    local best, bn = nil, 0
     for _, sqid in ipairs(df.global.plotinfo.main.fortress_entity.squads) do
         local sq = df.squad.find(sqid)
         if sq and sq.assigned_army_controller_id == -1 then
+            local n = squad_ready_count(sq)
+            if n > bn then best, bn = sq, n end
+        end
+    end
+    return best
+end
+local function same_ids(o, ids)
+    if #o.units ~= #ids then return false end
+    local want = {}
+    for _, id in ipairs(ids) do want[id] = true end
+    for _, id in ipairs(o.units) do if not want[id] then return false end end
+    return true
+end
+local function kill_list(ids)
+    local pick = #ids > 0 and clearing_squad() or nil
+    for _, sqid in ipairs(df.global.plotinfo.main.fortress_entity.squads) do
+        local sq = df.squad.find(sqid)
+        if sq and sq.assigned_army_controller_id == -1 then
+            local kept = false
             for i = #sq.orders - 1, 0, -1 do
                 local o = sq.orders[i]
-                if df.squad_order_kill_listst:is_instance(o) and o.title == 'Clear the caverns' then sq.orders:erase(i) end
+                if df.squad_order_kill_listst:is_instance(o) and o.title == 'Clear the caverns' then
+                    -- leave an unchanged order alone (re-making it daily reset it)
+                    if sq == pick and not kept and same_ids(o, ids) then kept = true else sq.orders:erase(i) end
+                end
             end
-            if #ids > 0 then
+            if sq == pick and not kept then
                 local o = df.squad_order_kill_listst:new()
                 o.title = 'Clear the caverns'
                 for _, id in ipairs(ids) do o.units:insert('#', id) end
@@ -112,6 +179,7 @@ local function kill_list(ids)
             end
         end
     end
+    return pick
 end
 local function first_cavern(s)
     local best, bz
@@ -135,7 +203,8 @@ local function first_cavern_step(s, notes, ops)
     if not region then return end
     local f = s.first or {phase = 'sealed'}
     s.first = f
-    local foes, great = cavern_creatures(region)
+    local foes, great, far = cavern_creatures(region)
+    local far_note = #far > 0 and (', %d more out of reach (ignored)'):format(#far) or ''
     if great and f.phase ~= 'sealed' then
         dfhack.run_command_silent('dfai-cavern-ore', 'stop')
         kill_list({})
@@ -156,17 +225,22 @@ local function first_cavern_step(s, notes, ops)
         notes[#notes + 1] = 'the army is ready: opening the first cavern to clear it out'
         dfhack.gui.showAnnouncement('The squads are going down to clear out the caverns.', COLOR_YELLOW, true)
     elseif f.phase == 'clearing' then
-        kill_list(foes)
-        if #foes == 0 and shape(w[1], w[2], w[3]) ~= df.tiletype_shape.WALL then f.quiet = (f.quiet or 0) + 1 else f.quiet = 0 end
-        notes[#notes + 1] = ('clearing the first cavern: %d creatures out there, %d of %d quiet days'):format(#foes, f.quiet, QUIET_DAYS)
+        local pick = kill_list(foes)
+        local day = df.global.cur_year * 336 + df.global.cur_year_tick // 1200
+        if #foes == 0 and shape(w[1], w[2], w[3]) ~= df.tiletype_shape.WALL then
+            -- one count per game day (a `now` on top of the loop counted twice)
+            if f.quiet_day ~= day then f.quiet, f.quiet_day = (f.quiet or 0) + 1, day end
+        else f.quiet = 0 end
+        notes[#notes + 1] = ('clearing the first cavern: %d creatures out there%s%s, %d of %d quiet days'):format(#foes,
+            pick and (' (squad ' .. pick.id .. ' after them)') or '', far_note, f.quiet, QUIET_DAYS)
         if f.quiet >= QUIET_DAYS then
             f.phase = 'mining'
             dfhack.run_command_silent('dfai-cavern-ore', 'start')
             dfhack.gui.showAnnouncement('The first cavern is clear: the miners go after its ore.', COLOR_LIGHTGREEN, false)
         end
     elseif f.phase == 'mining' then
-        if #foes > 0 then kill_list(foes) end
-        notes[#notes + 1] = ('first cavern open and mined%s'):format(#foes > 0 and (' (squads after %d creatures)'):format(#foes) or '')
+        local pick = kill_list(foes)   -- an empty list clears old orders
+        notes[#notes + 1] = ('first cavern open and mined%s%s'):format(#foes > 0 and (' (squad %s after %d creatures)'):format(pick and pick.id or '?', #foes) or '', far_note)
     end
 end
 
