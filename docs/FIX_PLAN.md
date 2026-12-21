@@ -67,6 +67,10 @@ probe that shows it, and what "fixed" looks like.
   fort drinks from 4 low wells"), no more falls from above 132. The
   well levels themselves and irrigation drawing from beast water stay
   with Q30 (updated).
+  Run 328: flooring DONE: column 65,17 open only at 123-132 (lake and the
+  four wells) and 168-170 (above ground); status back to "the fort drinks
+  from 4 low wells"; no citizen death since 117-06-16 (date 118-25510).
+  The "no falls from above 132" half waits a few game months.
 73. **A forgotten beast inside the fort killed 5 dwarves in 20 days while
   the melee squads held back for the archers (run 321, fort harm, cause not
   proven).** Sculpturebells 113-10-13: Ibruk Gnarledmine reached z158;
@@ -1170,6 +1174,27 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **80. A mood's rock-block help freed a FUEL stone and placed jobs on
+  unreachable stone (run 328, system not doing its job; C++ BUILT md5
+  23a17f4e dll-keep/r328, NOT swapped: 6 h rule to ~18:31).** Sculpturebells
+  117-10-09..13, Astesh "Walldriven" (Carpenter, needs rock blocks): the
+  mood handler set lignite non-economic (its keep list knew FLUX/COAL/GYPSUM
+  classes, but lignite and bituminous coal carry only CAN_GLAZE; the coke
+  reactions name them by material), ordered "Make four lignite blocks" (2),
+  which used the 2 lignite and then sat at 1 left cancelling "Needs lignite"
+  daily; then the "order stuck" path put a claystone ConstructBlocks job
+  into mason's shops 15 times in 3 game days, each cancelled "Needs
+  claystone": all 18 free claystone boulders lie in walk groups 2/126/127,
+  every mason shop in group 1 (that path counted boulders with no reach
+  test). The mood itself finished (alder bin artifact). Fix C++
+  population_mood.cpp: never free a stone any reaction names as a reagent;
+  the direct block job counts only boulders reachable from the chosen
+  workshop. Live cleanup (Lua, on a tick): lignite economic 0 -> 1, order
+  3742 held with "at least 1 lignite boulder" (inactive now). Verify after
+  the swap: no "[MOOD] ... freed lignite/bituminous" line, and at the next
+  rock-block mood no "Needs <stone>" cancel run after an "order stuck" line.
+  Probe: r328l.lua / r328c.lua (boulders by group, block orders).
 
 - **79. Archer posts sent a crossbow squad out past the fort to a cyclops
   (run 326, system conflict; Lua DEPLOYED md5 fd6603cb).** Sculpturebells

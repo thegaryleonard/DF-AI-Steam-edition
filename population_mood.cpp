@@ -1489,6 +1489,24 @@ void Population::update_moods(color_ostream & out)
                             if (rc && (*rc == "FLUX" || *rc == "COAL" || *rc == "GYPSUM"))
                                 keep = true;
                         }
+                        // a stone some reaction names as its reagent is a
+                        // feedstock, not masonry: lignite and bituminous coal
+                        // carry no COAL class (only CAN_GLAZE), their coke
+                        // reactions name them by material, and freeing lignite
+                        // for a carpenter's blocks turned fuel into blocks and
+                        // left a lignite block order cancelling "Needs lignite"
+                        // (Sculpturebells 117-10-09, Astesh Walldriven)
+                        for (auto r : world->raws.reactions.reactions)
+                        {
+                            for (auto rr : r->reagents)
+                            {
+                                auto rri = virtual_cast<df::reaction_reagent_itemst>(rr);
+                                if (rri && rri->mat_type == 0 && rri->mat_index == kv.first)
+                                    keep = true;
+                            }
+                            if (keep)
+                                break;
+                        }
                         if (keep || raw->material.flags.is_set(material_flags::IS_METAL))
                             continue;
                         if (kv.second > best_n)
@@ -1595,6 +1613,13 @@ void Population::update_moods(color_ostream & out)
                         if (ji->mat_index >= 0 && mi != ji->mat_index)
                             continue;
                         if (mi < 0 || size_t(mi) >= plotinfo->economic_stone.size() || plotinfo->economic_stone[mi])
+                            continue;
+                        // only stone the mason can fetch: an unreachable
+                        // claystone boulder got this job placed and cancelled
+                        // "Needs claystone" 15 times in 3 game days
+                        // (Sculpturebells 117-10-10..13)
+                        df::coord ipos = Items::getPosition(i);
+                        if (!ipos.isValid() || !ws || !Maps::canWalkBetween(df::coord(ws->centerx, ws->centery, ws->z), ipos))
                             continue;
                         stone[mi]++;
                     }

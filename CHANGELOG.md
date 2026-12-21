@@ -1,5 +1,7 @@
 # Unreleased
 
+- Moods: the rock-block helper no longer frees a stone some reaction names as an input (lignite, bituminous coal), and its direct block job only counts boulders the chosen mason's shop can reach.
+
 - dfai-wellshaft: floor the dead levels of a well shaft above its highest low well (the open hole beside the stair was a fall path into a beast lake)
 
 # v1.2.0 (2026-12-21)
