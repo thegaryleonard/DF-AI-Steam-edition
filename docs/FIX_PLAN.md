@@ -1094,6 +1094,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **71. Owner's barracks and tavern (main session, 2026-12-21, commit
+  35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs
+  317-320 incl. items 64 and 68 below: they are LIVE now, verify them too).**
+  Read from the owner's manual save region18 (lessons.md "Tavern and
+  barracks, read from the owner's manual save"). Barracks: a Barracks zone
+  over the two-level range (plan archery_range[10]), main_barracks() prefers
+  it, armor stands + weapon racks on the back row, cabinets on a side wall,
+  no beds; no new per-squad barracks rooms (assign_barrack_squad returns,
+  priorities skip planned barracks). Seen at once on Sculpturebells 114-03:
+  zone 7632 painted, 12 squads moved off 3772, 12 pieces placed (5 stands,
+  5 cabinets, 2 racks: weapon racks short). Tavern: at 30+ citizens
+  update_locations runs `dfai-build ensure grand_tavern` (28x16 open floor,
+  goblet chest, booze + meals piles in the far corners, zone
+  m{location=tavern}), then `ensure rented_rooms` (owner's rooms.csv: 14
+  rooms off a 2-wide hall, Dormitory zone joined to the public tavern); the
+  public tavern is now the BIGGEST tavern by MeetingHall tiles; plan
+  second/third taverns removed and gated. Ordered on Sculpturebells
+  114-03-03, queued behind a hospital and the music hall. Verify: the grand
+  tavern dug, zoned and opened to visitors ("opened <name> to visitors"),
+  dfai-instruments placing instruments in it, rented rooms built and in the
+  tavern's building_ids, no tables in it; squads training on 4229/7632.
+
 - **64. A daily squad swap: merge_small_squads strips a squad it can't
   disband, the draft refills it (run 320, system conflict; C++ BUILT md5
   88e0cdfe, /c/dfbuild/dll-keep/r320 = r317 + this, NOT swapped: forgotten
