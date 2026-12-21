@@ -1108,6 +1108,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **76. Owner's floor bars and farm-house roof guns (region18; Lua only, no
+  swap).** New `dfai-grates` (onMapLoad line 76 on the host) finds every
+  open hole in the ground that drops onto roofed fort floor and puts floor
+  bars over it, using a free metal bar. If no bar turns up within 2 days it
+  builds a plain floor instead. It skips mist-generator holes (screw pumps
+  nearby), wells, hatches, dumps, pits, water, trees and gaps beside built
+  roofs. It also opens the owner's vents over the still, kitchen, tanner,
+  butcher and fishery, but only while a metal bar is free.
+  - Live on Sculpturebells 115: 6 holes found (into bedroom zones, 4
+    stockpiles, a tomb) and all 6 bars are built. The next `find` reports
+    0 holes.
+  - The owner's save scans clean: his bars count as plugged.
+  - No stream workshop is under open sky, so no vents were opened there.
+  - `dfai-farmhouse` now adds the owner's 5 bolt throwers on the farm-house
+    roof (3 on the back wall, 2 on the side walls, facing out, FireAtWill).
+    They order parts for the ones still missing. 2 of 5 were built within
+    minutes.
+  - To verify: all 5 guns get built and fire at a real invader; the bars
+    stay put.
+
 - **75. Owner's farm house and river hospital complex (read from his manual
   save region18; Lua only, no swap).** `dfai-farmhouse` puts up a walled,
   roofed 10x9 surface farm house with two 3x3 plots; it was built on

@@ -15,6 +15,10 @@
 --   plots  two 3x3 farm plots; crops picked each season from the seeds in
 --          stock that grow in this biome in that season
 --   done   crops kept planted; the house is a mission-mode project until then
+--   guns   (from done on) five bolt throwers on the roof's back half, like
+--          the owner's: three along the back wall, two on the side walls,
+--          each facing out, fire at will (enemies only). The roof sits on
+--          the walls (never a free-standing slab: those collapse)
 --   dfai-farmhouse start | status | find (dry run) | stop
 --@module = true
 
@@ -242,6 +246,94 @@ local function plots(h)
     return have
 end
 
+-- the owner's five roof guns (house-local u, v) and which way each faces:
+-- 'back' = away from the door, 'side' = out past its side wall
+local GUNS = {{W - 1, 0, 'back'}, {W - 1, H // 2, 'back'}, {W - 1, H - 1, 'back'}, {5, 0, 'side'}, {5, H - 1, 'side'}}
+local FACE = {N = 0, E = 2, S = 4, W = 6}
+local BACK = {W = 'E', E = 'W', N = 'S', S = 'N'}
+local function gun_facing(h, v, kind)
+    if kind == 'back' then return FACE[BACK[h.side]] end
+    if h.side == 'W' or h.side == 'E' then return v == 0 and FACE.N or FACE.S end
+    return v == 0 and FACE.W or FACE.E
+end
+local function parts_free()
+    local n = 0
+    for _, i in ipairs(df.global.world.items.other.BOLT_THROWER_PARTS or {}) do
+        if not i.flags.in_building and not i.flags.forbid and not i.flags.in_job then n = n + 1 end
+    end
+    return n
+end
+local function parts_ordered()
+    local n = 0
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        if mo.job_type == df.job_type.ConstructBoltThrowerParts then n = n + mo.amount_left end
+    end
+    return n
+end
+local function siege_workshop()
+    for _, b in ipairs(df.global.world.buildings.other.WORKSHOP_ANY) do
+        if b.type == df.workshop_type.Siege then return b:getBuildStage() >= b:getMaxBuildStage() and 'built' or 'planned' end
+    end
+end
+-- returns ready, total
+local function guns(s, h)
+    local z = h.z + 1
+    local ready, waiting = 0, 0
+    s.gun_ids = s.gun_ids or {}
+    -- placed engines whose job holds no parts yet: each needs a free set
+    local unparted = 0
+    for i, g in ipairs(GUNS) do
+        local x, y = at(h, g[1], g[2])
+        local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+        if b and b:getType() == df.building_type.SiegeEngine and b:getBuildStage() < b:getMaxBuildStage() then
+            local has = false
+            for _, j in ipairs(b.jobs) do for _, ji in ipairs(j.items) do
+                if ji.item:getType() == df.item_type.BOLT_THROWER_PARTS then has = true end
+            end end
+            if not has then unparted = unparted + 1 end
+        end
+    end
+    for i, g in ipairs(GUNS) do
+        local x, y = at(h, g[1], g[2])
+        local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+        if b and b:getType() == df.building_type.SiegeEngine then
+            if b:getBuildStage() >= b:getMaxBuildStage() then
+                ready = ready + 1
+                if s.gun_ids[i] ~= b.id then
+                    local face = gun_facing(h, g[2], g[3])
+                    dfhack.timeout(1, 'ticks', function()
+                        b.facing, b.resting_orientation = face, face
+                        b.action = df.siegeengine_action.FireAtWill   -- enemies only; metal bolts are for killing
+                    end)
+                    s.gun_ids[i] = b.id
+                end
+            else
+                waiting = waiting + 1
+            end
+        elseif not b and is_shape(x, y, z, df.tiletype_shape.FLOOR) then
+            -- one placed per free set of parts (a placed engine waits for
+            -- its parts otherwise, and the parts order would never stop)
+            if parts_free() > unparted then
+                place(df.building_type.SiegeEngine, df.siegeengine_type.BoltThrower, x, y, z, {width = 1, height = 1})
+                waiting, unparted = waiting + 1, unparted + 1
+            end
+        end
+    end
+    -- parts still to come: engines not placed yet plus placed ones with none
+    local missing = (#GUNS - ready - waiting) + unparted
+    if missing > 0 then
+        dfhack.run_command_silent('autolabor', 'SIEGECRAFT', '1', '3')
+        local ws = siege_workshop()
+        if not ws then
+            if not s.ws_ordered then dfhack.run_command_silent('dfai-build', 'new', 'workshop-ws') s.ws_ordered = true end
+        elseif parts_free() + parts_ordered() < missing then
+            dfhack.run_command_silent('workorder', ('{"job":"ConstructBoltThrowerParts","amount_total":%d,"material_category":["wood"]}'):format(missing - parts_free() - parts_ordered()))
+        end
+    end
+    if ready > 0 then dfhack.run_command_silent('autolabor', 'SIEGEOPERATE', '2', '6') end
+    return ready, #GUNS
+end
+
 local function house_plots(h)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
@@ -290,7 +382,8 @@ local function step(s)
                 local pr = df.plant_raw.find(p.plant_id[df.global.cur_season])
                 crops[#crops + 1] = pr and pr.name or 'fallow'
             end
-            s.last = ('farm house: standing, growing %s'):format(table.concat(crops, ', '))
+            local r, t = guns(s, h)
+            s.last = ('farm house: standing, growing %s; roof guns %d of %d'):format(table.concat(crops, ', '), r, t)
         end
     end
 end
