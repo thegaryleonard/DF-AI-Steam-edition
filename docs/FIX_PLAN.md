@@ -1103,6 +1103,10 @@ probe that shows it, and what "fixed" looks like.
   line. Live at deploy: 352 drinks for 110 (needs 330), Harvest Fest 110 in
   22 days, drinks falling ~100 per 20k ticks. Verify: the put-off line (or
   the fest starting with >= 3 per dwarf), and no thirst deaths after it.
+  Run 316, 110-302k+: FIRED: gamelog "Harvest Fest! is put off: only 314
+  drinks in the barrels for 110 dwarves", holiday not active at 110-308869
+  (294 drinks). Left: the early-end path (untested) and no thirst deaths
+  through winter 110-111.
 
 - **Deep fort corridor dug away from the lake, so its well was never
   possible (run 315, system not doing its job; Lua DEPLOYED 22:55).**
