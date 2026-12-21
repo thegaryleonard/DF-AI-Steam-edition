@@ -21,20 +21,11 @@ probe that shows it, and what "fixed" looks like.
   squad_position code, the tool-crew rule (miners).
   Also seen at 104-06 (not churn yet, just noted): "[STOCKS] containers
   allowed on 1 stockpiles" every game day.
-
-63. (C++, next swap batch) **dump_rotten marks rotten refuse for a dump
-  zone the fort may not have (run 306, system not doing its job).** Furynet
-  101-04 (20 citizens): 0 Dump zones, 12 loose CORPSE outside all
-  dump-marked, 2 of 9 corpse pieces dump-marked. A dump-marked item only
-  goes to a garbage dump, never to a stockpile, so with no dump zone those
-  marks strand it even though the run-306 refuse yard would take it. Fix
-  idea: Population::dump_rotten (population.cpp) marks only while a Dump
-  civzone exists in the fort group, and clears its own marks on items
-  that a refuse/corpse pile accepts when none does. Probe: dump zones,
-  dump-marked loose refuse by outside/inside, DumpItem jobs.
-  Run 307: Furynet now has a dump zone (317 at 2,52,168) and, with the
-  outdoor order on, its 12 stranded marks were dumped (0 left); the bug
-  stays for any fort without a dump zone.
+  Run 310: not seen since the run-309 swap: 104-04-13..105-04, every one
+  of ~59 recruit lines names a different dwarf (pop 73 -> 104, 80
+  soldiers). Likely the same create/disband loop (a disbanded squad's
+  members re-drafted into the new one). Kept open one more day as a
+  watch; close if a recruit name repeats 0 times by run ~320.
 
 61. (watch) **Squad-equipment store jobs are back with the owner's shared
   barracks: 62 StoreSquadEquipmentItem jobs, all AMMO, 0 worked (run 304;
@@ -280,6 +271,11 @@ probe that shows it, and what "fixed" looks like.
    the owner's OK (never post ourselves).
    Run 178: the 00:23 swap's save (taken right after the 00:22 supervisor
    quicksave) loaded fine first time: 2 crashing of ~9 swap saves.
+  Run 310: a third time, on DF 53.18 / DFHack 53.18-r1: the run-309 swap
+  (15:19) save crashed twice on load (crash_2026-12-20-15-20-28 and
+  15-21-35, same SIGABRT _Xlength_error <- DF+0x7D930A <- overlay_plug
+  +0x1B7EE render, no df-ai frame); the fallback loaded autosave 2 at
+  15:22 with the new dll (run 309 missed these files and reported none).
 
 39. **The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
@@ -1052,21 +1048,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Squads made and disbanded every game day (run 309, system conflict:
-  the draft vs merge_small_squads; C++ SWAPPED 15:22, md5 f01c2545).**
-  Furynet 100-104: 115 "Creating new squad", 111 "had only N soldier(s):
-  disbanded ... (12 places free)", in bursts (102-02 28/28, 103-09 28/27),
-  each pair one game day apart, the same captains made and unmade, and
-  every disband/create re-shuffled every squad's training rotation. Cause:
-  merge counted DF's 10 places per squad as room, the draft fills only up
-  to its own cap (6 below 24 soldiers, 8 below 32), so the freed soldiers
-  found no squad "with room" and a new squad was made. Fix: one shared
-  `draft_squad_size()`; merge counts room up to that cap. Live 104-122k:
-  squads of 7/6/6/4 (23 soldiers, cap 6), no squad <= 3 now, so nothing to
-  see yet. Verify: in the Furynet slice of df-ai.log after line
-  3956726, no "disbanded" followed by "Creating new squad" within 2 game
-  days (r309ai2.sh's counts per month), and squads <= 3 kept while the
-  others are at the cap.
+- **Dump marks stranded with no garbage dump zone (run 310, was Open 63;
+  C++ BUILT md5 7c8f9851, kept in C:/dfbuild/dll-keep/r310, NOT swapped:
+  window opens 21:22).** New `fort_has_dump_zone()` (population.cpp,
+  any active ZONE_DUMP civzone). Without one, dump_rotten marks nothing
+  and takes the dump mark off loose rotten items not in a job (log
+  "[REFUSE] no garbage dump zone: unmarked N rotten items ..."), and
+  Stocks::update_corpses skips marking too (else the two passes would
+  mark/unmark the same corpse every pass: it only checked df-ai's
+  PLANNED dump room). Furynet has dump zone 317, so no change expected
+  there (probe r310d: 1 active dump zone, 4 loose dump-marked, 1
+  rotten). Verify after the swap: in Furynet no new
+  "no garbage dump zone" lines; in the next fort before its dump zone
+  exists, rotten corpses outside unmarked and carried to the refuse
+  yard pile (dfai-refuse-yard).
+  Old text: (C++, next swap batch) **dump_rotten marks rotten refuse for a dump
+  zone the fort may not have (run 306, system not doing its job).** Furynet
+  101-04 (20 citizens): 0 Dump zones, 12 loose CORPSE outside all
+  dump-marked, 2 of 9 corpse pieces dump-marked. A dump-marked item only
+  goes to a garbage dump, never to a stockpile, so with no dump zone those
+  marks strand it even though the run-306 refuse yard would take it. Fix
+  idea: Population::dump_rotten (population.cpp) marks only while a Dump
+  civzone exists in the fort group, and clears its own marks on items
+  that a refuse/corpse pile accepts when none does. Probe: dump zones,
+  dump-marked loose refuse by outside/inside, DumpItem jobs.
+  Run 307: Furynet now has a dump zone (317 at 2,52,168) and, with the
+  outdoor order on, its 12 stranded marks were dumped (0 left); the bug
+  stays for any fort without a dump zone.
 
 - **Outdoor refuse order stays off while a garbage dump is open-air (run
   308, system conflict found in our own code: run 307's dfai-refuse-yard
@@ -1083,25 +1091,6 @@ probe that shows it, and what "fixed" looks like.
   tile (67,22,171, open air) -> "order would stay off". Verify: in a fort
   with an outdoor dump (an owner fort df-ai takes over), status shows
   "off (garbage dump ...)".
-
-- **Outdoor refuse order on only while safe (run 307, owner Q28 answer
-  "a"; Lua DEPLOYED in dfai-refuse-yard).** Run 309: the OFF switch worked
-  at the first real threat: brush titan 104-04-11..13 (civilian alert
-  04-11:0100 -> lifted 04-13:0700; killed a goat and Ustuth, a soldier
-  drafted 104-02-16; the titan was slain by Kumil); status went on -> off -> on (3 switches, back on
-  at 104-116044 = right after the lift). The off reason is not kept (only
-  the last state); 0 haulers died outside. One more quiet check, then Done. New `order_tick` every 100
-  ticks owns `standing_orders_gather_refuse_outside`: ON when `danger()`
-  is nil (civ_alert_idx <= 0; no visible, uncaged active_invader/marauder
-  anywhere; no visible great danger on an outside tile; yardwatch
-  threats() empty), OFF otherwise; state `order`/`order_at`/
-  `order_changes` in site data, `status` prints it. Furynet 102-140344:
-  switched on (2 hidden underworld demons correctly ignored). Probe r307j:
-  loose refuse outside 13 (12 dump-marked) at 142.7k -> 4 at 147.8k -> 1
-  (0 dump-marked) at 153.1k; the 12 went to dump zone 317 (2,52,168),
-  which appeared since run 306. Verify: at the next real invader, beast or
-  agitated animal over the yard, status shows "off (<why>)" and it comes
-  back on after; no hauler deaths outside while it is on.
 
 - **Refuse and corpse pile like the owner's fort (run 306, owner Q27
   answer; Lua DEPLOYED, new loop `dfai-refuse-yard`, onMapLoad).** Owner's
@@ -3818,6 +3807,49 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **Squads made and disbanded every game day (run 309, system conflict:
+  the draft vs merge_small_squads; C++ SWAPPED 15:22, md5 f01c2545).**
+  Furynet 100-104: 115 "Creating new squad", 111 "had only N soldier(s):
+  disbanded ... (12 places free)", in bursts (102-02 28/28, 103-09 28/27),
+  each pair one game day apart, the same captains made and unmade, and
+  every disband/create re-shuffled every squad's training rotation. Cause:
+  merge counted DF's 10 places per squad as room, the draft fills only up
+  to its own cap (6 below 24 soldiers, 8 below 32), so the freed soldiers
+  found no squad "with room" and a new squad was made. Fix: one shared
+  `draft_squad_size()`; merge counts room up to that cap. Live 104-122k:
+  squads of 7/6/6/4 (23 soldiers, cap 6), no squad <= 3 now, so nothing to
+  see yet. Verify: in the Furynet slice of df-ai.log after line
+  3956726, no "disbanded" followed by "Creating new squad" within 2 game
+  days (r309ai2.sh's counts per month), and squads <= 3 kept while the
+  others are at the cap.
+  Run 310: VERIFIED. From the swap (log line 3956726, 104-04-13) to
+  105-04 (about a game year, pop 73 -> 104): 0 "disbanded", 5 "Creating
+  new squad" (growth into full militia at 100+, all squads 10/10 and one
+  at 7), and every drafted name recruited once (was 58 times for one
+  clothier). No squad <= 3 formed in that window, so the merge branch
+  itself was not exercised.
+
+- **Outdoor refuse order on only while safe (run 307, owner Q28 answer
+  "a"; Lua DEPLOYED in dfai-refuse-yard).** Run 309: the OFF switch worked
+  at the first real threat: brush titan 104-04-11..13 (civilian alert
+  04-11:0100 -> lifted 04-13:0700; killed a goat and Ustuth, a soldier
+  drafted 104-02-16; the titan was slain by Kumil); status went on -> off -> on (3 switches, back on
+  at 104-116044 = right after the lift). The off reason is not kept (only
+  the last state); 0 haulers died outside. One more quiet check, then Done. New `order_tick` every 100
+  ticks owns `standing_orders_gather_refuse_outside`: ON when `danger()`
+  is nil (civ_alert_idx <= 0; no visible, uncaged active_invader/marauder
+  anywhere; no visible great danger on an outside tile; yardwatch
+  threats() empty), OFF otherwise; state `order`/`order_at`/
+  `order_changes` in site data, `status` prints it. Furynet 102-140344:
+  switched on (2 hidden underworld demons correctly ignored). Probe r307j:
+  loose refuse outside 13 (12 dump-marked) at 142.7k -> 4 at 147.8k -> 1
+  (0 dump-marked) at 153.1k; the 12 went to dump zone 317 (2,52,168),
+  which appeared since run 306. Verify: at the next real invader, beast or
+  agitated animal over the yard, status shows "off (<why>)" and it comes
+  back on after; no hauler deaths outside while it is on.
+  Run 310: quiet check passed: still on since 104-116044 (3 switches,
+  none since the titan), 0 own deaths since the swap. Done.
 
 - **A human caravan left with no trade: bought goods lying on the depot
   counted as our trade goods (run 300, system not doing its job: the

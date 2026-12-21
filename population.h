@@ -209,4 +209,9 @@ public:
 // loose items must leave these alone
 std::set<int32_t> outside_gear_held();
 
+// true while the fort has an active garbage dump zone: a dump mark only
+// sends an item to one (never to a stockpile), so without it marks strand
+// items; dump_rotten and Stocks::update_corpses both mark only then
+bool fort_has_dump_zone();
+
 // vim: et:sw=4:ts=4

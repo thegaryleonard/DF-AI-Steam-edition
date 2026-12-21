@@ -506,7 +506,10 @@ static bool mood_wants_body_part()
 void Stocks::update_corpses(color_ostream & out)
 {
     auto r = ai.find_room(room_type::garbagedump);
-    if (!r)
+    // a planned dump room whose zone isn't there (yet) can't take marked
+    // corpses; dump_rotten then unmarks rotten ones, and marking them here
+    // would undo that every pass
+    if (!r || !fort_has_dump_zone())
     {
         updating_corpses = false;
         return;

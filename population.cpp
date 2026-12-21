@@ -1,5 +1,6 @@
 #include "ai.h"
 #include "df/building_stockpilest.h"
+#include "df/building_civzonest.h"
 #include "df/item_body_component.h"
 #include <set>
 #include <map>
@@ -125,6 +126,17 @@ command_result Population::onupdate_unregister(color_ostream &)
 // are marked for dumping. Our own people's (and pets') remains stay where they
 // are so they can still be buried; carried, in-use, built-in, forbidden and
 // traders' items are left alone.
+bool fort_has_dump_zone()
+{
+    for (auto b : world->buildings.other[buildings_other_id::ZONE_DUMP])
+    {
+        auto z = virtual_cast<df::building_civzonest>(b);
+        if (z && z->spec_sub_flag.bits.active)
+            return true;
+    }
+    return false;
+}
+
 static void dump_rotten(AI & ai, color_ostream & out)
 {
     static int32_t last_day = -1;
@@ -132,6 +144,30 @@ static void dump_rotten(AI & ai, color_ostream & out)
     if (day == last_day)
         return;
     last_day = day;
+
+    // A dump mark only sends an item to a garbage dump zone, never to a
+    // stockpile, so with no active dump zone a mark strands the item where
+    // it lies, even when a refuse or corpse pile would take it (Furynet
+    // 101: 0 dump zones, 12 corpses outside all dump-marked). Then mark
+    // nothing, and take the marks off loose rotten items so piles can.
+    // Stocks::update_corpses asks the same question, so the two passes
+    // never mark and unmark the same corpse in turn.
+    if (!fort_has_dump_zone())
+    {
+        int32_t freed = 0;
+        for (auto it : world->items.other[items_other_id::IN_PLAY])
+        {
+            auto & f = it->flags.bits;
+            if (f.dump && f.rotten && f.on_ground && !f.in_job && !f.in_inventory && !f.in_building)
+            {
+                f.dump = 0;
+                freed++;
+            }
+        }
+        if (freed)
+            ai.debug(out, stl_sprintf("[REFUSE] no garbage dump zone: unmarked %d rotten items so refuse piles can take them", freed));
+        return;
+    }
 
     int32_t n = 0, unreachable = 0;
     // never mark what the fort can't walk to: DF hands out DumpItem jobs for
