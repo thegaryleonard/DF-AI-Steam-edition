@@ -9,7 +9,7 @@ local utils = require('utils')
 
 local json = require('json')
 
-OUT_DIR = OUT_DIR or 'C:/Users/dad/dfai-stream/manual-play/' .. os.date('%Y-%m-%d')
+OUT_DIR = OUT_DIR or ((os.getenv('USERPROFILE') or '.'):gsub('\\', '/') .. '/dfai-stream/manual-play/' .. os.date('%Y-%m-%d'))
 local LOOP_FRAMES = 30          -- focus poll
 local SNAP_EVERY = 10           -- full diff every N polls (~5-10 s of real time)
 
