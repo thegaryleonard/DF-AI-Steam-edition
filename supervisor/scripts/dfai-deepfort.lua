@@ -221,16 +221,59 @@ local function scan_levels(done)
     level()
 end
 
--- the corridor: straight off a stair tile, the longest run of sealed rock
+-- lake water (4/7+, a cavern's) somewhere under x,y within the cavern band
+-- (cached per call of plan_corridor)
+local function lake_under(cache, x, y, cz)
+    local k = x * 1000 + y
+    if cache[k] == nil then
+        cache[k] = false
+        for z = cz, math.max(1, cz - 15), -1 do
+            local f = dfhack.maps.getTileFlags(x, y, z)
+            if f and f.flow_size >= 4 and not f.liquid_type and (f.feature_local or f.feature_global) then cache[k] = true break end
+        end
+    end
+    return cache[k]
+end
+
+-- the corridor: straight off a stair tile through sealed rock. Over a lake
+-- cavern, a corridor that passes over the lake water comes first (the
+-- well's shaft goes straight down from a corridor floor tile; dfai-wellshaft
+-- needs a floor right above the water), then the one ending nearest the
+-- lake, then the longest. Sculpturebells (109): the longest run went west,
+-- away from the lake 20 tiles north, the deep fort never got its well, and
+-- a wounded pump operator died of thirst in its hospital.
 local function plan_corridor(site)
-    local best
+    local best, cache = nil, {}
+    local function lake_key(st, d, n)
+        if not site.cavern then return 0, 0 end
+        local over, near = 0, 99
+        for i = 1, n do
+            local x, y = st.x + d[1] * i, st.y + d[2] * i
+            if lake_under(cache, x, y, site.cavern) then over = 1 near = 0 break end
+        end
+        if over == 0 then
+            -- the corridor's end: how far to lake water (a short tunnel or
+            -- a later room may reach it); every 3rd tile in a 15-tile box
+            local ex, ey = st.x + d[1] * n, st.y + d[2] * n
+            for dx = -15, 15, 3 do for dy = -15, 15, 3 do
+                local dd = math.abs(dx) + math.abs(dy)
+                if dd < near and dfhack.maps.isValidTilePos(ex + dx, ey + dy, site.cavern) and lake_under(cache, ex + dx, ey + dy, site.cavern) then near = dd end
+            end end
+        end
+        return over, near
+    end
     for _, st in ipairs(site.stairs) do
         for _, d in ipairs(DIRS) do
             local n = 0
             while n < CORRIDOR and sealed_rock(st.x + d[1] * (n + 1), st.y + d[2] * (n + 1), site.z) do n = n + 1 end
             -- (sealed_rock wants rock all round; the stair tile itself is
             -- still rock on a sink site, which is fine)
-            if n >= 12 and (not best or n > best.n) then best = {x = st.x, y = st.y, z = site.z, dx = d[1], dy = d[2], n = n} end
+            if n >= 12 then
+                local over, near = lake_key(st, d, n)
+                if not best or over > best.over or (over == best.over and (near < best.near or (near == best.near and n > best.n))) then
+                    best = {x = st.x, y = st.y, z = site.z, dx = d[1], dy = d[2], n = n, over = over, near = near}
+                end
+            end
         end
     end
     return best
@@ -582,6 +625,15 @@ elseif cmd == 'find' then
             c and ('from %d,%d heading %d,%d, %d tiles'):format(c.x, c.y, c.dx, c.dy, c.n) or (why or 'none in sealed rock'))
         local s = load() s.find = msg save(s)   -- the scan ends after this command returns
     end)
+elseif cmd == 'corridor' then
+    -- dry run: dfai-deepfort corridor X Y Z CAVERN (a pretend stair at X,Y,Z)
+    local a = {...}
+    local x, y, z, cz = tonumber(a[2]), tonumber(a[3]), tonumber(a[4]), tonumber(a[5])
+    if not cz then print('dfai-deepfort corridor X Y Z CAVERN') return end
+    local t0 = os.clock()
+    local c = plan_corridor({z = z, cavern = cz, stairs = {{x = x, y = y}}})
+    print(c and ('corridor from %d,%d heading %d,%d, %d tiles; over the lake: %s; lake %d tiles from its end (%.0f ms)'):format(
+        c.x, c.y, c.dx, c.dy, c.n, c.over == 1 and 'yes' or 'no', c.near, (os.clock() - t0) * 1000) or 'no corridor in sealed rock')
 else
     print(status())
 end

@@ -1069,6 +1069,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Deep fort corridor dug away from the lake, so its well was never
+  possible (run 315, system not doing its job; Lua DEPLOYED 22:55).**
+  Sculpturebells 109-05-14: pump operator Atîs (hf of unit 2521) died of
+  thirst in the deep fort's hospital bed (zone 4169, 77,61,132) after a
+  gray langur fight; gamelog shows ~40 "Give water / Clean patient: No
+  water source" cancels and "1 wounded dwarves are dangerously thirsty"
+  first. The map has NO surface water (freezing, riverless site); the only
+  water is a cavern lake at z121-122 (960 tiles, x5-95, y1-44). The deep
+  fort (corridor 89,65 -> 65,65 at z132, dir -1,0) took the longest sealed
+  run west; the lake lies 20 tiles north, so dfai-wellshaft ('no well site
+  by the deep fort') never found a floor above water; 5 hospitals "served
+  by none". A shaft from the main fort (65,17 z164, 39 levels, water 42
+  down) started only now. Fix: `plan_corridor` ranks corridors that pass
+  over lake water first, then nearest the lake, then longest; new dry run
+  `dfai-deepfort corridor X Y Z CAVERN`. Live dry run from the real stair
+  89,65,132: new pick heads 0,-1 (north), over the lake; columns 89,41-44
+  read rock 131-129, air 128-123, water 7/7 at 122 = a 10-level well
+  instead of 42. Live fort unaffected (its deep fort is past planning).
+  Verify at the next fort that builds a deep fort over a lake: "deep fort
+  ... has its well" in dfai-wellshaft status and a hospital served.
+  Watch meanwhile: the 65,17 shaft's "N of 39 levels to go" falling.
+
 - **A new site thrown away because df-ai's plan "didn't fit" (run 313,
   system not doing its job; blueprint data DEPLOYED 20:15).** Furynet fell
   18:13; the next site, Mortaldyes (region tile 12,23), failed all 50
@@ -1114,7 +1136,16 @@ probe that shows it, and what "fixed" looks like.
   Run 312: Furynet fell (106-02); r311 superseded by dll-keep/r312 (same
   fix + run 312). LIVE since the run-314 swap (21:34). Run 314 before-probe:
   Sculpturebells has 3 squads (14 members), 0 crossbows held, 0 ammo
-  specs, so nothing to repair yet. Verify in Sculpturebells once it has a crossbow squad:
+  specs, so nothing to repair yet.  Run 315: the repair FIRED: df-ai.log 108-11-24 "[MILITARY] squad Tun's
+  Squad: crossbow uniform had no bolts: added metal bolts for combat, bone
+  and wood for training"; squad 146 now 8 crossbows, 3 ammo specs, 8
+  stacks assigned. But 0 bolts in quivers (Harvest Fest on) and only 2 of
+  8 positions have a quiver: `ai report` quiver 0 / 6, no MakeQuiver order
+  open, 8 free tanned skins, gamelog "A gray langur has stolen a (badger
+  leather quiver)!" x2; ammo_combat 0 / 270 (no metal bolts; 332 training
+  bolts). Next: after the holiday, quivers per position and bolts in them;
+  if quivers stay short with skins free, why no quiver order.
+  Verify in Sculpturebells once it has a crossbow squad:
   its ammo.ammunition holds bolt specs and quivers fill.
   Furynet 105-11-15..12-03: forgotten beast Oggez (fire, 1420) killed 48
   dwarves (pop 104 -> 55). df-ai logged "no squad with ammunition at home,

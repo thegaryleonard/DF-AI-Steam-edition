@@ -1,5 +1,6 @@
 # Unreleased
 
+- The deep fort by a cavern lake now runs its corridor out over the lake water, so a short well can be sunk from it for the hospital: one deep fort dug its corridor the other way, never got a well, and a wounded dwarf died of thirst in its hospital (patients drink only water).
 - New embarks are no longer thrown away when the surface mining shaft won't fit: both plans now treat its shaft segments as optional (min 0), since one site failed all 50 planning attempts and four of them lacked only that.
 
 - The army no longer stands down in the middle of a fight with a forgotten beast: the danger check tested reach from one citizen while kill orders used the area most citizens are in, so the alert was lifted and soldiers were sent back to their trades while the beast was still killing. Both now use the same test.
