@@ -4,13 +4,13 @@
 #   tools/release/make-release.sh [version]     (default: git describe)
 #
 # Needs a local build first (supervisor/build-local.sh), and the DFHack
-# build tree at $DFHACK (default C:/dfbuild/dfhack-5317). The DF and DFHack
-# versions come from that tree's tag (53.17-r1 -> DF 53.17). The game exe's
+# build tree at $DFHACK (default C:/dfbuild/dfhack-5318r1). The DF and DFHack
+# versions come from that tree's tag (53.18-r1 -> DF 53.18). The game exe's
 # size (the installer warns on a mismatch) comes from $EXE_SIZE, or from the
 # DF folder at $DF; the stream PC's own DF may be older than the game host's.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-DFHACK="${DFHACK:-C:/dfbuild/dfhack-5317}"
+DFHACK="${DFHACK:-C:/dfbuild/dfhack-5318r1}"
 DFHACK_VER="$(git -C "$DFHACK" describe --tags --exact-match 2>/dev/null || git -C "$DFHACK" describe --tags)"
 DF_VER="${DFHACK_VER%%-r*}"
 VER="${1:-$(git -C "$(cygpath -w "$ROOT" 2>/dev/null || echo "$ROOT")" describe --tags --always --dirty 2>/dev/null || date +%Y%m%d)}"

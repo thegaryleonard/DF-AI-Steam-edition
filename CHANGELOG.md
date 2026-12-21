@@ -1,5 +1,7 @@
 # Unreleased
 
+# v1.2.0 (2026-12-21)
+
 - Archer posts: the crossbow squads no longer walk out to a great beast that is out past the fort (open sky, outside the wall, over 15 tiles from the gate); they take a post only once it comes home, and the post itself stays home too.
 - Farm house: the status line says when the roof guns are unmanned because the civilian alert keeps their operators indoors.
 

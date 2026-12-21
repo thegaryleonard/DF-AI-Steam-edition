@@ -57,7 +57,7 @@ $m = [regex]::Match($want, 'exe_size=(\d+)')
 if ($m.Success -and [int64]$m.Groups[1].Value -gt 0) {
     $have = (Get-Item (Join-Path $DfDir 'Dwarf Fortress.exe')).Length
     if ($have -ne [int64]$m.Groups[1].Value) {
-        Warn 'Your Dwarf Fortress is a different version from the one this df-ai was built for (53.17).'
+        Warn 'Your Dwarf Fortress is a different version from the one this df-ai was built for (53.18).'
         Warn 'If it is newer, df-ai will not load until a matching df-ai download comes out.'
         if (-not (Ask '   Install anyway?')) { exit 1 }
     }
