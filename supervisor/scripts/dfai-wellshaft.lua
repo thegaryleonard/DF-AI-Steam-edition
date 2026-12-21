@@ -423,7 +423,8 @@ local function step(s)
     end
     if p.phase == 'seal' then
         local a = attrs(p.sx, p.sy, p.top)
-        if a and a.shape == Sh.WALL then
+        -- a deep shaft keeps its stair: the low wells are reached by it
+        if (a and a.shape == Sh.WALL) or p.top - p.wz > DEEP then
             p.phase = 'well'
         else
             local u = units_in_stair(p)
@@ -599,6 +600,129 @@ local function check_retire(s)
     if s.retire then retire_step(s) end
 end
 
+-- A deep shaft's one well is far too slow to drink from: the bucket takes
+-- ~35 ticks a level each way, so a well 42 levels over the water serves
+-- about one drink every 2900 ticks (wiki Well: "if your water source is very
+-- deep ... thirsty dwarves will swarm the well awaiting their turn").
+-- Sculpturebells 111-112: 47 of 103 thirsty and 14 dead of thirst in one
+-- summer beside such a well. So a shaft deeper than DEEP keeps its stair
+-- open and gets LOW_WELLS more wells stacked in the same column just over
+-- the water, each reached from the stair beside it (wells stacked in one
+-- column don't block each other, wiki Well). Each bucket travels a few levels.
+DEEP = 10
+LOW_WELLS = 4
+local function low_levels(p)
+    local t = {}
+    for z = p.zlo, math.min(p.top - 2, p.wz + 8) do
+        if #t >= LOW_WELLS then break end
+        t[#t + 1] = z
+    end
+    return t
+end
+local function low_wells(s)
+    local p = s.done
+    if not p or not p.wz or not p.sx or p.top - p.wz <= DEEP then return false end
+    keep_open(p)
+    -- 1. the stair head is open again (an older pass walled it)
+    local a = attrs(p.sx, p.sy, p.top)
+    if a and a.shape == Sh.WALL then
+        local pos = xyz2pos(p.sx, p.sy, p.top)
+        if a.material == Mat.CONSTRUCTION and not dfhack.buildings.findAtTile(pos) then
+            pcall(dfhack.constructions.designateRemove, pos)
+        end
+        s.last = ('the well at %d,%d is %d levels over the water, too slow to drink from: opening its shaft stair for wells further down'):format(p.x, p.y, p.top - p.wz)
+        return true
+    end
+    -- taking the wall down leaves a plain floor (Sculpturebells): carve the
+    -- stair head again (a DownStair dig on a floor works in DF 53)
+    if a and a.shape == Sh.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p.sx, p.sy, p.top)) then
+        local f = dfhack.maps.getTileFlags(p.sx, p.sy, p.top)
+        if f.dig ~= df.tile_dig_designation.DownStair then
+            f.dig = df.tile_dig_designation.DownStair
+            dfhack.maps.getTileBlock(p.sx, p.sy, p.top).flags.designated = true
+        end
+        local l = df.global.world.jobs.list.next
+        while l do
+            local j = l.item
+            if j and j.pos.x == p.sx and j.pos.y == p.sy and j.pos.z == p.top then j.flags.do_now = true end
+            l = l.next
+        end
+        s.last = ('carving the stair head at %d,%d level %d down to the low wells'):format(p.sx, p.sy, p.top)
+        return true
+    end
+    -- 2. the stair runs all the way down
+    for z = p.zlo, p.top - 1 do
+        local sa = attrs(p.sx, p.sy, z)
+        if not sa or (sa.shape ~= Sh.STAIR_UPDOWN and sa.shape ~= Sh.STAIR_UP) then
+            s.last = ('the shaft stair at %d,%d is broken at level %d; no low wells'):format(p.sx, p.sy, z)
+            return true
+        end
+    end
+    -- 3. the wells, lowest first, one order at a time
+    local built, levels = 0, low_levels(p)
+    for _, z in ipairs(levels) do
+        local pos = xyz2pos(p.x, p.y, z)
+        local b = dfhack.buildings.findAtTile(pos)
+        if b and b:getType() == df.building_type.Well then
+            if b:getBuildStage() >= b:getMaxBuildStage() then
+                built = built + 1
+            else
+                local has_rope = false
+                for _, j in ipairs(b.jobs) do
+                    j.flags.do_now = true j.flags.suspend = false
+                    for _, ji in ipairs(j.items) do if ji.item:getType() == df.item_type.CHAIN then has_rope = true end end
+                end
+                if not has_rope then rope_ready() end
+                s.last = ('low well %d of %d going up at %d,%d level %d (%d over the water)%s'):format(built + 1, #levels, p.x, p.y, z, z - p.wz,
+                    has_rope and '' or ', waiting for a rope or chain')
+                return true
+            end
+        elseif not b and open_air(p.x, p.y, z) then
+            local ok, w = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Well, pos = pos, filters = WELL_FILTERS})
+            s.last = (ok and w) and ('low well %d of %d ordered at %d,%d level %d (%d over the water)'):format(built + 1, #levels, p.x, p.y, z, z - p.wz)
+                or ('the game would not take a well at %d,%d level %d: %s'):format(p.x, p.y, z, tostring(ok and 'site refused' or w))
+            if ok and w then print('[wellshaft] ' .. s.last) end
+            return true
+        end
+    end
+    -- 4. the top well's bucket is ~10x slower than a low one, and dwarves
+    -- queue there first and wait (Sculpturebells: 5 standing at it, one at
+    -- thirst 48000, while a low well stood free). Once two low wells stand,
+    -- the top one comes down and its hole is floored.
+    local top = xyz2pos(p.x, p.y, p.top)
+    local tb = dfhack.buildings.findAtTile(top)
+    local function unit_on(pos)
+        for _, u in ipairs(df.global.world.units.active) do
+            if not dfhack.units.isDead(u) and same_xyz(u.pos, pos) then return true end
+        end
+    end
+    if built >= 2 and tb and tb:getType() == df.building_type.Well then
+        for _, j in ipairs(tb.jobs) do
+            if j.job_type == df.job_type.DestroyBuilding then j.flags.do_now = true s.last = 'taking down the slow top well: the low wells serve faster' return true end
+        end
+        if not unit_on(top) then
+            dfhack.buildings.deconstruct(tb)
+            print(('[wellshaft] the top well at %d,%d level %d (%d over the water) comes down: %d low wells serve faster'):format(p.x, p.y, p.top, p.top - p.wz, built))
+        end
+        s.last = 'taking down the slow top well: the low wells serve faster'
+        return true
+    end
+    if built >= 2 and tb and tb:getType() == df.building_type.Construction then
+        for _, j in ipairs(tb.jobs) do j.flags.do_now = true end
+        s.last = 'flooring the old top well hole'
+        return true
+    end
+    if built >= 2 and not tb and open_air(p.x, p.y, p.top) and not unit_on(top) then
+        local ok, fl = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Floor, pos = top})
+        s.last = (ok and fl) and 'floor ordered over the old top well hole' or 'the game would not take a floor over the old top well hole; trying again'
+        return true
+    end
+    s.last = ('the fort drinks from %d low wells in the shaft at %d,%d (levels %s, %d-%d over the water)%s'):format(
+        built, p.x, p.y, table.concat(levels, ','), levels[1] - p.wz, levels[#levels] - p.wz,
+        (tb and tb:getType() == df.building_type.Well) and ' and one at the top' or '')
+    return true
+end
+
 local function tick()
     if df.global.gamemode ~= df.game_mode.DWARF or not dfhack.isMapLoaded() then return end
     local s = load()
@@ -632,6 +756,7 @@ local function tick()
             end)
             return
         end
+        if not s.current and not s.retire and low_wells(s) then return end
         if not s.current then
             local w = working_well()
             if w then s.last = ('the fort has a well over water that lasts (%d,%d level %d)'):format(w.x1, w.y1, w.z) return end

@@ -1,5 +1,6 @@
 # Unreleased
 
+- A fort whose only well hangs far over its water no longer goes thirsty at it: a well shaft more than 10 levels deep gets four more wells stacked in the same shaft just over the water, reached by the shaft's stair, and the slow top well comes down once two of them stand (one fort's 42-level well gave about one drink every two game days and 14 dwarves died of thirst in a summer).
 - Cloth farm plots no longer lie empty for years where nothing they could grow has seeds: a cloth plot with no thread (or wanted dye) seed that season grows food and drink crops instead, and goes back to cloth once thread seeds turn up (one fort had 39 of its 57 farm tiles idle for two years while dwarves died of thirst, with potato and berry seeds in stock).
 - Holidays no longer drink a fort dry: a calendar holiday waits until the barrels hold 3 drinks per dwarf, and any holiday ends early when they fall under 1 per dwarf (one fort with no water came out of a holiday with half its drink, could not brew, and lost four dwarves to thirst).
 - The deep fort by a cavern lake now runs its corridor out over the lake water, so a short well can be sunk from it for the hospital: one deep fort dug its corridor the other way, never got a well, and a wounded dwarf died of thirst in its hospital (patients drink only water).

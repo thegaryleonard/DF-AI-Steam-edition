@@ -1093,6 +1093,33 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **69. A deep well can't water a fort: one bucket 42 levels down (run
+  318, system not doing its job; Lua DEPLOYED).** Sculpturebells 112-08k:
+  47 of 103 citizens thirsty, 14 own thirst deaths in summer 111 (41 own
+  deaths this year), 31 drinks; the only well (6053, 65,17,164, water 6/7 at
+  122) cycles its bucket 164 -> 122 -> 164 in ~2900 ticks (bucket_z sampled
+  every 20 ticks), i.e. ~0.4 draws a game day for Drink + FillPond +
+  GiveWater; gamelog tail: 725 Give water / 535 Fill pond / 709 Clean
+  patient "No water source". Thirsty dwarves kept hauling (only 2 Drink
+  jobs at the well). Lake shore is NOT in the fort walk group (0 tiles), so
+  no Water Source zone is possible. Fix dfai-wellshaft: a finished shaft
+  more than DEEP=10 levels over the water reopens its stair (seal wall
+  removed, stair head re-carved) and stacks LOW_WELLS=4 wells in the shaft
+  column at zlo..wz+8 (here 126-129, 4-7 levels over the water); new deep
+  shafts skip the seal. Live: wall down, stair head 66,17,164 StoneStairD,
+  66,17,126 in fort group 478, low well 1 ordered 112-42k. Live result:
+  all 4 low wells (126-129) built 112-44k..~88k (each in ~1500-2000
+  ticks), the top well taken down, floor ordered over its hole; thirsty
+  citizens 47 (112-08k) -> 36 (46k) -> 10 (79k) -> 4-7 (83k-92k); bucket
+  jobs (FillPond/GiveWater) 1-4 -> 6-10 at once; drinks 31 -> 150. Still
+  21 own THIRST deaths in 112 up to 72k (the last at 72395, dwarves already
+  dry when the wells came). Verify over a season: no new THIRST death after
+  112-73k, thirsty stays low, the top floor built. Holeevil (forgotten
+  beast) at 49,72,121 can't walk to 66,17,126 (checked).
+  Verify: 4 low
+  wells finished, Drink jobs at 66,17,126-129, thirsty count well under 47
+  and no new THIRST deaths over a game season; FillPond cancels down.
+
 - **68. Cloth farm plots lie fallow for years where no thread crop has
   seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,
   dll-keep/r317, NOT swapped: window opens 03:34, and a forgotten beast
