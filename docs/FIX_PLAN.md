@@ -1108,6 +1108,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **75. Owner's farm house and river hospital complex (read from his manual
+  save region18; Lua only, no swap).** `dfai-farmhouse` puts up a walled,
+  roofed 10x9 surface farm house with two 3x3 plots; it was built on
+  Sculpturebells at 65,57,168 and is planting potatoes. `dfai-hospital-complex`
+  is the owner's three-level river hospital. On the stream it says "no river
+  or brook near the fort" and does nothing. It was tested on a local copy of
+  region18 from start to finish: 568 tiles dug, cistern 341/343, hall and
+  service room dry, hall and wing zones both on location 18, fishing and
+  water-source zones set. Both are in onMapLoad.init lines 74-75. To verify:
+  the farm house plots get harvested and stay roofed; on the next fort with
+  a river, the complex is built and stays dry. Known gap: the hospital
+  location's `contents.building_ids` lists only the hall zone, though the
+  wing zone has location_id 18.
+
 - **74. Siege order/cancel churn at the army's 20-tile keep line; soldiers
   chased to the map edge (run 322, system conflict; C++ BUILT md5 084bf2bc
   /c/dfbuild/dll-keep/r322 = the installed 7f807650 + this, NOT swapped:
