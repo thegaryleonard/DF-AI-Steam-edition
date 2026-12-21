@@ -67,7 +67,10 @@ probe that shows it, and what "fixed" looks like.
 
 (65 moved to Waiting to verify, run 312.)
 
-66. (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
+66. (DONE run 324: both generic01_dininghall templates now list furniture
+  23-38 in the hall's layout, a 20-table hall; `tools/bpcheck.py` reports 0
+  errors, generic01 and tlg01 3/3 sims; untested in game, no generic01 fort)
+  (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
   "generic01_dininghall/north|south + generic: furniture 23: not included
   in any room layout". generic01 is not installed on the game host (only
   tlg01), so no fort is hit; fix the template (or its generator) when a
@@ -1186,6 +1189,19 @@ probe that shows it, and what "fixed" looks like.
   fort" cancels per squad/target pair (flips 2+ near 0), no soldier deaths
   beyond ~30 tiles of the gate. Probe: scratch r322flip.py on a findstr
   slice of the siege days, r322d.lua (deaths by spot vs entrance).
+  Run 324: it happened AGAIN in a goblin raid on the old plugin (115-08-09
+  alert .. 08-25 lifted; 6 goblins, 7 trolls, 20 elk birds killed): 156
+  murder-ball orders vs 67 "army stays home" cancels, 25 of 121
+  squad/target pairs with 3+ state changes; 7 own dead, ALL outside: 3
+  Recruits 33-53 tiles from the gate (58,95 / 91,61 / 95,14) after the
+  murder-ball orders, 4 civilians 22-30 tiles out (outdoor pen 53,40 and
+  69,32) 260-950 ticks after the alert (the raid was seen at the map edge
+  only ~170 ticks before the alert; no system fault found for those).
+  That raid is this item's "before"; still waiting for the swap.
+  Side note (watch, no item): before the raid, fresh recruits walked to
+  the north map edge (45,2 / 41,12) to fetch uniform pieces of the 114-09
+  dead that the stand-down had unforbidden; one met the raid there. Now
+  only 1 assigned piece lies outside (7,12, 50 tiles out), so no fix yet.
 
 - **71. Owner's barracks and tavern (main session, 2026-12-21, commit
   35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs

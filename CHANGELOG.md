@@ -1,5 +1,6 @@
 # Unreleased
 
+- generic01 dining halls load again: both templates listed 16 optional tables and chairs outside the hall's layout, so the game's blueprint loader rejected them; the hall now holds all 20 tables.
 - During a siege the army no longer flips its kill orders on and off at the edge of home ground: a soldier standing next to a goblin out past the fort only keeps an order the squads already have, and only within 30 tiles of the gate, instead of handing that goblin to every squad wherever it was (one chasing soldier used to drag the whole army to the map edge).
 
 - The first-cavern clearing no longer hands every squad a kill list of every creature it can see down there each day: only creatures the soldiers can actually walk to count, one squad gets the list, and a bat flying out of reach no longer keeps the cavern "not clear" forever (it had been put on 12 squads and taken off again every day, and the cavern's ore was never mined).
