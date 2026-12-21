@@ -1100,8 +1100,9 @@ probe that shows it, and what "fixed" looks like.
   great_danger reach test used canWalkBetween from the LOWEST-ID citizen,
   tag_enemies uses fort_walk_group (most citizens' group). Fix C++: the
   danger check uses fort_walk_group (anchor citizen only when it is 0).
-  BUILT md5 d1d30ba0 (C:/dfbuild/dll-keep/r312 = runs 310+311+312), NOT
-  swapped (window 21:22). Replica on Sculpturebells: old and new agree
+  BUILT md5 d1d30ba0 (C:/dfbuild/dll-keep/r312 = runs 310+311+312), SWAPPED
+  run 314 21:34 (laptop md5 match, loaded the swap's autosave 1, no new
+  crashlog, Planning complete count 10 unchanged). Replica on Sculpturebells: old and new agree
   (0 reachable dangers; 3 underworld great dangers unreachable both ways),
   so no false alert from the change. Verify: at the next great beast or
   siege, no "danger gone"/"stand down"/"best fighters" line while
@@ -1111,7 +1112,9 @@ probe that shows it, and what "fixed" looks like.
   job; C++ BUILT md5 cc5fe901, kept in C:/dfbuild/dll-keep/r311, NOT
   swapped: 6 h window opens 21:22 and two great beasts are on the map).**
   Run 312: Furynet fell (106-02); r311 superseded by dll-keep/r312 (same
-  fix + run 312). Verify in Sculpturebells once it has a crossbow squad:
+  fix + run 312). LIVE since the run-314 swap (21:34). Run 314 before-probe:
+  Sculpturebells has 3 squads (14 members), 0 crossbows held, 0 ammo
+  specs, so nothing to repair yet. Verify in Sculpturebells once it has a crossbow squad:
   its ammo.ammunition holds bolt specs and quivers fill.
   Furynet 105-11-15..12-03: forgotten beast Oggez (fire, 1420) killed 48
   dwarves (pop 104 -> 55). df-ai logged "no squad with ammunition at home,
@@ -1135,8 +1138,9 @@ probe that shows it, and what "fixed" looks like.
   line while one exists.
 
 - **Dump marks stranded with no garbage dump zone (run 310, was Open 63;
-  C++ BUILT md5 7c8f9851, kept in C:/dfbuild/dll-keep/r310, NOT swapped:
-  window opens 21:22).** New `fort_has_dump_zone()` (population.cpp,
+  C++ BUILT md5 7c8f9851, kept in C:/dfbuild/dll-keep/r310; LIVE since the
+  run-314 swap of dll-keep/r312 (21:34; Sculpturebells before: 1 active
+  dump zone, 3 loose dump-marked, 0 rotten, 2 DumpItem jobs).** New `fort_has_dump_zone()` (population.cpp,
   any active ZONE_DUMP civzone). Without one, dump_rotten marks nothing
   and takes the dump mark off loose rotten items not in a job (log
   "[REFUSE] no garbage dump zone: unmarked N rotten items ..."), and
