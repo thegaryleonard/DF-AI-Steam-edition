@@ -52,7 +52,8 @@ probe that shows it, and what "fixed" looks like.
   keep all hands until it is dead or off the map). A second beast (Tob
   Deepmine the Pulpy) arrived 12-03.
 
-64. **The same civilian is recruited into a squad every game day with no
+64. (moved to Waiting to verify, run 320: cause found, C++ staged)
+  **The same civilian is recruited into a squad every game day with no
   dismiss line (run 309, system conflict, writer not found).** Furynet
   df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
   times (daily through 102-11..12, no "Creating new squad" or "disbanded"
@@ -1093,6 +1094,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **64. A daily squad swap: merge_small_squads strips a squad it can't
+  disband, the draft refills it (run 320, system conflict; C++ BUILT md5
+  88e0cdfe, /c/dfbuild/dll-keep/r320 = r317 + this, NOT swapped: forgotten
+  beasts on the map, RALPH Q29).** Sculpturebells 113-07: df-ai.log tail
+  (20000 lines) "Recruiting new squad member" Kel "Oartheater" 84 and
+  Bomrek "Pulleyhair" 84 (alternate days), "Failed to recruit ... no free
+  position in" 357+337+5x121, "Selecting squad:" 1584. Live watcher (every
+  5 ticks, 113-203669..206839): once a game day one leaves squad 147 slot 1
+  and the other enters slot 1 within 5-21 ticks; no Dismissed/disbanded
+  line. Cause: 10 of 12 squads (147, 148, 150-158) are led by militia
+  captains with NO unit on the map (hf 4143/4217/4204/4076..., the Q7
+  commuters); merge_small_squads (2 members <= 3, leader post number -1)
+  removed every removable member, then `members(sq) != 0` kept the squad
+  silently, and the draft put the next civilian back in. The "Failed"
+  spam: find_good_squad chose captain-of-the-guard squad 143 (9 soldiers,
+  only place 0 empty; Udib reads 143/0 but the slot's occupant is -1)
+  though Run fills places 1.. only. Fix (population_military.cpp): merge
+  skips a squad with any occupant lacking an active unit; find_good_squad
+  needs a free place >= 1. Gamelog side effect seen with it: each swap is
+  followed by a burst of "X has become a Speardwarf / Stoneworker" for all
+  of squads 143 and 148 (~75 pairs each in 30000 lines); see if that stops
+  too. Verify after the swap: 0 recruit lines naming the same dwarf twice,
+  "Failed to recruit" ~0, Kel/Bomrek squad ids steady over 3 game days.
+
 - **70. Low wells hung right over an open cavern let dwarves fall into a
   beast's lake (run 319, harm from run 318's own change; Lua DEPLOYED md5
   see runs.md).** Sculpturebells 112: run 318's low wells (65,17,126-129)
@@ -1112,6 +1137,15 @@ probe that shows it, and what "fixed" looks like.
   wells at 129/130 built, 131 ordered within ~20k ticks. Verify: 4 wells
   129-132, no more "Interrupted by a forgotten beast" on Fill pond/Drink at
   the wells, no own deaths in the lake under them, thirsty stays low.
+  Run 320 (113-199k, ~0.57 game year later): wells 129/130/131/132 stand
+  (status "4 low wells ... 7-10 over the water"), the last "Fill pond:
+  Interrupted by a forgotten beast" (12 in the last 30 MB of gamelog) is at
+  line 404287, before the 112-389860 death line (412977); none in the
+  ~8000 lines (~half a game year) since. Other "Interrupted by a forgotten
+  beast" cancels (114 in all) include beast Heartnightmares' raid into the
+  fort at z158 (killed Nomal 113-99780; the beast is dead now). No own
+  death in the lake since 112-155325, thirsty 2 of 78, drinks 712. One
+  more check next run, then Done.
 
 - **68. Cloth farm plots lie fallow for years where no thread crop has
   seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,

@@ -1,5 +1,7 @@
 # Unreleased
 
+- The army no longer swaps one civilian in and another out of a squad every game day: a small squad is only broken up when every soldier in it can really leave (a captain away off the map can't, so the squad stays as it is), and the draft no longer picks a squad whose only free place is its leader's (one fort logged about 1,500 failed recruit attempts and two dwarves traded places in a squad 84 times each).
+
 - Stacked low wells no longer hang right over an open cavern: when the space under a well shaft is open, the wells start three levels up over a closed rock shaft, and older wells below that line come down (dwarves at wells one level over a cavern lake saw a forgotten beast below, one fell through, and two died in the lake).
 - A fort whose only well hangs far over its water no longer goes thirsty at it: a well shaft more than 10 levels deep gets four more wells stacked in the same shaft just over the water, reached by the shaft's stair, and the slow top well comes down once two of them stand (one fort's 42-level well gave about one drink every two game days and 14 dwarves died of thirst in a summer).
 - Cloth farm plots no longer lie empty for years where nothing they could grow has seeds: a cloth plot with no thread (or wanted dye) seed that season grows food and drink crops instead, and goes back to cloth once thread seeds turn up (one fort had 39 of its 57 farm tiles idle for two years while dwarves died of thirst, with potato and berry seeds in stock).

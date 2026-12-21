@@ -37,7 +37,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q29** Two plugin fixes are built and waiting (cloth farm plots that
+  grow nothing, and a daily squad swap that drafts one dwarf and drops
+  another every game day). Your rule says no swap while invaders are on the
+  map. What's on the map now: two forgotten beasts that live in the caverns
+  (one swims in the lake far under the fort, one is hidden), plus one stray
+  goblin crossbowman nobody can reach. They may stay for years. Should I:
+  (a) swap anyway when no invader or beast is near the fort and the alert
+  is down (a swap is about 2 minutes of downtime, no game time lost),
+  (b) keep waiting until they are gone? Meanwhile (b).
+  Answer:
 
 ### Answered
 

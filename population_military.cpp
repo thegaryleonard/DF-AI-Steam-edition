@@ -293,9 +293,21 @@ public:
         for (auto sqid : plotinfo->main.fortress_entity->squads)
         {
             auto squad = df::squad::find(sqid);
-            if (squad && squad->entity_id == plotinfo->main.fortress_entity->id && count_members(squad) < std::min(squad_size, int32_t(squad->positions.size())))
+            if (!squad || squad->entity_id != plotinfo->main.fortress_entity->id || count_members(squad) >= std::min(squad_size, int32_t(squad->positions.size())))
             {
-                return squad;
+                continue;
+            }
+            // Run fills only places 1..n (the leader's place 0 goes through
+            // appoint_leader): a squad whose only empty place is the leader's
+            // is full for a draftee. Run 320: captain-of-the-guard squad 143
+            // (9 soldiers, place 0 empty) was picked every ~250 ticks and
+            // logged "Failed to recruit ... no free position" ~1500 times.
+            for (size_t i = 1; i < squad->positions.size(); i++)
+            {
+                if (!squad->positions.at(i) || squad->positions.at(i)->occupant == -1)
+                {
+                    return squad;
+                }
             }
         }
 
@@ -2941,6 +2953,25 @@ static void merge_small_squads(AI & ai, color_ostream & out)
                 room_elsewhere += std::max(0, std::min(cap, int32_t(o->positions.size())) - members(o));
         }
         if (room_elsewhere < n)
+            continue;
+        // Only disband what can be emptied: a soldier with no unit on the map
+        // (a militia captain commuting off the map, RALPH Q7) can't be
+        // removed, so the squad stays. Run 320: the old code removed the
+        // others first, then kept the squad, and the draft put a soldier
+        // straight back: one civilian stripped and one drafted EVERY game day
+        // (Sculpturebells 113: Kel/Bomrek in squad 147, 84 recruit lines each;
+        // 10 of 12 squads led by an off-map captain).
+        bool removable = true;
+        for (auto p : sq->positions)
+        {
+            if (!p || p->occupant == -1)
+                continue;
+            auto hf = df::historical_figure::find(p->occupant);
+            auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
+            if (!u || !Units::isActive(u))
+                removable = false;
+        }
+        if (!removable)
             continue;
 
         std::string label = AI::describe_name(sq->name, true);
