@@ -1108,27 +1108,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **72. dfai-cavern-seal kept one unreachable bat on every squad's kill
-  list, so the first cavern was never cleared (run 321, system conflict;
-  Lua DEPLOYED md5 46f3d3c1).** Sculpturebells 114-03..04: df-ai.log
-  "[MILITARY] crossbow squad 150/153/156 lets go of Bugbat at 67,3,111:
-  out of range" 30 times in 36 game days, with no "Ordering" line for it:
-  the writer was dfai-cavern-seal's first-cavern "clearing" phase, which
-  every game day erased and re-made a 'Clear the caverns' kill list of
-  every creature seen in the cavern on ALL 12 squads; df-ai stripped the
-  bat (a flier, walk group 0) and the extra squads, and the bat kept the
-  quiet-day count at 0 (status "clearing the first cavern: 1 creatures out
-  there, 0 of 3 quiet days"), so dfai-cavern-ore never started. Fix: only
-  creatures in the fort's walk group are foes (others listed as "out of
-  reach (ignored)"), the list goes to ONE squad (most armed+armored members
-  at home) and is left alone while unchanged, quiet days count once per game
-  day. Live: status went to "0 creatures out there, 1 more out of reach
-  (ignored)"; the phase reached "mining" right after the redeploy (2 of the
-  3 quiet counts came from the same game day: my `now` before the per-day
-  fix) and dfai-cavern-ore is watching (0 marked, Holeevil nearby rule).
-  Verify: no more Bugbat let-go lines after the deploy (~114-05-04; 0 by
-  05-11, the last at 04-25, normally every 3-8 days); no 'Clear the
-  caverns' order on more than one squad (0 on any at 114-145998).
+- **74. Siege order/cancel churn at the army's 20-tile keep line; soldiers
+  chased to the map edge (run 322, system conflict; C++ BUILT md5 084bf2bc
+  /c/dfbuild/dll-keep/r322 = the installed 7f807650 + this, NOT swapped:
+  6-hour rule until ~12:21 and 12 marauders on the map).** Sculpturebells
+  114-08-28: "60 soldiers against 44 invaders: the army stays home"; 44
+  own dead 114-09-01..10 (40 to goblins), 27 of them soldiers lying 18-22
+  tiles north of the gate (42,62,168) at z167-168, 7 more at the north map
+  edge (y 0-2, 60 tiles out), several Recruits. df-ai.log: 895 "Ordering
+  squad X to kill Y: marauder (murder ball)" vs 480 "Cancelling ... out
+  past the fort: the army stays home"; 163 of 498 squad/target pairs
+  flipped 2-11 times. Cause: in the kill pass the stay-home cancel skipped
+  any target with a soldier within 3 tiles (soldier_engaged), and that same
+  test then let the murder ball order it to EVERY squad, anywhere: a goblin
+  past the 20-tile keep line was cancelled, re-ordered the moment a soldier
+  reached it, and a chasing soldier dragged all squads after a fleeing
+  goblin to the map edge. Fix (military.cpp `engaged_on_leash`): a soldier
+  in contact is only a KEEP test (target already on a kill list) and only
+  within 30 tiles / 6 levels of the gate; new orders need the 15-tile home
+  box. Verify after the swap, at the next siege: Ordering vs "out past the
+  fort" cancels per squad/target pair (flips 2+ near 0), no soldier deaths
+  beyond ~30 tiles of the gate. Probe: scratch r322flip.py on a findstr
+  slice of the siege days, r322d.lua (deaths by spot vs entrance).
 
 - **71. Owner's barracks and tavern (main session, 2026-12-21, commit
   35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs
@@ -1151,39 +1152,6 @@ probe that shows it, and what "fixed" looks like.
   tavern dug, zoned and opened to visitors ("opened <name> to visitors"),
   dfai-instruments placing instruments in it, rented rooms built and in the
   tavern's building_ids, no tables in it; squads training on 4229/7632.
-
-- **70. Low wells hung right over an open cavern let dwarves fall into a
-  beast's lake (run 319, harm from run 318's own change; Lua DEPLOYED md5
-  see runs.md).** Sculpturebells 112: run 318's low wells (65,17,126-129)
-  stood one level over the open cavern air (123-125) above the lake (122)
-  where forgotten beast Holeevil (CAN_SWIM, not a flier, walk group never
-  the fort's) hunts. Well users cancelled "Fill pond: Interrupted by a
-  forgotten beast" (3 at once), a weaver fell through ("The forgotten beast
-  jumps out of the weaver's flight path!"), and 2 dwarves were struck down
-  by Holeevil (112-111623 at 66,18,122, 112-155325 at 83,25,122), bodies
-  with a recruit's in the lake under the wells. Wiki Well: "a well is
-  essentially a hole in the floor, so dwarves can fall through it ...
-  fighting near a well may not be [safe]". Fix dfai-wellshaft: when any
-  neighbour of the shaft column under its last rock level is open, low
-  wells start GUARD=3 levels up (over a closed 1x1 rock shaft) and older
-  wells below that line come down once one guarded well stands (their
-  ropes go to the new ones). Live 112-340k..360k: 126/127/128 taken down,
-  wells at 129/130 built, 131 ordered within ~20k ticks. Verify: 4 wells
-  129-132, no more "Interrupted by a forgotten beast" on Fill pond/Drink at
-  the wells, no own deaths in the lake under them, thirsty stays low.
-  Run 320 (113-199k, ~0.57 game year later): wells 129/130/131/132 stand
-  (status "4 low wells ... 7-10 over the water"), the last "Fill pond:
-  Interrupted by a forgotten beast" (12 in the last 30 MB of gamelog) is at
-  line 404287, before the 112-389860 death line (412977); none in the
-  ~8000 lines (~half a game year) since. Other "Interrupted by a forgotten
-  beast" cancels (114 in all) include beast Heartnightmares' raid into the
-  fort at z158 (killed Nomal 113-99780; the beast is dead now). No own
-  death in the lake since 112-155325, thirsty 2 of 78, drinks 712. One
-  more check next run, then Done.
-  Run 321 (114-106k): CONFIRMED, move to Done at the next tidy: wellshaft
-  status "4 low wells ... levels 129,130,131,132", every own death since
-  (6, 113-99780..333610) was at z158 to beasts inside the fort, none in the
-  lake; thirsty 1 of 95, drinks 1529.
 
 - **Holidays drank the fort dry (run 316, system conflict: dfai-holiday's
   calendar vs drink supply; Lua DEPLOYED md5 7cd1fab5).** Sculpturebells
@@ -4043,6 +4011,64 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **72. dfai-cavern-seal kept one unreachable bat on every squad's kill
+  list, so the first cavern was never cleared (run 321, system conflict;
+  Lua DEPLOYED md5 46f3d3c1).** Sculpturebells 114-03..04: df-ai.log
+  "[MILITARY] crossbow squad 150/153/156 lets go of Bugbat at 67,3,111:
+  out of range" 30 times in 36 game days, with no "Ordering" line for it:
+  the writer was dfai-cavern-seal's first-cavern "clearing" phase, which
+  every game day erased and re-made a 'Clear the caverns' kill list of
+  every creature seen in the cavern on ALL 12 squads; df-ai stripped the
+  bat (a flier, walk group 0) and the extra squads, and the bat kept the
+  quiet-day count at 0 (status "clearing the first cavern: 1 creatures out
+  there, 0 of 3 quiet days"), so dfai-cavern-ore never started. Fix: only
+  creatures in the fort's walk group are foes (others listed as "out of
+  reach (ignored)"), the list goes to ONE squad (most armed+armored members
+  at home) and is left alone while unchanged, quiet days count once per game
+  day. Live: status went to "0 creatures out there, 1 more out of reach
+  (ignored)"; the phase reached "mining" right after the redeploy (2 of the
+  3 quiet counts came from the same game day: my `now` before the per-day
+  fix) and dfai-cavern-ore is watching (0 marked, Holeevil nearby rule).
+  Verify: no more Bugbat let-go lines after the deploy (~114-05-04; 0 by
+  05-11, the last at 04-25, normally every 3-8 days); no 'Clear the
+  caverns' order on more than one squad (0 on any at 114-145998).
+  Run 322 (114-349k): CONFIRMED: no "lets go of Bugbat" line since
+  114-04-25 (~6 game months), no "Clear the caverns" order; status "first
+  cavern open and mined, 1 more out of reach (ignored)".
+
+- **70. Low wells hung right over an open cavern let dwarves fall into a
+  beast's lake (run 319, harm from run 318's own change; Lua DEPLOYED md5
+  see runs.md).** Sculpturebells 112: run 318's low wells (65,17,126-129)
+  stood one level over the open cavern air (123-125) above the lake (122)
+  where forgotten beast Holeevil (CAN_SWIM, not a flier, walk group never
+  the fort's) hunts. Well users cancelled "Fill pond: Interrupted by a
+  forgotten beast" (3 at once), a weaver fell through ("The forgotten beast
+  jumps out of the weaver's flight path!"), and 2 dwarves were struck down
+  by Holeevil (112-111623 at 66,18,122, 112-155325 at 83,25,122), bodies
+  with a recruit's in the lake under the wells. Wiki Well: "a well is
+  essentially a hole in the floor, so dwarves can fall through it ...
+  fighting near a well may not be [safe]". Fix dfai-wellshaft: when any
+  neighbour of the shaft column under its last rock level is open, low
+  wells start GUARD=3 levels up (over a closed 1x1 rock shaft) and older
+  wells below that line come down once one guarded well stands (their
+  ropes go to the new ones). Live 112-340k..360k: 126/127/128 taken down,
+  wells at 129/130 built, 131 ordered within ~20k ticks. Verify: 4 wells
+  129-132, no more "Interrupted by a forgotten beast" on Fill pond/Drink at
+  the wells, no own deaths in the lake under them, thirsty stays low.
+  Run 320 (113-199k, ~0.57 game year later): wells 129/130/131/132 stand
+  (status "4 low wells ... 7-10 over the water"), the last "Fill pond:
+  Interrupted by a forgotten beast" (12 in the last 30 MB of gamelog) is at
+  line 404287, before the 112-389860 death line (412977); none in the
+  ~8000 lines (~half a game year) since. Other "Interrupted by a forgotten
+  beast" cancels (114 in all) include beast Heartnightmares' raid into the
+  fort at z158 (killed Nomal 113-99780; the beast is dead now). No own
+  death in the lake since 112-155325, thirsty 2 of 78, drinks 712. One
+  more check next run, then Done.
+  Run 321 (114-106k): CONFIRMED, move to Done at the next tidy: wellshaft
+  status "4 low wells ... levels 129,130,131,132", every own death since
+  (6, 113-99780..333610) was at z158 to beasts inside the fort, none in the
+  lake; thirsty 1 of 95, drinks 1529.
 
 - **64. A daily squad swap: merge_small_squads strips a squad it can't
   disband, the draft refills it (run 320, system conflict; C++ BUILT md5

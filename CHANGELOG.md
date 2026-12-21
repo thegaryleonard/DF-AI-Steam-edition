@@ -1,5 +1,7 @@
 # Unreleased
 
+- During a siege the army no longer flips its kill orders on and off at the edge of home ground: a soldier standing next to a goblin out past the fort only keeps an order the squads already have, and only within 30 tiles of the gate, instead of handing that goblin to every squad wherever it was (one chasing soldier used to drag the whole army to the map edge).
+
 - The first-cavern clearing no longer hands every squad a kill list of every creature it can see down there each day: only creatures the soldiers can actually walk to count, one squad gets the list, and a bat flying out of reach no longer keeps the cavern "not clear" forever (it had been put on 12 squads and taken off again every day, and the cavern's ore was never mined).
 
 - The army no longer swaps one civilian in and another out of a squad every game day: a small squad is only broken up when every soldier in it can really leave (a captain away off the map can't, so the squad stays as it is), and the draft no longer picks a squad whose only free place is its leader's (one fort logged about 1,500 failed recruit attempts and two dwarves traded places in a squad 84 times each).

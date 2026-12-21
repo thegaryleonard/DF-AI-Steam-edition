@@ -257,6 +257,26 @@ static bool target_kept_home(AI & ai, df::unit *u)
     return std::abs(p.x - e.x) <= 20 && std::abs(p.y - e.y) <= 20 && std::abs(p.z - e.z) <= 4;
 }
 
+// A soldier already fighting a target out past home keeps the squads on it
+// (calling them back turns their backs on the enemy), but only as a KEEP
+// test and only on a leash: within 30 tiles / 6 levels of the gate. As a
+// take test it re-ordered every squad onto any goblin a soldier stood next
+// to, wherever it was. Sculpturebells 114-09-01..05 (60 soldiers vs 44
+// goblins, "the army stays home"): goblins milling at the 20-tile keep
+// line were cancelled "out past the fort" and re-ordered to all squads as
+// soon as a soldier came within 3 tiles: 895 orders, 480 cancels, 163 of
+// 498 squad/target pairs flipped 2-11 times; 27 of the 44 dead lay 18-22
+// tiles out at the line, and 7 soldiers died at the map edge, 60 tiles
+// out, still chasing (ralph run 322).
+static bool engaged_on_leash(AI & ai, df::unit *u)
+{
+    if (!ai.plan.entrance() || !invader_targeted(u) || !soldier_engaged(u))
+        return false;
+    df::coord p = Units::getPosition(u);
+    df::coord e = ai.plan.entrance()->pos();
+    return std::abs(p.x - e.x) <= 30 && std::abs(p.y - e.y) <= 30 && std::abs(p.z - e.z) <= 6;
+}
+
 // Wildlife is only the army's business at home (user: "i issued some 'stay at
 // home' orders but people are deployed" - squads of hungry wrestlers chased
 // platybelodon herds across the whole surface because one had swiped at a
@@ -725,7 +745,7 @@ bool AI::tag_enemies(color_ostream & out)
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
-            if (!target_at_home(*this, u) && !target_kept_home(*this, u) && !soldier_engaged(u) && !Units::isOwnCiv(u))
+            if (!target_at_home(*this, u) && !target_kept_home(*this, u) && !engaged_on_leash(*this, u) && !Units::isOwnCiv(u))
             {
                 // out past home: no squad goes after it (owner: keep
                 // everyone at home); it still counts as a far invader for
