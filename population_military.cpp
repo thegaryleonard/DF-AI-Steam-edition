@@ -139,6 +139,76 @@ static int32_t draft_squad_size(int32_t num_soldiers)
 // In DF 0.47 these exclusive callbacks drove the military screen with
 // simulated keypresses. In v50+ they edit squads directly through DFHack's
 // Military module and the underlying structures.
+// A squad whose uniform names a ranged weapon (any position's weapon spec:
+// an open "ranged" choice, or a weapon subtype that shoots). The game's own
+// "Crossbows, metal armor" uniform names the crossbow subtype with
+// indiv_choice 0, so a test on indiv_choice.ranged alone missed it and those
+// squads were set up with NO ammunition (Furynet 105: 3 crossbow squads, 24
+// crossbows carried, 0 bolts; a forgotten beast then got melee squads only,
+// "no squad with ammunition at home", and killed 27 dwarves).
+static bool squad_uniform_ranged(df::squad *sq)
+{
+    if (!sq)
+        return false;
+    for (auto pos : sq->positions)
+    {
+        if (!pos)
+            continue;
+        for (auto spec : pos->equipment.uniform[uniform_category::weapon])
+        {
+            if (!spec)
+                continue;
+            if (spec->indiv_choice.bits.ranged)
+                return true;
+            if (spec->item_type == item_type::WEAPON && spec->item_subtype >= 0)
+                if (auto def = df::itemdef_weaponst::find(spec->item_subtype))
+                    if (def->skill_ranged != job_skill::NONE)
+                        return true;
+        }
+    }
+    return false;
+}
+
+// Metal bolts are for killing, bone and wood bolts for training (user).
+// Returns false when the civilization knows no bolt.
+static bool add_bolt_specs(df::squad *squad)
+{
+    int16_t bolt_subtype = -1;
+    for (auto subtype : plotinfo->main.fortress_entity->resources.ammo_type)
+    {
+        auto def = df::itemdef_ammost::find(subtype);
+        if (def && def->ammo_class == "BOLT")
+        {
+            bolt_subtype = subtype;
+            break;
+        }
+    }
+    if (bolt_subtype == -1)
+        return false;
+    auto spec = [&](df::entity_material_category mat, int32_t amount, bool combat)
+    {
+        auto ammo = new df::squad_ammo_spec();
+        ammo->item_type = item_type::AMMO;
+        ammo->item_subtype = bolt_subtype;
+        ammo->material_class = mat;
+        // Any material: BOTH -1. A default-built spec has
+        // matindex 0, and DF then only hands out inorganic 0
+        // (iron) bolts, never copper, silver, bone or wood.
+        ammo->mattype = -1;
+        ammo->matindex = -1;
+        ammo->amount = amount;
+        ammo->flags.bits.use_combat = combat;
+        ammo->flags.bits.use_training = !combat;
+        squad->ammo.ammunition.push_back(ammo);
+    };
+    spec(entity_material_category::AmmoMetal, 300, true);
+    spec(entity_material_category::Bone, 200, false);
+    spec(entity_material_category::Wood, 200, false);
+    squad->ammo.update.bits.ammo = 1;
+    plotinfo->equipment.update.bits.ammo = 1;
+    return true;
+}
+
 class MilitarySetupExclusive : public ExclusiveCallback
 {
 protected:
@@ -710,6 +780,8 @@ public:
             pos->equipment.flags = uniform->flags;
         }
 
+        ranged = ranged || squad_uniform_ranged(squad);
+
         // Metal bolts are for killing, bone and wood bolts for training (user).
         // Squads set up before that rule had one any-material spec for both:
         // swap it for the split ones.
@@ -721,39 +793,7 @@ public:
         if (ranged && squad->ammo.ammunition.empty())
         {
             // Give marksdwarves some bolts: metal to fight with, bone and wood to train with.
-            int16_t bolt_subtype = -1;
-            for (auto subtype : plotinfo->main.fortress_entity->resources.ammo_type)
-            {
-                auto def = df::itemdef_ammost::find(subtype);
-                if (def && def->ammo_class == "BOLT")
-                {
-                    bolt_subtype = subtype;
-                    break;
-                }
-            }
-
-            if (bolt_subtype != -1)
-            {
-                auto spec = [&](df::entity_material_category mat, int32_t amount, bool combat)
-                {
-                    auto ammo = new df::squad_ammo_spec();
-                    ammo->item_type = item_type::AMMO;
-                    ammo->item_subtype = bolt_subtype;
-                    ammo->material_class = mat;
-                    // Any material: BOTH -1. A default-built spec has
-                    // matindex 0, and DF then only hands out inorganic 0
-                    // (iron) bolts, never copper, silver, bone or wood.
-                    ammo->mattype = -1;
-                    ammo->matindex = -1;
-                    ammo->amount = amount;
-                    ammo->flags.bits.use_combat = combat;
-                    ammo->flags.bits.use_training = !combat;
-                    squad->ammo.ammunition.push_back(ammo);
-                };
-                spec(entity_material_category::AmmoMetal, 300, true);
-                spec(entity_material_category::Bone, 200, false);
-                spec(entity_material_category::Wood, 200, false);
-            }
+            add_bolt_specs(squad);
         }
 
         flag_equipment_update(squad);
@@ -1663,6 +1703,10 @@ static void ranged_squads_to_ranges(AI & ai, color_ostream & out)
             auto sq = df::squad::find(sqid);
             if (!sq)
                 continue;
+            // a crossbow squad set up with no bolts at all (see
+            // squad_uniform_ranged) gets the usual three specs
+            if (sq->ammo.ammunition.empty() && squad_uniform_ranged(sq) && add_bolt_specs(sq))
+                ai.debug(out, "[MILITARY] squad " + squad_label(sq) + ": crossbow uniform had no bolts: added metal bolts for combat, bone and wood for training");
             bool fixed = false;
             for (auto spec : sq->ammo.ammunition)
             {

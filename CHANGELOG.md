@@ -1,5 +1,6 @@
 # Unreleased
 
+- Crossbow squads get their bolts again: squads using the game's "Crossbows" uniforms (which name the crossbow itself) were set up with no ammunition at all, so marksdwarves carried empty quivers and a forgotten beast was fought by melee squads only. New squads get metal bolts for combat and bone/wood for training, and existing crossbow squads with no bolts are repaired once a game day.
 - A fort with no garbage dump zone no longer marks rotting corpses and refuse for dumping (a dump mark sends items only to a dump, so they lay stranded); old marks come off so the refuse pile can take them.
 - df-ai no longer makes and disbands a squad every game day in small armies: merging small squads now counts room the way the draft fills squads (6 or 8 a squad, not the game's 10), so the soldiers of a disbanded squad really join the others.
 - The "gather outdoor refuse" order also stays off while any garbage dump is under the open sky (or drops onto open ground): haulers would carry the dumped refuse back out of the pit and get hit by the next load.

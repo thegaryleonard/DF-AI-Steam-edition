@@ -7,6 +7,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+65. **Mid-beast stand-downs: "stand down: squads back to staggered
+  training" x5 and "army of N is over its N best fighters: N go back to
+  their trades" x5 between 105-11-25 and 12-03 while forgotten beast Oggez
+  was killing dwarves inside the fort (run 311, likely system conflict).**
+  battle_stations passes best_fighters only when !all_hands, so
+  great_danger must have read false at those passes: the beast probably
+  flips in and out of the great-danger/close test (hidden, or
+  close_to_fort). Probe first: the 10 lines' timestamps vs the beast's
+  position/hidden flag; `ai threats` every ~8 s for a few minutes while a
+  beast is in. Fix with a looser keep test (once a great beast is fought,
+  keep all hands until it is dead or off the map). A second beast (Tob
+  Deepmine the Pulpy) arrived 12-03.
+
 64. **The same civilian is recruited into a squad every game day with no
   dismiss line (run 309, system conflict, writer not found).** Furynet
   df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
@@ -1047,6 +1060,30 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **Crossbow squads set up with NO bolts (run 311, system not doing its
+  job; C++ BUILT md5 cc5fe901, kept in C:/dfbuild/dll-keep/r311, NOT
+  swapped: 6 h window opens 21:22 and two great beasts are on the map).**
+  Furynet 105-11-15..12-03: forgotten beast Oggez (fire, 1420) killed 48
+  dwarves (pop 104 -> 55). df-ai logged "no squad with ammunition at home,
+  melee squads go in" for 13 game days while squads 7/133/136 carried 24
+  crossbows with 0 bolts: their ammo.ammunition was EMPTY. ApplyUniform
+  set the bolt specs only when a weapon spec had indiv_choice.ranged, but
+  the game's "Crossbows, metal armor" uniform (and our own fallback) names
+  the crossbow subtype with indiv_choice 0. Same at the brush titan 104-04.
+  Fix (population_military.cpp): squad_uniform_ranged() (weapon spec
+  subtype with skill_ranged, or indiv ranged) + shared add_bolt_specs();
+  ApplyUniform uses both, and the daily pass in ranged_squads_to_ranges
+  repairs any crossbow squad with no ammo ("[MILITARY] squad X: crossbow
+  uniform had no bolts"). Live hand fix (same three specs, Lua on a tick,
+  scratch r311fix.lua) at 105-11-28: within ~3 real min squad 7 had 22
+  stacks assigned and 23-25 bolts per quiver (73 in quivers, was 0), and
+  df-ai switched to "crossbow squads shoot it; melee squads hold" and
+  "Ordering squad Avuz's Squad ... (archers shoot it)". Deaths went on
+  (14 more by 12-03, incl. crossbowman Kumil), so the fight isn't won.
+  Verify after the swap: the repair line for any new crossbow squad,
+  quivers > 0 in every crossbow squad, no "no squad with ammunition"
+  line while one exists.
 
 - **Dump marks stranded with no garbage dump zone (run 310, was Open 63;
   C++ BUILT md5 7c8f9851, kept in C:/dfbuild/dll-keep/r310, NOT swapped:
