@@ -1,5 +1,7 @@
 # Unreleased
 
+- dfai-wellshaft: floor the dead levels of a well shaft above its highest low well (the open hole beside the stair was a fall path into a beast lake)
+
 # v1.2.0 (2026-12-21)
 
 - Archer posts: the crossbow squads no longer walk out to a great beast that is out past the fort (open sky, outside the wall, over 15 tiles from the gate); they take a post only once it comes home, and the post itself stays home too.

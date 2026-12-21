@@ -70,6 +70,18 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   a startled dwarf has somewhere to step other than the hole (cheap, but
   I can't prove it helps until it's seen), or (d) something else?
   Meanwhile (a): nothing changes.
+  Update (run 327): three more died the same way this year (the chief
+  medical dwarf, a farmer and a recruit), so it's 4 now. Part of it was
+  plainly a mistake of ours and is being fixed without waiting for you:
+  above the four wells the shaft was still an open hole for 31 levels
+  beside the stair (left when the old top well came down), and one recruit
+  was last seen 26 levels up the stair. Those levels are being floored now. What stays
+  your call is the wells themselves. One more lever for you to weigh: of
+  the 27 times a dwarf at the shaft was startled by a beast, 12 were dwarves
+  fetching water for farm irrigation and only 2 were carrying water to the
+  wounded, so (e) "no irrigation from these wells while a beast is in the
+  lake" would cut the traffic by about half and costs only slower farm
+  growth.
   Answer:
 
 ### Answered

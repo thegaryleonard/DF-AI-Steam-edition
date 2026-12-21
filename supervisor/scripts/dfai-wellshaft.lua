@@ -771,6 +771,44 @@ local function low_wells(s)
         s.last = (ok and fl) and 'floor ordered over the old top well hole' or 'the game would not take a floor over the old top well hole; trying again'
         return true
     end
+    -- 5. the shaft between the top and the highest low well serves no well
+    -- any more, but it is still an open hole beside every step of the stair,
+    -- straight down into the water. Sculpturebells 115-117: beasts in the
+    -- lake were seen up the column, startled dwarves dodged into it (9 falls
+    -- to the lake; one victim was last seen 26 levels up) and 4 died. Floor it, level by
+    -- level, once every low well stands (a floor never goes where a well is
+    -- still to be built); the column under the wells stays open for the
+    -- buckets.
+    if built >= #levels and #levels > 0 and not (tb and tb:getType() == df.building_type.Well) then
+        local pending, open = 0, {}
+        for z = levels[#levels] + 1, p.top - 1 do
+            local pos = xyz2pos(p.x, p.y, z)
+            local b = dfhack.buildings.findAtTile(pos)
+            if b and b:getType() == df.building_type.Construction then
+                pending = pending + 1
+                for _, j in ipairs(b.jobs) do j.flags.suspend = false end
+            elseif not b and open_air(p.x, p.y, z) then
+                open[#open + 1] = z
+            end
+        end
+        local placed = 0
+        for _, z in ipairs(open) do
+            if pending + placed >= 4 then break end
+            local pos = xyz2pos(p.x, p.y, z)
+            if not unit_on(pos) then
+                local ok, fl = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Floor, pos = pos})
+                if ok and fl then placed = placed + 1 end
+            end
+        end
+        if placed > 0 then
+            print(('[wellshaft] flooring the dead shaft above the low wells at %d,%d: %d floor(s) ordered, %d level(s) still open'):format(p.x, p.y, placed, #open - placed))
+        end
+        if pending + #open > 0 then
+            s.last = ('flooring the open shaft above the low wells at %d,%d (levels %d-%d): %d level(s) to go, %d floor(s) being built'):format(
+                p.x, p.y, levels[#levels] + 1, p.top - 1, pending + #open, pending + placed)
+            return true
+        end
+    end
     s.last = ('the fort drinks from %d low wells in the shaft at %d,%d (levels %s, %d-%d over the water)%s'):format(
         built, p.x, p.y, table.concat(levels, ','), levels[1] - p.wz, levels[#levels] - p.wz,
         (tb and tb:getType() == df.building_type.Well) and ' and one at the top' or '')

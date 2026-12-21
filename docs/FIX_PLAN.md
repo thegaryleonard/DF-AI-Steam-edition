@@ -48,6 +48,25 @@ probe that shows it, and what "fixed" looks like.
   water on the map). Options in Q30. Probe: r323i.lua (shaft interruptions
   from reports), r323r.lua (one dwarf's report trail with positions).
 
+  Run 327: 3 MORE dead the same way in 117 (Sodel, chief medical dwarf,
+  03-28; Adil, Farmer, drowned 04-23; Rovod, Recruit, 06-09): each was
+  interrupted at the shaft (two on "Fill pond" = df-ai's farm irrigation
+  fetching buckets from the low wells, Rovod on "Clean self" at 66,17,148
+  when a troll got in) and was next found at z122-125 in the lake.
+  Shaft reports 114-304k..117-176k: beast interruptions Fill pond 12,
+  Clean self 10, Store item 3, Give water 2; 9 "impact" landings at the
+  bottom. Map column: 65,17 was OPEN AIR from the top (164) down past the
+  four wells (129-132) to the lake (122), beside every step of the stair
+  66,17: dfai-wellshaft took the top well down and floored only its hole,
+  so 31 dead levels (133-163) of hole stood beside the stair. Fix (Lua,
+  not the Q30 tradeoff: those levels serve no well): low_wells step 5
+  floors the column from the highest low well +1 to the top -1, 4 at a
+  time, once every low well stands; the column under the wells stays open
+  for buckets. DEPLOYED md5 d96f24f3: "4 floor(s) ordered, 27 level(s)
+  still open". Verify: all 31 levels floored (status line back to "the
+  fort drinks from 4 low wells"), no more falls from above 132. The
+  well levels themselves and irrigation drawing from beast water stay
+  with Q30 (updated).
 73. **A forgotten beast inside the fort killed 5 dwarves in 20 days while
   the melee squads held back for the archers (run 321, fort harm, cause not
   proven).** Sculpturebells 113-10-13: Ibruk Gnarledmine reached z158;
@@ -1217,54 +1236,6 @@ probe that shows it, and what "fixed" looks like.
   a river, the complex is built and stays dry. Known gap: the hospital
   location's `contents.building_ids` lists only the hall zone, though the
   wing zone has location_id 18.
-
-- **74. Siege order/cancel churn at the army's 20-tile keep line; soldiers
-  chased to the map edge (run 322, system conflict; C++ BUILT md5 084bf2bc
-  /c/dfbuild/dll-keep/r322 = the installed 7f807650 + this, NOT swapped:
-  6-hour rule until ~12:21 and 12 marauders on the map).** Sculpturebells
-  114-08-28: "60 soldiers against 44 invaders: the army stays home"; 44
-  own dead 114-09-01..10 (40 to goblins), 27 of them soldiers lying 18-22
-  tiles north of the gate (42,62,168) at z167-168, 7 more at the north map
-  edge (y 0-2, 60 tiles out), several Recruits. df-ai.log: 895 "Ordering
-  squad X to kill Y: marauder (murder ball)" vs 480 "Cancelling ... out
-  past the fort: the army stays home"; 163 of 498 squad/target pairs
-  flipped 2-11 times. Cause: in the kill pass the stay-home cancel skipped
-  any target with a soldier within 3 tiles (soldier_engaged), and that same
-  test then let the murder ball order it to EVERY squad, anywhere: a goblin
-  past the 20-tile keep line was cancelled, re-ordered the moment a soldier
-  reached it, and a chasing soldier dragged all squads after a fleeing
-  goblin to the map edge. Fix (military.cpp `engaged_on_leash`): a soldier
-  in contact is only a KEEP test (target already on a kill list) and only
-  within 30 tiles / 6 levels of the gate; new orders need the 15-tile home
-  box. Verify after the swap, at the next siege: Ordering vs "out past the
-  fort" cancels per squad/target pair (flips 2+ near 0), no soldier deaths
-  beyond ~30 tiles of the gate. Probe: scratch r322flip.py on a findstr
-  slice of the siege days, r322d.lua (deaths by spot vs entrance).
-  Run 324: it happened AGAIN in a goblin raid on the old plugin (115-08-09
-  alert .. 08-25 lifted; 6 goblins, 7 trolls, 20 elk birds killed): 156
-  murder-ball orders vs 67 "army stays home" cancels, 25 of 121
-  squad/target pairs with 3+ state changes; 7 own dead, ALL outside: 3
-  Recruits 33-53 tiles from the gate (58,95 / 91,61 / 95,14) after the
-  murder-ball orders, 4 civilians 22-30 tiles out (outdoor pen 53,40 and
-  69,32) 260-950 ticks after the alert (the raid was seen at the map edge
-  only ~170 ticks before the alert; no system fault found for those).
-  That raid is this item's "before"; still waiting for the swap.
-  Run 325: a third raid on the old plugin, 116-05-05..08 (alert 05-05,
-  lifted 05-08): 126 murder-ball orders vs 72 "out past the fort" cancels in
-  df-ai.log 116-04..05; 2 soldiers struck down outside by goblins, 28 and 46
-  tiles north of the gate (42,34,167 and 39,16,166). Swap window opens
-  ~12:21 (last_swap + 6 h); 1 goblin marauder still alive on the map.
-  Side note (watch, no item): before the raid, fresh recruits walked to
-  the north map edge (45,2 / 41,12) to fetch uniform pieces of the 114-09
-  dead that the stand-down had unforbidden; one met the raid there. Now
-  only 1 assigned piece lies outside (7,12, 50 tiles out), so no fix yet.
-  Run 326: SWAPPED 12:31-12:35 (dll 084bf2bc on the laptop = dll-keep/r322,
-  no C++ change since 48a6d3d; loaded the swap's autosave 1, no new
-  crashlog, clock running, no re-plan). The lone marauder (goblin spearman
-  3396, sealed in walk group 107 at z153 since ~115, 0 kill orders, no
-  citizen can reach it; Q26 precedent) did not hold it; it was gone from
-  the active list after the reload. Now waits for the next raid: Ordering
-  vs "out past the fort" flips per squad/target pair.
 
 - **71. Owner's barracks and tavern (main session, 2026-12-21, commit
   35693f7; SWAPPED 2026-12-21 ~06:40 md5 7f807650, which also carries runs
@@ -4146,6 +4117,61 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **74. Siege order/cancel churn at the army's 20-tile keep line; soldiers
+  chased to the map edge (run 322, system conflict; C++ BUILT md5 084bf2bc
+  /c/dfbuild/dll-keep/r322 = the installed 7f807650 + this, NOT swapped:
+  6-hour rule until ~12:21 and 12 marauders on the map).** Sculpturebells
+  114-08-28: "60 soldiers against 44 invaders: the army stays home"; 44
+  own dead 114-09-01..10 (40 to goblins), 27 of them soldiers lying 18-22
+  tiles north of the gate (42,62,168) at z167-168, 7 more at the north map
+  edge (y 0-2, 60 tiles out), several Recruits. df-ai.log: 895 "Ordering
+  squad X to kill Y: marauder (murder ball)" vs 480 "Cancelling ... out
+  past the fort: the army stays home"; 163 of 498 squad/target pairs
+  flipped 2-11 times. Cause: in the kill pass the stay-home cancel skipped
+  any target with a soldier within 3 tiles (soldier_engaged), and that same
+  test then let the murder ball order it to EVERY squad, anywhere: a goblin
+  past the 20-tile keep line was cancelled, re-ordered the moment a soldier
+  reached it, and a chasing soldier dragged all squads after a fleeing
+  goblin to the map edge. Fix (military.cpp `engaged_on_leash`): a soldier
+  in contact is only a KEEP test (target already on a kill list) and only
+  within 30 tiles / 6 levels of the gate; new orders need the 15-tile home
+  box. Verify after the swap, at the next siege: Ordering vs "out past the
+  fort" cancels per squad/target pair (flips 2+ near 0), no soldier deaths
+  beyond ~30 tiles of the gate. Probe: scratch r322flip.py on a findstr
+  slice of the siege days, r322d.lua (deaths by spot vs entrance).
+  Run 324: it happened AGAIN in a goblin raid on the old plugin (115-08-09
+  alert .. 08-25 lifted; 6 goblins, 7 trolls, 20 elk birds killed): 156
+  murder-ball orders vs 67 "army stays home" cancels, 25 of 121
+  squad/target pairs with 3+ state changes; 7 own dead, ALL outside: 3
+  Recruits 33-53 tiles from the gate (58,95 / 91,61 / 95,14) after the
+  murder-ball orders, 4 civilians 22-30 tiles out (outdoor pen 53,40 and
+  69,32) 260-950 ticks after the alert (the raid was seen at the map edge
+  only ~170 ticks before the alert; no system fault found for those).
+  That raid is this item's "before"; still waiting for the swap.
+  Run 325: a third raid on the old plugin, 116-05-05..08 (alert 05-05,
+  lifted 05-08): 126 murder-ball orders vs 72 "out past the fort" cancels in
+  df-ai.log 116-04..05; 2 soldiers struck down outside by goblins, 28 and 46
+  tiles north of the gate (42,34,167 and 39,16,166). Swap window opens
+  ~12:21 (last_swap + 6 h); 1 goblin marauder still alive on the map.
+  Side note (watch, no item): before the raid, fresh recruits walked to
+  the north map edge (45,2 / 41,12) to fetch uniform pieces of the 114-09
+  dead that the stand-down had unforbidden; one met the raid there. Now
+  only 1 assigned piece lies outside (7,12, 50 tiles out), so no fix yet.
+  Run 326: SWAPPED 12:31-12:35 (dll 084bf2bc on the laptop = dll-keep/r322,
+  no C++ change since 48a6d3d; loaded the swap's autosave 1, no new
+  crashlog, clock running, no re-plan). The lone marauder (goblin spearman
+  3396, sealed in walk group 107 at z153 since ~115, 0 kill orders, no
+  citizen can reach it; Q26 precedent) did not hold it; it was gone from
+  the active list after the reload. Now waits for the next raid: Ordering
+  vs "out past the fort" flips per squad/target pair.
+  Run 327: CONFIRMED in the first raid after the swap (3 goblin
+  hammermen + a troll, 117-06-02..16): every squad/goblin pair was
+  ordered exactly ONCE (8 squads x Stozu, 8 x Nako, 18 murder-ball lines
+  in all) and 0 "out past the fort" cancels (was 126-895 orders vs
+  67-480 cancels per raid). 4 own dead (Meng, Vabok, Urist, Dobar), all
+  13-26 tiles from the gate, none past the 30-tile leash.
+
 
 - **72. dfai-cavern-seal kept one unreachable bat on every squad's kill
   list, so the first cavern was never cleared (run 321, system conflict;
