@@ -299,3 +299,15 @@ facts.
 - 2026-12-20 (run 315) DF wiki Health care (v53.17 page, https://dwarffortresswiki.org/index.php/Health_care): water is used to clean wounds and to give drink "as patients do not drink alcohol"; orderlies (Feed patients/prisoners) carry food or a bucket of water to patients; a well inside or near the hospital is the advice. Verified on our fort: yes (Sculpturebells 109-05: ~40 "Give water / Clean patient: No water source" cancels, then a bedridden pump operator died of thirst with drink in stock; the fort has no surface water).
 - 2026-12-21 (run 318) DF wiki Well (v53.17, https://dwarffortresswiki.org/index.php/Well): "The water can be any distance directly below the well, but it will take a while for the bucket to go down and back up on long distances"; "if your water source is very deep ... thirsty dwarves will swarm the well awaiting their turn"; "It is possible to build wells directly above one another ... They will not obstruct one another"; "Wells cannot function through a stairwell". Verified on our fort: yes for the slow bucket (Sculpturebells well 42 levels over the water: ~2900 ticks a draw, 5 dwarves queued, 47 thirsty) and for stacking (low wells at 126/127 in the same column built and in use within minutes, the top well still working).
 - 2026-12-21 (run 319) DF wiki Well (same page): "A well is essentially a hole in the floor, so dwarves can fall through it under the right circumstances. Using a well is safe, while fighting or flooding near a well may not be"; "Enemies that can swim can and will path into your fort through a well". Verified on our fort: yes (Sculpturebells 112: low wells one level over an open cavern lake; a weaver fell through after seeing a swimming forgotten beast, 2 dwarves killed by it in the lake under the wells).
+
+- **Wells can't be covered, and swimmers use them (2026-12-21, run 323).**
+  Wiki Well (v53.17 page): "Hatches, floor bars and floor grates will block
+  well functionality, if they are between it and the water" (they work again
+  only when opened by lever); "Enemies that can swim can and will path into
+  your fort through a well"; "A well is essentially a hole in the floor, so
+  dwarves can fall through it ... fighting or flooding near a well may not be
+  [safe]"; obstacles under a well are fine only below the water's surface.
+  https://dwarffortresswiki.org/index.php/Well . Verified on our fort: yes
+  for the fall (Sculpturebells 115-29640, a miner on the shaft stair beside
+  a low well, interrupted by a forgotten beast seen in the lake, hit the
+  bottom of the well column 180 ticks later and was killed there).

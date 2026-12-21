@@ -37,7 +37,23 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none)
+- **Q30** A miner died this spring by falling down one of the fort's low
+  wells. The fort has no surface water, so its only water is a cavern lake
+  far below, reached by a narrow shaft with four wells stacked in it (built
+  after the thirst deaths in 111-112). Two forgotten beasts live in that
+  lake and are seen up the shaft every few game weeks; when one was, the
+  miner standing at the well dropped down the shaft into the lake and the
+  beast killed him. Nothing can cover a well and keep it working (bars,
+  grates and hatches all stop the bucket). Should df-ai: (a) leave it (one
+  death in about half a year; without these wells the wounded get no water
+  at all), (b) shut the way down to the wells (a locked hatch on the shaft
+  stair) only while a forgotten beast is in the water near the bottom of
+  the shaft, and open it again when it swims off (the wounded go without
+  water during those spells), (c) carve a little space beside each well so
+  a startled dwarf has somewhere to step other than the hole (cheap, but
+  I can't prove it helps until it's seen), or (d) something else?
+  Meanwhile (a): nothing changes.
+  Answer:
 
 ### Answered
 

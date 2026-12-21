@@ -7,6 +7,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+77. **A miner fell down a low well into the forgotten-beast lake and was
+  killed (run 323, harm from runs 318-319's low wells; needs the owner, Q30).**
+  Sculpturebells 115-29640: Mafol (Miner) on the shaft stair 66,17,131,
+  "Clean self: Interrupted by a forgotten beast" (Kivish on 133 the same
+  tick); 180 ticks later "The miner's lower body takes the full force of the
+  impact" at 65,17,122 = the bottom of the well column, in the lake; struck
+  down there by Strikesinks (itself killed later by Submergedcoast; Holeevil
+  and Submergedcoast still live in that lake). So run 319's GUARD (3 closed
+  rock levels between the wells and the cavern) does not help: the well
+  column itself is the fall path, straight into the lake. Reports
+  112-387k..115-177k: 10 "Interrupted by a forgotten beast" on the shaft
+  stair (z130-145), i.e. the beasts are seen down the column every few game
+  weeks. The stair tile beside each low well has NO other open side tile
+  (walls round 66,17 and 65,17), so a startled dwarf's only side step is the
+  hole. No cover keeps the well working: hatches, floor bars and grates
+  between a well and its water block it (wiki Well). dfai-hospital-water has
+  also ordered a hospital at 66,17,130, beside the same column (the only
+  water on the map). Options in Q30. Probe: r323i.lua (shaft interruptions
+  from reports), r323r.lua (one dwarf's report trail with positions).
+
 73. **A forgotten beast inside the fort killed 5 dwarves in 20 days while
   the melee squads held back for the archers (run 321, fort harm, cause not
   proven).** Sculpturebells 113-10-13: Ibruk Gnarledmine reached z158;
@@ -1127,6 +1147,8 @@ probe that shows it, and what "fixed" looks like.
     minutes.
   - To verify: all 5 guns get built and fire at a real invader; the bars
     stay put.
+  - Run 323 (115-177k): roof guns 5 of 5 built; still 6 bars, 0 floors.
+    Left: the guns firing at a real invader.
 
 - **75. Owner's farm house and river hospital complex (read from his manual
   save region18; Lua only, no swap).** `dfai-farmhouse` puts up a walled,
