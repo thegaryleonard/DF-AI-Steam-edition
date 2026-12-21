@@ -214,7 +214,41 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
     {
         std::vector<int32_t> pids;
         bool skipped_overstock = false;
-        if (r->farm_type == farm_type::food)
+        // A cloth plot with no seed of anything it may grow as cloth this
+        // season (thread crops; dye plants only while dye is short) grows
+        // food instead of lying fallow, and goes back to cloth once a
+        // thread seed turns up (trade, gathering). Sculpturebells 111
+        // (temperate shrubland: hemp and rope reed, 0 seeds of either): 3
+        // of its 5 built plots, 39 of 57 farm tiles, were cloth plots left
+        // fallow for two years while 11 dwarves died of thirst, with 59
+        // potato and 52 bilberry seeds in stock (ralph run 317).
+        bool cloth_as_food = false;
+        if (r->farm_type == farm_type::cloth)
+        {
+            bool dye_wanted = need_more(stock_item::dye);
+            if (dye_wanted)
+            {
+                auto dp = count_free.find(stock_item::dye_plant);
+                dye_wanted = dp == count_free.end() || dp->second < 20;
+            }
+            cloth_as_food = true;
+            for (auto i : may)
+            {
+                df::plant_raw *p = world->raws.plants.all[i];
+                if (!p->flags.is_set(df::plant_raw_flags(season)))
+                    continue;
+                if (!thread_plants.count(i) && !(dye_wanted && dye_plants.count(i)))
+                    continue;
+                auto sf = seeds.find(i);
+                auto sh = seeds_held.find(i);
+                if ((sf != seeds.end() && sf->second > 0) || (sh != seeds_held.end() && sh->second > 0))
+                {
+                    cloth_as_food = false;
+                    break;
+                }
+            }
+        }
+        if (r->farm_type == farm_type::food || cloth_as_food)
         {
             for (auto i = may.begin(); i != may.end(); i++)
             {
@@ -227,7 +261,7 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                 }
 
                 MaterialInfo pm(p->material_defs.type[plant_material_def::basic_mat], p->material_defs.idx[plant_material_def::basic_mat]);
-                if (isfirst)
+                if (isfirst && !cloth_as_food)
                 {
                     if (pm.material->flags.is_set(material_flags::EDIBLE_RAW) && p->flags.is_set(plant_raw_flags::DRINK))
                     {
@@ -304,6 +338,11 @@ void Stocks::farmplot(color_ostream & out, room *r, bool initial)
                     }
                 }
             }
+        }
+        static std::set<std::pair<int32_t, uint8_t>> cloth_food_logged;
+        if (cloth_as_food && !pids.empty() && cloth_food_logged.insert(std::make_pair(bld->id, uint8_t(season))).second)
+        {
+            ai.debug(out, stl_sprintf("[FARM] cloth farm plot %d grows food in season %d: no seeds of a thread or wanted dye crop", bld->id, season));
         }
         std::sort(pids.begin(), pids.end(), [this, season](int32_t a, int32_t b) -> bool
         {

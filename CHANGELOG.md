@@ -1,5 +1,6 @@
 # Unreleased
 
+- Cloth farm plots no longer lie empty for years where nothing they could grow has seeds: a cloth plot with no thread (or wanted dye) seed that season grows food and drink crops instead, and goes back to cloth once thread seeds turn up (one fort had 39 of its 57 farm tiles idle for two years while dwarves died of thirst, with potato and berry seeds in stock).
 - Holidays no longer drink a fort dry: a calendar holiday waits until the barrels hold 3 drinks per dwarf, and any holiday ends early when they fall under 1 per dwarf (one fort with no water came out of a holiday with half its drink, could not brew, and lost four dwarves to thirst).
 - The deep fort by a cavern lake now runs its corridor out over the lake water, so a short well can be sunk from it for the hospital: one deep fort dug its corridor the other way, never got a well, and a wounded dwarf died of thirst in its hospital (patients drink only water).
 - New embarks are no longer thrown away when the surface mining shaft won't fit: both plans now treat its shaft segments as optional (min 0), since one site failed all 50 planning attempts and four of them lacked only that.

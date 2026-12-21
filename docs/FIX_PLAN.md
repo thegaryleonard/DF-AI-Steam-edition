@@ -25,6 +25,11 @@ probe that shows it, and what "fixed" looks like.
   before 'dig'); keep the scan cheap (fort floors with a rock neighbour
   only). Probe now: `dfai-wellshaft status`; after the well: irrigation
   ponds filling and FARM_PLOT count rising.
+  Run 317 (111-148k): the 65,17 well is finished ("the fort has a well
+  over water that lasts (65,17 level 164)") and `ai report` now shows 18
+  "; irrigating" lines in pond reasons (the rest "waiting its turn"); FARM_PLOT still 5.
+  This fort unblocks itself; the tunnel fallback for the NEXT riverless
+  fort stays open. Half the planned plots are cloth: see 68.
 
 (65 moved to Waiting to verify, run 312.)
 
@@ -1087,6 +1092,31 @@ probe that shows it, and what "fixed" looks like.
    the Safety burrow, release on lift.
 
 ## Waiting to verify
+
+- **68. Cloth farm plots lie fallow for years where no thread crop has
+  seeds (run 317, system not doing its job; C++ BUILT md5 aca9d8cb,
+  dll-keep/r317, NOT swapped: window opens 03:34, and a forgotten beast
+  was on the map).** Sculpturebells 111-148k (temperate shrubland, 113
+  citizens): of the 5 built FARM_PLOTs, 3 are df-ai cloth plots (4804,
+  4805, 4813 on the surface, 39 of 57 farm tiles, plant_id -1 in all four
+  seasons since 109-10: "[FARM] farm plot N left fallow for season S: no
+  free seeds of any crop it may grow"). The biome's thread crops are hemp
+  and rope reed, 0 seeds of either; dye is stocked (30/10), so no dye
+  crop either. Meanwhile 59 free potato, 52 bilberry, 38 prickleberry
+  seeds (all brewable), and the fort ran dry every winter: drinks 351 ->
+  15 over 110-296k..111-22k (history.json), 7 more citizens died of thirst
+  111-02-11..03-04 (Solon, Dastot, Rovod, Asob, Såkzul, Thob, Inod), with
+  no holiday on (Harvest Fest 110 was put off, Spring Break 111 came
+  after). Half the 44 planned plots (22) are cloth, so irrigation (now
+  running, item 67) would add more idle tiles. Fix (stocks_farm.cpp
+  farmplot): a cloth plot with no free or held seed of a thread crop (or
+  of a dye crop while dye is wanted) for that season picks from the food
+  list (non-first rules: overstock check applies), logged once per plot
+  and season "[FARM] cloth farm plot N grows food in season S"; it
+  returns to cloth once a thread seed exists. Probe after the swap:
+  plant_id of 4804/4805/4813 for the current season >= 0, PlantSeeds jobs
+  on them, the log line; then the winter drink low in history.json vs 15
+  last winter.
 
 - **Holidays drank the fort dry (run 316, system conflict: dfai-holiday's
   calendar vs drink supply; Lua DEPLOYED md5 7cd1fab5).** Sculpturebells
