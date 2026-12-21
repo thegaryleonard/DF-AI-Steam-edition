@@ -1415,7 +1415,7 @@ static std::vector<ar_dig> ar_digs(const std::vector<int32_t> & a)
 
 df::building_civzonest *Plan::main_range()
 {
-    if (archery_range.size() != 10 || archery_range[4] < 4)
+    if (archery_range.size() < 10 || archery_range[4] < 4)
         return nullptr;
     auto z = virtual_cast<df::building_civzonest>(df::building::find(archery_range[5]));
     if (!z || z->type != civzone_type::ArcheryRange)
@@ -1456,7 +1456,7 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
             {
                 if (!dry)
                 {
-                    archery_range = {z->x1, z->y1, z->z, 0, 4, z->id, z->x1, z->y1, z->x1, z->y1};
+                    archery_range = {z->x1, z->y1, z->z, 0, 4, z->id, z->x1, z->y1, z->x1, z->y1, -1};
                     ai.debug(out, stl_sprintf("[MILITARY] adopted archery range zone %d (%d targets) as the one range for every squad", z->id, targets));
                 }
                 say(stl_sprintf("zone %d already has %d targets: adopted", z->id, targets));
@@ -1574,6 +1574,7 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
         if (dry)
             return;
         archery_range = best;
+        archery_range.push_back(-1); // [10]: the barracks zone over the range
         for (auto & d : ar_digs(archery_range))
             if (ar_wall(d.t))
                 AI::dig_tile(d.t, d.d);
@@ -1582,11 +1583,13 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
     }
 
     auto & a = archery_range;
-    if (a.size() != 10)
+    if (a.size() < 10)
     {
         a.clear();
         return;
     }
+    if (a.size() == 10)
+        a.push_back(-1); // [10]: the barracks zone over the range
     int32_t stage = a[4];
     if (stage == 0)
     {
@@ -1687,5 +1690,70 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
         a[4] = 4;
         ai.debug(out, stl_sprintf("[MILITARY] archery range zone %d ready: %d targets, bolts drop to the recovery corridor on z%d", zone->id, AR_TARGETS_TO - AR_TARGETS_FROM + 1, a[2] - 1));
     }
-    main_range();
+    if (main_range())
+        furnish_range_barracks(out);
+}
+
+// Owner's barracks (Salvesneaked, region18): the barracks zone lies over the
+// range itself, "so the soldiers comingle": one room does both. Cabinets
+// down one side wall, armor stands and weapon racks along the back wall
+// (opposite the targets), no beds (soldiers sleep in their own rooms).
+// The squads move here by themselves: main_barracks() prefers this zone,
+// and one_shared_barracks gives every squad all four uses in it.
+// (Only for a range df-ai dug: an adopted player range is left as it is.)
+void Plan::furnish_range_barracks(color_ostream & out)
+{
+    auto & a = archery_range;
+    if (a.size() < 11 || a[4] < 4 || (a[6] == a[0] && a[7] == a[1] && a[8] == a[0] && a[9] == a[1]))
+        return;
+    df::coord c1 = ar_at(a[0], a[1], a[2], a[3], 0, 0), c2 = ar_at(a[0], a[1], a[2], a[3], AR_W - 1, AR_L - 1);
+    df::coord mn(std::min(c1.x, c2.x), std::min(c1.y, c2.y), a[2]), mx(std::max(c1.x, c2.x), std::max(c1.y, c2.y), a[2]);
+    auto bz = virtual_cast<df::building_civzonest>(df::building::find(a[10]));
+    if (!bz || bz->type != civzone_type::Barracks)
+    {
+        auto zone = create_zone(out, civzone_type::Barracks, mn, mx);
+        if (!zone)
+            return;
+        a[10] = zone->id;
+        ai.debug(out, stl_sprintf("[MILITARY] barracks zone %d painted over the archery range (owner's design: one room for training, gear and the range)", zone->id));
+        return;
+    }
+    // the doorway: keep the tiles next to the tunnel's mouth clear
+    df::coord door(a[6], a[7], a[2]);
+    struct spot { int16_t u, v; df::building_type t; df::items_other_id i; };
+    std::vector<spot> spots;
+    for (int16_t u = 0; u < AR_W; u++)
+        spots.push_back({u, int16_t(AR_L - 1), u < AR_W / 2 ? building_type::Armorstand : building_type::Weaponrack,
+            u < AR_W / 2 ? items_other_id::ARMORSTAND : items_other_id::WEAPONRACK});
+    for (int16_t v = 4; v <= 8; v++)
+        spots.push_back({0, v, building_type::Cabinet, items_other_id::CABINET});
+    static int32_t last = -1;
+    if (last != -1 && *cur_year_tick >= last && *cur_year_tick - last < 1200)
+        return; // a try a day
+    last = *cur_year_tick;
+    int placed = 0, have = 0;
+    for (auto & s : spots)
+    {
+        df::coord t = ar_at(a[0], a[1], a[2], a[3], s.u, s.v);
+        if (std::abs(t.x - door.x) <= 1 && std::abs(t.y - door.y) <= 1)
+            continue;
+        auto tt = Maps::getTileType(t);
+        if (!tt || ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Floor)
+            continue;
+        if (auto b = Buildings::findAtTile(t))
+        {
+            if (b->getType() != building_type::Civzone)
+            {
+                have++;
+                continue;
+            }
+        }
+        auto occ = Maps::getTileOccupancy(t);
+        if (occ && occ->bits.building != tile_building_occ::None)
+            continue;
+        if (place_furniture_item(t, s.t, s.i))
+            placed++;
+    }
+    if (placed)
+        ai.debug(out, stl_sprintf("[MILITARY] range barracks zone %d: placing %d racks/stands/cabinets (%d already there)", bz->id, placed, have));
 }

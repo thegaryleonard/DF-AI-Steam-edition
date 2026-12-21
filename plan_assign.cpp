@@ -399,6 +399,13 @@ void Plan::getsoldierbarrack(color_ostream & out, int32_t id)
         return;
 
     room *r = ai.find_room(room_type::barracks, [squad_id](room *r) -> bool { return r->squad_id == squad_id; });
+    if (!r && main_barracks())
+    {
+        // Owner's rule: ONE barracks for every squad (one_shared_barracks
+        // puts this squad there). Digging a planned 7x8 barracks room per
+        // squad, each with its own one-target range, was the old style.
+        return;
+    }
     if (!r)
     {
         r = ai.find_room(room_type::barracks, [](room *r) -> bool { return r->squad_id == -1; });
@@ -734,6 +741,11 @@ static int32_t zone_tiles(df::building_civzonest *z)
 
 df::building_civzonest *Plan::main_barracks()
 {
+    // the owner's barracks over the archery range, once it stands
+    if (archery_range.size() >= 11 && archery_range[4] >= 4)
+        if (auto z = virtual_cast<df::building_civzonest>(df::building::find(archery_range[10])))
+            if (z->type == civzone_type::Barracks && z->spec_sub_flag.bits.active)
+                return z;
     df::building_civzonest *best = nullptr;
     size_t best_sq = 0;
     int32_t best_area = 0;

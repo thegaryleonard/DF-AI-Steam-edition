@@ -50,7 +50,7 @@
 	"limits": {
 		"generic01_apiary": [1, 1],
 		"generic01_cage_trap": [20, 100],
-		"generic01_barracks": [4, 8],
+		"generic01_barracks": [1, 1],
 		"generic01_bedroom": [120, 300],
 		"generic01_bedrooms": [20, 50],
 		"generic01_cemetery": [3, 10],
@@ -827,23 +827,6 @@
 		},
 		{
 			"continue": true,
-			"name": "Second Tavern",
-			"action": "dig",
-			"count": {
-				"match": {
-					"status_not": "plan",
-					"type": "location",
-					"location_type": "tavern"
-				},
-				"is": 1
-			},
-			"match": {
-				"type": "location",
-				"location_type": "tavern"
-			}
-		},
-		{
-			"continue": true,
 			"name": "Second Library",
 			"action": "dig",
 			"count": {
@@ -932,22 +915,6 @@
 			"action": "dig",
 			"match": {
 				"type": ["workshop", "furnace"]
-			}
-		},
-		{
-			"name": "Third Tavern",
-			"action": "dig",
-			"count": {
-				"match": {
-					"status_not": "plan",
-					"type": "location",
-					"location_type": "tavern"
-				},
-				"is": 2
-			},
-			"match": {
-				"type": "location",
-				"location_type": "tavern"
 			}
 		},
 		{

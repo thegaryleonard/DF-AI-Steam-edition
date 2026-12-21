@@ -720,6 +720,25 @@ bool plan_priority_t::act(AI & ai, color_ostream & out, std::ostream & reason)
                     continue;
                 }
 
+                // one barracks (owner's rule): the plan's extra barracks rooms
+                // stay undug once one exists; squads share it
+                if ((action == plan_priority_action::dig || action == plan_priority_action::dig_immediate) && r->type == room_type::barracks &&
+                    r->status == room_status::plan && ai.plan.main_barracks())
+                {
+                    continue;
+                }
+
+                // one df-ai tavern (the well's): the plan's second and third
+                // tavern rooms stay undug; the owner's grand tavern (dfai-build
+                // grand_tavern, ordered by Population::update_locations) is the
+                // fort's big one
+                if ((action == plan_priority_action::dig || action == plan_priority_action::dig_immediate) && r->type == room_type::location &&
+                    r->location_type == location_type::tavern && r->status == room_status::plan &&
+                    ai.find_room(room_type::location, [r](room *o) -> bool { return o != r && o->location_type == location_type::tavern && o->status != room_status::plan; }))
+                {
+                    continue;
+                }
+
                 // surface farm plots only inside the curtain wall (user rule);
                 // one outside waits and doesn't hold up the rest of the list
                 if ((action == plan_priority_action::dig || action == plan_priority_action::dig_immediate) && !ai.plan.surface_farm_ok(r))

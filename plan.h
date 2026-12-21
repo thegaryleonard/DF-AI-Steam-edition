@@ -194,6 +194,8 @@ public:
     void update_archery_range(color_ostream & out, bool dry = false, std::ostream *why = nullptr);
     df::building_civzonest *main_range();
     df::building *place_archery_target(df::coord t);
+    df::building *place_furniture_item(df::coord t, df::building_type type, df::items_other_id idx);
+    void furnish_range_barracks(color_ostream & out);
     std::vector<int32_t> indoor_pasture;
     std::string indoor_pasture_mask; // row-major over the box, '1' = pasture tile
     void update_indoor_pasture(color_ostream & out);

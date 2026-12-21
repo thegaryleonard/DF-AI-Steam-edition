@@ -1117,20 +1117,57 @@ void Population::update_locations(color_ostream & out)
         return false;
     });
 
-    // One public tavern: the site's first tavern lets visitors in (bards,
+    // One public tavern: the site's biggest tavern lets visitors in (bards,
     // mercenaries, monster hunters and the odd animal person make the fort
     // livelier, and some ask to stay), every other location stays closed so
     // visitors have one place to go instead of wandering the whole fort.
+    // Biggest = most zone tiles (the owner's grand tavern once it stands;
+    // ties: the oldest, the well's tavern in a young fort).
     if (auto site = df::world_site::find(World::GetCurrentSiteId()))
     {
         df::abstract_building *pub = nullptr;
+        int32_t pub_tiles = -1;
+        int32_t biggest_tavern = 0;
         for (auto loc : site->buildings)
         {
-            if (loc && loc->getType() == abstract_building_type::INN_TAVERN && !loc->flags.is_set(abstract_building_flags::DOES_NOT_EXIST) &&
-                (!pub || loc->id < pub->id))
+            if (!loc || loc->getType() != abstract_building_type::INN_TAVERN || loc->flags.is_set(abstract_building_flags::DOES_NOT_EXIST))
+                continue;
+            int32_t tiles = 0;
+            if (auto c = loc->getContents())
+                for (auto id : c->building_ids)
+                    if (auto z = virtual_cast<df::building_civzonest>(df::building::find(id)))
+                        if (z->type == civzone_type::MeetingHall && z->room.extents)
+                            for (int32_t i = 0; i < z->room.width * z->room.height; i++)
+                                if (z->room.extents[i])
+                                    tiles++;
+            biggest_tavern = std::max(biggest_tavern, tiles);
+            if (tiles > pub_tiles || (tiles == pub_tiles && loc->id < pub->id))
             {
                 pub = loc;
+                pub_tiles = tiles;
             }
+        }
+        // Owner's tavern (Salvesneaked, region18): one big open room (28x16:
+        // a dance floor, no tables), instruments along a wall, a chest of
+        // goblets, booze and meal piles in the corners, and a wing of 14
+        // rented rooms zoned into the tavern. dfai-build digs and furnishes
+        // both; `ensure` orders one only when none stands or is on order.
+        static int32_t grand_last = -1;
+        if (int32_t(citizen.size()) >= 30 && (grand_last == -1 || *cur_year_tick < grand_last || *cur_year_tick - grand_last >= 1200))
+        {
+            grand_last = *cur_year_tick;
+            const char *want = biggest_tavern < 300 ? "dfai-build ensure grand_tavern" : "dfai-build ensure rented_rooms";
+            std::ostringstream reply;
+            color_ostream_wrapper reply_wrapper(reply);
+            Core::getInstance().runCommand(reply_wrapper, want);
+            reply_wrapper.flush();
+            std::string r = reply.str();
+            while (!r.empty() && (r.back() == '\n' || r.back() == '\r'))
+                r.pop_back();
+            static std::string last_reply;
+            if (r != last_reply && r.find("ordered") != std::string::npos)
+                ai.debug(out, "[LOCATIONS] owner's tavern: " + r);
+            last_reply = r;
         }
         for (auto loc : site->buildings)
         {

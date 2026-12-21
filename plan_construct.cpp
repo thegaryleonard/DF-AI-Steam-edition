@@ -748,6 +748,24 @@ df::building *Plan::place_archery_target(df::coord t)
     return bld;
 }
 
+// a piece of furniture from a free built item (weapon rack, armor stand,
+// cabinet...), for rooms that aren't planned rooms (the owner's barracks
+// over the archery range)
+df::building *Plan::place_furniture_item(df::coord t, df::building_type type, df::items_other_id idx)
+{
+    df::item *it = nullptr;
+    if (!find_item(idx, it))
+        return nullptr;
+    df::building *bld = Buildings::allocInstance(t, type);
+    if (!bld)
+        return nullptr;
+    Buildings::setSize(bld, df::coord(1, 1, 1));
+    std::vector<df::item *> item;
+    item.push_back(it);
+    Buildings::constructWithItems(bld, item);
+    return bld;
+}
+
 bool Plan::try_furnish_archerytarget(color_ostream &, room *r, furniture *f, df::coord t, std::ostream & reason)
 {
     df::item *bould = nullptr;

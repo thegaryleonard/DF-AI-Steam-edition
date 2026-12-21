@@ -61,6 +61,27 @@ local K = {
     jail      = {label = 'Jail cell', L = 3, S = 3, furn = function(u, v) if u == 1 and v == 1 then return 'v' end end,
                  zone = 'j', near = {df.civzone_type.Dungeon}, help = 'a cell with a chain'},
 }
+-- Owner's tavern (Salvesneaked, region18, read from his save): ONE big open
+-- room, no tables or chairs (the whole floor dances), instruments along a
+-- wall (dfai-instruments places them in the public tavern), a chest of
+-- goblets, booze and meal piles in two corners. df-ai orders it at 30
+-- citizens and makes it the public tavern (the biggest one).
+K.grand_tavern = {label = 'Grand tavern (public)', L = 28, S = 16, max_built = 1,
+    furn = function(u, v, L, S) if u == L - 1 and v == S // 2 then return 'h' end end,
+    places = function(L, S) return {
+        {L - 7, 0, L - 1, 2, 'f{name="tavern booze"}:=booze'},
+        {L - 7, S - 3, L - 1, S - 1, 'f{name="tavern meals"}:=preparedmeals'}} end,
+    zone = 'm{location=tavern}', near = {df.civzone_type.MeetingHall, df.civzone_type.DiningHall},
+    help = "the owner's tavern: a 28x16 open dance floor, goblet chest, booze and meal corners; becomes the public tavern"}
+-- ...and its rented rooms: the owner's rooms.csv stamp (14 rooms of 6x1 off a
+-- 2-wide hall, each a door, chest, cabinet and bed), one Dormitory zone
+-- joined to the public tavern. u: room 0-5, door 6, hall 7-8, door 9, room
+-- 10-15; rooms on the odd rows, solid rock between them.
+K.rented_rooms = {label = 'Rented rooms (part of the public tavern)', L = 16, S = 14, max_built = 1,
+    dig = function(u, v) return u == 7 or u == 8 or v % 2 == 1 end,
+    furn = function(u, v) if v % 2 == 1 then return ({[0] = 'b', [3] = 'f', [4] = 'h', [6] = 'd', [9] = 'd', [11] = 'h', [12] = 'f', [15] = 'b'})[u] end end,
+    attach = 'public tavern', attach_zone = 'D',
+    help = "14 rented rooms off a 2-wide hall (the owner's rooms.csv), zoned into the public tavern"}
 local WORKSHOPS = {wc = "Carpenter's", wm = "Mason's", wr = "Craftsdwarf's", wf = "Metalsmith's forge", wj = "Jeweler's", wb = "Bowyer's",
     wt = "Mechanic's", wl = 'Still', wz = 'Kitchen', wu = "Butcher's", wn = "Tanner's", we = 'Leather works', wk = "Clothier's",
     wo = 'Loom', wh = 'Fishery', ww = "Farmer's", wy = 'Ashery', wd = "Dyer's", wS = "Soap maker's", wq = 'Quern',
@@ -143,6 +164,7 @@ local function designate(x, y, z, prio, keep_flag)
 end
 -- (a designated tile becomes a Dig job and its flag clears: only re-mark
 -- tiles with neither, or every check piles up another job)
+local to_dig_fwd
 local function keep_digging(w)
     local x1, y1, x2, y2 = table.unpack(w.box)
     local jobs = {}
@@ -164,7 +186,7 @@ local function keep_digging(w)
     end
     want(w.door[1], w.door[2])
     for _, c in ipairs(w.tunnel or {}) do want(c[1], c[2]) end
-    for x = x1, x2 do for y = y1, y2 do want(x, y) end end
+    for x = x1, x2 do for y = y1, y2 do if to_dig_fwd(w, x, y) then want(x, y) end end end
 end
 local DIRS = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}}
 -- a room of L x S behind a door at corridor tile f + d
@@ -191,6 +213,20 @@ local function uv(w, x, y)
     if dy ~= 0 then return x - x1, dy > 0 and (y - y1) or (y2 - y) end
     return y - y1, dx > 0 and (x - x1) or (x2 - x)
 end
+local function xy(w, u, v)
+    local x1, y1, x2, y2 = table.unpack(w.box)
+    local dx, dy = w.d[1], w.d[2]
+    if dy ~= 0 then return x1 + u, dy > 0 and (y1 + v) or (y2 - v) end
+    return dx > 0 and (x1 + v) or (x2 - v), y1 + u
+end
+-- a room tile that is dug (rooms with inner walls say which: kind.dig)
+local function to_dig(w, x, y)
+    local kind = K[w.kind or ''] or w.kind_def
+    if not kind or not kind.dig then return true end
+    local u, v = uv(w, x, y)
+    return kind.dig(u, v, w.L, w.S)
+end
+to_dig_fwd = to_dig
 local function is_soil(x, y, z)
     local a = attrs(x, y, z)
     return a and a.material == df.tiletype_material.SOIL
@@ -461,7 +497,10 @@ local function write_bp(kind, w)
     end
     local tun = {}
     for _, c in ipairs(w.tunnel or {}) do tun[c[1] * 10000 + c[2]] = true end
-    local inroom = function(x, y) return (x >= x1 and x <= x2 and y >= y1 and y <= y2) or tun[x * 10000 + y] end
+    local inroom = function(x, y)
+        if x >= x1 and x <= x2 and y >= y1 and y <= y2 then return not kind.dig or kind.dig(uv(w, x, y)) end
+        return tun[x * 10000 + y]
+    end
     local body = '#dig label(dig) start(1;1)\n' .. grid(function(x, y) if (x == w.door[1] and y == w.door[2]) or inroom(x, y) then return 'd' end end)
         .. '\n#build label(build) start(1;1)\n' .. grid(function(x, y)
             if x == w.door[1] and y == w.door[2] then return 'd' end
@@ -475,6 +514,14 @@ local function write_bp(kind, w)
     if kind.pile then
         body = body .. '\n#place label(place) start(1;1)\n' .. grid(function(x, y)
             if x == x1 and y == y1 then return ('%s(%dx%d)'):format(kind.pile, x2 - x1 + 1, y2 - y1 + 1) end end)
+    elseif kind.places then
+        local at = {}
+        for _, p in ipairs(kind.places(w.L, w.S)) do
+            local ax, ay = xy(w, p[1], p[2])
+            local bx, by = xy(w, p[3], p[4])
+            at[math.min(ax, bx) * 10000 + math.min(ay, by)] = ('%s(%dx%d)'):format(p[5], math.abs(bx - ax) + 1, math.abs(by - ay) + 1)
+        end
+        body = body .. '\n#place label(place) start(1;1)\n' .. grid(function(x, y) return at[x * 10000 + y] end)
     end
     local dir = dfhack.getDFPath() .. '/dfhack-config/blueprints/dfai-gen'
     dfhack.filesystem.mkdir_recursive(dir)
@@ -567,8 +614,10 @@ local function dug(w)
     local x1, y1, x2, y2 = table.unpack(w.box)
     local n, of = 0, 0
     for x = x1, x2 do for y = y1, y2 do
-        of = of + 1
-        if is_floor(x, y, w.z) or is_hole(x, y, w.z) then n = n + 1 end
+        if to_dig(w, x, y) then
+            of = of + 1
+            if is_floor(x, y, w.z) or is_hole(x, y, w.z) then n = n + 1 end
+        end
     end end
     return n, of
 end
@@ -675,7 +724,7 @@ local function step(s)
         if n == of and tunnel_open and is_floor(w.door[1], w.door[2], w.z) then
             w.phase = 'build'
             qf(kind, w, 'build')
-            if kind.pile then qf(kind, w, 'place') end
+            if kind.pile or kind.places then qf(kind, w, 'place') end
         else
             keep_digging(w)
         end
@@ -690,7 +739,7 @@ local function step(s)
     elseif w.phase == 'zone' then
         if kind.zone or kind.zone_each then qf(kind, w, 'zone') end
         if kind.attach then
-            if not w.zoned then qf({zone = 'm'}, w, 'zone') w.zoned = true return end   -- a plain meeting zone first
+            if not w.zoned then qf({zone = kind.attach_zone or 'm'}, w, 'zone') w.zoned = true return end   -- a plain meeting zone first
             if not attach_to_tavern(w) then s.last = 'could not join the new hall to the public tavern' end
         end
         table.insert(s.built, {kind = w.kind, box = w.box, z = w.z, d = w.d, door = w.door})

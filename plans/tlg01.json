@@ -74,10 +74,7 @@
 			10,
 			40
 		],
-		"tlg01_barracks": [
-			2,
-			6
-		],
+		"tlg01_barracks": [1, 1],
 		"tlg01_bedroom": [
 			60,
 			160
@@ -1108,23 +1105,6 @@
 		},
 		{
 			"continue": true,
-			"name": "Second Tavern",
-			"action": "dig",
-			"count": {
-				"match": {
-					"status_not": "plan",
-					"type": "location",
-					"location_type": "tavern"
-				},
-				"is": 1
-			},
-			"match": {
-				"type": "location",
-				"location_type": "tavern"
-			}
-		},
-		{
-			"continue": true,
 			"name": "Second Library",
 			"action": "dig",
 			"count": {
@@ -1229,22 +1209,6 @@
 					"workshop",
 					"furnace"
 				]
-			}
-		},
-		{
-			"name": "Third Tavern",
-			"action": "dig",
-			"count": {
-				"match": {
-					"status_not": "plan",
-					"type": "location",
-					"location_type": "tavern"
-				},
-				"is": 2
-			},
-			"match": {
-				"type": "location",
-				"location_type": "tavern"
 			}
 		},
 		{

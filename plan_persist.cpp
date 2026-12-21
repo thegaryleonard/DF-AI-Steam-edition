@@ -844,9 +844,11 @@ void Plan::load(std::istream & in)
     }
 
     archery_range.clear();
-    if (all.isMember("archery_range") && all["archery_range"].isArray() && all["archery_range"].size() == 10)
+    if (all.isMember("archery_range") && all["archery_range"].isArray() && all["archery_range"].size() >= 10)
         for (auto & v : all["archery_range"])
             archery_range.push_back(v.asInt());
+    if (archery_range.size() == 10)
+        archery_range.push_back(-1); // [10]: the barracks zone over the range
 
     indoor_pasture.clear();
     indoor_pasture_mask.clear();
