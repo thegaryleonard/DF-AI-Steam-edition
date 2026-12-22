@@ -7,6 +7,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
+  Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
+  well improvement design or a water pump stack ... this well business is
+  eating cycles". Design in docs/water-sump.md: (A, recommended) a 3x3, 2-level
+  cistern dug in solid rock at the lake's level, filled by gravity through a
+  1-tile inlet with a lever floodgate that is CLOSED while any great danger,
+  hostile or wild creature is within 15 tiles / 3 z of the inlet (closed by
+  default; same-tick check before opening), wells over it in a new closed
+  shaft, a stair out of the tank; old low wells come down and their column is
+  floored. (B) a ~28-pump stack (~300 power, 8-15 windmills). Sculpturebells
+  survey (r332s.lua, read-only): solid rock x63-67 y12-14 (+x63-65 y15)
+  z121-128 beside lake water at 65,17 / 67-69,16 (z122, 4-5/7); cistern
+  63-65,13-15 z121-122, inlet 65,16, shaft 64,13. Next step (allowed before
+  the answer): `dfai-wellshaft sump find` dry run that prints site, inlet,
+  shaft and gate tiles for any fort (rock-only footprint and wall ring, no
+  feature_local tile, no aquifer). Generic rule: no new well over a cavern
+  lake; build the sump there. Done = the 4 low wells over the open column
+  are gone, wells over the sealed tank serve, and 0 shaft sightings /
+  falls over a game year. Supersedes the remaining well half of 77.
+
 78. **The farm-house roof guns never fire in a raid: siege operators are
   civilians, and df-ai's civilian alert keeps them in the Safety burrow,
   which holds only the indoor fort (run 325, system conflict: dfai-farmhouse

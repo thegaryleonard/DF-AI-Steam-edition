@@ -64,37 +64,33 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   go out ~30 tiles to fight raiders there), or stay outside it?
   Answer:
 
-- **Q30** A miner died this spring by falling down one of the fort's low
-  wells. The fort has no surface water, so its only water is a cavern lake
-  far below, reached by a narrow shaft with four wells stacked in it (built
-  after the thirst deaths in 111-112). Two forgotten beasts live in that
-  lake and are seen up the shaft every few game weeks; when one was, the
-  miner standing at the well dropped down the shaft into the lake and the
-  beast killed him. Nothing can cover a well and keep it working (bars,
-  grates and hatches all stop the bucket). Should df-ai: (a) leave it (one
-  death in about half a year; without these wells the wounded get no water
-  at all), (b) shut the way down to the wells (a locked hatch on the shaft
-  stair) only while a forgotten beast is in the water near the bottom of
-  the shaft, and open it again when it swims off (the wounded go without
-  water during those spells), (c) carve a little space beside each well so
-  a startled dwarf has somewhere to step other than the hole (cheap, but
-  I can't prove it helps until it's seen), or (d) something else?
-  Meanwhile (a): nothing changes.
-  Update (run 327): three more died the same way this year (the chief
-  medical dwarf, a farmer and a recruit), so it's 4 now. Part of it was
-  plainly a mistake of ours and is being fixed without waiting for you:
-  above the four wells the shaft was still an open hole for 31 levels
-  beside the stair (left when the old top well came down), and one recruit
-  was last seen 26 levels up the stair. Those levels are being floored now. What stays
-  your call is the wells themselves. One more lever for you to weigh: of
-  the 27 times a dwarf at the shaft was startled by a beast, 12 were dwarves
-  fetching water for farm irrigation and only 2 were carrying water to the
-  wounded, so (e) "no irrigation from these wells while a beast is in the
-  lake" would cut the traffic by about half and costs only slower farm
-  growth.
+- **Q32** (follows your Q30 answer) Two designs for safe water, written up
+  in full. Recommended (a): a small sealed tank dug in solid rock right
+  beside the lake, filled from it through one gate that df-ai shuts
+  whenever a beast or wild animal is near (closed is the default); new
+  wells stand over the tank in their own closed shaft, so no well looks
+  into the beasts' cavern any more and a dwarf who falls lands in the
+  tank, with a stair out and nothing to kill him. No power needed; about
+  30 tiles of digging, one gate, one lever. This fort has a fitting rock
+  spot 3-4 tiles from the shaft. The one risky step is digging the last
+  tile into the lake, done only with no beast within 30 tiles. Then the
+  four old wells come down. (b) A pump stack: about 28 screw pumps lifting
+  lake water up to the main fort, powered by 8-15 windmills (stops in calm
+  weather); water near the hospital, but a big build whose bottom pump
+  stands in the beasts' cavern, and a beast breaking one pump drops every
+  pump above it. (c) Something else. Meanwhile: I write the tank builder
+  as a dry run only (it plans and prints, digs nothing); it builds when
+  you say which.
   Answer:
 
 ### Answered
+
+- **Q30** (four dwarves fell down the low wells into the beast lake and
+  were killed: leave it / lock the shaft while a beast is near / side space
+  by the wells / no irrigation from those wells?)
+  Answer: definitely need a well improvement design or a water pump stack at some point. this well business is eating cycles and is unsustainable.
+  Run 332: designed both, nothing built yet (docs/water-sump.md). The loop
+  stops patching the old wells. The choice between the two designs is Q32.
 
 - **Q29** (swap the two waiting plugin fixes while cavern beasts and one
   unreachable goblin stay on the map, or wait?) Answer: (none needed)

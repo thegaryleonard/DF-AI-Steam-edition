@@ -316,3 +316,15 @@ facts.
   (2026-12-17), which the game already runs; nothing new in DFHack issues on
   alerts; Reddit archive (PullPush) has nothing on ambush/alert handling
   newer than 2022 (archive lag, not proof). Verified on our fort: n/a.
+
+- **Screw pumps, axles, windmills for a water lift (2026-12-21, run 332).**
+  Wiki Screw pump (v53.17): a pump lifts water ONE level, from z-1 under
+  the tile beside its input to the tile beside its output, never higher than
+  its own level; 10 power; in a stack power passes pump to pump, so one input
+  runs all; "if anything breaks a pump in your stack, every pump above it will
+  be disassembled" (forgotten beasts named); a manual operator stands on the
+  input tile and gives no power to anything else. Wiki Axle: 1 power per
+  tile. Wiki Windmill: 40, 20 or 0 power by wind, centre tile must be
+  outside. https://dwarffortresswiki.org/index.php/Screw_pump ,
+  .../Axle , .../Windmill . Used for docs/water-sump.md (design B sizing).
+  Verified on our fort: no (design only).
