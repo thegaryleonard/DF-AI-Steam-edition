@@ -2,6 +2,61 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- (run 348 tidy: two Waiting entries confirmed long ago moved here unchanged:
+  dye-cloth amber fix SWAPPED run 29, raw-glass hold SWAPPED run 24.)
+
+- **Dye cloth orders asked for amber dye (run 20, C++ built NOT swapped,
+  live order fixed by hand).** Top gamelog cancel at Chantedink: "Dye cloth:
+  Needs 1 unused dyeable color amber cloth" 380 per ~20000 lines, with 16
+  whole undyed cloths and 314 bags of dimple/redroot dye on hand (0 of 28
+  cloths ever dyed). Cause: df-ai's manager_order_template leaves
+  art_specifier_id1/2 at 0; for DyeCloth those are the pre-dye and source
+  color, and color 0 is AMBER (job_item dye_color 0). DF's/tailor's default
+  is -1. Fix (stocks_manager.cpp create_manager_order): ids -1 when the
+  template has no art specifier. Live: order 2415 set to -1/-1 and reset to
+  checking at gamelog line 17384549. Probe: `grep -c "color amber cloth"`
+  after that line ~0 (2 more from the 2 old jobs at 17384572-3), and cloths
+  with a dye (thread improvement dye.mat_type ~= -1) rising from 0. Swap at
+  the next window (after 00:27 2026-12-05). Run 20 live result: order
+  validated+active, new jobs carry dye_color -1, 0 amber cancels after
+  17384573, first cloth dyed (0 -> 1 of 30, order 4 -> 2 left) within ~10
+  min; one "Needs 1 unused dyeable cloth" cancel (no colour) at 17385215.
+  Move to Done once the swapped plugin places a NEW dye order that works.
+  Run 21: the old plugin placed amber order 2737 (45 amber cancels from
+  gamelog 17390866); set to -1/-1 by hand again.
+  Run 24: SWAPPED 09:05 (md5 1944afc1), but 310 amber cancels in ~24000
+  gamelog lines before it, and after it the fixed plugin MERGED new
+  requests into the old amber order 3470 ("merged into order #3470", 3x in
+  185-186): template_equals ignores art ids, so the create fix never shows.
+  Built (NOT swapped; window after ~15:05): count_manager_orders migrates
+  OneTime orders of the same job with art type None and ids 0/0 to -1/-1 +
+  recheck. Live: 3470 fixed by hand (baseline gamelog 17516529). Probe:
+  `grep -c "color amber cloth"` after 17516529 ~0; dyed cloths > 0.
+  Run 25: 0 "color amber cloth" cancels in the ~11500 gamelog lines
+  after 17516529 (310 per ~24000 before); dyed cloths 0 -> 39 of 129 (order
+  4608, 19 left). Outcome CONFIRMED; only the migration code (for old amber
+  orders in other forts) still waits for the swap, then move to Done.
+  Run 29: SWAPPED (md5 59ef08ba); 2 DyeCloth orders, 0 with art ids 0/0.
+  Move to Done (left here one run for the record).
+
+- **Leftover raw glass orders with no sand (run 19, part 1 SWAPPED
+  18:27, part 2 built NOT swapped). Run 20: live reset VERIFIED - last
+  "raw green glass" cancel at gamelog line 17376747, 0 in the ~6800 lines
+  after the baseline 17377597; part 2 still waits for the swap.** Erush's glassmaker mood (cheated
+  176-12-10) left MakeRawGlass order 2054; with no sand in the fort DF
+  posted its job and a dwarf cancelled it "Needs sand-bearing item" 10-40
+  times per 2000 gamelog lines for months (Open 11a). Part 1
+  (population_mood.cpp): raw glass is ordered only when sand exists, and
+  `hold_rawglass_orders` gives any no-sand MakeRawGlass order an item
+  condition (POWDER_MISC + flags1.sand_bearing, at least 1) - logged
+  "[MOOD] held 1 raw glass order(s)" at 177-08-24, but the order stayed
+  ACTIVE and jobs kept coming (31 cancels in ~1900 lines): DF checks
+  conditions only while an order is "checking". Live: reset order 2054 to
+  checking by hand (Lua, what `orders recheck` does) -> validated true,
+  active false, 0 MakeRawGlass jobs over 8 checks (ticks 292198..302189).
+  Part 2 (SWAPPED run 24, 09:05): the hold also resets active/validated. Probe: `grep -c "raw green glass"` in
+  gamelog after line 17377597 stays ~0; at the next mood needing raw glass
+  in a sandless fort, no order placed (cheat only).
 - (run 346 tidy, closed stubs moved from Open: 5 loops on map load (camera-lock fine, cavern-ore opt-in), 7 old df-ai features (every module has a verdict, run 288), 16 stair mark (in Waiting) + pit text (fine since run 230))
 
 5. **Loops started on map load but not running:** dfai-cavern-ore and

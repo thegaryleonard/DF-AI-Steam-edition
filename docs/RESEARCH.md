@@ -352,3 +352,29 @@ facts.
   outside. https://dwarffortresswiki.org/index.php/Screw_pump ,
   .../Axle , .../Windmill . Used for docs/water-sump.md (design B sizing).
   Verified on our fort: no (design only).
+
+- 2026-12-22 daily sweep (run 348, laptop offline): no DF release after 53.18
+  (Steam news 2026-12-17: "one last planned patch of the year"), no DFHack
+  release after 53.18-r1 (the game runs it). Open DFHack PRs/issues that
+  touch us (untrusted, unmerged): #6083/#6084 autolabor SIGSEGV in
+  jlfunc_make::get_labor when a dwarf's current make job names a building
+  that no longer exists or has empty job_items (repro: MakeCrafts with a
+  dead BUILDING_HOLDER, autolabor on, crash within 100 ticks; same null read
+  in the construct/destroy mappers). Matters only while DFHack autolabor is
+  ENABLED: the stream config is manage_labors "game" (ai.cpp enables
+  autolabor only for "autolabor"/"labormanager"), so check `enable` on the
+  live game before assuming either way. #6081: json encodes floats with the
+  locale's decimal comma on Windows (site/world data holding a non-integer
+  is lost on the next read); 55 of our scripts use site data - harmless on
+  an en-US locale, check the game PC's locale if site data ever "resets".
+  #6076: site-data saves become a no-op with no site loaded (was a Lua
+  error). #6075: enum fields pushed as integers (getOuterContainerRef().type
+  was `true`; we never call it). #6085: `+command` on DF's command line
+  hangs startup since #5625 (our supervisor loads through the title screen,
+  not `+load-save`). scripts #1663: makeown sets check_cleanup on a
+  converted merchant's caravan (df-ai's petition path calls
+  makeown.make_own). Nothing new on FIX_PLAN 41's load crash under overlay
+  render. https://github.com/DFHack/dfhack/issues/6083 , .../pull/6084 ,
+  .../issues/6081 , .../pull/6076 , .../pull/6075 , .../pull/6085 ,
+  https://github.com/DFHack/scripts/pull/1663 . Verified on our fort: no
+  (laptop offline).
