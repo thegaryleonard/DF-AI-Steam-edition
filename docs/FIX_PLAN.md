@@ -21,6 +21,7 @@ probe that shows it, and what "fixed" looks like.
   then the swap window for item 88 (dll-keep/r346 md5 a3247c12 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (run 346, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
   Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
+  Any "[MILITARY] ... has no weapons" line in df-ai.log: run probes/r349/r349arms.lua, then `uniform-unstick --all` (report only) (item 56).
   Also (run 348 sweep): read the `enable` list; if DFHack autolabor is enabled, DFHack #6083 (autolabor crash on a make job whose workshop is gone) applies to us until a release carries #6084: add it to Open.
 
 ## Open
@@ -298,6 +299,17 @@ probe that shows it, and what "fixed" looks like.
   read-only `uniform-unstick --all` then (no options = report only): it
   lists items claimed by two soldiers and wrong worn items, which would
   show whether DF dropped the weapon assignments itself.
+  Run 349 (offline): probe ready, supervisor/logs/ralph/probes/r349/
+  r349arms.lua (read-only, fort squads + items.other.WEAPON, 3 s budget):
+  per squad the C++ squad_armed verdict; per unarmed member what is in hand
+  (Strapped noted, squad_armed counts only Weapon), every weapon spec
+  (type/subtype/material class/material) and each assigned id with why it
+  fails weapon_usable_by (held by another unit, training, gone) and where it
+  lies; then unassigned stock per subtype (free in the soldiers' walk group,
+  binned/loose, held, forbidden, in job, built in, other group) beside how
+  many unarmed members want it. Offline mock (run_mock.py, lupa via `uv run
+  --with lupa`): armed / held-by-another / no-spec members and binned,
+  forbidden, other-group and training stock all print as designed.
 
 55. **Pig tail / cave wheat seeds down again: free pig tail 0, cave wheat
   21 (run 278; run 277 had 141 / 139 "free" by seedwatch).** Seed items
