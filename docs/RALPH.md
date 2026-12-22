@@ -62,6 +62,13 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   that one is fixed and waits for the next plugin update. What stays your
   call: should the farm house count as "home" for the army (it would then
   go out ~30 tiles to fight raiders there), or stay outside it?
+  Update (run 333): two more ambushes killed 4 civilians in the same place,
+  the animal pen about 22 tiles north of the gate (also past the army's
+  line): a planter in 119, and a farmer, an engineer and a third dwarf in
+  early summer 120. The shelter call came within moments each time; they
+  were caught before reaching the door. The same question covers the pen:
+  should the army's "home" reach out to the fort's own outdoor work places
+  (pen, farm house), or stay as it is?
   Answer:
 
 - **Q32** (follows your Q30 answer) Two designs for safe water, written up

@@ -26,6 +26,18 @@ probe that shows it, and what "fixed" looks like.
   lake; build the sump there. Done = the 4 low wells over the open column
   are gone, wells over the sealed tank serve, and 0 shaft sightings /
   falls over a game year. Supersedes the remaining well half of 77.
+  Run 333: the dry-run finder is in (Lua, deployed md5 99d831f5):
+  `dfai-wellshaft sump [X Y Z]` (default: the water under our shaft)
+  searches 12 tiles round the lake point for a 3x3 cistern whose 5x5x4 box
+  (ring, roof, floor) is natural rock with no cavern/aquifer tile and no
+  planned room, an inlet ring tile with 6+ cavern-lake tiles beside it, and
+  a well + escape-stair column pair sealed in rock up to a fort floor (no
+  planned column), cost = shaft height + distance; bounded at 3 s. Live
+  (0.44 s): cistern 63-65,12-14 z121-122, inlet 63,11,122 (7/7 lake water at
+  63,10), well 64,12 level 161 + stair 64,13, sealed shaft 37 levels
+  (124-160), 13 candidate sites, Echocankers 75 tiles off. Map slice r333s
+  confirms rock all round x62-66 y11-15 z120-123. Builder still waits for
+  Q32.
 
 78. **The farm-house roof guns never fire in a raid: siege operators are
   civilians, and df-ai's civilian alert keeps them in the Safety burrow,
@@ -1203,6 +1215,24 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **84. Mood rock-block help put "sandy clay" (soil) block jobs in the
+  mason's 229 times (run 333 found it; fixed by the mood watchdog's commit
+  b8f1adc 20:42, C++ `mood_block_stone` skips soil boulders; NOT built into
+  a kept dll by this run, NOT swapped: 6 h rule to ~00:31).** Sculpturebells
+  120-02-14..04-08, Kikrost "Dunesmirror" (Fishery Worker, needs rock
+  blocks): item 80's direct-job path picked the commonest free non-economic
+  boulder material, which was sandy clay (collected clay, not stone); each
+  job vanished at once (gamelog 231 "Make sandy clay blocks: Needs sandy
+  clay") and was re-placed every pass (229 "[MOOD] ... put a sandy clay
+  blocks job" lines). The mood ran ~8 weeks (thirst 40067 at 04-03); he
+  made his artifact, was drafted Recruit at the 04-23 ambush, stood down
+  04-26 and died of thirst 05-06 (thirst 75001, hunger 78921, sleep 82192 at
+  10,74,162, a stockpile in the fort group): he never drank, ate or slept in
+  the ~4 weeks after the mood. Why not after the stand-down is NOT known
+  (job lost at death). Verify after the next swap: no "Needs <soil>" block
+  cancels at the next rock-block mood. Next post-mood dwarf with thirst
+  > 50000: log job + path.dest every ~200 ticks until he drinks.
+
 - **82. Caravans that arrive together are never traded with (run 331,
   system not doing its job; C++ BUILT md5 ddda09db dll-keep/r331, NOT
   swapped: 6 h rule to ~00:35).** Sculpturebells df-ai.log 115-119: one
@@ -1224,35 +1254,6 @@ probe that shows it, and what "fixed" looks like.
   "did not apply cleanly". Probe: r331v.sh (trade lines per visit from the
   df-ai.log tail). Also seen, not fixed: the broker spent 119-01-13..02-01
   researching in the library before the spring trade (18 days).
-
-- **81. (SWAPPED run 331, 18:31-18:36, laptop md5 f7917ff0, loaded the
-  swap's autosave 2, no crashlog, Planning complete count 10 unchanged;
-  item 80's fix rides along. Waits for the next raid with raiders left
-  out past home.)**
-- **81. The civilian alert was lifted while 2 goblin raiders were still
-  killing dwarves at the farm house (run 329, system not doing its job; C++
-  BUILT md5 f7917ff0 dll-keep/r329, which includes item 80's fix, NOT
-  swapped: 6 h rule to ~18:31).** Sculpturebells 118-03-21:0770 an ambush
-  of 4 raised the alert (3+ raiders = great danger). Once fewer than 3 were
-  left, Population's danger test was false: the 2 goblin spearmen left were
-  at the farm house 28 tiles out, where tag_enemies' stay-home branch only
-  counts them as `invaders_far`, and invaders_far never fed civilian_alert's
-  `danger` argument (the comment said it did). "danger gone: civilian alert
-  lifted" at 03-23:0370, then Atis (03-23:0850) and Zulban (03-24:0421)
-  died to them at 73,63,169 / 75,65,168; Mestthos had died at 03-23:0120.
-  All 3 were squad members off duty in their trades (Potter, Gelder, Bone
-  Carver) whom battle stations turned into Recruits on the spot outside
-  (gamelog "has become a Recruit" right after "An ambush!"), so the
-  civilian alert would not have covered them; the lift let every civilian
-  back out to the same yard. Murder-ball orders at 03-24:0190 were
-  cancelled "out past the fort" at 0590 (owner's stay-home rule, unchanged).
-  Fix (population_military.cpp): the population scan counts every
-  reachable, revealed marauder or active invader (`raiders_left`), and an
-  alert that is up stays up while any is left (raise 3+, keep 1+), logging
-  "[MILITARY] civilian alert kept: N raider(s) still about" once. Verify
-  after the swap at the next raid: no "danger gone" line while a seen,
-  reachable raider is on the map, and the kept line appears when the
-  count drops under 3. The soldiers-caught-outside part went to Q31.
 
 - **80. A mood's rock-block help freed a FUEL stone and placed jobs on
   unreachable stone (run 328, system not doing its job; C++ BUILT md5
@@ -4222,6 +4223,46 @@ probe that shows it, and what "fixed" looks like.
   so this may only show in the next fort).
 
 ## Done
+
+- **81. CONFIRMED run 333.** The 120-04-23 ambush (7 goblins): alert
+  raised 04-23:0285, "[MILITARY] civilian alert kept: 1 raider(s) still
+  about" at 04-23:1035 once under 3 were left, the last free raider (Tode
+  Lizardlie) killed 04-24:0825, alert lifted 04-26:0185 (two captured
+  goblins stay caged); no "danger gone" line while a raider was free. Was:
+  lifted at 118-03-23 with 2 spearmen still killing. Thob Luretowns died
+  04-26:0445 of wounds from 04-23 (killer dead since 04-24), not a late
+  lift. The 3 dead (Kosoth Farmer, Geshud Engineer, Thob) lay at
+  43-51,39-40,168, in the pen ~22 tiles north of the gate, outside the
+  army's home ring: same spot as Kogan (119-08); added to Q31.
+- **81. (SWAPPED run 331, 18:31-18:36, laptop md5 f7917ff0, loaded the
+  swap's autosave 2, no crashlog, Planning complete count 10 unchanged;
+  item 80's fix rides along. Waits for the next raid with raiders left
+  out past home.)**
+  (original entry) The civilian alert was lifted while 2 goblin raiders were still
+  killing dwarves at the farm house (run 329, system not doing its job; C++
+  BUILT md5 f7917ff0 dll-keep/r329, which includes item 80's fix, NOT
+  swapped: 6 h rule to ~18:31).** Sculpturebells 118-03-21:0770 an ambush
+  of 4 raised the alert (3+ raiders = great danger). Once fewer than 3 were
+  left, Population's danger test was false: the 2 goblin spearmen left were
+  at the farm house 28 tiles out, where tag_enemies' stay-home branch only
+  counts them as `invaders_far`, and invaders_far never fed civilian_alert's
+  `danger` argument (the comment said it did). "danger gone: civilian alert
+  lifted" at 03-23:0370, then Atis (03-23:0850) and Zulban (03-24:0421)
+  died to them at 73,63,169 / 75,65,168; Mestthos had died at 03-23:0120.
+  All 3 were squad members off duty in their trades (Potter, Gelder, Bone
+  Carver) whom battle stations turned into Recruits on the spot outside
+  (gamelog "has become a Recruit" right after "An ambush!"), so the
+  civilian alert would not have covered them; the lift let every civilian
+  back out to the same yard. Murder-ball orders at 03-24:0190 were
+  cancelled "out past the fort" at 0590 (owner's stay-home rule, unchanged).
+  Fix (population_military.cpp): the population scan counts every
+  reachable, revealed marauder or active invader (`raiders_left`), and an
+  alert that is up stays up while any is left (raise 3+, keep 1+), logging
+  "[MILITARY] civilian alert kept: N raider(s) still about" once. Verify
+  after the swap at the next raid: no "danger gone" line while a seen,
+  reachable raider is on the map, and the kept line appears when the
+  count drops under 3. The soldiers-caught-outside part went to Q31.
+
 
 - **74. Siege order/cancel churn at the army's 20-tile keep line; soldiers
   chased to the map edge (run 322, system conflict; C++ BUILT md5 084bf2bc

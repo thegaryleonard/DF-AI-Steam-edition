@@ -1,5 +1,7 @@
 # Unreleased
 
+- Water: `dfai-wellshaft sump` prints where a sealed water tank beside a beast-held cavern lake would go (tank, gated inlet, well and escape stair); a dry run, nothing is dug.
+
 - Water: a written design for safe water in forts whose only water is a cavern lake with beasts in it (a sealed tank beside the lake with a gated inlet, or a pump stack); nothing changes in game yet (docs/water-sump.md).
 
 - Trade: when two or three caravans stand at the depot together, df-ai now trades with each of them in turn (each deal only touches that caravan's own goods) instead of leaving them all to the player.

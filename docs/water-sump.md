@@ -101,6 +101,8 @@ a brook-fed reserve) keeps today's direct wells.
 
 ## Status
 
-Design only. Nothing built or dug. Builder to be written as a dry run first
-(`dfai-wellshaft sump find`: site, inlet, shaft, gate tiles), then built on
-the owner's go (RALPH Q32).
+Design only. Nothing built or dug. The dry-run finder exists (run 333):
+`dfai-wellshaft sump [X Y Z]` prints cistern, inlet/floodgate, well and
+escape-stair tiles and the nearest beast; at Sculpturebells it picks cistern
+63-65,12-14 z121-122, inlet 63,11,122, well 64,12 level 161 (37 sealed
+levels). The builder waits for the owner's go (RALPH Q32).

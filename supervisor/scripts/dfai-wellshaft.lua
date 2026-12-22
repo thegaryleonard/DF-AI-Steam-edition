@@ -17,7 +17,7 @@
 -- tile of the shaft and stair has solid rock all round, so it opens into
 -- nothing but the air over the lake. Shallow lakes (open space 1-4 levels
 -- under the floor) are dfai-fort-health's job: it builds the well directly.
---   dfai-wellshaft start | status | find (dry run) | now
+--   dfai-wellshaft start | status | find (dry run) | now | sump [X Y Z] (dry run)
 -- A well of ours that overflows (water on its own tile and round it) is
 -- taken down and its hole floored once the water allows (owner, RALPH Q9).
 --@module = true
@@ -902,6 +902,137 @@ function status()
     return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
 end
 
+-- Sealed sump beside a cavern lake (docs/water-sump.md, design A; owner
+-- RALPH Q30/Q32). DRY RUN ONLY: plans and prints, digs nothing. A 3x3,
+-- two-level cistern in natural rock at the lake's level (no cavern tile,
+-- no aquifer in it or its wall ring), one inlet tile between it and the
+-- lake water (the floodgate's place), and a well column + escape stair over
+-- the cistern, sealed in rock up to a fort floor.
+SUMP_R = 12         -- how far from the lake point the cistern may sit
+local function lake_water(x, y, z)
+    return water(x, y, z) and in_cavern(x, y, z)
+end
+local function solid(x, y, z)
+    return rock(x, y, z) and not in_cavern(x, y, z)
+end
+-- the cistern box x0..x0+2, y0..y0+2 at zl-1..zl, its ring, roof and floor
+local function sump_box_ok(x0, y0, zl)
+    for z = zl - 2, zl + 1 do
+        for x = x0 - 1, x0 + 3 do
+            for y = y0 - 1, y0 + 3 do
+                if not solid(x, y, z) then return false end
+            end
+        end
+    end
+    return true
+end
+-- an inlet: a ring tile at zl beside the cistern whose outer side is lake
+-- water; both ring tiles beside it stay rock (checked by sump_box_ok)
+local function sump_inlet(x0, y0, zl)
+    local best
+    for i = 0, 2 do
+        for _, c in ipairs({{x0 + i, y0 - 1, 0, -1}, {x0 + i, y0 + 3, 0, 1}, {x0 - 1, y0 + i, -1, 0}, {x0 + 3, y0 + i, 1, 0}}) do
+            local ox, oy = c[1] + c[3], c[2] + c[4]
+            if lake_water(ox, oy, zl) then
+                -- the lake side must be real lake, not a 1-tile puddle
+                local n = 0
+                for dx = -2, 2 do for dy = -2, 2 do
+                    if lake_water(ox + dx, oy + dy, zl) then n = n + 1 end
+                end end
+                if n >= 6 and (not best or n > best.n) then best = {x = c[1], y = c[2], z = zl, lx = ox, ly = oy, n = n} end
+            end
+        end
+    end
+    return best
+end
+-- the well column and escape stair: two side-by-side cistern tiles whose
+-- columns run through sealed rock from the roof up to a fort floor
+local function sump_shaft(x0, y0, zl)
+    local bx = box()
+    local best
+    for cx = x0, x0 + 2 do
+        for cy = y0, y0 + 2 do
+            for _, d in ipairs(D4) do
+                local sx, sy = cx + d[1], cy + d[2]
+                if sx >= x0 and sx <= x0 + 2 and sy >= y0 and sy <= y0 + 2 then
+                    for top = zl + 2, math.min(zl + MAX_DEPTH, df.global.world.map.z_count - 1) do
+                        if fort_floor(cx, cy, top) and fort_floor(sx, sy, top) then
+                            if (not bx or (well_floor_ok(bx, cx, cy, top) and well_floor_ok(bx, sx, sy, top)))
+                                and sealed(cx, cy, sx, sy, zl + 2, top - 1)
+                                and not PLAN.planned_column(cx, cy, zl + 2, top - 1) and not PLAN.planned_column(sx, sy, zl + 2, top - 1)
+                                and (not best or top < best.top) then
+                                best = {x = cx, y = cy, sx = sx, sy = sy, top = top}
+                            end
+                            break
+                        end
+                        if not solid(cx, cy, top) or not solid(sx, sy, top) then break end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+local function nearest_beast(x, y, z)
+    local bd, bn
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and dfhack.units.isGreatDanger(u) and not dfhack.units.isCitizen(u) then
+            local d = math.max(math.abs(u.pos.x - x), math.abs(u.pos.y - y)) + 3 * math.abs(u.pos.z - z)
+            if not bd or d < bd then bd, bn = d, dfhack.units.getReadableName(u) end
+        end
+    end
+    return bd, bn
+end
+-- lx, ly, lz: a lake water tile (default: the water under our shaft)
+function find_sump(lx, ly, lz)
+    if not lx then
+        local p = load().done
+        if not p or not p.wz then return nil, 'no lake point: our shaft has no water level (give X Y Z)' end
+        lx, ly, lz = p.x, p.y, p.wz
+    end
+    if not lake_water(lx, ly, lz) then
+        return nil, ('%d,%d,%d is not cavern lake water (4/7+): wells there need no sump'):format(lx, ly, lz)
+    end
+    local mx, my = dfhack.maps.getTileSize()
+    local t0, sites, best = os.clock(), 0, nil
+    for x0 = math.max(2, lx - SUMP_R), math.min(mx - 5, lx + SUMP_R) do
+        for y0 = math.max(2, ly - SUMP_R), math.min(my - 5, ly + SUMP_R) do
+            if sump_box_ok(x0, y0, lz) and not PLAN.planned_room_at(x0 - 1, y0 - 1, x0 + 3, y0 + 3, lz)
+                and not PLAN.planned_room_at(x0 - 1, y0 - 1, x0 + 3, y0 + 3, lz - 1) then
+                local inlet = sump_inlet(x0, y0, lz)
+                if inlet then
+                    sites = sites + 1
+                    local sh = sump_shaft(x0, y0, lz)
+                    -- cost: shaft height (or a big penalty without one), then distance
+                    local cost = (sh and (sh.top - lz) or 1000) + math.abs(x0 + 1 - lx) + math.abs(y0 + 1 - ly)
+                    if not best or cost < best.cost then
+                        best = {x0 = x0, y0 = y0, z = lz, inlet = inlet, shaft = sh, cost = cost}
+                    end
+                end
+            end
+        end
+        if os.clock() - t0 > 3 then break end   -- bounded: never stall the game
+    end
+    if not best then return nil, ('no 3x3 rock pocket with a lake inlet within %d tiles of %d,%d,%d'):format(SUMP_R, lx, ly, lz) end
+    best.sites = sites
+    best.secs = os.clock() - t0
+    best.beast_d, best.beast = nearest_beast(best.inlet.x, best.inlet.y, best.inlet.z)
+    return best
+end
+function sump_text(b)
+    local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet + floodgate at %d,%d,%d (lake water beside it at %d,%d, %d lake tiles near)'):format(
+        b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.lx, b.inlet.ly, b.inlet.n)}
+    if b.shaft then
+        t[#t + 1] = ('well at %d,%d level %d, escape stair at %d,%d down into the cistern; sealed shaft %d levels (%d-%d)'):format(
+            b.shaft.x, b.shaft.y, b.shaft.top, b.shaft.sx, b.shaft.sy, b.shaft.top - b.z - 2, b.z + 2, b.shaft.top - 1)
+    else
+        t[#t + 1] = 'no sealed column from the cistern up to a fort floor: the builder would need a tunnel'
+    end
+    t[#t + 1] = ('%d candidate site(s), %.2f s'):format(b.sites, b.secs)
+    if b.beast_d then t[#t + 1] = ('nearest great beast %s, %d tiles from the inlet (breach only past 30)'):format(b.beast, b.beast_d) end
+    return table.concat(t, '; ')
+end
+
 if dfhack_flags.module then return end
 local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
@@ -920,6 +1051,11 @@ elseif cmd == 'check' then
     print(('natural water: %s (%s); well floor ok: %s (%s)'):format(tostring(natural_water(x, y, wz, top - 1)),
         tostring(PLAN.planned_column(x, y, wz, top - 1) or 'nothing planned'), tostring(well_floor_ok(bx, x, y, top)),
         tostring(PLAN.planned_room_at(x, y, x, y, top) or 'nothing planned')))
+elseif cmd == 'sump' then
+    -- dfai-wellshaft sump [X Y Z]: dry run of the sealed-sump finder
+    local a = {...}
+    local b, why = find_sump(tonumber(a[2]), tonumber(a[3]), tonumber(a[4]))
+    print(b and sump_text(b) or ('sump: ' .. tostring(why)))
 elseif cmd == 'find' then
     local w = working_well()
     if w then print(('a well already reaches water: %d,%d level %d'):format(w.x1, w.y1, w.z)) end
