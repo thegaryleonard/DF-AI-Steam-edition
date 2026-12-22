@@ -18,7 +18,7 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
-  then the swap window for item 88 (dll-keep/r336 md5 0b425be6, built, not swapped; 82/85/86 are in and wait for events),
+  then the swap window for item 88 (dll-keep/r343 md5 c5618fc6 = r336 0b425be6 + item 10's vent log-once, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`.
 
 ## Open
@@ -201,49 +201,6 @@ probe that shows it, and what "fixed" looks like.
   cavern filter waits for Q32 with the sump builder).
 
 (65 moved to Waiting to verify, run 312.)
-
-66. (DONE run 324: both generic01_dininghall templates now list furniture
-  23-38 in the hall's layout, a 20-table hall; `tools/bpcheck.py` reports 0
-  errors, generic01 and tlg01 3/3 sims; untested in game, no generic01 fort)
-  (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
-  "generic01_dininghall/north|south + generic: furniture 23: not included
-  in any room layout". generic01 is not installed on the game host (only
-  tlg01), so no fort is hit; fix the template (or its generator) when a
-  run has time, then re-run `tools/bpcheck.py`.
-
-65-old. **Mid-beast stand-downs: "stand down: squads back to staggered
-  training" x5 and "army of N is over its N best fighters: N go back to
-  their trades" x5 between 105-11-25 and 12-03 while forgotten beast Oggez
-  was killing dwarves inside the fort (run 311, likely system conflict).**
-  battle_stations passes best_fighters only when !all_hands, so
-  great_danger must have read false at those passes: the beast probably
-  flips in and out of the great-danger/close test (hidden, or
-  close_to_fort). Probe first: the 10 lines' timestamps vs the beast's
-  position/hidden flag; `ai threats` every ~8 s for a few minutes while a
-  beast is in. Fix with a looser keep test (once a great beast is fought,
-  keep all hands until it is dead or off the map). A second beast (Tob
-  Deepmine the Pulpy) arrived 12-03.
-
-64. (DONE run 321: confirmed after the 06:22 swap, see Done)
-  **The same civilian is recruited into a squad every game day with no
-  dismiss line (run 309, system conflict, writer not found).** Furynet
-  df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
-  times (daily through 102-11..12, no "Creating new squad" or "disbanded"
-  then), Kikrost/Dishmab/Zutthan (Miners) 29-37 each; gamelog "X has become
-  a Recruit." then "X has become a Clothier/Peasant." on the next lines (~900
-  Recruit lines in the last 80000). Not dfai-tantrum-guard (0 benched in
-  its Furynet log), not a disband (none 102-10..12). Next: on the next
-  repeat, watch one such dwarf every 10 ticks (military.squad_id, squad
-  position occupant) to see who clears it; candidates: DF refusing the
-  add (Military::addToSquad on a position DF then drops), dfai-holiday's
-  squad_position code, the tool-crew rule (miners).
-  Also seen at 104-06 (not churn yet, just noted): "[STOCKS] containers
-  allowed on 1 stockpiles" every game day.
-  Run 310: not seen since the run-309 swap: 104-04-13..105-04, every one
-  of ~59 recruit lines names a different dwarf (pop 73 -> 104, 80
-  soldiers). Likely the same create/disband loop (a disbanded squad's
-  members re-drafted into the new one). Kept open one more day as a
-  watch; close if a recruit name repeats 0 times by run ~320.
 
 61. (watch) **Squad-equipment store jobs are back with the owner's shared
   barracks: 62 StoreSquadEquipmentItem jobs, all AMMO, 0 worked (run 304;
@@ -438,17 +395,6 @@ probe that shows it, and what "fixed" looks like.
    owner Q24 (a) stance. Note: hf FORMER_SQUAD entity_id 104 is the fort's
    entity, not a squad (runs 248/251 misread it as "squad 104").
    Left: lead (a), owner's call.
-
-45. (CLOSED run 276: superseded, the game runs DFHack 53.18-r1 since run 269.) **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
-   We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
-   `deleteHandle` no longer frees a texture while the render thread may draw
-   it (PR #6059, merged 2026-12-14), on top of rc1's #6045. Our item 41
-   load crash (DF+0x7D690A under overlay_plug render, on rc1) is a Textures-
-   under-render crash, so r2 may end it (unproven). Also: tailor counts
-   pending orders, caravan tool speed-up. Updating is the OWNER's call
-   (RALPH Q21). If yes: same path as run 142 (new build tree for tag
-   53.17-r2, rebuild df-ai + dfai_missions + dfai_portrait, DFHACK_ZIP
-   swap at a 6 h window with no invaders), then watch item 41.
 
 42. **Six citizens strangled by other citizens in 5 game days, five of them
    lying in HOSPITAL beds (run 178, fort harm, no system cause found yet).**
@@ -739,25 +685,6 @@ probe that shows it, and what "fixed" looks like.
    re-site the pumps there, re-using the windmill power line. Big build:
    survey first, Lua only.
 
-19. **(CLOSED run 36: by design) 176 of 184 citizens are in squads (run 34, Chantedink 192-10).**
-   Run 36: population_military.cpp full_militia: from 100 citizens the
-   owner wants everyone the draft pool allows under arms, minus a crew of
-   ~8% for tool jobs; the "40%" line in SKILL.md is stale (item 99). Live:
-   160 soldiers on the map, 24 civilians (22 adults: nobles, doctors,
-   farmers, poets...). Small side conflict, low: dfai-holiday parks every
-   labor, so the crew count (civilians holding MINE/CUTWOOD/HUNT) reads 0
-   during a holiday and df-ai dismisses 2 soldiers at each holiday start
-   ("army of 159 is over its 157" at 190-04-01, 190-10-01, 191-04-01,
-   191-10-01) and redrafts after. Fix only if it grows.
-   Original note: The
-   military rule says a grown fort keeps 40% under arms (everyone_fights
-   drafts up to and dismisses down to that). Live: 176 living squad
-   members (160 on the map + 16 travelling captains) of 184 citizens.
-   Find who drafts past 40% (everyone_fights target math, battle_stations,
-   dfai-war-office, the Desk's army orders) before touching it; workshops
-   and hauling starve when nearly all are soldiers. Probe: squad members /
-   citizens, and Drafting/Dismiss lines in df-ai.log after Planning
-   complete 3121477.
 18. **Militia captains commute off the map (run 32, DF or ours?).** All 16
    squads have exactly one member off the map: the captain. They come back
    and leave again every few game days ("has returned" 763 and "has
@@ -831,12 +758,6 @@ probe that shows it, and what "fixed" looks like.
    All squads live 45-55 levels above cavern 1, so this alone would not
    have saved Mebzuth; next: time from order to kill per event with the new
    log text, and whether the held squad moved at all (path.dest of members).
-99. (DONE run 82: Overseer console section moved to references/overseer-console.md, SKILL.md 102.3k -> ~77k; the stale "40%" military line now names full_militia) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
-   so no skill_manage patch on it works; lessons go to references/ until
-   someone moves sections (e.g. Overseer console, Event focus) out into
-   reference files. Low, but it blocks fixing stale lines (the "40%"
-   military rule, see silent-failures.md).
-
 00. **System conflicts (standing top item, owner's priority).** Our
    systems pull the same levers: the Desk flow chart (Systems audit -> Flow
    chart, data in `supervisor/audit_catalog.json` `graph`, "touches" edges)
@@ -984,7 +905,6 @@ probe that shows it, and what "fixed" looks like.
    Wetpage falls if possible; if it falls first, make sure the plugin and
    scripts on the game PC are current before the new embark finishes (the
    new fort uses whatever is installed).
-0b. (moved to Waiting to verify: dig stall, run 4)
 0c. **Thirst death with "Give water: No water source".** Olon Nônubiden
    (Planter) died of THIRST at 164 tick 227277, at 58,50,168; the last 3000
    reports hold 15 "Give water: No water source" cancels. Ties to items 2/3
@@ -1032,7 +952,6 @@ probe that shows it, and what "fixed" looks like.
    Run 14: camera-lock status fine ("unlocked; yearly: autumn trees ...
    (done this year)"); cavern-ore reports "off" (opt-in). Close next run
    if the Desk audit no longer flags them.
-6. (merged into item 00, system conflicts)
 7. **Old df-ai features DFHack now covers.** Owner suspects per-soldier
    weapon hand-outs and manual role-giving aren't needed in v53. Compare each
    original module with the DFHack built-ins (`dfhack-run ls`): autolabor,
@@ -1072,6 +991,10 @@ probe that shows it, and what "fixed" looks like.
    of those lines, free METAL bars. Fixed: the vent gets covered another
    way (grate/bars of any buildable material, or the smelter chain asked
    for one bar), or the wait is reported once.
+   Run 343 (offline): wait logged once per workshop (C++ vent_workshops,
+   "... (waiting for one)"), built in dll-keep/r343 md5 c5618fc6 (= r336 +
+   this), NOT swapped; verify after the swap: one line per vent wait.
+
 11. **Manager orders cancel daily for missing input (run 14, Chantedink
    172).** Last 5000 gamelog lines (172 summer..winter): "Forge bronze
    battle axe/spear: Needs 3 bronze bars" 168, "Dye cloth: amber cloth"
@@ -1262,16 +1185,6 @@ probe that shows it, and what "fixed" looks like.
    Run 230: pit status text is fine now ("pit: running: 2 in the pen
    alive, 31166 items crushed ...", no empty name); nothing left open here
    but the Waiting stair item. Close at the next FIX_PLAN tidy.
-12. (run 18: cause found, see Waiting "Safety burrow never grew")
-   **Civilian alert vs hauling (run 14).** During the 172-06-02..04
-   civilian alert (Safety burrow), civilians cancelled "Store item in bin:
-   Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
-   cutter 710, a child 652, woodcutter 582, surgeon 389) plus "Forbidden
-   area" store/harvest/build cancels. Stopped when the alert lifted. Low
-   harm (log spam, wasted ticks); idea: during the alert, suspend
-   StoreItemInBin/StoreItemInStockpile jobs whose destination lies outside
-   the Safety burrow, release on lift.
-
 ## Waiting to verify
 
 - **Run 337 (01:56): the game laptop is OFF the network since ~01:33**

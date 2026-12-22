@@ -4,6 +4,102 @@ Newest first. Add new Done items at the top of "## Done".
 
 ## Done
 
+- **Closed/done stubs moved out of Open (run 343 tidy):** items 66, 64, 45, 19, 99, 0b, 6, 12, verbatim:
+
+  66. (DONE run 324: both generic01_dininghall templates now list furniture
+    23-38 in the hall's layout, a 20-table hall; `tools/bpcheck.py` reports 0
+    errors, generic01 and tlg01 3/3 sims; untested in game, no generic01 fort)
+    (low, noise) **bpcheck reports 2 load errors in generic01 (run 313):**
+    "generic01_dininghall/north|south + generic: furniture 23: not included
+    in any room layout". generic01 is not installed on the game host (only
+    tlg01), so no fort is hit; fix the template (or its generator) when a
+    run has time, then re-run `tools/bpcheck.py`.
+
+  65-old. **Mid-beast stand-downs: "stand down: squads back to staggered
+    training" x5 and "army of N is over its N best fighters: N go back to
+    their trades" x5 between 105-11-25 and 12-03 while forgotten beast Oggez
+    was killing dwarves inside the fort (run 311, likely system conflict).**
+    battle_stations passes best_fighters only when !all_hands, so
+    great_danger must have read false at those passes: the beast probably
+    flips in and out of the great-danger/close test (hidden, or
+    close_to_fort). Probe first: the 10 lines' timestamps vs the beast's
+    position/hidden flag; `ai threats` every ~8 s for a few minutes while a
+    beast is in. Fix with a looser keep test (once a great beast is fought,
+    keep all hands until it is dead or off the map). A second beast (Tob
+    Deepmine the Pulpy) arrived 12-03.
+
+  64. (DONE run 321: confirmed after the 06:22 swap, see Done)
+    **The same civilian is recruited into a squad every game day with no
+    dismiss line (run 309, system conflict, writer not found).** Furynet
+    df-ai.log: "Recruiting new squad member: Ustuth Lolormubun, Clothier" 58
+    times (daily through 102-11..12, no "Creating new squad" or "disbanded"
+    then), Kikrost/Dishmab/Zutthan (Miners) 29-37 each; gamelog "X has become
+    a Recruit." then "X has become a Clothier/Peasant." on the next lines (~900
+    Recruit lines in the last 80000). Not dfai-tantrum-guard (0 benched in
+    its Furynet log), not a disband (none 102-10..12). Next: on the next
+    repeat, watch one such dwarf every 10 ticks (military.squad_id, squad
+    position occupant) to see who clears it; candidates: DF refusing the
+    add (Military::addToSquad on a position DF then drops), dfai-holiday's
+    squad_position code, the tool-crew rule (miners).
+    Also seen at 104-06 (not churn yet, just noted): "[STOCKS] containers
+    allowed on 1 stockpiles" every game day.
+    Run 310: not seen since the run-309 swap: 104-04-13..105-04, every one
+    of ~59 recruit lines names a different dwarf (pop 73 -> 104, 80
+    soldiers). Likely the same create/disband loop (a disbanded squad's
+    members re-drafted into the new one). Kept open one more day as a
+    watch; close if a recruit name repeats 0 times by run ~320.
+
+  45. (CLOSED run 276: superseded, the game runs DFHack 53.18-r1 since run 269.) **DFHack 53.17-r2 (final) is out (2026-12-14; run 193 daily sweep).**
+     We run 53.17-r2rc1. r2 adds (release notes) a second Textures fix:
+     `deleteHandle` no longer frees a texture while the render thread may draw
+     it (PR #6059, merged 2026-12-14), on top of rc1's #6045. Our item 41
+     load crash (DF+0x7D690A under overlay_plug render, on rc1) is a Textures-
+     under-render crash, so r2 may end it (unproven). Also: tailor counts
+     pending orders, caravan tool speed-up. Updating is the OWNER's call
+     (RALPH Q21). If yes: same path as run 142 (new build tree for tag
+     53.17-r2, rebuild df-ai + dfai_missions + dfai_portrait, DFHACK_ZIP
+     swap at a 6 h window with no invaders), then watch item 41.
+
+  19. **(CLOSED run 36: by design) 176 of 184 citizens are in squads (run 34, Chantedink 192-10).**
+     Run 36: population_military.cpp full_militia: from 100 citizens the
+     owner wants everyone the draft pool allows under arms, minus a crew of
+     ~8% for tool jobs; the "40%" line in SKILL.md is stale (item 99). Live:
+     160 soldiers on the map, 24 civilians (22 adults: nobles, doctors,
+     farmers, poets...). Small side conflict, low: dfai-holiday parks every
+     labor, so the crew count (civilians holding MINE/CUTWOOD/HUNT) reads 0
+     during a holiday and df-ai dismisses 2 soldiers at each holiday start
+     ("army of 159 is over its 157" at 190-04-01, 190-10-01, 191-04-01,
+     191-10-01) and redrafts after. Fix only if it grows.
+     Original note: The
+     military rule says a grown fort keeps 40% under arms (everyone_fights
+     drafts up to and dismisses down to that). Live: 176 living squad
+     members (160 on the map + 16 travelling captains) of 184 citizens.
+     Find who drafts past 40% (everyone_fights target math, battle_stations,
+     dfai-war-office, the Desk's army orders) before touching it; workshops
+     and hauling starve when nearly all are soldiers. Probe: squad members /
+     citizens, and Drafting/Dismiss lines in df-ai.log after Planning
+     complete 3121477.
+
+  99. (DONE run 82: Overseer console section moved to references/overseer-console.md, SKILL.md 102.3k -> ~77k; the stale "40%" military line now names full_militia) **Skill SKILL.md is over its 100,000-character limit (run 22: 101.8k)**,
+     so no skill_manage patch on it works; lessons go to references/ until
+     someone moves sections (e.g. Overseer console, Event focus) out into
+     reference files. Low, but it blocks fixing stale lines (the "40%"
+     military rule, see silent-failures.md).
+
+  0b. (moved to Waiting to verify: dig stall, run 4)
+
+  6. (merged into item 00, system conflicts)
+
+  12. (run 18: cause found, see Waiting "Safety burrow never grew")
+     **Civilian alert vs hauling (run 14).** During the 172-06-02..04
+     civilian alert (Safety burrow), civilians cancelled "Store item in bin:
+     Drop-off inaccessible" 2535 times (half of 5000 gamelog lines; gem
+     cutter 710, a child 652, woodcutter 582, surgeon 389) plus "Forbidden
+     area" store/harvest/build cancels. Stopped when the alert lifted. Low
+     harm (log spam, wasted ticks); idea: during the alert, suspend
+     StoreItemInBin/StoreItemInStockpile jobs whose destination lies outside
+     the Safety burrow, release on lift.
+
 - **81. CONFIRMED run 333.** The 120-04-23 ambush (7 goblins): alert
   raised 04-23:0285, "[MILITARY] civilian alert kept: 1 raider(s) still
   about" at 04-23:1035 once under 3 were left, the last free raider (Tode

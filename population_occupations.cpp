@@ -1037,6 +1037,9 @@ static void vent_workshops(AI & ai, color_ostream & out)
     if (last != -1 && *cur_year_tick >= last && *cur_year_tick - last < 1200)
         return; // daily
     last = *cur_year_tick;
+    // workshops already told "no free metal bar": the wait is logged once,
+    // not every game day (919 identical daily lines in one wait, run 12)
+    static std::set<int32_t> told_no_bar;
 
     ai.find_room(room_type::workshop, [&ai, &out](room *r) -> bool
     {
@@ -1079,9 +1082,11 @@ static void vent_workshops(AI & ai, color_ostream & out)
         }
         if (!bar)
         {
-            ai.debug(out, "[VENT] no free metal bar for the floor bars over " + AI::describe_room(r));
+            if (told_no_bar.insert(r->bld_id).second)
+                ai.debug(out, "[VENT] no free metal bar for the floor bars over " + AI::describe_room(r) + " (waiting for one)");
             return false;
         }
+        told_no_bar.erase(r->bld_id);
         auto bld = Buildings::allocInstance(c, building_type::BarsFloor);
         if (!bld)
             return false;
