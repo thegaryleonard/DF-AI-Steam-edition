@@ -465,14 +465,19 @@ class Supervisor:
                 self.hold_logged = True
             return
         self.hold_logged = False
+        # a planned restart (swap-plugin.sh installing a new build) is not a
+        # crash: it doesn't count against the hourly limit and pings nobody.
+        # Test it BEFORE the load-crash check: a swap less than 10 min after
+        # the last load stopped DF on purpose, and booking that as "load
+        # crash 1" let two quick swaps skip a good save (FIX_PLAN 62)
+        planned = Path(__file__).parent / "logs" / "planned-restart"
+        is_planned = planned.exists() and now - planned.stat().st_mtime < 900
         if (LOAD_STATE["save"] and now - LOAD_STATE["at"] < CFG.get("load_crash_window_s", 600)
                 and not df_running()):
-            note_load_crash(LOAD_STATE["save"])
+            if not is_planned:
+                note_load_crash(LOAD_STATE["save"])
             LOAD_STATE["save"] = None
-        # a planned restart (swap-plugin.sh installing a new build) is not a
-        # crash: it doesn't count against the hourly limit and pings nobody
-        planned = Path(__file__).parent / "logs" / "planned-restart"
-        if planned.exists() and now - planned.stat().st_mtime < 900:
+        if is_planned:
             planned.unlink()
             log(f"planned restart ({reason}): relaunching")
             if df_running():

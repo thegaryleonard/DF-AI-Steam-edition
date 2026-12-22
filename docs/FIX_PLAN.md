@@ -168,7 +168,15 @@ probe that shows it, and what "fixed" looks like.
   ~3/4 or the job count passes ~150: the lever is squad_eq off in the
   shared barracks (no_squad_eq_storage) while Sleep/Train/Indiv stay.
 
-62. (low) **A plugin swap within 10 minutes of the last load counts as a
+62. (FIXED run 330, waiting to verify: restart() now tests the
+  planned-restart file BEFORE the load-crash check and books no load crash
+  for a planned stop; offline mock test: planned stop 5 min after a load ->
+  0 crashes booked + relaunch, unplanned -> 1 booked. Deployed to the
+  laptop md5 4dc185ba, supervisor restarted 17:22 (one process). The other
+  session's launch_via_steam hunks stay uncommitted, untouched; only this
+  hunk committed. Verify at the next swap that comes < 10 min after a load:
+  no "load crash" line before "planned restart".)
+  (low) **A plugin swap within 10 minutes of the last load counts as a
   load crash (run 304, our supervisor).** 2026-12-20 the owner session
   swapped at 08:26 and again at 08:36; the second stop came 9.5 min after
   the 08:27 load, so restart() ran note_load_crash before its
