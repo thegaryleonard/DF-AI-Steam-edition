@@ -18,7 +18,8 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF, then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch),
-  then the swap window for item 88 (dll-keep/r336 md5 0b425be6, built, not swapped; 82/85/86 are in and wait for events).
+  then the swap window for item 88 (dll-keep/r336 md5 0b425be6, built, not swapped; 82/85/86 are in and wait for events),
+  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`.
 
 ## Open
 
@@ -173,6 +174,24 @@ probe that shows it, and what "fixed" looks like.
   "; irrigating" lines in pond reasons (the rest "waiting its turn"); FARM_PLOT still 5.
   This fort unblocks itself; the tunnel fallback for the NEXT riverless
   fort stays open. Half the planned plots are cloth: see 68.
+  Run 341 (offline, laptop down): tunnel fallback BUILT in
+  dfai-wellshaft.lua (Lua, not deployed): when the plain pass finds no
+  floor over water, scan_async runs find_site_tunnel - a rock run over air
+  over a real (12+ tile, not planned) body of water, well tile T = rock at a
+  level from 20 under the entrance up, reached by a straight rock tunnel of
+  up to 12 tiles from a fort floor (no planned room on it), stair beside T
+  off the tunnel axis (corner-only to the last tunnel tile), sealed() as
+  before; new phase 'tunnel' digs tunnel + T to floor, then the usual dig;
+  keep_open covers the tunnel. `dfai-wellshaft find tunnel` = dry run of the
+  tunnel pass. Offline mock (lupa Lua 5.3, supervisor/logs/ralph/probes/r341):
+  lake 3 tiles off a corridor -> plain pass none, tunnel well 58,50 len 2,
+  stair 58,51; corridor over the lake -> plain pass, no tunnel; 13-tile gap
+  -> none; tunnel phase marks exactly the 3 tiles, then hands to dig. NOT
+  live-tested. Next (laptop back): deploy, `dfai-wellshaft find tunnel` on
+  Sculpturebells (timing + a sane site; its working well keeps the planner
+  idle there), then verify at the next riverless fort. Item 83: a
+  cavern-lake well is the sump's job; this pass keeps the old rules (the
+  cavern filter waits for Q32 with the sump builder).
 
 (65 moved to Waiting to verify, run 312.)
 

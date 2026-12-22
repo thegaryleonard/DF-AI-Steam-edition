@@ -17,7 +17,7 @@
 -- tile of the shaft and stair has solid rock all round, so it opens into
 -- nothing but the air over the lake. Shallow lakes (open space 1-4 levels
 -- under the floor) are dfai-fort-health's job: it builds the well directly.
---   dfai-wellshaft start | status | find (dry run) | now | sump [X Y Z] (dry run)
+--   dfai-wellshaft start | status | find [tunnel] (dry run) | now | sump [X Y Z] (dry run)
 -- A well of ours that overflows (water on its own tile and round it) is
 -- taken down and its hole floored once the water allows (owner, RALPH Q9).
 --@module = true
@@ -264,18 +264,123 @@ function find_site(xa, xb, best)
     return best
 end
 
+-- Fallback when no fort floor stands straight over the water (FIX_PLAN 67:
+-- Sculpturebells' halls lay beside its lake, not over it, and the fort had
+-- no well for three years): the well tile may be solid rock at the end of a
+-- straight tunnel of up to TUNNEL_MAX rock tiles from a fort floor. The
+-- stair goes beside the well tile OFF the tunnel axis, so the tunnel's last
+-- tile touches it only at a corner and walling the stairhead leaves the
+-- well reachable.
+--   fort floor  F t t T      t tunnel (dug first), T well tile (dug, then
+--                     S        channelled like any shaft), S stair
+TUNNEL_MAX = 12
+
+-- the shortest straight rock tunnel from a fort floor to x,y,z (not counting
+-- x,y,z itself): {dx, dy, len} (len 0: the floor is right beside it)
+function tunnel_to(x, y, z, maxlen)
+    local best
+    for _, d in ipairs(D4) do
+        for k = 1, (maxlen or TUNNEL_MAX) + 1 do
+            local tx, ty = x + d[1] * k, y + d[2] * k
+            if fort_floor(tx, ty, z) then
+                if k == 1 or not PLAN.planned_room_at(math.min(x + d[1], x + d[1] * (k - 1)), math.min(y + d[2], y + d[2] * (k - 1)), math.max(x + d[1], x + d[1] * (k - 1)), math.max(y + d[2], y + d[2] * (k - 1)), z) then
+                    if not best or k - 1 < best.len then best = {dx = -d[1], dy = -d[2], len = k - 1} end
+                end
+                break
+            end
+            if not rock(tx, ty, z) then break end
+        end
+    end
+    return best
+end
+
+-- the tunnel's tiles, from the fort floor end to the well tile (inclusive)
+function tunnel_tiles(p)
+    local t = {}
+    if not p.tunnel then return t end
+    for k = p.tunnel.len, 0, -1 do
+        t[#t + 1] = {p.x - p.tunnel.dx * k, p.y - p.tunnel.dy * k}
+    end
+    return t
+end
+
+function find_site_tunnel(xa, xb, best)
+    local bx = box()
+    if not bx then return nil, 'no citizens' end
+    local e = bx.e
+    local mx, my = dfhack.maps.getTileSize()
+    -- the well must count as the fort's (working_well looks from 20 under the
+    -- entrance up; a deep-fort anchor wants it within 3 levels)
+    local zmin, zmax = e.z - (ANCHOR and 3 or 20), e.z + 3
+    for x = xa or bx.x1, xb or bx.x2 do
+        for y = math.max(2, e.y - 50), math.min(my - 3, e.y + 50) do
+            -- a rock run (rt..rb), then open air, then water
+            local rt, rb, airs = nil, nil, 0
+            for z = zmax, math.max(1, e.z - MAX_DEPTH), -1 do
+                if rt and airs == 0 and rock(x, y, z) then
+                    rb = z
+                elseif rt and open_air(x, y, z) then
+                    airs = airs + 1
+                elseif rt and water(x, y, z) and rt > rb then
+                    local wz = z
+                    local n = 0
+                    for dx = -3, 3 do for dy = -3, 3 do
+                        local f = dfhack.maps.getTileFlags(x + dx, y + dy, wz)
+                        if f and f.flow_size >= 3 and not f.liquid_type then n = n + 1 end
+                    end end
+                    if n >= 12 and natural_water(x, y, wz, rb - 1) then
+                        for top = math.min(rt, zmax), math.max(rb + 1, zmin), -1 do
+                            local rocks = top - rb
+                            local tun = not PLAN.planned_column(x, y, rb, top) and tunnel_to(x, y, top)
+                            if tun then
+                                local cost = rocks * 3 + tun.len * 3 + 10 + math.abs(x - e.x) + math.abs(y - e.y) + math.abs(top - e.z) + 2 * hosp_dist(bx, x, y, top)
+                                if not best or cost < best.cost then
+                                    for _, sd in ipairs({{-tun.dy, tun.dx}, {tun.dy, -tun.dx}}) do
+                                        local sx, sy = x + sd[1], y + sd[2]
+                                        if rock(sx, sy, top) and sealed(x, y, sx, sy, rb, top - 1)
+                                            and not PLAN.planned_column(sx, sy, rb, top) then
+                                            best = {x = x, y = y, sx = sx, sy = sy, top = top, zlo = rb, wz = wz, cost = cost,
+                                                tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len}}
+                                            break
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    break
+                elseif rock(x, y, z) then
+                    rt, rb, airs = z, z, 0
+                else
+                    rt, rb, airs = nil, nil, 0
+                end
+            end
+        end
+    end
+    if not best then return nil, ('no spot where a shaft from the fort floor, or from a rock tunnel of up to %d tiles off it, goes through solid rock to water'):format(TUNNEL_MAX) end
+    return best
+end
+
 -- the same search spread over game ticks, 3 columns of the box at a time
 -- (all at once is ~300,000 tiles: the game would stall)
 local function scan_async(done)
     local bx = box()
     if not bx then done(nil, 'no citizens') return end
     local best
+    local finder = find_site
     local function slice(x)
         if x > bx.x2 then
-            if best then done(best) else done(nil, 'no spot where a shaft from the fort floor goes through solid rock to water') end
+            if best then done(best) return end
+            if finder == find_site then
+                -- nothing straight under a fort floor: try tunnels off one
+                finder = find_site_tunnel
+                dfhack.timeout(2, 'ticks', function() slice(bx.x1) end)
+                return
+            end
+            done(nil, ('no spot where a shaft from the fort floor, or from a rock tunnel of up to %d tiles off it, goes through solid rock to water'):format(TUNNEL_MAX))
             return
         end
-        local ok, b = pcall(find_site, x, math.min(bx.x2, x + 2), best)
+        local ok, b = pcall(finder, x, math.min(bx.x2, x + 2), best)
         if ok and b then best = b end
         dfhack.timeout(2, 'ticks', function() slice(x + 3) end)
     end
@@ -395,8 +500,38 @@ local function units_in_stair(p)
     end
 end
 
+-- dig the tunnel and the well tile out to plain floor (then the usual dig)
+local function tunnel_step(s, p)
+    local left, DD = 0, df.tile_dig_designation
+    local todo = {}
+    for _, t in ipairs(tunnel_tiles(p)) do
+        local a = attrs(t[1], t[2], p.top)
+        if a and a.shape == Sh.WALL then
+            left = left + 1
+            todo[t[1] .. ',' .. t[2] .. ',' .. p.top] = true
+            local f = dfhack.maps.getTileFlags(t[1], t[2], p.top)
+            if f and f.dig ~= DD.Default then
+                f.dig = DD.Default
+                f.hidden = false
+                dfhack.maps.getTileBlock(t[1], t[2], p.top).flags.designated = true
+            end
+        end
+    end
+    if left == 0 then p.phase = 'dig' return false end
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and todo[j.pos.x .. ',' .. j.pos.y .. ',' .. j.pos.z] then j.flags.do_now = true end
+        l = l.next
+    end
+    if not p.labor then dfhack.run_command_silent('dfai-toollabor', 'want', 'MINE', '8') p.labor = true end
+    s.last = ('digging the tunnel to the well shaft at %d,%d level %d: %d of %d tiles to go'):format(p.x, p.y, p.top, left, p.tunnel.len + 1)
+    return true
+end
+
 local function step(s)
     local p = s.current
+    if p.phase == 'tunnel' and tunnel_step(s, p) then return end
     if p.phase == 'dig' then
         if shaft_open(p) then
             p.phase = 'seal'
@@ -487,6 +622,7 @@ function keep_open(p)
         t[#t + 1] = ('%d,%d,%d'):format(p.x, p.y, z)
         t[#t + 1] = ('%d,%d,%d'):format(p.sx, p.sy, z)
     end
+    for _, c in ipairs(tunnel_tiles(p)) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], p.top) end
     pcall(ai.set_keep_open, KEY, table.concat(t, ';'))
 end
 
@@ -839,7 +975,7 @@ local function tick()
                     if s2.want_at.tries >= 3 then s2.want_at = nil end
                     save(s2) return
                 end
-                p.phase = 'dig'
+                p.phase = p.tunnel and 'tunnel' or 'dig'
                 s2.current = p
                 s2.want_at = nil
                 s2.last = ('a well shaft for the deep fort is planned at %d,%d level %d, water %d levels down'):format(p.x, p.y, p.top, p.top - p.wz)
@@ -873,7 +1009,7 @@ local function tick()
                 scanning = false
                 local s2 = load()
                 if not p then s2.last = 'no well shaft possible: ' .. tostring(why) save(s2) return end
-                p.phase = 'dig'
+                p.phase = p.tunnel and 'tunnel' or 'dig'
                 s2.current = p
                 s2.last = ('a well shaft is planned at %d,%d level %d, water %d levels down'):format(p.x, p.y, p.top, p.top - p.wz)
                 pcall(function() reqscript('dfai-projects').add('wellshaft', 'A Well Shaft to the Lake', p.x, p.y, p.zlo, p.sx, p.sy, p.top, true) end)
@@ -1059,10 +1195,18 @@ elseif cmd == 'sump' then
 elseif cmd == 'find' then
     local w = working_well()
     if w then print(('a well already reaches water: %d,%d level %d'):format(w.x1, w.y1, w.z)) end
-    local p, why = find_site()
+    local p, why
+    if ({...})[2] ~= 'tunnel' then p, why = find_site() end
+    if not p then
+        if why then print('no site straight under a fort floor: ' .. tostring(why)) end
+        local t0 = os.clock()
+        p, why = find_site_tunnel()
+        print(('tunnel pass: %.2f s'):format(os.clock() - t0))
+    end
     if not p then print('no site: ' .. tostring(why)) return end
-    print(('well at %d,%d level %d, stair at %d,%d; shaft through rock to level %d, water at level %d (%d levels down)'):format(
-        p.x, p.y, p.top, p.sx, p.sy, p.zlo, p.wz, p.top - p.wz))
+    print(('well at %d,%d level %d, stair at %d,%d; shaft through rock to level %d, water at level %d (%d levels down)%s'):format(
+        p.x, p.y, p.top, p.sx, p.sy, p.zlo, p.wz, p.top - p.wz,
+        p.tunnel and (' ; tunnel of %d tile(s) from the fort floor at %d,%d'):format(p.tunnel.len, p.x - p.tunnel.dx * (p.tunnel.len + 1), p.y - p.tunnel.dy * (p.tunnel.len + 1)) or ''))
 else
     print(status())
 end
