@@ -98,6 +98,20 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   the planner now only picks a spot where the lake there stands below full.
   Answer:
 
+- **Q33** When a forgotten beast (or a titan or demon) gets INSIDE the
+  fort, df-ai still follows your beast rule: crossbow squads shoot it,
+  melee squads stay home until it is badly wounded. Last time
+  (Sculpturebells, autumn 113) a beast walked into a lived-in level and
+  killed 5 dwarves in its 20 days there (a wrestler, a scholar, a doctor, a
+  miner and a siege operator) while the melee squads waited; one dwarf with
+  a bone scepter finally killed it, and nobody knows whether the archers
+  ever shot (their quivers were short of bolts then). Should df-ai: (a) keep
+  the rule as it is everywhere, (b) send the melee squads in at once when
+  the beast is inside the fort with civilians near it (still holding them
+  while it is in the caverns or outside), or (c) something else? Meanwhile
+  (a); a check is ready for the next beast to see whether the archers fire.
+  Answer:
+
 ### Answered
 
 - **Q30** (four dwarves fell down the low wells into the beast lake and

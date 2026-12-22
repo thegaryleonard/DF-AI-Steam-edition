@@ -20,6 +20,7 @@ probe that shows it, and what "fixed" looks like.
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
   then the swap window for item 88 (dll-keep/r346 md5 a3247c12 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (run 346, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
+  Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
 
 ## Open
 
@@ -168,6 +169,15 @@ probe that shows it, and what "fixed" looks like.
   civilians (owner's rule was written for beasts kept out). Probe at the
   next one: per crossbow squad quiver bolts, members' path.dest vs the
   beast, gamelog "bolt strikes" lines. Owner's call if the rule changes.
+  Run 347 (offline): probe ready, supervisor/logs/ralph/probes/r347/
+  r347beast.lua (read-only, units.active + fort squads, 3 s budget): per
+  great beast pos, cavern/fort space, the C++ badly-wounded inputs (blood,
+  severed, unconscious/webbed), citizens within 15; per squad routine, ammo
+  specs, ranged/melee members (Weapon or Strapped), quiver bolts, kill-list
+  beasts, nearest member and members whose path.dest is at the beast.
+  Offline mock (run_mock.py, lupa): beast + 2 squads and no-beast cases
+  print as designed. Pair it with a gamelog count of bolt hit lines naming
+  the beast. The rule question is now Q33 in RALPH.md.
 
 67. **A riverless fort can't farm past its first soil plots: every planned
   stone farm plot waits "for irrigation (0/9)" (run 316, system not doing
