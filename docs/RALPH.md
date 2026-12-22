@@ -5,7 +5,7 @@ starts with no memory except these files:
 
 - `docs/RALPH.md` - this protocol (the agent may improve it; say so in the log)
 - `docs/FIX_PLAN.md` - the backlog: ranked open items, items waiting to be
-  verified, done items
+  verified (Done items and past conflicts live in `docs/FIX_PLAN_DONE.md`)
 - `docs/RESEARCH.md` - what the outside world knows: findings with source,
   date and whether it was verified on our game
 - `supervisor/logs/ralph/runs.md` - one short entry per run (gitignored)
@@ -562,8 +562,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
    rule): deaths, thirst, a lost siege or a stalled project tell you which
    of OUR systems to look at. Ask "which systems were acting on this, and
    did they work against each other?" before patching the symptom.
+   **Host offline** (no SSH to the game PC; check moved vs off with the
+   skill's `scripts/lan-ssh-scan.py`): ping the owner ONCE per outage, not
+   per run. Don't stop the run: do work that needs no live game - a
+   code-only Open item whose cause is already proven, building the next
+   swap's dll, the daily sweep, FIX_PLAN tidying, skill lessons. Never write
+   a fix for an unproven cause blind; leave its probe ready instead. A run
+   that only rescans the network counts as no progress.
 2. **Verify.** For every FIX_PLAN item under "Waiting to verify", re-run its
-   probe. Confirmed -> move to Done with the number that moved. Failed ->
+   probe. Confirmed -> move to Done (top of `docs/FIX_PLAN_DONE.md`) with
+   the number that moved. Failed ->
    back to Open with what was learned. Items waiting more than ~24 hours with
    nothing to show -> reopen.
    **Q&A:** read the Q&A section. Any `Answer:` the owner filled in is acted
