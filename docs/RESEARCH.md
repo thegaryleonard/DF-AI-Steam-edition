@@ -311,3 +311,8 @@ facts.
   for the fall (Sculpturebells 115-29640, a miner on the shaft stair beside
   a low well, interrupted by a forgotten beast seen in the lake, hit the
   bottom of the well column 180 ticks later and was killed there).
+
+- 2026-12-21 daily sweep (run 329): no DF or DFHack release after 53.18-r1
+  (2026-12-17), which the game already runs; nothing new in DFHack issues on
+  alerts; Reddit archive (PullPush) has nothing on ambush/alert handling
+  newer than 2022 (archive lag, not proof). Verified on our fort: n/a.

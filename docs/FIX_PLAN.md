@@ -1175,9 +1175,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **81. The civilian alert was lifted while 2 goblin raiders were still
+  killing dwarves at the farm house (run 329, system not doing its job; C++
+  BUILT md5 f7917ff0 dll-keep/r329, which includes item 80's fix, NOT
+  swapped: 6 h rule to ~18:31).** Sculpturebells 118-03-21:0770 an ambush
+  of 4 raised the alert (3+ raiders = great danger). Once fewer than 3 were
+  left, Population's danger test was false: the 2 goblin spearmen left were
+  at the farm house 28 tiles out, where tag_enemies' stay-home branch only
+  counts them as `invaders_far`, and invaders_far never fed civilian_alert's
+  `danger` argument (the comment said it did). "danger gone: civilian alert
+  lifted" at 03-23:0370, then Atis (03-23:0850) and Zulban (03-24:0421)
+  died to them at 73,63,169 / 75,65,168; Mestthos had died at 03-23:0120.
+  All 3 were squad members off duty in their trades (Potter, Gelder, Bone
+  Carver) whom battle stations turned into Recruits on the spot outside
+  (gamelog "has become a Recruit" right after "An ambush!"), so the
+  civilian alert would not have covered them; the lift let every civilian
+  back out to the same yard. Murder-ball orders at 03-24:0190 were
+  cancelled "out past the fort" at 0590 (owner's stay-home rule, unchanged).
+  Fix (population_military.cpp): the population scan counts every
+  reachable, revealed marauder or active invader (`raiders_left`), and an
+  alert that is up stays up while any is left (raise 3+, keep 1+), logging
+  "[MILITARY] civilian alert kept: N raider(s) still about" once. Verify
+  after the swap at the next raid: no "danger gone" line while a seen,
+  reachable raider is on the map, and the kept line appears when the
+  count drops under 3. The soldiers-caught-outside part went to Q31.
+
 - **80. A mood's rock-block help freed a FUEL stone and placed jobs on
   unreachable stone (run 328, system not doing its job; C++ BUILT md5
-  23a17f4e dll-keep/r328, NOT swapped: 6 h rule to ~18:31).** Sculpturebells
+  23a17f4e dll-keep/r328, NOT swapped: 6 h rule to ~18:31; swap dll-keep/r329
+  instead, which carries this fix too).** Sculpturebells
   117-10-09..13, Astesh "Walldriven" (Carpenter, needs rock blocks): the
   mood handler set lignite non-economic (its keep list knew FLUX/COAL/GYPSUM
   classes, but lignite and bituminous coal carry only CAN_GLAZE; the coke

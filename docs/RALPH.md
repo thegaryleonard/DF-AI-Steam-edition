@@ -52,6 +52,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   entrance, and leave the farm house unarmed, or (d) something else?
   Meanwhile (a): nothing changes; the farm-house status now says when the
   guns are unmanned.
+  Update (run 329): the farm house cost 3 dwarves this spring. An ambush of
+  4 goblins came in 118-03-21; 3 soldiers who were off duty working at the
+  farm house (a potter, a gelder and a bone carver in their civilian jobs)
+  were called to arms right where they stood, and 2 goblin spearmen killed
+  all three there over the next 3 days while the army stayed home, as your
+  rule says (the farm house is past the line the army guards). A second
+  mistake of ours let the civilians back outside too early in that raid;
+  that one is fixed and waits for the next plugin update. What stays your
+  call: should the farm house count as "home" for the army (it would then
+  go out ~30 tiles to fight raiders there), or stay outside it?
   Answer:
 
 - **Q30** A miner died this spring by falling down one of the fort's low

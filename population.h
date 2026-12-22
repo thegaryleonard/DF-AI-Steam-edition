@@ -122,7 +122,7 @@ public:
     void schedule_training(color_ostream & out);
     static bool is_doctor(df::unit *u);
     static bool carries_baby(df::unit *u);
-    void civilian_alert(color_ostream & out, bool danger, bool great_danger = false);
+    void civilian_alert(color_ostream & out, bool danger, bool great_danger = false, size_t raiders_left = 0);
     void battle_stations(color_ostream & out, bool danger, size_t cap = 0);
     // uniform pieces lying loose outside: forbidden while danger lasts so no
     // soldier walks out to fetch them, given back at the stand-down

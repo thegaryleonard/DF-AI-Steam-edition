@@ -2073,7 +2073,7 @@ static size_t safety_drink()
     return n;
 }
 
-void Population::civilian_alert(color_ostream & out, bool danger, bool great_danger)
+void Population::civilian_alert(color_ostream & out, bool danger, bool great_danger, size_t raiders_left)
 {
     static int quiet_checks = 0;
     static int break_checks = 0;
@@ -2155,6 +2155,25 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
 
     if (!danger)
     {
+        // Keep an alert that is up while any raider it was raised for is
+        // still about (reachable, revealed), even when fewer than the 3 that
+        // count as an invasion are left and they stand out past home: the
+        // raise test is 3+, the keep test 1+. Sculpturebells 118-03-23 (ralph
+        // run 329): an ambush of 4 raised the alert, 2 were taken out, and
+        // the alert was lifted 8 checks later while the other 2 goblin
+        // spearmen were killing dwarves at the farm house 28 tiles out (the
+        // stay-home rule counts them as far invaders, which never fed the
+        // alert's danger test).
+        static bool keep_logged = false;
+        if (alerts.civ_alert_idx > 0 && raiders_left > 0)
+        {
+            quiet_checks = 0;
+            if (!keep_logged)
+                ai.debug(out, stl_sprintf("[MILITARY] civilian alert kept: %zu raider(s) still about", raiders_left));
+            keep_logged = true;
+            return;
+        }
+        keep_logged = false;
         if (alerts.civ_alert_idx > 0 && ++quiet_checks >= 8)
         {
             alerts.civ_alert_idx = 0;
@@ -3303,6 +3322,9 @@ void Population::update_military(color_ostream & out)
     // revealed marauders is an invasion too; a lone thief is not (the
     // murder ball still hunts it).
     size_t raiders = 0;
+    // every reachable, revealed raider (marauder or active invader): keeps
+    // an alert that is already up (civilian_alert)
+    size_t raiders_left = 0;
     // Reach is tested against the walkable area most citizens are in, the
     // same test tag_enemies uses for kill orders (military_target_reachable).
     // Asking only the lowest-id citizen made the two disagree: at Furynet
@@ -3332,6 +3354,8 @@ void Population::update_military(color_ostream & out)
                 (fg ? Maps::getWalkableGroup(Units::getPosition(u)) == fg : Maps::canWalkBetween(Units::getPosition(anchor), Units::getPosition(u))))
             {
                 under_attack = true;
+                if ((u->flags1.bits.marauder || u->flags1.bits.active_invader) && !u->flags1.bits.hidden_in_ambush)
+                    raiders_left++;
                 if (u->flags1.bits.marauder && !u->flags1.bits.hidden_in_ambush && ++raiders >= 3)
                 {
                     great_danger = true;
@@ -3363,7 +3387,7 @@ void Population::update_military(color_ostream & out)
     // invaders_fought: the murder ball is chasing someone (military.cpp);
     // the squads stay on Ready until it's over (no civilian alert change)
     bool all_hands = great_danger || invaders_far > 0 || invaders_fought > 0;
-    civilian_alert(out, great_danger || close_threat || flier_threat, great_danger || invaders_far > 0);
+    civilian_alert(out, great_danger || close_threat || flier_threat, great_danger || invaders_far > 0, raiders_left);
     battle_stations(out, all_hands || close_threat, full_militia && !all_hands ? best_fighters : 0);
     ranged_squads_to_ranges(ai, out);
     invaders_far = 0;
