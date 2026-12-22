@@ -3,6 +3,7 @@
 #include <functional>
 #include "stocks.h"
 #include "plan.h"
+#include "population.h"
 
 #include "modules/Materials.h"
 
@@ -36,6 +37,7 @@
 #include "df/item_boulderst.h"
 #include "df/workquota_frequency_type.h"
 #include "df/items_other_id.h"
+#include "df/job_item.h"
 
 REQUIRE_GLOBAL(cur_year);
 REQUIRE_GLOBAL(cur_year_tick);
@@ -812,6 +814,98 @@ static bool plain_stone_boulder(df::item *i)
         raw->material.flags.is_set(material_flags::ITEMS_HARD);
 }
 
+// Tanning reagents (TAN_A_HIDE and any modded reaction like it: a reagent
+// with HAS_MATERIAL_REACTION_PRODUCT:TAN_MAT). Cached per raws vector, which
+// changes only when another world is loaded.
+static const std::vector<std::pair<df::reaction_reagent_itemst *, int32_t>> & tan_reagents()
+{
+    static std::vector<std::pair<df::reaction_reagent_itemst *, int32_t>> list;
+    static const void *seen_data = nullptr;
+    static size_t seen_size = 0;
+    auto & rx = world->raws.reactions.reactions;
+    if (seen_data != (rx.empty() ? nullptr : (const void *)&rx[0]) || seen_size != rx.size())
+    {
+        list.clear();
+        seen_data = rx.empty() ? nullptr : (const void *)&rx[0];
+        seen_size = rx.size();
+        for (auto r : rx)
+        {
+            for (auto rr : r->reagents)
+            {
+                auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+                if (ri && ri->has_material_reaction_product == "TAN_MAT")
+                    list.push_back(std::make_pair(ri, r->index));
+            }
+        }
+    }
+    return list;
+}
+
+// A one-time tanning order with no hide to tan: df-ai's strange-mood leather
+// path (population_mood.cpp) orders hides tanned before the slaughtered
+// animal is butchered, and an animal that gives no hide leaves the order
+// active for good. Sculpturebells 117-121: four such orders (#3741, #4075,
+// #4238, #4393), and DF posted a job that cancelled "Tan a hide: Needs
+// unrotten tannable body part" ~1040 times in 44000 gamelog lines.
+static bool hide_order(df::manager_order *mo)
+{
+    if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
+        return false;
+    for (auto r : world->raws.reactions.reactions)
+    {
+        if (r->code != mo->reaction_name)
+            continue;
+        for (auto rr : r->reagents)
+        {
+            auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (ri && ri->has_material_reaction_product == "TAN_MAT")
+                return true;
+        }
+        return false;
+    }
+    return false;
+}
+
+// DF's own reagent test (unrotten, body component, TAN_MAT), so no guess
+// about which corpse pieces are hides
+static bool tannable_hide(df::item *i)
+{
+    if (i->flags.bits.rotten)
+        return false;
+    for (auto & t : tan_reagents())
+    {
+        if (t.first->matchesRoot(i, t.second))
+            return true;
+    }
+    return false;
+}
+
+// One-time orders for leather goods (df-ai's backpacks, quivers, waterskins,
+// bags): DF picks any tanned hide for them.
+static bool leather_order(df::manager_order *mo)
+{
+    return mo->material_category.bits.leather && mo->mat_type == -1;
+}
+
+// Tanned hides a strange mood still waits on. The leather goods orders took
+// every hide tanned during a strange mood: Sculpturebells 121-01, a hide was
+// tanned while Zan "Craftfleshy"'s mood waited on leather, then a backpack,
+// three waterskins and a quiver finished within ~100 gamelog lines, and the
+// mood waited a month until the cow-leather cheat (thirst 42975). The
+// leather hold keeps that many out of the orders' budget.
+static int32_t mood_leather_wanted()
+{
+    std::vector<df::job_item *> open;
+    mood_open_job_items(open);
+    int32_t n = 0;
+    for (auto ji : open)
+    {
+        if (ji->item_type == item_type::SKIN_TANNED)
+            n += std::max(int32_t(1), int32_t(ji->quantity));
+    }
+    return n;
+}
+
 static const std::vector<input_hold> & input_holds()
 {
     static const std::vector<input_hold> holds
@@ -842,6 +936,12 @@ static const std::vector<input_hold> & input_holds()
         // the hold counts them all, with headroom like cloth
         { "plain stone", item_type::BOULDER, -1,
             plain_stone_order, plain_stone_boulder, true },
+        // DF's condition counts every corpse piece (bones, skulls), so the
+        // hold counts them all, with headroom like cloth
+        { "a tannable hide", item_type::CORPSEPIECE, -1,
+            hide_order, tannable_hide, true },
+        { "tanned leather", item_type::SKIN_TANNED, -1,
+            leather_order, [](df::item *) -> bool { return true; }, false },
     };
     return holds;
 }
@@ -922,7 +1022,9 @@ void Stocks::hold_input_orders(color_ostream & out)
         auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
             h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
             h.item_type == item_type::BARREL ? items_other_id::BARREL :
-            h.item_type == item_type::BOULDER ? items_other_id::BOULDER : items_other_id::BAR;
+            h.item_type == item_type::BOULDER ? items_other_id::BOULDER :
+            h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
+            h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED : items_other_id::BAR;
         std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
         // large pots hold food too; the condition still counts barrels only
         if (h.item_type == item_type::BARREL)
@@ -982,6 +1084,13 @@ void Stocks::hold_input_orders(color_ostream & out)
             promised += mo->amount_left;
         }
         budget = std::max(int32_t(0), budget - promised);
+        // leather a strange mood waits on is not for the leather goods orders
+        int32_t for_mood = 0;
+        if (h.item_type == item_type::SKIN_TANNED)
+        {
+            for_mood = mood_leather_wanted();
+            budget = std::max(int32_t(0), budget - for_mood);
+        }
         for (auto mo : world->manager_orders.all)
         {
             if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime)
@@ -1070,7 +1179,9 @@ void Stocks::hold_input_orders(color_ostream & out)
                 mo->status.bits.validated = false;
             }
         }
-        if (held && usable > 0)
+        if (held && for_mood > 0)
+            ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: a strange mood waits on %d (%d in reach)", held, h.what, for_mood, usable));
+        else if (held && usable > 0)
             ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: only %d in reach, kept for the orders ahead (%d on the map)", held, h.what, usable, total));
         else if (held)
             ai.debug(out, stl_sprintf("stocks: held %d order(s) that need %s: none in reach (%d on the map)", held, h.what, total));

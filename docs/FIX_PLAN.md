@@ -1238,6 +1238,37 @@ probe that shows it, and what "fixed" looks like.
   within ~2 game days of the first "Waiting for the broker" line and no
   Research job in those lines; after the swap no "[LOCATIONS] took" line
   repeats for the same dwarf.
+  Run 335 (121-01 caravan, old plugin, hand fix only): research part
+  CONFIRMED (0 Research/Ponder in the 14 broker lines 01-15:0635..01-18:0785,
+  was ~60 in 119-01), trade began 01-19:0585, i.e. 4 game days from the
+  first wait line (119: 15, 120: 7), so the 2-day mark is missed: she
+  spent 01-15..01-17 on one "Drink" job (2 game days, cause not probed) and
+  01-17..01-18 on "Store item in bin". Still waits for the swap (no
+  "[LOCATIONS] took" repeats); the drink trip is a new lead if it repeats.
+
+- **86. Strange-mood leather lost to leather-goods orders, and the mood's
+  tanning orders cancel for good (run 335, system conflict: population_mood
+  leather path vs Stocks supply orders; C++ BUILT, NOT swapped: 6 h rule to
+  ~00:31).** Sculpturebells: every leather mood since 117 ordered "Tan a
+  hide" before any hide existed (#3741 117-10, #4075 119-05, #4238 120-02/06,
+  #4393 121-01); #4393 was still active 2/2 at 121-03 and DF posted a job
+  that cancelled "Tan a hide: Needs unrotten tannable body part" ~1040 times
+  in the last 44000 gamelog lines (0 hides on the map: DF's reagent test
+  `matchesRoot` over 632 corpse pieces). Zan "Craftfleshy" (mood 121-01-05,
+  SKIN_TANNED): a hide WAS tanned (gamelog "Tan a hide (1) has been
+  completed" after the guinea slaughters), then "Make leather backpack",
+  "Make three leather waterskins" and "Make leather quiver" finished within
+  ~100 lines; the mood waited until the cheat at 02-06 (thirst 42975), as
+  Kadol's 120-06 mood did (cheat 07-08). Fix (stocks_forge.cpp
+  input_holds): "a tannable hide" hold for one-time TAN_MAT reaction orders
+  (DF's own `reaction_reagent::matchesRoot`, verified in Lua: brew reagent
+  282 of 401 plants), "tanned leather" hold for one-time leather-goods
+  orders whose budget leaves out what strange moods wait on (log "a strange
+  mood waits on N"). Live: #4393 held by hand at 121-120850 with the same
+  condition (AtLeast 748 corpse pieces, inactive). Verify: Tan cancels in new
+  gamelog bytes ~0 (hand hold now); after the swap the next leather mood
+  gets its hide without the cheat, and no "Make leather" order finishes
+  while it waits.
 
 - **84. Mood rock-block help put "sandy clay" (soil) block jobs in the
   mason's 229 times (run 333 found it; fixed by the mood watchdog's commit

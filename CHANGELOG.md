@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: one-time tanning orders wait while no hide is in reach (a strange mood's "Tan a hide" order cancelled ~1000 times waiting for a hide), and one-time leather-goods orders leave alone the tanned leather a strange mood waits on (backpacks, waterskins and a quiver took the hide tanned for a mood, which then needed the leather cheat).
+
 - Nobles: the broker, bookkeeper and manager no longer also hold a library or tavern post (a scholar broker spent the caravans' stays researching); new appointments prefer dwarves with no such post.
 
 - Water: `dfai-wellshaft sump` prints where a sealed water tank beside a beast-held cavern lake would go (tank, gated inlet, well and escape stair); a dry run, nothing is dug.
