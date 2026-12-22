@@ -526,7 +526,11 @@ public:
                     continue;
                 // most adults serve in a squad (everyone fights): prefer
                 // civilians, but a soldier can carry a message too
-                int32_t fit = position_fit(u, position->code) + (u->military.squad_id == -1 ? 1000000 : 0);
+                // and dwarves with no location post (a scholar broker spent
+                // the caravans' stays researching); update_locations frees
+                // an administrator's post anyway, this just keeps the
+                // scholars at their books
+                int32_t fit = position_fit(u, position->code) + (u->military.squad_id == -1 ? 1000000 : 0) + (u->occupations.empty() ? 500000 : 0);
                 if (fit > best_fit)
                 {
                     best_fit = fit;

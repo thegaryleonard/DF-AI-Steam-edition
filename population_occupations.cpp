@@ -52,6 +52,7 @@
 #include "df/job_skill.h"
 #include "df/entity_position_responsibility.h"
 #include "df/entity_position.h"
+#include "df/entity_position_assignment.h"
 #include "df/abstract_building_hospitalst.h"
 #include "df/plotinfost.h"
 #include "df/religious_practice_type.h"
@@ -1226,6 +1227,45 @@ void Population::update_locations(color_ostream & out)
         }
         if (vacated)
             ai.debug(out, "[LOCATIONS] took " + stl_sprintf("%d", vacated) + " tavern keeper(s) off duty (no tavern keepers: drunk brawls)");
+    }
+
+    // The broker, bookkeeper and manager hold no location post (scholar,
+    // scribe, performer...). AssignOccupationExclusive already skips nobles,
+    // but a dwarf given a post first and appointed later kept both:
+    // Sculpturebells' broker had been made a library scholar half a year
+    // before FillSeats appointed her, and spent the spring caravans' stays
+    // researching in the library (119-01-13..28: 15 game days of "Waiting
+    // for the broker"; 117: "Broker took too long"); the bookkeeper and the
+    // manager were scholars too. The post goes back to the location, which
+    // fills it with someone free. Doctors stay (the chief medical dwarf is
+    // the natural doctor).
+    {
+        int32_t freed = 0;
+        auto fe = plotinfo->main.fortress_entity;
+        for (auto resp : {entity_position_responsibility::TRADE, entity_position_responsibility::ACCOUNTING, entity_position_responsibility::MANAGE_PRODUCTION})
+        {
+            if (!fe)
+                break;
+            for (auto asn : fe->assignments_by_type[resp])
+            {
+                auto hf = asn ? df::historical_figure::find(asn->histfig) : nullptr;
+                auto u = hf ? df::unit::find(hf->unit_id) : nullptr;
+                if (!u || Units::isDead(u))
+                    continue;
+                for (size_t i = u->occupations.size(); i-- > 0; )
+                {
+                    auto occ = u->occupations[i];
+                    if (!occ || occ->type == occupation_type::DOCTOR)
+                        continue;
+                    ai.debug(out, "[LOCATIONS] took " + AI::describe_unit(u) + " off the " + enum_item_key(occ->type) + " post: an administrator's post comes first");
+                    occ->unit_id = -1;
+                    occ->histfig_id = -1;
+                    u->occupations.erase(u->occupations.begin() + i);
+                    freed++;
+                }
+            }
+        }
+        (void)freed;
     }
 
     if (room *tavern = ai.find_room(room_type::location, [](room *r) -> bool { return r->location_type == location_type::tavern && r->dfbuilding(); }))

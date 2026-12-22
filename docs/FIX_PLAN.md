@@ -1215,6 +1215,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **85. The broker was also a library scholar and researched while the
+  caravans waited (run 334, system conflict: AssignOccupationExclusive vs
+  FillSeatsExclusive; C++ BUILT md5 591c8df1 dll-keep/r334 with b8f1adc
+  (item 84), NOT swapped: 6 h rule to ~00:31).** Sculpturebells df-ai.log:
+  Ingish "Martyrlance" made SCHOLAR at the library 116-02-09 (a Peasant),
+  appointed broker 116-09-12 (FillSeats checks noble posts, not location
+  posts; the occupation assigner skips nobles, but only at assignment).
+  Spring visits: 117-02 "Broker took too long" fallback; 119-01-13..28
+  ~60 "Waiting for the broker ... Research / Ponder" lines (15 game days)
+  before the 119-02-01 trade; 120-01-15..22 7 days. The bookkeeper
+  (Windygolds) and manager (Alliedwind) were scholars too. Fix C++:
+  update_locations takes every holder of a TRADE / ACCOUNTING /
+  MANAGE_PRODUCTION position off any location post except DOCTOR ("[LOCATIONS]
+  took X off the SCHOLAR post: an administrator's post comes first");
+  FillSeats prefers candidates with no occupation (+500000). Live (Lua tick,
+  same lever): all 3 taken off SCHOLAR at 120-321729; 2 min later 0
+  occupations each (broker StoreItemInBin, bookkeeper PenLargeAnimal,
+  manager FellTree) and the old plugin refilled the 3 scholar slots with
+  civilians (Bookbrains, Caverncities, Figurelance; 14 of 14 filled).
+  Verify at the next spring caravan (121-01): the broker reaches the depot
+  within ~2 game days of the first "Waiting for the broker" line and no
+  Research job in those lines; after the swap no "[LOCATIONS] took" line
+  repeats for the same dwarf.
+
 - **84. Mood rock-block help put "sandy clay" (soil) block jobs in the
   mason's 229 times (run 333 found it; fixed by the mood watchdog's commit
   b8f1adc 20:42, C++ `mood_block_stone` skips soil boulders; NOT built into

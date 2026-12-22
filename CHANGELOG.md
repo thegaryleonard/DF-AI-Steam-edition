@@ -1,5 +1,7 @@
 # Unreleased
 
+- Nobles: the broker, bookkeeper and manager no longer also hold a library or tavern post (a scholar broker spent the caravans' stays researching); new appointments prefer dwarves with no such post.
+
 - Water: `dfai-wellshaft sump` prints where a sealed water tank beside a beast-held cavern lake would go (tank, gated inlet, well and escape stair); a dry run, nothing is dug.
 
 - Water: a written design for safe water in forts whose only water is a cavern lake with beasts in it (a sealed tank beside the lake with a gated inlet, or a pump stack); nothing changes in game yet (docs/water-sump.md).
