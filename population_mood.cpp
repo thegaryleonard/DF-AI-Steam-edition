@@ -296,6 +296,13 @@ static const int32_t MOOD_RESCUE_THIRST = 40000;
 // created outright (a small cheat the user approved over a dead dwarf)
 static const int32_t MOOD_CHEAT_THIRST = 45000;
 
+// a boulder material a mason can cut into rock blocks: real stone, not soil
+static bool mood_block_stone(int32_t mi)
+{
+    auto raw = df::inorganic_raw::find(mi);
+    return raw && raw->material.flags.is_set(material_flags::IS_STONE) && !raw->flags.is_set(inorganic_flags::SOIL);
+}
+
 // A mood also ends in insanity when unit.job.mood_timeout (counts down
 // while the dwarf has not started working) runs out, whatever the thirst:
 // Rovod "Dangercopper" went melancholy at thirst 35000, before any
@@ -1455,6 +1462,8 @@ void Population::update_moods(color_ostream & out)
                         continue;
                     if (mi < 0 || size_t(mi) >= plotinfo->economic_stone.size())
                         continue;
+                    if (!mood_block_stone(mi))
+                        continue;
                     df::coord ipos = Items::getPosition(i);
                     if (!ipos.isValid() || !Maps::canWalkBetween(u->pos, ipos))
                         continue;
@@ -1614,6 +1623,11 @@ void Population::update_moods(color_ostream & out)
                             continue;
                         if (mi < 0 || size_t(mi) >= plotinfo->economic_stone.size() || plotinfo->economic_stone[mi])
                             continue;
+                        // soil boulders (sandy clay) can't be cut into blocks:
+                        // the job vanished at once and was re-placed every
+                        // pass while Kikrost "Dunesmirror" reached thirst 46000
+                        if (!mood_block_stone(mi))
+                            continue;
                         // only stone the mason can fetch: an unreachable
                         // claystone boulder got this job placed and cancelled
                         // "Needs claystone" 15 times in 3 game days
@@ -1670,7 +1684,7 @@ void Population::update_moods(color_ostream & out)
                 {
                     auto & f = i->flags.bits;
                     if (i->getMaterial() == 0 && !f.forbid && !f.in_job && !f.trader && !f.construction && !f.in_building && !f.removed &&
-                        (ji->mat_index < 0 || i->getMaterialIndex() == ji->mat_index))
+                        (ji->mat_index < 0 || i->getMaterialIndex() == ji->mat_index) && mood_block_stone(i->getMaterialIndex()))
                     {
                         src = i;
                         break;
