@@ -1240,6 +1240,8 @@ probe that shows it, and what "fixed" looks like.
   backwards) and that the supervisor relaunched DF, then carry on with 87.
   Run 338 (03:04): still off (ping and the /24 SSH sweep find only this PC
   and the Debian box). No second ping (one sent at 01:56).
+  Run 339 (04:07): still off (same /24 sweep, no mDNS name). Third blocked
+  run in a row: run 340 reviews the approach per RALPH.md.
 
 - **Swap run 336 (00:39-00:43):** dll-keep/r335 md5 28c2bb5a installed
   (laptop md5 match, loaded the swap's autosave 3, no new crashlog), carrying
