@@ -1223,6 +1223,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Swap run 336 (00:39-00:43):** dll-keep/r335 md5 28c2bb5a installed
+  (laptop md5 match, loaded the swap's autosave 3, no new crashlog), carrying
+  82, 84, 85 and 86. Verify those at their next real event.
 - **85. The broker was also a library scholar and researched while the
   caravans waited (run 334, system conflict: AssignOccupationExclusive vs
   FillSeatsExclusive; C++ BUILT md5 591c8df1 dll-keep/r334 with b8f1adc
@@ -1279,6 +1282,27 @@ probe that shows it, and what "fixed" looks like.
   gets its hide without the cheat, and no "Make leather" order finishes
   while it waits.
 
+- **88. Rock-block mood with ONLY economic stone loose (run 336, system
+  not doing its job; C++ BUILT md5 0b425be6 dll-keep/r336, NOT swapped: 6 h
+  rule to ~06:40).** Right after the r335 swap, Litast "Hotoars" (Planter,
+  StrangeMoodWeaver, needs 2 rock blocks + a boulder) logged "no free
+  non-economic boulder exists" / "fortress has none" every pass: every
+  reachable free boulder was economic (221 gypsum, 83 tetrahedrite, a few of
+  each ore and gypsum-class stone; 0 plain stone in reach, 47 free stone
+  unreachable), and the freer may not free ores, flux, fuel or plaster
+  stone. Live test: a hand ConstructBlocks job in mason's 4379 PINNED to
+  GYPSUM (economic flag left on) was cut within ~4000 ticks and the mood
+  attached the gypsum blocks. Fix: `mood_surplus_econ_stone` (economic stone
+  with 20+ reachable boulders, not a metal ore) is the fallback in both the
+  order path and the direct-job path; the job/order is pinned, the flag is
+  kept. Verify after the swap at the next rock-block mood: "pinning the
+  blocks to economic" line and the blocks attached with no cheat.
+
+- **84. CONFIRMED run 336 (soil part).** After the r335 swap (00:43) the same
+  kind of mood (Litast, rock blocks) logged no "sandy clay blocks job" line
+  (old plugin: 4-7 per pass right up to the swap); the new code found no
+  usable stone and said so (that gap is item 88). The post-mood
+  never-drank question stays open in item 84's text below.
 - **84. Mood rock-block help put "sandy clay" (soil) block jobs in the
   mason's 229 times (run 333 found it; fixed by the mood watchdog's commit
   b8f1adc 20:42, C++ `mood_block_stone` skips soil boulders; NOT built into

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Strange moods: when every reachable stone is economic (ores, gypsum, flux) and none may be freed, the rock-block help pins the mason's blocks to an economic stone with a clear surplus (20+ boulders, not a metal ore) and keeps its economic flag, instead of giving up.
 - Stocks: one-time tanning orders wait while no hide is in reach (a strange mood's "Tan a hide" order cancelled ~1000 times waiting for a hide), and one-time leather-goods orders leave alone the tanned leather a strange mood waits on (backpacks, waterskins and a quiver took the hide tanned for a mood, which then needed the leather cheat).
 
 - Nobles: the broker, bookkeeper and manager no longer also hold a library or tavern post (a scholar broker spent the caravans' stays researching); new appointments prefer dwarves with no such post.

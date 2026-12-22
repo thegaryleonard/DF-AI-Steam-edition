@@ -303,6 +303,31 @@ static bool mood_block_stone(int32_t mi)
     return raw && raw->material.flags.is_set(material_flags::IS_STONE) && !raw->flags.is_set(inorganic_flags::SOIL);
 }
 
+// When every reachable stone is economic and none may be freed (ores, flux,
+// fuel, plaster stone), a mason still works a job PINNED to an economic
+// stone (economic only keeps stone out of jobs that name no material):
+// pick the one with a clear surplus (20+ reachable boulders, not a metal
+// ore) and pin the job/order to it without clearing its economic flag.
+// Litast "Hotoars" (Sculpturebells 121-09) waited on rock blocks beside 221
+// gypsum boulders with no plain stone loose; a hand job pinned to gypsum was
+// cut within ~4000 ticks.
+static int32_t mood_surplus_econ_stone(const std::map<int32_t, int32_t> & econ)
+{
+    int32_t best = -1, best_n = 19;
+    for (auto & kv : econ)
+    {
+        auto raw = df::inorganic_raw::find(kv.first);
+        if (!raw || !raw->metal_ore.mat_index.empty() || raw->material.flags.is_set(material_flags::IS_METAL))
+            continue;
+        if (kv.second > best_n)
+        {
+            best = kv.first;
+            best_n = kv.second;
+        }
+    }
+    return best;
+}
+
 // A mood also ends in insanity when unit.job.mood_timeout (counts down
 // while the dwarf has not started working) runs out, whatever the thirst:
 // Rovod "Dangercopper" went melancholy at thirst 35000, before any
@@ -1529,6 +1554,10 @@ void Population::update_moods(color_ostream & out)
                         plotinfo->economic_stone[best] = 0;
                         ai.debug(out, stl_sprintf("[MOOD] %s needs rock blocks and all reachable stone is economic: freed %s (%d boulders)", who.c_str(), MaterialInfo(0, best).toString().c_str(), best_n));
                     }
+                    else if ((best = mood_surplus_econ_stone(econ)) >= 0)
+                    {
+                        ai.debug(out, stl_sprintf("[MOOD] %s needs rock blocks and no stone may be freed: pinning the blocks to economic %s (%d boulders, flag kept)", who.c_str(), MaterialInfo(0, best).toString().c_str(), econ[best]));
+                    }
                 }
                 bool pending = false;
                 for (auto mo : world->manager_orders.all)
@@ -1611,7 +1640,7 @@ void Population::update_moods(color_ostream & out)
                             ws_d = d;
                         }
                     }
-                    std::map<int32_t, int32_t> stone;
+                    std::map<int32_t, int32_t> stone, econ_stone;
                     for (auto i : world->items.other[items_other_id::BOULDER])
                     {
                         auto & f = i->flags.bits;
@@ -1621,8 +1650,9 @@ void Population::update_moods(color_ostream & out)
                         int32_t mi = i->getMaterialIndex();
                         if (ji->mat_index >= 0 && mi != ji->mat_index)
                             continue;
-                        if (mi < 0 || size_t(mi) >= plotinfo->economic_stone.size() || plotinfo->economic_stone[mi])
+                        if (mi < 0 || size_t(mi) >= plotinfo->economic_stone.size())
                             continue;
+                        bool is_econ = plotinfo->economic_stone[mi] != 0;
                         // soil boulders (sandy clay) can't be cut into blocks:
                         // the job vanished at once and was re-placed every
                         // pass while Kikrost "Dunesmirror" reached thirst 46000
@@ -1635,7 +1665,10 @@ void Population::update_moods(color_ostream & out)
                         df::coord ipos = Items::getPosition(i);
                         if (!ipos.isValid() || !ws || !Maps::canWalkBetween(df::coord(ws->centerx, ws->centery, ws->z), ipos))
                             continue;
-                        stone[mi]++;
+                        if (is_econ)
+                            econ_stone[mi]++;
+                        else
+                            stone[mi]++;
                     }
                     int32_t best = -1, best_n = 0;
                     for (auto & kv : stone)
@@ -1646,6 +1679,8 @@ void Population::update_moods(color_ostream & out)
                             best_n = kv.second;
                         }
                     }
+                    if (best < 0)
+                        best = mood_surplus_econ_stone(econ_stone);
                     if (ws && best >= 0)
                     {
                         auto ref = df::allocate<df::general_ref_building_holderst>();
