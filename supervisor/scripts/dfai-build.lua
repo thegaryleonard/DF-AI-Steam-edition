@@ -801,8 +801,26 @@ elseif cmd == 'ensure' then
         if n > 0 then print(('build: %d empty barrel storeroom(s) now take empty large pots too'):format(n)) end
     end
     if pending(args[2]) then print('build: a ' .. kind.label:lower() .. ' is already on order') return end
+    -- a built room standing under 4/7+ water or magma on half its floor is
+    -- lost and does not count (owner, RALPH Q5: a flooded tavern gets
+    -- replaced elsewhere); one box, at most 28x16 tiles
+    local function flooded(b)
+        if not b.box or not b.z then return false end
+        local x1, y1, x2, y2 = table.unpack(b.box)
+        local wet, all = 0, 0
+        for x = x1, x2 do for y = y1, y2 do
+            local f = dfhack.maps.getTileFlags(x, y, b.z)
+            if f then all = all + 1 if f.flow_size >= 4 then wet = wet + 1 end end
+        end end
+        return all > 0 and wet * 2 >= all
+    end
     local s, built = load(), 0
-    for _, b in ipairs(s.built) do if b.kind == args[2] then built = built + 1 end end
+    for _, b in ipairs(s.built) do
+        if b.kind == args[2] then
+            if flooded(b) then print(('build: the %s at %d,%d,%d is flooded; not counted'):format(kind.label:lower(), b.box[1], b.box[2], b.z))
+            else built = built + 1 end
+        end
+    end
     if kind.max_built and built >= kind.max_built then
         print(('build: %d %s(s) already built, no more'):format(built, kind.label:lower())) return
     end

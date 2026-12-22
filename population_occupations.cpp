@@ -1128,7 +1128,13 @@ void Population::update_locations(color_ostream & out)
     // livelier, and some ask to stay), every other location stays closed so
     // visitors have one place to go instead of wandering the whole fort.
     // Biggest = most zone tiles (the owner's grand tavern once it stands;
-    // ties: the oldest, the well's tavern in a young fort).
+    // ties: the oldest, the well's tavern in a young fort). Only DRY tiles
+    // count (water or magma under 4/7): a flooded tavern is lost (owner, RALPH
+    // Q5: "let df-ai build a new tavern elsewhere"). Chantedink 190's tavern
+    // stood at 7/7 for years and still counted, so nothing replaced it, and a
+    // flooded biggest tavern would stay the public one with nobody able to
+    // walk in. With no dry tavern of 300+ tiles the grand tavern is ordered
+    // (dfai-build's `ensure` does not count a flooded one as built).
     if (auto site = df::world_site::find(World::GetCurrentSiteId()))
     {
         df::abstract_building *pub = nullptr;
@@ -1145,7 +1151,11 @@ void Population::update_locations(color_ostream & out)
                         if (z->type == civzone_type::MeetingHall && z->room.extents)
                             for (int32_t i = 0; i < z->room.width * z->room.height; i++)
                                 if (z->room.extents[i])
-                                    tiles++;
+                                {
+                                    auto td = Maps::getTileDesignation(df::coord(z->room.x + i % z->room.width, z->room.y + i / z->room.width, z->z));
+                                    if (!td || td->bits.flow_size < 4)
+                                        tiles++;
+                                }
             biggest_tavern = std::max(biggest_tavern, tiles);
             if (tiles > pub_tiles || (tiles == pub_tiles && loc->id < pub->id))
             {

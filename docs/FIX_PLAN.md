@@ -18,8 +18,8 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
-  then the swap window for item 88 (dll-keep/r343 md5 c5618fc6 = r336 0b425be6 + item 10's vent log-once, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
-  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
+  then the swap window for item 88 (dll-keep/r346 md5 a3247c12 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
+  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (run 346, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
 
 ## Open
 
@@ -698,6 +698,20 @@ probe that shows it, and what "fixed" looks like.
    the old well DestroyBuilding job is gone and "well removed" was logged
    once (189-08-27), so nothing churns. Kept LOW for a fort whose ONLY
    tavern floods: generic replacement rule still unbuilt.
+   Run 346 (offline, code read: nothing noticed a flooded tavern; the
+   public-tavern pick and the grand-tavern order counted every MeetingHall
+   tile, wet or dry): C++ update_locations now counts only tiles under 4/7
+   water/magma, so a flooded tavern is neither the public one nor "big
+   enough" and `dfai-build ensure grand_tavern` is called; dfai-build's
+   `ensure` no longer counts a built room whose floor is half or more under
+   4/7+ toward max_built (prints "... is flooded; not counted"). Offline
+   mock probes/r346 (lupa): dry / 30% wet -> "already built", 50% / 100%
+   wet -> "flooded; not counted" + "ordered", none built -> "ordered". C++
+   BUILT dll-keep/r346 md5 a3247c12 (= r343 + this), NOT swapped; Lua NOT
+   deployed. Hospitals/temples not covered (no replacement builder for
+   them). Verify after swap+deploy: no "[LOCATIONS] opened" line for a
+   flooded tavern; `dfai-build ensure grand_tavern` on a fort with a dry
+   grand tavern still says "already built".
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
@@ -845,6 +859,10 @@ probe that shows it, and what "fixed" looks like.
    army_outnumbers changes, and invader_keep then cancels a far target.
    Which input flipped is not logged: next, log the charge/mustered/dying
    triple once per flip before latching anything.
+   Run 346: obsolete. military.cpp now sets `charge = false` for good (army
+   stays home), so mustered/dying never feed invader_close; the later
+   flips were fixed by target_kept_home and the fort-dug rule (Waiting,
+   runs 294/295).
    Run 263 on (2): 679 drop lines in the last 40000 df-ai.log lines, ~5 a
    game day, stopped at 273-11-08 ONLY because the draft gate froze
    arm_soldiers (Waiting "Drafting ... frozen"). Weapon 1462701 (steel war
@@ -966,39 +984,6 @@ probe that shows it, and what "fixed" looks like.
 4. **Caged goblins waiting for the pit.** 59 caged; the pit's stair was
    unstuck (0eb98c0) and on its last tile. Probe: `dfai-pit status`, cage
    count. Fixed: captives move into the pit and the count falls.
-5. **Loops started on map load but not running:** dfai-cavern-ore and
-   dfai-camera-lock (Desk audit: "2 to look at"). Probe: Desk Systems audit
-   summary or each script's status. Fixed: running, or removed from
-   onMapLoad if retired.
-   Run 14: camera-lock status fine ("unlocked; yearly: autumn trees ...
-   (done this year)"); cavern-ore reports "off" (opt-in). Close next run
-   if the Desk audit no longer flags them.
-7. **Old df-ai features DFHack now covers.** Owner suspects per-soldier
-   weapon hand-outs and manual role-giving aren't needed in v53. Compare each
-   original module with the DFHack built-ins (`dfhack-run ls`): autolabor,
-   uniform handling, tailor, autoclothing, burial, autoslab, autobutcher,
-   suspendmanager. One module per run: write the verdict here (keep / hand
-   to DFHack / trim) and only change code when the DFHack tool is verified
-   doing the job on the live fort.
-   Run 282 (verdicts so far, read from the code + DFHack 53.17 docs):
-   suspendmanager, autochop, autobutcher, tailor, autoslab = ALREADY HANDED
-   OFF (ai.cpp enables them under df-ai.json `dfhack_handoff`); labors =
-   handed to DF work details (`manage_labors` "game"). Uniform / weapon
-   hand-outs (population_military.cpp: uniform specs, pick/axe
-   confiscation with SelectReplacementWeaponType) = KEEP: DFHack has no
-   automatic equivalent, only the manual gui/choose-weapons and
-   gui/clone-uniform, plus bugfix tools: `uniform-unstick` (report-only
-   without options; `--free` takes items out of bins onto the floor, so
-   not for automation under the Q20 answer), fix/stuck-squad,
-   fix/archery-practice (DF fixed that bug in 53.01: not needed).
-   Run 288 (last two): autotraining = KEEP df-ai's rotation: DFHack's
-   `autotraining` adds and removes squad members by itself, and ai.cpp
-   already runs `disable autotraining` at start (one owner for squads).
-   burial = ALREADY HANDED OFF where it overlaps: DFHack `burial` (1x1
-   tomb zone per unzoned coffin) is run by dfai-catacomb and
-   dfai-ghost-watch; df-ai keeps what DFHack has no tool for (coffin
-   demand in update_deads, tomb flags no_citizens/no_pets, cemetery dig
-   when a member lies unburied). Item closed: every module has a verdict.
 8. **DFHack command during a screen change can crash DF** (race). Probe:
    crashlogs with a dfhack-run in flight. Fixed: our callers check the
    screen is the fort map first.
@@ -1191,21 +1176,6 @@ probe that shows it, and what "fixed" looks like.
     beside thieves/ambushes (the alert). Cause of the alert-free burst not
     found (none of our scripts assigns burrows except df-ai's Safety alert);
     low harm, watch.
-16. **Leftover impossible stair mark + pit status text (run 24).**
-   25 "Carve downward staircase: Inappropriate dig square" cancels after
-   the pit fix (gamelog 17416710..17513722): find the writer of the
-   CarveDownwardStaircase at 17,27,175 (surface grass, designation priority
-   4000). `dfai-pit status` prints "not crushing, the remains of  lie
-   there" with an empty name.
-   Run 38: still "not crushing, the remains of  lie there" (2536 dropped
-   down the chute): the crusher is held by an own-civ hf corpse with an
-   empty name, so it may never crush again. Find that item at the crush
-   tile (hf with no name: a pet? a were?) before touching the rule.
-   Run 99: stair mark part -> Waiting "Stair mark under a hatch" (the
-   writer is checkroom's room::dig on df-ai's surface outpost; C++ built).
-   Run 230: pit status text is fine now ("pit: running: 2 in the pen
-   alive, 31166 items crushed ...", no empty name); nothing left open here
-   but the Waiting stair item. Close at the next FIX_PLAN tidy.
 ## Waiting to verify
 
 - **Run 337 (01:56): the game laptop is OFF the network since ~01:33**

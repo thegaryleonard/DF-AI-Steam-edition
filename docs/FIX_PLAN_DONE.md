@@ -2,6 +2,59 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- (run 346 tidy, closed stubs moved from Open: 5 loops on map load (camera-lock fine, cavern-ore opt-in), 7 old df-ai features (every module has a verdict, run 288), 16 stair mark (in Waiting) + pit text (fine since run 230))
+
+5. **Loops started on map load but not running:** dfai-cavern-ore and
+   dfai-camera-lock (Desk audit: "2 to look at"). Probe: Desk Systems audit
+   summary or each script's status. Fixed: running, or removed from
+   onMapLoad if retired.
+   Run 14: camera-lock status fine ("unlocked; yearly: autumn trees ...
+   (done this year)"); cavern-ore reports "off" (opt-in). Close next run
+   if the Desk audit no longer flags them.
+7. **Old df-ai features DFHack now covers.** Owner suspects per-soldier
+   weapon hand-outs and manual role-giving aren't needed in v53. Compare each
+   original module with the DFHack built-ins (`dfhack-run ls`): autolabor,
+   uniform handling, tailor, autoclothing, burial, autoslab, autobutcher,
+   suspendmanager. One module per run: write the verdict here (keep / hand
+   to DFHack / trim) and only change code when the DFHack tool is verified
+   doing the job on the live fort.
+   Run 282 (verdicts so far, read from the code + DFHack 53.17 docs):
+   suspendmanager, autochop, autobutcher, tailor, autoslab = ALREADY HANDED
+   OFF (ai.cpp enables them under df-ai.json `dfhack_handoff`); labors =
+   handed to DF work details (`manage_labors` "game"). Uniform / weapon
+   hand-outs (population_military.cpp: uniform specs, pick/axe
+   confiscation with SelectReplacementWeaponType) = KEEP: DFHack has no
+   automatic equivalent, only the manual gui/choose-weapons and
+   gui/clone-uniform, plus bugfix tools: `uniform-unstick` (report-only
+   without options; `--free` takes items out of bins onto the floor, so
+   not for automation under the Q20 answer), fix/stuck-squad,
+   fix/archery-practice (DF fixed that bug in 53.01: not needed).
+   Run 288 (last two): autotraining = KEEP df-ai's rotation: DFHack's
+   `autotraining` adds and removes squad members by itself, and ai.cpp
+   already runs `disable autotraining` at start (one owner for squads).
+   burial = ALREADY HANDED OFF where it overlaps: DFHack `burial` (1x1
+   tomb zone per unzoned coffin) is run by dfai-catacomb and
+   dfai-ghost-watch; df-ai keeps what DFHack has no tool for (coffin
+   demand in update_deads, tomb flags no_citizens/no_pets, cemetery dig
+   when a member lies unburied). Item closed: every module has a verdict.
+
+16. **Leftover impossible stair mark + pit status text (run 24).**
+   25 "Carve downward staircase: Inappropriate dig square" cancels after
+   the pit fix (gamelog 17416710..17513722): find the writer of the
+   CarveDownwardStaircase at 17,27,175 (surface grass, designation priority
+   4000). `dfai-pit status` prints "not crushing, the remains of  lie
+   there" with an empty name.
+   Run 38: still "not crushing, the remains of  lie there" (2536 dropped
+   down the chute): the crusher is held by an own-civ hf corpse with an
+   empty name, so it may never crush again. Find that item at the crush
+   tile (hf with no name: a pet? a were?) before touching the rule.
+   Run 99: stair mark part -> Waiting "Stair mark under a hatch" (the
+   writer is checkroom's room::dig on df-ai's surface outpost; C++ built).
+   Run 230: pit status text is fine now ("pit: running: 2 in the pen
+   alive, 31166 items crushed ...", no empty name); nothing left open here
+   but the Waiting stair item. Close at the next FIX_PLAN tidy.
+
+
 ## Done
 
 - **Closed/done stubs moved out of Open (run 343 tidy):** items 66, 64, 45, 19, 99, 0b, 6, 12, verbatim:
