@@ -7,6 +7,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+87. **"Make bone crafts: Needs unrotten bone body part" is the top live
+  cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
+  lines: 2701 (steady, ~110 per 1000 lines), 41 of the 219 lines after
+  121-120850. Next: which order posts them (`manager_orders.all` MakeCrafts
+  with material_category bone: one-time df-ai queue_use(bone) vs a Daily
+  standing order, and its conditions), free bones in the fort group (DF's
+  reagent: `matchesRoot`), then hold it like 86 if it is ours.
+
 83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
   Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
   well improvement design or a water pump stack ... this well business is
@@ -1265,8 +1273,9 @@ probe that shows it, and what "fixed" looks like.
   282 of 401 plants), "tanned leather" hold for one-time leather-goods
   orders whose budget leaves out what strange moods wait on (log "a strange
   mood waits on N"). Live: #4393 held by hand at 121-120850 with the same
-  condition (AtLeast 748 corpse pieces, inactive). Verify: Tan cancels in new
-  gamelog bytes ~0 (hand hold now); after the swap the next leather mood
+  condition (AtLeast 748 corpse pieces, inactive). Hand hold CONFIRMED:
+  0 Tan cancels in the next 219 gamelog lines (~21600 ticks; ~5% of lines
+  before, i.e. ~10 expected) while bone-craft cancels went on (41). Verify: the next leather mood
   gets its hide without the cheat, and no "Make leather" order finishes
   while it waits.
 
