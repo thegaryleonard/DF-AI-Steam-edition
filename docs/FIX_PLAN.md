@@ -14,6 +14,16 @@ probe that shows it, and what "fixed" looks like.
   with material_category bone: one-time df-ai queue_use(bone) vs a Daily
   standing order, and its conditions), free bones in the fort group (DF's
   reagent: `matchesRoot`), then hold it like 86 if it is ours.
+  Run 338 (offline, laptop down): the poster is the OWNER'S Daily
+  "bone crafts" entry in supervisor/standing-orders.json (gate GreaterThan
+  10 [unrotten bone body_part]); df-ai's C++ queues bone only as crossbows or
+  training bolts (stocks_queue.cpp), and C++ hold_input_orders only touches
+  one-time orders, so a fix belongs in dfai-standing-orders.lua beside its
+  plain-stone hold (stone_hold/plan_release): hold while free reachable
+  bones < 10. Hypothesis (unproven): the gate counts bones DF can't use
+  (sealed pit landing, dump-marked, forbidden, outside the walk group).
+  Ready probe (read-only, 3 s budget): scratch r338/r338bone.lua - per-flag
+  bone counts, walk-group histogram, the order's state, posted jobs.
 
 83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
   Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
@@ -1228,6 +1238,8 @@ probe that shows it, and what "fixed" looks like.
   /24, no mDNS). Nothing below was re-checked; owner pinged once. Next run:
   if it is back, check for a crashlog / lost game time (df-ai.log date going
   backwards) and that the supervisor relaunched DF, then carry on with 87.
+  Run 338 (03:04): still off (ping and the /24 SSH sweep find only this PC
+  and the Debian box). No second ping (one sent at 01:56).
 
 - **Swap run 336 (00:39-00:43):** dll-keep/r335 md5 28c2bb5a installed
   (laptop md5 match, loaded the swap's autosave 3, no new crashlog), carrying
