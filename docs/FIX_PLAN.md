@@ -1183,6 +1183,32 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **82. Caravans that arrive together are never traded with (run 331,
+  system not doing its job; C++ BUILT md5 ddda09db dll-keep/r331, NOT
+  swapped: 6 h rule to ~00:35).** Sculpturebells df-ai.log 115-119: one
+  trade a year (spring, çomosalore/Belrokdur alone); every summer (116-07,
+  117-07, 118-07) 2-3 caravans (Zarsolon, Lòr Rafum, Sodel Ngotûn) stood
+  at the depot together and perform_trade logged "More than one caravan is
+  at the depot; leaving the trade to the player" and latched did_trade, so
+  none of them traded (owner process: trade with every caravan). The old
+  comment said items carry no link to their caravan, but trader goods hold
+  an ENTITY_ITEMOWNER ref (set_item_owner_entity, DFHack #6051). Fix:
+  perform_trade takes the first AtDepot caravan not yet traded this visit
+  (Population::traded_caravans, cleared when no trader is on the map), Run
+  counts only trader goods owned by that civ (unowned goods only when one
+  caravan is there), and after a deal with another caravan still pending
+  the broker stays and the depot is topped up ("Another caravan is still to
+  trade with; the broker stays at the depot (N more goods marked)").
+  Verify after the swap at the next multi-caravan visit (summer): one
+  "Traded ..." line per caravan, no "More than one caravan" line, no
+  "did not apply cleanly". Probe: r331v.sh (trade lines per visit from the
+  df-ai.log tail). Also seen, not fixed: the broker spent 119-01-13..02-01
+  researching in the library before the spring trade (18 days).
+
+- **81. (SWAPPED run 331, 18:31-18:36, laptop md5 f7917ff0, loaded the
+  swap's autosave 2, no crashlog, Planning complete count 10 unchanged;
+  item 80's fix rides along. Waits for the next raid with raiders left
+  out past home.)**
 - **81. The civilian alert was lifted while 2 goblin raiders were still
   killing dwarves at the farm house (run 329, system not doing its job; C++
   BUILT md5 f7917ff0 dll-keep/r329, which includes item 80's fix, NOT

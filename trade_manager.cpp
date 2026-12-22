@@ -57,6 +57,7 @@ void Population::update_trading(color_ostream & out)
     if (!any_traders)
     {
         did_trade = false;
+        traded_caravans.clear();
         release_orphan_trade_goods(out, ai);
     }
 
@@ -83,7 +84,15 @@ void Population::update_trading(color_ostream & out)
     {
         if ((*it)->trade_state == df::caravan_state::AtDepot)
         {
-            caravan = *it;
+            // the one perform_trade will barter with next: not yet traded
+            if (!traded_caravans.count((*it)->entity) && (!caravan || traded_caravans.count(caravan->entity)))
+            {
+                caravan = *it;
+            }
+            else if (!caravan)
+            {
+                caravan = *it;
+            }
         }
         else if ((*it)->trade_state == df::caravan_state::Approaching)
         {
@@ -574,6 +583,22 @@ static bool has_item_owner_entity(df::item *item)
     return false;
 }
 
+// The civ a trader good belongs to (its ENTITY_ITEMOWNER ref), or -1.
+static int32_t item_owner_entity(df::item *item)
+{
+    for (auto ref : item->general_refs)
+    {
+        if (ref->getType() == general_ref_type::ENTITY_ITEMOWNER)
+        {
+            if (auto owner = virtual_cast<df::general_ref_entity_itemownerst>(ref))
+            {
+                return owner->entity_id;
+            }
+        }
+    }
+    return -1;
+}
+
 static void set_trader_flag_recursive(df::item *item, bool trader, int32_t entity_id)
 {
     item->flags.bits.trader = trader;
@@ -784,7 +809,23 @@ void PerformTradeExclusive::Run(color_ostream & out)
         return;
     }
 
-    // Item lists, as the trade screen would build them.
+    // Item lists, as the trade screen would build them. With two caravans at
+    // the depot, a trader good belongs to the civ its ENTITY_ITEMOWNER ref
+    // names (set_item_owner_entity); goods with no owner can't be placed then
+    // and are left out.
+    size_t caravans_at_depot = 0;
+    for (auto c : plotinfo->caravans)
+    {
+        if (c->trade_state == df::caravan_state::AtDepot && c->time_remaining > 0)
+        {
+            caravans_at_depot++;
+        }
+    }
+    auto owned_by_caravan = [this, caravans_at_depot](df::item *item) -> bool
+    {
+        int32_t owner = item_owner_entity(item);
+        return owner >= 0 ? owner == caravan->entity : caravans_at_depot <= 1;
+    };
     std::vector<good_t> trader_goods;
     std::vector<good_t> fort_goods;
     for (auto bi : bld->contained_items)
@@ -797,6 +838,10 @@ void PerformTradeExclusive::Run(color_ostream & out)
 
         if (item->flags.bits.trader)
         {
+            if (!owned_by_caravan(item))
+            {
+                continue;
+            }
             std::vector<df::item *> contents;
             Items::getContainedItems(item, &contents);
             if (contents.empty())
@@ -807,7 +852,7 @@ void PerformTradeExclusive::Run(color_ostream & out)
             {
                 for (auto c : contents)
                 {
-                    if (c->flags.bits.trader && usable_depot_item(c))
+                    if (c->flags.bits.trader && usable_depot_item(c) && (item_owner_entity(c) < 0 || item_owner_entity(c) == caravan->entity))
                     {
                         trader_goods.push_back(good_t{ c, item, 0 });
                     }
@@ -1131,37 +1176,45 @@ bool Population::perform_trade(color_ostream & out)
         return false;
     }
 
+    // One caravan at a time, each once per visit: the trader goods of each
+    // carry an ENTITY_ITEMOWNER ref to its civ, so with two or three caravans
+    // at the depot (the summer human/elf/home caravans usually come
+    // together) each barter only touches its own caravan's goods. df-ai used
+    // to leave every multi-caravan visit to the player: Sculpturebells
+    // 116-118 traded once a year, never in summer.
     df::caravan_state *caravan = nullptr;
-    size_t at_depot = 0;
     for (auto c : plotinfo->caravans)
     {
-        if (c->trade_state == df::caravan_state::AtDepot && c->time_remaining > 0)
+        if (c->trade_state == df::caravan_state::AtDepot && c->time_remaining > 0 && !traded_caravans.count(c->entity))
         {
-            at_depot++;
-            if (!caravan)
-            {
-                caravan = c;
-            }
+            caravan = c;
+            break;
         }
     }
+
+    // true = nothing left to trade with until the traders are gone
+    auto finished = [this, &caravan]() -> bool
+    {
+        traded_caravans.insert(caravan->entity);
+        for (auto c : plotinfo->caravans)
+        {
+            if ((c->trade_state == df::caravan_state::AtDepot || c->trade_state == df::caravan_state::Approaching) && c->time_remaining > 0 && !traded_caravans.count(c->entity))
+            {
+                return false;
+            }
+        }
+        return true;
+    };
 
     if (!caravan)
     {
         return false;
     }
 
-    // Items carry no link to the caravan that owns them, so with two caravans
-    // at the depot we cannot tell whose goods are whose.
-    if (at_depot > 1)
-    {
-        ai.debug(out, "[trade] More than one caravan is at the depot; leaving the trade to the player.");
-        return true;
-    }
-
     if (caravan->flags.bits.tribute || caravan->flags.bits.offended || caravan->flags.bits.greatly_offended || caravan->flags.bits.seized)
     {
         ai.debug(out, "[trade] This caravan will not trade; leaving any goods at the depot.");
-        return true;
+        return finished();
     }
 
     // Runs synchronously; there is no trade screen to wait for.
@@ -1175,8 +1228,16 @@ bool Population::perform_trade(color_ostream & out)
     case PerformTradeExclusive::FAILED:
         // Logged once by Run; the goods and the broker stay at the depot for
         // the player until the caravan leaves.
-        return true;
+        return finished();
     case PerformTradeExclusive::DONE:
+        if (!finished())
+        {
+            // the broker stays at the depot for the next caravan; top the
+            // goods on the depot back up for it
+            size_t marked = mark_goods_for_trade(out, ai, bld);
+            ai.debug(out, stl_sprintf("[trade] Another caravan is still to trade with; the broker stays at the depot (%zu more goods marked).", marked));
+            return false;
+        }
         if (set_up_trading(out, false))
         {
             ai.debug(out, "[trade] Dismissed broker from depot: finished trade");

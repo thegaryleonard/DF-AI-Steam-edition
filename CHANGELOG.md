@@ -1,5 +1,7 @@
 # Unreleased
 
+- Trade: when two or three caravans stand at the depot together, df-ai now trades with each of them in turn (each deal only touches that caravan's own goods) instead of leaving them all to the player.
+
 - Supervisor: a planned restart (plugin swap) less than 10 minutes after a load no longer counts as a load crash, so two quick swaps can't make it skip a good save.
 
 - Military: a civilian alert stays up while any seen, reachable raider is still on the map (raised at 3+, kept at 1+), so two leftover goblins out past home no longer end it.

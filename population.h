@@ -75,6 +75,9 @@ private:
     std::set<df::job_type> seen_badwork;
     int32_t last_checked_crime_year, last_checked_crime_tick;
     bool did_trade;
+    // civs whose caravan this visit is already traded with (or refused);
+    // cleared once no trader is on the map
+    std::set<int32_t> traded_caravans;
     int32_t trade_start_x, trade_start_y, trade_start_z;
 
     struct squad_order_change
