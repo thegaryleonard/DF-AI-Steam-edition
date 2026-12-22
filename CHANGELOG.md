@@ -1,5 +1,6 @@
 # Unreleased
 
+- Well shafts: the new tunnel fallback (a well dug at the end of a short rock tunnel when no floor stands over the water) only picks a tunnel whose every tile, well tile and stair head sit in sealed rock or dry fort ground, so it never cuts into a cavern, an aquifer or under water.
 - Workshop vents: a fishery or butcher's vent waiting for a free metal bar is logged once per workshop instead of every game day.
 - Strange moods: when every reachable stone is economic (ores, gypsum, flux) and none may be freed, the rock-block help pins the mason's blocks to an economic stone with a clear surplus (20+ boulders, not a metal ore) and keeps its economic flag, instead of giving up.
 - Stocks: one-time tanning orders wait while no hide is in reach (a strange mood's "Tan a hide" order cancelled ~1000 times waiting for a hide), and one-time leather-goods orders leave alone the tanned leather a strange mood waits on (backpacks, waterskins and a quiver took the hide tanned for a mood, which then needed the leather cheat).

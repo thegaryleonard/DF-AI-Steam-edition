@@ -116,6 +116,30 @@ local function sealed(cx, cy, sx, sy, zlo, zhi)
     return true
 end
 
+-- tunnel-mode tiles (tunnel, well tile and stair head, all on the well's
+-- level) are cut out of rock nobody has checked: every D8 neighbour must be
+-- solid rock off the aquifer or dry fort ground (no cavern, no open space,
+-- no liquid, nothing hidden but rock) and the tile above must be neither
+-- liquid nor open space, or the new floor opens the fort onto a cavern, an
+-- aquifer or a drop (sealed() only covers the levels under the well)
+function dig_safe(tiles, z)
+    local mine = {}
+    for _, t in ipairs(tiles) do mine[t[1] .. ',' .. t[2]] = true end
+    for _, t in ipairs(tiles) do
+        for dx = -1, 1 do for dy = -1, 1 do
+            local x, y = t[1] + dx, t[2] + dy
+            if not mine[x .. ',' .. y] then
+                local a, f = attrs(x, y, z), dfhack.maps.getTileFlags(x, y, z)
+                if not a or not f or f.flow_size > 0 or f.water_table or f.feature_local or f.feature_global
+                    or a.shape == Sh.EMPTY or (f.hidden and a.shape ~= Sh.WALL) then return false end
+            end
+        end end
+        local a, f = attrs(t[1], t[2], z + 1), dfhack.maps.getTileFlags(t[1], t[2], z + 1)
+        if not a or not f or f.flow_size > 0 or a.shape == Sh.EMPTY then return false end
+    end
+    return true
+end
+
 -- a site: T (well, fort floor) over rock over open air over real water
 -- the search box round the entrance
 -- hospitals (df-ai's infirmary rooms, from the zones the game has): the
@@ -337,10 +361,13 @@ function find_site_tunnel(xa, xb, best)
                                 if not best or cost < best.cost then
                                     for _, sd in ipairs({{-tun.dy, tun.dx}, {tun.dy, -tun.dx}}) do
                                         local sx, sy = x + sd[1], y + sd[2]
+                                        local cand = {x = x, y = y, sx = sx, sy = sy, top = top, zlo = rb, wz = wz, cost = cost,
+                                            tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len}}
+                                        local cut = tunnel_tiles(cand)
+                                        cut[#cut + 1] = {sx, sy}
                                         if rock(sx, sy, top) and sealed(x, y, sx, sy, rb, top - 1)
-                                            and not PLAN.planned_column(sx, sy, rb, top) then
-                                            best = {x = x, y = y, sx = sx, sy = sy, top = top, zlo = rb, wz = wz, cost = cost,
-                                                tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len}}
+                                            and not PLAN.planned_column(sx, sy, rb, top) and dig_safe(cut, top) then
+                                            best = cand
                                             break
                                         end
                                     end

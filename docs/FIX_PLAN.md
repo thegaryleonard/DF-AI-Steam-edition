@@ -194,7 +194,17 @@ probe that shows it, and what "fixed" looks like.
   lake 3 tiles off a corridor -> plain pass none, tunnel well 58,50 len 2,
   stair 58,51; corridor over the lake -> plain pass, no tunnel; 13-tile gap
   -> none; tunnel phase marks exactly the 3 tiles, then hands to dig. NOT
-  live-tested. Next (laptop back): deploy, `dfai-wellshaft find tunnel` on
+  live-tested.
+  Run 344 (offline review before deploy): the tunnel tiles, well tile and
+  stair head on the well's level were never checked for what they open
+  onto (sealed() covers only the levels under the well), so a tunnel could
+  have been cut next to a cavern, an aquifer wall or under water. Added
+  dig_safe(): every D8 neighbour of those tiles is rock off the aquifer or
+  dry, revealed, non-cavern fort ground, and the tile above is neither
+  liquid nor open space. Mock (probes/r344/run_mock3.py): baseline site
+  unchanged; cavern / aquifer / water-above / hidden pocket beside the cut
+  -> no site; a fort floor beside it -> still a site (shorter tunnel).
+  Next (laptop back): deploy, `dfai-wellshaft find tunnel` on
   Sculpturebells (timing + a sane site; its working well keeps the planner
   idle there), then verify at the next riverless fort. Item 83: a
   cavern-lake well is the sump's job; this pass keeps the old rules (the
