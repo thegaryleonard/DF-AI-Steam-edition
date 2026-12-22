@@ -1223,6 +1223,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Run 337 (01:56): the game laptop is OFF the network since ~01:33**
+  (army-watch cron's first ssh timeout 01:35; no SSH banner anywhere on the
+  /24, no mDNS). Nothing below was re-checked; owner pinged once. Next run:
+  if it is back, check for a crashlog / lost game time (df-ai.log date going
+  backwards) and that the supervisor relaunched DF, then carry on with 87.
+
 - **Swap run 336 (00:39-00:43):** dll-keep/r335 md5 28c2bb5a installed
   (laptop md5 match, loaded the swap's autosave 3, no new crashlog), carrying
   82, 84, 85 and 86. Verify those at their next real event.
