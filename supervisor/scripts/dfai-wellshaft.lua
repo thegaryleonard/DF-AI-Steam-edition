@@ -1090,19 +1090,27 @@ local function sump_box_ok(x0, y0, zl)
     return true
 end
 -- an inlet: a ring tile at zl beside the cistern whose outer side is lake
--- water; both ring tiles beside it stay rock (checked by sump_box_ok)
+-- water; both ring tiles beside it stay rock (checked by sump_box_ok).
+-- The inlet is a CARVED FORTIFICATION, not a dug gap: an open floodgate
+-- lets creatures through (wiki Floodgate), so a dug inlet plus the escape
+-- stair would be a swim-in route from the beasts' lake into the fort.
+-- A fortification passes water, blocks creatures and is immune to building
+-- destroyers, but only while it is NOT fully submerged: at 7/7 swimmers
+-- pass (wiki Fortification, DF bug 3327). The cistern settles at the
+-- lake's level, so the lake tile outside must stand at 4-6/7.
 local function sump_inlet(x0, y0, zl)
     local best
     for i = 0, 2 do
         for _, c in ipairs({{x0 + i, y0 - 1, 0, -1}, {x0 + i, y0 + 3, 0, 1}, {x0 - 1, y0 + i, -1, 0}, {x0 + 3, y0 + i, 1, 0}}) do
             local ox, oy = c[1] + c[3], c[2] + c[4]
-            if lake_water(ox, oy, zl) then
+            local of = dfhack.maps.getTileFlags(ox, oy, zl)
+            if lake_water(ox, oy, zl) and of.flow_size <= 6 then
                 -- the lake side must be real lake, not a 1-tile puddle
                 local n = 0
                 for dx = -2, 2 do for dy = -2, 2 do
                     if lake_water(ox + dx, oy + dy, zl) then n = n + 1 end
                 end end
-                if n >= 6 and (not best or n > best.n) then best = {x = c[1], y = c[2], z = zl, lx = ox, ly = oy, n = n} end
+                if n >= 6 and (not best or n > best.n) then best = {x = c[1], y = c[2], z = zl, lx = ox, ly = oy, n = n, depth = of.flow_size} end
             end
         end
     end
@@ -1176,15 +1184,15 @@ function find_sump(lx, ly, lz)
         end
         if os.clock() - t0 > 3 then break end   -- bounded: never stall the game
     end
-    if not best then return nil, ('no 3x3 rock pocket with a lake inlet within %d tiles of %d,%d,%d'):format(SUMP_R, lx, ly, lz) end
+    if not best then return nil, ('no 3x3 rock pocket with a lake inlet (lake 4-6/7 outside it) within %d tiles of %d,%d,%d'):format(SUMP_R, lx, ly, lz) end
     best.sites = sites
     best.secs = os.clock() - t0
     best.beast_d, best.beast = nearest_beast(best.inlet.x, best.inlet.y, best.inlet.z)
     return best
 end
 function sump_text(b)
-    local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet + floodgate at %d,%d,%d (lake water beside it at %d,%d, %d lake tiles near)'):format(
-        b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.lx, b.inlet.ly, b.inlet.n)}
+    local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet (carved fortification) at %d,%d,%d (lake water %d/7 beside it at %d,%d, %d lake tiles near)'):format(
+        b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.depth, b.inlet.lx, b.inlet.ly, b.inlet.n)}
     if b.shaft then
         t[#t + 1] = ('well at %d,%d level %d, escape stair at %d,%d down into the cistern; sealed shaft %d levels (%d-%d)'):format(
             b.shaft.x, b.shaft.y, b.shaft.top, b.shaft.sx, b.shaft.sy, b.shaft.top - b.z - 2, b.z + 2, b.shaft.top - 1)

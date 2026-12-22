@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2026-12-22 (run 345, for FIX_PLAN 83 / Q32) Wiki "Floodgate" (v53.18):
+  an OPEN floodgate lets liquids, objects AND creatures pass; closed it acts
+  as a wall. Wiki "Fortification" (v53.17): passes liquids (not
+  vertically), blocks creatures, carved from a smoothed natural wall,
+  immune to building destroyers as a construction; bug 3327: a fully
+  submerged (7/7) fortification does NOT stop swimmers; bug 5458: 6/7 or
+  less blocks them, but strongly flowing 2-3/7 water can push one through.
+  https://dwarffortresswiki.org/index.php/Floodgate ,
+  https://dwarffortresswiki.org/index.php/Fortification . Used: the sump's
+  inlet is a carved fortification facing lake water at 4-6/7 (no gate).
+  Verified on our fort: no (design only; laptop offline).
+
 - 2026-12-22 (run 342, for FIX_PLAN 87) Wiki "Bone" (v53.17): dwarves
   won't butcher sapient creatures, and the bones left when a sapient's
   severed limbs rot "cannot typically be used for crafting" (undead

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Sealed-sump planner (dry run): the tank's inlet is now a carved fortification instead of a gated gap, since an open floodgate lets swimming beasts through; it only picks an inlet where the lake stands below full depth (a fully submerged fortification lets swimmers pass).
 - Well shafts: the new tunnel fallback (a well dug at the end of a short rock tunnel when no floor stands over the water) only picks a tunnel whose every tile, well tile and stair head sit in sealed rock or dry fort ground, so it never cuts into a cavern, an aquifer or under water.
 - Workshop vents: a fishery or butcher's vent waiting for a free metal bar is logged once per workshop instead of every game day.
 - Strange moods: when every reachable stone is economic (ores, gypsum, flux) and none may be freed, the rock-block help pins the mason's blocks to an economic stone with a clear surplus (20+ boulders, not a metal ore) and keeps its economic flag, instead of giving up.

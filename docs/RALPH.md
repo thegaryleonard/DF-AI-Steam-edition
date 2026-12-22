@@ -88,6 +88,14 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   pump above it. (c) Something else. Meanwhile: I write the tank builder
   as a dry run only (it plans and prints, digs nothing); it builds when
   you say which.
+  Update (run 345): one correction to (a), found in the wiki before
+  anything was built: an OPEN floodgate lets creatures through as well as
+  water, so a gate plus the tank's escape stair would have been a way for a
+  swimming beast to come up into the fort. The tank's inlet is now a carved
+  fortification in the rock wall instead (water passes, creatures don't,
+  and beasts that wreck buildings can't wreck it); no gate or lever needed.
+  It only holds while the water at the inlet is less than full depth, so
+  the planner now only picks a spot where the lake there stands below full.
   Answer:
 
 ### Answered

@@ -47,7 +47,27 @@ side view (z up)          plan at lake level (z_L)
   closed rock except the well column). No tile of the shaft or cistern sees
   into the cavern: line of sight down the column ends on the cistern's own
   water, and the inlet is a sideways tile at the bottom.
-- Gate rule (Lua, every 100 ticks): CLOSED while a great danger, hostile or
+- **Run 345 correction: the inlet is a CARVED FORTIFICATION, not a dug gap
+  with a floodgate.** Wiki Floodgate: an OPEN floodgate lets liquids,
+  objects AND creatures pass, so a gated gap plus the escape stair is a
+  swim-in route from the beasts' lake into the fort every time the gate
+  opens (a 100-tick "beast within 15 tiles" check is a race, and cave
+  swimmers count as wild). Wiki Fortification (v53.17): passes liquids,
+  blocks creatures, immune to building destroyers (a floodgate is a
+  building and is not), carved from a smoothed natural wall by an
+  engraver/stonecutter. Caveat (DF bug 3327): a FULLY submerged (7/7)
+  fortification lets swimmers through; 6/7 or less blocks them (bug
+  5458: strongly flowing 2-3/7 water can push a creature through). The
+  cistern settles at the lake's level, so the finder now only takes an
+  inlet whose lake tile stands at 4-6/7 (`sump_inlet`, offline mock
+  probes/r345). A lake that is 7/7 at the chosen level needs the cistern
+  one level up or vertical bars (a building, destroyable). With the
+  fortification no gate is needed at all; the gate rule below is kept only
+  as an option for draining/servicing (floodgate BEHIND the fortification).
+  Open builder question: carving opens the wall onto the lake, so the
+  carver stands in the dry cistern as it fills to 4-6/7 (wadeable, the
+  escape stair is beside him); test the job on a copy first.
+- Gate rule (optional now, Lua, every 100 ticks): CLOSED while a great danger, hostile or
   wild creature is within 15 tiles / 3 z of the inlet, or while the cistern
   stands >= 6/7; OPEN otherwise (refill). Same-tick check before opening.
   Closed is the safe default (a reload or a dead loop leaves it closed; the

@@ -19,7 +19,7 @@ probe that shows it, and what "fixed" looks like.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
   then the swap window for item 88 (dll-keep/r343 md5 c5618fc6 = r336 0b425be6 + item 10's vent log-once, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
-  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`.
+  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
 
 ## Open
 
@@ -79,6 +79,17 @@ probe that shows it, and what "fixed" looks like.
   (124-160), 13 candidate sites, Echocankers 75 tiles off. Map slice r333s
   confirms rock all round x62-66 y11-15 z120-123. Builder still waits for
   Q32.
+  Run 345 (offline, research: wiki Floodgate + Fortification): design A had
+  a hole: an open floodgate lets creatures through, so gated inlet + escape
+  stair = swim-in route from the lake. Inlet is now a carved fortification
+  (passes water, blocks creatures, immune to building destroyers) and
+  `sump_inlet` only takes a lake tile at 4-6/7 (a 7/7 fortification lets
+  swimmers pass, DF bug 3327). Run 333's live pick faced 7/7 water at 63,10,
+  so it would now be rejected: when the laptop is back, deploy and rerun
+  `dfai-wellshaft sump` on Sculpturebells (another inlet at 4-5/7, e.g. by
+  65,17, or none). Offline mock probes/r345/run_mock_sump.py: 5/7 and 6/7
+  -> site, 7/7 -> none, 7/7 with a 5/7 strip -> inlet faces the strip.
+  NOT deployed.
 
 78. **The farm-house roof guns never fire in a raid: siege operators are
   civilians, and df-ai's civilian alert keeps them in the Safety burrow,
