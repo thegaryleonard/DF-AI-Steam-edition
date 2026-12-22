@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2026-12-22 (run 342, for FIX_PLAN 87) Wiki "Bone" (v53.17): dwarves
+  won't butcher sapient creatures, and the bones left when a sapient's
+  severed limbs rot "cannot typically be used for crafting" (undead
+  invaders' bones sometimes can, "presumably a bug").
+  https://dwarffortresswiki.org/index.php/Bone . Lead for 87: a goblin-heavy
+  fort (sieges, pit) holds many goblin bones that the Daily order's
+  "unrotten bone body_part > 10" condition may count while the job's
+  reagent refuses them. DFHack issues: nothing on "unrotten" bone gates;
+  Reddit archive: one 2010 post only (archive lag, not proof). Verified on
+  our fort: no (probe r338bone.lua now splits usable bones sapient/animal
+  and by race; laptop offline).
+
 - 2026-12-19 (run 292) Wiki "Standing orders" (v53.17): "Workers gather
   outdoor refuse" toggles whether dwarves gather refuse outside.
   https://dwarffortresswiki.org/index.php/Standing_orders. Verified on our

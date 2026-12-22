@@ -17,7 +17,7 @@ probe that shows it, and what "fixed" looks like.
 - This file was 550 KB, too big to read whole each run: Done and past
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: crashlog / lost game time check,
-  supervisor relaunched DF, then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch),
+  supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
   then the swap window for item 88 (dll-keep/r336 md5 0b425be6, built, not swapped; 82/85/86 are in and wait for events),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and run `dfai-wellshaft find tunnel`.
 
@@ -40,6 +40,13 @@ probe that shows it, and what "fixed" looks like.
   (sealed pit landing, dump-marked, forbidden, outside the walk group).
   Ready probe (read-only, 3 s budget): scratch r338/r338bone.lua - per-flag
   bone counts, walk-group histogram, the order's state, posted jobs.
+  Run 342 (offline): second hypothesis from the wiki (RESEARCH.md): the
+  gate also counts SAPIENT bones (goblins from sieges and the pit), which
+  dwarves refuse to craft. Probe (now supervisor/logs/ralph/probes/r338/)
+  prints usable_sapient / usable_animal and the top races; compiles under
+  Lua 5.3. If usable_animal < 10 while the gate passes, the hold counts
+  only non-sapient (no CAN_LEARN/CAN_SPEAK caste), reachable, unforbidden,
+  undumped, not-in-job bones.
 
 83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
   Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
