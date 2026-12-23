@@ -390,3 +390,17 @@ facts.
   .../issues/6081 , .../pull/6076 , .../pull/6075 , .../pull/6085 ,
   https://github.com/DFHack/scripts/pull/1663 . Verified on our fort: no
   (laptop offline).
+
+## 2026-12-23 run 371: daily sweep
+
+- No new DF or DFHack release since 53.18-r1 (2026-12-17); we run it.
+  Source: research.py releases. Verified on our game: n/a.
+- DFHack #6081 / PR #6082 (open, 2026-12-18/23): `dfhack.persistent` JSON
+  writes floats with the locale's decimal comma on some systems, making the
+  data unreadable. Our site data stores floats in a few scripts; the laptop
+  runs an en-US locale, so not hit (no load errors in the status lines).
+  https://github.com/DFHack/dfhack/issues/6081 . Verified on our game: no
+  (not reproduced; watch if the laptop locale ever changes).
+- DFHack #6083/#6084 (autolabor crash) still open; autolabor is off here.
+- Reddit archive: no posts for "bolts marksdwarves" (r/dwarffortress timed
+  out, r/dfhack 0): not in the archive.

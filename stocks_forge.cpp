@@ -176,8 +176,21 @@ bool Stocks::queue_need_forge(color_ostream & out, df::material_flags preference
     cnt -= count_free.at(item);
     cnt = (cnt + items_created_per_job - 1) / items_created_per_job;
 
+    // A repeating order that is NOT active (its own gate failed at DF's last
+    // check: the owner's keep-10 gear, "silver bolts while > 10 silver bars")
+    // neither makes the item nor uses bars today. Counting it held every bolt
+    // order back: Sculpturebells 124-125, ammo_combat 0 / 507 with 14 free
+    // copper bars, because the inactive Daily copper-chain order took 40 off
+    // copper and ten inactive steel gear orders 264 off steel (ralph run 371).
+    auto order_runs = [](df::manager_order *mo) -> bool
+    {
+        return mo->frequency == workquota_frequency_type::OneTime || mo->status.bits.active;
+    };
+
     for (auto mo : world->manager_orders.all)
     {
+        if (!order_runs(mo))
+            continue;
         if (mo->job_type == job && mo->item_type == item_type && mo->item_subtype == item_subtype && mo->material_category.whole == 0)
         {
             cnt -= mo->amount_left;
@@ -197,7 +210,7 @@ bool Stocks::queue_need_forge(color_ostream & out, df::material_flags preference
     // rough account of already queued jobs consumption
     for (auto mo : world->manager_orders.all)
     {
-        if (mo->mat_type == 0 && bars.count(mo->mat_index))
+        if (order_runs(mo) && mo->mat_type == 0 && bars.count(mo->mat_index))
         {
             bars[mo->mat_index] -= 4 * mo->amount_left;
             coal_bars -= mo->amount_left;

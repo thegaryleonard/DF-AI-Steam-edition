@@ -77,19 +77,7 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-92. **No combat bolts for any crossbow squad (run 369, system not doing its
-  job, not probed past this).** r347beast + r369q: 6 crossbow squads, 35+
-  marksdwarves on the map, quiver bolts 0 for every one; combat specs
-  (amount 300) assigned 0 in five squads, squad 146's two stacks lie in walk
-  groups 48 and 0. Metal bolts: ~235 on the map, 218 LOADED in SiegeEngine
-  buildings (5 farm-house roof guns that never fire in a raid, Q31, plus
-  any bunker engines), 7 loose in reach. `ai report` ammo_combat 7 / 505,
-  yet df-ai.log has no bolt order line in 123-124; free bars iron 1, steel
-  3, silver 3, copper 18 (owner's silver bolts order gates on > 10 silver
-  bars). Next: why the C++ queue_need for ammo_combat places no MakeAmmo
-  order (read stocks_queue.cpp's ammo branch and its bar check), and
-  whether bolt throwers should be capped so squads keep first claim. Great
-  beasts get crossbow squads only (Q33), so this leaves beasts unanswered.
+(92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
 87. (DEPLOYED run 365, see Waiting to verify.) **"Make bone crafts: Needs unrotten bone body part" is the top live
   cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
@@ -1283,31 +1271,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **93. Cavern-clearing kill list held cave creatures for a squad that never
-  came (run 370, system conflict).** Sculpturebells 124-08-12..09-15: one
-  giant cave spider (Rhymewilts) killed 6 dwarves on the first cavern's
-  floor, z108-111 (Cilob, Kivish, Kosoth, Rith, Onul, Oddom; 5 suffocated,
-  1 bled). df-ai.log: 6 "[MILITARY] dangerous creature close to X: Giant
-  Cave Spider ...: a squad goes" lines and NO "Ordering squad" line for it
-  in 34 days, while Gorlak (all-squads path) got 10 orders on 09-25. Gamelog:
-  the soldiers it met fought it with fists and teeth (Elite Marksdwarf
-  "bites", macedwarf "punches/kicks"). By elimination: the victims' tiles
-  and the spider's are in the fort group (433) and ~10 squads were kitted,
-  so military_random_squad_attack_unit's silent "another squad already holds
-  it" return fired: dfai-cavern-seal's "Clear the caverns" list (mining
-  phase) gives every reachable cavern creature to ONE squad picked by
-  ASSIGNED armor/weapons only, not by who holds a weapon now. Fix (Lua,
-  dfai-cavern-seal md5 ffa68452, laptop match): the clearing squad must have
-  3+ and half of its members on the map armored AND holding a weapon (in
-  hand or strapped; a crossbow only with quiver bolts); none -> its list is
-  cleared and df-ai's own threat pass takes the creature; status says "no
-  squad holds its weapons now, left to df-ai". Live: picks squad 148 (9 of 9
-  held, melee); the crossbow squads (0 quiver bolts, item 92) no longer
-  qualify. Verify: at the next cave creature near dwarves, an "Ordering
-  squad" line or a kitted squad on "Clear the caverns". C++ follow-up for
-  the next batch: military_random_squad_attack_unit should log (once per
-  target) when it defers to another squad's list, and not defer to a squad
-  that is not kitted.
+- **92. No combat bolts were ever ordered: df-ai's forge budget counted the
+  owner's INACTIVE Daily orders as using bars (run 371, system conflict:
+  Stocks::queue_need_forge vs dfai-standing-orders' gated keep-10 orders).
+  BUILT, waits for the swap.** Sculpturebells 125-176k: `ai report`
+  ammo_combat 0 / 507, every crossbow squad 0 quiver bolts (runs 347/369).
+  Replica of queue_need_forge's budget (probes r371b.lua): ITEMS_AMMO metals
+  iron 0 free, copper 14 free, silver 2, steel 2; the budget takes 4 x
+  amount_left off a metal for EVERY manager order of that metal, and the
+  owner's standing orders (Daily, amount_left resets to 10 each day) sat
+  inactive on their own gates: copper chain #28 -40 (copper 14 -> -26), ten
+  steel gear orders -264, silver bolts #69 -40, and #69 (MakeAmmo) also took
+  10 off the bolt job count. So no metal ever had > 5 bars, the code fell
+  through to iron (0 bars, smelting gated) and queued nothing, silently.
+  Fix (C++ stocks_forge.cpp, every forge need: bolts, armor, weapons, anvils,
+  cages): a repeating order counts toward stock on the way and bar use only
+  while `status.active` (OneTime orders always count). BUILT
+  C:/dfbuild/dll-keep/r371 md5 394b979a (= r366 + this), NOT swapped (4
+  great dangers on the map; Q35). Expected after the swap: within a game day
+  an `add_manager_order` line for copper bolts (about 14 jobs, ~350 bolts),
+  `ai report` ammo_combat rising, then quiver bolts > 0 in crossbow squads
+  (probes/r347/r347beast.lua). Bolt throwers holding 218 of ~235 metal bolts
+  is a separate question (Q31 area), not touched.
 - **90. dfai-refuse-yard's loops had died silently and left "gather
   outdoor refuse" ON through an ambush and a civilian alert (run 367,
   system not doing its job).** Its site record held a raw CP437 goblin

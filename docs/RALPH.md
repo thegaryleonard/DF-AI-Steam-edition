@@ -149,6 +149,21 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   (a); a check is ready for the next beast to see whether the archers fire.
   Answer:
 
+- **Q35** Every plugin update now waits on forgotten beasts that LIVE on
+  the map. Your rule is "no update while invaders are on the map", and the
+  loop has counted forgotten beasts as invaders too. Sculpturebells has two
+  that stay in their lake and cavern for good, plus two monsters in the
+  underworld at the very bottom; none is in the fort. So three ready fixes
+  are stuck: farm watering stops while a beast is at the low wells (Q32),
+  df-ai finally orders metal bolts (no crossbow squad has had a single bolt
+  for years: the forge planner counted your switched-off keep-10 orders as
+  using the bars), and smaller ones. An update stops the stream about 2-3
+  minutes and loses no game time. Should the loop: (a) update when no
+  goblin-type invader is on the map and no beast is inside the fort or
+  within reach of a citizen right then, (b) keep waiting until every beast
+  is dead, (c) something else? Meanwhile (b).
+  Answer:
+
 ### Answered
 
 - **Q34** (laptop off the network 12-22 ~01:33, on purpose? when back?)
