@@ -112,6 +112,485 @@ Newest first. Add new Done items at the top of "## Done".
 
 ## Done
 
+- **Waiting entries already marked VERIFIED / "move to Done" (run 352 tidy):** 10 entries, verbatim:
+
+  - **Drafting, weapon hand-out and training rotation frozen since
+    273-11-08 by one militia captain at the map edge (run 263, system not
+    doing its job; C++ built md5 72ec1ea6 (dll-keep/r263, carries r262),
+    NOT swapped: window after ~07:05).** update_military returns before the
+    draft / arm_soldiers / schedule_training part while ANY citizen carries
+    the Migrant misc trait. Chantedink 274-119k (probe r263m): 1 of 170
+    citizens has it, captain Kubuk "Rampartevens" (unit 21981, squad 51),
+    `flags1.incoming`, standing at 29,0,176 (map edge), value 2500: the Q7
+    off-map return loop. df-ai.log (r263s): last "settling in" line
+    273-11-08:1060; "Recruiting new squad member" 14 in 273-10, 0 since
+    (1 unrelated trade "Dismissed"); [MILITARY] lines 135 in 273-10 -> 2-4
+    a month since; citizens 149 -> 170 with soldiers stuck at 121 (owner's
+    full militia from 100). Changed (population_military.cpp): a citizen
+    holds the gate only for its first 7 game days with the trait and never
+    while `flags1.incoming`; log once per unit "[MILITARY] <name> carries the
+    new-arrival mark at the map edge: drafting does not wait for them".
+    Dry run = r263m (only holder is incoming, so the gate opens). Probe after
+    the swap: that line once for Rampartevens, "Recruiting new squad member"
+    lines within a game day, soldiers > 121. Expect the "dropped weapon
+    1462701" churn to come back with arm_soldiers (see item 00, run 263).
+    Run 264: SWAPPED 07:16-07:18 (rebuilt md5 9b58c662 = laptop dll,
+    dll-keep/r264, carries r262; Planning complete 8, no new crashlog,
+    clock running). At 274-07-01:0085 "Torchmurder, militia captain
+    carries the new-arrival mark at the map edge: drafting does not wait"
+    and 9 "Recruiting new squad member" lines at 07-01:0090; soldiers 121
+    -> 130 within minutes. VERIFIED -> Done. The weapon churn came back
+    (new Waiting item above). r262 (bodies in cages) is installed with it:
+    waits for the next caged body.
+
+  - **A crossbow squad stays at 0 bolts: DF never re-assigns ammo after
+    dfai-ammo-unlock freed its stacks (run 260, system not doing its job;
+    run 261: cause found, Lua refill DEPLOYED, md5 44bbba44).** Chantedink 273-221k..230k (probes r260a/b/p/u/w,
+    r258q): squad 44 (9 members, all with a crossbow Strapped and a quiver,
+    in uniform months 4-9) has 2 of 700 wanted bolts assigned (1 forbidden
+    metal stack, 1 loose wood) and 0 in quivers. dfai-ammo-unlock freed its
+    39 store-job stacks at 273-154289; in the ~75000 ticks since DF assigned
+    nothing back. Supply is not the limit: 5989 usable stacks (118334 bolts)
+    in plotinfo.equipment.items_unassigned[AMMO] (bone 29k and wood 69k in
+    bins, metal ~6k). Other squads did refill after their unlocks (sq35 63
+    freed 131584 -> 78 assigned now; sq38 37 -> 79; sq50 35 -> only 7).
+    RULED OUT live: update flags (every squad's ammo.update already 64 =
+    ammo bit, never cleared; set plotinfo.equipment.update.ammo, DF cleared
+    it within ~2000 ticks, no assignment), a menu-like nudge (all 3 ammo
+    line amounts +10 with both flags, ~2000 ticks, nothing; reverted to
+    300/200/200), weapons/quivers (all 9 armed). Uniform-mode transition as
+    the trigger: inconsistent across squads (sq41 refilled with no
+    transition). Side find: 23 orphan ids in items_assigned[AMMO] on no
+    squad (the unlock erases squad lists but not plotinfo's
+    items_assigned/unassigned; arm_soldiers moves weapons between them, the
+    unlock should do the same for ammo). Also sq38: 79 assigned stacks but
+    2/9 quivers filled, its stacks scattered (21 loose, 15 in bins, 7 on
+    beds, doors, a windmill): pickup lag or another block. Wiki Ammunition/
+    Crossbowman bug 0012008 (no bolts at squad creation) does not fit (sq44
+    had 39). Next: watch sq44 at its month-10 change (tick 336000); compare
+    ammo_items/ammo_units pairing for a squad that refilled; try the
+    plotinfo-list fix in the unlock. Fixed looks like: sq44 >= 7/9 quivers.
+    Run 261 (273-311k..342k, probes r261s/o/d/a/w, sampler r261samp):
+    CAUSE: DF stops assigning ammo to the youngest crossbow squads. Older
+    squads 35/38/41/47 sat full on all three lines (300 metal / 200 bone /
+    200 wood), 44 at 1/0/1 and 50 at 131/0/1, with 2788 free metal and
+    ~100k bone/wood bolts unassigned (DFHack issue #4915: older squads get
+    first pick; RESEARCH 2026-12-18). Ruled out: the 23 orphan ids in
+    plotinfo items_assigned[AMMO] (all loose fired metal bolts on the
+    surface/cavern, none sq44's; every squad id IS in items_assigned).
+    HAND TEST r261g at 318029: 30 free stacks (13 metal, 9 bone, 8 wood;
+    newest first, unforbidden, loose or in a free bin, fort walk group 348)
+    put on sq44's lines with plotinfo lists kept sorted and in step -> DF
+    kept metal+bone, dropped the 8 wood stacks at once, paired 10-13
+    stacks, quivers 0/9 -> 8/9 by 321890 and 9/9 by 327226.
+    BUILT (Lua dfai-ammo-unlock, deployed md5 44bbba44): refill_pass - a
+    squad under half its wanted bolts for 2400 frames gets free stacks on
+    its lines (combat line first, each up to its amount); if DF drops half
+    or more of a refill within 1200 frames the squad is left a game month
+    (no tug of war). Status/log show "refill". LIVE: fired for sq50 at
+    273-334999 (24 stacks, 131/0/1 -> 306/200/201, DF kept all incl. wood);
+    sq50 went on duty at 336000, quivers 1/7 -> 3/7 by 342500.
+    Waiting: sq50 >= 5/7 quivers in its on-duty month, no refill dropped /
+    repeated for the same squad, in-uniform quivers fort-wide >= 80%.
+    Run 262 (274-22k, probes r262a/b + r258q): REFILL VERIFIED: sq50 1/7 ->
+    7/7 quivers (184 bolts), unlock "refilled 1 time(s), 0 dropped by DF",
+    no repeat. sq44 now holds 24 stacks / 551 of 700 bolts (DF-assigned, no
+    refill needed) but 0/9 quivers: month 0 is "in uniform" with no orders,
+    so its members work civilian jobs and 8 of 9 are on BringItemToDepot
+    (caravan, 213 such jobs) with uniform_pickup lists of 4-19 unfetched
+    items (sq47/50 in the same mode wear theirs). Pickup lag, not ammo.
+    In-uniform quivers 21/31 (68%). Last check: sq44 >= 7/9 after the
+    caravan leaves; then move to Done and retire the "80%" line.
+    Run 267 (275-72k, after the 274-08 siege; squads now 1-10 members):
+    uniform-mode-0 crossbow squads 38/41/44/47 quivers 10/11 (91%), sq44
+    1/1; 0 store jobs on every crossbow squad. Meets the 80% line; move to
+    Done at the next FIX_PLAN tidy (squads are refilling from recruits).
+
+  - **Accepted temple petitions were abandoned a year later: 37 unhappy
+    thoughts (run 253, system not doing its job; C++ built md5 d7f8e2d2,
+    dll-keep/r253, NOT swapped: window after ~18:37).** Chantedink 272-3k:
+    37 AbandonedTemplePetition emotions in living citizens (31 dated 271, 6
+    dated 272; 0 Rejected/Ignored ones). df-ai.log: "accepting petition to
+    construct a temple from The Russet Denomination / The Fair Fellowship:
+    location #0 / #6 already stands at tier 1" at 270-02-19 / 270-03-07.
+    Their agreements 17840/17843 carry no flags (no convicted_accepted =
+    never fulfilled) and continuing_agreement_id is empty now: DF dropped
+    them unmet after a year. Cause: religions 36/37 have NO site link to our
+    site (run 180 found the same), so DF never counts df-ai's temples as
+    theirs; run 179's "an existing location at the tier is fulfilled at
+    once" only holds for a TIED guild. Run 181 skipped the religion tie as
+    "same outcome expected"; the data says otherwise. Changed
+    (population_occupations.cpp answer_location + religion_tied): a temple
+    petition against an existing temple whose religion has no site link
+    with an ab_profile on it is rejected (log "temple #N stands at tier N
+    but is not tied to this religion"); guilds unchanged (tied first).
+    Dry run = live data: both petitioning religions untied, so both would be
+    rejected. Probe after the swap: the new reject line at the next temple
+    petition, 0 "accepting petition to construct a temple" for untied
+    religions, and no new AbandonedTemplePetition emotions dated after the
+    swap. Open idea (not done, untested, touches world data): tie the
+    religion like guilds (new entity_site_link with ab_profile {temple,
+    place_of_worship}) so DF counts the temple; DF would then likely ask a
+    tier-2 complex we reject anyway.
+    Run 254 (19:00-19:04): SWAPPED. Laptop dll md5 d7f8e2d2 = build,
+    Planning complete still 8, game back at 272-88558 unpaused, no new
+    crashlog. 0 petitions pending now, so the reject line waits for the
+    next temple petition. Emotions: 37 AbandonedTemplePetition (1 dated
+    after 272-88000, with no petition outstanding: likely a recalled
+    memory, not a new abandonment; recheck the count stays 37-ish and that
+    no new "accepting petition to construct a temple" line appears).
+    Run 255 (272-163k): no temple petition since the swap (only guild ones,
+    rejected as before), 0 pending. AbandonedTemplePetition 44, ALL dated
+    272 (t60k-169k, flags 2+5/4/6): the dwarves re-feel the old memory and the
+    emotion takes the recall date, so the date can't tell a new abandonment.
+    Probe instead: a temple agreement accepted after the swap (none) and the
+    reject line at the next temple petition.
+    Run 260 (273-221k): VERIFIED. The reject line fired 4 times (273-05-19,
+    07-09, 07-12, 07-19: Russet Denomination x3, Fair Fellowship x1); 0
+    "accepting petition to construct a temple" since 270-03-07. Side note:
+    the same religion re-petitions every few game days once rejected; if a
+    Rejected*Petition emotion count ever climbs, revisit (tie the religion).
+    -> Done.
+
+  - **The stone quarry stalled: no site for a stone storeroom for 3+ game
+    months, 16 stone orders held (run 250, system not doing its job; Lua
+    dfai-build DEPLOYED 13:5x).** Chantedink 271-101k: `dfai-standing-orders
+    status` "0 plain stone boulder(s) free in reach ... 16 stone order(s)
+    waiting for stone; a dug room on order will bring stone"; its quarry
+    ordered stone storeroom #40 at game day 91046 (99 days before) and
+    `dfai-build` said "no site yet for a stone storeroom" every retry.
+    Plain stone boulders (r250ps): 0 free in the fort group, 79 built in,
+    25 in buildings, 12 at the pit bottom, a few in other groups. Cause:
+    site_anchors searched only the 6 zone levels with the most zones (168,
+    171, 173, 174, 166, 169), and 39 stone storerooms + 24 memorial halls
+    had filled them. Changed: storeroom kinds search up to 16 zone levels,
+    those within 12 z of the busiest (deep outposts at z77/z120 left out),
+    still one area per check. Live: retry timer cleared at 13:58 (queue
+    stone storeroom first). Probe: `dfai-build status` "digging a new stone
+    storeroom at level N" (N one of 170/167/172/165/175/176/164), then free
+    plain stone in reach > 0 and the 16 held orders released
+    ("released ... plain stone" in df-ai.log / standing-orders status).
+    Run 250 later: the widened search (13 areas) found a site: 14:20 "digging a new stone storeroom at level 167" (271-140194),
+    0 of 45 dug. Still waiting on the outcome (stone in reach, orders
+    released).
+    Run 251 (271-220k): storeroom #40 at z167 was dug and built (dfai-build
+    built #77, box 48-52,17-25) but brought almost nothing: 42 stone tiles
+    dug, 2 boulders (hematite) near it, plain free in reach 0-2, 16 orders
+    still held (status d187/d191). Cause: a dug stone tile leaves a boulder
+    1 time in 4 (wiki Mining, v53), so a 5x9 room yields ~11, and df-ai's
+    own C++ stone orders ("released 1 held order(s) that need plain stone"
+    07-10/07-11) took those first. Changed (Lua, deployed, md5 bfeda98f
+    match): one quarry order now buys ceil(2 x short orders / 11) rooms
+    (1-3; 3 for 16 short), QUARRY_EVERY 28 -> 14 days. The memorial hall now
+    digging at z172 counts as the pending room, so the next quarry order
+    comes after it. Probe: "[dfai-standing-orders] no plain stone for N
+    short stone order(s) ... 3 stone storeroom(s)" then free plain stone in
+    reach >= 5 and "released" for the held orders.
+    Run 253 (272-3k): still waiting. The memorial hall is done; queue is
+    the pre-fix 1-room order #41 alone ("looking for a site, 3 of 13
+    areas"), so the 3-room quarry order has not fired. Standing-orders: 3
+    plain free in reach, 20 owed, 16 held; C++ stocks sees 11-17 in reach
+    at the new year. Side effect seen: the slab chain waits on this stone
+    (3 ConstructSlab jobs worked, 6 EngraveSlab waiting for blanks); ghost
+    Deerlens (died 271-05-06 in a raid, body loose) rose and scared Macedwarf
+    Udib to death 271-11-09 before its slab came; slab came right after.
+    Run 255 (272-163k): still 0 plain free in reach, 16 held, and the quarry
+    never fired: queue `memorial` alone, searching the same 6 tomb levels
+    (failed once, 24 memorial halls already there), and quarry_check took ANY
+    queued memorial as "a dug room on order will bring stone". Changed (Lua,
+    deployed, md5 match): dfai-build `digging(kind)` (has a site) and the
+    quarry waits only on a memorial being DUG; memorial halls get the wide
+    16-level search (`wide = true`). Live at once: "no plain stone for 3 short
+    stone order(s) (doors, slabs, coffins): 1 stone storeroom(s)", queue
+    `stockpile-s | memorial`, storeroom search 13 areas. Probe: storeroom
+    dug, free plain stone in reach > 0, held orders released; memorial search
+    list > 6 areas.
+    Run 257 (272-315k): DONE. Plain stone free in reach 0-4 -> 60 (34 owed
+    to running orders/jobs); `dfai-standing-orders stone`: 0 short orders
+    (every held order's keep-10 gate is met, so holding them is correct),
+    queue has no stone storeroom left, memorial hall digging 39 of 45.
+    Move to Done next cleanup.
+
+  - **Storerooms relayed their stock level to level: a third of the fort
+    hauled food between barrels (run 248, item 00 system conflict: df-ai's
+    stockpile links vs its own storerooms; C++ built md5 8ec3f804
+    (dll-keep/r248, carries r244/r245/r247), NOT swapped; same write done by
+    hand live).** Chantedink 270-289k..303k: StoreItemInBarrel 57 -> 108
+    jobs (all worked; 8 of 9 members of in-uniform squad 47 on them while 6
+    of their crossbows sat in bins), ~210 items in them per snapshot (6
+    snapshots 298973..302879), 148 of 212 items taken from a barrel or pot
+    already on a pile; 567 of 583 tracked moves followed a give_to_pile
+    link, mostly level 3 -> 2 -> 1 (e.g. 15668 -> 15544, 15393 -> 14501,
+    14501 -> 14042), items hopping twice in ~4000 ticks. Cause:
+    plan_construct.cpp linked every df-ai stockpile to every LOWER level of
+    the same kind (comment said "adjacent level"; code took any diff), so
+    each level-1 food pile took from 16 and each level-3 pile gave to 137.
+    Changed: no link between two plain storage piles (no workshop, level >=
+    0, no comment); population.cpp unlink_storage_relays drops old ones once
+    a game day ("[STOCKS] removed N link(s) between plain storage piles").
+    Kept: links into workshop piles, location piles (tavern booze piles,
+    level -1, take from 26) and purpose piles (pitting queue 13061, level 0,
+    takes from the 6 cage storerooms - checked live after the write), and
+    cross-kind links (empty-barrel storeroom). Live hand write (r248u.lua,
+    mirror rule via planned_room_at, on a game tick) at 270-310584: 631
+    links dropped over 147 plain piles (food 208, stone 106, finished goods
+    75, bars 75, leather 48, furniture 48, refuse 27, ...). Probe:
+    StoreItemInBarrel jobs and items in them falling from 57-108 / ~210,
+    in-uniform squads' binned weapons fetched within their month, kitchens /
+    stills / taverns still stocked (drink on the tavern piles, meals count),
+    pitting queue refilled from the cage storerooms. After the swap: the log
+    line appears once with 0 left to remove (the hand write took them).
+    Run 249: SWAPPED 12:35 (md5 98fcae7e, dll-keep/r249, carries r244/r245/
+    r247). First pass 271-01-09: "[STOCKS] removed 64 link(s) between plain
+    storage piles" (not 0: the old plugin re-linked storerooms it finished
+    after the hand write). VERIFIED: post-swap store jobs by source (r249x,
+    271-17549): 2 of ~240 along a link (was 567 of 583), the rest from loose
+    items (raw totals jump after any load: StoreItemInBarrel 44-64,
+    StoreItemInStockpile 120-140). Tavern booze piles 271-14829: 13 drink
+    barrels, 287 drinks on the tiles (+54 empties). Move to Done at the next
+    tidy.
+
+  - **A prisoner led to the pit called battle stations (run 243, item 00
+    system conflict: df-ai's pitting vs df-ai's military).** Skunkstole's
+    pit job (item 53) WAS worked at last on 269-06-13: at 06-13:1185 df-ai
+    logged "battle stations: every squad on the Ready routine ... while 1
+    invaders approach" and forbade 31 outside uniform pieces, at 06-14:0099
+    "Skunkstole ... at 19,17,157 is shut in a pocket" (the pit bottom; died
+    BLEED at 269-183925), stand-down 06-15:0785. The released prisoner is an
+    uncaged marauder while a dwarf leads it, so tag_enemies, under_attack and
+    the charge count all saw an invader. Fix C++ (military.cpp
+    AI::being_pitted: a unit named by a PitLargeAnimal job that has a worker,
+    cached per tick; skipped in tag_enemies' unit loop and kill-list prune,
+    population_military under_attack and c_invaders). Loose again the moment
+    the job ends. Built md5 026b8b79 (dll-keep/r243), NOT swapped (window
+    ~06:11, after last_swap 1797495065). Probe after the swap: the next
+    "marked ... for pitting" prisoner (now Gozru the blind cave bear, job
+    9383900) is dropped with NO "battle stations ... 1 invaders approach"
+    and no "danger: N uniform piece(s)" line in the same game hour; the
+    run-243 sampler r243bear (in-game, read-only) also logs the bear's
+    refs/flags while it is led.
+    Run 244: SWAPPED 06:12-06:14 (laptop md5 026b8b79, Planning complete
+    still 8, unpaused, clock 293124 -> 298776, no crashlog). Before the swap
+    the same alarm fired twice more (08-14 after Gozru, 08-24 after Badkindle;
+    27/29 outside pieces forbidden each time). Next probe: Verminhates
+    (marked 09-20) dropped with no "battle stations ... 1 invaders" line.
+    Run 245 (269-400k): no pit drop since the swap (Verminhates still caged,
+    job unworked); the one battle stations since (10-17, "2 invaders") was a
+    real 7-goblin raid (3 own dead), not a pit release. Still waiting.
+    Run 246: VERIFIED. Verminhates (the first prisoner pitted on the new
+    dll) went down between 269-393829 and 270-31039 (dead at 19,17,157) and
+    df-ai.log has NO battle stations / civilian alert / "uniform piece(s)
+    lying outside forbidden" line from the 10-20 stand-down to 270-03 (the
+    three earlier pit drops each raised one).
+    Run 247: FAILED again, other shape. 270-06-14 two prisoners went down
+    ~20 ticks apart: Greenwraiths hit the bottom at 270-184190 (COLLISION),
+    and at 184210 df-ai logged "battle stations ... while 1 invaders
+    approach" (38 outside pieces forbidden, Ready routine until the 06-16
+    stand-down); Noiselesshate was logged "shut in a pocket" at 19,17,157
+    only at 184325 and was shot dead from 48,48,169 at 184530 by a squad-35
+    marksdwarf on Ready. The r246pit sampler saw Greenwraiths' pit job go
+    from no worker to gone inside one 300-tick sample, so the job's worker
+    window is short and the counted moment was the FALL: a unit in flight
+    stands on open air (walk group 0), shut_in_pocket returns false for
+    group 0, and being_pitted no longer applies (job done). Fix C++:
+    tag_enemies skips a marauder/invader with flags1.projectile (no count,
+    no cancel; judged when it lands), and army_outnumbers' c_invaders skips
+    it too. Built md5 32d81264 (dll-keep/r247, carries r244 + r245), NOT
+    swapped (window after 1797538579, ~12:16). Probe after the swap: the
+    next pit drops (queue now: troll Tode with the held pick, a tame Coati in
+    a cage on 20,18; both need the r244/r245 code) raise no battle stations
+    "1 invaders" line in the same game hour.
+    Run 248 (270-284k): 2 more drops on the r243 dll, Scorpionsnarls (marked
+    06-27) and Thiefbewitched (07-22), both at the pit bottom, with NO
+    battle stations / alert line between the 06-19 kobold-thief alarm and
+    the 08-23 real raid: the fall-moment alarm is a timing race, not every
+    drop. r247 projectile fix still waits for the swap (now in md5 8ec3f804,
+    dll-keep/r248).
+    Run 249: SWAPPED 12:35 (md5 98fcae7e). Before it, Vicesyrups (marked
+    10-03) went down (dead at the bottom 11-09) with no alarm line. Probe: the
+    next drop (Sinjackals, marked 271-01-09) with no battle stations line.
+    Run 250: VERIFIED on the r249 dll. Drops landed 271-02-01 (Royalghouls,
+    Tode), 03-03, 03-07, 03-17, 03-24, 03-25 ("shut in a pocket" / died
+    colliding at the bottom): the only battle stations line in 271 is
+    03-05:0970 "1 invaders approach", two kobold thieves struck down at
+    03-05:1052 and 03-06 (a real danger), stand-down 03-07. Move to Done at
+    the next tidy.
+
+  - **Soldiers called out walk onto the battlefield to fetch uniform pieces
+    lying outside (item 49 lead c; run 227; C++ built md5 4388deca
+    (dll-keep/r227, carries r225 + r226; superseded by the run-228 build
+    e0c27f89, which carries it); SWAPPED run 229 11:42 as md5 37ee7387 (dll-keep/r229);
+    none while invaders are on the map).** Chantedink 265-03-15: Atir
+    Legonzulban, re-drafted (gamelog Scholar -> Wrestler) minutes before,
+    "cancels Pickup equipment: Interrupted by a agitated pygmy mammoth" and
+    was struck down at 26,79,175 (outside) while 4 squads hunted the herd.
+    Live (r227o): 1193 assigned uniform items, 67 loose OUTSIDE (was 47 at run
+    222), mostly x20-39 y50-69 z175 (the 264-10 raid field) and map edges,
+    owned by off-duty soldiers and captains, none forbidden; gamelog last 86k
+    lines: 210 "Pickup equipment: Interrupted by" cancels (bluejay 149,
+    raven 98, mammoth, goblins). Wiki Forbid: forbidden items are never
+    handled. Changed (population_military.cpp hold_outside_gear): while
+    battle_stations has danger, every assigned uniform piece lying loose on an
+    outside tile (not in a job, not already forbidden) is forbidden and its id
+    kept in DFHack site data "df-ai/gear-held-outside"; at the quiet
+    stand-down (8 quiet passes, also after a reload) exactly those ids are
+    unforbidden and the record deleted. Log lines "[MILITARY] danger: N uniform
+    piece(s) lying outside forbidden ..." / "stand down: N uniform piece(s)
+    ... may be fetched again". Probe after the swap at the next danger: the
+    two log lines with N near the live count, "Pickup equipment: Interrupted
+    by" cancels per 10000 gamelog lines during dangers (was ~25), no forbidden
+    uniform pieces left outside a game day after the stand-down. Untested:
+    whether DF then gives the soldier a substitute piece ("Equipment mismatch"
+    cancels, 78 per 86k lines now, are the watch).
+    Run 231: VERIFIED at two dangers after the r229 swap. Kobolds 266-02-11:
+    "52 uniform piece(s) lying outside forbidden", stand-down 02-14 "52 ...
+    may be fetched again". Goblin raid 266-04-05 (15 invaders): 40 + 9 + 11
+    forbidden as they fell, stand-down 04-09 "103 ... may be fetched again";
+    live after it (r231g2): 119 assigned pieces loose outside, 0 forbidden,
+    site record gone. "Pickup equipment: Interrupted by" an enemy: 1 per
+    danger (kobold thief; goblin axeman) vs 92 by goblins at siege 2.
+    "Equipment mismatch" 14 in 8403 gamelog lines, spread evenly, not in the
+    danger windows: not caused by the forbid. Move to Done at the next tidy.
+
+  - **Two-thirds of the army sat out a raid "fetching weapons" they carried
+    strapped: 23 dead to 12 goblins (run 226, raid review; C++ built md5
+    1f601fd7 (dll-keep/r226, carries r225 seeds); SWAPPED run 229 11:42 as md5 37ee7387; was: window after
+    ~11:38, and none while invaders are on the map).** Chantedink 264-10-16
+    ("12 invaders", marauders) to 10-22: df-ai.log 10-16:0825 alert raised,
+    "135 soldiers against 12 invaders: clearly outnumbered, the squads go
+    out", and 12 of 18 squads "is fetching its weapons: no orders until half
+    of it is armed"; only Rakust's ever logged "has its weapons" (10-18). The
+    other 6 squads (the ones holding weapons in hand that day, incl. 39, 45,
+    46, 51) got every murder-ball order and lost 19 soldiers (Wrestlers,
+    Recruits, Speardwarves) at x13-34 y52-74 z175, outside; squad 51 is gone,
+    39/45 kept 2 each. 4 civilians died too: Engraver 45,87,173 and Poet
+    23,74,175 outside, Scholar 30,64,174 indoors but not in Safety,
+    Administrator (ex-squad 39) outside. Cause: run 223's squad_kitted
+    counted only weapons in hand (mode Weapon); run 224 had found in-uniform
+    soldiers carry them Strapped and left it "conservative" pending this
+    probe: Ready alone never makes them draw (11 squads stayed "fetching" for
+    6 days). And army_outnumbers counted all armed squads (135) while only
+    kitted ones act. Changed (population_military.cpp): a Strapped usable
+    weapon counts in soldier_holds_weapon; army_outnumbers counts only
+    kitted squads. Live count now (r226s, all weapons, no usability check):
+    9 of 18 squads would be kitted (strapped: 35 10/10, 37 9/9, 41 8/9, 43
+    8/9, 47 7/7...), the others in their off months hold none (stay out, as
+    run 223 meant). Probe after the swap at the next raid: "fetching its
+    weapons" lines only for squads with no weapon on the body, kill orders
+    spread over the in-uniform squads, the "N soldiers against M" count close
+    to the soldiers that go, and Wrestler/Recruit deaths vs this raid's 19.
+    Not covered: the 2 civilians caught outside under the alert (check where
+    they were working at the next alert).
+    Run 229: the same shape again before the swap (old r224 code): 9-goblin
+    lasher raid 265-08-27: alert + battle stations at 0875, 12 of 18 squads
+    "fetching its weapons" and none ever logged "has its weapons"; 98
+    murder-ball orders (08-27/28) went to the other 6; 4 own dead: Recruit
+    Eshtan (struck down 74,8,177, outside, mid "Pickup equipment"),
+    Speardwarf Solon (51,21,176), and 2 re-drafted Wrestlers (Sakzul, Domas)
+    wounded in the melee who were dismissed back to Planter/Farmer and died
+    of their wounds (SUFFOCATE) on 09-04 at 29,31,170 / 37,48,168, a day
+    after the 09-03 stand-down; all 6 raiders dead. SWAPPED this run (see
+    runs.md 229).
+    Run 231: VERIFIED at two dangers on the new code. Kobolds 266-02-11: 6
+    of 18 squads "fetching" (was 12). Goblin raid 266-04-05 (15 invaders):
+    6 squads fetching (Fath's logged twice: squads 39 and 50 share the name),
+    2 of them "has its weapons: joins the fight" within a day; the 230
+    murder-ball orders went to every other squad (incl. in-uniform 37/43/45:
+    Tholtig/Litast/Rakust, a first cut of r231r tallied them wrong with a
+    `[^t]*` name regex). 9 soldiers dead (3 Wrestlers, 3 Recruits, 2
+    Marksdwarves, 1 Axedwarf; squads 34/37/41/43/44/45/46 by hf FORMER_SQUAD,
+    all in ordered squads, none in a fetching one) at x13-33 y39-47 z175-176,
+    vs 19 in the 12-goblin raid of 264-10; 0 civilians dead. Wrestler/Recruit
+    lines in the gamelog show weapon blows ("hacks", "with ... mace"), so the
+    label is skill, not bare hands. Move to Done at the next tidy.
+
+  - **Seeds stuck in a workshop counted as plantable (run 225, from the
+    top-cancels sweep; C++ rebuilt run 228 md5 e0c27f89 (dll-keep/r228,
+    carries r225-r227); SWAPPED run 229 11:42 as md5 37ee7387 (dll-keep/r229)).**
+    Chantedink 264-307k: gamelog last 45093 lines (263-264) "Plant seeds:
+    Needs plump helmet spawn" 232 + sweet pod 90 + pig tail 48, spread over
+    the whole slice (~15 per 1000 lines, not only holiday ends). Live
+    (r225s/r225b): plump helmet 9 plots, ~53 empty tiles, 44 PlantSeeds jobs
+    (Harvest Fest on, 0 worked); 56 "free" spawn of which 30 sit in ONE bag
+    inside kitchen 14702 (153 products; 68 food piles full, so no store job
+    takes it out), 3 out of the fort's walk group, the rest loose on dining
+    chairs. stocks_farm.cpp seed_plantable() now refuses seeds in a bag
+    with in_building, count_seeds() skips seeds outside the fort group, and
+    such seeds don't count as "held" either. Unproven part: that DF's
+    PlantSeeds never takes from a workshop bag (consistent with run 210's ash
+    in furnaces never reaching the asheries). Probe after the swap: "Plant
+    seeds: Needs ... " cancels per 1000 gamelog lines (was ~15), more
+    "[FARM] ... left fallow" / crop-switch lines for plump plots while the
+    kitchen bag stays, and no new fallow flip-flop (max lines per plot per
+    season as in run 221).
+    Run 228 (265-184798): run 225's check was a NO-OP: a workshop's contents
+    are not flagged in_building (bag 1012442 in dyer's 13445: in_building
+    false, holder 13445; loose seeds in querns/stills/farmer's: same). 703
+    seeds lie held by shops; 41 of 76 plots fallow (underground; 23392 plump
+    helmets in stock, so not hunger). Fixed: seed_in_shop() = holder
+    building of the seed or of its bag (Items::getHolderBuilding), used by
+    seed_plantable and the held count. Dry run r228d on live seeds,
+    plantable old -> new: sweet pod 31 -> 0 (36 sit in querns + a still; its
+    4 plots have 28 empty tiles and 0 PlantSeeds jobs), pig tail 11 -> 0,
+    plump 12 -> 8, quarry bush 5 -> 1, cave wheat 2 -> 0, dimple 49 -> 40.
+    Built md5 e0c27f89 (dll-keep/r228, carries r225-r227), NOT swapped.
+    Baseline: gamelog last 87050 lines (byte ~1712420185 end) "cancels Plant
+    seeds: Needs ..." 727 (plump 362, pig tail 208, sweet pod 117, cave
+    wheat 28, rock nuts 12) = ~8.4 per 1000 lines. Supply side not built:
+    nothing takes seeds out of shops while food piles are full (next lead if
+    plots stay fallow: hurry seed store jobs in dfai-declutter).
+    Run 229: swapped 11:42 (gamelog byte 1712883897 at the swap, df-ai.log
+    line 3826658). First pass after load: 8 "[FARM] ... left fallow ... no
+    free seeds" lines (expected once per plot after a load; judge from the
+    second game day). Probe: "Plant seeds: Needs" cancels per 1000 gamelog
+    lines after that byte (was ~8.4).
+    Run 230 (266-00-6020): 1431 gamelog lines since the swap byte (265-10-05
+    .. 266-01-01): 4 "Plant seeds: Needs plump helmet spawn" = 2.8 per 1000
+    (4.5 per 1000 without one dwarf's 509 tantrum lines) vs 8.4; "Spring has
+    arrived" is at line 1355, so the season-start window is still to come.
+    92 "left fallow" lines, 63 the first pass after the load, then max 5 per
+    plot per season (19386, winter): seed-starved crops planting their few
+    seeds and going fallow again, not a count flip. Re-check after ~1000
+    more lines.
+    Run 231 (266-117444, 8403 lines since the swap byte): "Plant seeds:
+    Needs" 73 = 8.7 per 1000, but the mix changed: plump helmet 4 (0.5 per
+    1000, was 4.2), pig tail 0 (was 2.4), sweet pod 69 (was 1.3), 64 of them
+    in ONE burst at 266-t33935..36235 (start of spring's second month,
+    reports' year/time). That is mid-season REPLANTING (daily-review.md):
+    3 sweet pod plots (27 tiles) planted at spring start ripen within the
+    season; the harvested pods give seeds back only when milled/brewed, and
+    those land in the quern/still (27 of 31 loose sweet pod seeds are in
+    shops now), so the replant waits on seed hauling; 24 of 27 tiles are
+    planted again now. Shop-held seeds are no longer counted (the fix's
+    target: VERIFIED by plump/pig tail). Residual sweet pod burst: low
+    harm (one ~2300-tick burst a season), left as is. Move to Done.
+
+  - **Civilians sheltered in the fort's doorway: the Safety burrow started
+    at the entrance (run 220, from item 49; C++ built md5 7d01f416,
+    dll-keep/r220; SWAPPED run 224 05:38, md5 443180ff).** Siege 2 (261-10):
+    3 real civilians (Furnace Operator, Planter, Pump Operator) died INSIDE
+    the Safety burrow at 27,40,173 / 31,34,173 / 26,34,171, struck down by
+    goblins, 2-3 levels under an entrance ramp to the surface (nearest
+    walkable sky tile 27,40,175 and 31,34,175). The alert's flood fills
+    every indoor tile up to the inside/outside line, so the shelter began at
+    the door. Changed (population_military.cpp, safety_drop_entrances): on
+    each alert raise, after the flood, every burrow tile within 5 across,
+    3 below and 1 above an entrance tile (indoor walkable next to a
+    walkable outdoor tile on its level, or a stair/ramp up to an outdoor
+    stair/ramp top) is left out; the dining hall, cistern and food piles
+    are added back after it as before. Log: "[MILITARY] Safety burrow: N
+    tiles near M entrance tile(s) left out". Lua dry run on the live
+    burrow (r220d): 292 entrance tiles (284 on z174, the hillside top
+    level), 5790 of 34168 tiles out, all 3 death tiles out, 0.36 s in Lua.
+    Verify after the swap at the next alert: the log line, Safety holds
+    none of those 3 tiles, safety_drink() still >= citizens (no "drink
+    break" lines caused by it), and no civilian deaths inside the burrow.
+    Run 226: VERIFIED at the 264-10-16 raid: log "Safety burrow: 5789 tiles
+    near 292 entrance tile(s) left out" at the alert, 0 of the 23 dead on a
+    Safety tile (r226s), 0 "drink break" lines in the current fort's 264-10/11
+    slice. (Move to Done at the next tidy.)
+
+
 - **Closed/done stubs moved out of Open (run 343 tidy):** items 66, 64, 45, 19, 99, 0b, 6, 12, verbatim:
 
   66. (DONE run 324: both generic01_dininghall templates now list furniture
