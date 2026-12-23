@@ -112,6 +112,28 @@ Newest first. Add new Done items at the top of "## Done".
 
 ## Done
 
+- (run 361 tidy: Open 51 parked by the owner's Q23 answer "leave it for
+  now" (run 233); moved here unchanged. Reopen only if the owner asks.)
+51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
+   fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
+   savagery 66, `plotinfo.outdoor_irritation` 95400 vs
+   `main.custom_difficulty` wild_irritate_min 2000 / wild_sens 10000 (=100%
+   of wildlife groups agitated) / decay 500 a year; autochop 1893 trees
+   felled (df-ai's dfhack_handoff), 3 accessible trees left. 5 agitated
+   giant bluejays alive, 26 dead; 3 citizens killed by agitated wildlife in
+   262 (2 pygmy mammoths, 1 bluejay inside barracks 13282 at 32,75,174,
+   t265541); "Interrupted by" top cancels in the last 15 MB of gamelog:
+   bluejay 556, raven 394, pygmy mammoth 64, giant firefly 61. Bluejay
+   orders 262-08/09: 142 "hostile flier" orders + 128 let-gos, a flock
+   (per-bird cooldown working, not churn). DFHack `agitation-rebalance`
+   (not enabled; status read-only) resets the counter to the minimum when
+   an agitated group arrives (RESEARCH 2026-12-15). Options in Q23: (a)
+   enable its surface part for every fort (onMapLoad, `disable cavern`,
+   `disable cap_invaders` (it removes units), check `auto_preset` first:
+   it rewrites difficulty settings), (b) df-ai budgets surface felling in
+   savage biomes (autochop max logs / burrow), (c) both, (d) leave. Probe:
+   r218a.lua (savagery, counter, settings) and gamelog interrupts per slice.
+
 - **Waiting entries already marked VERIFIED / "move to Done" (run 352 tidy):** 10 entries, verbatim:
 
   - **Drafting, weapon hand-out and training rotation frozen since

@@ -274,25 +274,6 @@ probe that shows it, and what "fixed" looks like.
   ~3/4 or the job count passes ~150: the lever is squad_eq off in the
   shared barracks (no_squad_eq_storage) while Sleep/Train/Indiv stay.
 
-62. (FIXED run 330, waiting to verify: restart() now tests the
-  planned-restart file BEFORE the load-crash check and books no load crash
-  for a planned stop; offline mock test: planned stop 5 min after a load ->
-  0 crashes booked + relaunch, unplanned -> 1 booked. Deployed to the
-  laptop md5 4dc185ba, supervisor restarted 17:22 (one process). The other
-  session's launch_via_steam hunks stay uncommitted, untouched; only this
-  hunk committed. Verify at the next swap that comes < 10 min after a load:
-  no "load crash" line before "planned restart".)
-  (low) **A plugin swap within 10 minutes of the last load counts as a
-  load crash (run 304, our supervisor).** 2026-12-20 the owner session
-  swapped at 08:26 and again at 08:36; the second stop came 9.5 min after
-  the 08:27 load, so restart() ran note_load_crash before its
-  planned-restart check: "load crash 1 on autosave 3", load_crashes.json
-  n=1. Harmless at load_crash_limit 2 (the swap's fresh save was loaded,
-  no time lost), but two quick swaps on one save would skip it for an
-  older one. Fix: test the planned-restart file before note_load_crash.
-  Not done this run: dfai_supervisor.py holds another session's
-  uncommitted launch_via_steam hunks (deployed on the laptop already).
-
 56. **Siege 277-09: the surviving squads fight unarmed (run 279, fort harm,
   cause not found).** 70 own dead in 5 days (62 squad-linked, 32 on
   outside tiles, most at 20-29,30-39,169-175 = the entrance stair), 20
@@ -375,26 +356,6 @@ probe that shows it, and what "fixed" looks like.
   Keep open; re-probe free seeds next season.
   Run 305: Chantedink retired (owner, new world region4, fort Furynet):
   this probe is void until Furynet grows pig tail / cave wheat.
-
-51. **Agitated wildlife never stops: surface irritation 95400 (run 218,
-   fort harm; cause found, owner's call RALPH Q23).** Chantedink 262:
-   savagery 66, `plotinfo.outdoor_irritation` 95400 vs
-   `main.custom_difficulty` wild_irritate_min 2000 / wild_sens 10000 (=100%
-   of wildlife groups agitated) / decay 500 a year; autochop 1893 trees
-   felled (df-ai's dfhack_handoff), 3 accessible trees left. 5 agitated
-   giant bluejays alive, 26 dead; 3 citizens killed by agitated wildlife in
-   262 (2 pygmy mammoths, 1 bluejay inside barracks 13282 at 32,75,174,
-   t265541); "Interrupted by" top cancels in the last 15 MB of gamelog:
-   bluejay 556, raven 394, pygmy mammoth 64, giant firefly 61. Bluejay
-   orders 262-08/09: 142 "hostile flier" orders + 128 let-gos, a flock
-   (per-bird cooldown working, not churn). DFHack `agitation-rebalance`
-   (not enabled; status read-only) resets the counter to the minimum when
-   an agitated group arrives (RESEARCH 2026-12-15). Options in Q23: (a)
-   enable its surface part for every fort (onMapLoad, `disable cavern`,
-   `disable cap_invaders` (it removes units), check `auto_preset` first:
-   it rewrites difficulty settings), (b) df-ai budgets surface felling in
-   savage biomes (autochop max logs / burrow), (c) both, (d) leave. Probe:
-   r218a.lua (savagery, counter, settings) and gamelog interrupts per slice.
 
 49. **Second siege in a game season: 73 own dwarves dead, 63 to goblins,
    vs 32 goblins killed and 118 caged (run 215, review).** Chantedink
@@ -1255,6 +1216,27 @@ probe that shows it, and what "fixed" looks like.
     found (none of our scripts assigns burrows except df-ai's Safety alert);
     low harm, watch.
 ## Waiting to verify
+
+- (was Open 62, moved here run 361: fixed and deployed run 330, only
+  waits for a swap < 10 min after a load.)
+62. (FIXED run 330, waiting to verify: restart() now tests the
+  planned-restart file BEFORE the load-crash check and books no load crash
+  for a planned stop; offline mock test: planned stop 5 min after a load ->
+  0 crashes booked + relaunch, unplanned -> 1 booked. Deployed to the
+  laptop md5 4dc185ba, supervisor restarted 17:22 (one process). The other
+  session's launch_via_steam hunks stay uncommitted, untouched; only this
+  hunk committed. Verify at the next swap that comes < 10 min after a load:
+  no "load crash" line before "planned restart".)
+  (low) **A plugin swap within 10 minutes of the last load counts as a
+  load crash (run 304, our supervisor).** 2026-12-20 the owner session
+  swapped at 08:26 and again at 08:36; the second stop came 9.5 min after
+  the 08:27 load, so restart() ran note_load_crash before its
+  planned-restart check: "load crash 1 on autosave 3", load_crashes.json
+  n=1. Harmless at load_crash_limit 2 (the swap's fresh save was loaded,
+  no time lost), but two quick swaps on one save would skip it for an
+  older one. Fix: test the planned-restart file before note_load_crash.
+  Not done this run: dfai_supervisor.py holds another session's
+  uncommitted launch_via_steam hunks (deployed on the laptop already).
 
 - **Run 337 (01:56): the game laptop is OFF the network since ~01:33**
   (army-watch cron's first ssh timeout 01:35; no SSH banner anywhere on the
