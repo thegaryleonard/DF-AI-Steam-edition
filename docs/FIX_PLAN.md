@@ -63,6 +63,14 @@ probe that shows it, and what "fixed" looks like.
   40 goblin + 3 cow -> held (40 refused), 12 cow stays held, 16 released,
   forbidden / other walk group / rotten / dumped / dwarf bones don't count;
   with a civ that finds sapient trophies ACCEPTABLE the goblin bones count.
+  Run 357 (offline pre-deploy review): `cr.caste[caste]` raised on a caste
+  out of range (DFHack vectors raise, they don't return nil), and the
+  throw sat inside step()'s one pcall, so one odd bone would have stopped
+  the daily upkeep of all 72 orders. Fixed: bound-checked caste (falls back
+  to caste 0) and bones_free in its own pcall (status: "bone count failed
+  (...)"). Mock probes/r357 (strict caste vectors): caste -1/7 counted,
+  a throwing bone count leaves the order and the step's other work alone;
+  r356 cases unchanged. Still NOT deployed.
   When back: run r338bone.lua first, then deploy dfai-standing-orders and
   run `dfai-standing-orders bones`; done = the bone-crafts cancel count in
   the next 20000 gamelog lines near 0 while bone crafts still get made when

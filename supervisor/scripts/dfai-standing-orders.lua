@@ -243,8 +243,10 @@ end
 function bone_refused(race, caste, own_race, no_sapient, no_same)
     if race == own_race then return no_same end
     local cr = df.creature_raw.find(race)
-    local ca = cr and cr.caste[caste]
-    if not ca then return false end
+    if not cr or #cr.caste == 0 then return false end
+    -- DFHack raises on an out-of-range vector index (caste -1 on odd
+    -- items): judge by the first caste then, never index past the end
+    local ca = (caste and caste >= 0 and caste < #cr.caste) and cr.caste[caste] or cr.caste[0]
     return no_sapient and (ca.flags.CAN_LEARN or ca.flags.CAN_SPEAK) or false
 end
 
@@ -586,7 +588,13 @@ function step()
     local promised = stone_promised()
     local avail = math.max(0, plain - promised)
     local held, freed, waiting, short, release = {}, {}, 0, {}, {}
-    local bones, refused = bones_free()
+    -- the bone count is a side check: an error in it must not stop the
+    -- daily upkeep of every other standing order (bones = nil: left as is)
+    local okb, bones, refused = pcall(bones_free)
+    if not okb then
+        S.bone_err = tostring(bones)
+        bones, refused = nil, nil
+    end
     local bone_held, bone_freed = {}, {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
@@ -708,8 +716,10 @@ function step()
         S.bone = ('y%d d%d: %d free bone(s) in reach the crafters will carve, %d they refuse (sapient/own race); bone orders hold at %d or fewer, release at %d'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, bones, refused, BONE_HOLD_AT, BONE_RELEASE_AT)
     else
-        S.bone = 'bone count ran out of time; bone orders left as they were'
+        S.bone = S.bone_err and ('bone count failed (' .. S.bone_err .. '); bone orders left as they were')
+            or 'bone count ran out of time; bone orders left as they were'
     end
+    S.bone_err = nil
     if #bone_held > 0 then print(('[dfai-standing-orders] only %d carvable bone(s) in reach (%d refused), holding: %s'):format(bones, refused, table.concat(bone_held, ', '))) end
     if #bone_freed > 0 then print(('[dfai-standing-orders] %d carvable bone(s) in reach again, released: %s'):format(bones, table.concat(bone_freed, ', '))) end
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
