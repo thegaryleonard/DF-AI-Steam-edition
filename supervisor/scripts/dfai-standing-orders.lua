@@ -286,6 +286,49 @@ function needs_bone(o)
     return false
 end
 
+-- A SmeltOre entry: the ore's inorganic index and the boulder count its own
+-- gate asks for. DF's gate counts EVERY boulder of that ore on the map,
+-- reachable or not, so ore lying in a sealed pocket (a pit landing, a
+-- walled-off level) keeps the order active and a job posts and cancels
+-- "Needs <ore>" every day (Sculpturebells 124: 7 magnetite boulders, 0 in
+-- the fort's walk group, ~1460 "Smelt magnetite ore: Needs magnetite"
+-- cancels in 6 MB of gamelog; ralph run 369). Held like the bone orders.
+function ore_gate(o)
+    if o.job ~= 'SmeltOre' then return nil end
+    local mt, mx = mat_of(o.material)
+    if mt ~= 0 or not mx or mx < 0 then return nil end
+    for _, c in ipairs(o.item_conditions or {}) do
+        if c.item_type == 'BOULDER' and c.material == o.material then
+            if c.condition == 'GreaterThan' then return mx, (c.value or 0) + 1 end
+            if c.condition == 'AtLeast' then return mx, c.value or 1 end
+        end
+    end
+    return mx, 1
+end
+
+-- per inorganic index: free boulders in the fort's walk group, and boulders
+-- already in a job (a smelt or a haul: kept on the hold's KEEP side, or the job taking
+-- its boulder would re-hold the order it came from); nil if out of time
+function ores_free()
+    local g = fort_group()
+    local free, busy = {}, {}
+    if not g then return free, busy end
+    local t0 = os.clock()
+    for _, b in ipairs(df.global.world.items.other.BOULDER) do
+        local f = b.flags
+        if b.mat_type == 0 and b.mat_index >= 0 and not (f.forbid or f.construction or f.in_building
+                or f.dump or f.trader or f.owned or f.removed or f.garbage_collect) then
+            local x, y, z = dfhack.items.getPosition(b)
+            if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then
+                local t = f.in_job and busy or free
+                t[b.mat_index] = (t[b.mat_index] or 0) + b.stack_size
+            end
+        end
+        if os.clock() - t0 > 2 then return nil end
+    end
+    return free, busy
+end
+
 -- mason/mechanic job types that take plain stone when no stone is named
 -- (the same list as df-ai's C++ "plain stone" hold, stocks_forge.cpp)
 STONE_JOBS = {}
@@ -596,6 +639,14 @@ function step()
         bones, refused = nil, nil
     end
     local bone_held, bone_freed = {}, {}
+    local oko, ore_free, ore_busy = pcall(ores_free)
+    if not oko then
+        S.ore = 'ore count failed (' .. tostring(ore_free) .. '); smelt orders left as they were'
+        ore_free = nil
+    elseif not ore_free then
+        S.ore = 'ore count ran out of time; smelt orders left as they were'
+    end
+    local ore_held, ore_freed, ore_waiting = {}, {}, 0
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -661,6 +712,21 @@ function step()
                     bone_freed[#bone_freed + 1] = e.name
                 end
             end
+            local omx, oneed
+            if cur and ore_free then omx, oneed = ore_gate(e.order) end
+            if omx then
+                -- hold while the ore in reach (plus what jobs already hold)
+                -- can't meet the order's own gate; release once it can
+                local have, busy = ore_free[omx] or 0, ore_busy[omx] or 0
+                if have + busy < oneed and stone_hold(cur, true) then
+                    ore_held[#ore_held + 1] = ('%s (%d in reach, gate %d)'):format(e.name, have, oneed)
+                elseif have >= oneed and stone_hold(cur, false) then
+                    ore_freed[#ore_freed + 1] = ('%s (%d in reach)'):format(e.name, have)
+                end
+                for _, c in ipairs(cur.item_conditions) do
+                    if is_stone_hold(c) then ore_waiting = ore_waiting + 1 end
+                end
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -720,6 +786,12 @@ function step()
             or 'bone count ran out of time; bone orders left as they were'
     end
     S.bone_err = nil
+    if ore_free then
+        S.ore = ('y%d d%d: %d smelt order(s) held: their ore in reach is short of their own gate (DF counts unreachable ore too)'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, ore_waiting)
+    end
+    if #ore_held > 0 then print('[dfai-standing-orders] ore out of reach, holding: ' .. table.concat(ore_held, ', ')) end
+    if #ore_freed > 0 then print('[dfai-standing-orders] ore in reach again, released: ' .. table.concat(ore_freed, ', ')) end
     if #bone_held > 0 then print(('[dfai-standing-orders] only %d carvable bone(s) in reach (%d refused), holding: %s'):format(bones, refused, table.concat(bone_held, ', '))) end
     if #bone_freed > 0 then print(('[dfai-standing-orders] %d carvable bone(s) in reach again, released: %s'):format(bones, table.concat(bone_freed, ', '))) end
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
@@ -765,6 +837,7 @@ elseif cmd == 'status' then
     if S.stone then print('stone: ' .. S.stone) end
     if S.release then print('last release: ' .. S.release) end
     if S.bone then print('bone: ' .. S.bone) end
+    if S.ore then print('ore: ' .. S.ore) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do
@@ -823,6 +896,23 @@ elseif cmd == 'bones' then   -- dry run: carvable bones in reach, bone orders he
                 tostring(mo.status.active), n <= BONE_HOLD_AT and 'held' or (n >= BONE_RELEASE_AT and 'free' or 'left as is')))
         end
     end
+elseif cmd == 'ores' then   -- dry run: ore in reach per smelt order vs its gate
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local free, busy = ores_free()
+    if not free then print('ore count ran out of time') return end
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        local mx, need = ore_gate(e.order)
+        if mo and mx then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            local have, b = free[mx] or 0, busy[mx] or 0
+            print(('  %s (#%d): %d in reach, %d in jobs, gate %d; %s, active %s; would be %s'):format(e.name, id, have, b, need,
+                h and 'held' or 'free', tostring(mo.status.active),
+                have + b < need and 'held' or (have >= need and 'free' or 'left as is')))
+        end
+    end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -837,5 +927,5 @@ elseif cmd == 'drift' then   -- dry run: which kept orders differ from the libra
     end
     print(('%d kept order(s) differ from the library'):format(n))
 else
-    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|stop')
+    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|ores|stop')
 end

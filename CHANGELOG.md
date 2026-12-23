@@ -1,5 +1,7 @@
 # Unreleased
 
+- Standing orders: smelting orders now wait while the ore they need lies only where no dwarf can walk (a sealed pit landing, a walled-off level). The game's own check counts that ore too, so a smelter job was posted and cancelled every day.
+
 - Refuse yard: the helper that switches "gather outdoor refuse" off while invaders or beasts are about could stop for good after saving a name with accented letters, leaving the order on during raids. Names are now saved safely, an unreadable record starts over, and an error no longer ends its checks.
 
 - Farms: irrigation (dwarves carrying buckets to fill farm ponds) now waits while a forgotten beast or other great danger is near the water of the fort's wells, and for a week after it was last seen there. Bucket carriers at a well over a cavern lake were being chased off by the beast in it and stranded in the cavern, where they died of thirst.

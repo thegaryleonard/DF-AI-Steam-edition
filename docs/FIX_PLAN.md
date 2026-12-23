@@ -77,6 +77,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+92. **No combat bolts for any crossbow squad (run 369, system not doing its
+  job, not probed past this).** r347beast + r369q: 6 crossbow squads, 35+
+  marksdwarves on the map, quiver bolts 0 for every one; combat specs
+  (amount 300) assigned 0 in five squads, squad 146's two stacks lie in walk
+  groups 48 and 0. Metal bolts: ~235 on the map, 218 LOADED in SiegeEngine
+  buildings (5 farm-house roof guns that never fire in a raid, Q31, plus
+  any bunker engines), 7 loose in reach. `ai report` ammo_combat 7 / 505,
+  yet df-ai.log has no bolt order line in 123-124; free bars iron 1, steel
+  3, silver 3, copper 18 (owner's silver bolts order gates on > 10 silver
+  bars). Next: why the C++ queue_need for ammo_combat places no MakeAmmo
+  order (read stocks_queue.cpp's ammo branch and its bar check), and
+  whether bolt throwers should be capped so squads keep first claim. Great
+  beasts get crossbow squads only (Q33), so this leaves beasts unanswered.
+
 87. (DEPLOYED run 365, see Waiting to verify.) **"Make bone crafts: Needs unrotten bone body part" is the top live
   cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
   lines: 2701 (steady, ~110 per 1000 lines), 41 of the 219 lines after
@@ -1268,6 +1282,21 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **91. Smelt orders posted jobs for ore nobody can reach (run 369, system
+  not doing its job).** The owner's Daily "smelt magnetite" (#58) stayed
+  active on DF's own gate (AtLeast 5 magnetite boulders), which counts all 7
+  on the map: 4 in walk group 3 (z150, Soakedheart's level) and 3 in group
+  120 (z153, the pit landing pocket), 0 in the fort's group 1. Gamelog: ~1460
+  "Smelt magnetite ore: Needs magnetite" cancels in the last 6 MB, 28 in the
+  last 2000 lines. Fix (Lua, dfai-standing-orders md5 ba543dfd, laptop
+  match): every SmeltOre entry is held (AtLeast HOLD_VAL marker) while its
+  ore free in reach + in jobs < the entry's own boulder gate, released at
+  reach >= gate; `ores` dry run, status line "ore: ...". Live: 15 of 16 held
+  (only tetrahedrite, 82 in reach, stays free; DF's copper <= 10 gate idles
+  it at 18 copper bars), #58 active false. Verify: "Needs magnetite"
+  cancels after gamelog byte 1748240077 near 0; a released line once ore
+  comes into reach.
 
 - **90. dfai-refuse-yard's loops had died silently and left "gather
   outdoor refuse" ON through an ambush and a civilian alert (run 367,

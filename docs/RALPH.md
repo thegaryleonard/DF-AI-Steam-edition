@@ -79,6 +79,13 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   danger had silently stopped in 121 and left it ON, through this raid
   too; the dead were not doing refuse jobs, so that is not shown to be
   the cause. Your call is still the same question.
+  Update (run 369): 8 more dead the same way in late spring 124 (8 goblins
+  came in 124-03-03): Dodók, Asmel, Melbil (recruits), Lorbam (wrestler),
+  Lorbam (swordsdwarf), Tosid (planter), Ilral (performer) and Vucar
+  (peasant), all killed outside 20-23 tiles north of the gate, around the
+  big animal pen, within about 600 ticks of the civilian alarm. The army
+  went out (murder ball) and killed the goblins. That is 23 dead at the
+  pen and farm house since 118. Same question.
   Answer:
 
 - **Q32** (follows your Q30 answer) Two designs for safe water, written up
