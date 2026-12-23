@@ -1259,6 +1259,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **90. dfai-refuse-yard's loops had died silently and left "gather
+  outdoor refuse" ON through an ambush and a civilian alert (run 367,
+  system not doing its job).** Its site record held a raw CP437 goblin
+  name (df2console output, "Susälogur") saved at 121-373619; JSON
+  load then threw "non-utf8 sequence" on every load(), the throw inside
+  the repeatUtil callbacks ended both loops (repeatUtil keeps the dead
+  timeout id, so `isScheduled` stays true; `dfhack.timeout_active(id)` was
+  nil), and the order sat at 1 while `danger()` said "civilian alert on".
+  Fix (Lua, deployed md5 1bd4274c): names saved as df2utf, save() converts
+  any non-UTF-8 string, load() survives a bad record, both loops run under
+  a pcall guard (prints each new error once). Same raw-name save fixed in
+  dfai-hospital-complex (breach wait line). Live: both timeouts active
+  again, status loads, in-game roundtrip probe (scratch key) raw CP437 ->
+  load fails, df2utf -> loads. Verify at the next threat: the order goes
+  to 0 with an "off (invader ...)" status line and back on after.
+  Fort-wide check (probes/r367/r367f.lua, read-only): all 67 repeat-util
+  loops armed after the deploy, none dead. Re-run it at each health check
+  when a helper's status looks frozen.
+
 - **89. Irrigation sends bucket carriers to the beast lake: 3 dead the same
   way (run 366, fort harm with a system cause: df-ai irrigation vs the low
   wells over the forgotten-beast lake). BUILT, waits for the swap.**

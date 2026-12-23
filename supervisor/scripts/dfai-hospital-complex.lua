@@ -578,7 +578,7 @@ local function step(s)
         if h then h.door_flags.forbidden = true end
         local tiles = water_tiles(s)
         local u = unit_on(tiles)
-        if u then s.last = 'hospital complex: waiting for ' .. dfhack.units.getReadableName(u) .. ' to leave the water path' return end
+        if u then s.last = 'hospital complex: waiting for ' .. dfhack.df2utf(dfhack.units.getReadableName(u)) .. ' to leave the water path' return end
         local L = plan_tiles(s.plan)
         local bx, by, bz = T(s.plan.o, L.breach[1], L.breach[2], L.breach[3])
         local a = attrs(bx, by, bz)

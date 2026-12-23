@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse yard: the helper that switches "gather outdoor refuse" off while invaders or beasts are about could stop for good after saving a name with accented letters, leaving the order on during raids. Names are now saved safely, an unreadable record starts over, and an error no longer ends its checks.
+
 - Farms: irrigation (dwarves carrying buckets to fill farm ponds) now waits while a forgotten beast or other great danger is near the water of the fort's wells, and for a week after it was last seen there. Bucket carriers at a well over a cavern lake were being chased off by the beast in it and stranded in the cavern, where they died of thirst.
 - Moods: when a moody dwarf needs rock blocks and only economic stone lies about, the blocks are cut from the least needed stone (plain or plaster stone before flux, fuel such as lignite last) rather than simply the commonest.
 - Standing orders: bone-craft orders wait while the fort holds 10 or fewer free bones its crafters will actually carve (dwarves shun carving sapient remains such as goblin bones, which the order's own stock check counts), and start again at 15 (`dfai-standing-orders bones` shows the count). A bone with an odd caste value, or any error in the bone count, no longer stops the daily upkeep of the other standing orders.

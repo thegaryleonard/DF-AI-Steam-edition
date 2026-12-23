@@ -69,6 +69,16 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   were caught before reaching the door. The same question covers the pen:
   should the army's "home" reach out to the fort's own outdoor work places
   (pen, farm house), or stay as it is?
+  Update (run 367): another 8 dwarves died the same way in late autumn
+  122: 8 goblin lashers came in; 7 of the dead were off-duty soldiers
+  (recruits, speardwarves, a wrestler) and one a farmer, caught outside
+  in the big animal pen north of the gate (one on the farm-house roof)
+  while hauling items to bins or picking up their gear. The army went out
+  a day later ("dwarves are dying" rule) and killed all 8 goblins. Also
+  found and fixed: the helper that turns "gather outdoor refuse" off in
+  danger had silently stopped in 121 and left it ON, through this raid
+  too; the dead were not doing refuse jobs, so that is not shown to be
+  the cause. Your call is still the same question.
   Answer:
 
 - **Q32** (follows your Q30 answer) Two designs for safe water, written up

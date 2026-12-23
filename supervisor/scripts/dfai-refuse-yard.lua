@@ -37,8 +37,35 @@ local repeatUtil = require('repeat-util')
 local KEY = 'dfai-refuse-yard'
 local SIZES = {{8, 6}, {6, 5}, {5, 4}, {4, 3}}
 
-local function load() return dfhack.persistent.getSiteData(KEY, {}) end
-local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
+-- Site data is JSON and must be UTF-8: a raw DF (CP437) or console-encoded
+-- unit name saved into it made every later load() throw ("non-utf8
+-- sequence"), and the throw inside a repeatUtil callback killed both loops
+-- for good (run 367: the outdoor refuse order stuck ON through an ambush and
+-- a civilian alert). load() survives a bad record (starts over), save()
+-- converts any non-UTF-8 string, and the loops run their work under pcall.
+local function u8(v)
+    if type(v) == 'string' and not utf8.len(v) then return dfhack.df2utf(v) end
+    return v
+end
+local function load()
+    local ok, s = pcall(dfhack.persistent.getSiteData, KEY, {})
+    if ok and type(s) == 'table' then return s end
+    return {last = 'refuse yard: state record was unreadable, started over'}
+end
+local function save(s)
+    for k, v in pairs(s) do s[k] = u8(v) end
+    dfhack.persistent.saveSiteData(KEY, s)
+end
+-- a repeat callback that never dies on an error (prints each new error once)
+local last_err = {}
+local function guarded(name, fn)
+    return function()
+        local ok, err = pcall(fn)
+        err = not ok and tostring(err) or nil
+        if err and err ~= last_err[name] then print('[refuse-yard] ' .. name .. ' error: ' .. err) end
+        last_err[name] = err
+    end
+end
 
 local function open_air(x, y, z)
     local f = dfhack.maps.getTileFlags(x, y, z)
@@ -177,7 +204,7 @@ function danger()
                 -- open sky (a beast sealed in the caverns or the underworld
                 -- doesn't make the hillside unsafe)
                 if f and not f.hidden and (inv or f.outside) then
-                    return (inv and 'invader ' or 'great danger ') .. dfhack.df2console(dfhack.units.getReadableName(u))
+                    return (inv and 'invader ' or 'great danger ') .. dfhack.df2utf(dfhack.units.getReadableName(u))
                 end
             end
         end
@@ -185,7 +212,7 @@ function danger()
     local okY, YW = pcall(reqscript, 'dfai-yardwatch')
     if okY then
         local ts = YW.threats()
-        if #ts > 0 then return 'threat over the yard: ' .. dfhack.df2console(dfhack.units.getReadableName(ts[1])) end
+        if #ts > 0 then return 'threat over the yard: ' .. dfhack.df2utf(dfhack.units.getReadableName(ts[1])) end
     end
 end
 
@@ -216,16 +243,16 @@ end
 if dfhack_flags.module then return end
 local cmd = ({...})[1]
 if cmd == 'start' then
-    repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
-    repeatUtil.scheduleEvery(KEY .. '-order', 100, 'ticks', order_tick)
-    dfhack.timeout(1, 'ticks', tick)
+    repeatUtil.scheduleEvery(KEY, 1200, 'ticks', guarded('pile check', tick))
+    repeatUtil.scheduleEvery(KEY .. '-order', 100, 'ticks', guarded('order check', order_tick))
+    dfhack.timeout(1, 'ticks', guarded('pile check', tick))
     print('refuse yard: watching (once a game day)')
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
     repeatUtil.cancel(KEY .. '-order')
     print('refuse yard: stopped (the outdoor refuse order stays as it is)')
 elseif cmd == 'now' then
-    dfhack.timeout(1, 'ticks', tick)   -- on a game tick, never from the console mid-save
+    dfhack.timeout(1, 'ticks', guarded('pile check', tick))   -- on a game tick, never from the console mid-save
     print('refuse yard: checking on the next tick; see dfai-refuse-yard status')
 elseif cmd == 'dry' then
     local b = existing()
