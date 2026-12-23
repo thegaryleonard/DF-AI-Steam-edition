@@ -16,7 +16,7 @@ probe that shows it, and what "fixed" looks like.
   research) and that one ping per outage is enough.
 - This file was 550 KB, too big to read whole each run: Done and past
   conflicts moved to docs/FIX_PLAN_DONE.md.
-- First thing when the laptop is back: crashlog / lost game time check,
+- First thing when the laptop is back: run probes/r355/r355back.sh (run 355, read-only, one call: DF process, crashlogs, dll md5, supervisor tail, site/date/citizens/thirst/invaders/great dangers, `enable` incl. autolabor, holiday, Planning complete count, "has no weapons" and [RIP] lines; usage in its header), then the crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
   then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (runs 346+351, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
