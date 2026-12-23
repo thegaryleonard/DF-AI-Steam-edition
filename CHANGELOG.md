@@ -1,6 +1,7 @@
 # Unreleased
 
 - Taverns: a flooded tavern (water or magma 4/7 deep) no longer counts toward the fort's biggest tavern, so it is never the public one and the grand tavern gets ordered to replace it; dfai-build does not count a flooded room it built as standing.
+- Taverns: a wholly flooded tavern is never opened to visitors, and the open tavern stays the public one unless another has a tenth more dry floor, so water rising and falling in a tavern no longer swaps the public tavern back and forth.
 - Sealed-sump planner (dry run): the tank's inlet is now a carved fortification instead of a gated gap, since an open floodgate lets swimming beasts through; it only picks an inlet where the lake stands below full depth (a fully submerged fortification lets swimmers pass).
 - Well shafts: the new tunnel fallback (a well dug at the end of a short rock tunnel when no floor stands over the water) only picks a tunnel whose every tile, well tile and stair head sit in sealed rock or dry fort ground, so it never cuts into a cavern, an aquifer or under water.
 - Workshop vents: a fishery or butcher's vent waiting for a free metal bar is logged once per workshop instead of every game day.

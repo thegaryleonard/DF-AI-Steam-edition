@@ -18,7 +18,7 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
-  then the swap window for item 88 (dll-keep/r346 md5 a3247c12 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
+  then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (run 346, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
   Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
   Any "[MILITARY] ... has no weapons" line in df-ai.log: run probes/r349/r349arms.lua, then `uniform-unstick --all` (report only) (item 56).
@@ -735,6 +735,19 @@ probe that shows it, and what "fixed" looks like.
    them). Verify after swap+deploy: no "[LOCATIONS] opened" line for a
    flooded tavern; `dfai-build ensure grand_tavern` on a fort with a dry
    grand tavern still says "already built".
+   Run 350 (offline pre-swap review of run 346): two holes. (1) A tavern
+   with 0 dry tiles still became the public one when it was the only tavern
+   (pub_tiles starts at -1), so visitors were sent to a room nobody can walk
+   into. (2) With dry counts, water rising and falling round 4/7 in a tavern
+   can swap the public tavern back and forth between two of similar size
+   (VISITORS_ALLOWED flip + the rented rooms' attach target), a new churn of
+   our own making. Fix (C++): a tavern whose MeetingHall tiles are all wet
+   is skipped; the tavern open now stays public unless another has 10%+
+   more dry tiles. g++ mock (scratch r350mock.cpp, 7 cases incl. tie ->
+   oldest, empty tavern still picked, flooded-only -> none) as designed.
+   BUILT C:/dfbuild/dll-keep/r350 md5 f75d5db4 (= r346 + this), NOT
+   swapped. Extra verify after the swap: "[LOCATIONS] opened" lines in
+   df-ai.log stay at most one per real tavern change (no repeats).
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when

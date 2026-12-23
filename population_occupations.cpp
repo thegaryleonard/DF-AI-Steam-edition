@@ -1139,12 +1139,14 @@ void Population::update_locations(color_ostream & out)
     {
         df::abstract_building *pub = nullptr;
         int32_t pub_tiles = -1;
+        df::abstract_building *cur = nullptr;
+        int32_t cur_tiles = 0;
         int32_t biggest_tavern = 0;
         for (auto loc : site->buildings)
         {
             if (!loc || loc->getType() != abstract_building_type::INN_TAVERN || loc->flags.is_set(abstract_building_flags::DOES_NOT_EXIST))
                 continue;
-            int32_t tiles = 0;
+            int32_t tiles = 0, wet = 0;
             if (auto c = loc->getContents())
                 for (auto id : c->building_ids)
                     if (auto z = virtual_cast<df::building_civzonest>(df::building::find(id)))
@@ -1155,14 +1157,30 @@ void Population::update_locations(color_ostream & out)
                                     auto td = Maps::getTileDesignation(df::coord(z->room.x + i % z->room.width, z->room.y + i / z->room.width, z->z));
                                     if (!td || td->bits.flow_size < 4)
                                         tiles++;
+                                    else
+                                        wet++;
                                 }
             biggest_tavern = std::max(biggest_tavern, tiles);
+            // wholly flooded: nobody can walk in, so it is never the public one
+            if (tiles == 0 && wet > 0)
+                continue;
+            if (loc->flags.is_set(abstract_building_flags::VISITORS_ALLOWED) && tiles > cur_tiles)
+            {
+                cur = loc;
+                cur_tiles = tiles;
+            }
             if (tiles > pub_tiles || (tiles == pub_tiles && loc->id < pub->id))
             {
                 pub = loc;
                 pub_tiles = tiles;
             }
         }
+        // the open tavern stays open unless another has 10%+ more dry floor:
+        // water rising and falling around 4/7 in a tavern would otherwise
+        // swap the public tavern back and forth (and the rented rooms'
+        // attach target with it)
+        if (cur && pub && cur != pub && int64_t(cur_tiles) * 10 >= int64_t(pub_tiles) * 9)
+            pub = cur;
         // Owner's tavern (Salvesneaked, region18): one big open room (28x16:
         // a dance floor, no tables), instruments along a wall, a chest of
         // goblets, booze and meal piles in the corners, and a wing of 14
