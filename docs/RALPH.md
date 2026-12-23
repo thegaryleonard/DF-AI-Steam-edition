@@ -115,6 +115,17 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   water (drinking is not affected). The update itself is held by your
   no-swap-with-invaders rule, and these beasts live in that lake, so it
   may never be clear. If you want it in anyway, say so here.
+  Update (run 368): two more dead from the low wells in autumn 123: Cog
+  (a planter, washing at the top well) and Ustuth (a furnace operator,
+  passing it with a load). The lake's beast startled each of them on the
+  stair beside the top well; they fell down the well hole into the lake
+  and died there. Washing at these wells is now the main reason dwarves
+  stand there, and the waiting irrigation fix does not cover washing.
+  That is 9 dead from these wells since 115. The tank finder now runs in
+  the game with the safer inlet: it finds a tank spot right beside the
+  shaft, with the inlet facing lake water below full depth, but no sealed
+  way up for the new wells yet, so the builder would also have to dig a
+  short tunnel. Still waiting on your choice.
   Answer:
 
 - **Q33** When a forgotten beast (or a titan or demon) gets INSIDE the

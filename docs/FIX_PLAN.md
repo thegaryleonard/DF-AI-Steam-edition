@@ -17,6 +17,16 @@ probe that shows it, and what "fixed" looks like.
 - Still to do from the list below, one per run: deploy dfai-wellshaft
   (67, then `find tunnel`, `sump`, 83) and dfai-build (0f); the r358 swap
   waits (1 invader + 4 great dangers on the map, swap rule).
+  Run 368: DONE, both deployed (wellshaft md5 f8e72a9a, build 545ad23e,
+  laptop match, loops restarted). Live dry runs: `find tunnel` 3.52 s (the
+  console call is synchronous; the loop runs it async) -> well 92,37 level
+  158 over water at 122 (the cavern lake: the cavern filter still waits
+  for Q32); `sump` -> cistern 63-65,13-15 z121-122, inlet 62,15,122 facing
+  4/7 water (run 345 rule works; run 333's 7/7 pick is gone), but "no
+  sealed column from the cistern up to a fort floor" (needs a tunnel),
+  Echocankers 47 tiles off. `ensure grand_tavern` -> "1 grand tavern ...
+  already built" (0f Lua half as designed on a dry grand tavern).
+  Only the r366 swap (item 89) is left from this list.
 - New from the r347beast probe (item 56/73 lead, not probed): of 17 squads,
   5 have members on the map but 0 ranged and 0 melee armed (143, 147, 153,
   161, 165 read "ranged 0, melee 0"), and crossbow squads 156/168 have 0
@@ -1278,7 +1288,18 @@ probe that shows it, and what "fixed" looks like.
   loops armed after the deploy, none dead. Re-run it at each health check
   when a helper's status looks frozen.
 
-- **89. Irrigation sends bucket carriers to the beast lake: 3 dead the same
+- **89. (Run 368: 2 MORE dead the same way in 123, not by irrigation:
+  Cog (Planter, CleanSelf) and Ustuth (Furnace Operator, StoreItemInBin)
+  were interrupted on the stair 66,17,132 beside the top well (reports
+  t260290 / t237471), then Cog "Gruesome wounds" at 65,17,122 (fell down
+  the well column into the lake) and Ustuth on the cavern shore 84,21,126
+  (group 23, the same cut-off spot as Tekkud/Etur/Tholtig). At the probe 3
+  planters held CleanSelf jobs at 66,17,129-132; Fill pond beast
+  interruptions are down to 2 per 20000 lines. So the hold below covers
+  only one of the draws; washing (and passing) are DF's own, and only the
+  Q32 sump or taking the wells down ends it. The shaft stair runs on to
+  66,17,126, an up-stair over open cavern air (65-67,17,123-125 EMPTY).)
+  Irrigation sends bucket carriers to the beast lake: 3 dead the same
   way (run 366, fort harm with a system cause: df-ai irrigation vs the low
   wells over the forgotten-beast lake). BUILT, waits for the swap.**
   Sculpturebells: Tekkud (gamelog line 334671 of the last 30 MB, 120),
