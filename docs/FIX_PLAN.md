@@ -18,7 +18,7 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: run probes/r355/r355back.sh (run 355, read-only, one call: DF process, crashlogs, dll md5, supervisor tail, site/date/citizens/thirst/invaders/great dangers, `enable` incl. autolabor, holiday, Planning complete count, "has no weapons" and [RIP] lines; usage in its header), then the crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
-  then deploy dfai-standing-orders.lua (run 356 bone hold, item 87) if the probe shows few carvable bones, then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
+  then deploy dfai-standing-orders.lua (run 356 bone hold, item 87) if the probe shows few carvable bones, then the swap window for item 88 (C:/dfbuild/dll-keep/r358 md5 f34d0051 = r350 f75d5db4 + run 358's mood stone ranking (item 88); r350 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (runs 346+351, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
   Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
   Any "[MILITARY] ... has no weapons" line in df-ai.log: run probes/r349/r349arms.lua, then `uniform-unstick --all` (report only) (item 56).
@@ -1333,6 +1333,13 @@ probe that shows it, and what "fixed" looks like.
   order path and the direct-job path; the job/order is pinned, the flag is
   kept. Verify after the swap at the next rock-block mood: "pinning the
   blocks to economic" line and the blocks attached with no cheat.
+  Run 358 (offline pre-swap review): the pick went by count alone, so a
+  fort with more lignite (fuel, a coke reagent) or flux than gypsum would
+  cut its fuel into blocks. Now ranked by need first: plain/plaster stone,
+  then FLUX, then COAL class or any reaction's named reagent, commonest
+  within a tier (20+ floor kept). g++ mock probes/r358 (7 cases incl.
+  gypsum 30 vs lignite 400 -> gypsum; old code picked lignite). BUILT
+  C:/dfbuild/dll-keep/r358 md5 f34d0051 (= r350 + this), NOT swapped.
 
 - **84. CONFIRMED run 336 (soil part).** After the r335 swap (00:43) the same
   kind of mood (Litast, rock blocks) logged no "sandy clay blocks job" line

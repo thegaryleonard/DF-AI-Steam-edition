@@ -311,18 +311,52 @@ static bool mood_block_stone(int32_t mi)
 // Litast "Hotoars" (Sculpturebells 121-09) waited on rock blocks beside 221
 // gypsum boulders with no plain stone loose; a hand job pinned to gypsum was
 // cut within ~4000 ticks.
+// How much a stone is worth keeping out of masonry: 0 = plain or plaster
+// stone, 1 = flux (the steel chain), 2 = fuel or a reaction's named reagent
+// (lignite and bituminous coal carry no COAL class, only CAN_GLAZE; their
+// coke reactions name them by material).
+static int mood_econ_tier(int32_t mi, const df::inorganic_raw *raw)
+{
+    int tier = 0;
+    for (auto rc : raw->material.reaction_class)
+    {
+        if (rc && *rc == "COAL")
+            return 2;
+        if (rc && *rc == "FLUX")
+            tier = 1;
+    }
+    for (auto r : world->raws.reactions.reactions)
+    {
+        for (auto rr : r->reagents)
+        {
+            auto rri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (rri && rri->mat_type == 0 && rri->mat_index == mi)
+                return 2;
+        }
+    }
+    return tier;
+}
+
+// Pick the least needed stone first (plain/plaster, then flux, fuel last),
+// the commonest within a tier: a mood needs one or two boulders, but a fort
+// with more lignite than gypsum would otherwise cut its fuel into blocks.
 static int32_t mood_surplus_econ_stone(const std::map<int32_t, int32_t> & econ)
 {
-    int32_t best = -1, best_n = 19;
+    int32_t best = -1, best_n = 0;
+    int best_tier = 3;
     for (auto & kv : econ)
     {
+        if (kv.second < 20)
+            continue;
         auto raw = df::inorganic_raw::find(kv.first);
         if (!raw || !raw->metal_ore.mat_index.empty() || raw->material.flags.is_set(material_flags::IS_METAL))
             continue;
-        if (kv.second > best_n)
+        int tier = mood_econ_tier(kv.first, raw);
+        if (tier < best_tier || (tier == best_tier && kv.second > best_n))
         {
             best = kv.first;
             best_n = kv.second;
+            best_tier = tier;
         }
     }
     return best;
