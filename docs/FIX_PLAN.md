@@ -1215,6 +1215,7 @@ probe that shows it, and what "fixed" looks like.
     beside thieves/ambushes (the alert). Cause of the alert-free burst not
     found (none of our scripts assigns burrows except df-ai's Safety alert);
     low harm, watch.
+
 ## Waiting to verify
 
 - (was Open 62, moved here run 361: fixed and deployed run 330, only
