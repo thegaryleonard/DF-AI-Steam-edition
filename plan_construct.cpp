@@ -1642,8 +1642,15 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
         bool water = bucket_water_available();
         if (!water && setup_natural_water_source(out))
             water = bucket_water_available();
+        bool beast = water && irrigation_beast_watched(out);
         bool mine = irrigating.count(pond->id) != 0;
-        if (water && (mine || irrigating.size() < MAX_IRRIGATING))
+        if (beast)
+        {
+            irrigating.erase(pond->id);
+            pond->zone_settings.pond.flag.bits.keep_filled = 0;
+            reason << "; irrigation held: a great beast is near the well water";
+        }
+        else if (water && (mine || irrigating.size() < MAX_IRRIGATING))
         {
             irrigating.insert(pond->id);
             pond->zone_settings.pond.flag.bits.keep_filled = 1;
@@ -1662,6 +1669,68 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
     }
 
     return false;
+}
+
+// Irrigation is a bucket trip to a well. Where the well's water is a lake
+// a great beast swims in (a cavern lake under the fort), each trip walks a
+// dwarf to the beast: Sculpturebells lost three (122: Etur, Tholtig; 120:
+// Tekkud) the same way - "Fill pond: Interrupted by a forgotten beast",
+// fled into the cavern by the lake, cut off, died of thirst. Irrigation
+// only grows new farm plots, so it waits: held while any living great
+// danger is within 25 tiles and from 5 levels under the first water up to
+// the well itself, and for 7 game days after the last sighting.
+bool Plan::irrigation_beast_watched(color_ostream & out)
+{
+    int32_t now = int32_t(world->frame_counter);
+    if (irrigation_beast_check == -1 || now < irrigation_beast_check || now - irrigation_beast_check >= 600)
+    {
+        irrigation_beast_check = now;
+        for (auto bld : world->buildings.other[buildings_other_id::WELL])
+        {
+            if (bld->getBuildStage() < bld->getMaxBuildStage())
+                continue;
+            int16_t wz = -1;
+            for (int16_t z = bld->z - 1; z >= 0 && z > bld->z - 80; z--)
+            {
+                df::coord t(bld->x1, bld->y1, z);
+                auto td = Maps::getTileDesignation(t);
+                auto tt = Maps::getTileType(t);
+                if (!td || !tt)
+                    break;
+                if (td->bits.flow_size > 0 && !td->bits.liquid_type)
+                {
+                    wz = z;
+                    break;
+                }
+                if (ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Open)
+                    break;
+            }
+            if (wz == -1)
+                continue;
+            for (auto u : world->units.active)
+            {
+                if (!u || Units::isDead(u) || u->flags1.bits.caged || u->flags1.bits.inactive || !Units::isGreatDanger(u))
+                    continue;
+                if (std::abs(u->pos.x - bld->x1) > 25 || std::abs(u->pos.y - bld->y1) > 25 || u->pos.z < wz - 5 || u->pos.z > bld->z)
+                    continue;
+                if (!irrigation_beast_logged)
+                {
+                    ai.debug(out, stl_sprintf("[WATER] irrigation held: %s is near the water of the well at (%d, %d, %d)", AI::describe_unit(u).c_str(), bld->x1, bld->y1, bld->z));
+                    irrigation_beast_logged = true;
+                }
+                irrigation_beast_tick = now;
+                break;
+            }
+        }
+    }
+    bool held = irrigation_beast_tick != -1 && now >= irrigation_beast_tick && now - irrigation_beast_tick < 7 * 1200;
+    if (!held && irrigation_beast_logged)
+    {
+        ai.debug(out, "[WATER] irrigation resumed: no great beast near the well water for 7 days");
+        irrigation_beast_logged = false;
+        irrigation_beast_tick = -1;
+    }
+    return held;
 }
 
 // is there water a dwarf can fill a bucket from: a water source zone, or a

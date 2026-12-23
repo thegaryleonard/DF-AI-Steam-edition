@@ -228,6 +228,10 @@ public:
 
     bool monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & reason);
     bool bucket_water_available();
+    bool irrigation_beast_watched(color_ostream & out);
+    int32_t irrigation_beast_tick = -1;
+    int32_t irrigation_beast_check = -1;
+    bool irrigation_beast_logged = false;
     std::set<int32_t> irrigating;
     int32_t water_check_tick = -1;
     bool water_check_ok = false;

@@ -12,6 +12,8 @@ probe that shows it, and what "fixed" looks like.
   122-50540, 176 citizens, no new crashlog (newest still 12-20 15:21),
   installed dll still r335 28c2bb5a, 0 own dwarf deaths in 122.
 - Done this run: item 87 hold deployed (moved to Waiting).
+- Run 366: the next swap is now C:/dfbuild/dll-keep/r366 md5 bbc2e22a
+  (= r358 + item 89's irrigation hold), not r358.
 - Still to do from the list below, one per run: deploy dfai-wellshaft
   (67, then `find tunnel`, `sump`, 83) and dfai-build (0f); the r358 swap
   waits (1 invader + 4 great dangers on the map, swap rule).
@@ -1257,7 +1259,37 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **87. Bone-crafts hold DEPLOYED run 365 (dfai-standing-orders md5
+- **89. Irrigation sends bucket carriers to the beast lake: 3 dead the same
+  way (run 366, fort harm with a system cause: df-ai irrigation vs the low
+  wells over the forgotten-beast lake). BUILT, waits for the swap.**
+  Sculpturebells: Tekkud (gamelog line 334671 of the last 30 MB, 120),
+  Etur (407973 -> found dead 410771) and Tholtig (413237 -> died of thirst
+  122-07-10, tick 213409) each logged "Fill pond: Interrupted by a
+  forgotten beast", then the watchdog's "thirsty dwarves are cut off" at
+  82-85,20-22,125-126 = cavern floor by the lake, walk group 21 (fort is
+  3), no way back. The only bucket water is the 4 low wells at
+  65,17,129-132 (water 3/7 at z122, the lake) and WaterSource 3787.
+  Echocankers swims right under the wells (66,19,122; 80,14,123 20 s
+  later). Fill pond cancels in the same 30 MB: 1447 "No water source",
+  35 beast interruptions; 285 in the newest 15k lines. Fix (C++,
+  plan_construct.cpp `irrigation_beast_watched`): irrigation (keep_filled
+  on ponds) holds while a living, uncaged great danger is within 25 tiles
+  and from 5 under the first water up to the level of any finished well
+  over water, and for 7 game days after the last sighting; logs "[WATER]
+  irrigation held: <beast> is near the water of the well at ..." once and
+  "irrigation resumed" once. Only irrigation uses bucket_water_available,
+  so drinking/wounded water is untouched. Lua replica r366h (3 samples):
+  all 4 wells HELD. Build C:/dfbuild/dll-keep/r366 md5 bbc2e22a (= r358 +
+  this). Verify after the swap: the held line in df-ai.log, 0 ponds with
+  keep_filled while the beast stays, Fill pond cancels near 0, no more
+  "cut off" thirst deaths by the lake. Swap blocked while great dangers
+  are on the map (they live in that lake: may need the owner, see Q32).
+
+- **87. (Run 366: cancels CONFIRMED down: 1733 per 20000 gamelog lines
+  before, the last at line 412328 of 414929, 0 in the ~2600 since; status
+  "1 free bone in reach ... hold at 10 or fewer". The other half, bone
+  crafts made again at 15+, waits for animal bones.) Bone-crafts hold
+  DEPLOYED run 365 (dfai-standing-orders md5
   74457cbd, laptop match).** Probe r338bone before: 203 bones on the map,
   47 in the fort group, usable_animal 0, usable_sapient 2 (both DWARF),
   owner's Daily order #50 active/validated, 1/10 left. Gamelog baseline:

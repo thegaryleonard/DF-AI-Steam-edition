@@ -1,5 +1,6 @@
 # Unreleased
 
+- Farms: irrigation (dwarves carrying buckets to fill farm ponds) now waits while a forgotten beast or other great danger is near the water of the fort's wells, and for a week after it was last seen there. Bucket carriers at a well over a cavern lake were being chased off by the beast in it and stranded in the cavern, where they died of thirst.
 - Moods: when a moody dwarf needs rock blocks and only economic stone lies about, the blocks are cut from the least needed stone (plain or plaster stone before flux, fuel such as lignite last) rather than simply the commonest.
 - Standing orders: bone-craft orders wait while the fort holds 10 or fewer free bones its crafters will actually carve (dwarves shun carving sapient remains such as goblin bones, which the order's own stock check counts), and start again at 15 (`dfai-standing-orders bones` shows the count). A bone with an odd caste value, or any error in the bone count, no longer stops the daily upkeep of the other standing orders.
 - Taverns: a flooded tavern (water or magma 4/7 deep) no longer counts toward the fort's biggest tavern, so it is never the public one and the grand tavern gets ordered to replace it; dfai-build does not count a flooded room it built as standing.

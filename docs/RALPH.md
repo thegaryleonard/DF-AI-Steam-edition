@@ -96,6 +96,15 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   and beasts that wreck buildings can't wreck it); no gate or lever needed.
   It only holds while the water at the inlet is less than full depth, so
   the planner now only picks a spot where the lake there stands below full.
+  Update (run 366): the old low wells cost three more dwarves, two of
+  them this year (Etur, a gem cutter, and Tholtig, an armorer). Each was
+  carrying water from those wells to fill a farm pond when the beast in
+  the lake came at them; they fled into the cavern beside the lake, could
+  not get back up, and died of thirst. A fix is built and waits for the
+  next plugin update: farm watering stops while a beast is near the well
+  water (drinking is not affected). The update itself is held by your
+  no-swap-with-invaders rule, and these beasts live in that lake, so it
+  may never be clear. If you want it in anyway, say so here.
   Answer:
 
 - **Q33** When a forgotten beast (or a titan or demon) gets INSIDE the
