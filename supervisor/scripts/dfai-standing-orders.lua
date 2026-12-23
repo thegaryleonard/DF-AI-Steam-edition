@@ -43,7 +43,16 @@
 -- (42 stone tiles) left 2 boulders near it and 16 orders still waited. So
 -- one order buys enough rooms for ~2 boulders per short order (1-3 rooms),
 -- the next batch at most every QUARRY_EVERY days, never while one is pending.
---   dfai-standing-orders start | now | status | drift | stone | stop
+-- Bone orders wait for bones the crafters will carve: the owner's Daily
+-- "bone crafts" gate (GreaterThan 10 unrotten bone body_part) counts every
+-- bone on the map, sapient ones included, but dwarves SHUN making trophies of
+-- sapient remains (entity raws: ETHIC:MAKE_TROPHY_SAPIENT:SHUN), so a fort
+-- full of goblin bones from sieges and the pit posts the jobs every day and
+-- each cancels "Needs unrotten bone body part" (Sculpturebells: the top live
+-- cancel, ~110 per 1000 gamelog lines). A kept order whose material category
+-- is bone gets the same hold marker while bones_free() <= BONE_HOLD_AT and
+-- loses it at BONE_RELEASE_AT (hysteresis: no daily flip).
+--   dfai-standing-orders start | now | status | drift | stone | bones | stop
 --@module = true
 
 local json = require('json')
@@ -173,6 +182,8 @@ end
 
 HOLD_VAL = 1000000
 RELEASE_AT = 5
+BONE_HOLD_AT = 10      -- the owner's gate wants more than 10
+BONE_RELEASE_AT = 15
 -- released first when stone comes back (lower = sooner)
 STONE_FIRST = {slabs = 1, coffins = 2}
 
@@ -219,6 +230,58 @@ function plain_stone_free()
         end
     end
     return n
+end
+
+-- would the fort's civ refuse this ethic (same test as trade_manager.cpp)
+local function civ_refuses(ethic)
+    local ent = df.historical_entity.find(df.global.plotinfo.civ_id)
+    local r = ent and ent.entity_raw and ent.entity_raw.ethic[ethic]
+    return r ~= nil and r >= df.ethic_response.MISGUIDED and r <= df.ethic_response.UNTHINKABLE
+end
+
+-- is this race's bone one the civ won't carve (own race, or any sapient)
+function bone_refused(race, caste, own_race, no_sapient, no_same)
+    if race == own_race then return no_same end
+    local cr = df.creature_raw.find(race)
+    local ca = cr and cr.caste[caste]
+    if not ca then return false end
+    return no_sapient and (ca.flags.CAN_LEARN or ca.flags.CAN_SPEAK) or false
+end
+
+-- free unrotten bones in reach that the fort's crafters will carve; second
+-- value: free bones in reach they refuse; nil if the scan ran out of time
+function bones_free()
+    local g = fort_group()
+    if not g then return 0, 0 end
+    local own = df.global.plotinfo.race_id
+    local no_sap = civ_refuses(df.ethic_type.MAKE_TROPHY_SAPIENT)
+    local no_same = civ_refuses(df.ethic_type.MAKE_TROPHY_SAME_RACE)
+    local n, refused, t0 = 0, 0, os.clock()
+    for _, i in ipairs(df.global.world.items.other.CORPSEPIECE) do
+        local f = i.flags
+        if i.corpse_flags.bone and not i.corpse_flags.unbutchered
+                and not (f.rotten or f.forbid or f.in_job or f.dump or f.construction or f.in_building
+                    or f.trader or f.owned or f.removed or f.garbage_collect) then
+            local x, y, z = dfhack.items.getPosition(i)
+            if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then
+                if bone_refused(i.race, i.caste, own, no_sap, no_same) then
+                    refused = refused + i.stack_size
+                else
+                    n = n + i.stack_size
+                end
+            end
+        end
+        if os.clock() - t0 > 2 then return nil end
+    end
+    return n, refused
+end
+
+-- an entry that consumes bone (material category bone)
+function needs_bone(o)
+    for _, c in ipairs(o.material_category or {}) do
+        if c == 'bone' then return true end
+    end
+    return false
 end
 
 -- mason/mechanic job types that take plain stone when no stone is named
@@ -523,6 +586,8 @@ function step()
     local promised = stone_promised()
     local avail = math.max(0, plain - promised)
     local held, freed, waiting, short, release = {}, {}, 0, {}, {}
+    local bones, refused = bones_free()
+    local bone_held, bone_freed = {}, {}
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -581,6 +646,13 @@ function step()
                 end
                 if is_short then short[#short + 1] = e.name end
             end
+            if cur and bones and needs_bone(e.order) then
+                if bones <= BONE_HOLD_AT and stone_hold(cur, true) then
+                    bone_held[#bone_held + 1] = e.name
+                elseif bones >= BONE_RELEASE_AT and stone_hold(cur, false) then
+                    bone_freed[#bone_freed + 1] = e.name
+                end
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -632,6 +704,14 @@ function step()
     local qnote = quarry_check(data, today, avail, short)
     S.stone = ('y%d d%d: %d plain stone boulder(s) free in reach, %d owed to other stone orders/jobs; %d stone order(s) waiting for stone'):format(
         df.global.cur_year, df.global.cur_year_tick // 1200, plain, promised, waiting) .. qnote
+    if bones then
+        S.bone = ('y%d d%d: %d free bone(s) in reach the crafters will carve, %d they refuse (sapient/own race); bone orders hold at %d or fewer, release at %d'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, bones, refused, BONE_HOLD_AT, BONE_RELEASE_AT)
+    else
+        S.bone = 'bone count ran out of time; bone orders left as they were'
+    end
+    if #bone_held > 0 then print(('[dfai-standing-orders] only %d carvable bone(s) in reach (%d refused), holding: %s'):format(bones, refused, table.concat(bone_held, ', '))) end
+    if #bone_freed > 0 then print(('[dfai-standing-orders] %d carvable bone(s) in reach again, released: %s'):format(bones, table.concat(bone_freed, ', '))) end
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
     if #freed > 0 then print('[dfai-standing-orders] plain stone in reach again, released: ' .. table.concat(freed, ', ')) end
     dfhack.persistent.saveSiteData(KEY, data)
@@ -674,6 +754,7 @@ elseif cmd == 'status' then
     if S.built then print('built-in inputs: ' .. S.built) end
     if S.stone then print('stone: ' .. S.stone) end
     if S.release then print('last release: ' .. S.release) end
+    if S.bone then print('bone: ' .. S.bone) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do
@@ -716,6 +797,22 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
     else
         print(('with %d plain boulder(s): nothing released (needs %d)'):format(pretend, RELEASE_AT))
     end
+elseif cmd == 'bones' then   -- dry run: carvable bones in reach, bone orders held or not
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local n, refused = bones_free()
+    if not n then print('bone count ran out of time') return end
+    print(('%d free bone(s) in reach the crafters will carve, %d they refuse; hold at <= %d, release at >= %d'):format(
+        n, refused, BONE_HOLD_AT, BONE_RELEASE_AT))
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        if mo and needs_bone(e.order) then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            print(('  %s (#%d): %s, active %s; would be %s'):format(e.name, id, h and 'held' or 'free',
+                tostring(mo.status.active), n <= BONE_HOLD_AT and 'held' or (n >= BONE_RELEASE_AT and 'free' or 'left as is')))
+        end
+    end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -730,5 +827,5 @@ elseif cmd == 'drift' then   -- dry run: which kept orders differ from the libra
     end
     print(('%d kept order(s) differ from the library'):format(n))
 else
-    print('usage: dfai-standing-orders start|now|status|drift|stone|stop')
+    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|stop')
 end

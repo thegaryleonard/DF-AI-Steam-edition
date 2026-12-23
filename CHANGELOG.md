@@ -1,5 +1,6 @@
 # Unreleased
 
+- Standing orders: bone-craft orders wait while the fort holds 10 or fewer free bones its crafters will actually carve (dwarves shun carving sapient remains such as goblin bones, which the order's own stock check counts), and start again at 15 (`dfai-standing-orders bones` shows the count).
 - Taverns: a flooded tavern (water or magma 4/7 deep) no longer counts toward the fort's biggest tavern, so it is never the public one and the grand tavern gets ordered to replace it; dfai-build does not count a flooded room it built as standing.
 - Taverns: a wholly flooded tavern is never opened to visitors, and the open tavern stays the public one unless another has a tenth more dry floor, so water rising and falling in a tavern no longer swaps the public tavern back and forth.
 - dfai-build: a grand tavern counts as flooded once it has fewer than 300 dry floor tiles, the same line df-ai uses to ask for one, so a partly flooded grand tavern no longer blocks the rented rooms forever.

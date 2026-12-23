@@ -18,7 +18,7 @@ probe that shows it, and what "fixed" looks like.
   conflicts moved to docs/FIX_PLAN_DONE.md.
 - First thing when the laptop is back: run probes/r355/r355back.sh (run 355, read-only, one call: DF process, crashlogs, dll md5, supervisor tail, site/date/citizens/thirst/invaders/great dangers, `enable` incl. autolabor, holiday, Planning complete count, "has no weapons" and [RIP] lines; usage in its header), then the crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
-  then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
+  then deploy dfai-standing-orders.lua (run 356 bone hold, item 87) if the probe shows few carvable bones, then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
   then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (runs 346+351, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
   Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
   Any "[MILITARY] ... has no weapons" line in df-ai.log: run probes/r349/r349arms.lua, then `uniform-unstick --all` (report only) (item 56).
@@ -50,6 +50,23 @@ probe that shows it, and what "fixed" looks like.
   Lua 5.3. If usable_animal < 10 while the gate passes, the hold counts
   only non-sapient (no CAN_LEARN/CAN_SPEAK caste), reachable, unforbidden,
   undumped, not-in-job bones.
+  Run 356 (offline): the game's own raws back hypothesis 2: the dwarf
+  civ has ETHIC:MAKE_TROPHY_SAPIENT:SHUN (MAKE_TROPHY_SAME_RACE:APPALLING),
+  and DF counts sapient bones in the gate. Hold BUILT in
+  dfai-standing-orders.lua (NOT deployed): bones_free() counts free,
+  unrotten, butchered, unforbidden, undumped, not-in-job bones in the fort
+  walk group whose race the civ's ethics allow (same MISGUIDED..UNTHINKABLE
+  test as trade_manager.cpp; own race uses SAME_RACE); every kept entry with
+  material category bone gets the stone hold marker at <= 10 and loses it at
+  >= 15; `dfai-standing-orders bones` = dry run, `status` prints a bone line.
+  Offline lupa mock probes/r356 (whole script loaded, step() run per day):
+  40 goblin + 3 cow -> held (40 refused), 12 cow stays held, 16 released,
+  forbidden / other walk group / rotten / dumped / dwarf bones don't count;
+  with a civ that finds sapient trophies ACCEPTABLE the goblin bones count.
+  When back: run r338bone.lua first, then deploy dfai-standing-orders and
+  run `dfai-standing-orders bones`; done = the bone-crafts cancel count in
+  the next 20000 gamelog lines near 0 while bone crafts still get made when
+  animal bones are about.
 
 83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
   Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
