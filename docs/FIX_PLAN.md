@@ -5,6 +5,24 @@ harm with no system cause found yet (owner's rule: fort health is the
 system-health indicator; see docs/RALPH.md step 3). One item per run. Each item: what's wrong (with a number), the
 probe that shows it, and what "fixed" looks like.
 
+## Back online (run 365, 2026-12-23 08:05)
+
+- SSH answers again (outage ~12-22 01:33 .. 12-23 ~07:50; the
+  supervisor quicksaved 07:49, restarted OBS 07:52). DF up, Sculpturebells
+  122-50540, 176 citizens, no new crashlog (newest still 12-20 15:21),
+  installed dll still r335 28c2bb5a, 0 own dwarf deaths in 122.
+- Done this run: item 87 hold deployed (moved to Waiting).
+- Still to do from the list below, one per run: deploy dfai-wellshaft
+  (67, then `find tunnel`, `sump`, 83) and dfai-build (0f); the r358 swap
+  waits (1 invader + 4 great dangers on the map, swap rule).
+- New from the r347beast probe (item 56/73 lead, not probed): of 17 squads,
+  5 have members on the map but 0 ranged and 0 melee armed (143, 147, 153,
+  161, 165 read "ranged 0, melee 0"), and crossbow squads 156/168 have 0
+  bolts in quivers. Run probes/r349/r349arms.lua next.
+- New top cancel (gamelog last 20000 cancel lines of a 6 MB tail): "Store
+  item in bin: Drop-off inaccessible" 7719 (bone crafts 3612, smelt
+  magnetite 1133, tan a hide 1093, fill pond 584). Not probed yet.
+
 ## Review (run 364, after runs 361-363 made no progress)
 
 - Blocker (unchanged since run 340): the game laptop has been off the
@@ -47,7 +65,7 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-87. **"Make bone crafts: Needs unrotten bone body part" is the top live
+87. (DEPLOYED run 365, see Waiting to verify.) **"Make bone crafts: Needs unrotten bone body part" is the top live
   cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
   lines: 2701 (steady, ~110 per 1000 lines), 41 of the 219 lines after
   121-120850. Next: which order posts them (`manager_orders.all` MakeCrafts
@@ -1238,6 +1256,17 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **87. Bone-crafts hold DEPLOYED run 365 (dfai-standing-orders md5
+  74457cbd, laptop match).** Probe r338bone before: 203 bones on the map,
+  47 in the fort group, usable_animal 0, usable_sapient 2 (both DWARF),
+  owner's Daily order #50 active/validated, 1/10 left. Gamelog baseline:
+  1733 "Make bone crafts: Needs unrotten bone body part" in the last 20000
+  lines (3619 in the 6 MB tail, gamelog byte 1746585917). After deploy:
+  "only 0 carvable bone(s) in reach (0 refused), holding: bone crafts";
+  #50 active false, validated false, conds 2. Verify: the cancel count in
+  the gamelog after byte 1746585917 near 0, and #50 released once 15+
+  animal bones are free (butchering).
 
 - (was Open 62, moved here run 361: fixed and deployed run 330, only
   waits for a swap < 10 min after a load.)

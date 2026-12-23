@@ -37,14 +37,6 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q34** (run 364) The game laptop has been off the network since early
-  12-22 (about 29 hours), so the loop can't check the fort or install the
-  waiting fixes. Is it off on purpose, and roughly when will it be back
-  (or has it moved to a new address)? Meanwhile the loop only checks for
-  it each hour and stays quiet; the first run that reaches it runs the
-  back-online list at the top of the fix plan.
-  Answer:
-
 - **Q31** The five bolt throwers on the farm-house roof (your design) have
   never fired in a raid. The dwarves who work them are civilians, and when
   invaders show up df-ai sends every civilian into its shelter, which is the
@@ -121,6 +113,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Answer:
 
 ### Answered
+
+- **Q34** (laptop off the network 12-22 ~01:33, on purpose? when back?)
+  Answer: (none needed)
+  Run 365: dropped, the laptop came back by itself 12-23 ~07:50 (the
+  supervisor quicksaved and restarted the stream); no new crash file, no
+  deaths this game year.
 
 - **Q30** (four dwarves fell down the low wells into the beast lake and
   were killed: leave it / lock the shaft while a beast is near / side space
