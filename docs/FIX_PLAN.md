@@ -1283,21 +1283,31 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **91. Smelt orders posted jobs for ore nobody can reach (run 369, system
-  not doing its job).** The owner's Daily "smelt magnetite" (#58) stayed
-  active on DF's own gate (AtLeast 5 magnetite boulders), which counts all 7
-  on the map: 4 in walk group 3 (z150, Soakedheart's level) and 3 in group
-  120 (z153, the pit landing pocket), 0 in the fort's group 1. Gamelog: ~1460
-  "Smelt magnetite ore: Needs magnetite" cancels in the last 6 MB, 28 in the
-  last 2000 lines. Fix (Lua, dfai-standing-orders md5 ba543dfd, laptop
-  match): every SmeltOre entry is held (AtLeast HOLD_VAL marker) while its
-  ore free in reach + in jobs < the entry's own boulder gate, released at
-  reach >= gate; `ores` dry run, status line "ore: ...". Live: 15 of 16 held
-  (only tetrahedrite, 82 in reach, stays free; DF's copper <= 10 gate idles
-  it at 18 copper bars), #58 active false. Verify: "Needs magnetite"
-  cancels after gamelog byte 1748240077 near 0; a released line once ore
-  comes into reach.
-
+- **93. Cavern-clearing kill list held cave creatures for a squad that never
+  came (run 370, system conflict).** Sculpturebells 124-08-12..09-15: one
+  giant cave spider (Rhymewilts) killed 6 dwarves on the first cavern's
+  floor, z108-111 (Cilob, Kivish, Kosoth, Rith, Onul, Oddom; 5 suffocated,
+  1 bled). df-ai.log: 6 "[MILITARY] dangerous creature close to X: Giant
+  Cave Spider ...: a squad goes" lines and NO "Ordering squad" line for it
+  in 34 days, while Gorlak (all-squads path) got 10 orders on 09-25. Gamelog:
+  the soldiers it met fought it with fists and teeth (Elite Marksdwarf
+  "bites", macedwarf "punches/kicks"). By elimination: the victims' tiles
+  and the spider's are in the fort group (433) and ~10 squads were kitted,
+  so military_random_squad_attack_unit's silent "another squad already holds
+  it" return fired: dfai-cavern-seal's "Clear the caverns" list (mining
+  phase) gives every reachable cavern creature to ONE squad picked by
+  ASSIGNED armor/weapons only, not by who holds a weapon now. Fix (Lua,
+  dfai-cavern-seal md5 ffa68452, laptop match): the clearing squad must have
+  3+ and half of its members on the map armored AND holding a weapon (in
+  hand or strapped; a crossbow only with quiver bolts); none -> its list is
+  cleared and df-ai's own threat pass takes the creature; status says "no
+  squad holds its weapons now, left to df-ai". Live: picks squad 148 (9 of 9
+  held, melee); the crossbow squads (0 quiver bolts, item 92) no longer
+  qualify. Verify: at the next cave creature near dwarves, an "Ordering
+  squad" line or a kitted squad on "Clear the caverns". C++ follow-up for
+  the next batch: military_random_squad_attack_unit should log (once per
+  target) when it defers to another squad's list, and not defer to a squad
+  that is not kitted.
 - **90. dfai-refuse-yard's loops had died silently and left "gather
   outdoor refuse" ON through an ambush and a civilian alert (run 367,
   system not doing its job).** Its site record held a raw CP437 goblin

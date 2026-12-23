@@ -2,6 +2,22 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **91. CONFIRMED run 370: "Needs magnetite" cancels 28 per last 2000
+  gamelog lines before, 0 in the 3839 lines since the deploy byte. Smelt orders posted jobs for ore nobody can reach (run 369, system
+  not doing its job).** The owner's Daily "smelt magnetite" (#58) stayed
+  active on DF's own gate (AtLeast 5 magnetite boulders), which counts all 7
+  on the map: 4 in walk group 3 (z150, Soakedheart's level) and 3 in group
+  120 (z153, the pit landing pocket), 0 in the fort's group 1. Gamelog: ~1460
+  "Smelt magnetite ore: Needs magnetite" cancels in the last 6 MB, 28 in the
+  last 2000 lines. Fix (Lua, dfai-standing-orders md5 ba543dfd, laptop
+  match): every SmeltOre entry is held (AtLeast HOLD_VAL marker) while its
+  ore free in reach + in jobs < the entry's own boulder gate, released at
+  reach >= gate; `ores` dry run, status line "ore: ...". Live: 15 of 16 held
+  (only tetrahedrite, 82 in reach, stays free; DF's copper <= 10 gate idles
+  it at 18 copper bars), #58 active false. Verify: "Needs magnetite"
+  cancels after gamelog byte 1748240077 near 0; a released line once ore
+  comes into reach.
+
 - (run 348 tidy: two Waiting entries confirmed long ago moved here unchanged:
   dye-cloth amber fix SWAPPED run 29, raw-glass hold SWAPPED run 24.)
 

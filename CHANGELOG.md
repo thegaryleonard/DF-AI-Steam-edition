@@ -1,5 +1,6 @@
 # Unreleased
 
+- Cavern clearing: the squad sent to clear the first cavern must be armored and actually holding its weapons (crossbows only with bolts in the quiver). Before, an off-duty squad could "hold" a giant cave spider on its list for weeks while df-ai, seeing it taken, sent nobody else.
 - Standing orders: smelting orders now wait while the ore they need lies only where no dwarf can walk (a sealed pit landing, a walled-off level). The game's own check counts that ore too, so a smelter job was posted and cancelled every day.
 
 - Refuse yard: the helper that switches "gather outdoor refuse" off while invaders or beasts are about could stop for good after saving a name with accented letters, leaving the order on during raids. Names are now saved safely, an unreadable record starts over, and an error no longer ends its checks.
