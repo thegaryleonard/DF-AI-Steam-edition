@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2026-12-23 (run 360, for FIX_PLAN 14) DFHack autonestbox source
+  (C:/dfbuild/dfhack-5318r1/plugins/autonestbox.cpp, our installed 53.18-r1):
+  it never creates, moves or removes a building or zone. It only adds a
+  BUILDING_CIVZONE_ASSIGNED ref putting a free tame female egg-layer into an
+  ACTIVE, EMPTY Pen zone whose UPPER-LEFT tile (x1,y1) holds a NestBox with
+  one contained item and no claimant (or the unit that already claimed it).
+  "Not enough free nestbox zones" (once a season) just means no pen of that
+  shape exists: df-ai's nest boxes stand in corridor rooms or along the
+  indoor pen's walls, never as a pen's top-left tile, so autonestbox does
+  nothing for them. Rules autonestbox out as the cause of vanishing boxes.
+  Verified on our fort: no (source read; laptop offline).
+
 - 2026-12-22 (run 345, for FIX_PLAN 83 / Q32) Wiki "Floodgate" (v53.18):
   an OPEN floodgate lets liquids, objects AND creatures pass; closed it acts
   as a wall. Wiki "Fortification" (v53.17): passes liquids (not

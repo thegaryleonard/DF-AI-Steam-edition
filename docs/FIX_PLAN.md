@@ -1127,6 +1127,13 @@ probe that shows it, and what "fixed" looks like.
    DFHack autonestbox is enabled and what it does to boxes outside pens
    (one owner for nest boxes). Probe: watcher logging NEW (with stage) and
    GONE per id from placement on.
+   Run 360 (offline): autonestbox RULED OUT from its 53.18-r1 source
+   (RESEARCH.md): it only assigns hens to empty Pen zones with a nest box at
+   the zone's top-left tile, never touches buildings; its complaint means
+   no such pen. Left lead: the vanished ids were unbuilt placements whose
+   construct job went away (the 25-tick watcher saw 0 of 8 BUILT ones go).
+   Next probe (live): per NestBox/Hive id, stage + its job's presence each
+   25 ticks from placement, plus gamelog lines naming nest boxes at that time.
 15. **New top gamelog cancels (run 23, last ~43000 lines):** "Fertilize
    field: Needs potash" 388, "Cut morion: Needs gem rough morions" 250,
    "Collect webs" 275, "Weave thread into silk" 269, "Weave yarn" 239 (plus
