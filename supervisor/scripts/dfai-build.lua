@@ -66,7 +66,11 @@ local K = {
 -- wall (dfai-instruments places them in the public tavern), a chest of
 -- goblets, booze and meal piles in two corners. df-ai orders it at 30
 -- citizens and makes it the public tavern (the biggest one).
-K.grand_tavern = {label = 'Grand tavern (public)', L = 28, S = 16, max_built = 1,
+-- min_dry = 300: population_occupations.cpp update_locations asks for a
+-- grand tavern while no tavern has 300 dry floor tiles; a built one under
+-- that must not count here either, or C++ keeps asking for it, `ensure`
+-- answers "already built" and the rented rooms are never ordered
+K.grand_tavern = {label = 'Grand tavern (public)', L = 28, S = 16, max_built = 1, min_dry = 300,
     furn = function(u, v, L, S) if u == L - 1 and v == S // 2 then return 'h' end end,
     places = function(L, S) return {
         {L - 7, 0, L - 1, 2, 'f{name="tavern booze"}:=booze'},
@@ -801,7 +805,8 @@ elseif cmd == 'ensure' then
         if n > 0 then print(('build: %d empty barrel storeroom(s) now take empty large pots too'):format(n)) end
     end
     if pending(args[2]) then print('build: a ' .. kind.label:lower() .. ' is already on order') return end
-    -- a built room standing under 4/7+ water or magma on half its floor is
+    -- a built room standing under 4/7+ water or magma on half its floor (or
+    -- with fewer dry tiles than kind.min_dry, the caller's own threshold) is
     -- lost and does not count (owner, RALPH Q5: a flooded tavern gets
     -- replaced elsewhere); one box, at most 28x16 tiles
     local function flooded(b)
@@ -812,7 +817,9 @@ elseif cmd == 'ensure' then
             local f = dfhack.maps.getTileFlags(x, y, b.z)
             if f then all = all + 1 if f.flow_size >= 4 then wet = wet + 1 end end
         end end
-        return all > 0 and wet * 2 >= all
+        if all == 0 or wet == 0 then return false end
+        if kind.min_dry and all >= kind.min_dry then return all - wet < kind.min_dry end
+        return wet * 2 >= all
     end
     local s, built = load(), 0
     for _, b in ipairs(s.built) do

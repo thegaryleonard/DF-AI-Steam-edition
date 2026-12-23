@@ -19,7 +19,7 @@ probe that shows it, and what "fixed" looks like.
 - First thing when the laptop is back: crashlog / lost game time check,
   supervisor relaunched DF,  then item 87 probe (supervisor/logs/ralph/probes/r338/r338bone.lua, copied out of scratch; run 342 added the sapient/animal bone split),
   then the swap window for item 88 (C:/dfbuild/dll-keep/r350 md5 f75d5db4 = r346 a3247c12 + run 350's public-tavern hysteresis (item 0f); r346 = r343 c5618fc6 (= r336 0b425be6 + item 10's vent log-once) + item 0f's dry-tavern count, built, not swapped; 82/85/86 are in and wait for events; stage it with the helper dlls per remote-host.md),
-  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (run 346, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
+  then deploy dfai-wellshaft.lua (run 341 tunnel fallback, item 67) and dfai-build.lua (runs 346+351, item 0f) and run `dfai-wellshaft find tunnel`, then `dfai-wellshaft sump` (run 345 inlet rule, item 83).
   Any great beast on the map (now or later): run probes/r347/r347beast.lua (item 73, Q33).
   Any "[MILITARY] ... has no weapons" line in df-ai.log: run probes/r349/r349arms.lua, then `uniform-unstick --all` (report only) (item 56).
   Also (run 348 sweep): read the `enable` list; if DFHack autolabor is enabled, DFHack #6083 (autolabor crash on a make job whose workshop is gone) applies to us until a release carries #6084: add it to Open.
@@ -748,6 +748,16 @@ probe that shows it, and what "fixed" looks like.
    BUILT C:/dfbuild/dll-keep/r350 md5 f75d5db4 (= r346 + this), NOT
    swapped. Extra verify after the swap: "[LOCATIONS] opened" lines in
    df-ai.log stay at most one per real tavern change (no repeats).
+   Run 351 (offline review of run 346's Lua half): the two halves disagreed.
+   C++ asks `ensure grand_tavern` while no tavern has 300 dry tiles, but Lua
+   counted a built 28x16 (448) grand tavern as flooded only at half wet, so
+   between 149 and 223 wet tiles C++ kept asking, Lua answered "already
+   built", and `ensure rented_rooms` was never called (silent stall). Fix
+   (Lua): kind.min_dry (grand_tavern = 300, same number as the C++ call); a
+   built room with fewer dry tiles than that is "flooded; not counted".
+   Offline mock probes/r351 (lupa): 0/20/32% wet -> already built, 34/50/100%
+   -> flooded + ordered; without min_dry 34% still showed the old gap. Lua NOT
+   deployed (deploy with dfai-build at the back-online step).
 
 0d. **Owner (Q4): move the mist to a hallway, not over a well.** This
    fort's ring stays off (owner's option). Generic follow-up: when
