@@ -5,6 +5,27 @@ harm with no system cause found yet (owner's rule: fort health is the
 system-health indicator; see docs/RALPH.md step 3). One item per run. Each item: what's wrong (with a number), the
 probe that shows it, and what "fixed" looks like.
 
+## Review (run 364, after runs 361-363 made no progress)
+
+- Blocker (unchanged since run 340): the game laptop has been off the
+  network since 12-22 ~01:33, now ~29 h (ssh 192.168.1.19 times out, LAN
+  scan finds only .24/.25/.29; ping "replies" come from .24 saying
+  unreachable). Every Open item left needs it: 87/73/56 have probes ready,
+  0f/67/83/88 are built or reviewed and only wait to deploy, 39/55 need
+  live counts, 77/78 wait on owner Q30/Q31, item 8 needs
+  dfai_supervisor.py (another session's uncommitted edits since 12-21).
+- What went wrong in the approach: runs 359-363 each spent a full run
+  re-checking the same ready kit, which is no progress by definition. The
+  offline kit is complete and re-verified (r358 dll md5 f34d0051 + pdb,
+  probes r338/r347/r349/r355); more review of it adds nothing.
+- Approach change: RALPH.md "Host offline" now has a check-only mode: once
+  this review is done and no code-only item with a proven cause is left,
+  an offline run only tests SSH (and the scan), logs one runs.md line and
+  ends; it does not count toward the streak and pings nothing. The first
+  run that reaches the laptop runs the list below at once.
+- Owner asked once (Q34, one ping): is the laptop off on purpose, and when
+  will it be back?
+
 ## Review (run 340, after 3 blocked runs)
 
 - Blocker: the game laptop has been off the network since ~01:33 (runs

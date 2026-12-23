@@ -37,6 +37,14 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q34** (run 364) The game laptop has been off the network since early
+  12-22 (about 29 hours), so the loop can't check the fort or install the
+  waiting fixes. Is it off on purpose, and roughly when will it be back
+  (or has it moved to a new address)? Meanwhile the loop only checks for
+  it each hour and stays quiet; the first run that reaches it runs the
+  back-online list at the top of the fix plan.
+  Answer:
+
 - **Q31** The five bolt throwers on the farm-house roof (your design) have
   never fired in a raid. The dwarves who work them are civilians, and when
   invaders show up df-ai sends every civilian into its shelter, which is the
@@ -591,6 +599,13 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
    swap's dll, the daily sweep, FIX_PLAN tidying, skill lessons. Never write
    a fix for an unproven cause blind; leave its probe ready instead. A run
    that only rescans the network counts as no progress.
+   **Check-only mode:** once an approach review has been done for the
+   current outage and no code-only Open item with a proven cause is left
+   (and no Q&A answer or due sweep), an offline run only tests SSH and the
+   LAN scan, appends one runs.md line, and ends (final response
+   "[SILENT]"). It neither raises nor resets `streak_no_progress` and never
+   pings; the outage's one ping and one review are enough. It ends the
+   moment SSH answers or the owner answers in Q&A.
 2. **Verify.** For every FIX_PLAN item under "Waiting to verify", re-run its
    probe. Confirmed -> move to Done (top of `docs/FIX_PLAN_DONE.md`) with
    the number that moved. Failed ->
