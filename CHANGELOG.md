@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: when invaders come, every squad gathers at the fort entrance first; once 40% of the soldiers are there (or after half a game day) every squad attacks every invader it can reach, wherever it is, instead of only those within 15 tiles of the gate. A forgotten beast, titan or demon inside the fort or next to a dwarf gets every squad once they have gathered, melee squads too (before, melee waited until it was badly wounded).
+
 - Military: dwarves who can't hold a weapon (both hands useless) or can't stand are no longer drafted, and a soldier who stays that way for 14 game days goes back to civilian life (and can be drafted again once healed). Before, such dwarves stayed in squads and were sent to fights.
 - Work orders: a one-time "process plant to bag" (quarry bush) or "make plant slurry" order whose plants have all been used is now held until a fitting plant is in reach. Before, the leftover order sent a dwarf to the farmer's workshop every day for a plant that wasn't there.
 - Civilian alert: storerooms outside the shelter whose bins hold soldiers' gear (they stay usable for kitting up) now take items only from their links while the alert lasts, so loose clothing and armour inside the fort stop sending sheltering haulers to a pile they may not reach.

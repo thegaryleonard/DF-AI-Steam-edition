@@ -170,6 +170,11 @@ public:
     int64_t close_threat_at = -1, flier_threat_at = -1, wildlife_threat_at = -1;
     bool battle_mode = false;
     int32_t battle_quiet = 0;
+    // the muster of this battle is over (military.cpp army_gathered): set
+    // once 40% of the soldiers stand at the muster point or the squads had
+    // GATHER_TICKS to get there; cleared when the squads stand down
+    int64_t battle_since = -1;
+    bool battle_gathered = false;
     void update_crimes(color_ostream & out);
     void update_locations(color_ostream & out);
 
@@ -180,7 +185,7 @@ public:
     // forgotten beasts, titans, megabeasts, unique demons: the crossbow
     // squads shoot it, the melee squads stay home until it is badly wounded
     // (or nobody can shoot); military.cpp tag_enemies
-    bool military_great_beast(color_ostream & out, df::unit *u, const std::string & reason);
+    bool military_great_beast(color_ostream & out, df::unit *u, const std::string & reason, bool melee_now = false);
     static bool beast_badly_wounded(df::unit *u);
     std::map<int32_t, int> beast_melee; // beast id -> 1 melee holding, 2 melee sent (log once per change)
     bool military_squad_attack_unit(color_ostream & out, df::squad *squad, df::unit *u, const std::string & reason);

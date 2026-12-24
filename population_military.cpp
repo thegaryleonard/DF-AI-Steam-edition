@@ -1479,7 +1479,7 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         int stance = c_invaders == 0 ? -1 : (charging ? 1 : 0);
         if (stance != last_stance && stance >= 0)
             ai.debug(Core::getInstance().getConsole(), stl_sprintf("[MILITARY] %d soldiers against %d invaders: %s", int(c_soldiers), int(c_invaders),
-                "the army stays home: it fights what reaches the fort, nobody goes out"));
+                "the squads gather at the entrance first, then attack every invader they can reach"));
         last_stance = stance;
     }
     soldiers = c_soldiers;
@@ -2007,6 +2007,8 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
         if (!battle_mode)
         {
             battle_mode = true;
+            battle_since = int64_t(*cur_year) * 403200 + *cur_year_tick;
+            battle_gathered = false;
             ai.debug(out, stl_sprintf("[MILITARY] battle stations: %s on the Ready routine in full uniform%s", cap ? stl_sprintf("squads with about %d soldiers", int(cap)).c_str() : "every squad", invaders_far ? stl_sprintf(", mustering at the gate while %d invaders approach", invaders_far).c_str() : ""));
         }
         return;
@@ -2040,6 +2042,8 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
     if (battle_mode || any)
         ai.debug(out, "[MILITARY] stand down: squads back to staggered training");
     battle_mode = false;
+    battle_since = -1;
+    battle_gathered = false;
     sheltering.clear();
     kitting.clear();
 }
@@ -4112,7 +4116,10 @@ bool Population::beast_badly_wounded(df::unit *u)
 // get it only once the beast is badly wounded, or when no armed squad with
 // ammunition is at home (then nobody else can fight it), and any kill order
 // they already hold on it is withdrawn while they wait.
-bool Population::military_great_beast(color_ostream & out, df::unit *u, const std::string & reason)
+// Owner (Q33): "summon all squads to a safe area near the battle and give
+// them time to gather, then attack everything": melee_now (the army has
+// gathered and the beast is in the fort or by a dwarf) sends every squad.
+bool Population::military_great_beast(color_ostream & out, df::unit *u, const std::string & reason, bool melee_now)
 {
     if (!military_target_reachable(u))
         return false;
@@ -4128,11 +4135,11 @@ bool Population::military_great_beast(color_ostream & out, df::unit *u, const st
         }
     }
     bool wounded = beast_badly_wounded(u);
-    bool send_melee = wounded || !shooters;
+    bool send_melee = wounded || !shooters || melee_now;
     int & st = beast_melee[u->id];
     if (send_melee && st != 2)
     {
-        ai.debug(out, "[MILITARY] " + AI::describe_unit(u) + (wounded ? " is badly wounded: melee squads go in" : ": no squad with ammunition at home, melee squads go in"));
+        ai.debug(out, "[MILITARY] " + AI::describe_unit(u) + (wounded ? " is badly wounded: melee squads go in" : melee_now ? " is in the fort and the army has gathered: every squad goes in" : ": no squad with ammunition at home, melee squads go in"));
         st = 2;
     }
     else if (!send_melee && st != 1)
@@ -4147,7 +4154,7 @@ bool Population::military_great_beast(color_ostream & out, df::unit *u, const st
             continue;
         if (send_melee)
         {
-            if (military_squad_attack_unit(out, sq, u, reason + (wounded ? " (badly wounded: melee in)" : " (no archers: melee in)")))
+            if (military_squad_attack_unit(out, sq, u, reason + (wounded ? " (badly wounded: melee in)" : melee_now ? " (army gathered: melee in)" : " (no archers: melee in)")))
                 any = true;
         }
         else

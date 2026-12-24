@@ -77,7 +77,13 @@ if [ -n "${DFHACK_ZIP:-}" ]; then
   unzip -o -q "$ZIP" -d "$DF" || { echo "unzip failed: restore from $BK"; rm -f "$HERE/logs/swap-hold"; exit 1; }
   echo "DFHack installed from $(basename "$ZIP") (old copy in $BK)"
 fi
-cp "$B/df-ai.plug.dll" "$B/df-ai.plug.pdb" "$DF/hack/plugins/" || { rm -f "$HERE/logs/swap-hold"; exit 1; }
+# retry: a just-scp'd file can be held open for a few seconds (scanner, a
+# reset scp); a pdb that won't copy is only a warning (run 376: the pdb copy
+# failed "Device or resource busy" after the dll was in, and the old script
+# exited without writing dfai_plugin.json or df-ai.lua)
+cpr() { for i in 1 2 3 4 5 6; do cp "$1" "$2" && return 0; sleep 5; done; return 1; }
+cpr "$B/df-ai.plug.dll" "$DF/hack/plugins/" || { echo "dll copy failed"; rm -f "$HERE/logs/swap-hold"; exit 1; }
+cpr "$B/df-ai.plug.pdb" "$DF/hack/plugins/" || echo "WARNING: pdb not copied (busy): crash frames will be mis-symbolized; copy it by hand"
 # the helper plugins built alongside (portraits for the broadsheet, missions)
 for p in dfai_missions dfai_portrait; do [ -f "$B/$p.plug.dll" ] && cp "$B/$p.plug.dll" "$DF/hack/plugins/"; done
 # what was installed, for the supervisor's check before each launch

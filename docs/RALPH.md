@@ -37,152 +37,37 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q31** The five bolt throwers on the farm-house roof (your design) have
-  never fired in a raid. The dwarves who work them are civilians, and when
-  invaders show up df-ai sends every civilian into its shelter, which is the
-  inside of the fort only. The farm house stands about 28 tiles out across
-  the open yard (outside where the curtain wall is planned), so in the two
-  ambushes since the guns went up their operators were told 44 times
-  "forbidden area" and stayed in; the guns did nothing. Should df-ai:
-  (a) leave it (the guns only shoot at things that come when there is no
-  alarm), (b) add the farm house, its roof and the way to it from the gate
-  to the shelter during an alarm, so the guns are manned (civilians then
-  cross the open yard while goblins are about), (c) build the roof guns
-  somewhere the shelter already reaches, e.g. on a roof over the fort's own
-  entrance, and leave the farm house unarmed, or (d) something else?
-  Meanwhile (a): nothing changes; the farm-house status now says when the
-  guns are unmanned.
-  Update (run 329): the farm house cost 3 dwarves this spring. An ambush of
-  4 goblins came in 118-03-21; 3 soldiers who were off duty working at the
-  farm house (a potter, a gelder and a bone carver in their civilian jobs)
-  were called to arms right where they stood, and 2 goblin spearmen killed
-  all three there over the next 3 days while the army stayed home, as your
-  rule says (the farm house is past the line the army guards). A second
-  mistake of ours let the civilians back outside too early in that raid;
-  that one is fixed and waits for the next plugin update. What stays your
-  call: should the farm house count as "home" for the army (it would then
-  go out ~30 tiles to fight raiders there), or stay outside it?
-  Update (run 333): two more ambushes killed 4 civilians in the same place,
-  the animal pen about 22 tiles north of the gate (also past the army's
-  line): a planter in 119, and a farmer, an engineer and a third dwarf in
-  early summer 120. The shelter call came within moments each time; they
-  were caught before reaching the door. The same question covers the pen:
-  should the army's "home" reach out to the fort's own outdoor work places
-  (pen, farm house), or stay as it is?
-  Update (run 367): another 8 dwarves died the same way in late autumn
-  122: 8 goblin lashers came in; 7 of the dead were off-duty soldiers
-  (recruits, speardwarves, a wrestler) and one a farmer, caught outside
-  in the big animal pen north of the gate (one on the farm-house roof)
-  while hauling items to bins or picking up their gear. The army went out
-  a day later ("dwarves are dying" rule) and killed all 8 goblins. Also
-  found and fixed: the helper that turns "gather outdoor refuse" off in
-  danger had silently stopped in 121 and left it ON, through this raid
-  too; the dead were not doing refuse jobs, so that is not shown to be
-  the cause. Your call is still the same question.
-  Update (run 369): 8 more dead the same way in late spring 124 (8 goblins
-  came in 124-03-03): Dodók, Asmel, Melbil (recruits), Lorbam (wrestler),
-  Lorbam (swordsdwarf), Tosid (planter), Ilral (performer) and Vucar
-  (peasant), all killed outside 20-23 tiles north of the gate, around the
-  big animal pen, within about 600 ticks of the civilian alarm. The army
-  went out (murder ball) and killed the goblins. That is 23 dead at the
-  pen and farm house since 118. Same question.
-  Update (run 372): 3 more in a goblin raid in late autumn 125 (09-22..24):
-  Litast (recruit) at the farm house, Endok (planter, strangled) and Astesh
-  (recruit) at the big pen north of the gate, all outside. 26 dead there
-  since 118. Same question.
-  Update (run 375): 5 more in a 7-goblin raid in early spring 127
-  (01-06..10): Ral (marksdwarf), Zulban, Fath, Tosid (recruits) and Doren
-  (fish dissector), all found outside at 41-50, 32-44, the big pen north of
-  the gate. The goblins were killed. 31 dead there since 118. Same
-  question.
-  Answer:
+Rule for the loop (owner, run 376: "these are way too long"): a question
+is at most 4 short lines: the problem, the options, what you do meanwhile.
+Updates replace the question text; never append paragraphs.
 
-- **Q32** (follows your Q30 answer) Two designs for safe water, written up
-  in full. Recommended (a): a small sealed tank dug in solid rock right
-  beside the lake, filled from it through one gate that df-ai shuts
-  whenever a beast or wild animal is near (closed is the default); new
-  wells stand over the tank in their own closed shaft, so no well looks
-  into the beasts' cavern any more and a dwarf who falls lands in the
-  tank, with a stair out and nothing to kill him. No power needed; about
-  30 tiles of digging, one gate, one lever. This fort has a fitting rock
-  spot 3-4 tiles from the shaft. The one risky step is digging the last
-  tile into the lake, done only with no beast within 30 tiles. Then the
-  four old wells come down. (b) A pump stack: about 28 screw pumps lifting
-  lake water up to the main fort, powered by 8-15 windmills (stops in calm
-  weather); water near the hospital, but a big build whose bottom pump
-  stands in the beasts' cavern, and a beast breaking one pump drops every
-  pump above it. (c) Something else. Meanwhile: I write the tank builder
-  as a dry run only (it plans and prints, digs nothing); it builds when
-  you say which.
-  Update (run 345): one correction to (a), found in the wiki before
-  anything was built: an OPEN floodgate lets creatures through as well as
-  water, so a gate plus the tank's escape stair would have been a way for a
-  swimming beast to come up into the fort. The tank's inlet is now a carved
-  fortification in the rock wall instead (water passes, creatures don't,
-  and beasts that wreck buildings can't wreck it); no gate or lever needed.
-  It only holds while the water at the inlet is less than full depth, so
-  the planner now only picks a spot where the lake there stands below full.
-  Update (run 366): the old low wells cost three more dwarves, two of
-  them this year (Etur, a gem cutter, and Tholtig, an armorer). Each was
-  carrying water from those wells to fill a farm pond when the beast in
-  the lake came at them; they fled into the cavern beside the lake, could
-  not get back up, and died of thirst. A fix is built and waits for the
-  next plugin update: farm watering stops while a beast is near the well
-  water (drinking is not affected). The update itself is held by your
-  no-swap-with-invaders rule, and these beasts live in that lake, so it
-  may never be clear. If you want it in anyway, say so here.
-  Update (run 368): two more dead from the low wells in autumn 123: Cog
-  (a planter, washing at the top well) and Ustuth (a furnace operator,
-  passing it with a load). The lake's beast startled each of them on the
-  stair beside the top well; they fell down the well hole into the lake
-  and died there. Washing at these wells is now the main reason dwarves
-  stand there, and the waiting irrigation fix does not cover washing.
-  That is 9 dead from these wells since 115. The tank finder now runs in
-  the game with the safer inlet: it finds a tank spot right beside the
-  shaft, with the inlet facing lake water below full depth, but no sealed
-  way up for the new wells yet, so the builder would also have to dig a
-  short tunnel. Still waiting on your choice.
-  Update (run 374): Tirist (a siege operator) was killed by the lake's
-  beast on 126-11-01, after it twice interrupted him washing and then
-  drinking; the game then reported him missing for a week. Where he washed is
-  not traced to the tile yet, but washing is what the low wells are used
-  for. Also: the hospitals logged 41 "no water source" cancels for patients
-  in this slice, with only 3/7 water standing under those wells.
-  Answer:
-
-- **Q33** When a forgotten beast (or a titan or demon) gets INSIDE the
-  fort, df-ai still follows your beast rule: crossbow squads shoot it,
-  melee squads stay home until it is badly wounded. Last time
-  (Sculpturebells, autumn 113) a beast walked into a lived-in level and
-  killed 5 dwarves in its 20 days there (a wrestler, a scholar, a doctor, a
-  miner and a siege operator) while the melee squads waited; one dwarf with
-  a bone scepter finally killed it, and nobody knows whether the archers
-  ever shot (their quivers were short of bolts then). Should df-ai: (a) keep
-  the rule as it is everywhere, (b) send the melee squads in at once when
-  the beast is inside the fort with civilians near it (still holding them
-  while it is in the caverns or outside), or (c) something else? Meanwhile
-  (a); a check is ready for the next beast to see whether the archers fire.
-  Answer:
-
-- **Q35** Every plugin update now waits on forgotten beasts that LIVE on
-  the map. Your rule is "no update while invaders are on the map", and the
-  loop has counted forgotten beasts as invaders too. Sculpturebells has two
-  that stay in their lake and cavern for good, plus two monsters in the
-  underworld at the very bottom; none is in the fort. So three ready fixes
-  are stuck: farm watering stops while a beast is at the low wells (Q32),
-  df-ai finally orders metal bolts (no crossbow squad has had a single bolt
-  for years: the forge planner counted your switched-off keep-10 orders as
-  using the bars), and smaller ones. An update stops the stream about 2-3
-  minutes and loses no game time. Should the loop: (a) update when no
-  goblin-type invader is on the map and no beast is inside the fort or
-  within reach of a citizen right then, (b) keep waiting until every beast
-  is dead, (c) something else? Meanwhile (b).
-  Update (run 375): one more fix joins the wait: df-ai keeps dwarves who
-  can't hold a weapon or can't stand out of the squads (3 such dwarves
-  are soldiers now).
+- **Q32** The four low wells over the beast lake have killed 10 dwarves.
+  Build (a) a sealed tank beside the lake that new wells draw from (no
+  power, ~30 tiles of digging; old wells then come down), (b) a pump stack
+  (~28 pumps, windmills), or (c) something else? Meanwhile nothing is built.
   Answer:
 
 ### Answered
+
+- **Q35** (update the plugin while forgotten beasts live on the map?)
+  Answer: ya just update its ok. strike that rule.
+  Run 376: done, the rule is struck. Swapped 20:56-21:01 (the waiting fixes:
+  farm watering held at the beast's wells, metal bolt orders, unfit soldiers
+  out of the squads, plant-bag order hold). Within minutes df-ai held the
+  watering ("near the water of the well") and ordered 14 metal bolt jobs.
+
+- **Q31** (raids keep killing dwarves at the animal pen and farm house,
+  past the line the army guards: should the army go out there?)
+  Answer: these are way too long what? the army workflow should be 'summon squad to fort entrance and give them time to gather, then attack everything'
+- **Q33** (melee squads wait while a beast is inside the fort)
+  Answer: the army workflow should be 'summon all squad to safe area near battle and give them time to gather, then attack everything'
+  Run 376: built as one rule for both (waits for the next plugin update,
+  after ~03:00): every squad musters at the entrance; once 40% stand there
+  or half a game day has passed, every squad attacks every invader it can
+  reach, wherever it is (no more "army stays home" line), and every squad,
+  melee too, goes for a great beast that is in the fort or by a dwarf. The
+  old "a dwarf died, go now" shortcut is gone so squads don't leave one by
+  one. Questions are kept short from now on.
 
 - **Q34** (laptop off the network 12-22 ~01:33, on purpose? when back?)
   Answer: (none needed)
@@ -756,8 +641,8 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   releases. Never reply on GitHub issues.
 - Plugin (C++) changes: build with `timeout 590 bash supervisor/build-local.sh`,
   swap with `bash supervisor/swap-plugin.sh` (never `build-local.sh install`).
-  At most ONE swap per 6 hours (`state.json` last_swap), never while invaders
-  are on the map, and check the game is back with df-ai running after. Batch
+  At most ONE swap per 6 hours (`state.json` last_swap; invaders or beasts
+  on the map no longer block a swap, owner Q35), and check the game is back with df-ai running after. Batch
   C++ fixes for the next swap window; Lua fixes deploy any time with
   `bash supervisor/deploy.sh <names>`.
 - Never stop the supervisor with `dfai-stream-stop`. To restart it, kill its

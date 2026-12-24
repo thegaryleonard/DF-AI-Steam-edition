@@ -39,9 +39,10 @@ REQUIRE_GLOBAL(world);
 // user: "once dudes are mustered you can just go attack, you don't have to
 // wait for them" / "as soon as say 40% of the troops are mustered, go off and
 // start killing in a murder ball, especially if dwarves are dying out there":
-// when 40% of the soldiers at home stand at the gate - or any dwarf has died
-// in the last two days - the muster is over and every reachable invader is a
-// target for every squad, however far off.
+// when 40% of the soldiers at home stand at the gate the muster is over and
+// every reachable invader is a target for every squad, however far off
+// (army_gathered also ends it after GATHER_TICKS; the old "a dwarf died in
+// the last two days" trigger is gone: owner Q31, gather first, then attack).
 static bool army_mustered(AI & ai)
 {
     static int32_t at_tick = -1;
@@ -74,29 +75,6 @@ static bool army_mustered(AI & ai)
         }
     }
     cached = total > 0 && there * 5 >= total * 2;
-    return cached;
-}
-
-static bool dwarves_dying()
-{
-    static int32_t at_tick = -1;
-    static bool cached = false;
-    if (*cur_year_tick / 100 == at_tick)
-        return cached;
-    at_tick = *cur_year_tick / 100;
-    cached = false;
-    int64_t now = int64_t(*cur_year) * 403200 + *cur_year_tick;
-    for (auto u : world->units.all)
-    {
-        if (!Units::isDead(u) || !Units::isOwnCiv(u) || u->counters.death_id < 0)
-            continue;
-        auto inc = df::incident::find(u->counters.death_id);
-        if (inc && now - (int64_t(inc->event_year) * 403200 + inc->event_time) <= 2 * 1200)
-        {
-            cached = true;
-            break;
-        }
-    }
     return cached;
 }
 
@@ -156,8 +134,8 @@ static bool in_fort_dug(df::coord p);
 // dwarves killed in that siege died indoors (ralph run 295).
 static bool invader_close(AI & ai, df::unit *u, bool charge)
 {
-    if (charge && (army_mustered(ai) || dwarves_dying()))
-        return true;
+    if (charge)
+        return true; // the army has gathered (army_gathered): every invader
     df::coord p = Units::getPosition(u);
     if (in_fort_dug(p))
         return true;
@@ -485,6 +463,14 @@ static bool close_threat(AI & ai, df::unit *u)
     return in_fort_dug(p) || citizen_near(ai, p, 15, 3) != nullptr;
 }
 
+// a great beast in fort-dug space or within 15 tiles / 3 levels of a dwarf
+// (not one swimming in its cavern lake far from everyone)
+static bool beast_in_fort(AI & ai, df::unit *u)
+{
+    df::coord p = Units::getPosition(u);
+    return in_fort_dug(p) || citizen_near(ai, p, 15, 3) != nullptr;
+}
+
 // a hostile flier over the yard (or diving at a dwarf): every crossbow squad
 // goes after it, and the civilians go indoors (22 dwarves killed by giant
 // wrens, sparrows, butterflies, eagles and ospreys at Cloisterbolt, 166-169).
@@ -517,6 +503,39 @@ static bool hostile_flier_over_fort(AI & ai, df::unit *u, bool keep = false)
 static int64_t abs_tick()
 {
     return int64_t(*cur_year) * 403200 + *cur_year_tick;
+}
+
+// Owner (Q31, Q33, run 376): "summon all squads to the fort entrance and
+// give them time to gather, then attack everything". Battle stations puts
+// every squad on a muster order at the entrance; once 40% of the soldiers
+// at home stand there (army_mustered), or the squads have had GATHER_TICKS
+// to get there, the muster is over for the rest of this battle (latched
+// until the squads stand down, so soldiers leaving the gate to fight don't
+// flip it back) and every reachable invader, wherever it is, and a great
+// beast in the fort or by a dwarf, is every squad's target. Before: "the
+// army stays home" cancelled anything 15+ tiles out, so raids at the
+// animal pen 20-23 tiles north of Sculpturebells' gate killed 31 dwarves
+// (118-127) while the army waited at the gate, and melee squads held off a
+// forgotten beast inside Sculpturebells' fort while it killed 5.
+static const int64_t GATHER_TICKS = 600; // half a game day
+static bool army_gathered(AI & ai, color_ostream & out)
+{
+    auto & pop = ai.pop;
+    if (!pop.battle_mode)
+        return false;
+    if (pop.battle_gathered)
+        return true;
+    int64_t now = abs_tick();
+    if (pop.battle_since < 0 || now < pop.battle_since)
+        pop.battle_since = now; // a reload went back in time
+    bool mustered = army_mustered(ai);
+    if (mustered || now - pop.battle_since >= GATHER_TICKS)
+    {
+        pop.battle_gathered = true;
+        ai.debug(out, mustered ? "[MILITARY] the army has gathered at the muster point: every squad attacks every invader it can reach" :
+            stl_sprintf("[MILITARY] the squads had %d ticks to gather: every squad attacks every invader it can reach", int(GATHER_TICKS)));
+    }
+    return pop.battle_gathered;
 }
 
 // Ordinary fliers (no CAN_LEARN, not a great danger) a crossbow squad let go
@@ -623,6 +642,7 @@ bool AI::tag_enemies(color_ostream & out)
 {
     bool found = false;
     std::set<int32_t> claimed; // ordinary kill targets already held by a squad
+    bool gathered = army_gathered(*this, out);
     for (auto id : plotinfo->main.fortress_entity->squads)
     {
         auto squad = df::squad::find(id);
@@ -745,7 +765,8 @@ bool AI::tag_enemies(color_ostream & out)
             (!Units::isOwnCiv(u) || own_were_transformed(u)) && Units::getContainer(u) == nullptr && !u->flags1.bits.caged && !u->flags1.bits.chained &&
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
-            if (!target_at_home(*this, u) && !target_kept_home(*this, u) && !engaged_on_leash(*this, u) && !Units::isOwnCiv(u))
+            bool raider = u->flags1.bits.active_invader || u->flags1.bits.marauder;
+            if (!(gathered && raider) && !target_at_home(*this, u) && !target_kept_home(*this, u) && !engaged_on_leash(*this, u) && !Units::isOwnCiv(u))
             {
                 // out past home: no squad goes after it (owner: keep
                 // everyone at home); it still counts as a far invader for
@@ -763,23 +784,23 @@ bool AI::tag_enemies(color_ostream & out)
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_MEGABEAST))
             {
-                found = pop.military_great_beast(out, u, "primary antagonist: megabeast") || found;
+                found = pop.military_great_beast(out, u, "primary antagonist: megabeast", gathered && beast_in_fort(*this, u)) || found;
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_SEMIMEGABEAST))
             {
-                found = pop.military_great_beast(out, u, "primary antagonist: semi-megabeast") || found;
+                found = pop.military_great_beast(out, u, "primary antagonist: semi-megabeast", gathered && beast_in_fort(*this, u)) || found;
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_FEATURE_BEAST))
             {
-                found = pop.military_great_beast(out, u, "primary antagonist: forgotten beast") || found;
+                found = pop.military_great_beast(out, u, "primary antagonist: forgotten beast", gathered && beast_in_fort(*this, u)) || found;
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_TITAN))
             {
-                found = pop.military_great_beast(out, u, "primary antagonist: titan") || found;
+                found = pop.military_great_beast(out, u, "primary antagonist: titan", gathered && beast_in_fort(*this, u)) || found;
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_UNIQUE_DEMON))
             {
-                found = pop.military_great_beast(out, u, "primary antagonist: demon") || found;
+                found = pop.military_great_beast(out, u, "primary antagonist: demon", gathered && beast_in_fort(*this, u)) || found;
             }
             else if (race && race->flags.is_set(creature_raw_flags::HAS_ANY_DEMON))
             {
@@ -910,7 +931,7 @@ bool AI::tag_enemies(color_ostream & out)
                 // back and forth through the gate and 23 came back.
                 int32_t soldiers = 0, invaders = 0;
                 pop.army_outnumbers(soldiers, invaders);
-                const bool charge = false; // the army stays home: never charges out
+                const bool charge = gathered; // owner Q31: gather at the entrance, then attack everything
                 if (pop.outside_defenses(u) && !charge && !soldier_engaged(u))
                 {
                     pop.invaders_far++;

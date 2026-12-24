@@ -1272,6 +1272,35 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Swap run 376 (20:56-21:01, owner Q35 struck the invaders/beasts swap
+  rule):** dll-keep/r375 md5 cf9ed841 installed (items 89, 92, 95, 96;
+  pdb copied by hand after a "busy" failure, swap-plugin.sh now retries).
+  Planning complete stayed 10, no new crashlog, clock ran on. Seen acting
+  within ~10 game days: 89 "[WATER] irrigation held: ... Echocankers ... near
+  the water of the well at (65, 17, 129)" (keep_filled ponds 0 of 76);
+  92 df-ai MakeAmmo orders #5772 (3) and #5773 (11, 6 done), the first metal
+  bolt orders in years (bolts in quivers 281 -> 123 at the probe: training
+  use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
+  as dll-keep/r335 (fetched back from the laptop).
+
+- **97. Army workflow per owner Q31/Q33: gather at the entrance, then
+  attack everything (run 376, owner answer; C++ BUILT, not swapped).**
+  military.cpp `army_gathered`: once battle stations is up, the muster ends
+  when 40% of the soldiers at home stand at the muster point or after
+  GATHER_TICKS (600) since battle stations began, latched until stand-down
+  (Population::battle_since / battle_gathered). Then active invaders and
+  marauders skip the "out past the fort: the army stays home" cancel and the
+  curtain-wall hold (charge = gathered), so every squad attacks every
+  reachable invader wherever it is; great beasts in fort-dug space or within
+  15 tiles / 3 z of a dwarf get every squad, melee included
+  (military_great_beast melee_now). dwarves_dying() removed (squads no longer
+  leave one by one on a death). BUILT C:/dfbuild/dll-keep/r376 md5 8a133cf3
+  (= r375 + this). Swap at the first run after ~03:00 (6 h rule). Verify at
+  the next raid: "[MILITARY] the army has gathered ..." or "the squads had
+  600 ticks to gather" once per battle, then kill orders on raiders at the
+  pen (20-23 tiles north of the gate), no order/cancel flip; deaths outside
+  vs the 31 since 118.
+
 - **96. Crippled dwarves kept in (and drafted into) squads (run 375, system
   not doing its job: Population draft pool / dismiss had no fitness test).**
   Sculpturebells 127-170589: 3 of 185 citizens can't grasp or can't stand
