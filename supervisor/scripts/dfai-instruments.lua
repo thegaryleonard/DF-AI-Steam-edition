@@ -127,13 +127,26 @@ local function rare_reagent(rg)
     if not df.reaction_reagent_itemst:is_instance(rg) then return nil end
     if rg.flags3.sand then return 'sand' end
     if rg.item_type == df.item_type.BOULDER and rg.has_material_reaction_product ~= '' then return 'clay' end
+    -- drum heads and other leather pieces: a fort with no tanned hide (no
+    -- slaughter yet) cancelled "Make <x> head: Needs tanned hide" ~190 times
+    -- per 6000 gamelog lines (run 381), and the order held the collection
+    if rg.item_type == df.item_type.SKIN_TANNED then return 'leather' end
+end
+function leather_ok()
+    for _, it in ipairs(df.global.world.items.other.SKIN_TANNED) do
+        local f = it.flags
+        if not f.forbid and not f.trader and not f.in_job and not f.garbage_collect and not f.dump then return true end
+    end
+    return false
 end
 local function reagent_ok(rg, cache)
     local kind = rare_reagent(rg)
     if not kind then return true end
     local key = kind .. (rg.has_material_reaction_product or '')
     if cache[key] == nil then
-        if kind == 'sand' then cache[key] = sand_ok() else cache[key] = clay_ok(rg.has_material_reaction_product) end
+        if kind == 'sand' then cache[key] = sand_ok()
+        elseif kind == 'leather' then cache[key] = leather_ok()
+        else cache[key] = clay_ok(rg.has_material_reaction_product) end
     end
     return cache[key]
 end
@@ -164,7 +177,7 @@ function sand_ok()
     return false
 end
 local function has_raw_condition(o)
-    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' then return true end end
+    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' or c.item_type == df.item_type.SKIN_TANNED then return true end end
     return false
 end
 -- returns the number of orders newly held
@@ -190,6 +203,10 @@ local function hold_raw_orders(cache)
                 c.min_dimension = -1
                 c.reaction_id = -1
                 o.item_conditions:insert('#', c)
+                -- a validated order keeps posting jobs until DF re-checks it:
+                -- send it back to the manager so the new condition counts
+                o.status.validated = false
+                o.status.active = false
                 n = n + 1
             end
         end
@@ -321,7 +338,7 @@ local function day()
     local okh, held = pcall(hold_raw_orders, {})
     if okh and held > 0 then
         s.sand_held = (s.sand_held or 0) + held
-        print(('[instruments] %d instrument piece order(s) now wait for sand or clay the fort lacks'):format(held))
+        print(('[instruments] %d instrument piece order(s) now wait for sand, clay or leather the fort lacks'):format(held))
     elseif not okh then
         print('[instruments] hold_raw_orders: ' .. tostring(held))
     end
@@ -353,7 +370,7 @@ function status()
     local full = 0
     for _, p in ipairs(c.peoples) do if p.have == p.total then full = full + 1 end end
     return ('instrument collection: %d of %d kinds, from %d peoples (%d full set%s)%s%s%s'):format(c.have, c.total, #c.peoples, full, full == 1 and '' or 's',
-        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay'):format(s.sand_held) or '')
+        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay/leather'):format(s.sand_held) or '')
 end
 
 if dfhack_flags.module then return end

@@ -1272,6 +1272,34 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Swap run 381 (03:11-03:14):** dll-keep/r380 md5 bdb1d707 installed
+  (items 97, 99, 100, 101), staged in C:/dfbuild/stage-r380 with the
+  installed helper dlls; loaded the swap's own autosave 3, Planning complete
+  stayed 10, no new crashlog, clock 130-59599 -> 75899. Acting at 130-02-24
+  (first game day): "held 1 order(s) that need milk in a container: none in
+  reach (549 on the map)" (101), "held 3 mill order(s): none of their plant
+  free in reach (dimple cup plant, hide root plant)" (99), "[WATER]
+  irrigation held: the well water is too shallow to share (under 5/7)"
+  (100). Gamelog baseline byte 1751192940 (before the swap; 6000-line
+  before counts: Fill pond 642, sanreb head 193, Mill hide root 185, cheese
+  166, Give water 68). 97 waits for a raid. Previous dll r375 kept.
+
+- **102. Instrument piece orders that need leather posted jobs in a fort with
+  no tanned hide: "Make sanreb head: Needs tanned hide" 193 of 6000 gamelog
+  lines, the second top cancel (run 381, system not doing its job:
+  dfai-instruments held only sand/clay pieces).** Sculpturebells 130-64300:
+  one-time #6058 MAKE_ENT28 INP1_HEAD (reagent SKIN_TANNED q1), 0 tanned
+  hides on the map, 0 TAN_A_HIDE orders; it also held the collection (the
+  assembly #6059 waits on it). Fix (Lua dfai-instruments.lua): rare_reagent
+  'leather' for SKIN_TANNED reagents (leather_ok = any free, unforbidden,
+  non-trader hide), so such kinds are skipped while none exists and a placed
+  order gets AtLeast 1 SKIN_TANNED; held orders now also get
+  status.validated/active reset (the sand/clay hold never did, so a held
+  order stayed active). Deployed md5 see runs.md; live: "1 instrument piece
+  order(s) now wait for sand, clay or leather", #6058 active false. Verify:
+  sanreb/"Needs tanned hide" cancels near 0 per 5000 gamelog lines after
+  byte 1751200035; the order resumes when hides exist.
+
 - **Swap run 376 (20:56-21:01, owner Q35 struck the invaders/beasts swap
   rule):** dll-keep/r375 md5 cf9ed841 installed (items 89, 92, 95, 96;
   pdb copied by hand after a "busy" failure, swap-plugin.sh now retries).
