@@ -1,5 +1,7 @@
 # Unreleased
 
+- Irrigation: farm ponds are only filled from a well with water to spare (5/7 under it to start, 4/7 to keep going, or a full column below). A well over a shallow lake tile that sits near the dry line is left to the hospital's carers and the fort's drinkers, instead of a dozen pond fills drawing it dry so that patients' water fails with "No water source".
+
 - Stocks: a mill order for one kind of plant (dye from dimple cups, flour from one crop) is paused once none of that plant is left within reach, and cut down to what is left, instead of sending millers to the quern for a plant that isn't there until the next harvest. Dye orders are no longer larger than the dye plants on hand.
 
 - Farm house: when the plots' crop has no seed a planter can reach and a tile waits to be planted, the plot switches to the crop with the most usable seeds (or rests fallow until 3 are back) instead of keeping every planter walking to a seed that isn't there. Seeds on a sealed level or left on a workshop no longer count. `dfai-farmhouse crops` shows the plots' seeds without changing anything.

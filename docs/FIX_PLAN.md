@@ -1283,6 +1283,31 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
+- **100. Irrigation drew the fort's only wells dry for the wounded: "Fill
+  pond: No water source" 191 and "Give water: No water source" 41 in the
+  last 6000 gamelog lines, top cancel (run 379, system conflict: farm
+  irrigation vs hospital carers on one marginal well tile).** Sculpturebells
+  129-66434: the 4 stacked low wells (65,17,129-132) draw the cavern lake
+  tile 65,17,122, which reads 3/7 in 50 and 2/7 (DF: dry) in 11 of 61
+  samples 10 ticks apart; 12 irrigation ponds keep_filled (MAX_IRRIGATING at
+  183 citizens), 9 FillPond jobs, and every 10 draws take 1/7 off the tile
+  (wiki Well). Cancels start right after "[WATER] irrigation resumed"
+  (128-11-18) and rise (fill 62 / give 28 in the newest 500 lines). Two
+  resting patients read thirst 32400 / 42250 (both below 25000 again ~19000
+  ticks later). Cause: Plan::bucket_water_available took ANY water under a
+  well (flow_size > 0). Fix (C++ plan_construct.cpp): the same pass also
+  sets `water_check_deep`: a well counts for irrigation only with 5/7 under
+  it to start and 4/7 to keep going (or 7/7 further down its column); the
+  plain verdict stays as it was (it gates setup_natural_water_source, which
+  must not zone a cavern lake for a fort with shallow wells); ponds get
+  "irrigation held: the well water is too shallow to share (under 5/7)",
+  logged once per change. Lua replica probes/r379/r379r.lua: all 4 wells
+  first water 3/7, nothing deeper -> held. BUILT C:/dfbuild/dll-keep/r379
+  md5 40b1c2d5 (= r378 + this; r379 is now the next swap, carries 97 and
+  99). Verify after the swap: the held line once, keep_filled ponds 0,
+  FillPond jobs 0, "Fill pond / Give water: No water source" near 0 per
+  5000 gamelog lines; patients' thirst under 25000.
+
 - **99. Pinned mill orders kept posting jobs after their plant ran out:
   "Mill dimple cups: Needs millable unrotten dimple cup" 98 of 1681 gamelog
   lines, the top cancel (run 378, system not doing its job: no hold covered
@@ -1301,7 +1326,7 @@ probe that shows it, and what "fixed" looks like.
   held N mill order(s) ..."/"released ..."/"trimmed ..."). The dye need
   (stocks_queue.cpp) now caps a pinned order at the plants on hand. BUILT
   C:/dfbuild/dll-keep/r378 md5 0a2807e0 (= r376 + this; r376 is no longer
-  the next swap). Lua replica probes/r378/r378m.lua (read-only; `hold` arg =
+  the next swap; run 379: swap r379, which carries it). Lua replica probes/r378/r378m.lua (read-only; `hold` arg =
   hand hold): by then the winter harvest had refilled the stock, so all 5
   pinned orders read "keep" (dimple 392/384, hide root 115, cave wheat
   798/773 free in reach); a first replica that dropped plants in barrels
@@ -1328,25 +1353,12 @@ probe that shows it, and what "fixed" looks like.
   600 ticks to gather" once per battle, then kill orders on raiders at the
   pen (20-23 tiles north of the gate), no order/cancel flip; deaths outside
   vs the 31 since 118.
-
-- **90. dfai-refuse-yard's loops had died silently and left "gather
-  outdoor refuse" ON through an ambush and a civilian alert (run 367,
-  system not doing its job).** Its site record held a raw CP437 goblin
-  name (df2console output, "Susälogur") saved at 121-373619; JSON
-  load then threw "non-utf8 sequence" on every load(), the throw inside
-  the repeatUtil callbacks ended both loops (repeatUtil keeps the dead
-  timeout id, so `isScheduled` stays true; `dfhack.timeout_active(id)` was
-  nil), and the order sat at 1 while `danger()` said "civilian alert on".
-  Fix (Lua, deployed md5 1bd4274c): names saved as df2utf, save() converts
-  any non-UTF-8 string, load() survives a bad record, both loops run under
-  a pcall guard (prints each new error once). Same raw-name save fixed in
-  dfai-hospital-complex (breach wait line). Live: both timeouts active
-  again, status loads, in-game roundtrip probe (scratch key) raw CP437 ->
-  load fails, df2utf -> loads. Verify at the next threat: the order goes
-  to 0 with an "off (invader ...)" status line and back on after.
-  Fort-wide check (probes/r367/r367f.lua, read-only): all 67 repeat-util
-  loops armed after the deploy, none dead. Re-run it at each health check
-  when a helper's status looks frozen.
+  Run 379 (before probe, old plugin): raid 128-12-21..26, 9 marauder
+  goblins, 6 dwarves dead (Dumat, Datan, Uvash, Onul, Erush, Edzul; the last
+  three recruits at 33,21-23,165 outside). The flip this fixes, live: 10
+  squads ordered on "Demontrammels" 12-22:1180, all cancelled "out past
+  the fort: the army stays home" 12-23:0176, re-ordered 12-23:1176 right
+  after Datan fell to that goblin. Swap r379 (carries this).
 
 - **89. (Run 368: 2 MORE dead the same way in 123, not by irrigation:
   Cog (Planter, CleanSelf) and Ustuth (Furnace Operator, StoreItemInBin)

@@ -235,6 +235,7 @@ public:
     std::set<int32_t> irrigating;
     int32_t water_check_tick = -1;
     bool water_check_ok = false;
+    bool water_check_deep = false; // bucket water a well has to spare for irrigation
     bool can_place_farm(color_ostream & out, room *r, bool cheat, std::ostream & reason);
     bool try_construct_farmplot(color_ostream & out, room *r, std::ostream & reason);
 

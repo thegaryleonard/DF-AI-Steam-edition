@@ -1642,13 +1642,26 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
         bool water = bucket_water_available();
         if (!water && setup_natural_water_source(out))
             water = bucket_water_available();
-        bool beast = water && irrigation_beast_watched(out);
+        bool shallow = water && !water_check_deep;
+        static bool shallow_logged = false;
+        if (shallow != shallow_logged)
+        {
+            ai.debug(out, shallow ? "[WATER] irrigation held: the well water is too shallow to share (under 5/7)" : "[WATER] irrigation: the well water is deep enough again");
+            shallow_logged = shallow;
+        }
+        bool beast = water && !shallow && irrigation_beast_watched(out);
         bool mine = irrigating.count(pond->id) != 0;
         if (beast)
         {
             irrigating.erase(pond->id);
             pond->zone_settings.pond.flag.bits.keep_filled = 0;
             reason << "; irrigation held: a great beast is near the well water";
+        }
+        else if (shallow)
+        {
+            irrigating.erase(pond->id);
+            pond->zone_settings.pond.flag.bits.keep_filled = 0;
+            reason << "; irrigation held: the well water is too shallow to share (under 5/7)";
         }
         else if (water && (mine || irrigating.size() < MAX_IRRIGATING))
         {
@@ -1734,14 +1747,28 @@ bool Plan::irrigation_beast_watched(color_ostream & out)
 }
 
 // is there water a dwarf can fill a bucket from: a water source zone, or a
-// finished well whose shaft reaches water
+// finished well whose shaft reaches water. Also sets water_check_deep: the
+// same, but a well counts only with a margin over the dry line (see below).
 bool Plan::bucket_water_available()
 {
     int32_t now = int32_t(world->frame_counter);
     if (water_check_tick != -1 && now >= water_check_tick && now - water_check_tick < 1200)
         return water_check_ok;
     water_check_tick = now;
+    // A well is dry below 3/7 (wiki Well; every 10 draws take 1/7 off the
+    // tile under it), and irrigation is the one optional bucket use: at
+    // Sculpturebells 12 irrigation ponds drew four stacked wells over a
+    // cavern lake tile that sloshes 2-3/7 (2/7 in 11 of 61 samples), and
+    // "Fill pond: No water source" (191) and "Give water: No water source"
+    // (41, two thirsty patients) topped the cancels. So for irrigation a
+    // well counts only with 5/7 under it to start and 4/7 to keep going
+    // (or 7/7 further down its column). The plain answer (any water) stays
+    // as it was: it also decides whether to zone natural water, and a fort
+    // whose wells are only shallow must not get a water source zone on a
+    // cavern lake.
+    const int32_t well_need = water_check_deep ? 4 : 5;
     water_check_ok = false;
+    water_check_deep = false;
     for (auto bld : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
     {
         auto zone = virtual_cast<df::building_civzonest>(bld);
@@ -1757,6 +1784,7 @@ bool Plan::bucket_water_available()
                     if (td && td->bits.flow_size > 0 && !td->bits.liquid_type)
                     {
                         water_check_ok = true;
+                        water_check_deep = true;
                         return true;
                     }
                 }
@@ -1775,13 +1803,26 @@ bool Plan::bucket_water_available()
             if (td->bits.flow_size > 0 && !td->bits.liquid_type)
             {
                 water_check_ok = true;
-                return true;
+                bool deep = int32_t(td->bits.flow_size) >= well_need;
+                for (int16_t z2 = z - 1; !deep && z2 >= 0 && z2 > z - 20; z2--)
+                {
+                    auto td2 = Maps::getTileDesignation(df::coord(bld->x1, bld->y1, z2));
+                    if (!td2 || td2->bits.flow_size == 0 || td2->bits.liquid_type)
+                        break;
+                    deep = td2->bits.flow_size >= 7;
+                }
+                if (deep)
+                {
+                    water_check_deep = true;
+                    return true;
+                }
+                break; // this well's water is shallow: try the next well
             }
             if (z < bld->z && ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Open)
                 break;
         }
     }
-    return false;
+    return water_check_ok;
 }
 
 bool Plan::can_place_farm(color_ostream & out, room *r, bool cheat, std::ostream & reason)

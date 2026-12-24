@@ -2,6 +2,29 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **90. CONFIRMED run 379: at the late-winter-128 raid and since,
+  `dfai-refuse-yard status` reads "outdoor refuse gathering: off (invader
+  ... Spatteredsteal ..., Goblin Swordsman) (now off, since 127-27884, 47
+  switches)": the loop is alive and switches the order off for a
+  threat (it was stuck at 1 under an alert before the fix).** **90. dfai-refuse-yard's loops had died silently and left "gather
+  outdoor refuse" ON through an ambush and a civilian alert (run 367,
+  system not doing its job).** Its site record held a raw CP437 goblin
+  name (df2console output, "Susälogur") saved at 121-373619; JSON
+  load then threw "non-utf8 sequence" on every load(), the throw inside
+  the repeatUtil callbacks ended both loops (repeatUtil keeps the dead
+  timeout id, so `isScheduled` stays true; `dfhack.timeout_active(id)` was
+  nil), and the order sat at 1 while `danger()` said "civilian alert on".
+  Fix (Lua, deployed md5 1bd4274c): names saved as df2utf, save() converts
+  any non-UTF-8 string, load() survives a bad record, both loops run under
+  a pcall guard (prints each new error once). Same raw-name save fixed in
+  dfai-hospital-complex (breach wait line). Live: both timeouts active
+  again, status loads, in-game roundtrip probe (scratch key) raw CP437 ->
+  load fails, df2utf -> loads. Verify at the next threat: the order goes
+  to 0 with an "off (invader ...)" status line and back on after.
+  Fort-wide check (probes/r367/r367f.lua, read-only): all 67 repeat-util
+  loops armed after the deploy, none dead. Re-run it at each health check
+  when a helper's status looks frozen.
+
 - **98. CONFIRMED run 378: 0 "Plant seeds: Needs potato seeds" in the
   1681 gamelog lines after the deploy baseline (1050 in the 5000 before);
   `dfai-farmhouse crops`: both plots back on potato with 12 usable seeds
