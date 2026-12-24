@@ -1272,6 +1272,30 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **Next swap (after ~09:15, 6 h rule): dll-keep/r384 md5 4dca7a72** (= r383
+  5902784c's code + item 104; built from HEAD 0d273f0 + run 384's
+  stocks_forge.cpp). Supersedes r383.
+
+- **104. "Dye cloth: Needs unrotten dye item" ~16 per 1000 gamelog lines
+  with 22-24 free dyes (run 384, system not doing its job; C++ BUILT in
+  r384, not swapped).** Sculpturebells 131: 47 cancels in 4821 lines after
+  byte 1752223983 (82/85/86 per 5000 in older slices), cancellers anyone with
+  the dyer labor (bone doctor 16, engraver 11). Orders: df-ai one-time #6303
+  (7/26) and #6331 (21/21) + the owner's Daily #43. Cause (r384f/g/j): 23 of
+  24 dyes lie in bags inside ONE barrel (105674, 52-56 bags) on food pile
+  4401 (1x3, 3 barrels); a StoreItemInBarrel of another bag holds that
+  barrel 900+ ticks (hauler 24-40 tiles off), in a job in 20 of 24 samples,
+  and DF takes nothing out of a container in a job. Fix (stocks_forge.cpp):
+  input hold "dye out of a busy barrel" on DyeCloth one-time orders,
+  `takeable_dye` = IS_DYE powder, unrotten, not forbidden/trader, no
+  container on the way out in a job/forbidden; condition counts every
+  POWDER_MISC (+100 headroom). Lua replica r384r (8 samples / 450 ticks):
+  takeable 0, 0, 1, 1, 1, 1, 22, 22 -> hold twice, then trim to 1, then
+  release. Verify after the swap: "held/released ... dye out of a busy
+  barrel" lines, Dye cloth cancels per 1000 lines after the swap's byte
+  under ~5 while dyed cloth still gets made. Owner's Daily #43 not covered
+  (dfai-standing-orders; add there if its jobs still cancel).
+
 - **Swap run 381 (03:11-03:14):** dll-keep/r380 md5 bdb1d707 installed
   (items 97, 99, 100, 101), staged in C:/dfbuild/stage-r380 with the
   installed helper dlls; loaded the swap's own autosave 3, Planning complete
@@ -1295,7 +1319,15 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
-- **103. (Run 383: FAILED as built, reworked. Drop-off cancels ROSE to 291
+- **103. (Run 384: GOOD SO FAR. Last 8 drops (131-201949..254790) all
+  drained first (dr 5-30), fl 2,2,0,0,1,1,0,2 = 8, and exactly 8 Drop-off
+  cancels in the 814 gamelog lines after byte 1752453442 (~10 per 1000, was
+  27); 0 drains given up under the new code (no drain_abort_last). Since
+  byte 1752223983: 92 in 4821 (19 per 1000), 45 of them in ONE burst at
+  ~1752320000-1752340000 whose drop rolled off the 8-entry `opens` log
+  (cause unseen: a DRAIN_MAX drop on many?). Still waits for the C++ half
+  (now in r384) and a big wave.)
+  (Run 383: FAILED as built, reworked. Drop-off cancels ROSE to 291
   in 10609 gamelog lines after byte 1751303221 (27 per 1000; 96 in the
   newest 1500), each burst at a drop: fl 60 -> 61 cancels, fl 71 -> 83,
   fl 88 -> 88. 14 of 16 drains were given up: a 550-tick drain squeezed into

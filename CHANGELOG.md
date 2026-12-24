@@ -1,5 +1,7 @@
 # Unreleased
 
+- Dyeing: dye is milled into bags that end up inside one barrel of a food stockpile, and while a hauler carries another bag to that barrel the game won't take anything out of it, so dyers kept walking to the dyer's shop and giving up ("Needs unrotten dye item"). df-ai now holds its dye orders while no dye can actually be taken and releases them, cut to what can be taken, when the barrel is free.
+
 - Refuse chute: before dropping a load while dwarves are still carrying refuse to the chute, the pit switches the garbage dump off so those trips land first, instead of cutting them all short ("Dump item: Drop-off inaccessible") and leaving rotten loads in the corridors. A big wave can take two game days to land, so the wait now runs up to that long at any time of day (it used to give up after a few hundred ticks), and df-ai keeps treating the switched-off dump as the fort's dump meanwhile, so it doesn't unmark rotten items in the gap.
 
 - Instruments: pieces that need tanned hide (drum heads and the like) are skipped while the fort has no free leather, and an order already placed for one waits for leather instead of posting jobs that cancel; held piece orders now really pause (they stayed active before).

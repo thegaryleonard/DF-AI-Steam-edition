@@ -651,6 +651,31 @@ static bool undyed_whole_bolt(df::item *i)
     return true;
 }
 
+// Dye a dyer's job can take: powder of an IS_DYE material, unrotten, with no
+// container on the way out held by a job. Dye is milled into bags, and the
+// bags go into the food pile's barrels; while a hauler carries a new bag to
+// that barrel (StoreItemInBarrel), the barrel is in a job and DF takes nothing
+// out of it. Sculpturebells 131: 23 of the 24 free dyes sat in ONE barrel
+// with 56 bags, that barrel was in a job in 20 of 24 samples (one bag's haul
+// held it 900+ ticks), and two one-time DyeCloth orders (28 left) cancelled
+// "Dye cloth: Needs unrotten dye item" ~16 times per 1000 gamelog lines.
+static bool takeable_dye(df::item *i)
+{
+    if (i->getType() != item_type::POWDER_MISC || i->flags.bits.rotten || i->flags.bits.forbid || i->flags.bits.trader)
+        return false;
+    MaterialInfo mi(i);
+    if (!mi.isValid() || !mi.material || !mi.material->flags.is_set(material_flags::IS_DYE))
+        return false;
+    if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
+        return false;
+    for (auto c = Items::getContainer(i); c; c = Items::getContainer(c))
+    {
+        if (c->flags.bits.in_job || c->flags.bits.forbid || c->flags.bits.trader)
+            return false;
+    }
+    return true;
+}
+
 static bool free_food_storage(df::item *i)
 {
     if (auto b = virtual_cast<df::item_barrelst>(i))
@@ -1011,6 +1036,11 @@ static const std::vector<input_hold> & input_holds()
         { "undyed cloth", item_type::CLOTH, -1,
             [](df::manager_order *mo) -> bool { return mo->job_type == job_type::DyeCloth; },
             undyed_whole_bolt, true },
+        // DF's condition counts every powder (flour, sugar too), so the hold
+        // counts them all, with headroom like cloth
+        { "dye out of a busy barrel", item_type::POWDER_MISC, -1,
+            [](df::manager_order *mo) -> bool { return mo->job_type == job_type::DyeCloth; },
+            takeable_dye, true },
         { "an empty barrel or pot", item_type::BARREL, -1,
             food_storage_reaction, free_food_storage, true },
         // DF's condition counts every stone boulder (economic ones too), so
@@ -1120,7 +1150,8 @@ void Stocks::hold_input_orders(color_ostream & out)
             h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
             h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED :
             h.item_type == item_type::PLANT ? items_other_id::PLANT :
-            h.item_type == item_type::LIQUID_MISC ? items_other_id::LIQUID_MISC : items_other_id::BAR;
+            h.item_type == item_type::LIQUID_MISC ? items_other_id::LIQUID_MISC :
+            h.item_type == item_type::POWDER_MISC ? items_other_id::POWDER_MISC : items_other_id::BAR;
         std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
         // large pots hold food too; the condition still counts barrels only
         if (h.item_type == item_type::BARREL)
