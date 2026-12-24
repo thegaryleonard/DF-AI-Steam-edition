@@ -23,6 +23,16 @@
 -- StoreItemInBin jobs that point at it. Alert down (or after a load with no
 -- alert) -> unforbid exactly the bins this script forbade (ids in site data).
 -- Owner of the decision: this script; it only ever unforbids its own ids.
+--
+-- Bins holding squad gear can't be forbidden (soldiers kit up from them), and
+-- they are the likely rest of the loop (run 373: 796 cancels in the 126-04-09 alert,
+-- 730 of them by three civilians; cancellers stood inside the shelter, some
+-- 1-5 tiles from the entrance armor pile, whose 6 bins hold 196 squad-assigned
+-- pieces): loose clothing and armour inside the fort still
+-- wants that pile. Their PILES are set to "take from links only" for the alert
+-- instead (no new loose item is sent there; what is stored stays, and soldiers
+-- still take their gear out), then set back. Only piles this script switched
+-- are switched back (ids in site data `links`).
 --   dfai-alert-bins start | stop | status | dry
 --@module = true
 
@@ -35,9 +45,10 @@ local function load()
     local ok, s = pcall(dfhack.persistent.getSiteData, KEY, {})
     if ok and type(s) == 'table' then
         s.held = type(s.held) == 'table' and s.held or {}
+        s.links = type(s.links) == 'table' and s.links or {}
         return s
     end
-    return {held = {}, last = 'alert bins: state record was unreadable, started over'}
+    return {held = {}, links = {}, last = 'alert bins: state record was unreadable, started over'}
 end
 local function save(s)
     dfhack.persistent.saveSiteData(KEY, s)
@@ -96,17 +107,21 @@ local function on_pile(it)
 end
 -- bins a sheltering hauler could be sent to but may not reach
 local function outside_bins(bs)
-    local list = {}
+    local list, gear = {}, {}
     for _, it in ipairs(df.global.world.items.other.BIN) do
         local f = it.flags
         if f.on_ground and not f.forbid and not f.in_job and not f.in_inventory and not f.construction
             and not f.in_building and not f.garbage_collect and not f.removed
-            and not in_any(bs, it.pos) and on_pile(it) and not holds_gear(it) then
-            list[#list + 1] = it
-            if #list >= MAX_PER_PASS then break end
+            and not in_any(bs, it.pos) and on_pile(it) then
+            if holds_gear(it) then
+                gear[#gear + 1] = it
+            else
+                list[#list + 1] = it
+            end
+            if #list + #gear >= MAX_PER_PASS then break end
         end
     end
-    return list
+    return list, gear
 end
 -- unworked StoreItemInBin jobs whose bin is one of `ids`
 local function drop_jobs(ids)
@@ -126,13 +141,22 @@ local function drop_jobs(ids)
 end
 
 local function release(s, why)
-    local n = 0
+    local n, np = 0, 0
     for sid in pairs(s.held) do
         local it = df.item.find(tonumber(sid))
         if it and it.flags.forbid then it.flags.forbid = false n = n + 1 end
     end
+    for sid in pairs(s.links) do
+        local p = df.building.find(tonumber(sid))
+        if p and p:getType() == df.building_type.Stockpile and p.stockpile_flag.use_links_only then
+            p.stockpile_flag.use_links_only = false
+            np = np + 1
+        end
+    end
     s.held = {}
-    s.last = ('alert bins: %d bin(s) freed (%s), %d.%d'):format(n, why, df.global.cur_year, df.global.cur_year_tick)
+    s.links = {}
+    s.last = ('alert bins: %d bin(s) freed, %d gear pile(s) back to normal (%s), %d.%d'):format(
+        n, np, why, df.global.cur_year, df.global.cur_year_tick)
     save(s)
 end
 
@@ -142,34 +166,50 @@ local function step(test_bs)
     if #bs == 0 then
         -- (a `test` pass holds bins for 50 ticks with no alert up)
         local now = df.global.cur_year * 403200 + df.global.cur_year_tick
-        if next(s.held) and not (s.testing and now - s.testing < 200 and now >= s.testing) then release(s, 'no alert') end
+        if (next(s.held) or next(s.links)) and not (s.testing and now - s.testing < 200 and now >= s.testing) then release(s, 'no alert') end
         return
     end
-    local list = outside_bins(bs)
-    if #list == 0 then return end
+    local list, gear = outside_bins(bs)
     local ids = {}
     for _, it in ipairs(list) do
         it.flags.forbid = true
         ids[it.id] = true
         s.held[tostring(it.id)] = true
     end
+    local newp = 0
+    for _, it in ipairs(gear) do
+        local p = on_pile(it)
+        if p and not p.stockpile_flag.use_links_only then
+            p.stockpile_flag.use_links_only = true
+            s.links[tostring(p.id)] = true
+            newp = newp + 1
+        end
+        if p and s.links[tostring(p.id)] then ids[it.id] = true end
+    end
+    if #list == 0 and newp == 0 then
+        -- still drop fresh unworked store jobs aimed at the switched piles' bins
+        if next(ids) then drop_jobs(ids) end
+        return
+    end
     local jobs = drop_jobs(ids)
-    local total = 0
+    local total, piles = 0, 0
     for _ in pairs(s.held) do total = total + 1 end
+    for _ in pairs(s.links) do piles = piles + 1 end
     s.passes = (s.passes or 0) + 1
     s.total = (s.total or 0) + #list
-    s.last = ('alert bins: %d bin(s) outside the shelter held during the alert (%d new, %d unworked store job(s) dropped), %d.%d'):format(
-        total, #list, jobs, df.global.cur_year, df.global.cur_year_tick)
+    s.last = ('alert bins: %d bin(s) outside the shelter held during the alert (%d new), %d gear pile(s) on links only (%d new), %d unworked store job(s) dropped, %d.%d'):format(
+        total, #list, piles, newp, jobs, df.global.cur_year, df.global.cur_year_tick)
     save(s)
 end
 
 function status()
     local s = load()
-    local n = 0
+    local n, np = 0, 0
     for _ in pairs(s.held) do n = n + 1 end
+    for _ in pairs(s.links) do np = np + 1 end
     local up = #alert_burrows() > 0
-    return (s.last or 'alert bins: nothing held yet') .. ('\nalert %s; %d bin(s) held now; %d held in all'):format(
-        up and 'UP' or 'down', n, s.total or 0) .. (s.test and ('\n' .. s.test) or '')
+    return (s.last or 'alert bins: nothing held yet') .. ('\nalert %s; %d bin(s) held and %d gear pile(s) on links only now; %d held in all'):format(
+        up and 'UP' or 'down', n, np, s.total or 0) .. (s.test and ('\n' .. s.test) or '')
 end
 
 if dfhack_flags.module then return end
@@ -179,7 +219,7 @@ if cmd == 'start' then
     print('alert bins: watching (every 100 ticks)')
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
-    dfhack.timeout(1, 'ticks', guarded(function() local s = load() if next(s.held) then release(s, 'stopped') end end))
+    dfhack.timeout(1, 'ticks', guarded(function() local s = load() if next(s.held) or next(s.links) then release(s, 'stopped') end end))
     print('alert bins: stopped; held bins are freed on the next tick')
 elseif cmd == 'test' then
     -- one real hold pass against df-ai's Safety burrow with no alert up, freed
@@ -195,14 +235,18 @@ elseif cmd == 'test' then
         save(t)
         dfhack.timeout(50, 'ticks', guarded(function()
             local s = load()
-            local still = 0
+            local still, lp = 0, 0
             for sid in pairs(s.held) do
                 local it = df.item.find(tonumber(sid))
                 if it and it.flags.forbid then still = still + 1 end
             end
+            for sid in pairs(s.links) do
+                local p = df.building.find(tonumber(sid))
+                if p and p.stockpile_flag.use_links_only then lp = lp + 1 end
+            end
             s.testing = nil
             release(s, 'test over')
-            s.test = s.test .. (' | after 50 ticks %d of %d still forbidden, then %s'):format(still, held, s.last)
+            s.test = s.test .. (' | after 50 ticks %d of %d still forbidden, %d pile(s) still links only, then %s'):format(still, held, lp, s.last)
             save(s)
         end))
     end))
@@ -213,16 +257,26 @@ elseif cmd == 'dry' then
     local which = 'alert'
     if #bs == 0 then bs, which = safety_burrow(), 'Safety (no alert up)' end
     if #bs == 0 then print('no shelter burrow yet') return end
-    local per = {}
-    local list = outside_bins(bs)
+    local per, gp = {}, {}
+    local list, gear = outside_bins(bs)
     for _, it in ipairs(list) do
         local p = on_pile(it)
         per[p.id] = (per[p.id] or 0) + 1
+    end
+    for _, it in ipairs(gear) do
+        local p = on_pile(it)
+        gp[p.id] = (gp[p.id] or 0) + 1
     end
     print(('%d bin(s) on piles outside %s would be held:'):format(#list, which))
     for id, n in pairs(per) do
         local p = df.building.find(id)
         print(('  pile %d at %d,%d,%d: %d bin(s)'):format(id, p.x1, p.y1, p.z, n))
+    end
+    print(('%d gear bin(s) stay free; their pile(s) would take from links only:'):format(#gear))
+    for id, n in pairs(gp) do
+        local p = df.building.find(id)
+        print(('  pile %d at %d,%d,%d: %d gear bin(s)%s'):format(id, p.x1, p.y1, p.z, n,
+            p.stockpile_flag.use_links_only and ' (already links only)' or ''))
     end
 else
     print(status())

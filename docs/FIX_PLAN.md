@@ -1300,6 +1300,23 @@ probe that shows it, and what "fixed" looks like.
   434-4960 before, status "N bin(s) ... held during the alert", and all held
   bins freed after "danger gone". Watch: no soldier "Pickup equipment"
   forbidden cancels on those bins.
+  Run 373 (PARTIAL): two alerts since (126-04-04..06, 04-09..16, 6-goblin
+  raid, 2 dead). The loop held 8 bins and freed them at the lift, but 796
+  bin Drop-off cancels came in one burst (gamelog lines 4099-5892 after the
+  baseline), 730 of them by 3 civilians (Asmel peasant 383, two planters 210
+  / 139); every canceller's report pos was inside Safety, several 1-5 tiles
+  from the entrance armor pile 5093 (37-42,55,160). Leak (probe r373g): the
+  gear-holding bins the loop exempts: 5 on pile 5093 (196 squad-assigned
+  pieces) + 2 ammo bins on pen pile 7181, so they can't be forbidden. Fix
+  (Lua, deployed md5 36d83f17, laptop match): their PILES get
+  `stockpile_flag.use_links_only` for the alert (ids in site data `links`,
+  only piles the script switched are switched back) and unworked store jobs
+  on those bins are dropped. A/B (r373t, no alert, pile 5093, 30 samples x
+  50 ticks each): new store jobs aimed at it 2 off / 0 on (small sample).
+  `test`: 8 bins + 2 piles held, both still set 189 ticks later, all
+  restored. Baseline gamelog byte 1749753599. Verify at the next alert:
+  bin Drop-off cancels per alert far under 796, and no "Pickup equipment"
+  cancels on pile 5093/7181 bins.
 
 - **92. No combat bolts were ever ordered: df-ai's forge budget counted the
   owner's INACTIVE Daily orders as using bars (run 371, system conflict:
