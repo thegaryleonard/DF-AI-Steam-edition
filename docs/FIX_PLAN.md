@@ -131,7 +131,32 @@ probe that shows it, and what "fixed" looks like.
   animal bones are about.
 
 83. **Safe water for a beast-lake fort: sealed sump beside the lake (owner
-  Q30 answer, run 332; design done, build waits for Q32).** Owner: "need a
+  Q30 answer, run 332; design done, build waits for Q32).**
+  RUN 388: OWNER ANSWERED Q32: "A and B, pump stack to secure cistern and
+  hospital above cistern". Build order: A1 sump finder fixed (this run),
+  A2 builder stage 1 = dig cistern + shaft + escape stair + tunnel (all in
+  sealed rock, nothing opens onto the lake), A3 carve the fortification
+  inlet last (no beast within 30), A4 wells over the cistern, old low wells
+  down; B1 pump stack from the sump (screw pumps, windmill power through a
+  vertical axle) up to a new sealed cistern on the main fort levels, B2 a
+  hospital zone right above that cistern with its own well. Run 388 survey
+  (r388l/r388t): the lake is big (z122: 454 wet tiles, sum 1709; z121: 210,
+  sum 1470) but its top level is shallow (only hollows 7/7), the old
+  default point 65,17,122 is 2/7, so the finder found NO site. Fixed
+  (deployed md5 46718b22): the inlet may face 1-6/7 water if a 4/7+ tile is
+  within 2 (a fortification facing a shallow top level is never
+  submerged), and sump_shaft has a tunnel fallback (straight tunnel up to
+  TUNNEL_MAX, dig_safe). Live: `dfai-wellshaft sump 63 10 122` -> cistern
+  57-59,4-6 z121-122, inlet 59,7,122 (2/7, 6 lake tiles), still "no sealed
+  column": its columns are solid rock z123-150 and open onto the SURFACE at
+  z151; no straight fort floor within 30 on any level below z157. Next (A2):
+  an L-shaped tunnel (two straight legs) to the old well stair landing at
+  65-66,17 z129 (dx 8, dy 12 from 58,5), or a well at z129 cut out of rock
+  joined to that landing; then the dig stage. Also widen SUMP_R / scan the
+  lake's whole rim for pockets (only 1 site within 12 of 63,10).
+  Thirst deaths continue: Mosus Glovedsaved 133-05-25 (bed in MeetingHall
+  4923), Stodir Wheelesteemed 133-06-05; Give water: No water source 161 /
+  7217 gamelog lines. Owner: "need a
   well improvement design or a water pump stack ... this well business is
   eating cycles". Design in docs/water-sump.md: (A, recommended) a 3x3, 2-level
   cistern dug in solid rock at the lake's level, filled by gravity through a
@@ -1288,6 +1313,12 @@ probe that shows it, and what "fixed" looks like.
   Run 387 (133-25759, 5931 lines after that byte): 104 Dye cloth 39 (6.6 per
   1000: NOT better), 103 Drop-off 126 (51 in one burst at ~1753320000, before
   the pit's opens log; 8 logged drops since all fl 0-2).
+  Run 388 (133-185256, 7217 lines after byte 1753521546): 104 Dye cloth 20
+  (2.8/1000, down from 6.6 with the Lua Daily hold alone; the C++ half
+  waits for the r387 swap). 103 Drop-off 182 (25/1000, NOT better: 178 are
+  "Dump item", in bursts of 26-35 per 100 lines at lines ~6000-6500; pit
+  status "last drop: 49 items, 4 dump trip(s) cut short"). 103 has passed
+  its ~24 h: next run reopen it with the burst-time pit log read first.
 
 - **105. Irrigation released on a splash: bucket_water_available counted
   ANY water (1/7+) in a WaterSource zone as "deep" (run 386, system

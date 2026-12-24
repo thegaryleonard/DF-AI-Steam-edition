@@ -1075,6 +1075,13 @@ SUMP_R = 12         -- how far from the lake point the cistern may sit
 local function lake_water(x, y, z)
     return water(x, y, z) and in_cavern(x, y, z)
 end
+-- any lake water (1/7+): a cavern lake's surface level is mostly shallow
+-- (Sculpturebells 133: 454 wet tiles at the top level, only the hollows at
+-- 7/7), and 1-3/7 still runs into a cistern dug lower beside it
+local function lake_wet(x, y, z)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    return f and f.flow_size >= 1 and not f.liquid_type and in_cavern(x, y, z)
+end
 local function solid(x, y, z)
     return rock(x, y, z) and not in_cavern(x, y, z)
 end
@@ -1104,12 +1111,15 @@ local function sump_inlet(x0, y0, zl)
         for _, c in ipairs({{x0 + i, y0 - 1, 0, -1}, {x0 + i, y0 + 3, 0, 1}, {x0 - 1, y0 + i, -1, 0}, {x0 + 3, y0 + i, 1, 0}}) do
             local ox, oy = c[1] + c[3], c[2] + c[4]
             local of = dfhack.maps.getTileFlags(ox, oy, zl)
-            if lake_water(ox, oy, zl) and of.flow_size <= 6 then
-                -- the lake side must be real lake, not a 1-tile puddle
-                local n = 0
+            if lake_wet(ox, oy, zl) and of.flow_size <= 6 then
+                -- the lake side must be real lake, not a 1-tile puddle:
+                -- 6+ wet tiles round it, at least one of them 4/7+
+                local n, deep = 0, false
                 for dx = -2, 2 do for dy = -2, 2 do
-                    if lake_water(ox + dx, oy + dy, zl) then n = n + 1 end
+                    if lake_wet(ox + dx, oy + dy, zl) then n = n + 1 end
+                    if lake_water(ox + dx, oy + dy, zl) then deep = true end
                 end end
+                if not deep then n = 0 end
                 if n >= 6 and (not best or n > best.n) then best = {x = c[1], y = c[2], z = zl, lx = ox, ly = oy, n = n, depth = of.flow_size} end
             end
         end
@@ -1137,6 +1147,23 @@ local function sump_shaft(x0, y0, zl)
                             break
                         end
                         if not solid(cx, cy, top) or not solid(sx, sy, top) then break end
+                        -- tunnel fallback (as find_site_tunnel): the column
+                        -- tops out in rock beside a fort floor up to
+                        -- TUNNEL_MAX tiles off; the well and stairhead are
+                        -- cut out of that rock and a tunnel joins them
+                        if top >= zl + 4 and (not best or top + 3 < best.top) then
+                            local tun = tunnel_to(cx, cy, top)
+                            if tun and ((sx - cx) ~= -tun.dx or (sy - cy) ~= -tun.dy) and sealed(cx, cy, sx, sy, zl + 2, top - 1)
+                                and not PLAN.planned_column(cx, cy, zl + 2, top) and not PLAN.planned_column(sx, sy, zl + 2, top) then
+                                local cand = {x = cx, y = cy, sx = sx, sy = sy, top = top, tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len}}
+                                local cut = tunnel_tiles(cand)
+                                cut[#cut + 1] = {sx, sy}
+                                if dig_safe(cut, top) then
+                                    cand.top_cost = top + 3 * tun.len + 3
+                                    if not best or cand.top_cost < (best.top_cost or best.top) then best = cand end
+                                end
+                            end
+                        end
                     end
                 end
             end
@@ -1161,8 +1188,8 @@ function find_sump(lx, ly, lz)
         if not p or not p.wz then return nil, 'no lake point: our shaft has no water level (give X Y Z)' end
         lx, ly, lz = p.x, p.y, p.wz
     end
-    if not lake_water(lx, ly, lz) then
-        return nil, ('%d,%d,%d is not cavern lake water (4/7+): wells there need no sump'):format(lx, ly, lz)
+    if not lake_wet(lx, ly, lz) then
+        return nil, ('%d,%d,%d is not cavern lake water: wells there need no sump'):format(lx, ly, lz)
     end
     local mx, my = dfhack.maps.getTileSize()
     local t0, sites, best = os.clock(), 0, nil
@@ -1175,7 +1202,7 @@ function find_sump(lx, ly, lz)
                     sites = sites + 1
                     local sh = sump_shaft(x0, y0, lz)
                     -- cost: shaft height (or a big penalty without one), then distance
-                    local cost = (sh and (sh.top - lz) or 1000) + math.abs(x0 + 1 - lx) + math.abs(y0 + 1 - ly)
+                    local cost = (sh and ((sh.top_cost or sh.top) - lz) or 1000) + math.abs(x0 + 1 - lx) + math.abs(y0 + 1 - ly)
                     if not best or cost < best.cost then
                         best = {x0 = x0, y0 = y0, z = lz, inlet = inlet, shaft = sh, cost = cost}
                     end
@@ -1196,6 +1223,10 @@ function sump_text(b)
     if b.shaft then
         t[#t + 1] = ('well at %d,%d level %d, escape stair at %d,%d down into the cistern; sealed shaft %d levels (%d-%d)'):format(
             b.shaft.x, b.shaft.y, b.shaft.top, b.shaft.sx, b.shaft.sy, b.shaft.top - b.z - 2, b.z + 2, b.shaft.top - 1)
+        if b.shaft.tunnel then
+            t[#t] = t[#t] .. (', both cut out of rock; tunnel of %d tile(s) from the fort floor at %d,%d'):format(b.shaft.tunnel.len,
+                b.shaft.x - b.shaft.tunnel.dx * (b.shaft.tunnel.len + 1), b.shaft.y - b.shaft.tunnel.dy * (b.shaft.tunnel.len + 1))
+        end
     else
         t[#t + 1] = 'no sealed column from the cistern up to a fort floor: the builder would need a tunnel'
     end

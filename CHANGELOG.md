@@ -1,5 +1,7 @@
 # Unreleased
 
+- dfai-wellshaft sump finder: inlets may face a cavern lake's shallow top level (1-6/7 with a 4/7+ tile near), and the well column may reach the fort through a straight rock tunnel (owner Q32: build the sealed tank and a pump stack).
+
 - Dyeing: dye in a bag still lying on the quern that milled it no longer counts as dye a dyer can take, and the standing "dyed cloth" order now waits while no takeable dye is in reach (dye in a barrel a hauler is filling, or on a workshop, can't be used). Both kept dyers walking to the shop and cancelling "Needs unrotten dye item" all day.
 
 - Irrigation: a water-source zone only counts as water to spare for irrigation when it holds lasting water at the well's depth bar for several checks in a row. Spray from a mist generator falling into such a zone used to count, which switched irrigation back on beside dry wells and took water from bedridden dwarves. The log line now says which water made it count.

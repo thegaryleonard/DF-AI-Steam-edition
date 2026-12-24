@@ -41,14 +41,18 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q32** (URGENT, run 386) The wells work only ~1 moment in 4 (lake under
-  them 2-3/7): 6 bedridden dwarves died of thirst since 131-12 (patients
-  drink only water). Build (a) the sealed tank beside the lake, (b) a pump
-  stack, or (c) a quick well over the lake's 7/7 end (another drop into the
-  beast lake)? Meanwhile nothing is built; the next update keeps irrigation off them.
-  Answer:
+(none open)
 
 ### Answered
+
+- **Q32** (wells dry, patients dying of thirst: sealed tank, pump stack or
+  quick well?) Answer: A and B, pump stack to secure cistern and hospital above cistern.
+  Run 388: building it in stages (FIX_PLAN 83): first the sealed tank by the
+  lake, then a pump stack from it up to a safe cistern with a hospital right
+  above. The tank finder now works with the lake's shallow top level and can
+  reach the well through a side tunnel; the only rock pocket it finds sits 8
+  and 12 tiles off the old well stair, so the next step is an L-shaped tunnel.
+  Two more dwarves died of thirst this summer (133-05-25, 133-06-05).
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.
