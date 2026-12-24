@@ -86,6 +86,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   big animal pen, within about 600 ticks of the civilian alarm. The army
   went out (murder ball) and killed the goblins. That is 23 dead at the
   pen and farm house since 118. Same question.
+  Update (run 372): 3 more in a goblin raid in late autumn 125 (09-22..24):
+  Litast (recruit) at the farm house, Endok (planter, strangled) and Astesh
+  (recruit) at the big pen north of the gate, all outside. 26 dead there
+  since 118. Same question.
   Answer:
 
 - **Q32** (follows your Q30 answer) Two designs for safe water, written up

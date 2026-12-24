@@ -53,6 +53,8 @@ dfai-toollabor start
 dfai-housing start
 # an open-air refuse and corpse pile by the gate (owner, RALPH Q27)
 dfai-refuse-yard start
+# civilian alert: bins on piles outside the shelter are held, so sheltering haulers don't loop on them (ralph run 372)
+dfai-alert-bins start
 # second line of defence: the cistern's two floodgates never stand open together with water behind the inlet
 dfai-floodguard start
 # pings the owner when a bolt thrower kills something

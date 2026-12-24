@@ -33,7 +33,8 @@ probe that shows it, and what "fixed" looks like.
   bolts in quivers. Run probes/r349/r349arms.lua next.
 - New top cancel (gamelog last 20000 cancel lines of a 6 MB tail): "Store
   item in bin: Drop-off inaccessible" 7719 (bone crafts 3612, smelt
-  magnetite 1133, tan a hide 1093, fill pond 584). Not probed yet.
+  magnetite 1133, tan a hide 1093, fill pond 584). Run 372: probed, the civilian alert
+  vs bin piles outside Safety; built as item 94 (Waiting).
 
 ## Review (run 364, after runs 361-363 made no progress)
 
@@ -1270,6 +1271,35 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **94. Sheltering haulers looped on bins outside the alert's shelter:
+  "Store item in bin: Drop-off inaccessible" was the top cancel (run 372,
+  system conflict: Population::civilian_alert's entrance drop vs the
+  storerooms beside the entrance stair).** Sculpturebells 125, last 20000
+  gamelog cancel lines: 4990 of them (25%); in the last 8 MB of gamelog they
+  come in bursts of 434-4960 lines, each starting right after the block of
+  "has become a Recruit" lines (battle stations, alert raised) and
+  interleaved with "Forbidden area" cancels; a handful of dwarves made them
+  (metalcrafter 1135, milker 730, thresher 594, blacksmith 486, doctor 482).
+  Probes r372s/r372t: 50 of 55 bin piles lie mostly in Safety; the 5 bin
+  piles out (3908, 4624, 4651, 5093 at x37-49 y55-69 z160-164 flank the
+  entrance stair, 7181 in the pen at z168) are out because
+  safety_drop_entrances takes r5 round each entrance down its stair column
+  (kept: civilians died on entrance landings). Same symptom as old item 12
+  (run 14, fixed then by regrowing the burrow). Fix (Lua, new loop
+  dfai-alert-bins, deployed md5 4dddd64f, laptop match, live init line
+  added): while an alert with burrows is up, every 100 ticks, free bins on
+  stockpile tiles outside every alert burrow (not holding squad gear, not in
+  a job/forbidden/built in) are forbidden and their unworked StoreItemInBin
+  jobs dropped; ids in site data; freed when the alert is down (also after a
+  load). Live: `dry` -> 10 bins on 8 piles (all the entrance-stair
+  storerooms); `test` (one hold against Safety with no alert) -> 10 held, 3
+  unworked store jobs dropped, 10 of 10 still forbidden ~190 ticks later,
+  then 10 freed. Baseline gamelog byte 1749237950. Verify at the next alert:
+  "Store item in bin: Drop-off inaccessible" per alert burst far under the
+  434-4960 before, status "N bin(s) ... held during the alert", and all held
+  bins freed after "danger gone". Watch: no soldier "Pickup equipment"
+  forbidden cancels on those bins.
 
 - **92. No combat bolts were ever ordered: df-ai's forge budget counted the
   owner's INACTIVE Daily orders as using bars (run 371, system conflict:

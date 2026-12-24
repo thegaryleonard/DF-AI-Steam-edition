@@ -1,5 +1,6 @@
 # Unreleased
 
+- Civilian alert: bins on storerooms outside the shelter (the ones beside the entrance stair, left out so nobody shelters in the doorway) are held for the length of the alert and freed after. Sheltering haulers used to loop on them thousands of times per alert ("Store item in bin: Drop-off inaccessible"), a doctor among them.
 - Forge orders: df-ai no longer counts a player's repeating work order that is switched off by its own condition ("keep 10 steel breastplates" with no steel) as using up bars. Those idle orders held every bolt order back, so crossbow squads went years with empty quivers while copper bars lay free.
 - Cavern clearing: the squad sent to clear the first cavern must be armored and actually holding its weapons (crossbows only with bolts in the quiver). Before, an off-duty squad could "hold" a giant cave spider on its list for weeks while df-ai, seeing it taken, sent nobody else.
 - Standing orders: smelting orders now wait while the ore they need lies only where no dwarf can walk (a sealed pit landing, a walled-off level). The game's own check counts that ore too, so a smelter job was posted and cancelled every day.
