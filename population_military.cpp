@@ -3144,6 +3144,22 @@ void Population::update_military(color_ostream & out)
     // the map edge with the trait for 5+ game months, and the whole draft,
     // weapon hand-out and training rotation below waited on him.
     bool arrivals_pending = false;
+    // A soldier who can't grasp (both hands lost or their nerves cut) can
+    // never hold a weapon, and one who can't stand crawls to every fight.
+    // Sculpturebells 127 (ralph run 375): 3 of 185 citizens were like that
+    // and all 3 were in squads (Etur, right arm motor nerve severed, grasp
+    // 0/2; Litast and Doren, stand 0/2). They are kept out of the draft
+    // while it lasts, and a serving one goes back to civilian life after
+    // 14 game days of it (a short hospital stay doesn't dismiss anyone);
+    // once healed they can be drafted again.
+    auto cannot_fight = [](df::unit *u) -> bool
+    {
+        return (u->status2.limbs_grasp_max > 0 && u->status2.limbs_grasp_count == 0) ||
+            (u->status2.limbs_stand_max > 0 && u->status2.limbs_stand_count == 0);
+    };
+    static std::map<int32_t, int64_t> unfit_since;
+    static std::set<int32_t> unfit_logged;
+    std::vector<df::unit *> unfit_soldiers;
     static std::map<int32_t, int64_t> migrant_since;
     static std::set<int32_t> migrant_logged;
     const int64_t migrant_now = int64_t(*cur_year) * 403200 + *cur_year_tick;
@@ -3218,7 +3234,7 @@ void Population::update_military(color_ostream & out)
                 }
                 if (!Units::isChild(u) && !Units::isBaby(u) && u->mood == mood_type::None && !noble_stays_out && !breakdown &&
                     !u->status.labors[unit_labor::MINE] && !u->status.labors[unit_labor::CUTWOOD] && !u->status.labors[unit_labor::HUNT] &&
-                    Units::isSane(u) && !is_doctor(u) && !carries_baby(u))
+                    Units::isSane(u) && !is_doctor(u) && !carries_baby(u) && !cannot_fight(u))
                 {
                     draft_pool.push_back(u);
                 }
@@ -3251,6 +3267,20 @@ void Population::update_military(color_ostream & out)
                     }
                 }
 
+                bool unfit_long = false;
+                if (cannot_fight(u))
+                {
+                    auto since = unfit_since.find(u->id);
+                    if (since == unfit_since.end() || since->second > migrant_now)
+                        since = unfit_since.insert_or_assign(u->id, migrant_now).first;
+                    unfit_long = migrant_now - since->second >= 14 * 1200;
+                }
+                else
+                {
+                    unfit_since.erase(u->id);
+                    unfit_logged.erase(u->id);
+                }
+
                 auto squad = df::squad::find(u->military.squad_id);
                 if (squad && (u->military.squad_position != 0 || std::find_if(squad->positions.begin(), squad->positions.end(), [u](df::squad_position *pos) -> bool
                 {
@@ -3268,7 +3298,10 @@ void Population::update_military(color_ostream & out)
                 }) == squad->positions.end()))
                 {
                     // Only allow removing squad leaders if they are the only one in the squad.
-                    soldiers.push_back(u);
+                    if (unfit_long)
+                        unfit_soldiers.push_back(u);
+                    else
+                        soldiers.push_back(u);
                 }
             }
         }
@@ -3403,6 +3436,19 @@ void Population::update_military(color_ostream & out)
         return;
     }
     arrivals_logged = false;
+
+    if (!unfit_soldiers.empty() && !under_attack && !all_hands && !close_threat && !battle_mode)
+    {
+        for (auto u : unfit_soldiers)
+            if (unfit_logged.insert(u->id).second)
+                ai.debug(out, "[MILITARY] " + AI::describe_unit(u) + (u->status2.limbs_grasp_count == 0 ?
+                    " has not been able to grasp for 14 days (can't hold a weapon)" :
+                    " has not been able to stand for 14 days") + ": back to civilian life until healed");
+        if (config.manage_squads)
+            events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Dismiss>(ai, unfit_soldiers.begin(), unfit_soldiers.end()));
+    }
+    else if (!unfit_soldiers.empty())
+        soldiers.insert(soldiers.end(), unfit_soldiers.begin(), unfit_soldiers.end());
 
     if (config.manage_squads && !under_attack && !all_hands && !close_threat)
         merge_small_squads(ai, out);

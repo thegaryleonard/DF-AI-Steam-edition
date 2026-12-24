@@ -90,6 +90,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   Litast (recruit) at the farm house, Endok (planter, strangled) and Astesh
   (recruit) at the big pen north of the gate, all outside. 26 dead there
   since 118. Same question.
+  Update (run 375): 5 more in a 7-goblin raid in early spring 127
+  (01-06..10): Ral (marksdwarf), Zulban, Fath, Tosid (recruits) and Doren
+  (fish dissector), all found outside at 41-50, 32-44, the big pen north of
+  the gate. The goblins were killed. 31 dead there since 118. Same
+  question.
   Answer:
 
 - **Q32** (follows your Q30 answer) Two designs for safe water, written up
@@ -172,6 +177,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   goblin-type invader is on the map and no beast is inside the fort or
   within reach of a citizen right then, (b) keep waiting until every beast
   is dead, (c) something else? Meanwhile (b).
+  Update (run 375): one more fix joins the wait: df-ai keeps dwarves who
+  can't hold a weapon or can't stand out of the squads (3 such dwarves
+  are soldiers now).
   Answer:
 
 ### Answered

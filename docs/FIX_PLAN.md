@@ -1272,6 +1272,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **96. Crippled dwarves kept in (and drafted into) squads (run 375, system
+  not doing its job: Population draft pool / dismiss had no fitness test).**
+  Sculpturebells 127-170589: 3 of 185 citizens can't grasp or can't stand
+  (`status2.limbs_grasp_count` / `limbs_stand_count` = 0), all 3 in squads:
+  Etur 3793 (right upper arm motor nerve severed, grasp 0/2, squad 154),
+  Litast 3513 and Doren 4443 (stand 0/2, squads 151/165). Etur is also the
+  only source of this slice's top cancel, "Report crime: Too injured", 1931
+  of the 5042 gamelog lines after byte 1750006468, nonstop from line ~2750
+  (the link between the two is NOT proven; DF owns that job). Fix (C++
+  population_military.cpp): `cannot_fight` (grasp max>0 and count 0, or
+  stand max>0 and count 0) keeps a dwarf out of the draft pool while it
+  lasts; a serving soldier unfit for 14 game days is dismissed when no
+  threat is up ("[MILITARY] ... back to civilian life until healed", logged
+  once), and can be drafted again once healed. BUILT
+  C:/dfbuild/dll-keep/r375 md5 cf9ed841 (= r374 + this), NOT swapped (Q35).
+  Verify after the swap: the dismiss line for 3793/3513/4443 within ~14
+  game days, 0 squad members with grasp or stand 0 (probe r375f in
+  supervisor/logs/ralph/probes/r375), no re-draft loop; and whether the
+  Report-crime cancels stop once Etur is a civilian.
+
 - **95. A one-time "Process plant to bag" order outlived its quarry
   bushes: the top live cancel (run 374, system not doing its job:
   Stocks::queue_use(bag_plant) vs hold_input_orders, which had no plant
@@ -1290,6 +1310,9 @@ probe that shows it, and what "fixed" looks like.
   md5 90207e5b (= r371 + this), NOT swapped (great dangers, Q35). Interim
   hand hold (the same condition the code writes, PLANT >= 27648): #5356
   inactive since 18:42 (a cheat until the swap; the new code adopts it).
+  Run 375: hand-hold half CONFIRMED: 0 bag cancels in the 5042 gamelog
+  lines after the baseline (201 in ~3900 before). The code half (held /
+  released log pair) waits for the swap.
   Baseline gamelog byte 1750006468. Verify: bag cancels near 0 in the next
   4000 gamelog lines (hand hold), and after the swap a "held ... a
   bag-processable plant" / "released" pair when quarry bushes come and go.
