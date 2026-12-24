@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: cheese is ordered one job per container of milk (a cheese job takes the whole barrel or bucket), and only for milk a job can actually take: not frozen, not rotten, in a container that isn't sitting in a workshop or at the depot. A loose stack of milk no longer brings in a dozen cheese jobs that can only cancel, and open cheese orders pause while no usable milk is in reach.
+
 - Irrigation: farm ponds are only filled from a well with water to spare (5/7 under it to start, 4/7 to keep going, or a full column below). A well over a shallow lake tile that sits near the dry line is left to the hospital's carers and the fort's drinkers, instead of a dozen pond fills drawing it dry so that patients' water fails with "No water source".
 
 - Stocks: a mill order for one kind of plant (dye from dimple cups, flour from one crop) is paused once none of that plant is left within reach, and cut down to what is left, instead of sending millers to the quern for a plant that isn't there until the next harvest. Dye orders are no longer larger than the dye plants on hand.

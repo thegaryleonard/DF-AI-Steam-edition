@@ -670,10 +670,13 @@ Stocks::find_item_info Stocks::find_item_helper(stock_item::item k)
     }
     case stock_item::milk:
     {
+        // one Make cheese job per milk item (it takes the whole
+        // container), and only milk in a free container can be used
         return find_item_info(items_other_id::LIQUID_MISC, [this](df::item *i) -> bool
         {
-            return milk_creatures.count(i->getMaterialIndex()) && milk_creatures.at(i->getMaterialIndex()) == i->getMaterial();
-        });
+            return milk_creatures.count(i->getMaterialIndex()) && milk_creatures.at(i->getMaterialIndex()) == i->getMaterial() &&
+                is_usable_milk(i);
+        }, &count_stacks);
     }
     case stock_item::mill_plant:
     {

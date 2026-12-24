@@ -1031,6 +1031,11 @@ static const std::vector<input_hold> & input_holds()
         { "a slurry plant", item_type::PLANT, -1,
             [](df::manager_order *mo) -> bool { return plant_product_order(mo, "PRESS_PAPER_MAT"); },
             [](df::item *i) -> bool { return plant_with_product(i, "PRESS_PAPER_MAT"); }, true },
+        // one cheese job per milk container (Stocks::is_usable_milk); DF's
+        // condition counts every misc liquid, so count them all
+        { "milk in a container", item_type::LIQUID_MISC, -1,
+            [](df::manager_order *mo) -> bool { return mo->job_type == job_type::MakeCheese; },
+            Stocks::is_usable_milk, true },
     };
     return holds;
 }
@@ -1114,7 +1119,8 @@ void Stocks::hold_input_orders(color_ostream & out)
             h.item_type == item_type::BOULDER ? items_other_id::BOULDER :
             h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
             h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED :
-            h.item_type == item_type::PLANT ? items_other_id::PLANT : items_other_id::BAR;
+            h.item_type == item_type::PLANT ? items_other_id::PLANT :
+            h.item_type == item_type::LIQUID_MISC ? items_other_id::LIQUID_MISC : items_other_id::BAR;
         std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
         // large pots hold food too; the condition still counts barrels only
         if (h.item_type == item_type::BARREL)

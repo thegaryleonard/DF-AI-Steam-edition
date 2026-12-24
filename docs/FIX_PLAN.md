@@ -1283,6 +1283,29 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
+- **101. Cheese orders counted milk units, not containers: "Make cheese:
+  Needs unrotten milk item" 236 of 6000 gamelog lines, the second top cancel
+  (run 380, system not doing its job: Stocks' milk count).** Sculpturebells
+  129-245k: one-time #6036 (26 ordered 129-03-27..04-02 in lots of 5/11/10,
+  20 left) active, 4 MakeCheese jobs posted, 0 worked; the 10-job #5936 before
+  it ran to -1 left ("removed runaway order"). Milk on the map: 10 barrels
+  of 10 units at the depot (caravan's, trader flag, already excluded) and ONE
+  non-trader milk item, a loose 10-unit goat's milk with no container lying
+  in a farmer's workshop for 83000 ticks. find_item_helper(milk) counted its
+  stack size (10) and no container test, so df-ai kept ordering 5-11 cheese
+  jobs for an item no job can take; 107 of the cancels by cheesemakers, the
+  rest by planters, bookbinders and others. Fix (C++): Stocks::is_usable_milk
+  (CHEESE_MAT, not rotten or frozen, in a container no building holds) for
+  the count, one per item (a cheese job takes the whole container), and a
+  "milk in a container" input hold for one-time MakeCheese orders. Lua
+  replica probes/r380/r380r.lua: 0 usable (527 misc-liquid units) -> HOLD;
+  interim hand hold on #6036 (AtLeast LIQUID_MISC 627, inactive) at
+  129-260639, gamelog baseline byte 1751101029. BUILT
+  C:/dfbuild/dll-keep/r380 md5 bdb1d707 (= r379 + this; r380 is now the next
+  swap, carries 97, 99, 100). Verify: cheese cancels near 0 per 5000 lines
+  after the baseline; after the swap no Make cheese order larger than the
+  milk containers in reach, "held ... milk in a container" at a run-out.
+
 - **100. Irrigation drew the fort's only wells dry for the wounded: "Fill
   pond: No water source" 191 and "Give water: No water source" 41 in the
   last 6000 gamelog lines, top cancel (run 379, system conflict: farm
@@ -1303,8 +1326,8 @@ probe that shows it, and what "fixed" looks like.
   "irrigation held: the well water is too shallow to share (under 5/7)",
   logged once per change. Lua replica probes/r379/r379r.lua: all 4 wells
   first water 3/7, nothing deeper -> held. BUILT C:/dfbuild/dll-keep/r379
-  md5 40b1c2d5 (= r378 + this; r379 is now the next swap, carries 97 and
-  99). Verify after the swap: the held line once, keep_filled ponds 0,
+  md5 40b1c2d5 (= r378 + this; run 380: swap r380, which carries it, 97
+  and 99). Verify after the swap: the held line once, keep_filled ponds 0,
   FillPond jobs 0, "Fill pond / Give water: No water source" near 0 per
   5000 gamelog lines; patients' thirst under 25000.
 

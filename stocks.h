@@ -308,6 +308,7 @@ public:
     df::coord cuttrees(color_ostream & out, int32_t amount, std::ostream & reason);
 
     static bool is_item_free(df::item *i, bool allow_nonempty = false);
+    static bool is_usable_milk(df::item *i);
     bool is_metal_ore(int32_t i);
     bool is_metal_ore(df::item *i);
     std::string is_raw_coke(int32_t i);

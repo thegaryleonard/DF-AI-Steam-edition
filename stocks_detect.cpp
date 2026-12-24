@@ -3,6 +3,9 @@
 
 #include "modules/Items.h"
 #include "modules/Maps.h"
+#include "modules/Materials.h"
+#include "df/material.h"
+#include "df/item_actual.h"
 
 #include "df/building_actual.h"
 #include "df/buildingitemst.h"
@@ -146,6 +149,45 @@ bool Stocks::is_item_free(df::item *i, bool allow_nonempty)
 
     df::tile_designation *td = Maps::getTileDesignation(pos);
     return td && !td->bits.hidden && td->bits.flow_size < 4;
+}
+
+// Milk a "Make cheese" job can take: cheese-making milk (CHEESE_MAT),
+// not rotten or frozen, in a container (barrel, bucket, pot) that no
+// building holds. One job takes one milk item (the whole container), so
+// callers count items, not units. Sculpturebells 129: df-ai counted a loose
+// 10-unit goat's milk lying in a farmer's workshop for 83000 ticks (no
+// container) as 10 milk, ordered 26 cheese jobs (#6036; the 10-job #5936
+// before it ran to -1 left), and DF's jobs cancelled "Make cheese: Needs
+// unrotten milk item" 236 times in 6000 gamelog lines, the second top
+// cancel; the fort's 10 other milk barrels were a caravan's, at the depot.
+bool Stocks::is_usable_milk(df::item *i)
+{
+    if (!i || i->getType() != item_type::LIQUID_MISC || i->flags.bits.rotten)
+        return false;
+    MaterialInfo mi(i);
+    if (!mi.material)
+        return false;
+    bool cheese = false;
+    for (auto id : mi.material->reaction_product.id)
+    {
+        if (id && *id == "CHEESE_MAT")
+        {
+            cheese = true;
+            break;
+        }
+    }
+    if (!cheese)
+        return false;
+    int32_t melt = mi.material->heat.melting_point;
+    auto ia = virtual_cast<df::item_actual>(i);
+    if (ia && melt != 60001 && int32_t(ia->temperature.whole) < melt)
+        return false; // frozen milk is never made into cheese
+    auto c = Items::getContainer(i);
+    if (!c)
+        return false;
+    if (!c->flags.bits.in_job && Items::getHolderBuilding(c))
+        return false;
+    return true;
 }
 
 bool Stocks::is_metal_ore(int32_t mi)
