@@ -80,6 +80,18 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
+103. **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
+  trips short.** 16305 gamelog lines after byte 1753521546: "Dump item:
+  Drop-off inaccessible" 476 (29 per 1000, worse than run 383's 27), 151 of
+  them in the newest 3000; bursts of 27-50 per 100 lines. `dfai-pit status`:
+  last drop 127 items, 57 trips cut short, held 12 passes; 121 drops drained
+  first, 18 drains given up. So the drain (Lua) helps small loads but big
+  rotten waves still end in a forced drop with dozens in flight. The C++
+  half (set_dump_drain, r383) is installed since the r384 swap, so it is not
+  the missing piece. Next: read the pit's opens log at a burst (which rule
+  forced the drop: hold cap? DRAIN_MAX?), and consider fewer items per drop
+  (drop earlier at a lower count) instead of draining longer.
+
 87. (DEPLOYED run 365, see Waiting to verify.) **"Make bone crafts: Needs unrotten bone body part" is the top live
   cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
   lines: 2701 (steady, ~110 per 1000 lines), 41 of the 219 lines after
@@ -154,6 +166,17 @@ probe that shows it, and what "fixed" looks like.
   65-66,17 z129 (dx 8, dy 12 from 58,5), or a well at z129 cut out of rock
   joined to that landing; then the dig stage. Also widen SUMP_R / scan the
   lake's whole rim for pockets (only 1 site within 12 of 63,10).
+  Run 389 (A2 finder half): L-shaped tunnel fallback in sump_shaft
+  (`tunnel_bent`, two straight rock legs, up to SUMP_TUNNEL_MAX 24 tiles,
+  no planned room on it, dig_safe like the straight tunnel, cached per tile
+  and level), SUMP_R 12 -> 16; DEPLOYED md5 caea1478 (laptop match). Live
+  `dfai-wellshaft sump` (default point, 0.69 s): cistern 57-59,4-6 z121-122,
+  inlet 59,7,122, well 57,4 level 133 + escape stair 57,5, sealed shaft
+  124-132, tunnel 20 tiles from the fort floor 65,17,133 (beside the old
+  well stair) bending at 65,4; nearest beast 61 tiles. Another thirst death
+  since: Eral Paddleaxes 133-06-19. Next (A2 builder): a `sump build` stage
+  that designates tunnel + well/stair column + cistern (dig priority 1,
+  dig_safe re-checked at designation), never the inlet; then A3.
   Thirst deaths continue: Mosus Glovedsaved 133-05-25 (bed in MeetingHall
   4923), Stodir Wheelesteemed 133-06-05; Give water: No water source 161 /
   7217 gamelog lines. Owner: "need a
@@ -1398,6 +1421,9 @@ probe that shows it, and what "fixed" looks like.
   BUILT dll-keep/r387 md5 ed9229da, waits for the swap. Baseline gamelog byte
   1753521546. Verify: Dye cloth cancels after that byte under ~2 per 1000,
   and dyed cloth still made when dye is free (#43 released lines).
+  Run 389 (16305 lines after byte 1753521546): Dye cloth 35 (2.1 per 1000,
+  from 6.6), only 2 in the newest 3000 (0.7/1000): the Lua Daily hold works.
+  Stays Waiting only for the C++ half (r387 swap, after ~15:18).
 
 - **Swap run 381 (03:11-03:14):** dll-keep/r380 md5 bdb1d707 installed
   (items 97, 99, 100, 101), staged in C:/dfbuild/stage-r380 with the
@@ -1422,7 +1448,8 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
-- **103. (Run 384: GOOD SO FAR. Last 8 drops (131-201949..254790) all
+- **103. (Run 389: REOPENED, see Open 103: 29 Drop-off cancels per 1000
+  lines, last drop 127 items / 57 trips cut short.) (Run 384: GOOD SO FAR. Last 8 drops (131-201949..254790) all
   drained first (dr 5-30), fl 2,2,0,0,1,1,0,2 = 8, and exactly 8 Drop-off
   cancels in the 814 gamelog lines after byte 1752453442 (~10 per 1000, was
   27); 0 drains given up under the new code (no drain_abort_last). Since

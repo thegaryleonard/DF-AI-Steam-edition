@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-wellshaft sump finder: the well column may reach the fort through an L-shaped rock tunnel (one bend, up to 24 tiles), and the search reaches 16 tiles from the lake point.
 - dfai-wellshaft sump finder: inlets may face a cavern lake's shallow top level (1-6/7 with a 4/7+ tile near), and the well column may reach the fort through a straight rock tunnel (owner Q32: build the sealed tank and a pump stack).
 
 - Dyeing: dye in a bag still lying on the quern that milled it no longer counts as dye a dyer can take, and the standing "dyed cloth" order now waits while no takeable dye is in reach (dye in a barrel a hauler is filling, or on a workshop, can't be used). Both kept dyers walking to the shop and cancelling "Needs unrotten dye item" all day.

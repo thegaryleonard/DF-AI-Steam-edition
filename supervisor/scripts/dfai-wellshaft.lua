@@ -322,6 +322,10 @@ end
 function tunnel_tiles(p)
     local t = {}
     if not p.tunnel then return t end
+    if p.tunnel.tiles then
+        for i, v in ipairs(p.tunnel.tiles) do t[i] = {v[1], v[2]} end
+        return t
+    end
     for k = p.tunnel.len, 0, -1 do
         t[#t + 1] = {p.x - p.tunnel.dx * k, p.y - p.tunnel.dy * k}
     end
@@ -1071,7 +1075,7 @@ end
 -- no aquifer in it or its wall ring), one inlet tile between it and the
 -- lake water (the floodgate's place), and a well column + escape stair over
 -- the cistern, sealed in rock up to a fort floor.
-SUMP_R = 12         -- how far from the lake point the cistern may sit
+SUMP_R = 16         -- how far from the lake point the cistern may sit (12 missed Sculpturebells' only pocket, 13 off)
 local function lake_water(x, y, z)
     return water(x, y, z) and in_cavern(x, y, z)
 end
@@ -1131,6 +1135,7 @@ end
 local function sump_shaft(x0, y0, zl)
     local bx = box()
     local best
+    local bent = {}
     for cx = x0, x0 + 2 do
         for cy = y0, y0 + 2 do
             for _, d in ipairs(D4) do
@@ -1153,9 +1158,15 @@ local function sump_shaft(x0, y0, zl)
                         -- cut out of that rock and a tunnel joins them
                         if top >= zl + 4 and (not best or top + 3 < best.top) then
                             local tun = tunnel_to(cx, cy, top)
+                            if not tun then
+                                -- no straight line: one bend (cached per tile and level)
+                                local key = cx .. ',' .. cy .. ',' .. top
+                                if bent[key] == nil then bent[key] = tunnel_bent(cx, cy, top) or false end
+                                tun = bent[key] or nil
+                            end
                             if tun and ((sx - cx) ~= -tun.dx or (sy - cy) ~= -tun.dy) and sealed(cx, cy, sx, sy, zl + 2, top - 1)
                                 and not PLAN.planned_column(cx, cy, zl + 2, top) and not PLAN.planned_column(sx, sy, zl + 2, top) then
-                                local cand = {x = cx, y = cy, sx = sx, sy = sy, top = top, tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len}}
+                                local cand = {x = cx, y = cy, sx = sx, sy = sy, top = top, tunnel = {dx = tun.dx, dy = tun.dy, len = tun.len, tiles = tun.tiles, from = tun.from, bend = tun.bend}}
                                 local cut = tunnel_tiles(cand)
                                 cut[#cut + 1] = {sx, sy}
                                 if dig_safe(cut, top) then
@@ -1164,6 +1175,45 @@ local function sump_shaft(x0, y0, zl)
                                 end
                             end
                         end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+-- an L-shaped rock tunnel (two straight legs, one bend) from a fort floor to
+-- x,y,z, for a sump whose rock runs solid up past every straight line to the
+-- fort (Sculpturebells 133: the only pocket by the lake sat dx 6, dy 11 off
+-- the nearest fort floor). Returns {tiles (floor end .. x,y inclusive), len
+-- (tiles without x,y), dx, dy (the leg into x,y, toward x,y), from, bend} or nil.
+SUMP_TUNNEL_MAX = 24
+function tunnel_bent(x, y, z, maxlen)
+    maxlen = maxlen or SUMP_TUNNEL_MAX
+    local best
+    for _, d1 in ipairs(D4) do
+        for k1 = 1, maxlen do
+            if best and k1 >= best.len then break end
+            local bx, by = x + d1[1] * k1, y + d1[2] * k1
+            if not rock(bx, by, z) then break end
+            for _, d2 in ipairs(D4) do
+                if (d1[1] == 0) ~= (d2[1] == 0) then   -- perpendicular legs
+                    for k2 = 1, maxlen - k1 + 1 do
+                        if best and k1 + k2 - 1 >= best.len then break end
+                        local tx, ty = bx + d2[1] * k2, by + d2[2] * k2
+                        if fort_floor(tx, ty, z) then
+                            local tiles, planned = {}, false
+                            for k = k2 - 1, 1, -1 do tiles[#tiles + 1] = {bx + d2[1] * k, by + d2[2] * k} end
+                            for k = k1, 0, -1 do tiles[#tiles + 1] = {x + d1[1] * k, y + d1[2] * k} end
+                            for i = 1, #tiles - 1 do
+                                if PLAN.planned_room_at(tiles[i][1], tiles[i][2], tiles[i][1], tiles[i][2], z) then planned = true break end
+                            end
+                            if not planned then
+                                best = {tiles = tiles, len = #tiles - 1, dx = -d1[1], dy = -d1[2], from = {tx, ty}, bend = {bx, by}}
+                            end
+                            break
+                        end
+                        if not rock(tx, ty, z) then break end
                     end
                 end
             end
@@ -1211,7 +1261,7 @@ function find_sump(lx, ly, lz)
         end
         if os.clock() - t0 > 3 then break end   -- bounded: never stall the game
     end
-    if not best then return nil, ('no 3x3 rock pocket with a lake inlet (lake 4-6/7 outside it) within %d tiles of %d,%d,%d'):format(SUMP_R, lx, ly, lz) end
+    if not best then return nil, ('no 3x3 rock pocket with a lake inlet (lake water outside it, 4/7+ within 2) within %d tiles of %d,%d,%d'):format(SUMP_R, lx, ly, lz) end
     best.sites = sites
     best.secs = os.clock() - t0
     best.beast_d, best.beast = nearest_beast(best.inlet.x, best.inlet.y, best.inlet.z)
@@ -1223,7 +1273,10 @@ function sump_text(b)
     if b.shaft then
         t[#t + 1] = ('well at %d,%d level %d, escape stair at %d,%d down into the cistern; sealed shaft %d levels (%d-%d)'):format(
             b.shaft.x, b.shaft.y, b.shaft.top, b.shaft.sx, b.shaft.sy, b.shaft.top - b.z - 2, b.z + 2, b.shaft.top - 1)
-        if b.shaft.tunnel then
+        if b.shaft.tunnel and b.shaft.tunnel.from then
+            t[#t] = t[#t] .. (', both cut out of rock; tunnel of %d tile(s) from the fort floor at %d,%d with one bend at %d,%d'):format(b.shaft.tunnel.len,
+                b.shaft.tunnel.from[1], b.shaft.tunnel.from[2], b.shaft.tunnel.bend[1], b.shaft.tunnel.bend[2])
+        elseif b.shaft.tunnel then
             t[#t] = t[#t] .. (', both cut out of rock; tunnel of %d tile(s) from the fort floor at %d,%d'):format(b.shaft.tunnel.len,
                 b.shaft.x - b.shaft.tunnel.dx * (b.shaft.tunnel.len + 1), b.shaft.y - b.shaft.tunnel.dy * (b.shaft.tunnel.len + 1))
         end
