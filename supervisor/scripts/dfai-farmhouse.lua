@@ -199,35 +199,95 @@ local function roof(h)
 end
 
 -- crops: per season, the seed in stock (most free seeds) that grows in this
--- plot's biome in that season and above ground
+-- plot's biome in that season and above ground. Only seeds a planter can
+-- actually use count: loose or in a bag/barrel on the plot's walk group, not
+-- forbidden, dumped, in a job, held by a workshop (seeds left on a kitchen or
+-- still) or carried. Run 377 (Sculpturebells 128): both plots kept POTATO
+-- after a harvest while no usable potato seed was left (3 lay on a sealed
+-- level, 6 on workshops), and the planters cancelled "Plant seeds: Needs
+-- potato seeds" 1050 times in 5000 gamelog lines, the top cancel, because a
+-- crop once picked was never changed.
 local SEASON = {'SPRING', 'SUMMER', 'AUTUMN', 'WINTER'}
-local function seeds_by_plant()
+local RETURN_SEEDS = 3   -- a fallow plot takes a crop again at this many
+local function plot_group(plot)
+    for x = plot.x1, plot.x2 do
+        for y = plot.y1, plot.y2 do
+            local g = dfhack.maps.getWalkableGroup(xyz2pos(x, y, plot.z))
+            if g and g ~= 0 then return g end
+        end
+    end
+    return 0
+end
+local function seeds_by_plant(g)
     local n = {}
     for _, it in ipairs(df.global.world.items.other.SEEDS) do
-        if not it.flags.forbid and not it.flags.in_job and not it.flags.in_building and not it.flags.dump then
-            n[it.mat_index] = (n[it.mat_index] or 0) + it.stack_size
+        local f = it.flags
+        if not (f.forbid or f.in_job or f.in_building or f.dump or f.trader or f.garbage_collect)
+            and not dfhack.items.getHolderBuilding(it) and not dfhack.items.getHolderUnit(it) then
+            local x, y, z = dfhack.items.getPosition(it)
+            if x and (g == 0 or dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g) then
+                n[it.mat_index] = (n[it.mat_index] or 0) + it.stack_size
+            end
         end
     end
     return n
 end
+-- tiles of the plot with no seed planted in them
+local function empty_tiles(plot)
+    local planted = 0
+    for _, ref in ipairs(plot.contained_items) do
+        if ref.item:getType() == df.item_type.SEEDS then planted = planted + 1 end
+    end
+    return math.max(0, (plot.x2 - plot.x1 + 1) * (plot.y2 - plot.y1 + 1) - planted)
+end
+local function plant_name(pid)
+    local p = pid >= 0 and df.plant_raw.find(pid)
+    return p and p.name or 'fallow'
+end
+-- returns a note when the current season's crop was changed
 local function pick_crops(plot, seeds)
     local rx, ry = dfhack.maps.getTileBiomeRgn(plot.centerx, plot.centery, plot.z)
     local bt = rx and dfhack.maps.getBiomeType(rx, ry)
     local flag = bt and ('BIOME_' .. df.biome_type[bt])
+    local function best_crop(s, min)
+        local best, bn
+        for pid, n in pairs(seeds) do
+            local p = df.plant_raw.find(pid)
+            if n >= min and p and p.flags[SEASON[s + 1]] and p.flags.SEED and not p.flags.BIOME_SUBTERRANEAN_WATER and (not bn or n > bn) then
+                local okf = false
+                if flag then pcall(function() okf = p.flags[flag] end) end
+                if okf then best, bn = pid, n end
+            end
+        end
+        return best
+    end
+    local cs = df.global.cur_season
+    local note
     for s = 0, 3 do
-        if plot.plant_id[s] == -1 then
-            local best, bn
-            for pid, n in pairs(seeds) do
-                local p = df.plant_raw.find(pid)
-                if p and p.flags[SEASON[s + 1]] and p.flags.SEED and not p.flags.BIOME_SUBTERRANEAN_WATER and (not bn or n > bn) then
-                    local okf = false
-                    if flag then pcall(function() okf = p.flags[flag] end) end
-                    if okf then best, bn = pid, n end
+        local cur = plot.plant_id[s]
+        if s == cs then
+            local empty = empty_tiles(plot)
+            if cur ~= -1 and empty > 0 and (seeds[cur] or 0) == 0 then
+                -- tiles wait for a seed nobody can fetch: switch to a crop
+                -- with seeds in reach, or leave the season fallow (planted
+                -- tiles keep growing and are harvested as usual)
+                local best = best_crop(s, 1)
+                plot.plant_id[s] = best or -1
+                note = ('plot %d: no %s seeds in reach for %d empty tile(s): now %s'):format(
+                    plot.id, plant_name(cur), empty, plant_name(best or -1))
+            elseif cur == -1 then
+                local best = best_crop(s, math.max(1, math.min(RETURN_SEEDS, empty)))
+                if best then
+                    plot.plant_id[s] = best
+                    note = ('plot %d: %s again'):format(plot.id, plant_name(best))
                 end
             end
+        elseif cur == -1 then
+            local best = best_crop(s, 1)
             if best then plot.plant_id[s] = best end
         end
     end
+    return note
 end
 
 local function plots(h)
@@ -391,9 +451,16 @@ local function step(s)
         end
     end
     if s.phase == 'done' or s.phase == 'plots' then
-        local seeds = seeds_by_plant()
-        local n = 0
-        for _, p in ipairs(house_plots(h)) do pick_crops(p, seeds) n = n + 1 end
+        local by_group = {}
+        for _, p in ipairs(house_plots(h)) do
+            local g = plot_group(p)
+            by_group[g] = by_group[g] or seeds_by_plant(g)
+            local note = pick_crops(p, by_group[g])
+            if note then
+                s.crop_note = ('%s (%d-%d)'):format(note, df.global.cur_year, df.global.cur_year_tick)
+                print('dfai-farmhouse: ' .. note)
+            end
+        end
         if s.phase == 'done' then
             local crops = {}
             for _, p in ipairs(house_plots(h)) do
@@ -403,6 +470,7 @@ local function step(s)
             local r, t, un = guns(s, h)
             s.last = ('farm house: standing, growing %s; roof guns %d of %d%s'):format(table.concat(crops, ', '), r, t,
                 un > 0 and (' (%d unmanned: the civilian alert keeps the operators indoors)'):format(un) or '')
+            if s.crop_note then s.last = s.last .. '; last crop change: ' .. s.crop_note end
         end
     end
 end
@@ -427,6 +495,17 @@ if cmd == 'start' then
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
     print('farm house: stopped')
+elseif cmd == 'crops' then
+    -- dry run: usable seeds and empty tiles per house plot, nothing changed
+    local h = load().house
+    if not h then print('no farm house') return end
+    for _, p in ipairs(house_plots(h)) do
+        local g = plot_group(p)
+        local seeds = seeds_by_plant(g)
+        local cur = p.plant_id[df.global.cur_season]
+        print(('plot %d group %d: %s, %d empty tile(s), %d usable seed(s) of it'):format(
+            p.id, g, plant_name(cur), empty_tiles(p), cur >= 0 and (seeds[cur] or 0) or 0))
+    end
 elseif cmd == 'find' then
     local site, why = find_site()
     if not site then print('no site: ' .. tostring(why)) return end

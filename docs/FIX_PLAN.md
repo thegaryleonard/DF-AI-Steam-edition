@@ -1283,6 +1283,29 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
+- **98. The farm house kept a crop with no seed in reach: "Plant seeds:
+  Needs potato seeds" 1050 of the last 5000 gamelog lines, the top cancel
+  (run 377, system not doing its job: dfai-farmhouse pick_crops only filled
+  fallow seasons and never changed a crop).** Sculpturebells 128-126979:
+  the two house plots 7784/7785 grew POTATO in every season; after each
+  harvest the usable potato seeds were 0-1 (3 on a sealed level, group 152,
+  6 left on workshops) while 128 cabbage seeds lay free; the burst ran from
+  line ~3000 to 4794 of the slice, every PLANT holder cancelling (planters,
+  the chief medical dwarf, a dancer, a messenger). Fix (Lua, deployed md5
+  666ec4a9, laptop match): seeds count only when usable on the plot's walk
+  group (not forbidden/dumped/in a job/on a workshop/carried); when the
+  current season's crop has 0 usable seeds and the plot has an empty tile,
+  it switches to the crop with the most usable seeds, else fallow (planted
+  tiles keep growing); a fallow season takes a crop again at 3 usable seeds
+  (or as many as the empty tiles). Status line ends "last crop change: ...";
+  `dfai-farmhouse crops` = dry run. Live within ~6000 ticks of the deploy:
+  potato usable seeds hit 0 with 1-3 empty tiles, both plots switched to
+  cabbage (128-154357 / 157039), cabbage seeds 128 -> 124 being planted, 3
+  potato cancels in 42 gamelog lines (before the switch). Baseline gamelog
+  byte 1750633453. Verify: potato cancels near 0 in the next ~5000 gamelog
+  lines, the house plots planted (empty tiles low), no crop flip-flop line
+  every pass.
+
 - **97. Army workflow per owner Q31/Q33: gather at the entrance, then
   attack everything (run 376, owner answer; C++ BUILT, not swapped).**
   military.cpp `army_gathered`: once battle stations is up, the muster ends
@@ -1301,73 +1324,6 @@ probe that shows it, and what "fixed" looks like.
   pen (20-23 tiles north of the gate), no order/cancel flip; deaths outside
   vs the 31 since 118.
 
-- **96. Crippled dwarves kept in (and drafted into) squads (run 375, system
-  not doing its job: Population draft pool / dismiss had no fitness test).**
-  Sculpturebells 127-170589: 3 of 185 citizens can't grasp or can't stand
-  (`status2.limbs_grasp_count` / `limbs_stand_count` = 0), all 3 in squads:
-  Etur 3793 (right upper arm motor nerve severed, grasp 0/2, squad 154),
-  Litast 3513 and Doren 4443 (stand 0/2, squads 151/165). Etur is also the
-  only source of this slice's top cancel, "Report crime: Too injured", 1931
-  of the 5042 gamelog lines after byte 1750006468, nonstop from line ~2750
-  (the link between the two is NOT proven; DF owns that job). Fix (C++
-  population_military.cpp): `cannot_fight` (grasp max>0 and count 0, or
-  stand max>0 and count 0) keeps a dwarf out of the draft pool while it
-  lasts; a serving soldier unfit for 14 game days is dismissed when no
-  threat is up ("[MILITARY] ... back to civilian life until healed", logged
-  once), and can be drafted again once healed. BUILT
-  C:/dfbuild/dll-keep/r375 md5 cf9ed841 (= r374 + this), NOT swapped (Q35).
-  Verify after the swap: the dismiss line for 3793/3513/4443 within ~14
-  game days, 0 squad members with grasp or stand 0 (probe r375f in
-  supervisor/logs/ralph/probes/r375), no re-draft loop; and whether the
-  Report-crime cancels stop once Etur is a civilian.
-
-- **95. A one-time "Process plant to bag" order outlived its quarry
-  bushes: the top live cancel (run 374, system not doing its job:
-  Stocks::queue_use(bag_plant) vs hold_input_orders, which had no plant
-  hold).** Sculpturebells 126, gamelog since byte 1749753599 (~3900 lines):
-  201 "Process plant to bag: Needs unrotten bag-processable plant" cancels,
-  the top cancel, steady across the slice. Poster: df-ai's own one-time
-  order #5356 (placed 125-11-16, merged up to 25, 2 left a game year later;
-  `ai report` bag_plant 0 / 4); 0 quarry bush plants on the map (1442 leaves
-  already made), so DF posted a doomed job every day. Fix (C++
-  stocks_forge.cpp): two new input holds, "a bag-processable plant"
-  (reagents with HAS_MATERIAL_REACTION_PRODUCT:BAG_ITEM) and "a slurry
-  plant" (PRESS_PAPER_MAT), DF's own reagent test (matchesRoot, unrotten),
-  one-time orders only, PLANT condition with headroom like cloth. Lua
-  replica (probes r374r): bag 0 usable -> #5356 held; slurry 367 usable (the
-  owner's Daily #44 is repeating, untouched). BUILT C:/dfbuild/dll-keep/r374
-  md5 90207e5b (= r371 + this), NOT swapped (great dangers, Q35). Interim
-  hand hold (the same condition the code writes, PLANT >= 27648): #5356
-  inactive since 18:42 (a cheat until the swap; the new code adopts it).
-  Run 375: hand-hold half CONFIRMED: 0 bag cancels in the 5042 gamelog
-  lines after the baseline (201 in ~3900 before). The code half (held /
-  released log pair) waits for the swap.
-  Baseline gamelog byte 1750006468. Verify: bag cancels near 0 in the next
-  4000 gamelog lines (hand hold), and after the swap a "held ... a
-  bag-processable plant" / "released" pair when quarry bushes come and go.
-
-- **92. No combat bolts were ever ordered: df-ai's forge budget counted the
-  owner's INACTIVE Daily orders as using bars (run 371, system conflict:
-  Stocks::queue_need_forge vs dfai-standing-orders' gated keep-10 orders).
-  BUILT, waits for the swap.** Sculpturebells 125-176k: `ai report`
-  ammo_combat 0 / 507, every crossbow squad 0 quiver bolts (runs 347/369).
-  Replica of queue_need_forge's budget (probes r371b.lua): ITEMS_AMMO metals
-  iron 0 free, copper 14 free, silver 2, steel 2; the budget takes 4 x
-  amount_left off a metal for EVERY manager order of that metal, and the
-  owner's standing orders (Daily, amount_left resets to 10 each day) sat
-  inactive on their own gates: copper chain #28 -40 (copper 14 -> -26), ten
-  steel gear orders -264, silver bolts #69 -40, and #69 (MakeAmmo) also took
-  10 off the bolt job count. So no metal ever had > 5 bars, the code fell
-  through to iron (0 bars, smelting gated) and queued nothing, silently.
-  Fix (C++ stocks_forge.cpp, every forge need: bolts, armor, weapons, anvils,
-  cages): a repeating order counts toward stock on the way and bar use only
-  while `status.active` (OneTime orders always count). BUILT
-  C:/dfbuild/dll-keep/r371 md5 394b979a (= r366 + this), NOT swapped (4
-  great dangers on the map; Q35). Expected after the swap: within a game day
-  an `add_manager_order` line for copper bolts (about 14 jobs, ~350 bolts),
-  `ai report` ammo_combat rising, then quiver bolts > 0 in crossbow squads
-  (probes/r347/r347beast.lua). Bolt throwers holding 218 of ~235 metal bolts
-  is a separate question (Q31 area), not touched.
 - **90. dfai-refuse-yard's loops had died silently and left "gather
   outdoor refuse" ON through an ambush and a civilian alert (run 367,
   system not doing its job).** Its site record held a raw CP437 goblin
