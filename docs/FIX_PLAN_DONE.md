@@ -2,6 +2,56 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **94. CONFIRMED run 374: the next alert (126-08-04..07) after the
+  links-only fix had 6 bin Drop-off cancels in ~3900 gamelog lines (796 in
+  one alert before it, 5784 in the 3 MB before run 373's baseline), the
+  loop held 8 bins + 2 gear piles and restored them at the lift, 4
+  "Pickup equipment" cancels in the slice. Sheltering haulers looped on bins outside the alert's shelter:
+  "Store item in bin: Drop-off inaccessible" was the top cancel (run 372,
+  system conflict: Population::civilian_alert's entrance drop vs the
+  storerooms beside the entrance stair).** Sculpturebells 125, last 20000
+  gamelog cancel lines: 4990 of them (25%); in the last 8 MB of gamelog they
+  come in bursts of 434-4960 lines, each starting right after the block of
+  "has become a Recruit" lines (battle stations, alert raised) and
+  interleaved with "Forbidden area" cancels; a handful of dwarves made them
+  (metalcrafter 1135, milker 730, thresher 594, blacksmith 486, doctor 482).
+  Probes r372s/r372t: 50 of 55 bin piles lie mostly in Safety; the 5 bin
+  piles out (3908, 4624, 4651, 5093 at x37-49 y55-69 z160-164 flank the
+  entrance stair, 7181 in the pen at z168) are out because
+  safety_drop_entrances takes r5 round each entrance down its stair column
+  (kept: civilians died on entrance landings). Same symptom as old item 12
+  (run 14, fixed then by regrowing the burrow). Fix (Lua, new loop
+  dfai-alert-bins, deployed md5 4dddd64f, laptop match, live init line
+  added): while an alert with burrows is up, every 100 ticks, free bins on
+  stockpile tiles outside every alert burrow (not holding squad gear, not in
+  a job/forbidden/built in) are forbidden and their unworked StoreItemInBin
+  jobs dropped; ids in site data; freed when the alert is down (also after a
+  load). Live: `dry` -> 10 bins on 8 piles (all the entrance-stair
+  storerooms); `test` (one hold against Safety with no alert) -> 10 held, 3
+  unworked store jobs dropped, 10 of 10 still forbidden ~190 ticks later,
+  then 10 freed. Baseline gamelog byte 1749237950. Verify at the next alert:
+  "Store item in bin: Drop-off inaccessible" per alert burst far under the
+  434-4960 before, status "N bin(s) ... held during the alert", and all held
+  bins freed after "danger gone". Watch: no soldier "Pickup equipment"
+  forbidden cancels on those bins.
+  Run 373 (PARTIAL): two alerts since (126-04-04..06, 04-09..16, 6-goblin
+  raid, 2 dead). The loop held 8 bins and freed them at the lift, but 796
+  bin Drop-off cancels came in one burst (gamelog lines 4099-5892 after the
+  baseline), 730 of them by 3 civilians (Asmel peasant 383, two planters 210
+  / 139); every canceller's report pos was inside Safety, several 1-5 tiles
+  from the entrance armor pile 5093 (37-42,55,160). Leak (probe r373g): the
+  gear-holding bins the loop exempts: 5 on pile 5093 (196 squad-assigned
+  pieces) + 2 ammo bins on pen pile 7181, so they can't be forbidden. Fix
+  (Lua, deployed md5 36d83f17, laptop match): their PILES get
+  `stockpile_flag.use_links_only` for the alert (ids in site data `links`,
+  only piles the script switched are switched back) and unworked store jobs
+  on those bins are dropped. A/B (r373t, no alert, pile 5093, 30 samples x
+  50 ticks each): new store jobs aimed at it 2 off / 0 on (small sample).
+  `test`: 8 bins + 2 piles held, both still set 189 ticks later, all
+  restored. Baseline gamelog byte 1749753599. Verify at the next alert:
+  bin Drop-off cancels per alert far under 796, and no "Pickup equipment"
+  cancels on pile 5093/7181 bins.
+
 - **93. CONFIRMED run 371: after the fix the clearing squad (147, 8 of 8
   on the map holding weapons) stood on station in the cavern (members
   SeekStation at z108-110); the next cave killer, a voracious cave crawler,

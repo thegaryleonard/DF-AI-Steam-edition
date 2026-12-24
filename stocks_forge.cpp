@@ -893,6 +893,74 @@ static bool tannable_hide(df::item *i)
     return false;
 }
 
+// Plant reagents keyed on a material reaction product (PROCESS_PLANT_TO_BAG
+// wants a BAG_ITEM plant, MAKE_SLURRY_FROM_PLANT a PRESS_PAPER_MAT one).
+// Stocks' surplus path orders them while such plants are free (queue_use
+// bag_plant, slurry_plant), and the plants come and go: quarry bushes are
+// gathered a few at a time and processed within days. A one-time order left
+// with jobs to do after the last one went stayed active: Sculpturebells
+// 125-11..126-11, #5356 (25 ordered, 2 left) with 0 quarry bush plants on
+// the map and DF posting a job that cancelled "Process plant to bag: Needs
+// unrotten bag-processable plant" 201 times in ~3900 gamelog lines (the
+// fort's top cancel). Cached per product and raws vector, like tan_reagents.
+static const std::vector<std::pair<df::reaction_reagent_itemst *, int32_t>> & plant_product_reagents(const std::string & product)
+{
+    struct cache_t
+    {
+        std::vector<std::pair<df::reaction_reagent_itemst *, int32_t>> list;
+        const void *seen_data = nullptr;
+        size_t seen_size = 0;
+        bool filled = false;
+    };
+    static std::map<std::string, cache_t> caches;
+    auto & c = caches[product];
+    auto & rx = world->raws.reactions.reactions;
+    const void *data = rx.empty() ? nullptr : (const void *)&rx[0];
+    if (!c.filled || c.seen_data != data || c.seen_size != rx.size())
+    {
+        c.list.clear();
+        c.seen_data = data;
+        c.seen_size = rx.size();
+        c.filled = true;
+        for (auto r : rx)
+        {
+            for (auto rr : r->reagents)
+            {
+                auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+                if (ri && ri->item_type == item_type::PLANT && ri->has_material_reaction_product == product)
+                    c.list.push_back(std::make_pair(ri, r->index));
+            }
+        }
+    }
+    return c.list;
+}
+
+static bool plant_product_order(df::manager_order *mo, const std::string & product)
+{
+    if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
+        return false;
+    for (auto & t : plant_product_reagents(product))
+    {
+        auto r = vector_get(world->raws.reactions.reactions, t.second);
+        if (r && r->code == mo->reaction_name)
+            return true;
+    }
+    return false;
+}
+
+// DF's own reagent test, as for hides
+static bool plant_with_product(df::item *i, const std::string & product)
+{
+    if (i->flags.bits.rotten)
+        return false;
+    for (auto & t : plant_product_reagents(product))
+    {
+        if (t.first->matchesRoot(i, t.second))
+            return true;
+    }
+    return false;
+}
+
 // One-time orders for leather goods (df-ai's backpacks, quivers, waterskins,
 // bags): DF picks any tanned hide for them.
 static bool leather_order(df::manager_order *mo)
@@ -955,6 +1023,14 @@ static const std::vector<input_hold> & input_holds()
             hide_order, tannable_hide, true },
         { "tanned leather", item_type::SKIN_TANNED, -1,
             leather_order, [](df::item *) -> bool { return true; }, false },
+        // DF's condition counts every plant (food and brewing crops too), so
+        // the hold counts them all, with headroom like cloth
+        { "a bag-processable plant", item_type::PLANT, -1,
+            [](df::manager_order *mo) -> bool { return plant_product_order(mo, "BAG_ITEM"); },
+            [](df::item *i) -> bool { return plant_with_product(i, "BAG_ITEM"); }, true },
+        { "a slurry plant", item_type::PLANT, -1,
+            [](df::manager_order *mo) -> bool { return plant_product_order(mo, "PRESS_PAPER_MAT"); },
+            [](df::item *i) -> bool { return plant_with_product(i, "PRESS_PAPER_MAT"); }, true },
     };
     return holds;
 }
@@ -1037,7 +1113,8 @@ void Stocks::hold_input_orders(color_ostream & out)
             h.item_type == item_type::BARREL ? items_other_id::BARREL :
             h.item_type == item_type::BOULDER ? items_other_id::BOULDER :
             h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
-            h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED : items_other_id::BAR;
+            h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED :
+            h.item_type == item_type::PLANT ? items_other_id::PLANT : items_other_id::BAR;
         std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
         // large pots hold food too; the condition still counts barrels only
         if (h.item_type == item_type::BARREL)

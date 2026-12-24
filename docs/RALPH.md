@@ -137,6 +137,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   shaft, with the inlet facing lake water below full depth, but no sealed
   way up for the new wells yet, so the builder would also have to dig a
   short tunnel. Still waiting on your choice.
+  Update (run 374): Tirist (a siege operator) was killed by the lake's
+  beast on 126-11-01, after it twice interrupted him washing and then
+  drinking; the game then reported him missing for a week. Where he washed is
+  not traced to the tile yet, but washing is what the low wells are used
+  for. Also: the hospitals logged 41 "no water source" cancels for patients
+  in this slice, with only 3/7 water standing under those wells.
   Answer:
 
 - **Q33** When a forgotten beast (or a titan or demon) gets INSIDE the

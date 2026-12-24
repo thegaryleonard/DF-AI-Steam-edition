@@ -1,5 +1,6 @@
 # Unreleased
 
+- Work orders: a one-time "process plant to bag" (quarry bush) or "make plant slurry" order whose plants have all been used is now held until a fitting plant is in reach. Before, the leftover order sent a dwarf to the farmer's workshop every day for a plant that wasn't there.
 - Civilian alert: storerooms outside the shelter whose bins hold soldiers' gear (they stay usable for kitting up) now take items only from their links while the alert lasts, so loose clothing and armour inside the fort stop sending sheltering haulers to a pile they may not reach.
 - Civilian alert: bins on storerooms outside the shelter (the ones beside the entrance stair, left out so nobody shelters in the doorway) are held for the length of the alert and freed after. Sheltering haulers used to loop on them thousands of times per alert ("Store item in bin: Drop-off inaccessible"), a doctor among them.
 - Forge orders: df-ai no longer counts a player's repeating work order that is switched off by its own condition ("keep 10 steel breastplates" with no steel) as using up bars. Those idle orders held every bolt order back, so crossbow squads went years with empty quivers while copper bars lay free.
