@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: a mill order for one kind of plant (dye from dimple cups, flour from one crop) is paused once none of that plant is left within reach, and cut down to what is left, instead of sending millers to the quern for a plant that isn't there until the next harvest. Dye orders are no longer larger than the dye plants on hand.
+
 - Farm house: when the plots' crop has no seed a planter can reach and a tile waits to be planted, the plot switches to the crop with the most usable seeds (or rests fallow until 3 are back) instead of keeping every planter walking to a seed that isn't there. Seeds on a sealed level or left on a workshop no longer count. `dfai-farmhouse crops` shows the plots' seeds without changing anything.
 
 - Military: when invaders come, every squad gathers at the fort entrance first; once 40% of the soldiers are there (or after half a game day) every squad attacks every invader it can reach, wherever it is, instead of only those within 15 tiles of the gate. A forgotten beast, titan or demon inside the fort or next to a dwarf gets every squad once they have gathered, melee squads too (before, melee waited until it was badly wounded).

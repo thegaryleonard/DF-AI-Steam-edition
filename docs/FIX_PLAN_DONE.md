@@ -2,6 +2,33 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **98. CONFIRMED run 378: 0 "Plant seeds: Needs potato seeds" in the
+  1681 gamelog lines after the deploy baseline (1050 in the 5000 before);
+  `dfai-farmhouse crops`: both plots back on potato with 12 usable seeds
+  each, one switch logged (7785 -> purple amaranth at 128-256072, no
+  flip-flop).** **98. The farm house kept a crop with no seed in reach: "Plant seeds:
+  Needs potato seeds" 1050 of the last 5000 gamelog lines, the top cancel
+  (run 377, system not doing its job: dfai-farmhouse pick_crops only filled
+  fallow seasons and never changed a crop).** Sculpturebells 128-126979:
+  the two house plots 7784/7785 grew POTATO in every season; after each
+  harvest the usable potato seeds were 0-1 (3 on a sealed level, group 152,
+  6 left on workshops) while 128 cabbage seeds lay free; the burst ran from
+  line ~3000 to 4794 of the slice, every PLANT holder cancelling (planters,
+  the chief medical dwarf, a dancer, a messenger). Fix (Lua, deployed md5
+  666ec4a9, laptop match): seeds count only when usable on the plot's walk
+  group (not forbidden/dumped/in a job/on a workshop/carried); when the
+  current season's crop has 0 usable seeds and the plot has an empty tile,
+  it switches to the crop with the most usable seeds, else fallow (planted
+  tiles keep growing); a fallow season takes a crop again at 3 usable seeds
+  (or as many as the empty tiles). Status line ends "last crop change: ...";
+  `dfai-farmhouse crops` = dry run. Live within ~6000 ticks of the deploy:
+  potato usable seeds hit 0 with 1-3 empty tiles, both plots switched to
+  cabbage (128-154357 / 157039), cabbage seeds 128 -> 124 being planted, 3
+  potato cancels in 42 gamelog lines (before the switch). Baseline gamelog
+  byte 1750633453. Verify: potato cancels near 0 in the next ~5000 gamelog
+  lines, the house plots planted (empty tiles low), no crop flip-flop line
+  every pass.
+
 - **96. CONFIRMED run 377: 127-12-07 df-ai dismissed all three (Litast,
   Etur, Doren: "back to civilian life until healed", once each); probe r375f
   at 128-126979: 3 grasp-0/stand-0 citizens, 0 in squads, no re-draft.

@@ -1283,28 +1283,33 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
-- **98. The farm house kept a crop with no seed in reach: "Plant seeds:
-  Needs potato seeds" 1050 of the last 5000 gamelog lines, the top cancel
-  (run 377, system not doing its job: dfai-farmhouse pick_crops only filled
-  fallow seasons and never changed a crop).** Sculpturebells 128-126979:
-  the two house plots 7784/7785 grew POTATO in every season; after each
-  harvest the usable potato seeds were 0-1 (3 on a sealed level, group 152,
-  6 left on workshops) while 128 cabbage seeds lay free; the burst ran from
-  line ~3000 to 4794 of the slice, every PLANT holder cancelling (planters,
-  the chief medical dwarf, a dancer, a messenger). Fix (Lua, deployed md5
-  666ec4a9, laptop match): seeds count only when usable on the plot's walk
-  group (not forbidden/dumped/in a job/on a workshop/carried); when the
-  current season's crop has 0 usable seeds and the plot has an empty tile,
-  it switches to the crop with the most usable seeds, else fallow (planted
-  tiles keep growing); a fallow season takes a crop again at 3 usable seeds
-  (or as many as the empty tiles). Status line ends "last crop change: ...";
-  `dfai-farmhouse crops` = dry run. Live within ~6000 ticks of the deploy:
-  potato usable seeds hit 0 with 1-3 empty tiles, both plots switched to
-  cabbage (128-154357 / 157039), cabbage seeds 128 -> 124 being planted, 3
-  potato cancels in 42 gamelog lines (before the switch). Baseline gamelog
-  byte 1750633453. Verify: potato cancels near 0 in the next ~5000 gamelog
-  lines, the house plots planted (empty tiles low), no crop flip-flop line
-  every pass.
+- **99. Pinned mill orders kept posting jobs after their plant ran out:
+  "Mill dimple cups: Needs millable unrotten dimple cup" 98 of 1681 gamelog
+  lines, the top cancel (run 378, system not doing its job: no hold covered
+  MillPlants orders pinned to one plant).** Sculpturebells 128-311809:
+  one-time #5896 (9 dimple cup mills, 4 left) active with 0 dimple cup plants
+  on the map (first probe); cancels by 29 different dwarves (millers, the
+  duchess, farmers) at lines ~400-1800 of the slice, ending at the winter
+  harvest (line 1537: ~400 fresh dimple cups, age ~1500 ticks, lying on the
+  plots). Hide root #5958 the same way (35). input_holds() has one predicate
+  per hold, so it can't key on each order's plant. Fix (C++,
+  stocks_forge.cpp `Stocks::hold_mill_orders`, called beside
+  hold_bar_orders): per (plant type, index) free unrotten plants in the fort
+  group, oldest one-time pinned MillPlants order first; an order larger than
+  what is left is trimmed, one with nothing left gets AtLeast PLANT <that
+  plant> = all of it + 1 and goes inactive until plants come back ("[stocks]
+  held N mill order(s) ..."/"released ..."/"trimmed ..."). The dye need
+  (stocks_queue.cpp) now caps a pinned order at the plants on hand. BUILT
+  C:/dfbuild/dll-keep/r378 md5 0a2807e0 (= r376 + this; r376 is no longer
+  the next swap). Lua replica probes/r378/r378m.lua (read-only; `hold` arg =
+  hand hold): by then the winter harvest had refilled the stock, so all 5
+  pinned orders read "keep" (dimple 392/384, hide root 115, cave wheat
+  798/773 free in reach); a first replica that dropped plants in barrels
+  read "HOLD" for cave wheat (the C++ counts them, as is_item_free does).
+  No hand hold needed now. Swap at the first
+  run after ~03:03 (6 h rule). Verify: "held N mill order(s)" at the next
+  run-out, and mill cancels for a pinned plant near 0 per 5000 gamelog lines
+  between harvests.
 
 - **97. Army workflow per owner Q31/Q33: gather at the entrance, then
   attack everything (run 376, owner answer; C++ BUILT, not swapped).**
@@ -1318,7 +1323,7 @@ probe that shows it, and what "fixed" looks like.
   15 tiles / 3 z of a dwarf get every squad, melee included
   (military_great_beast melee_now). dwarves_dying() removed (squads no longer
   leave one by one on a death). BUILT C:/dfbuild/dll-keep/r376 md5 8a133cf3
-  (= r375 + this). Swap at the first run after ~03:00 (6 h rule). Verify at
+  (= r375 + this; run 378: swap r378, which carries it). Swap at the first run after ~03:00 (6 h rule). Verify at
   the next raid: "[MILITARY] the army has gathered ..." or "the squads had
   600 ticks to gather" once per battle, then kill orders on raiders at the
   pen (20-23 tiles north of the gate), no order/cancel flip; deaths outside

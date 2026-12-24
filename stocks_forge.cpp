@@ -1282,6 +1282,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     }
 
     hold_bar_orders(out, fg);
+    hold_mill_orders(out, fg);
     mine_for_bar_orders(out, fg);
     mine_for_fuel_orders(out, fg);
     trim_melt_orders(out, fg);
@@ -1605,6 +1606,112 @@ void Stocks::hold_bar_orders(color_ostream & out, uint32_t fg)
     }
     if (released)
         ai.debug(out, stl_sprintf("stocks: released %d held order(s) that need metal bars: free bars in reach again", released));
+}
+
+// One-time MillPlants orders pinned to one plant (the dye need pins to the
+// most plentiful dye plant, the surplus path to the most plentiful other one)
+// stay active after the last plant of that kind is milled, and DF posts a
+// job that can only cancel: Sculpturebells 128-07, #5896 (9 dimple cup
+// mills, 4 left) with 0 dimple cup plants on the map, "Mill dimple cups:
+// Needs millable unrotten dimple cup" 98 of 1681 gamelog lines, the fort's
+// top cancel (hide root #5958 the same way). input_holds() keys a hold on
+// one predicate for every order, so the per-plant case is held here, like
+// hold_bar_orders per metal: per (plant type, index), free unrotten plants
+// in the fort's walk group, oldest order first; an order larger than what
+// is left is cut to it, an order with none left gets an AtLeast condition
+// on that plant it can't meet (every plant of it + 1) until plants come
+// back. Unpinned mill orders and the player's repeating ones are left alone.
+void Stocks::hold_mill_orders(color_ostream & out, uint32_t fg)
+{
+    typedef std::pair<int16_t, int32_t> mat_t;
+    std::map<mat_t, int32_t> total, budget;
+    for (auto i : world->items.other[items_other_id::PLANT])
+    {
+        mat_t m(i->getMaterial(), i->getMaterialIndex());
+        total[m] += i->getStackSize();
+        if (i->flags.bits.rotten || !is_item_free(i))
+            continue;
+        if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+            continue;
+        budget[m] += i->getStackSize();
+    }
+    auto is_hold = [](df::manager_order_condition_item *c) -> bool
+    {
+        return c->item_type == item_type::PLANT && c->compare_type == logic_condition_type::AtLeast &&
+            c->mat_index != -1 && c->reaction_id == -1;
+    };
+    int32_t held = 0, released = 0;
+    std::set<std::string> held_names;
+    std::ostringstream trimmed;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime ||
+            mo->job_type != job_type::MillPlants || mo->mat_index < 0)
+            continue;
+        mat_t m(mo->mat_type, mo->mat_index);
+        int32_t & left = budget[m];
+        auto cond_it = std::find_if(mo->item_conditions.begin(), mo->item_conditions.end(), is_hold);
+        if (left > 0)
+        {
+            if (int32_t(mo->amount_left) > left)
+            {
+                trimmed << " #" << mo->id << " " << mo->amount_left << " -> " << left;
+                mo->amount_left = left;
+            }
+            left -= std::max(int32_t(1), int32_t(mo->amount_left));
+            if (cond_it != mo->item_conditions.end())
+            {
+                delete *cond_it;
+                mo->item_conditions.erase(cond_it);
+                mo->status.bits.active = false;
+                mo->status.bits.validated = false;
+                released++;
+            }
+            continue;
+        }
+        df::manager_order_condition_item *c;
+        if (cond_it != mo->item_conditions.end())
+        {
+            c = *cond_it;
+        }
+        else
+        {
+            c = df::allocate<df::manager_order_condition_item>();
+            c->compare_type = logic_condition_type::AtLeast;
+            c->item_type = item_type::PLANT;
+            c->item_subtype = -1;
+            c->metal_ore = -1;
+            c->min_dimension = -1;
+            c->reaction_id = -1;
+            c->has_tool_use = tool_uses::NONE;
+            c->dye_color = -1;
+            c->compare_val = 0;
+            mo->item_conditions.push_back(c);
+        }
+        int32_t want = total[m] + 1;
+        bool stale = c->mat_type != m.first || c->mat_index != m.second || c->compare_val != want;
+        if (stale || mo->status.bits.active)
+        {
+            c->mat_type = m.first;
+            c->mat_index = m.second;
+            c->compare_val = want;
+            mo->status.bits.active = false;
+            mo->status.bits.validated = false;
+            held++;
+            held_names.insert(MaterialInfo(m.first, m.second).toString());
+        }
+    }
+    if (held)
+    {
+        std::string names;
+        for (auto & n : held_names)
+            names += (names.empty() ? "" : ", ") + n;
+        ai.debug(out, stl_sprintf("stocks: held %d mill order(s): none of their plant free in reach (%s)", held, names.c_str()));
+    }
+    if (released)
+        ai.debug(out, stl_sprintf("stocks: released %d held mill order(s): their plant is in reach again", released));
+    if (!trimmed.str().empty())
+        ai.debug(out, "stocks: trimmed mill order(s) to the plants free in reach:" + trimmed.str());
 }
 
 // Ore for the bars open orders wait on (owner, RALPH Q11: "mine and smelt

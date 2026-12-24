@@ -599,6 +599,9 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         {
             tmpl.mat_type = mt;
             tmpl.mat_index = pid;
+            // a pinned order larger than the plants on hand left jobs that
+            // only cancel once they were milled (hold_mill_orders)
+            amount = std::min(amount, have);
         }
         break;
     }

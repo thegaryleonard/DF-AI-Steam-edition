@@ -297,6 +297,7 @@ public:
     int32_t plain_stone_budget();
     static bool plain_stone_job(df::job_type job, int16_t mat_type, int32_t mat_index);
     void hold_bar_orders(color_ostream & out, uint32_t fg);
+    void hold_mill_orders(color_ostream & out, uint32_t fg);
     void mine_for_bar_orders(color_ostream & out, uint32_t fg);
     void mine_for_fuel_orders(color_ostream & out, uint32_t fg);
     void trim_melt_orders(color_ostream & out, uint32_t fg);
