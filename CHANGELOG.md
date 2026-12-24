@@ -1,5 +1,7 @@
 # Unreleased
 
+- Dyeing: dye in a bag still lying on the quern that milled it no longer counts as dye a dyer can take, and the standing "dyed cloth" order now waits while no takeable dye is in reach (dye in a barrel a hauler is filling, or on a workshop, can't be used). Both kept dyers walking to the shop and cancelling "Needs unrotten dye item" all day.
+
 - Irrigation: a water-source zone only counts as water to spare for irrigation when it holds lasting water at the well's depth bar for several checks in a row. Spray from a mist generator falling into such a zone used to count, which switched irrigation back on beside dry wells and took water from bedridden dwarves. The log line now says which water made it count.
 
 - Dyeing: dye is milled into bags that end up inside one barrel of a food stockpile, and while a hauler carries another bag to that barrel the game won't take anything out of it, so dyers kept walking to the dyer's shop and giving up ("Needs unrotten dye item"). df-ai now holds its dye orders while no dye can actually be taken and releases them, cut to what can be taken, when the barrel is free.

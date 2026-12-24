@@ -668,9 +668,12 @@ static bool takeable_dye(df::item *i)
         return false;
     if (!i->flags.bits.in_job && Items::getHolderBuilding(i))
         return false;
+    // nor out of a bag still lying on the quern that milled it (Sculpturebells
+    // 133: the hold read the 3-5 dyes in such bags as "in reach again" and
+    // released, and the jobs cancelled ~7 per 1000 gamelog lines as before)
     for (auto c = Items::getContainer(i); c; c = Items::getContainer(c))
     {
-        if (c->flags.bits.in_job || c->flags.bits.forbid || c->flags.bits.trader)
+        if (c->flags.bits.in_job || c->flags.bits.forbid || c->flags.bits.trader || Items::getHolderBuilding(c))
             return false;
     }
     return true;

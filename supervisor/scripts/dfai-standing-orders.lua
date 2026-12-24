@@ -52,7 +52,7 @@
 -- cancel, ~110 per 1000 gamelog lines). A kept order whose material category
 -- is bone gets the same hold marker while bones_free() <= BONE_HOLD_AT and
 -- loses it at BONE_RELEASE_AT (hysteresis: no daily flip).
---   dfai-standing-orders start | now | status | drift | stone | bones | stop
+--   dfai-standing-orders start | now | status | drift | stone | bones | dyes | stop
 --@module = true
 
 local json = require('json')
@@ -276,6 +276,49 @@ function bones_free()
         if os.clock() - t0 > 2 then return nil end
     end
     return n, refused
+end
+
+-- Dye a dyer can take (same rule as df-ai's C++ takeable_dye): IS_DYE powder,
+-- unrotten, not forbidden, in the fort's walk group, and no container on the
+-- way out in a job, forbidden, or lying on a workshop. Dye is milled into
+-- bags that sit on the quern until hauled, and the hauled bags go into a food
+-- pile barrel that a StoreItemInBarrel haul holds for 900+ ticks at a time;
+-- DF takes nothing out of either. The owner's Daily "dyed cloth" gate
+-- (AtLeast 3 dye) counts all of them, so its job posts and cancels "Dye
+-- cloth: Needs unrotten dye item" (Sculpturebells 133: 12 dyes, 8 in the busy
+-- barrel, 4 in bags on querns/the dyer's shop; ~7 cancels per 1000 gamelog
+-- lines). nil if the scan ran out of time.
+DYE_HOLD_AT = 2        -- the owner's gate wants 3
+DYE_RELEASE_AT = 4
+function dyes_free()
+    local g = fort_group()
+    if not g then return 0 end
+    local n, t0 = 0, os.clock()
+    for _, i in ipairs(df.global.world.items.other.POWDER_MISC) do
+        local f = i.flags
+        if not (f.rotten or f.forbid or f.in_job or f.trader or f.dump or f.removed or f.garbage_collect) then
+            local mi = dfhack.matinfo.decode(i)
+            local ok = mi and mi.material and mi.material.flags.IS_DYE
+                and not dfhack.items.getHolderBuilding(i)
+            local c, d = dfhack.items.getContainer(i), 0
+            while ok and c and d < 4 do
+                d = d + 1
+                if c.flags.in_job or c.flags.forbid or c.flags.trader or dfhack.items.getHolderBuilding(c) then ok = false end
+                c = dfhack.items.getContainer(c)
+            end
+            if ok then
+                local x, y, z = dfhack.items.getPosition(i)
+                if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then n = n + i.stack_size end
+            end
+        end
+        if os.clock() - t0 > 1 then return nil end
+    end
+    return n
+end
+
+-- an entry that dyes cloth
+function needs_dye(o)
+    return o.job == 'DyeCloth'
 end
 
 -- an entry that consumes bone (material category bone)
@@ -639,6 +682,14 @@ function step()
         bones, refused = nil, nil
     end
     local bone_held, bone_freed = {}, {}
+    local okd, dyes = pcall(dyes_free)
+    if not okd then
+        S.dye = 'dye count failed (' .. tostring(dyes) .. '); dye orders left as they were'
+        dyes = nil
+    elseif not dyes then
+        S.dye = 'dye count ran out of time; dye orders left as they were'
+    end
+    local dye_held, dye_freed = {}, {}
     local oko, ore_free, ore_busy = pcall(ores_free)
     if not oko then
         S.ore = 'ore count failed (' .. tostring(ore_free) .. '); smelt orders left as they were'
@@ -710,6 +761,13 @@ function step()
                     bone_held[#bone_held + 1] = e.name
                 elseif bones >= BONE_RELEASE_AT and stone_hold(cur, false) then
                     bone_freed[#bone_freed + 1] = e.name
+                end
+            end
+            if cur and dyes and needs_dye(e.order) then
+                if dyes <= DYE_HOLD_AT and stone_hold(cur, true) then
+                    dye_held[#dye_held + 1] = e.name
+                elseif dyes >= DYE_RELEASE_AT and stone_hold(cur, false) then
+                    dye_freed[#dye_freed + 1] = e.name
                 end
             end
             local omx, oneed
@@ -786,6 +844,12 @@ function step()
             or 'bone count ran out of time; bone orders left as they were'
     end
     S.bone_err = nil
+    if dyes then
+        S.dye = ('y%d d%d: %d dye(s) a dyer can take (in reach, not in a busy barrel or on a workshop); dye orders hold at %d or fewer, release at %d'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, dyes, DYE_HOLD_AT, DYE_RELEASE_AT)
+    end
+    if #dye_held > 0 then print(('[dfai-standing-orders] only %d takeable dye(s), holding: %s'):format(dyes, table.concat(dye_held, ', '))) end
+    if #dye_freed > 0 then print(('[dfai-standing-orders] %d takeable dye(s) again, released: %s'):format(dyes, table.concat(dye_freed, ', '))) end
     if ore_free then
         S.ore = ('y%d d%d: %d smelt order(s) held: their ore in reach is short of their own gate (DF counts unreachable ore too)'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, ore_waiting)
@@ -837,6 +901,7 @@ elseif cmd == 'status' then
     if S.stone then print('stone: ' .. S.stone) end
     if S.release then print('last release: ' .. S.release) end
     if S.bone then print('bone: ' .. S.bone) end
+    if S.dye then print('dye: ' .. S.dye) end
     if S.ore then print('ore: ' .. S.ore) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -879,6 +944,21 @@ elseif cmd == 'stone' then   -- dry run: plain stone in reach, held stone orders
             #names > 0 and table.concat(names, ', ') or 'nothing', deferred))
     else
         print(('with %d plain boulder(s): nothing released (needs %d)'):format(pretend, RELEASE_AT))
+    end
+elseif cmd == 'dyes' then   -- dry run: takeable dyes, dye orders held or not
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local n = dyes_free()
+    if not n then print('dye count ran out of time') return end
+    print(('%d dye(s) a dyer can take; hold at <= %d, release at >= %d'):format(n, DYE_HOLD_AT, DYE_RELEASE_AT))
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        if mo and needs_dye(e.order) then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            print(('  %s (#%d): %s, active %s; would be %s'):format(e.name, id, h and 'held' or 'free',
+                tostring(mo.status.active), n <= DYE_HOLD_AT and 'held' or (n >= DYE_RELEASE_AT and 'free' or 'left as is')))
+        end
     end
 elseif cmd == 'bones' then   -- dry run: carvable bones in reach, bone orders held or not
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})

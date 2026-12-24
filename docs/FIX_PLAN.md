@@ -1283,8 +1283,11 @@ probe that shows it, and what "fixed" looks like.
   11 (4.6 per 1000, was ~7; target ~2), the hold flips held/released every
   1-2 game days ("only 1 in reach" / "8 in reach"); 103 Drop-off 33, 27 of
   them at bytes 1753120000-1753160000 (before the 8-entry opens log), 6
-  since, last 8 drops fl 0-1. Both stay Waiting. NEXT SWAP: dll-keep/r386
-  md5 53f2b329 (= r384 + item 105).
+  since, last 8 drops fl 0-1. Both stay Waiting. NEXT SWAP: dll-keep/r387
+  md5 ed9229da (= r386 53f2b329 + item 104's bag-on-a-workshop rule).
+  Run 387 (133-25759, 5931 lines after that byte): 104 Dye cloth 39 (6.6 per
+  1000: NOT better), 103 Drop-off 126 (51 in one burst at ~1753320000, before
+  the pit's opens log; 8 logged drops since all fl 0-2).
 
 - **105. Irrigation released on a splash: bucket_water_available counted
   ANY water (1/7+) in a WaterSource zone as "deep" (run 386, system
@@ -1350,6 +1353,20 @@ probe that shows it, and what "fixed" looks like.
   barrel" lines, Dye cloth cancels per 1000 lines after the swap's byte
   under ~5 while dyed cloth still gets made. Owner's Daily #43 not covered
   (dfai-standing-orders; add there if its jobs still cancel).
+  Run 387 FAILED as built (39 cancels in 5931 lines, 6.6/1000): (1) the live
+  DyeCloth job belonged to the OWNER'S Daily #43 ("dyed cloth", gate AtLeast
+  3 dye), which the C++ hold never touches; (2) the C++ count read 3-5 dyes
+  "in reach again" daily that lie in BAGS ON QUERNS (fresh mill output,
+  holder = workshop; r387e: 12 dyes = 8 in busy barrel 105674 + 4 in bags on
+  3 querns and the dyer's shop), so df-ai's one-time orders were released for
+  dye no dyer takes. Fix: Lua dfai-standing-orders dye hold for #43
+  (dyes_free = takeable_dye + walk group + no container on a workshop; hold
+  <= 2, release >= 4; `dfai-standing-orders dyes` dry run), DEPLOYED md5
+  2e831888 (laptop match), held at once ("only 0 takeable dye(s), holding:
+  dyed cloth"); C++ takeable_dye also rejects a container held by a building,
+  BUILT dll-keep/r387 md5 ed9229da, waits for the swap. Baseline gamelog byte
+  1753521546. Verify: Dye cloth cancels after that byte under ~2 per 1000,
+  and dyed cloth still made when dye is free (#43 released lines).
 
 - **Swap run 381 (03:11-03:14):** dll-keep/r380 md5 bdb1d707 installed
   (items 97, 99, 100, 101), staged in C:/dfbuild/stage-r380 with the
