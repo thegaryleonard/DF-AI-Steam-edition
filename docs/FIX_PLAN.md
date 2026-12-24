@@ -1305,7 +1305,16 @@ probe that shows it, and what "fixed" looks like.
   item each. Lua dfai-pit md5 838ba575 (deployed, laptop match): no day
   window, DRAIN_MAX 2400, drop at 0 trips, or after 1200 ticks at <= 2 trips,
   or at the end with <= 2 carrying; a drain kept in site data over a reload
-  restarts its check chain. C++ (dll-keep/r383 md5 5902784c, = r380 + this,
+  restarts its check chain. Second change the same run (md5 e2d1c31d): a
+  2400-tick drain was given up with >2 still carrying and the blind drop at
+  the hold cap then cut 33, so at DRAIN_MAX it now drops on whatever is left
+  (only someone at the hatch / in the chute holds it, 300 ticks more; the
+  status line names a given-up drain's reason). Pitfall: a dfhack.timeout
+  chain from the OLD script survives a deploy (abort 17 came from it).
+  First drains under it (131-115215 / 120440): dr 5 fl 1, dr 1 fl 0;
+  Drop-off cancels 1 in the 728 gamelog lines after byte 1752223983 (smaller
+  loads than the wave: 25 and 7 items).
+  C++ (dll-keep/r383 md5 5902784c, = r380 + this,
   next swap after ~09:15): Lua `set_dump_drain(zone, ticks)` makes
   fort_has_dump_zone count the drained zone, so dump_rotten doesn't unmark
   meanwhile (the Lua calls it when the plugin has it). Verify: new `opens`

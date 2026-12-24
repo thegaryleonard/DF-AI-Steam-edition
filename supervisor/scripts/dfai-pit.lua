@@ -541,10 +541,13 @@ local function drain_check()
         local fl = dump_jobs_in_flight()
         local age = abs_tick() - d.t
         local late = age >= DRAIN_MAX
-        -- at the end, drop with at most ROTTEN_LULL trips carrying (130: the
-        -- rotten wave kept 3-6 carriers out through every 400-550 tick drain)
+        -- at DRAIN_MAX drop on whatever is left: giving up switched the dump
+        -- back on, and the blind drop at the hold cap then came with MORE
+        -- trips out (run 383: a 2400-tick drain given up with >2 carrying,
+        -- then the hatch opened on 33); only someone at the hatch or a busy
+        -- chute keeps it waiting, at most 300 ticks more
         local carrying = (fl > 0 and late) and dump_trips_carrying() or 0
-        local landed = fl == 0 or (age >= DRAIN_SOFT and fl <= ROTTEN_LULL) or (late and carrying <= ROTTEN_LULL)
+        local landed = fl == 0 or (age >= DRAIN_SOFT and fl <= ROTTEN_LULL) or late
         if landed and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
             if load_n > 0 then
@@ -557,10 +560,11 @@ local function drain_check()
             dfhack.timeout(30, 'ticks', function() pcall(function() local st = load() end_drain(st) save(st) end) end)
             return
         end
-        if late then
+        if age >= DRAIN_MAX + 300 then
             end_drain(s)
             s.hatch_held = (s.hatch_held or 0) + 1
             s.drain_aborts = (s.drain_aborts or 0) + 1
+            s.drain_abort_last = {fl = fl, near = units_near(sh.r[1], sh.r[2], sh.zt) and true or false, busy = chute_busy(sh) and true or false}
             save(s)
             return
         end
@@ -834,11 +838,11 @@ function step(s)
         if s.drain then
             -- a drain whose fast check was lost (reload, error): never leave
             -- the dump switched off
-            if now - (s.drain.t or 0) > DRAIN_MAX + 100 or now < (s.drain.t or 0) then end_drain(s)
+            if now - (s.drain.t or 0) > DRAIN_MAX + 400 or now < (s.drain.t or 0) then end_drain(s)
             elseif now - drain_seen > 200 then
                 -- a reload kept the drain in site data but not its check
                 -- chain (nor the plugin's in-memory hold): pick both up
-                plugin_drain(s.drain.zone, DRAIN_MAX + 300 - (now - s.drain.t))
+                plugin_drain(s.drain.zone, DRAIN_MAX + 500 - (now - s.drain.t))
                 drain_seen = now
                 dfhack.timeout(20, 'ticks', drain_check)
             end
@@ -851,7 +855,7 @@ function step(s)
             local zn = dump_zone_at(sh.r[1], sh.r[2], sh.zt)
             if zn and zn.spec_sub_flag.active then
                 zn.spec_sub_flag.active = false
-                plugin_drain(zn.id, DRAIN_MAX + 300)
+                plugin_drain(zn.id, DRAIN_MAX + 500)
                 s.drain = {zone = zn.id, t = now, fl = in_flight}
                 s.drain_tried = true
                 dfhack.timeout(20, 'ticks', drain_check)
@@ -908,6 +912,7 @@ function status()
         (o.dr and (', %d trip(s) let land first'):format(o.dr) or '')) or ''
     if s.drains or s.drain_aborts then tail = tail .. (' [dump drained before %d drop(s), %d drain(s) given up]'):format(s.drains or 0, s.drain_aborts or 0) end
     if s.drain then tail = tail .. ' [the dump is switched off while trips land]' end
+    if s.drain_abort_last then local a = s.drain_abort_last tail = tail .. (' [last given-up drain: %s trips out%s%s]'):format(tostring(a.fl), a.near and ', someone at the hatch' or '', a.busy and ', someone in the chute' or '') end
     if s.drain_err then tail = tail .. ' [drain error: ' .. s.drain_err .. ']' end
     local f = s.falls and s.falls[#s.falls]
     if f then tail = tail .. (' [last one of ours found below: year %d tick %d, phase %s, %s]'):format(f.y, f.t, tostring(f.phase),
