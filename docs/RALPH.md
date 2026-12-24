@@ -41,11 +41,11 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q32** (URGENT, run 385) The lake under the only wells is down to 2/7, so
-  the wells are dry: bedridden dwarves get no water (one died 131-12-04,
-  7 of 8 are half-way). Build (a) the sealed tank beside the lake, (b) a pump
-  stack, or (c) a quick new well over the lake's deep end (fast, but another
-  drop into the beast lake)? Meanwhile nothing is built.
+- **Q32** (URGENT, run 386) The wells work only ~1 moment in 4 (lake under
+  them 2-3/7): 6 bedridden dwarves died of thirst since 131-12 (patients
+  drink only water). Build (a) the sealed tank beside the lake, (b) a pump
+  stack, or (c) a quick well over the lake's 7/7 end (another drop into the
+  beast lake)? Meanwhile nothing is built; the next update keeps irrigation off them.
   Answer:
 
 ### Answered

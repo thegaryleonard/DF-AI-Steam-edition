@@ -1646,7 +1646,7 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
         static bool shallow_logged = false;
         if (shallow != shallow_logged)
         {
-            ai.debug(out, shallow ? "[WATER] irrigation held: the well water is too shallow to share (under 5/7)" : "[WATER] irrigation: the well water is deep enough again");
+            ai.debug(out, shallow ? "[WATER] irrigation held: the well water is too shallow to share (under 5/7)" : "[WATER] irrigation: the well water is deep enough again (" + water_check_src + ")");
             shallow_logged = shallow;
         }
         bool beast = water && !shallow && irrigation_beast_watched(out);
@@ -1769,6 +1769,7 @@ bool Plan::bucket_water_available()
     const int32_t well_need = water_check_deep ? 4 : 5;
     water_check_ok = false;
     water_check_deep = false;
+    water_check_src.clear();
     for (auto bld : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
     {
         auto zone = virtual_cast<df::building_civzonest>(bld);
@@ -1776,6 +1777,17 @@ bool Plan::bucket_water_available()
         // df-ai's well room over a dry cistern is a water source zone too
         if (!zone || zone->type != civzone_type::WaterSource || !zone->spec_sub_flag.bits.active)
             continue;
+        // For irrigation a zone counts as deep only with water at the well
+        // bar (5/7 to start, 4/7 to keep) that LASTS: seen at 5 checks in a
+        // row (~5 game days). Any splash used to count. At Sculpturebells
+        // 132 a 1-tile water source zone under the surface mist pumps held
+        // sprayed water (up to 7/7) in 8 of 38 samples 100 ticks apart, so
+        // irrigation was released 8 times in 6 game months while the only
+        // wells read 2-3/7 (wet ~1 moment in 4) and five bedridden dwarves
+        // died of thirst; "Fill pond: No water source" 131 in 2398 gamelog
+        // lines of one release window.
+        bool zone_deep = false;
+        std::string zone_src;
         for (int16_t x = zone->x1; x <= zone->x2; x++)
             for (int16_t y = zone->y1; y <= zone->y2; y++)
                 for (int16_t dz = 0; dz <= 1; dz++)
@@ -1784,11 +1796,28 @@ bool Plan::bucket_water_available()
                     if (td && td->bits.flow_size > 0 && !td->bits.liquid_type)
                     {
                         water_check_ok = true;
-                        water_check_deep = true;
-                        return true;
+                        if (!zone_deep && int32_t(td->bits.flow_size) >= well_need)
+                        {
+                            zone_deep = true;
+                            zone_src = stl_sprintf("water source zone %d: %d/7 at (%d, %d, %d)", zone->id, int(td->bits.flow_size), x, y, zone->z - dz);
+                        }
                     }
                 }
+        if (!zone_deep)
+        {
+            water_zone_streak.erase(zone->id);
+            continue;
+        }
+        int32_t & streak = water_zone_streak[zone->id];
+        streak++;
+        if (streak >= 5 && !water_check_deep)
+        {
+            water_check_deep = true;
+            water_check_src = zone_src + stl_sprintf(", %d checks in a row", streak);
+        }
     }
+    if (water_check_deep)
+        return true;
     for (auto bld : world->buildings.other[buildings_other_id::WELL])
     {
         if (bld->getBuildStage() < bld->getMaxBuildStage())
@@ -1814,6 +1843,7 @@ bool Plan::bucket_water_available()
                 if (deep)
                 {
                     water_check_deep = true;
+                    water_check_src = stl_sprintf("well %d: %d/7 at (%d, %d, %d)", bld->id, int(td->bits.flow_size), t.x, t.y, t.z);
                     return true;
                 }
                 break; // this well's water is shallow: try the next well

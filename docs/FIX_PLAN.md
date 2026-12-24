@@ -1279,8 +1279,45 @@ probe that shows it, and what "fixed" looks like.
   "released 1 held order(s) that need dye out of a busy barrel: 1 in reach
   again" (104). Gamelog baseline byte 1753096228 (before the swap). Next
   swap after ~15:18. Previous dll r380 kept.
+  Run 386 (132-219698, 2398 gamelog lines after that byte): 104 Dye cloth
+  11 (4.6 per 1000, was ~7; target ~2), the hold flips held/released every
+  1-2 game days ("only 1 in reach" / "8 in reach"); 103 Drop-off 33, 27 of
+  them at bytes 1753120000-1753160000 (before the 8-entry opens log), 6
+  since, last 8 drops fl 0-1. Both stay Waiting. NEXT SWAP: dll-keep/r386
+  md5 53f2b329 (= r384 + item 105).
 
-- **Water emergency (run 385, Q32 urgent, owner pinged):** the lake tile
+- **105. Irrigation released on a splash: bucket_water_available counted
+  ANY water (1/7+) in a WaterSource zone as "deep" (run 386, system
+  conflict: irrigation vs the patients' water; C++ BUILT
+  C:/dfbuild/dll-keep/r386 md5 53f2b329 = r384 + this, NOT swapped, window
+  after ~15:18).** Sculpturebells 132: "irrigation: deep enough again"
+  8 times in 6 game months while the well tile 65,17,122 read 2/7 or 3/7 in
+  every one of 55 samples (10 ticks apart; 3/7 = wet in 27%) and the
+  only wells are those four; in the 06-25..07-04 release window "Fill pond:
+  No water source" 131 in 2398 gamelog lines (all in that window), beside
+  "Give water: No water source" 101 and 5 thirst deaths in hospital beds
+  this year. The only other path to "deep" is a WaterSource zone with any
+  water: 3787 (21-27,69-75,158, old meeting hall over hatches/open space)
+  and 9270 (1 tile 78,42,169, open space over a statue at 168, ringed by
+  the 4 surface mist pumps at 169). Sampler r386s (every 100 ticks): zone
+  9270 held water in 8 of 59 samples, up to 7/7 (the mist's spray, in one
+  burst), 3787 in 0; the well tile 2/7 x44, 3/7 x15. Fix
+  (plan_construct.cpp): a zone counts deep only with a tile at the well bar
+  (5/7 to start, 4/7 to keep) at 5 checks in a row (~5 game days; all 8
+  wet samples fell in the first 38, i.e. bursts); the "deep enough again" line now names its
+  source (zone or well, depth, tile, streak). Verify after the swap: no
+  "deep enough again" while the wells read under 5/7 (or the line names a
+  real lasting source), and 0 Fill pond cancels outside such windows.
+
+- **Water emergency (run 385, Q32 urgent, owner pinged; run 386 CORRECTION:
+  run 385 counted 2 thirst deaths, the year had 5 by its end, and pinged
+  again):** 132 thirst deaths, all in hospital beds (r386d): Etur
+  Manorchanted 01-17 (MeetingHall 4169, 80,59,132), Kogan Paperblow 01-25
+  (4923), Reg Dearthmirror 02-10 (3736), Ral Bronzeamuses 02-20 (4980),
+  Olon Alliedwind 03-03 (4980); plus Unib Lancedices 131-12-04. At
+  132-219698 one patient left (Onget, rq_cleaning, thirst 39832 -> 5345
+  later: he got water while the well tile sloshed to 3/7).
+  Earlier text: the lake tile
   under the 4 low wells (65,17,122) is 2/7 (63,10,122 is 7/7), so the wells
   are dry; Unib Lancedices (Blacksmith) died of thirst in a hospital bed
   (MeetingHall 4980, hospital location 12) 131-12-04 after "missing for a

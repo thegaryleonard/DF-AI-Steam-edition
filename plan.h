@@ -236,6 +236,8 @@ public:
     int32_t water_check_tick = -1;
     bool water_check_ok = false;
     bool water_check_deep = false; // bucket water a well has to spare for irrigation
+    std::string water_check_src; // what made the last check deep (for the irrigation log)
+    std::map<int32_t, int32_t> water_zone_streak; // water source zone id -> checks in a row with deep water
     bool can_place_farm(color_ostream & out, room *r, bool cheat, std::ostream & reason);
     bool try_construct_farmplot(color_ostream & out, room *r, std::ostream & reason);
 
