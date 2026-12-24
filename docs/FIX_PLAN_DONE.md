@@ -2,6 +2,44 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **100. CONFIRMED run 383 (irrigation half).** "Fill pond: No water
+  source" 0 in 10609 gamelog lines after byte 1751303221 (642 per 6000
+  before the r380 swap). "Give water: No water source" 79 in those lines
+  (~45 per 6000, was 68): the lake under the 4 low wells itself runs
+  shallow; that half is Q32 (sump), not an irrigation fix.
+  **100. (Run 382: Fill pond cancels DOWN, 642 per 6000 before the swap ->
+  33 in 1583 lines after it (~125 per 6000); df-ai flips "irrigation held"
+  / "deep enough again" every ~10-20 game days, once per change as
+  designed. But "Give water: No water source" went UP, 68 per 6000 -> 41 in
+  1583 (~155 per 6000), with 16 "Clean self: Well dry": the lake tile under
+  the 4 low wells itself is going shallow, which no irrigation hold fixes.
+  That half belongs to Q32 (the sump). Keep waiting one more run for the
+  irrigation half.)
+  Irrigation drew the fort's only wells dry for the wounded: "Fill
+  pond: No water source" 191 and "Give water: No water source" 41 in the
+  last 6000 gamelog lines, top cancel (run 379, system conflict: farm
+  irrigation vs hospital carers on one marginal well tile).** Sculpturebells
+  129-66434: the 4 stacked low wells (65,17,129-132) draw the cavern lake
+  tile 65,17,122, which reads 3/7 in 50 and 2/7 (DF: dry) in 11 of 61
+  samples 10 ticks apart; 12 irrigation ponds keep_filled (MAX_IRRIGATING at
+  183 citizens), 9 FillPond jobs, and every 10 draws take 1/7 off the tile
+  (wiki Well). Cancels start right after "[WATER] irrigation resumed"
+  (128-11-18) and rise (fill 62 / give 28 in the newest 500 lines). Two
+  resting patients read thirst 32400 / 42250 (both below 25000 again ~19000
+  ticks later). Cause: Plan::bucket_water_available took ANY water under a
+  well (flow_size > 0). Fix (C++ plan_construct.cpp): the same pass also
+  sets `water_check_deep`: a well counts for irrigation only with 5/7 under
+  it to start and 4/7 to keep going (or 7/7 further down its column); the
+  plain verdict stays as it was (it gates setup_natural_water_source, which
+  must not zone a cavern lake for a fort with shallow wells); ponds get
+  "irrigation held: the well water is too shallow to share (under 5/7)",
+  logged once per change. Lua replica probes/r379/r379r.lua: all 4 wells
+  first water 3/7, nothing deeper -> held. BUILT C:/dfbuild/dll-keep/r379
+  md5 40b1c2d5 (= r378 + this; run 380: swap r380, which carries it, 97
+  and 99). Verify after the swap: the held line once, keep_filled ponds 0,
+  FillPond jobs 0, "Fill pond / Give water: No water source" near 0 per
+  5000 gamelog lines; patients' thirst under 25000.
+
 - **97. CONFIRMED run 382 (first raid after the r380 swap, 130-05-25..26,
   8 goblin marauders vs 96 soldiers).** df-ai.log: battle stations and
   "the squads gather at the entrance first" at 05-25:0685, "the squads had

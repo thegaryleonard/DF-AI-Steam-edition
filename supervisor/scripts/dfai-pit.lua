@@ -172,19 +172,26 @@ end
 -- of them (130: a rotten wave forced open at the cap with 25 in flight = 27
 -- cancels, each carrier dropping its rotten load where it stood). df-ai's
 -- daily dump_rotten unmarks rotten items while no dump zone is active
--- (population.cpp fort_has_dump_zone), and it runs in the first ~250 ticks
--- of a game day (Population::update every 25 ticks, case 6 of 10), so a
--- drain only starts in DRAIN_WINDOW of the day and never runs past it.
--- A long trip (fetch 40 tiles off, then carry) outlasts a short drain
--- (130: 3 drains of 400 ticks given up in a row with 3-6 trips still out),
--- so at its end the drop goes ahead when at most ROTTEN_LULL trips are
--- CARRYING an item: those not yet at their item are cut short with nothing
--- in hand. The window is a
--- full 300-tick pass wide (passes are 300 ticks, a day 1200, so a narrower
--- window can miss every day) and a drain ends by tick 1150 of the day.
-local DRAIN_MAX = 550         -- ticks one drain may take
-local DRAIN_WAIT = 4          -- passes past the cap a drop may wait for the day's drain window
-local DRAIN_FROM, DRAIN_TO = 300, 600   -- tick of the day a drain may start in
+-- (population.cpp fort_has_dump_zone), so the pit tells the plugin it is
+-- draining (`set_dump_drain`, plugins from run 383 on: the drained zone still
+-- counts). A big wave drains slowly (Sculpturebells 131, zone off with 45
+-- trips out: 26 left after 1285 ticks, 8 after 1416, 2 after 2405, and one
+-- carrier never landed), so drains of 550 ticks squeezed into one game-day
+-- window (to dodge that unmark) were given up 14 times in 16 and the hatch
+-- then opened on 60-88 trips. Now a drain starts at any time and may run
+-- DRAIN_MAX ticks; after DRAIN_SOFT it drops once at most ROTTEN_LULL trips
+-- are left (stuck carriers), at DRAIN_MAX once at most ROTTEN_LULL are
+-- CARRYING an item (those not yet at their item are cut with nothing in
+-- hand). Under an older plugin a drain across a day start costs one unmark
+-- pass (the test above: 1 rotten item a day), re-marked once the zone is on.
+local DRAIN_MAX = 2400        -- ticks one drain may take
+local DRAIN_SOFT = 1200       -- after this, a drain drops with <= ROTTEN_LULL trips left
+local DRAIN_WAIT = 4          -- passes past the cap a drop may still start a drain in
+local function plugin_drain(zone, ticks)
+    local ok, ai = pcall(require, 'plugins.df-ai')
+    if ok and ai and ai.set_dump_drain then pcall(ai.set_dump_drain, zone, ticks) return true end
+    return false
+end
 local function dump_trips_carrying()
     local n = 0
     for _, j in utils.listpairs(df.global.world.jobs.list) do
@@ -207,6 +214,7 @@ local function end_drain(s)
     if not d then return end
     local zn = df.building.find(d.zone)
     if zn then zn.spec_sub_flag.active = true end
+    plugin_drain(d.zone, 0)
     s.drain = nil
 end
 
@@ -521,20 +529,23 @@ local function drop(s, sh, load_n, rotten, in_flight, drained)
 end
 
 -- every 20 ticks while the dump is switched off: drop once nothing is in
--- flight, give up (dump back on, try again next pass) at DRAIN_MAX or near
--- the day's end
+-- flight, give up (dump back on, try again next pass) at DRAIN_MAX
+local drain_seen = 0   -- abs tick of the last drain_check (module state: gone after a reload)
 local function drain_check()
     local ok, err = pcall(function()
+        drain_seen = abs_tick()
         local s = load()
         local d = s.drain
         if not d then return end
         local sh = s.shaft
         local fl = dump_jobs_in_flight()
-        local late = abs_tick() - d.t >= DRAIN_MAX or df.global.cur_year_tick % 1200 >= 1150
+        local age = abs_tick() - d.t
+        local late = age >= DRAIN_MAX
         -- at the end, drop with at most ROTTEN_LULL trips carrying (130: the
         -- rotten wave kept 3-6 carriers out through every 400-550 tick drain)
         local carrying = (fl > 0 and late) and dump_trips_carrying() or 0
-        if (fl == 0 or (late and carrying <= ROTTEN_LULL)) and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
+        local landed = fl == 0 or (age >= DRAIN_SOFT and fl <= ROTTEN_LULL) or (late and carrying <= ROTTEN_LULL)
+        if landed and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
             if load_n > 0 then
                 drop(s, sh, load_n, items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end), fl, d.fl)
@@ -823,17 +834,24 @@ function step(s)
         if s.drain then
             -- a drain whose fast check was lost (reload, error): never leave
             -- the dump switched off
-            if now - (s.drain.t or 0) > DRAIN_MAX + 100 or now < (s.drain.t or 0) then end_drain(s) end
+            if now - (s.drain.t or 0) > DRAIN_MAX + 100 or now < (s.drain.t or 0) then end_drain(s)
+            elseif now - drain_seen > 200 then
+                -- a reload kept the drain in site data but not its check
+                -- chain (nor the plugin's in-memory hold): pick both up
+                plugin_drain(s.drain.zone, DRAIN_MAX + 300 - (now - s.drain.t))
+                drain_seen = now
+                dfhack.timeout(20, 'ticks', drain_check)
+            end
         elseif load_n > 0 and in_flight > 0 and held < cap then
             s.hatch_held = held + 1
         elseif s.hatch and load_n > 0 and in_flight > 0 and not s.drain_tried and held < cap + DRAIN_WAIT then
             -- past the cap: switch the dump off and drop once the trips on
-            -- their way have landed (outside the day's drain window: next
-            -- pass); one try per load, a given-up drain costs dumping time
-            local d = df.global.cur_year_tick % 1200
+            -- their way have landed; one try per load, a given-up drain
+            -- costs dumping time
             local zn = dump_zone_at(sh.r[1], sh.r[2], sh.zt)
-            if zn and zn.spec_sub_flag.active and d >= DRAIN_FROM and d < DRAIN_TO then
+            if zn and zn.spec_sub_flag.active then
                 zn.spec_sub_flag.active = false
+                plugin_drain(zn.id, DRAIN_MAX + 300)
                 s.drain = {zone = zn.id, t = now, fl = in_flight}
                 s.drain_tried = true
                 dfhack.timeout(20, 'ticks', drain_check)

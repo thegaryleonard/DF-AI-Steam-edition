@@ -1295,7 +1295,23 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
-- **103. The refuse chute's hatch opened on dump trips in flight: "Dump
+- **103. (Run 383: FAILED as built, reworked. Drop-off cancels ROSE to 291
+  in 10609 gamelog lines after byte 1751303221 (27 per 1000; 96 in the
+  newest 1500), each burst at a drop: fl 60 -> 61 cancels, fl 71 -> 83,
+  fl 88 -> 88. 14 of 16 drains were given up: a 550-tick drain squeezed into
+  one game-day window can't land a big wave. Live drain test (r383t, zone off
+  with 45 trips out): 26 left after 1285 ticks, 8 after 1416, 2 after 2405,
+  1 stuck carrier never landed; crossing 3 day starts unmarked only 1 rotten
+  item each. Lua dfai-pit md5 838ba575 (deployed, laptop match): no day
+  window, DRAIN_MAX 2400, drop at 0 trips, or after 1200 ticks at <= 2 trips,
+  or at the end with <= 2 carrying; a drain kept in site data over a reload
+  restarts its check chain. C++ (dll-keep/r383 md5 5902784c, = r380 + this,
+  next swap after ~09:15): Lua `set_dump_drain(zone, ticks)` makes
+  fort_has_dump_zone count the drained zone, so dump_rotten doesn't unmark
+  meanwhile (the Lua calls it when the plugin has it). Verify: new `opens`
+  entries with dr set and fl <= 2, Drop-off cancels per 1000 gamelog lines
+  after byte 1752064160 well under 27.)
+  The refuse chute's hatch opened on dump trips in flight: "Dump
   item: Drop-off inaccessible" 65 of 1583 gamelog lines, the top cancel
   (run 382, system not doing its job: dfai-pit's drop timing vs a big rotten
   wave).** Sculpturebells 130: after the raid and a farm rot wave (hundreds of
@@ -1323,39 +1339,6 @@ probe that shows it, and what "fixed" looks like.
   "dump drained before N drop(s)" rising, new `opens` entries with dr set
   and fl <= 2, Drop-off cancels per 1000 gamelog lines after byte
   1751303221 under the 41 per 1000 seen in the wave.
-
-- **100. (Run 382: Fill pond cancels DOWN, 642 per 6000 before the swap ->
-  33 in 1583 lines after it (~125 per 6000); df-ai flips "irrigation held"
-  / "deep enough again" every ~10-20 game days, once per change as
-  designed. But "Give water: No water source" went UP, 68 per 6000 -> 41 in
-  1583 (~155 per 6000), with 16 "Clean self: Well dry": the lake tile under
-  the 4 low wells itself is going shallow, which no irrigation hold fixes.
-  That half belongs to Q32 (the sump). Keep waiting one more run for the
-  irrigation half.)
-  Irrigation drew the fort's only wells dry for the wounded: "Fill
-  pond: No water source" 191 and "Give water: No water source" 41 in the
-  last 6000 gamelog lines, top cancel (run 379, system conflict: farm
-  irrigation vs hospital carers on one marginal well tile).** Sculpturebells
-  129-66434: the 4 stacked low wells (65,17,129-132) draw the cavern lake
-  tile 65,17,122, which reads 3/7 in 50 and 2/7 (DF: dry) in 11 of 61
-  samples 10 ticks apart; 12 irrigation ponds keep_filled (MAX_IRRIGATING at
-  183 citizens), 9 FillPond jobs, and every 10 draws take 1/7 off the tile
-  (wiki Well). Cancels start right after "[WATER] irrigation resumed"
-  (128-11-18) and rise (fill 62 / give 28 in the newest 500 lines). Two
-  resting patients read thirst 32400 / 42250 (both below 25000 again ~19000
-  ticks later). Cause: Plan::bucket_water_available took ANY water under a
-  well (flow_size > 0). Fix (C++ plan_construct.cpp): the same pass also
-  sets `water_check_deep`: a well counts for irrigation only with 5/7 under
-  it to start and 4/7 to keep going (or 7/7 further down its column); the
-  plain verdict stays as it was (it gates setup_natural_water_source, which
-  must not zone a cavern lake for a fort with shallow wells); ponds get
-  "irrigation held: the well water is too shallow to share (under 5/7)",
-  logged once per change. Lua replica probes/r379/r379r.lua: all 4 wells
-  first water 3/7, nothing deeper -> held. BUILT C:/dfbuild/dll-keep/r379
-  md5 40b1c2d5 (= r378 + this; run 380: swap r380, which carries it, 97
-  and 99). Verify after the swap: the held line once, keep_filled ponds 0,
-  FillPond jobs 0, "Fill pond / Give water: No water source" near 0 per
-  5000 gamelog lines; patients' thirst under 25000.
 
 - **89. (Run 368: 2 MORE dead the same way in 123, not by irrigation:
   Cog (Planter, CleanSelf) and Ustuth (Furnace Operator, StoreItemInBin)

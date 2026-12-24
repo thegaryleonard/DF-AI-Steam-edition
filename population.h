@@ -221,5 +221,9 @@ std::set<int32_t> outside_gear_held();
 // sends an item to one (never to a stockpile), so without it marks strand
 // items; dump_rotten and Stocks::update_corpses both mark only then
 bool fort_has_dump_zone();
+// a helper (dfai-pit) switches its chute's Dump zone off for a while so the
+// dump trips in flight land before the hatch opens; that zone still counts
+// as active for fort_has_dump_zone until `ticks` from now (-1 zone clears)
+void hold_dump_drain(int32_t zone_id, int32_t ticks);
 
 // vim: et:sw=4:ts=4

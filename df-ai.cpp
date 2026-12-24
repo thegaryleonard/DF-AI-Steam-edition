@@ -191,9 +191,22 @@ static int set_hold_forbidden(std::string owner, std::string list)
     return int(tiles.size());
 }
 
+// a helper (dfai-pit) drains its chute's Dump zone (switched off so trips in
+// flight land before the hatch opens): df-ai keeps counting that zone as an
+// active dump for `ticks` ticks (0 ends it), so dump_rotten doesn't unmark
+// the fort's rotten items meanwhile. Returns the ticks set.
+static int set_dump_drain(int zone_id, int ticks)
+{
+    if (!dwarfAI)
+        return -1;
+    hold_dump_drain(int32_t(zone_id), int32_t(ticks));
+    return ticks;
+}
+
 DFHACK_PLUGIN_LUA_FUNCTIONS {
     DFHACK_LUA_FUNCTION(set_keep_open),
     DFHACK_LUA_FUNCTION(set_hold_forbidden),
+    DFHACK_LUA_FUNCTION(set_dump_drain),
     DFHACK_LUA_FUNCTION(planned_room_at),
     DFHACK_LUA_FUNCTION(planned_wells),
     DFHACK_LUA_FUNCTION(set_defense_box),

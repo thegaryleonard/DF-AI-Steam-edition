@@ -126,12 +126,27 @@ command_result Population::onupdate_unregister(color_ostream &)
 // are marked for dumping. Our own people's (and pets') remains stay where they
 // are so they can still be buried; carried, in-use, built-in, forbidden and
 // traders' items are left alone.
+static int32_t dump_drain_zone = -1;
+static int64_t dump_drain_until = -1;
+static int64_t abs_game_tick()
+{
+    return int64_t(*cur_year) * 403200 + *cur_year_tick;
+}
+void hold_dump_drain(int32_t zone_id, int32_t ticks)
+{
+    dump_drain_zone = ticks > 0 ? zone_id : -1;
+    dump_drain_until = ticks > 0 ? abs_game_tick() + ticks : -1;
+}
 bool fort_has_dump_zone()
 {
+    // a drained zone counts (Sculpturebells 131: drains cut to one game-day
+    // window to dodge the unmark below were given up 14 times in 16 with
+    // 60-88 trips still out, then the hatch opened on all of them)
+    bool draining = dump_drain_zone >= 0 && abs_game_tick() < dump_drain_until;
     for (auto b : world->buildings.other[buildings_other_id::ZONE_DUMP])
     {
         auto z = virtual_cast<df::building_civzonest>(b);
-        if (z && z->spec_sub_flag.bits.active)
+        if (z && (z->spec_sub_flag.bits.active || (draining && z->id == dump_drain_zone)))
             return true;
     }
     return false;
