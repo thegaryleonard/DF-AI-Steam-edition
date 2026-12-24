@@ -27,8 +27,23 @@ local KEY = 'dfai-wellshaft'
 local SURF = reqscript('dfai-surface')
 
 local PLAN = reqscript('dfai-plan')
-local function load() return dfhack.persistent.getSiteData(KEY, {}) end
-local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
+local function load()
+    local ok, s = pcall(dfhack.persistent.getSiteData, KEY, {})
+    if ok then return s end
+    return {_bad = true, last = 'site data unreadable (' .. tostring(s):sub(1, 80) .. '): run dfai-fix-sitedata ' .. KEY}
+end
+-- site data must be UTF-8: a DF (CP437) name stored raw makes every later
+-- load throw (v53-porting-pitfalls.md); convert any such string on save
+local function utf8_clean(v)
+    if type(v) == 'string' then return utf8.len(v) and v or dfhack.df2utf(v) end
+    if type(v) ~= 'table' then return v end
+    for k, x in pairs(v) do v[k] = utf8_clean(x) end
+    return v
+end
+local function save(s)
+    if s._bad then return end   -- never overwrite unreadable data with the stand-in
+    dfhack.persistent.saveSiteData(KEY, utf8_clean(s))
+end
 local function attrs(x, y, z) local tt = dfhack.maps.getTileType(x, y, z) return tt and df.tiletype.attrs[tt] end
 local Sh, Mat = df.tiletype_shape, df.tiletype_material
 scanning = scanning or false   -- a search is running (module global: survives reloads of the loop)
@@ -987,6 +1002,10 @@ local function tick()
     local s = load()
     local ok, err = pcall(function()
         check_retire(s)
+        if s.sump and s.sump.phase ~= 'dug' then
+            local oks, e = pcall(sump_step, s)
+            if not oks then s.sump.last = 'error: ' .. tostring(e) end
+        end
         if not s.current and s.want_at then
             -- a well asked for somewhere else (dfai-deepfort): plan it there
             local a = s.want_at
@@ -1067,6 +1086,7 @@ end
 function status()
     local s = load()
     return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
+        .. (s.sump and ('; sump (' .. tostring(s.sump.phase) .. '): ' .. (s.sump.last or 'planned')) or '')
 end
 
 -- Sealed sump beside a cavern lake (docs/water-sump.md, design A; owner
@@ -1267,6 +1287,170 @@ function find_sump(lx, ly, lz)
     best.beast_d, best.beast = nearest_beast(best.inlet.x, best.inlet.y, best.inlet.z)
     return best
 end
+-- Sump builder, stage 1 (FIX_PLAN 83 A2): dig everything that stays in
+-- sealed rock - the tunnel and the well's floor on the well level, the
+-- escape stair down into the cistern, the 3x3 two-level cistern, then the
+-- well column bottom-up. NEVER the inlet: the lake wall stays whole until
+-- stage A3 carves the fortification. Phases: tunnel, stair, cistern,
+-- shaft, dug. `dfai-wellshaft sump build` plans it (find_sump) and the loop
+-- digs it; `sump stop` drops it (marks already made stay).
+local function sump_tiles_top(b)
+    local t = {}
+    if b.shaft.tunnel then
+        for _, v in ipairs(tunnel_tiles(b.shaft)) do t[#t + 1] = {v[1], v[2]} end
+    end
+    return t
+end
+local function dig_jobs_at()
+    local jobs = {}
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and df.job_type.attrs[j.job_type].type == df.job_type_class.Digging then
+            jobs[j.pos.x .. ',' .. j.pos.y .. ',' .. j.pos.z] = j
+        end
+        l = l.next
+    end
+    return jobs
+end
+local function mark(jobs, x, y, z, how)
+    local j = jobs[x .. ',' .. y .. ',' .. z]
+    if j then j.flags.do_now = true return end
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if f and f.dig ~= how then
+        f.dig = how
+        f.hidden = false   -- a hidden mark reached only by a stair never gets a job
+        dfhack.maps.getTileBlock(x, y, z).flags.designated = true
+    end
+end
+-- the tiles the sump's dig opens, for df-ai's keep-open list
+local function sump_keep_open(b)
+    local okp, ai = pcall(require, 'plugins.df-ai')
+    if not okp or not ai.set_keep_open then return end
+    if not b then pcall(ai.set_keep_open, KEY .. '-sump', '') return end
+    local sh, t = b.shaft, {}
+    for z = b.z - 1, sh.top do
+        t[#t + 1] = ('%d,%d,%d'):format(sh.sx, sh.sy, z)
+        if z > b.z then t[#t + 1] = ('%d,%d,%d'):format(sh.x, sh.y, z) end
+    end
+    for z = b.z - 1, b.z do
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do t[#t + 1] = ('%d,%d,%d'):format(x, y, z) end end
+    end
+    for _, c in ipairs(sump_tiles_top(b)) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], sh.top) end
+    pcall(ai.set_keep_open, KEY .. '-sump', table.concat(t, ';'))
+end
+function sump_step(s)
+    local b = s.sump
+    if not b or b.phase == 'dug' then return end
+    local sh, DD = b.shaft, df.tile_dig_designation
+    local jobs = dig_jobs_at()
+    sump_keep_open(b)
+    if not b.labor then dfhack.run_command_silent('dfai-toollabor', 'want', 'MINE', '8') b.labor = true end
+    if b.phase == 'tunnel' then
+        local left, n = 0, 0
+        for _, c in ipairs(sump_tiles_top(b)) do
+            n = n + 1
+            local a = attrs(c[1], c[2], sh.top)
+            if a and a.shape == Sh.WALL then
+                left = left + 1
+                mark(jobs, c[1], c[2], sh.top, DD.Default)
+            end
+        end
+        if left > 0 then
+            b.last = ('digging the tunnel to the sump well at %d,%d level %d: %d of %d tiles to go'):format(sh.x, sh.y, sh.top, left, n)
+            return
+        end
+        b.phase = 'stair'
+    end
+    if b.phase == 'stair' then
+        local left = 0
+        for z = sh.top, b.z - 1, -1 do
+            local want = (z == sh.top and Sh.STAIR_DOWN) or (z == b.z - 1 and Sh.STAIR_UP) or Sh.STAIR_UPDOWN
+            local a = attrs(sh.sx, sh.sy, z)
+            if a and a.shape ~= want then
+                left = left + 1
+                if a.shape == Sh.WALL or (z == sh.top and a.shape == Sh.FLOOR) then
+                    mark(jobs, sh.sx, sh.sy, z, (z == sh.top and DD.DownStair) or (z == b.z - 1 and DD.UpStair) or DD.UpDownStair)
+                else
+                    b.last = ('the sump stair at %d,%d level %d is %s, not rock: stopped (needs a look)'):format(sh.sx, sh.sy, z, tostring(df.tiletype_shape[a.shape]))
+                    return
+                end
+            end
+        end
+        if left > 0 then
+            b.last = ('digging the stair down to the sump at %d,%d: %d of %d levels to go'):format(sh.sx, sh.sy, left, sh.top - b.z + 2)
+            return
+        end
+        b.phase = 'cistern'
+    end
+    if b.phase == 'cistern' then
+        -- both levels dug out first, then the upper level's floor channelled
+        -- away (into the dug level below: no ramps, nobody falls more than 1)
+        local walls = 0
+        for z = b.z - 1, b.z do
+            for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+                if not (x == sh.sx and y == sh.sy) then
+                    local a = attrs(x, y, z)
+                    if a and a.shape == Sh.WALL then walls = walls + 1 mark(jobs, x, y, z, DD.Default) end
+                end
+            end end
+        end
+        if walls > 0 then
+            b.last = ('digging out the sump cistern %d-%d,%d-%d levels %d-%d: %d of 16 tiles to go'):format(b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, walls)
+            return
+        end
+        local floors = 0
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+            if not (x == sh.sx and y == sh.sy) and not open_air(x, y, b.z) then
+                floors = floors + 1
+                mark(jobs, x, y, b.z, DD.Channel)
+            end
+        end end
+        if floors > 0 then
+            b.last = ('opening the sump cistern into two levels: %d of 8 floors to channel'):format(floors)
+            return
+        end
+        b.phase = 'shaft'
+    end
+    if b.phase == 'shaft' then
+        -- bottom-up, one level at a time (see designate(): a level cut from
+        -- above under a miner dropped him 32 levels). It stops UNDER the well
+        -- level: the well tile's own floor stays until the well is ordered
+        -- over it (A4), so no open hole sits in a fort floor meanwhile
+        for z = b.z + 1, sh.top - 1 do
+            if not open_air(sh.x, sh.y, z) then
+                mark(jobs, sh.x, sh.y, z, DD.Channel)
+                b.last = ('channelling the sump well column at %d,%d: level %d (%d of %d to go)'):format(sh.x, sh.y, z, sh.top - z, sh.top - b.z - 1)
+                return
+            end
+        end
+        b.phase = 'dug'
+        b.last = ('sump dug (cistern %d-%d,%d-%d levels %d-%d, well column %d,%d up to level %d); the lake wall stays whole until the inlet is carved (A3)'):format(
+            b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, sh.x, sh.y, sh.top)
+        pcall(function() reqscript('dfai-projects').update('sump', {critical = false}) end)
+    end
+end
+function sump_start(lx, ly, lz)
+    local b, why = find_sump(lx, ly, lz)
+    if not b then return nil, why end
+    if not b.shaft then return nil, 'no sealed column or tunnel from the cistern to a fort floor' end
+    -- re-check the well-level cut right before marking it (find_sump did,
+    -- but the map may have changed since a cached dry run)
+    local cut = sump_tiles_top(b)
+    cut[#cut + 1] = {b.shaft.sx, b.shaft.sy}
+    if #cut > 1 and not dig_safe(cut, b.shaft.top) then return nil, 'the well-level cut is no longer dig-safe' end
+    b.phase = b.shaft.tunnel and 'tunnel' or 'stair'
+    b.started = df.global.cur_year * 403200 + df.global.cur_year_tick
+    -- never store DF-encoded (CP437) text in site data: the JSON decoder
+    -- rejects it and every later load() of this script's data fails
+    b.beast = nil
+    b.secs = nil
+    local s = load()
+    s.sump = b
+    save(s)
+    pcall(function() reqscript('dfai-projects').add('sump', 'A Sealed Water Tank by the Lake', b.x0, b.y0, b.z - 1, b.x0 + 2, b.y0 + 2, b.shaft.top, true) end)
+    return b
+end
 function sump_text(b)
     local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet (carved fortification) at %d,%d,%d (lake water %d/7 beside it at %d,%d, %d lake tiles near)'):format(
         b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.depth, b.inlet.lx, b.inlet.ly, b.inlet.n)}
@@ -1308,7 +1492,28 @@ elseif cmd == 'check' then
         tostring(PLAN.planned_room_at(x, y, x, y, top) or 'nothing planned')))
 elseif cmd == 'sump' then
     -- dfai-wellshaft sump [X Y Z]: dry run of the sealed-sump finder
+    -- dfai-wellshaft sump build [X Y Z]: plan it and let the loop dig stage 1
+    -- dfai-wellshaft sump stop: drop the sump plan (marks already made stay)
     local a = {...}
+    if a[2] == 'build' then
+        local s0 = load()
+        if s0.sump then print('sump: already planned (' .. tostring(s0.sump.phase) .. '); `sump stop` first') return end
+        dfhack.timeout(1, 'ticks', function()
+            local okb, b, why = pcall(sump_start, tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
+            _G.dfai_sump_start = okb and (b and ('planned: ' .. sump_text(b)) or ('not planned: ' .. tostring(why))) or ('error: ' .. tostring(b))
+            print('dfai-wellshaft: sump ' .. _G.dfai_sump_start)
+        end)
+        repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
+        print('sump: planning on the next tick (read the result with `dfai-wellshaft status`)')
+        return
+    elseif a[2] == 'stop' then
+        local s0 = load()
+        s0.sump = nil
+        save(s0)
+        sump_keep_open(nil)
+        print('sump: plan dropped')
+        return
+    end
     local b, why = find_sump(tonumber(a[2]), tonumber(a[3]), tonumber(a[4]))
     print(b and sump_text(b) or ('sump: ' .. tostring(why)))
 elseif cmd == 'find' then

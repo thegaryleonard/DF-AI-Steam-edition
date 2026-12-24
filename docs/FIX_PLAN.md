@@ -177,6 +177,20 @@ probe that shows it, and what "fixed" looks like.
   since: Eral Paddleaxes 133-06-19. Next (A2 builder): a `sump build` stage
   that designates tunnel + well/stair column + cistern (dig priority 1,
   dig_safe re-checked at designation), never the inlet; then A3.
+  Run 390 (A2 builder): `dfai-wellshaft sump build [X Y Z]` / `sump stop`;
+  tick() steps s.sump: tunnel (well-level cut) -> stair (57,5 from 133 down
+  to 121) -> cistern (both levels dug, then the upper 8 floors channelled)
+  -> shaft (well column bottom-up, stops UNDER the well level so no hole
+  sits in a fort floor until A4 orders the well) -> dug; never the inlet;
+  df-ai keep-open list `dfai-wellshaft-sump`. DEPLOYED md5 1c667dfa (laptop
+  match) and STARTED at 134-~90000: first dig worked within ~1 game day, 3 of
+  21 tunnel tiles dug by 134-102840. The first start stored the beast's CP437
+  name in site data and broke every load() for ~2 min (repaired with
+  getSiteDataString/gsub; save() now converts non-UTF-8 strings and load()
+  pcalls). Next: watch phases to 'dug' (~70 dig jobs), then A3 (smooth +
+  carve the fortification inlet while no beast within 30) and A4 (well over
+  57,4,133, old low wells down). Auto-start for other forts not built yet
+  (today only by command).
   Thirst deaths continue: Mosus Glovedsaved 133-05-25 (bed in MeetingHall
   4923), Stodir Wheelesteemed 133-06-05; Give water: No water source 161 /
   7217 gamelog lines. Owner: "need a
@@ -1319,6 +1333,17 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **Swap run 390 (15:19-15:22): dll-keep/r387 md5 ed9229da installed**
+  (items 105 irrigation well-bar streak, 104 C++ bag-on-a-workshop rule),
+  staged C:/dfbuild/stage-r387 with the installed helper dlls; loaded the
+  swap's autosave 2, last Planning complete line unchanged (3968323), no new
+  crashlog, clock 134-86650 -> 88850. Gamelog baseline byte 1754986225
+  (before the swap). Acting: "held/released 14 order(s) that need dye out of
+  a busy barrel" flips every 1-3 game days (31 in reach vs none; watch for
+  churn); Dye cloth 4 in the first 1298 lines. 105: no "deep enough again"
+  line yet. Give water: No water source 455 in those 1298 lines (Q32/83).
+  Next swap after ~21:20.
 
 - **Swap run 385 (09:15-09:18): dll-keep/r384 md5 4dca7a72 installed**
   (items 103 C++ half, 104), staged C:/dfbuild/stage-r384 with the installed

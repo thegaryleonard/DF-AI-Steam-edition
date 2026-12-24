@@ -404,3 +404,13 @@ facts.
 - DFHack #6083/#6084 (autolabor crash) still open; autolabor is off here.
 - Reddit archive: no posts for "bolts marksdwarves" (r/dwarffortress timed
   out, r/dfhack 0): not in the archive.
+
+## 2026-12-24 run 390: daily sweep
+
+- No new DF or DFHack release since 53.18-r1 (2026-12-17); we run it.
+  Source: research.py releases. Verified on our game: n/a.
+- DFHack issues "carve fortification": only old ones (#2020 dig-now could
+  not carve fortifications, closed 2022): carve with a normal job, not
+  dig-now, at the sump inlet (FIX_PLAN 83 A3). Verified on our game: no.
+- Reddit archive: r/dwarffortress timed out, r/dfhack 0 posts for "cistern
+  well cavern lake": not in the archive.
