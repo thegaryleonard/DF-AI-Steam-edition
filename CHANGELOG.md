@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse chute: before dropping a load while dwarves are still carrying refuse to the chute, the pit switches the garbage dump off for a few hundred ticks so those trips land first, instead of cutting them all short ("Dump item: Drop-off inaccessible") and leaving rotten loads in the corridors; one try per load, then the old wait.
+
 - Instruments: pieces that need tanned hide (drum heads and the like) are skipped while the fort has no free leather, and an order already placed for one waits for leather instead of posting jobs that cancel; held piece orders now really pause (they stayed active before).
 
 - Stocks: cheese is ordered one job per container of milk (a cheese job takes the whole barrel or bucket), and only for milk a job can actually take: not frozen, not rotten, in a container that isn't sitting in a workshop or at the depot. A loose stack of milk no longer brings in a dozen cheese jobs that can only cancel, and open cheese orders pause while no usable milk is in reach.

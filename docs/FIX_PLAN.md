@@ -1284,22 +1284,6 @@ probe that shows it, and what "fixed" looks like.
   before counts: Fill pond 642, sanreb head 193, Mill hide root 185, cheese
   166, Give water 68). 97 waits for a raid. Previous dll r375 kept.
 
-- **102. Instrument piece orders that need leather posted jobs in a fort with
-  no tanned hide: "Make sanreb head: Needs tanned hide" 193 of 6000 gamelog
-  lines, the second top cancel (run 381, system not doing its job:
-  dfai-instruments held only sand/clay pieces).** Sculpturebells 130-64300:
-  one-time #6058 MAKE_ENT28 INP1_HEAD (reagent SKIN_TANNED q1), 0 tanned
-  hides on the map, 0 TAN_A_HIDE orders; it also held the collection (the
-  assembly #6059 waits on it). Fix (Lua dfai-instruments.lua): rare_reagent
-  'leather' for SKIN_TANNED reagents (leather_ok = any free, unforbidden,
-  non-trader hide), so such kinds are skipped while none exists and a placed
-  order gets AtLeast 1 SKIN_TANNED; held orders now also get
-  status.validated/active reset (the sand/clay hold never did, so a held
-  order stayed active). Deployed md5 see runs.md; live: "1 instrument piece
-  order(s) now wait for sand, clay or leather", #6058 active false. Verify:
-  sanreb/"Needs tanned hide" cancels near 0 per 5000 gamelog lines after
-  byte 1751200035; the order resumes when hides exist.
-
 - **Swap run 376 (20:56-21:01, owner Q35 struck the invaders/beasts swap
   rule):** dll-keep/r375 md5 cf9ed841 installed (items 89, 92, 95, 96;
   pdb copied by hand after a "busy" failure, swap-plugin.sh now retries).
@@ -1311,30 +1295,44 @@ probe that shows it, and what "fixed" looks like.
   use; recheck). 96: no dismiss line yet (14 game days). Previous dll kept
   as dll-keep/r335 (fetched back from the laptop).
 
-- **101. Cheese orders counted milk units, not containers: "Make cheese:
-  Needs unrotten milk item" 236 of 6000 gamelog lines, the second top cancel
-  (run 380, system not doing its job: Stocks' milk count).** Sculpturebells
-  129-245k: one-time #6036 (26 ordered 129-03-27..04-02 in lots of 5/11/10,
-  20 left) active, 4 MakeCheese jobs posted, 0 worked; the 10-job #5936 before
-  it ran to -1 left ("removed runaway order"). Milk on the map: 10 barrels
-  of 10 units at the depot (caravan's, trader flag, already excluded) and ONE
-  non-trader milk item, a loose 10-unit goat's milk with no container lying
-  in a farmer's workshop for 83000 ticks. find_item_helper(milk) counted its
-  stack size (10) and no container test, so df-ai kept ordering 5-11 cheese
-  jobs for an item no job can take; 107 of the cancels by cheesemakers, the
-  rest by planters, bookbinders and others. Fix (C++): Stocks::is_usable_milk
-  (CHEESE_MAT, not rotten or frozen, in a container no building holds) for
-  the count, one per item (a cheese job takes the whole container), and a
-  "milk in a container" input hold for one-time MakeCheese orders. Lua
-  replica probes/r380/r380r.lua: 0 usable (527 misc-liquid units) -> HOLD;
-  interim hand hold on #6036 (AtLeast LIQUID_MISC 627, inactive) at
-  129-260639, gamelog baseline byte 1751101029. BUILT
-  C:/dfbuild/dll-keep/r380 md5 bdb1d707 (= r379 + this; r380 is now the next
-  swap, carries 97, 99, 100). Verify: cheese cancels near 0 per 5000 lines
-  after the baseline; after the swap no Make cheese order larger than the
-  milk containers in reach, "held ... milk in a container" at a run-out.
+- **103. The refuse chute's hatch opened on dump trips in flight: "Dump
+  item: Drop-off inaccessible" 65 of 1583 gamelog lines, the top cancel
+  (run 382, system not doing its job: dfai-pit's drop timing vs a big rotten
+  wave).** Sculpturebells 130: after the raid and a farm rot wave (hundreds of
+  withered pig tails / cabbages), dfai-pit's `opens` log shows drops forced
+  at the rotten cap with 25, 5, 9 and 24 trips in flight; the bursts in the
+  gamelog match each drop's byte offset (27 cancels at fl 25, 6 at fl 5).
+  Each cut trip drops its rotten load where the carrier stands. Live test
+  (r382x.lua): with the chute's Dump zone switched off, 6 trips in flight
+  finished in 250 ticks with 0 cancels and DF posted no new dump jobs. Fix
+  (Lua dfai-pit.lua, deployed md5 1a3d2180, laptop match): past the cap the
+  pit tries ONE drain per load: Dump zone off, check every 20 ticks, drop at
+  0 in flight (or at the end with <= 2 carrying), zone back on 30 ticks after
+  the drop; the drain only starts at tick 300-600 of a game day and ends by
+  1150, because df-ai's daily dump_rotten (first ~250 ticks of a day)
+  unmarks rotten items while no dump zone is active. A given-up drain falls
+  back to the old lull wait. Live: each drop's cancel burst equals its fl
+  (gamelog byte bursts 9 at fl 9, 24 at fl 24: interim versions without the
+  one-try rule, whose drains (10) were all given up in the big wave with 3+
+  carriers out: 40+ tile trips outlast 550 ticks). Final version: 2 drops,
+  one plain (fl 0), one after a drain that let 5 trips land (dr 5, fl 0,
+  carrying 0); 0 Drop-off cancels after byte 1751314270.
+  Next (C++, next swap): fort_has_dump_zone counts a Dump zone a helper
+  switched off for a drain (e.g. a plugin hold like set_hold_forbidden), so
+  a drain may run until the carriers land. Verify: `dfai-pit status`
+  "dump drained before N drop(s)" rising, new `opens` entries with dr set
+  and fl <= 2, Drop-off cancels per 1000 gamelog lines after byte
+  1751303221 under the 41 per 1000 seen in the wave.
 
-- **100. Irrigation drew the fort's only wells dry for the wounded: "Fill
+- **100. (Run 382: Fill pond cancels DOWN, 642 per 6000 before the swap ->
+  33 in 1583 lines after it (~125 per 6000); df-ai flips "irrigation held"
+  / "deep enough again" every ~10-20 game days, once per change as
+  designed. But "Give water: No water source" went UP, 68 per 6000 -> 41 in
+  1583 (~155 per 6000), with 16 "Clean self: Well dry": the lake tile under
+  the 4 low wells itself is going shallow, which no irrigation hold fixes.
+  That half belongs to Q32 (the sump). Keep waiting one more run for the
+  irrigation half.)
+  Irrigation drew the fort's only wells dry for the wounded: "Fill
   pond: No water source" 191 and "Give water: No water source" 41 in the
   last 6000 gamelog lines, top cancel (run 379, system conflict: farm
   irrigation vs hospital carers on one marginal well tile).** Sculpturebells
@@ -1358,58 +1356,6 @@ probe that shows it, and what "fixed" looks like.
   and 99). Verify after the swap: the held line once, keep_filled ponds 0,
   FillPond jobs 0, "Fill pond / Give water: No water source" near 0 per
   5000 gamelog lines; patients' thirst under 25000.
-
-- **99. Pinned mill orders kept posting jobs after their plant ran out:
-  "Mill dimple cups: Needs millable unrotten dimple cup" 98 of 1681 gamelog
-  lines, the top cancel (run 378, system not doing its job: no hold covered
-  MillPlants orders pinned to one plant).** Sculpturebells 128-311809:
-  one-time #5896 (9 dimple cup mills, 4 left) active with 0 dimple cup plants
-  on the map (first probe); cancels by 29 different dwarves (millers, the
-  duchess, farmers) at lines ~400-1800 of the slice, ending at the winter
-  harvest (line 1537: ~400 fresh dimple cups, age ~1500 ticks, lying on the
-  plots). Hide root #5958 the same way (35). input_holds() has one predicate
-  per hold, so it can't key on each order's plant. Fix (C++,
-  stocks_forge.cpp `Stocks::hold_mill_orders`, called beside
-  hold_bar_orders): per (plant type, index) free unrotten plants in the fort
-  group, oldest one-time pinned MillPlants order first; an order larger than
-  what is left is trimmed, one with nothing left gets AtLeast PLANT <that
-  plant> = all of it + 1 and goes inactive until plants come back ("[stocks]
-  held N mill order(s) ..."/"released ..."/"trimmed ..."). The dye need
-  (stocks_queue.cpp) now caps a pinned order at the plants on hand. BUILT
-  C:/dfbuild/dll-keep/r378 md5 0a2807e0 (= r376 + this; r376 is no longer
-  the next swap; run 379: swap r379, which carries it). Lua replica probes/r378/r378m.lua (read-only; `hold` arg =
-  hand hold): by then the winter harvest had refilled the stock, so all 5
-  pinned orders read "keep" (dimple 392/384, hide root 115, cave wheat
-  798/773 free in reach); a first replica that dropped plants in barrels
-  read "HOLD" for cave wheat (the C++ counts them, as is_item_free does).
-  No hand hold needed now. Swap at the first
-  run after ~03:03 (6 h rule). Verify: "held N mill order(s)" at the next
-  run-out, and mill cancels for a pinned plant near 0 per 5000 gamelog lines
-  between harvests.
-
-- **97. Army workflow per owner Q31/Q33: gather at the entrance, then
-  attack everything (run 376, owner answer; C++ BUILT, not swapped).**
-  military.cpp `army_gathered`: once battle stations is up, the muster ends
-  when 40% of the soldiers at home stand at the muster point or after
-  GATHER_TICKS (600) since battle stations began, latched until stand-down
-  (Population::battle_since / battle_gathered). Then active invaders and
-  marauders skip the "out past the fort: the army stays home" cancel and the
-  curtain-wall hold (charge = gathered), so every squad attacks every
-  reachable invader wherever it is; great beasts in fort-dug space or within
-  15 tiles / 3 z of a dwarf get every squad, melee included
-  (military_great_beast melee_now). dwarves_dying() removed (squads no longer
-  leave one by one on a death). BUILT C:/dfbuild/dll-keep/r376 md5 8a133cf3
-  (= r375 + this; run 378: swap r378, which carries it). Swap at the first run after ~03:00 (6 h rule). Verify at
-  the next raid: "[MILITARY] the army has gathered ..." or "the squads had
-  600 ticks to gather" once per battle, then kill orders on raiders at the
-  pen (20-23 tiles north of the gate), no order/cancel flip; deaths outside
-  vs the 31 since 118.
-  Run 379 (before probe, old plugin): raid 128-12-21..26, 9 marauder
-  goblins, 6 dwarves dead (Dumat, Datan, Uvash, Onul, Erush, Edzul; the last
-  three recruits at 33,21-23,165 outside). The flip this fixes, live: 10
-  squads ordered on "Demontrammels" 12-22:1180, all cancelled "out past
-  the fort: the army stays home" 12-23:0176, re-ordered 12-23:1176 right
-  after Datan fell to that goblin. Swap r379 (carries this).
 
 - **89. (Run 368: 2 MORE dead the same way in 123, not by irrigation:
   Cog (Planter, CleanSelf) and Ustuth (Furnace Operator, StoreItemInBin)

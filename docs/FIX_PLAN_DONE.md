@@ -2,6 +2,28 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **97. CONFIRMED run 382 (first raid after the r380 swap, 130-05-25..26,
+  8 goblin marauders vs 96 soldiers).** df-ai.log: battle stations and
+  "the squads gather at the entrance first" at 05-25:0685, "the squads had
+  600 ticks to gather: every squad attacks every invader it can reach" at
+  05-26:0099 (614 ticks later), then 12 squads ordered on each goblin
+  ("murder ball"), 0 "out past the fort: the army stays home" cancels (the
+  run-379 order/cancel flip is gone), goblins killed 05-26:0370/0425,
+  alert lifted 05-27. Losses 2 (Mebzuth Boltscrown during the gather
+  window, Zulban Boltwound after the attack began) vs 6 in the 9-goblin
+  raid of 128-12. Muster time (600 ticks) is the cost; owner's rule.
+- **102. CONFIRMED run 382:** "Make sanreb head: Needs tanned hide" 2 in
+  the 1583 gamelog lines after byte 1751200035 (was 193 per 6000, ~51
+  expected); df-ai also logs "held 1 order(s) that need tanned leather".
+- **101. CONFIRMED run 382:** 0 "Make cheese" cancels in the 1583 lines
+  after the item-102 baseline (4 right after the swap = the pre-hold jobs;
+  was 236 per 6000); "held 1 order(s) that need milk in a container" at
+  130-02-24.
+- **99. CONFIRMED run 382:** "Mill dimple cups" 0 and "Mill hide root" 1
+  in 1583 lines (hide root was 185 per 6000, ~49 expected); the C++ trims
+  pinned mill orders as plants run out ("#6068 17 -> 15 ... 4 -> 1",
+  "#6191 12 -> 10 -> 5").
+
 - **90. CONFIRMED run 379: at the late-winter-128 raid and since,
   `dfai-refuse-yard status` reads "outdoor refuse gathering: off (invader
   ... Spatteredsteal ..., Goblin Swordsman) (now off, since 127-27884, 47

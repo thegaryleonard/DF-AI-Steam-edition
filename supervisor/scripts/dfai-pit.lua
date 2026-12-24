@@ -165,6 +165,50 @@ local function dump_jobs_in_flight()
     end
     return n
 end
+-- Draining the dump before a drop: with the chute's Dump zone switched off
+-- DF posts no new dump job, and the trips already on their way still land on
+-- the hatch (Sculpturebells 130, tested live: 6 in flight -> 0 in 250 ticks,
+-- 0 "Drop-off inaccessible"). Opening with trips in flight cancels every one
+-- of them (130: a rotten wave forced open at the cap with 25 in flight = 27
+-- cancels, each carrier dropping its rotten load where it stood). df-ai's
+-- daily dump_rotten unmarks rotten items while no dump zone is active
+-- (population.cpp fort_has_dump_zone), and it runs in the first ~250 ticks
+-- of a game day (Population::update every 25 ticks, case 6 of 10), so a
+-- drain only starts in DRAIN_WINDOW of the day and never runs past it.
+-- A long trip (fetch 40 tiles off, then carry) outlasts a short drain
+-- (130: 3 drains of 400 ticks given up in a row with 3-6 trips still out),
+-- so at its end the drop goes ahead when at most ROTTEN_LULL trips are
+-- CARRYING an item: those not yet at their item are cut short with nothing
+-- in hand. The window is a
+-- full 300-tick pass wide (passes are 300 ticks, a day 1200, so a narrower
+-- window can miss every day) and a drain ends by tick 1150 of the day.
+local DRAIN_MAX = 550         -- ticks one drain may take
+local DRAIN_WAIT = 4          -- passes past the cap a drop may wait for the day's drain window
+local DRAIN_FROM, DRAIN_TO = 300, 600   -- tick of the day a drain may start in
+local function dump_trips_carrying()
+    local n = 0
+    for _, j in utils.listpairs(df.global.world.jobs.list) do
+        if j.job_type == df.job_type.DumpItem and dfhack.job.getWorker(j) then
+            for _, ji in ipairs(j.items) do
+                if ji.item and dfhack.items.getHolderUnit(ji.item) then n = n + 1 break end
+            end
+        end
+    end
+    return n
+end
+local function dump_zone_at(x, y, z)
+    for _, zn in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
+        if zn.type == df.civzone_type.Dump and zn.z == z and zn.x1 <= x and zn.x2 >= x and zn.y1 <= y and zn.y2 >= y then return zn end
+    end
+end
+local function abs_tick() return df.global.cur_year * 403200 + df.global.cur_year_tick end
+local function end_drain(s)
+    local d = s.drain
+    if not d then return end
+    local zn = df.building.find(d.zone)
+    if zn then zn.spec_sub_flag.active = true end
+    s.drain = nil
+end
 
 local function items_at(x, y, z, filter)
     local n = 0
@@ -460,7 +504,63 @@ local function guard(s)
     return foe
 end
 
-local function step(s)
+local step
+-- open the hatch on the load (state 0 opens it; it swings shut by itself)
+local function drop(s, sh, load_n, rotten, in_flight, drained)
+    trigger(s.hatch, false)
+    s.dropped = (s.dropped or 0) + load_n
+    -- remember the last few drops: in-flight dump jobs at that moment are
+    -- cancelled by DF, so a drop with fl > 0 shows as a burst of "Drop-off
+    -- inaccessible" at gamelog byte gl; dr = trips let land first by a drain
+    s.opens = s.opens or {}
+    table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, rot = rotten, fl = in_flight, dr = drained, held = s.hatch_held or 0, gl = gamelog_size()})
+    while #s.opens > 8 do table.remove(s.opens, 1) end
+    s.hatch_held = nil
+    s.drain_tried = nil
+    dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
+end
+
+-- every 20 ticks while the dump is switched off: drop once nothing is in
+-- flight, give up (dump back on, try again next pass) at DRAIN_MAX or near
+-- the day's end
+local function drain_check()
+    local ok, err = pcall(function()
+        local s = load()
+        local d = s.drain
+        if not d then return end
+        local sh = s.shaft
+        local fl = dump_jobs_in_flight()
+        local late = abs_tick() - d.t >= DRAIN_MAX or df.global.cur_year_tick % 1200 >= 1150
+        -- at the end, drop with at most ROTTEN_LULL trips carrying (130: the
+        -- rotten wave kept 3-6 carriers out through every 400-550 tick drain)
+        local carrying = (fl > 0 and late) and dump_trips_carrying() or 0
+        if (fl == 0 or (late and carrying <= ROTTEN_LULL)) and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
+            local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
+            if load_n > 0 then
+                drop(s, sh, load_n, items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end), fl, d.fl)
+                s.opens[#s.opens].c = carrying
+                s.drains = (s.drains or 0) + 1
+            end
+            save(s)
+            -- the dump comes back on once the hatch has swung shut
+            dfhack.timeout(30, 'ticks', function() pcall(function() local st = load() end_drain(st) save(st) end) end)
+            return
+        end
+        if late then
+            end_drain(s)
+            s.hatch_held = (s.hatch_held or 0) + 1
+            s.drain_aborts = (s.drain_aborts or 0) + 1
+            save(s)
+            return
+        end
+        dfhack.timeout(20, 'ticks', drain_check)
+    end)
+    if not ok then
+        pcall(function() local st = load() end_drain(st) st.drain_err = tostring(err) save(st) end)
+    end
+end
+
+function step(s)
     local foe = guard(s)
     if foe then return 'LOCKED: ' .. dfhack.df2utf(dfhack.units.getReadableName(foe)) .. ' is down in the shaft; the builders wait' end
     if s.leak then return s.leak end
@@ -715,21 +815,35 @@ local function step(s)
         -- ROTTEN_LULL trips: the dump stream comes in waves (Chantedink
         -- 261, sampled every ~350 ticks: 5,5,3,1,0,1,2,4,7,8,10 in flight),
         -- and opening blind at the cap cut 13, 11 and 9 trips short.
+        -- the old lull wait, used once a drain was tried and given up (a big
+        -- rotten wave: 130 kept 3+ carriers out through every drain)
         local long_wait = rotten > 0 and (in_flight > ROTTEN_LULL and held < 3 * ROTTEN_HOLD)
             or (rotten == 0 and in_flight > 1 and held < 3 * HATCH_HOLD)
-        if load_n > 0 and in_flight > 0 and (held < cap or long_wait) then
+        local now = abs_tick()
+        if s.drain then
+            -- a drain whose fast check was lost (reload, error): never leave
+            -- the dump switched off
+            if now - (s.drain.t or 0) > DRAIN_MAX + 100 or now < (s.drain.t or 0) then end_drain(s) end
+        elseif load_n > 0 and in_flight > 0 and held < cap then
+            s.hatch_held = held + 1
+        elseif s.hatch and load_n > 0 and in_flight > 0 and not s.drain_tried and held < cap + DRAIN_WAIT then
+            -- past the cap: switch the dump off and drop once the trips on
+            -- their way have landed (outside the day's drain window: next
+            -- pass); one try per load, a given-up drain costs dumping time
+            local d = df.global.cur_year_tick % 1200
+            local zn = dump_zone_at(sh.r[1], sh.r[2], sh.zt)
+            if zn and zn.spec_sub_flag.active and d >= DRAIN_FROM and d < DRAIN_TO then
+                zn.spec_sub_flag.active = false
+                s.drain = {zone = zn.id, t = now, fl = in_flight}
+                s.drain_tried = true
+                dfhack.timeout(20, 'ticks', drain_check)
+            else
+                s.hatch_held = held + 1
+            end
+        elseif load_n > 0 and in_flight > 0 and long_wait then
             s.hatch_held = held + 1
         elseif s.hatch and load_n > 0 and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
-            trigger(s.hatch, false)
-            s.dropped = (s.dropped or 0) + load_n
-            -- remember the last few drops: in-flight dump jobs at that moment
-            -- are cancelled by DF, so a drop with fl > 0 shows as a burst of
-            -- "Drop-off inaccessible" at gamelog byte gl
-            s.opens = s.opens or {}
-            table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, rot = rotten, fl = in_flight, held = s.hatch_held or 0, gl = gamelog_size()})
-            while #s.opens > 8 do table.remove(s.opens, 1) end
-            s.hatch_held = nil
-            dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
+            drop(s, sh, load_n, rotten, in_flight)
         end
         -- crush what lies under the raised bridge: lower it, then raise it again
         local n = items_at(cr[1], cr[2], sh.zb)
@@ -772,7 +886,11 @@ end
 function status()
     local s = load()
     local o = s.opens and s.opens[#s.opens]
-    local tail = o and (' (last drop: %d items, %d dump trip(s) cut short, held %d passes)'):format(o.load or 0, o.fl or 0, o.held or 0) or ''
+    local tail = o and (' (last drop: %d items, %d dump trip(s) cut short, held %d passes%s)'):format(o.load or 0, o.fl or 0, o.held or 0,
+        (o.dr and (', %d trip(s) let land first'):format(o.dr) or '')) or ''
+    if s.drains or s.drain_aborts then tail = tail .. (' [dump drained before %d drop(s), %d drain(s) given up]'):format(s.drains or 0, s.drain_aborts or 0) end
+    if s.drain then tail = tail .. ' [the dump is switched off while trips land]' end
+    if s.drain_err then tail = tail .. ' [drain error: ' .. s.drain_err .. ']' end
     local f = s.falls and s.falls[#s.falls]
     if f then tail = tail .. (' [last one of ours found below: year %d tick %d, phase %s, %s]'):format(f.y, f.t, tostring(f.phase),
         (f.after_drop or -1) >= 0 and (f.after_drop .. ' ticks after our last drop') or 'no drop of ours this year') end
