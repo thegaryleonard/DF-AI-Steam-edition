@@ -1272,11 +1272,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Next swap (after ~09:15, 6 h rule): dll-keep/r384 md5 4dca7a72** (= r383
-  5902784c's code + item 104; built from HEAD 0d273f0 + run 384's
-  stocks_forge.cpp). Supersedes r383.
+- **Swap run 385 (09:15-09:18): dll-keep/r384 md5 4dca7a72 installed**
+  (items 103 C++ half, 104), staged C:/dfbuild/stage-r384 with the installed
+  helper dlls; loaded the swap's autosave 2, Planning complete stayed 10, no
+  new crashlog, clock 132-53103 -> 55239 (no time lost). Acting at 132-02-18:
+  "released 1 held order(s) that need dye out of a busy barrel: 1 in reach
+  again" (104). Gamelog baseline byte 1753096228 (before the swap). Next
+  swap after ~15:18. Previous dll r380 kept.
 
-- **104. "Dye cloth: Needs unrotten dye item" ~16 per 1000 gamelog lines
+- **Water emergency (run 385, Q32 urgent, owner pinged):** the lake tile
+  under the 4 low wells (65,17,122) is 2/7 (63,10,122 is 7/7), so the wells
+  are dry; Unib Lancedices (Blacksmith) died of thirst in a hospital bed
+  (MeetingHall 4980, hospital location 12) 131-12-04 after "missing for a
+  week"; at 132-~53000 7 resting patients, thirst 15k-69k (3 over 63k).
+  Give water: No water source 309 in 8507 gamelog lines. Probes r385c (patients),
+  r385w (water under the wells). Nothing built until Q32. After the ping:
+  Ral Bronzeamuses (Planter, same hospital bed 47,29,164) died of thirst
+  132-02-20; at 132-63674 3 patients left resting, one at thirst 69035.
+
+- **104. (Run 385: SWAPPED in r384; the hold logged its first release at
+  132-02-18; before-count 60 Dye cloth cancels in 8507 lines after byte
+  1752453442 (~7 per 1000); 0 in the first 136 lines after byte 1753096228.
+  Verify: under ~2 per 1000 over a few thousand lines.)
+  "Dye cloth: Needs unrotten dye item" ~16 per 1000 gamelog lines
   with 22-24 free dyes (run 384, system not doing its job; C++ BUILT in
   r384, not swapped).** Sculpturebells 131: 47 cancels in 4821 lines after
   byte 1752223983 (82/85/86 per 5000 in older slices), cancellers anyone with
