@@ -66,6 +66,9 @@ Updates replace the question text; never append paragraphs.
   of our other helpers had put a water zone and a second well INSIDE the
   tank; df-ai now keeps the tank to itself. One more thirst death (135,
   before the well). Next: take the old dry wells down, then the pump stack.
+  Run 395: the old dry wells are coming down. Another of our helpers had
+  put bars in front of the new well, so nobody could reach it (a doctor
+  died of thirst meanwhile); fixed, the well is open to the whole fort again.
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.

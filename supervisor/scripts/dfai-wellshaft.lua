@@ -826,9 +826,92 @@ local function low_levels(p)
     end
     return t
 end
+-- Once the sealed sump's well serves (item 83), the low wells over the open
+-- lake are retired: they hang over 1-2/7 water a beast swims in, four
+-- dwarves fell down that column (Q30), and re-carving the stair head fought
+-- a floor built over it (Sculpturebells 136: "Carve downward staircase:
+-- Inappropriate dig square" 79 per 3000 gamelog lines). The stair head is
+-- left as it is (a floor there seals the shaft), the low wells come down and
+-- their open column is floored, a few levels at a time.
+local function sump_well_serves(s)
+    local b = s.sump
+    if not b or b.phase ~= 'done' or not b.well then return nil end
+    local w = df.building.find(b.well)
+    if w and w:getType() == df.building_type.Well and w:getBuildStage() >= w:getMaxBuildStage() then return w end
+end
+local function retire_low_wells(s, p, sw)
+    -- our own stair-head carve: unmark it and drop its unworked job
+    local f = dfhack.maps.getTileFlags(p.sx, p.sy, p.top)
+    if f and f.dig == df.tile_dig_designation.DownStair then f.dig = df.tile_dig_designation.No end
+    local drop = {}
+    local l = df.global.world.jobs.list.next
+    while l do
+        local j = l.item
+        if j and j.job_type == df.job_type.CarveDownwardStaircase and j.pos.x == p.sx and j.pos.y == p.sy and j.pos.z == p.top
+            and not dfhack.job.getWorker(j) then drop[#drop + 1] = j end
+        l = l.next
+    end
+    for _, j in ipairs(drop) do pcall(dfhack.job.removeJob, j) end
+    local function unit_on(x, y, z)
+        for _, u in ipairs(df.global.world.units.active) do
+            if not dfhack.units.isDead(u) and u.pos.x == x and u.pos.y == y and u.pos.z == z then return true end
+        end
+    end
+    -- the low wells come down
+    local wells = 0
+    for z = p.zlo, p.top - 1 do
+        local b = dfhack.buildings.findAtTile(xyz2pos(p.x, p.y, z))
+        if b and b:getType() == df.building_type.Well then
+            wells = wells + 1
+            local queued = false
+            for _, j in ipairs(b.jobs) do
+                if j.job_type == df.job_type.DestroyBuilding then j.flags.do_now = true queued = true end
+            end
+            if not queued then
+                dfhack.buildings.deconstruct(b)
+                print(('[wellshaft] the low well at %d,%d level %d comes down: the sealed sump well at %d,%d level %d serves'):format(p.x, p.y, z, sw.x1, sw.y1, sw.z))
+            end
+        end
+    end
+    if wells > 0 then
+        s.last = ('retiring the low wells at %d,%d: %d coming down (the sealed sump well at %d,%d level %d serves)'):format(p.x, p.y, wells, sw.x1, sw.y1, sw.z)
+        return true
+    end
+    -- then their open column is floored, at most 4 floors pending at a time
+    local pending, open = 0, {}
+    for z = p.zlo, p.top - 1 do
+        local b = dfhack.buildings.findAtTile(xyz2pos(p.x, p.y, z))
+        if b and b:getType() == df.building_type.Construction then
+            pending = pending + 1
+            for _, j in ipairs(b.jobs) do j.flags.suspend = false end
+        elseif not b and open_air(p.x, p.y, z) then
+            open[#open + 1] = z
+        end
+    end
+    local placed = 0
+    for i = #open, 1, -1 do
+        local z = open[i]
+        if pending + placed >= 4 then break end
+        if not unit_on(p.x, p.y, z) then
+            local ok, fl = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Floor, pos = xyz2pos(p.x, p.y, z)})
+            if ok and fl then placed = placed + 1 end
+        end
+    end
+    if placed > 0 then
+        print(('[wellshaft] flooring the retired low-well column at %d,%d: %d floor(s) ordered, %d level(s) still open'):format(p.x, p.y, placed, #open - placed))
+    end
+    if pending + #open > 0 then
+        s.last = ('flooring the retired low-well column at %d,%d: %d level(s) open, %d floor(s) being built'):format(p.x, p.y, pending + #open, pending + placed)
+    else
+        s.last = ('the low wells at %d,%d are retired and their column floored: the fort drinks from the sealed sump well at %d,%d level %d'):format(p.x, p.y, sw.x1, sw.y1, sw.z)
+    end
+    return true
+end
 local function low_wells(s)
     local p = s.done
     if not p or not p.wz or not p.sx or p.top - p.wz <= DEEP then return false end
+    local sw = sump_well_serves(s)
+    if sw then return retire_low_wells(s, p, sw) end
     keep_open(p)
     -- 1. the stair head is open again (an older pass walled it)
     local a = attrs(p.sx, p.sy, p.top)
@@ -844,6 +927,15 @@ local function low_wells(s)
     -- stair head again (a DownStair dig on a floor works in DF 53)
     if a and a.shape == Sh.FLOOR and not dfhack.buildings.findAtTile(xyz2pos(p.sx, p.sy, p.top)) then
         local f = dfhack.maps.getTileFlags(p.sx, p.sy, p.top)
+        -- a BUILT floor can't be carved (DF cancels "Inappropriate dig
+        -- square" every time): take the construction down instead, which
+        -- brings back the stair under it
+        if a.material == Mat.CONSTRUCTION then
+            if f.dig == df.tile_dig_designation.DownStair then f.dig = df.tile_dig_designation.No end
+            pcall(dfhack.constructions.designateRemove, xyz2pos(p.sx, p.sy, p.top))
+            s.last = ('taking up the floor built over the stair head at %d,%d level %d to reach the low wells'):format(p.sx, p.sy, p.top)
+            return true
+        end
         if f.dig ~= df.tile_dig_designation.DownStair then
             f.dig = df.tile_dig_designation.DownStair
             dfhack.maps.getTileBlock(p.sx, p.sy, p.top).flags.designated = true
@@ -1643,6 +1735,51 @@ function sump_guard(b)
         b.guard = ('kept the tank sealed: removed %d water zone(s) and %d well(s) other helpers put inside it (%d-%02d-%d)'):format(
             zones, wells, df.global.cur_year, df.global.cur_year_tick // 33600 + 1, df.global.cur_year_tick)
     end
+    -- once the well serves: nothing may stand on the tiles round the well
+    -- (Sculpturebells 136: dfai-floodguard barred 58,4, the well's only
+    -- standing tile, as the "entry" of the escape stair over the tank, and
+    -- the fort's only wet well sat cut off while a doctor died of thirst),
+    -- and the escape stair, only needed while the tank was dug, is floored
+    -- at the well level so nobody walks down into the water
+    local sh = b.shaft
+    if b.phase ~= 'done' or not sh or not sh.top then return end
+    local freed = 0
+    for dx = -1, 1 do for dy = -1, 1 do
+        if dx ~= 0 or dy ~= 0 then
+            local pos = xyz2pos(sh.x + dx, sh.y + dy, sh.top)
+            local fb = dfhack.buildings.findAtTile(pos)
+            if fb and fb.id ~= own then
+                local t = fb:getType()
+                if t == df.building_type.BarsVertical or t == df.building_type.BarsFloor
+                    or t == df.building_type.Well or t == df.building_type.Hatch then
+                    local queued = false
+                    for _, j in ipairs(fb.jobs) do
+                        if j.job_type == df.job_type.DestroyBuilding then j.flags.do_now = true queued = true end
+                    end
+                    if not queued then
+                        dfhack.buildings.deconstruct(fb)
+                        print(('[wellshaft] %s %d at %d,%d,%d comes down: it blocks the sump well'):format(df.building_type[t], fb.id, pos.x, pos.y, pos.z))
+                    end
+                    freed = freed + 1
+                end
+            end
+        end
+    end end
+    if freed > 0 then
+        b.guard = ('kept the sump well open: %d building(s) on its standing tiles coming down (%d-%02d-%d)'):format(
+            freed, df.global.cur_year, df.global.cur_year_tick // 33600 + 1, df.global.cur_year_tick)
+    end
+    -- (the escape stair stays open: its top is reachable only diagonally, and
+    -- a floor order with only a diagonal standing tile is never claimed, run
+    -- 392; sealing it waits for FIX_PLAN 109)
+end
+-- the sump's own column (tank, escape stair, well shaft) from the tank floor
+-- up to the well level: other helpers leave it alone (dfai-floodguard)
+function sump_column(x, y, z)
+    local s = load()
+    local b = s and s.sump
+    if not b or not b.x0 or not b.shaft or not b.shaft.top then return false end
+    return x >= b.x0 - 1 and x <= b.x0 + 3 and y >= b.y0 - 1 and y <= b.y0 + 3 and z >= b.z - 1 and z <= b.shaft.top
 end
 function sump_start(lx, ly, lz)
     local b, why = find_sump(lx, ly, lz)

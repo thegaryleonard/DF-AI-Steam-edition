@@ -297,6 +297,15 @@ end
 local function shafts_at(z, grp, commit, notes)
     local n = 0
     local xmax, ymax = df.global.world.map.x_count - 1, df.global.world.map.y_count - 1
+    -- the stair and well column of dfai-wellshaft's sealed sump are its own:
+    -- barring the stair's "entry" there cut off the fort's only wet well
+    -- (Sculpturebells 136: bars on the well's one standing tile)
+    local okS, WS = pcall(reqscript, 'dfai-wellshaft')
+    local function sump_col(x, y, zz)
+        if not okS or not WS.sump_column then return false end
+        local ok, r = pcall(WS.sump_column, x, y, zz)
+        return ok and r
+    end
     for bx = 0, xmax, 16 do for by = 0, ymax, 16 do
         local blk = dfhack.maps.getTileBlock(bx, by, z)
         if blk then
@@ -305,7 +314,7 @@ local function shafts_at(z, grp, commit, notes)
                 if d.flow_size >= DEEP and not d.liquid_type then
                     local x, y = bx + i, by + j
                     local sh = shape(x, y, z + 1)
-                    if sh and is_stair(sh) and depth(x, y, z + 1) < DEEP
+                    if sh and is_stair(sh) and depth(x, y, z + 1) < DEEP and not sump_col(x, y, z + 1)
                         and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z + 1)) == grp then
                         n = n + bar_shaft(x, y, z + 1, grp, commit, notes)
                     end

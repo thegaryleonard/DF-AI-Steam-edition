@@ -80,7 +80,9 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
-107. **(new run 394, system conflict, not fixed) dfai-wellshaft re-marks a
+(107 moved to Waiting to verify, run 395.)
+
+107-old. **(new run 394, system conflict, not fixed) dfai-wellshaft re-marks a
   DownStair dig on a CONSTRUCTED floor at the old shaft's stair head
   (66,17,164; original tile StoneStairD).** `low_wells` step 1b sees shape
   FLOOR and marks DownStair, DF cancels "Carve downward staircase:
@@ -252,6 +254,14 @@ probe that shows it, and what "fixed" looks like.
   suffocated 205379. Left: A4b (old low wells 65,17,129-132 are dry 2/7:
   take them down and floor the column) and B (pump stack to a cistern with
   the hospital above it). Waiting: see "Sump tank guard" under Waiting.
+  Run 395: the sealed tank is down to 4/7 (refilled only through the
+  inlet facing the lake's 1-2/7 top level) and its well was cut off by
+  floodguard bars (Waiting 109, fixed); the 4 dry low wells are retired
+  (Waiting 107). Army workflow (Q31/Q33, r376) seen in a real raid at
+  136-06-23: 10 goblins, "66 soldiers ... gather at the entrance first",
+  "the squads had 600 ticks to gather: every squad attacks", 3 dwarves
+  struck down by one pikeman at 44,37-40,167-168 before the attack, raid
+  then cut down. Tank refill rate is the next capacity question (B).
   Run 394: one more death, Olin Kogandural (Miller) suffocated 135-340310
   (not probed; no ping, n=3). The sealed tank's well is the fort's ONLY
   wet water point and no hospital is within reach of it ("5 hospitals, 0
@@ -1405,6 +1415,46 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **109. dfai-floodguard barred the sump well's only standing tile (run
+  395, system conflict; Lua DEPLOYED 22:05: floodguard md5 883202b9,
+  wellshaft bb3aa31e, laptop match).** Probe r395t (136-~230k): Well 9550 at
+  57,4,133 had vertical bars 9609 on 58,4,133, its one walkable neighbour;
+  the well side (escape stair 57,5) was walk group 391 vs the citizens'
+  932, so the fort's only wet well was cut off (built after run 394, which
+  saw it busy). hospital-water read "0 lasting water points" and kept
+  asking dfai-wellshaft for a new well ("no well site by the deep fort").
+  Cause: floodguard's dead-end-stair rule took the sump escape stair (over
+  4/7 water) as a trap and barred its entry. Fix (generic): wellshaft
+  exports `sump_column(x,y,z)`, floodguard skips stairs in it, and
+  sump_guard (phase done) takes down bars/hatches/wells on the well's 8
+  standing tiles. Live: "BarsVertical 9609 at 58,4,133 comes down" on
+  deploy; 3 min later 58,4 and the escape stair are in the citizens' group
+  (178 citizens), hospital-water "1 lasting water point, 1 hospital beside
+  lasting water (9 beds), 4 dry hospitals closed". Gamelog byte 1756100955.
+  Verify: Give water / Clean patient "No water source" per 1000 lines from
+  that byte well under run 395's 16/1000; no new bars at 58,4; no thirst
+  death with a free bed by the well. Left open: the escape stair into the
+  4/7 tank is still walkable (its top is only diagonally reachable, so a
+  floor order there would never be claimed, run 392); seal it from an
+  orthogonal tile if a dwarf is ever seen on it.
+
+- **107. Low wells retired once the sump well serves; no carving of a
+  built floor (run 395, Lua DEPLOYED 21:55, md5 9adc031b, laptop match).**
+  Probe r395w (136-~197k): stair head 66,17,164 is a ConstructedFloor
+  (original StoneStairD) with an idle CarveDownwardStaircase job 1771285;
+  the 4 low wells 6787/6984/7005/7011 at 65,17,129-132 stand over 1/7
+  water, the sump well 9550 over 4/7. Fix (generic): `low_wells` hands off
+  to `retire_low_wells` when s.sump is done and its well is built: unmarks
+  its own stair-head dig, drops the idle carve job, deconstructs the low
+  wells, then floors the open well column (<= 4 floors pending, top level
+  first) and leaves the stair head floor alone (it seals the shaft). Without
+  a sump, a CONSTRUCTED floor over the stair head is taken up
+  (designateRemove) instead of being carved. Live: on deploy "the low well
+  at 65,17 level 129 comes down", status "4 coming down". Gamelog baseline
+  byte 1756086437. Verify: "Carve downward staircase: Inappropriate dig
+  square" ~0 after the baseline (was 79/3000), 0 wells in 65,17 z126-163,
+  the column floored, no new well ordered there by anyone.
+
 - **108. Dry Water Source zones + one deep well shared by 12 irrigation
   ponds (run 394, follow-up of the sump guard; Lua DEPLOYED 20:36, C++
   BUILT dll-keep/r394 md5 a14d2b5d = r387 + this, NEXT SWAP after 21:19).**
@@ -1431,6 +1481,14 @@ probe that shows it, and what "fixed" looks like.
   the swap's gamelog byte well under today's (Fill pond ~160, Give water
   ~10 per 1000 after the zones were off), and `dfai-hospital-water status`
   keeps the 2 zones off with no flip.
+  Run 395: SWAPPED 21:40-21:44 (stage-r394, dll a14d2b5d laptop match,
+  loaded the swap's autosave 3, Planning complete unchanged at line
+  3968323, no new crashlog, clock on). Gamelog byte before the swap
+  1756004882. First 1176 lines after: Fill pond NWS 0 (434 in the 3000
+  before), Give water 9 (7.7/1000, from 16/1000); df-ai "irrigation held:
+  the well water is too shallow to share" (the tank is down to 4/7). A
+  goblin raid ran through this window (civilian alert), so these numbers
+  are not clean; re-measure from item 109's byte.
 
 - **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Run 394: the
   guard part holds (9548/9549 gone, no new zone or well in the box), but

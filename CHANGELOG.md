@@ -1,5 +1,8 @@
 # Unreleased
 
+- dfai-floodguard leaves dfai-wellshaft's sealed sump column alone (it had barred the sump well's only standing tile), and the wellshaft guard takes down bars, hatches or wells blocking its well.
+- dfai-wellshaft retires its low wells once the sealed sump well serves (wells down, column floored) and never tries to carve a stair through a built floor.
+
 - dfai-hospital-water switches off Water Source zones that hold no water (dwarves sent there cancel "No water source"), and back on when water returns.
 - Irrigation shares wells with the wounded: at most 2 ponds fill at a time per well (or zone) with water to spare, instead of up to 12 on one well.
 - dfai-wellshaft keeps its sealed lake tank to itself: any water zone or second well another helper puts inside it is removed, and dfai-hospital-water / dfai-fort-health no longer pick the tank as a shore or well site.
