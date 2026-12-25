@@ -352,6 +352,62 @@ local function pond_at(x, y, z)
     end
 end
 
+-- A Water Source zone with no water in it is worse than none: DF still
+-- sends bucket jobs (Fill pond, Give water, Clean patient) to it and they
+-- cancel "No water source". Sculpturebells 135 (run 394): a 7x7 zone over a
+-- dry well room and a 1-tile zone under the surface mist pumps, both dry
+-- for good, while the sealed tank's well had water: 376 "Fill pond" and
+-- 103 "Give water: No water source" in 3000 gamelog lines. Every dry zone
+-- (no liquid water on its tiles or the level below, STEADY passes in a row)
+-- is switched off (spec_sub_flag.active = false: reversible, the zone
+-- stays), and switched back on once water stands in it again. Only zones
+-- this script switched off are ever switched back on (s.dry_off).
+local zone_memo = {}
+-- (water on a zone tile, the level below it, or a tile beside either: DF
+-- draws from water next to a zone tile, wiki Zone#Water_source)
+local function zone_wet(z)
+    for x = z.x1, z.x2 do for y = z.y1, z.y2 do
+        if not z.room.extents or dfhack.buildings.containsTile(z, x, y) then
+            for _, zz in ipairs({z.z, z.z - 1}) do
+                for dx = -1, 1 do for dy = -1, 1 do
+                    local f = dfhack.maps.getTileFlags(x + dx, y + dy, zz)
+                    if f and f.flow_size > 0 and not f.liquid_type then return true end
+                end end
+            end
+        end
+    end end
+    return false
+end
+local function park_dry_sources(s)
+    s.dry_off = s.dry_off or {}
+    local off, back, seen = 0, 0, {}
+    for _, z in ipairs(df.global.world.buildings.other.ANY_ZONE) do
+        if z.type == df.civzone_type.WaterSource then
+            local key = tostring(z.id)
+            seen[key] = true
+            local wet = zone_wet(z)
+            local m = zone_memo[key]
+            if not m then m = {wet = wet, n = 0} zone_memo[key] = m end
+            if wet == m.wet then m.n = 0 else m.n = m.n + 1 if m.n >= STEADY then m.wet, m.n = wet, 0 end end
+            if not m.wet and z.spec_sub_flag.active then
+                z.spec_sub_flag.active = false
+                s.dry_off[key] = df.global.cur_year
+                off = off + 1
+            elseif m.wet and s.dry_off[key] then
+                if not z.spec_sub_flag.active then z.spec_sub_flag.active = true back = back + 1 end
+                s.dry_off[key] = nil
+            end
+        end
+    end
+    local n = 0
+    for key in pairs(s.dry_off) do
+        if seen[key] then n = n + 1 else s.dry_off[key] = nil end
+    end
+    if off > 0 then print(('[hospital-water] %d dry water source zone%s switched off: no water in them'):format(off, off == 1 and '' or 's')) end
+    if back > 0 then print(('[hospital-water] %d water source zone%s back on: water in them again'):format(back, back == 1 and '' or 's')) end
+    return n > 0 and ('%d dry water source zone%s off'):format(n, n == 1 and '' or 's') or nil
+end
+
 -- the bucket-filled winter reserve was dropped (user: "cistern by bucket
 -- will take way too long"): a pond zone left from it is removed. Winter water
 -- comes from the deep fort's hospital over a cavern lake (dfai-deepfort).
@@ -583,6 +639,7 @@ local function step(s)
     if not g then return 'no citizens' end
     local cits = dfhack.units.getCitizens(true)
     watch_ice(s)
+    local okz, zn = pcall(park_dry_sources, s)
     local cold = freezes(s)
     local waters = water_points(g, cold)
     s.lasting = 0
@@ -750,6 +807,8 @@ local function step(s)
         report[#report + 1] = ('%d dry well%s, not counted as water: %s'):format(#dry, #dry == 1 and '' or 's', table.concat(at, ', '))
     end
     if s.note then report[#report + 1] = s.note end
+    if not okz then report[#report + 1] = 'dry zone check: error: ' .. tostring(zn)
+    elseif zn then report[#report + 1] = zn end
     return table.concat(report, '; ')
 end
 

@@ -1637,11 +1637,16 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
     if (auto pond = virtual_cast<df::building_civzonest>(r->dfbuilding()))
     {
         // a few at a time, more for a big fort (49 farm plots waited 3 at a
-        // time at 183 dwarves)
-        const size_t MAX_IRRIGATING = std::min<size_t>(12, 3 + ai.pop.citizen.size() / 20);
+        // time at 183 dwarves), but never more than 2 per well (or zone)
+        // with water to spare: a well serves one bucket at a time.
+        // Sculpturebells 135 (run 394): one deep well (the sealed tank's, 12
+        // levels of rope) was busy 60% of the time with 4-5 irrigation fills
+        // at once, and "Fill pond / Give water / Clean patient: No water
+        // source" stayed the top cancels (patients wait on the same well).
         bool water = bucket_water_available();
         if (!water && setup_natural_water_source(out))
             water = bucket_water_available();
+        const size_t MAX_IRRIGATING = std::min<size_t>(std::min<size_t>(12, 3 + ai.pop.citizen.size() / 20), std::max<size_t>(1, 2 * size_t(std::max<int32_t>(0, water_deep_count))));
         bool shallow = water && !water_check_deep;
         static bool shallow_logged = false;
         if (shallow != shallow_logged)
@@ -1663,7 +1668,7 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
             pond->zone_settings.pond.flag.bits.keep_filled = 0;
             reason << "; irrigation held: the well water is too shallow to share (under 5/7)";
         }
-        else if (water && (mine || irrigating.size() < MAX_IRRIGATING))
+        else if (water && ((mine && irrigating.size() <= MAX_IRRIGATING) || irrigating.size() < MAX_IRRIGATING))
         {
             irrigating.insert(pond->id);
             pond->zone_settings.pond.flag.bits.keep_filled = 1;
@@ -1769,6 +1774,7 @@ bool Plan::bucket_water_available()
     const int32_t well_need = water_check_deep ? 4 : 5;
     water_check_ok = false;
     water_check_deep = false;
+    water_deep_count = 0;
     water_check_src.clear();
     for (auto bld : world->buildings.other[buildings_other_id::ACTIVITY_ZONE])
     {
@@ -1810,14 +1816,14 @@ bool Plan::bucket_water_available()
         }
         int32_t & streak = water_zone_streak[zone->id];
         streak++;
+        if (streak >= 5)
+            water_deep_count++;
         if (streak >= 5 && !water_check_deep)
         {
             water_check_deep = true;
             water_check_src = zone_src + stl_sprintf(", %d checks in a row", streak);
         }
     }
-    if (water_check_deep)
-        return true;
     for (auto bld : world->buildings.other[buildings_other_id::WELL])
     {
         if (bld->getBuildStage() < bld->getMaxBuildStage())
@@ -1842,11 +1848,12 @@ bool Plan::bucket_water_available()
                 }
                 if (deep)
                 {
+                    water_deep_count++;
+                    if (!water_check_deep)
+                        water_check_src = stl_sprintf("well %d: %d/7 at (%d, %d, %d)", bld->id, int(td->bits.flow_size), t.x, t.y, t.z);
                     water_check_deep = true;
-                    water_check_src = stl_sprintf("well %d: %d/7 at (%d, %d, %d)", bld->id, int(td->bits.flow_size), t.x, t.y, t.z);
-                    return true;
                 }
-                break; // this well's water is shallow: try the next well
+                break; // this well's water is found (deep or shallow): next well
             }
             if (z < bld->z && ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) != tiletype_shape_basic::Open)
                 break;

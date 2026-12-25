@@ -80,6 +80,19 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
+107. **(new run 394, system conflict, not fixed) dfai-wellshaft re-marks a
+  DownStair dig on a CONSTRUCTED floor at the old shaft's stair head
+  (66,17,164; original tile StoneStairD).** `low_wells` step 1b sees shape
+  FLOOR and marks DownStair, DF cancels "Carve downward staircase:
+  Inappropriate dig square" (68 per 3000 gamelog lines, 8 per 283). The
+  branch never checks `material == CONSTRUCTION` (removal is what it needs,
+  lesson: designateRemove when the original tile was a stair), and who
+  floored it (df-ai fixup_open? keep_open covers it?) is unknown. Also the
+  low wells it reopens the stair for are the 4 DRY ones over the beast lake
+  (1/7) that item 83 A4b wants taken down now the sealed tank's well works:
+  likely fix = low_wells stands down once a sump well is done (and A4b
+  takes those wells down), plus the CONSTRUCTION check for every fort.
+
 106. **(new run 392, not probed) 12 furniture placements at the range
   barracks sit unworked with their item attached.** ConstructBuilding jobs
   368111-368122 (5 armor stands, 2 weapon racks 17-23,73,164; 5 cabinets
@@ -239,6 +252,11 @@ probe that shows it, and what "fixed" looks like.
   suffocated 205379. Left: A4b (old low wells 65,17,129-132 are dry 2/7:
   take them down and floor the column) and B (pump stack to a cistern with
   the hospital above it). Waiting: see "Sump tank guard" under Waiting.
+  Run 394: one more death, Olin Kogandural (Miller) suffocated 135-340310
+  (not probed; no ping, n=3). The sealed tank's well is the fort's ONLY
+  wet water point and no hospital is within reach of it ("5 hospitals, 0
+  beside lasting water"), so B (cistern with the hospital above) is what
+  ends the bucket queue; meanwhile see Waiting 108 and Open 107.
   Deaths since run 391: Zuntir Guildmyth thirst 134-310940 (83,36,161),
   Ingish Quakedrum suffocated 134-347811 (73,87,166); no ping (n=3).
   Year 134 so far (run 391 probe r391d): 10 thirst deaths, 9 in hospital
@@ -1387,7 +1405,36 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Other water
+- **108. Dry Water Source zones + one deep well shared by 12 irrigation
+  ponds (run 394, follow-up of the sump guard; Lua DEPLOYED 20:36, C++
+  BUILT dll-keep/r394 md5 a14d2b5d = r387 + this, NEXT SWAP after 21:19).**
+  Run 394 (135-367k): "Fill pond: No water source" 376 and "Give water"
+  103 in 3000 gamelog lines, worse than at the sump guard (Waiting item
+  below, so the guard alone did not fix it; the guard part itself works:
+  9548/9549 gone, no new zone in the box). Two causes found:
+  (a) two Water Source zones with NO water (3787, 7x7 at 21-27,69-75,158;
+  9270, 1 tile at 78,42,169), never removed by anyone. Hand test: both
+  switched off at byte 1755922305 -> 283 lines before/after: Give water
+  12 -> 3, Fill pond 62 -> 46. Fix (Lua, generic): dfai-hospital-water
+  `park_dry_sources` switches off every Water Source zone with no water on
+  its tiles, the level below or beside them (STEADY 3 passes), back on when
+  water returns; status "N dry water source zones off". DEPLOYED md5
+  d64e3209 (laptop match), switched both off on its first pass.
+  (b) the sealed tank's well 9550 is the ONLY wet water point; sampled
+  every 10 ticks it was in use 53 of 88 samples, with ~6 FillPond jobs (4
+  worked) vs 1 GiveWater, and 11 of 76 ponds keep_filled. Fix (C++):
+  MAX_IRRIGATING also capped at 2 per deep well/zone (`water_deep_count`,
+  bucket_water_available now counts every deep source instead of returning
+  at the first), and ponds over the cap are dropped from `irrigating`.
+  Verify after the swap: keep_filled ponds <= 2 while 9550 is the only deep
+  well, Fill pond NWS and Give water / Clean patient NWS per 1000 lines from
+  the swap's gamelog byte well under today's (Fill pond ~160, Give water
+  ~10 per 1000 after the zones were off), and `dfai-hospital-water status`
+  keeps the 2 zones off with no flip.
+
+- **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Run 394: the
+  guard part holds (9548/9549 gone, no new zone or well in the box), but
+  the cancels it was to end did NOT drop (see 108). Other water
   finders placed a zone and a well inside the sealed tank; dfai-wellshaft
   now removes them and the finders skip the box. Gamelog baseline byte
   1755781273 (135-~223000). Verify: no Water Source zone or second well
