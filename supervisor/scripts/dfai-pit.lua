@@ -449,6 +449,98 @@ local function forbid_shaft_items(sh)
     return n
 end
 
+-- The builders' stair, the chute and the crusher floor must stay cut off
+-- from the fort too, not only the pen. Sculpturebells 140 (run 406): df-ai's
+-- archery range dug a straight tunnel (25,72)-(25,63) on z164 in 108 that
+-- ended right beside the shaft stair, so the stair column and the crusher
+-- floor at its foot joined the fort. Every drop's refuse still lay there
+-- dump-marked, haulers carried it back up to the hatch, the dump stream never
+-- went quiet and each drop cut 10-49 trips short (319 "Drop-off
+-- inaccessible" per 2251 gamelog lines, the top cancel). Any open tile beside
+-- the shaft (any level from the foot up to just under the cap) that the fort
+-- can walk on is walled up, once none of ours is inside; meanwhile the loose
+-- items down there are forbidden (and held so df-ai doesn't unforbid them).
+local function shaft_tiles(sh)
+    local set, list = {}, {}
+    local sx, sy = spur(sh)
+    local _, beyond = crusher(sh)
+    local function add(x, y, z)
+        local k = x .. ',' .. y .. ',' .. z
+        if not set[k] then set[k] = true list[#list + 1] = {x, y, z} end
+    end
+    for zz = sh.zb, sh.zt - 1 do
+        add(sh.p[1], sh.p[2], zz) add(sh.s[1], sh.s[2], zz) add(sh.r[1], sh.r[2], zz)
+    end
+    add(sx, sy, sh.zb) add(beyond[1], beyond[2], sh.zb)
+    return set, list
+end
+local function stair_holes(sh)
+    local fg = reqscript('dfai-surface').fort_group()
+    if fg == 0 then return nil end
+    local joined = false
+    for zz = sh.zb, sh.zt - 1 do
+        if dfhack.maps.getWalkableGroup(xyz2pos(sh.s[1], sh.s[2], zz)) == fg then joined = true break end
+    end
+    if not joined then return nil end
+    local set, list = shaft_tiles(sh)
+    local holes, n = {}, 0
+    for _, t in ipairs(list) do
+        if dfhack.maps.getWalkableGroup(xyz2pos(t[1], t[2], t[3])) ~= 0 then
+            for dx = -1, 1 do for dy = -1, 1 do
+                local x, y, z = t[1] + dx, t[2] + dy, t[3]
+                local k = x .. ',' .. y .. ',' .. z
+                if not set[k] and not holes[k] then
+                    local st = shape(x, y, z)
+                    if st and st ~= Sh.WALL and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) ~= 0 then
+                        holes[k] = {x, y, z} n = n + 1
+                    end
+                end
+            end end
+        end
+    end
+    return holes, n, list
+end
+local function seal_stair(sh)
+    local holes, n, list = stair_holes(sh)
+    if not holes then return nil end
+    if n == 0 then return 'the shaft stair is joined to the fort, but not through a side opening' end
+    local nf = forbid_shaft_items(sh)
+    for _, t in ipairs(list) do
+        local u = units_on(t[1], t[2], t[3], true)
+        if u then
+            return ('the shaft stair has %d way(s) in from the fort: walled up once %s is out (%d item(s) down there forbidden)'):format(n,
+                dfhack.df2utf(dfhack.units.getReadableName(u)), nf)
+        end
+    end
+    local placed, where = 0, {}
+    for _, h in pairs(holes) do
+        where[#where + 1] = ('%d,%d,%d'):format(h[1], h[2], h[3])
+        if not dfhack.buildings.findAtTile(xyz2pos(h[1], h[2], h[3])) then
+            if pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Wall, pos = xyz2pos(h[1], h[2], h[3])}) then placed = placed + 1 end
+        end
+    end
+    if placed > 0 then dfhack.gui.showAnnouncement('The refuse chute\'s stair had a way in from the fort. Masons are walling it up.', COLOR_LIGHTRED, true) end
+    return ('the shaft stair has %d way(s) in from the fort: walling up %s'):format(n, table.concat(where, ' '))
+end
+-- refuse that went down the chute is dumped: it keeps its dump mark at the
+-- foot, and DF hands out DumpItem jobs for marked items it can't reach
+-- (cancelled at once, "Drop-off inaccessible") or carries them back up when
+-- it can. Clear the mark on everything lying at the foot.
+local function unmark_foot(sh)
+    local cr, beyond = crusher(sh)
+    local n = 0
+    for _, t in ipairs({cr, beyond}) do
+        local blk = dfhack.maps.getTileBlock(t[1], t[2], sh.zb)
+        for _, id in ipairs(blk and blk.items or {}) do
+            local it = df.item.find(id)
+            if it and it.flags.dump and it.pos.x == t[1] and it.pos.y == t[2] and it.pos.z == sh.zb and it.flags.on_ground and not it.flags.in_job then
+                it.flags.dump = false n = n + 1
+            end
+        end
+    end
+    return n
+end
+
 -- df-ai's Stocks unforbids every item lying at the dump's foot once a game
 -- day (and everything once a year), which undid forbid_shaft_items 1296
 -- times a day while the shaft stood open (Chantedink 213-11). Hand df-ai
@@ -502,7 +594,7 @@ end
 
 local function guard(s)
     local sh = s.shaft
-    hold_bait(sh, sh and WORKING[s.phase])
+    hold_bait(sh, sh and (WORKING[s.phase] or s.stair_leak ~= nil))
     if not sh then return end
     s.leak = SEALED[s.phase] and pen_leak(sh) or nil
     local pz = pit_zone(sh)
@@ -826,6 +918,9 @@ function step(s)
     if s.phase == 'running' then
         if not hatch_at(sh.r[1], sh.r[2], sh.zt) then s.phase = 'hatch' return 'the chute hatch is gone: rebuilding' end
         refresh_walk(s, sh)
+        s.stair_leak = seal_stair(sh)
+        local um = unmark_foot(sh)
+        if um > 0 then s.foot_unmarked = (s.foot_unmarked or 0) + um end
         -- drop the load (state 0 opens a hatch; it swings shut by itself)
         -- ...but not while dwarves are on their way with more: an open hatch
         -- leaves the dump zone with no floor, and DF cancels EVERY dump job in
@@ -907,8 +1002,10 @@ function step(s)
                 if u.pos.x == t[1] and u.pos.y == t[2] and u.pos.z == zp and not dfhack.units.isDead(u) then alive = alive + 1 end
             end
         end
-        return ('running: %d in the pen alive, %d items crushed, %d dropped down the chute%s%s'):format(alive, s.crushed or 0, s.dropped or 0, note,
-            s.reindexed and (', path index refreshed %dx after the hatch shut'):format(s.reindexed) or '')
+        return ('running: %d in the pen alive, %d items crushed, %d dropped down the chute%s%s%s%s'):format(alive, s.crushed or 0, s.dropped or 0, note,
+            s.reindexed and (', path index refreshed %dx after the hatch shut'):format(s.reindexed) or '',
+            s.stair_leak and ('; ' .. s.stair_leak) or '',
+            s.foot_unmarked and ('; %d item(s) at the foot unmarked for the dump'):format(s.foot_unmarked) or '')
     end
     return tostring(s.phase)
 end

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse chute: the execution pit now also keeps its builders' stair and the crusher floor at the chute's foot sealed from the fort. An old archery-range tunnel had joined that stair to the fort, so haulers walked down, picked up refuse that had already been dropped and carried it back up to the hatch, and the dump never went quiet; any such opening is now walled up (once nobody is inside), and refuse lying at the foot loses its dump mark.
+
 - Refuse chute: a drain of the garbage dump that had to be given up (someone still standing at the hatch) used to mean the next drop opened blind on every dwarf still carrying rubbish there, cancelling up to 60 trips at once; the pit now waits longer for the hatch to clear and tries the drain again (up to three times) before it ever drops blind.
 
 - Water: when a sealed water tank runs low, its last water spreads thin over the floor and the well over it reads dry; the well-shaft helper now digs a one-tile pit under the well so what is left gathers deep enough to draw from, and a tank top-up that has used up its water pocket looks for the next one instead of stopping for good.

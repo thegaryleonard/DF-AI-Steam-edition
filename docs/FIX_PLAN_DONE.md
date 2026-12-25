@@ -2,6 +2,17 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 406 (140-275289, swap run 405 stage-r403 2b1accbd):**
+  114: "Train ...: Too injured" 0 in the 2251 gamelog lines after the swap
+  byte 1758482686 (781 per 3000 before); df-ai logged "[LABOR] unfit ...
+  animal training off" at 140-04-17 (4) and 140-06-23 (1 more). 113: "Fill
+  pond: No water source" 0 in those lines (10 per 2357 before), "irrigation
+  held: the well water is too shallow to share" at 140-04-17. 101 (plan.cpp
+  standable natural-water tile): no WaterSource zone re-made inside the tank
+  since the swap (the guard's last removal is still 138-12). 115 (well
+  pit): the pit made the well usable (0 Give water NWS in 428 lines) until
+  the tank itself ran dry (sum 4 now): the water left is owner Q38.
+
 - **CONFIRMED run 402 (139-128759):** 106: the shared range barracks is
   back in the fort: shooting floor in fort group 12, the 12 waiting furniture
   jobs built (22 buildings in zone 4229, 0 unbuilt), 27-29 soldiers standing

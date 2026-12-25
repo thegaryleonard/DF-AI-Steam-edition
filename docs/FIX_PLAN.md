@@ -78,6 +78,15 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+- **116. A citizen's remains at the chute foot hold the crusher for good
+  (run 406, system not doing its job).** dfai-pit: "not crushing, the
+  remains of Kubuk Snarlfurnace lie there"; 1997 items pile on the crusher
+  floor (24,62,154), which is sealed from the fort now (run 406), so the
+  remains can never be buried and the crusher never runs again. Find how
+  they got down (dump_rotten/our-dead rules) and decide: carry them out
+  through the builders' stair rescue path, or crush around them. Owner
+  rule: citizen corpses must never go down the chute.
+
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
 (106 moved to Waiting to verify, run 398: cause found, C++ fix built in
@@ -1441,14 +1450,34 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **Swap run 405 (10:14-10:17): stage-r403 md5 2b1accbd installed** (items
-  101 standable natural-water zone tile, 113 irrigation deep-below = lake
-  only, 114 unfit labors), helpers match; loaded the swap's autosave 1,
-  Planning complete stayed 10, clock 140-120839 running, no new crashlog.
-  Acting: "[LABOR] unfit ...: animal training off for 4 citizen(s)" at
-  140-04-17. Gamelog byte at the swap ~1758482686. Next swap after ~16:15.
 
-- **103. Refuse chute drops still cut dump trips short (run 405: cause
+- (Swap run 405 / items 101 standable zone tile, 113, 114, 115: CONFIRMED
+  run 406, see FIX_PLAN_DONE.md.)
+
+- **103. Refuse chute drops still cut dump trips short (run 406: the
+  real cause, a leak into the sealed shaft; Lua fix deployed).** Run 405's
+  drain retries did not help: 242 Drop-off cancels in 1815 gamelog lines
+  after byte 1758519812 (133/1000, was 110), every logged drop drained
+  (dr set, c 0-2 carrying) yet fl 3-49. Live sample right after a drop:
+  dozens of new DumpItem jobs for items at the chute FOOT (24,62,154). The
+  shaft's builders' stair (25,62,154-164) was in the fort's walk group:
+  df-ai's archery range tunnel (25,72)-(25,63) on z164 (108-03, before
+  plan_zones near_pit existed) ends beside it, and the range's 138-08
+  repair tunnel joined that dead end to the fort again. So haulers walked
+  down, picked dropped refuse (still dump-marked, 2296 items there) and
+  carried it back up to the hatch: a loop that kept the dump stream from
+  ever going quiet. Fix dfai-pit md5 c619eec8 (laptop match): seal_stair
+  walls any fort-walkable tile beside the shaft (foot to just under the
+  cap) once none of ours is inside, forbidding and holding the loose items
+  down there meanwhile; unmark_foot clears the dump mark on items lying at
+  the foot. Live: waited for one planter to come out, wall at 25,63,164
+  built within ~3 min, stair column group 958 vs fort 957, 0 DumpItem
+  jobs to the foot after (12+ before), 1987 items forbidden, 19 unmarked.
+  First drop after the seal still cut 47 (a drain begun before it, 96
+  trips out, many to items in the caverns at z119-123). Verify: Drop-off
+  cancels per 1000 gamelog lines after byte 1758671024 (142/1000 after
+  the r405 swap), opens fl.
+  Older text: run 405 (cause
   found, Lua fix deployed).** 2718 gamelog lines after byte 1758289183:
   Drop-off 299 (361 of the newest 3000 = the top cancel). The pit's opens
   log: 5 drained drops cut 0-2 trips, 4 UNDRAINED drops cut 44, 27, 60,
@@ -1467,48 +1496,7 @@ dll-keep/r398, waits for the swap.)
   cancels per 1000 gamelog lines after byte 1758519812 (110 per 1000
   before), opens entries all with dr set.
 
-- **115. A sealed tank's well read dry with 27 units still in the tank;
-  the one-time top-up never looked again (run 404, system not doing its
-  job; item 83).** Sculpturebells 139-11: tank 10 wet tiles sum 27 (2-3/7
-  spread over the 3x3 floor), well 9550 first water 2/7 at 57,4,121 and
-  nothing 7/7 under it -> dry; "Give water: No water source" 194 + Clean
-  patient 58 per 3000 lines; Erib Pillarcarnal (Administrator) died of
-  thirst 139-337820; the joined cavern pool (61-66,6-10 z122) is empty and
-  `sump pockets` finds 0, but topup_step returned at phase 'done' for good.
-  Fix Lua dfai-wellshaft (md5 266ac216, laptop match): `pit_step` channels
-  a 1x1 pit under the well column (solid rock under and round it, a tank
-  tile under 4/7 to dig from) when the well is dry and the tank holds 7+
-  units, so the water gathers 7/7 under the bucket; `sump pit` = dry run;
-  the tank box/keep-open/guard cover the pit (`sump_low`); a done top-up
-  whose pocket is empty re-plans once the tank is dry (deep flag kept in
-  b.deep). Live: planned at once on deploy (57,4 level 121 -> pit 120),
-  DigChannel claimed by an engineer within ~2.5 min. Verify: pit done,
-  `well_water(57,4,133)` true, Give water NWS per 1000 lines after gamelog
-  byte 1758289183 (65 per 1000 before), no thirst deaths.
-  Run 404 result so far: channel dug within ~5 min of the deploy (57,4,120
-  RAMP 7/7, 57,4,121 1/7), `well_water` true at 140-1229; "Give water: No
-  water source" 23 in the first 39 lines after the byte, 0 in the next 428.
-  Too late for two wounded in the hospital beds at 71,8-9,133: Zulban
-  Sootheclasp and Udib Earthsword died of thirst at 140-~1000 (thirst
-  75000 = death). Top-up now says honestly "dry and nothing can top it up"
-  (re-planned, 0 pockets). Water left: tank ~26 units, no inflow: owner Q38.
 
-- **114. Crippled citizens took animal-training jobs and cancelled them
-  (run 403, system not doing its job; follows item 96).** Top gamelog cancel
-  139-07: "Train <animal>: Too injured" 781 of 3000 lines; 436+74 Bomrek 2594
-  (stand 0/2), 186+43 Etur 3793 (grasp 0/2, dismissed from his squad by item
-  96), 42 Ushrir 8145 (grasp/stand 2: other cause, not covered). Everyone
-  holds ANIMALTRAIN (no work detail covers it, apply_work_details turns it
-  on). Hand test 139-263270: ANIMALTRAIN off for the 5 unfit (grasp 0 or
-  stand 0); still off 2600 ticks later (DF doesn't re-apply it). Fix C++
-  population_labors.cpp unfit_labors (game labor mode, every 10th update:
-  off while unfit, back on when healed, labors a work detail covers left
-  alone). BUILT dll-keep/r403 md5 2b1accbd (= r402 + this), staged
-  C:/dfbuild/stage-r403 = the next swap (after ~10:05; supersedes
-  stage-r402). Verify: "Too injured" Train cancels per 3000 gamelog lines
-  after byte 1758077267 (781 before) and the [LABOR] unfit line after the
-  swap. Run 404: 0 in the 3250 lines after that byte (hand-off still
-  holding; the C++ half waits for the swap after ~10:05).
 
 - **Siege 139-05 (run 403, LOSS, not a fix item):** The Tool of
   Coincidence (dwarf civ 44, which raided us in 137 too) sieged with 28
@@ -1519,7 +1507,11 @@ dll-keep/r398, waits for the swap.)
   11 marksdwarves), 25 of theirs. 93 soldiers now, 58 armed. Parley = owner
   Q37.
 
-- **83 / Q36 top-up (run 401): the sealed tank is FULL again.** Run 400's
+- **83 / Q36 / Q38 water (run 406): the sealed tank is nearly dry** (3 wet
+  tiles, sum 4 at 140-275289); 3 more died of thirst in 140 (Kadol
+  Boundtreaty 198880, Meng Craftedwound 243190, Kogan Carnalpaddled 260825),
+  Give water NWS 205 per 2251 lines. Waits for owner Q38.
+  Run 401 text: the sealed tank was FULL again.** Run 400's
   plan stalled 4 game months at "deepen: 8 of 8 tiles to go" while 6 more
   wounded died of thirst (138-10..11): the stair dug down drained the
   tank's last 8 units into its one tile (57,5,120 7/7), so nobody could
@@ -1552,21 +1544,6 @@ dll-keep/r398, waits for the swap.)
   (34 in the newest 3000). At this rate the tank is dry in ~a season:
   topup_step should fire again when it is under 4 units; check it does.
 
-- **113. C++ irrigation counted the sealed tank as water to spare (run
-  402, system conflict: irrigation vs the wounded's only reserve).** The
-  "7/7 further down the well column" rule in Plan::bucket_water_available
-  was written for a lake; the sump well's first water is 1/7 over 7/7, so
-  2 irrigation ponds (5307, 5321, keep_filled) bucketed the tank: z121 sum
-  63 -> 52 in ~3.5 game months, "Fill pond: No water source" 10 per 2357
-  lines. Fix (generic): 7/7 further down counts only when the water there
-  is part of a body of 150+ wet tiles (bounded flood fill,
-  water_body_at_least); first water at the well bar (5/7 start, 4/7 keep)
-  still counts, so a tank's real surplus is shared. BUILT dll-keep/r402
-  md5 3e774691 (= r401 + this), staged C:/dfbuild/stage-r402 (with the
-  installed helper dlls) = the next swap, after ~10:05. Verify after the
-  swap: df-ai.log "irrigation held: ... too shallow", ponds 5307/5321
-  keep_filled false, tank z121 sum stops falling (52 at 06:45), Fill pond
-  cancels near 0.
 
 - (Swap run 400 / items 106 + 112: CONFIRMED run 402, see FIX_PLAN_DONE.md.)
 
