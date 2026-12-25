@@ -56,6 +56,24 @@ local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
 local function attrs(x, y, z) local t = dfhack.maps.getTileType(x, y, z) return t and df.tiletype.attrs[t] end
 local Sh = df.tiletype_shape
 
+-- Water a bucket can use STANDS: falling water (a mist ring's spray dropping
+-- through an open-space tile) is never a source. Sculpturebells 137 (run
+-- 397): a 1-tile Water Source zone on the open-space tile under the surface
+-- mist ring read 7/7 in 4 of 18 samples 50 ticks apart and dry otherwise;
+-- the zone stayed active, counted as the fort's "1 lasting water point" and
+-- drew Give water jobs while the only well was dry. Water in an open-space
+-- (or ramp-top) tile counts only over 7/7 water below (a deep lake's top).
+function standing_water(x, y, z, min)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if not f or f.liquid_type or f.flow_size < (min or 1) then return false end
+    local a = attrs(x, y, z)
+    if a and (a.shape == Sh.EMPTY or a.shape == Sh.RAMP_TOP) then
+        local fb = dfhack.maps.getTileFlags(x, y, z - 1)
+        return fb ~= nil and not fb.liquid_type and fb.flow_size >= 7
+    end
+    return true
+end
+
 local function main_group()
     local gs = {}
     for _, u in ipairs(dfhack.units.getCitizens(true)) do
@@ -152,7 +170,7 @@ function water_to_spare(was)
         if z.type == df.civzone_type.WaterSource and z.spec_sub_flag.active then
             for x = z.x1, z.x2 do for y = z.y1, z.y2 do for _, zz in ipairs({z.z, z.z - 1}) do
                 local f = dfhack.maps.getTileFlags(x, y, zz)
-                if f and f.outside and not f.liquid_type and f.flow_size >= bar and not frozen_at(x, y, zz) then
+                if f and f.outside and standing_water(x, y, zz, bar) and not frozen_at(x, y, zz) then
                     return true, ('open water at %d,%d,%d (%d/7)'):format(x, y, zz, f.flow_size)
                 end
             end end end
@@ -222,8 +240,7 @@ local function water_points(g, reserve, readonly)
         local wet = false
         if z.type == df.civzone_type.WaterSource then
             for x = z.x1, z.x2 do for y = z.y1, z.y2 do for _, zz in ipairs({z.z, z.z - 1}) do
-                local f = dfhack.maps.getTileFlags(x, y, zz)
-                if f and f.flow_size > 0 and not f.liquid_type then wet = true end
+                if standing_water(x, y, zz) then wet = true end
             end end end
         end
         if wet and not frozen_at(z.x1, z.y1, z.z) then
@@ -406,8 +423,7 @@ local function zone_wet(z)
         if not z.room.extents or dfhack.buildings.containsTile(z, x, y) then
             for _, zz in ipairs({z.z, z.z - 1}) do
                 for dx = -1, 1 do for dy = -1, 1 do
-                    local f = dfhack.maps.getTileFlags(x + dx, y + dy, zz)
-                    if f and f.flow_size > 0 and not f.liquid_type then return true end
+                    if standing_water(x + dx, y + dy, zz) then return true end
                 end end
             end
         end

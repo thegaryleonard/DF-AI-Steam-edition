@@ -1,5 +1,7 @@
 # Unreleased
 
+- Hospital water helper: falling water (a mist ring's spray through an open tile) no longer counts as a water source; a water source zone that only catches spray is switched off and no longer reported as lasting water.
+
 - The mist generators (surface and underground) prime only while the fort has water to spare (a well over 5/7 water, or open river water); otherwise the priming pond comes down so the buckets stay with the wounded.
 
 - dfai-floodguard leaves dfai-wellshaft's sealed sump column alone (it had barred the sump well's only standing tile), and the wellshaft guard takes down bars, hatches or wells blocking its well.

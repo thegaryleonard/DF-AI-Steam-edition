@@ -239,6 +239,19 @@ probe that shows it, and what "fixed" looks like.
   suffocated 205379. Left: A4b (old low wells 65,17,129-132 are dry 2/7:
   take them down and floor the column) and B (pump stack to a cistern with
   the hospital above it). Waiting: see "Sump tank guard" under Waiting.
+  Run 397 (137-172k..193k): the tank is DRY for wells: z121 2 2 2 2 2 2 3 2
+  3, z122 0 (r397w), the well's first water 2/7 -> "0 lasting water
+  points"; 3 thirst deaths this year (Kivish Roughfrills 109930, Alath
+  Cudgelcombined 111740, Litast Worshippaddle 144999) and Give water: No
+  water source 224 in 2890 lines. Map r397m/r397l: the inlet 59,7,122 faces
+  a dry hollow (58-59,8 z122, rock below) that winds SW to the lake, whose
+  z122 top level is now 1/7 everywhere; the 7/7 water is z121 (x40-62,
+  y16-36), and a perched 7/7 pool at 61-66,6-10 z122 sits on rock with wall
+  between it and the hollow. So the gravity design's source (the top level
+  of a STILL lake) does not last; a lasting feed must face the 7/7 level
+  (bug 3327: swimmers pass a 7/7 fortification) or be pumped. Owner Q36.
+  Generic finder rule to add with the answer: an inlet faces the lake's
+  full (7/7) level, never only its top level.
   Run 396: tank 2-3/7 at z121, z122 dry; the sump well reads 2-3/7 (dry for
   a bucket below 3/7). Irrigation is held and the mist pond now too (110),
   so what is left is patients and drinkers on one slow-filling tank: the
@@ -1404,6 +1417,21 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **111. Mist spray counted as a water point (run 397, system conflict:
+  dfai-mist-surface spray vs dfai-hospital-water; Lua DEPLOYED 00:58, md5
+  ab8087d5, laptop match).** Zone 9270 (1 tile, OpenSpace over a soil
+  floor at 78,42,169 under the surface mist ring) read 7/7 in 4 of 18
+  samples 50 ticks apart (r397s) and stayed active; water_points' one-shot
+  wet test counted it, so status flipped between "1 lasting water point"
+  and 0 and steering closed/reopened dry hospitals. Fix (generic):
+  `standing_water(x,y,z,min)`: water in an open-space/ramp-top tile counts
+  only over 7/7 below; used by water_points, park_dry_sources (zone_wet)
+  and water_to_spare. Live: "1 dry water source zone switched off", 9270
+  active false at 137-193028, status "0 lasting water points". Gamelog
+  byte 1756380341. Verify: 9270 stays off over a game season, no flip in
+  the lasting count while the tank is dry (cancels can't drop until Q36:
+  there is no water at all).
 
 - **110. The mist generators' priming pond took the fort's last bucket
   water (run 396, system conflict: dfai-mist-surface vs the patients and
