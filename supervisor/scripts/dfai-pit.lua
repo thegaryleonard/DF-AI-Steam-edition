@@ -186,7 +186,16 @@ end
 -- pass (the test above: 1 rotten item a day), re-marked once the zone is on.
 local DRAIN_MAX = 2400        -- ticks one drain may take
 local DRAIN_SOFT = 1200       -- after this, a drain drops with <= ROTTEN_LULL trips left
-local DRAIN_WAIT = 4          -- passes past the cap a drop may still start a drain in
+-- A given-up drain used to end the load's draining for good, and the blind
+-- drop at the lull cap then came with the whole wave out (Sculpturebells
+-- 140, run 405: 3 of the last 8 drops opened undrained on 44, 27 and 60
+-- trips, 86 cancels after one; the 5 drained ones cut 0-2). Nearly every
+-- give-up was "someone at the hatch" in the 300 ticks after DRAIN_MAX:
+-- carriers still landing. So a drain now waits DRAIN_NEAR ticks past
+-- DRAIN_MAX for the hatch to clear, and a given-up drain is retried (up to
+-- DRAIN_TRIES per load) before any blind drop.
+local DRAIN_NEAR = 900
+local DRAIN_TRIES = 3
 local function plugin_drain(zone, ticks)
     local ok, ai = pcall(require, 'plugins.df-ai')
     if ok and ai and ai.set_dump_drain then pcall(ai.set_dump_drain, zone, ticks) return true end
@@ -521,10 +530,11 @@ local function drop(s, sh, load_n, rotten, in_flight, drained)
     -- cancelled by DF, so a drop with fl > 0 shows as a burst of "Drop-off
     -- inaccessible" at gamelog byte gl; dr = trips let land first by a drain
     s.opens = s.opens or {}
-    table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, rot = rotten, fl = in_flight, dr = drained, held = s.hatch_held or 0, gl = gamelog_size()})
+    table.insert(s.opens, {y = df.global.cur_year, t = df.global.cur_year_tick, load = load_n, rot = rotten, fl = in_flight, dr = drained, held = s.hatch_held or 0, tr = s.load_drains, gl = gamelog_size()})
     while #s.opens > 8 do table.remove(s.opens, 1) end
     s.hatch_held = nil
     s.drain_tried = nil
+    s.load_drains = nil
     dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
 end
 
@@ -547,7 +557,11 @@ local function drain_check()
         -- then the hatch opened on 33); only someone at the hatch or a busy
         -- chute keeps it waiting, at most 300 ticks more
         local carrying = (fl > 0 and late) and dump_trips_carrying() or 0
-        local landed = fl == 0 or (age >= DRAIN_SOFT and fl <= ROTTEN_LULL) or late
+        -- past DRAIN_MAX drop once at most ROTTEN_LULL are carrying (run 405:
+        -- dropping at DRAIN_MAX on whatever was out cut 9, 8 of them
+        -- carrying); half of DRAIN_NEAR later drop on whatever is left
+        local landed = fl == 0 or (age >= DRAIN_SOFT and fl <= ROTTEN_LULL)
+            or (late and carrying <= ROTTEN_LULL) or age >= DRAIN_MAX + DRAIN_NEAR // 2
         if landed and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
             if load_n > 0 then
@@ -560,8 +574,9 @@ local function drain_check()
             dfhack.timeout(30, 'ticks', function() pcall(function() local st = load() end_drain(st) save(st) end) end)
             return
         end
-        if age >= DRAIN_MAX + 300 then
+        if age >= DRAIN_MAX + DRAIN_NEAR then
             end_drain(s)
+            s.drain_tried = nil   -- the next pass may drain again (DRAIN_TRIES)
             s.hatch_held = (s.hatch_held or 0) + 1
             s.drain_aborts = (s.drain_aborts or 0) + 1
             s.drain_abort_last = {fl = fl, near = units_near(sh.r[1], sh.r[2], sh.zt) and true or false, busy = chute_busy(sh) and true or false}
@@ -838,26 +853,27 @@ function step(s)
         if s.drain then
             -- a drain whose fast check was lost (reload, error): never leave
             -- the dump switched off
-            if now - (s.drain.t or 0) > DRAIN_MAX + 400 or now < (s.drain.t or 0) then end_drain(s)
+            if now - (s.drain.t or 0) > DRAIN_MAX + DRAIN_NEAR + 100 or now < (s.drain.t or 0) then end_drain(s)
             elseif now - drain_seen > 200 then
                 -- a reload kept the drain in site data but not its check
                 -- chain (nor the plugin's in-memory hold): pick both up
-                plugin_drain(s.drain.zone, DRAIN_MAX + 500 - (now - s.drain.t))
+                plugin_drain(s.drain.zone, DRAIN_MAX + DRAIN_NEAR + 200 - (now - s.drain.t))
                 drain_seen = now
                 dfhack.timeout(20, 'ticks', drain_check)
             end
         elseif load_n > 0 and in_flight > 0 and held < cap then
             s.hatch_held = held + 1
-        elseif s.hatch and load_n > 0 and in_flight > 0 and not s.drain_tried and held < cap + DRAIN_WAIT then
+        elseif s.hatch and load_n > 0 and in_flight > 0 and not s.drain_tried and (s.load_drains or 0) < DRAIN_TRIES then
             -- past the cap: switch the dump off and drop once the trips on
-            -- their way have landed; one try per load, a given-up drain
-            -- costs dumping time
+            -- their way have landed; a given-up drain is retried (up to
+            -- DRAIN_TRIES per load) before the blind lull drop below
             local zn = dump_zone_at(sh.r[1], sh.r[2], sh.zt)
             if zn and zn.spec_sub_flag.active then
                 zn.spec_sub_flag.active = false
-                plugin_drain(zn.id, DRAIN_MAX + 500)
+                plugin_drain(zn.id, DRAIN_MAX + DRAIN_NEAR + 200)
                 s.drain = {zone = zn.id, t = now, fl = in_flight}
                 s.drain_tried = true
+                s.load_drains = (s.load_drains or 0) + 1
                 dfhack.timeout(20, 'ticks', drain_check)
             else
                 s.hatch_held = held + 1

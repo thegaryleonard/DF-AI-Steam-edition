@@ -83,7 +83,7 @@ probe that shows it, and what "fixed" looks like.
 (106 moved to Waiting to verify, run 398: cause found, C++ fix built in
 dll-keep/r398, waits for the swap.)
 
-103. **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
+103. (Run 405: moved to Waiting to verify, cause found.) **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
   trips short.** 16305 gamelog lines after byte 1753521546: "Dump item:
   Drop-off inaccessible" 476 (29 per 1000, worse than run 383's 27), 151 of
   them in the newest 3000; bursts of 27-50 per 100 lines. `dfai-pit status`:
@@ -1440,6 +1440,30 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **Swap run 405 (10:14-10:17): stage-r403 md5 2b1accbd installed** (items
+  101 standable natural-water zone tile, 113 irrigation deep-below = lake
+  only, 114 unfit labors), helpers match; loaded the swap's autosave 1,
+  Planning complete stayed 10, clock 140-120839 running, no new crashlog.
+  Acting: "[LABOR] unfit ...: animal training off for 4 citizen(s)" at
+  140-04-17. Gamelog byte at the swap ~1758482686. Next swap after ~16:15.
+
+- **103. Refuse chute drops still cut dump trips short (run 405: cause
+  found, Lua fix deployed).** 2718 gamelog lines after byte 1758289183:
+  Drop-off 299 (361 of the newest 3000 = the top cancel). The pit's opens
+  log: 5 drained drops cut 0-2 trips, 4 UNDRAINED drops cut 44, 27, 60,
+  64 (the gamelog bursts sit at their `gl` bytes: 86 cancels right after
+  1758327935). Cause: a given-up drain ("someone at the hatch" in the 300
+  ticks after DRAIN_MAX, 22 of 448) left `drain_tried` set for the load, so
+  the lull wait ran out at held 12 and the hatch opened blind. Fix
+  dfai-pit md5 88a2f7d0 (laptop match): wait DRAIN_NEAR 900 ticks past
+  DRAIN_MAX for the hatch to clear, retry a given-up drain (DRAIN_TRIES 3
+  per load) before any blind drop; past DRAIN_MAX drop only at <= 2
+  carrying until DRAIN_MAX + 450; opens log records `tr`. First drop under
+  the first version (be7a8a5d): drained, 83 let land, cut 9 (8 carrying,
+  dropped at DRAIN_MAX), hence the carrying rule. Verify: Drop-off
+  cancels per 1000 gamelog lines after byte 1758519812 (110 per 1000
+  before), opens entries all with dr set.
 
 - **115. A sealed tank's well read dry with 27 units still in the tank;
   the one-time top-up never looked again (run 404, system not doing its
