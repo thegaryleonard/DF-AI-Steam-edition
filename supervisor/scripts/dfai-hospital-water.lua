@@ -273,6 +273,9 @@ local function find_natural(g, done)
     local i, best, bd = 1, nil, nil
     local e = dfhack.units.getCitizens(true)[1]
     if not e then done(nil) return end
+    -- dfai-wellshaft's sealed tank is not a shore (run 393: a zone in it)
+    local okb, sbox = pcall(function() return reqscript('dfai-wellshaft').sump_box() end)
+    if not okb then sbox = nil end
     local function step()
         for _ = 1, 40 do
             local b = blocks[i]
@@ -282,7 +285,8 @@ local function find_natural(g, done)
                 local d = b.designation[x][y]
                 if d.flow_size >= 3 and not d.liquid_type and not d.feature_local and not d.feature_global then
                     local px, py, pz = b.map_pos.x + x, b.map_pos.y + y, b.map_pos.z
-                    if not in_cistern(px, py, pz) then
+                    if not in_cistern(px, py, pz) and not (sbox and px >= sbox.x1 and px <= sbox.x2
+                        and py >= sbox.y1 and py <= sbox.y2 and pz >= sbox.z1 and pz <= sbox.z2) then
                         local p = stand(px, py, pz, g) or stand(px, py, pz + 1, g)
                         if p then
                             local dd = dist({x = px, y = py, z = pz}, e.pos)

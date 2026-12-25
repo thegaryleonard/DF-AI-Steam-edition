@@ -62,6 +62,10 @@ Updates replace the question text; never append paragraphs.
   Run 392: the walkway floor had sat unbuilt because it was ordered
   corner-on to the stair; re-ordered side-on, dwarves built the first floor
   within minutes. Two more deaths late in 134 (one thirst, one suffocated).
+  Run 393: the tank is full and its well works (dwarves draw from it). Two
+  of our other helpers had put a water zone and a second well INSIDE the
+  tank; df-ai now keeps the tank to itself. One more thirst death (135,
+  before the well). Next: take the old dry wells down, then the pump stack.
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.

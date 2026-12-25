@@ -217,6 +217,28 @@ probe that shows it, and what "fixed" looks like.
   sump_drop_stale_floors removes unworked off-path floor orders; DEPLOYED
   md5 09ce5d5f (laptop match). Floor 58,5 claimed within ~45 s and built in
   ~3 min, floor 2 (59,5) claimed right after. Next: floor 3, smooth, carve.
+  Run 393 (135-207k..223k): A1-A4 DONE. All 3 floors built, inlet
+  59,7,122 carved (FORTIFICATION), tank z121 9/9 tiles 7/7, z122 2/7 (the
+  lake's top level), sump well 9550 at 57,4,133 built ("A well now draws
+  water from the sealed tank" in the gamelog) and USED: 4 samples 15 s
+  apart, bucket down to 127-130, FillPond workers at 58,4/57,5,133. Found
+  a conflict of our own: while the tank filled, dfai-hospital-water's
+  natural-water scan put a 1-tile Water Source zone (9548) on the tank's
+  7/7 bottom (58,6,121) and dfai-fort-health ordered a second well (9549)
+  inside it at 58,4,122 (dwarves would walk down the escape stair beside
+  the open 7/7 holes); C++ irrigation then read zone 9548 as deep water
+  ("deep enough again (water source zone 9548 ...)" 135-03-24) and Fill
+  pond: No water source 137 / Give water 53 in the 716 gamelog lines after
+  the well. Fix (Lua, generic): dfai-wellshaft owns the tank box
+  (`sump_box`/`in_sump`), `sump_guard` removes any Water Source zone or
+  foreign well inside it every pass; hospital-water and fort-health skip
+  the box. DEPLOYED (wellshaft 47e3ffed, hospital-water 079ad5cc,
+  fort-health 5f8001c7, laptop match): status "removed 1 water zone(s) and
+  1 well(s)" at 135-07-217764; 9548/9549 gone. Year 135 so far: Lor
+  Gusilanan thirst 132247 (before the well), Cog infection 147419, Kivish
+  suffocated 205379. Left: A4b (old low wells 65,17,129-132 are dry 2/7:
+  take them down and floor the column) and B (pump stack to a cistern with
+  the hospital above it). Waiting: see "Sump tank guard" under Waiting.
   Deaths since run 391: Zuntir Guildmyth thirst 134-310940 (83,36,161),
   Ingish Quakedrum suffocated 134-347811 (73,87,166); no ping (n=3).
   Year 134 so far (run 391 probe r391d): 10 thirst deaths, 9 in hospital
@@ -1364,6 +1386,17 @@ probe that shows it, and what "fixed" looks like.
     low harm, watch.
 
 ## Waiting to verify
+
+- **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Other water
+  finders placed a zone and a well inside the sealed tank; dfai-wellshaft
+  now removes them and the finders skip the box. Gamelog baseline byte
+  1755781273 (135-~223000). Verify: no Water Source zone or second well
+  inside 56-60,3-7 z121-123 (`dfai-wellshaft status` shows no newer
+  "removed" date), no "deep enough again (water source zone" line naming a
+  tank tile, and Give water / Clean patient "No water source" near 0 per
+  1000 lines while patients exist (was 74/1000 after the well; 166 in the
+  3000 lines before this run). The sump well serving: bucket_z moving in
+  samples (seen 127-133).
 
 - **Swap run 390 (15:19-15:22): dll-keep/r387 md5 ed9229da installed**
   (items 105 irrigation well-bar streak, 104 C++ bag-on-a-workshop rule),

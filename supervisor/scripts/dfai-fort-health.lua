@@ -415,6 +415,9 @@ local function check_water(out)
     local best, well
     local cg = dfhack.maps.getWalkableGroup(cit.pos)
     local okP, PLAN = pcall(reqscript, 'dfai-plan')
+    -- dfai-wellshaft's sealed tank is its own (run 393: a well was put in it)
+    local okB, SBOX = pcall(function() return reqscript('dfai-wellshaft').sump_box() end)
+    if not okB then SBOX = nil end
     for z = math.min(mz - 1, e.z + 10), math.max(0, e.z - 90), -1 do
         for x = 1, mx - 2, 3 do
             for y = 1, my - 2, 3 do
@@ -422,6 +425,8 @@ local function check_water(out)
                 -- not df-ai's own water (aqueduct, cistern) nor a flooded room: a
                 -- water zone or well there sends drinkers into a drowning hall (Q9)
                 if f and not f.hidden and f.flow_size >= 4 and not f.liquid_type
+                    and not (SBOX and x >= SBOX.x1 - 1 and x <= SBOX.x2 + 1 and y >= SBOX.y1 - 1 and y <= SBOX.y2 + 1
+                        and z >= SBOX.z1 and z <= SBOX.z2)
                     and not (okP and PLAN.planned_room_at(x, y, x, y, z)) then
                     -- a shore tile beside it that a citizen can reach
                     local d = math.abs(x - e.x) + math.abs(y - e.y) + 3 * math.abs(z - e.z)

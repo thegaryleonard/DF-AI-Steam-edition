@@ -1006,6 +1006,10 @@ local function tick()
             local oks, e = pcall(sump_step, s)
             if not oks then s.sump.last = 'error: ' .. tostring(e) end
         end
+        if s.sump then
+            local okg, e = pcall(sump_guard, s.sump)
+            if not okg then s.sump.guard = 'guard error: ' .. tostring(e) end
+        end
         if not s.current and s.want_at then
             -- a well asked for somewhere else (dfai-deepfort): plan it there
             local a = s.want_at
@@ -1086,7 +1090,8 @@ end
 function status()
     local s = load()
     return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
-        .. (s.sump and ('; sump (' .. tostring(s.sump.phase) .. '): ' .. (s.sump.last or 'planned')) or '')
+        .. (s.sump and ('; sump (' .. tostring(s.sump.phase) .. '): ' .. (s.sump.last or 'planned')
+            .. (s.sump.guard and ('; ' .. s.sump.guard) or '')) or '')
 end
 
 -- Sealed sump beside a cavern lake (docs/water-sump.md, design A; owner
@@ -1591,6 +1596,52 @@ function sump_step(s)
         local ok, w = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Well, pos = pos, filters = WELL_FILTERS})
         if not ok or not w then b.last = 'could not order the sump well (' .. tostring(ok and 'site refused' or w) .. ')' return end
         b.last = 'sump well ordered over the filled tank'
+    end
+end
+-- The sealed tank is this script's alone: its cistern, rock ring and inlet
+-- (box x0-1..x0+3, y0-1..y0+3, levels z-1..z+1). Other water finders
+-- (dfai-hospital-water's natural-water scan, dfai-fort-health's "well over
+-- the water") saw the tank fill and put a Water Source zone and a second
+-- well INSIDE it (run 393: zone on the 7/7 bottom level, irrigation then
+-- read it as deep water and posted Fill pond jobs nobody could do; the well
+-- would send dwarves down the escape stair beside the open 7/7 holes).
+-- They ask sump_box()/in_sump() and skip it; sump_guard removes any zone or
+-- foreign well that is already there.
+function sump_box()
+    local s = load()
+    local b = s and s.sump
+    if not b or not b.x0 or not b.y0 or not b.z then return nil end
+    return {x1 = b.x0 - 1, y1 = b.y0 - 1, x2 = b.x0 + 3, y2 = b.y0 + 3, z1 = b.z - 1, z2 = b.z + 1}
+end
+function in_sump(x, y, z, box)
+    box = box or sump_box()
+    return box ~= nil and x >= box.x1 and x <= box.x2 and y >= box.y1 and y <= box.y2 and z >= box.z1 and z <= box.z2
+end
+function sump_guard(b)
+    if not b.x0 then return end
+    local own = b.well
+    local zones, wells = 0, 0
+    for z = b.z - 1, b.z + 1 do
+        for x = b.x0 - 1, b.x0 + 3 do
+            for y = b.y0 - 1, b.y0 + 3 do
+                local pos = xyz2pos(x, y, z)
+                for _, zn in ipairs(dfhack.buildings.findCivzonesAt(pos) or {}) do
+                    if zn.type == df.civzone_type.WaterSource then
+                        dfhack.buildings.deconstruct(zn)
+                        zones = zones + 1
+                    end
+                end
+                local wb = dfhack.buildings.findAtTile(pos)
+                if wb and wb:getType() == df.building_type.Well and wb.id ~= own then
+                    dfhack.buildings.deconstruct(wb)
+                    wells = wells + 1
+                end
+            end
+        end
+    end
+    if zones + wells > 0 then
+        b.guard = ('kept the tank sealed: removed %d water zone(s) and %d well(s) other helpers put inside it (%d-%02d-%d)'):format(
+            zones, wells, df.global.cur_year, df.global.cur_year_tick // 33600 + 1, df.global.cur_year_tick)
     end
 end
 function sump_start(lx, ly, lz)
