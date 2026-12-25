@@ -1097,6 +1097,9 @@ local function tick()
         if s.sump and s.sump.phase ~= 'done' then
             local oks, e = pcall(sump_step, s)
             if not oks then s.sump.last = 'error: ' .. tostring(e) end
+        elseif s.sump then
+            local oks, e = pcall(topup_step, s)
+            if not oks and s.sump.topup then s.sump.topup.last = 'error: ' .. tostring(e) end
         end
         if s.sump then
             local okg, e = pcall(sump_guard, s.sump)
@@ -1183,7 +1186,8 @@ function status()
     local s = load()
     return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
         .. (s.sump and ('; sump (' .. tostring(s.sump.phase) .. '): ' .. (s.sump.last or 'planned')
-            .. (s.sump.guard and ('; ' .. s.sump.guard) or '')) or '')
+            .. (s.sump.guard and ('; ' .. s.sump.guard) or '')
+            .. (s.sump.topup and ('; top-up (' .. tostring(s.sump.topup.phase) .. '): ' .. (s.sump.topup.last or 'planned')) or '')) or '')
 end
 
 -- Sealed sump beside a cavern lake (docs/water-sump.md, design A; owner
@@ -1434,6 +1438,13 @@ local function sump_keep_open(b)
         for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do t[#t + 1] = ('%d,%d,%d'):format(x, y, z) end end
     end
     for _, c in ipairs(sump_tiles_top(b)) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], sh.top) end
+    local tu = b.topup
+    if tu and tu.deep then
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do t[#t + 1] = ('%d,%d,%d'):format(x, y, b.z - 2) end end
+    end
+    if tu and tu.path then
+        for _, c in ipairs(tu.path) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], b.z) end
+    end
     pcall(ai.set_keep_open, KEY .. '-sump', table.concat(t, ';'))
 end
 -- the constructed-floor path from the escape stair to the tile just inside
@@ -1703,7 +1714,7 @@ function sump_box()
     local s = load()
     local b = s and s.sump
     if not b or not b.x0 or not b.y0 or not b.z then return nil end
-    return {x1 = b.x0 - 1, y1 = b.y0 - 1, x2 = b.x0 + 3, y2 = b.y0 + 3, z1 = b.z - 1, z2 = b.z + 1}
+    return {x1 = b.x0 - 1, y1 = b.y0 - 1, x2 = b.x0 + 3, y2 = b.y0 + 3, z1 = b.z - ((b.topup and b.topup.deep) and 2 or 1), z2 = b.z + 1}
 end
 function in_sump(x, y, z, box)
     box = box or sump_box()
@@ -1779,7 +1790,7 @@ function sump_column(x, y, z)
     local s = load()
     local b = s and s.sump
     if not b or not b.x0 or not b.shaft or not b.shaft.top then return false end
-    return x >= b.x0 - 1 and x <= b.x0 + 3 and y >= b.y0 - 1 and y <= b.y0 + 3 and z >= b.z - 1 and z <= b.shaft.top
+    return x >= b.x0 - 1 and x <= b.x0 + 3 and y >= b.y0 - 1 and y <= b.y0 + 3 and z >= b.z - ((b.topup and b.topup.deep) and 2 or 1) and z <= b.shaft.top
 end
 function sump_start(lx, ly, lz)
     local b, why = find_sump(lx, ly, lz)
@@ -1838,7 +1849,7 @@ local function pocket_body(x, y, z, lim)
     end
     return body
 end
-function sump_pockets()
+function sump_pockets(cavern)
     local s = load()
     local b = s.sump
     if not b or not b.x0 or not b.z then return nil, 'no sealed tank planned' end
@@ -1874,7 +1885,7 @@ function sump_pockets()
                 for kk in pairs(body.set) do done[kk] = true end
                 local reach = false
                 for g in pairs(body.dry) do if beast_g[g] then reach = true end end
-                if body.cavern == 0 and body.tiles >= 4 and not reach then
+                if (cavern or body.cavern == 0) and body.tiles >= 4 and not reach then
                     -- shortest tunnel on the tank's upper level through solid rock
                     local prev, q, hit = {}, {}, nil
                     for tx = b.x0, b.x0 + 2 do for ty = b.y0, b.y0 + 2 do
@@ -1896,7 +1907,9 @@ function sump_pockets()
                                         break
                                     end
                                     local inlet = b.inlet and nx == b.inlet.x and ny == b.inlet.y
-                                    if not inlet and solid(nx, ny, zl) and solid(nx, ny, zl + 1) and solid(nx, ny, zl - 1) then
+                                    local ok3 = cavern and (rock(nx, ny, zl) and rock(nx, ny, zl + 1) and rock(nx, ny, zl - 1))
+                                        or (solid(nx, ny, zl) and solid(nx, ny, zl + 1) and solid(nx, ny, zl - 1))
+                                    if not inlet and ok3 then
                                         prev[nk] = p[1] .. ',' .. p[2]
                                         q[#q + 1] = {nx, ny, p[3] + 1}
                                     end
@@ -1914,14 +1927,20 @@ function sump_pockets()
                         -- every tunnel side tile must be rock, the tank, the tunnel or the pocket
                         local onpath = {}
                         for _, t in ipairs(path) do onpath[t[1] .. ',' .. t[2]] = true end
-                        local safe = true
-                        for _, t in ipairs(path) do
+                        -- safe: every side of every tunnel tile sealed; carved_safe: the
+                        -- same without the LAST tile, which a top-up leaves standing as a
+                        -- carved fortification (its sides may be cave trees or open water)
+                        local safe, carved_safe = true, true
+                        for i, t in ipairs(path) do
                             for _, d in ipairs(D4) do
                                 local sx, sy = t[1] + d[1], t[2] + d[2]
-                                if not (onpath[sx .. ',' .. sy] or in_sump(sx, sy, zl, sbox) or body.set[sx .. ',' .. sy .. ',' .. zl] or solid(sx, sy, zl)) then safe = false end
+                                if not (onpath[sx .. ',' .. sy] or in_sump(sx, sy, zl, sbox) or body.set[sx .. ',' .. sy .. ',' .. zl] or (cavern and rock or solid)(sx, sy, zl)) then
+                                    safe = false
+                                    if i < #path then carved_safe = false end
+                                end
                             end
                         end
-                        out[#out + 1] = {x = x, y = y, z = z, tiles = body.tiles, sum = body.sum, path = path, safe = safe,
+                        out[#out + 1] = {x = x, y = y, z = z, tiles = body.tiles, sum = body.sum, path = path, safe = safe, carved_safe = carved_safe, cavern = body.cavern > 0,
                             after = math.min(63, below + body.sum)}
                     end
                 end
@@ -1930,6 +1949,197 @@ function sump_pockets()
     end
     table.sort(out, function(a, c) return #a.path < #c.path or (#a.path == #c.path and a.sum > c.sum) end)
     return out, below
+end
+
+-- Top-up of a dry sealed tank (owner Q36, "dig deeper for more water"): a
+-- still lake's top level does not last (Sculpturebells 137-138: the tank
+-- fell to 2/7, its well went dry and the wounded died of thirst). When the
+-- tank's lower level averages under 3/7 (a well needs 3/7), the loop picks
+-- the nearest water pocket joinable by a short rock tunnel on the tank's
+-- upper level: sealed pockets always, CAVERN pockets only once the owner
+-- allowed them (`dfai-wellshaft sump topup cavern`, site data
+-- topup_cavern). If the pocket holds more than the tank can take, the tank
+-- is first dug one level deeper (stair extended, the new level dug, the old
+-- floor channelled into it), so the water is kept rather than spilling out
+-- through the inlet into the lake. Then the tunnel is dug up to its last
+-- tile, which is smoothed and carved into a FORTIFICATION: water passes,
+-- creatures don't, so no walkable gap opens into a cavern. Carving waits
+-- while a great beast is within 30. Once only.
+TOPUP_DRY = 3 * 9
+function sump_lower_sum(b)
+    local n = 0
+    for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+        local f = dfhack.maps.getTileFlags(x, y, b.z - 1)
+        n = n + ((f and not f.liquid_type) and f.flow_size or 0)
+    end end
+    if b.topup and b.topup.deep then
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+            local f = dfhack.maps.getTileFlags(x, y, b.z - 2)
+            n = n + ((f and not f.liquid_type) and f.flow_size or 0)
+        end end
+    end
+    return n
+end
+-- may the tank go one level deeper? the new level, its ring and its floor
+-- solid rock (no cavern, no aquifer), the stair tile above an up stair
+local function deepen_ok(b)
+    local zd = b.z - 2
+    for x = b.x0 - 1, b.x0 + 3 do for y = b.y0 - 1, b.y0 + 3 do
+        if not solid(x, y, zd) then return false, ('%d,%d level %d is not solid rock'):format(x, y, zd) end
+        if x >= b.x0 and x <= b.x0 + 2 and y >= b.y0 and y <= b.y0 + 2 and not solid(x, y, zd - 1) then
+            return false, ('%d,%d level %d (the new floor) is not solid rock'):format(x, y, zd - 1)
+        end
+    end end
+    return true
+end
+function topup_plan(b, s)
+    local list, below = sump_pockets(s.topup_cavern)
+    if not list then return nil, below end
+    local pick
+    for _, p in ipairs(list) do
+        if p.carved_safe and #p.path >= 1 then
+            -- the first tunnel tile must have a standing tile in the tank beside it
+            local c = p.path[1]
+            local stand = false
+            for _, d in ipairs(D4) do
+                local tx, ty = c[1] + d[1], c[2] + d[2]
+                if tx >= b.x0 and tx <= b.x0 + 2 and ty >= b.y0 and ty <= b.y0 + 2 then
+                    local a = attrs(tx, ty, b.z)
+                    if a and a.shape ~= Sh.EMPTY and a.shape ~= Sh.WALL then stand = true end
+                end
+            end
+            if stand then pick = p break end
+        end
+    end
+    if not pick then return nil, ('no %spocket within reach with a sealed rock tunnel from a standing tile in the tank (%d looked at)'):format(s.topup_cavern and '' or 'sealed (non-cavern) ', #list) end
+    local deep = false
+    if below + pick.sum > 63 then
+        local ok, why = deepen_ok(b)
+        if ok then deep = true end
+    end
+    return {phase = deep and 'stair' or 'tunnel', want_deep = deep, path = pick.path, px = pick.x, py = pick.y, pz = pick.z,
+        sum = pick.sum, cavern = pick.cavern, deep = deep}
+end
+function topup_step(s)
+    local b = s.sump
+    if not b or b.phase ~= 'done' or not b.shaft then return end
+    local tu = b.topup
+    if not tu then
+        if sump_lower_sum(b) >= TOPUP_DRY then return end
+        local t, why = topup_plan(b, s)
+        if not t then
+            b.topup = {phase = 'none', last = 'the tank is dry and nothing can top it up: ' .. tostring(why), at = df.global.cur_year * 403200 + df.global.cur_year_tick}
+            return
+        end
+        b.topup = t
+        tu = t
+        tu.last = ('planned: %s pocket at %d,%d,%d (%d/7 units), tunnel %d tile(s)%s'):format(tu.cavern and 'cavern' or 'sealed',
+            tu.px, tu.py, tu.pz, tu.sum, #tu.path, tu.deep and ', tank dug one level deeper first' or '')
+        print('[wellshaft] sump top-up ' .. tu.last)
+        pcall(function() reqscript('dfai-projects').add('sump-topup', 'Topping Up the Water Tank', b.x0, b.y0, b.z - 2, b.x0 + 3, b.y0 + 3, b.z, true) end)
+    end
+    if tu.phase == 'none' then
+        -- look again a game month later, or at once when allowed more
+        local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+        if now - (tu.at or 0) > 33600 then b.topup = nil end
+        return
+    end
+    if tu.phase == 'done' then return end
+    local sh, DD = b.shaft, df.tile_dig_designation
+    local jobs = dig_jobs_at()
+    sump_keep_open(b)
+    if tu.phase == 'stair' then
+        -- the escape stair's foot (an up stair) becomes up/down, the level below an up stair
+        local a1, a2 = attrs(sh.sx, sh.sy, b.z - 1), attrs(sh.sx, sh.sy, b.z - 2)
+        if a1 and a1.shape == Sh.STAIR_UP then
+            mark(jobs, sh.sx, sh.sy, b.z - 1, DD.UpDownStair)
+            tu.last = ('extending the tank stair at %d,%d down from level %d'):format(sh.sx, sh.sy, b.z - 1)
+            return
+        end
+        if a2 and a2.shape == Sh.WALL then
+            mark(jobs, sh.sx, sh.sy, b.z - 2, DD.UpStair)
+            tu.last = ('digging the tank stair down to level %d'):format(b.z - 2)
+            return
+        end
+        if not (a1 and a1.shape == Sh.STAIR_UPDOWN and a2 and a2.shape == Sh.STAIR_UP) then
+            tu.last = ('the tank stair at %d,%d is %s / %s: stopped (needs a look)'):format(sh.sx, sh.sy,
+                a1 and tostring(df.tiletype_shape[a1.shape]) or '?', a2 and tostring(df.tiletype_shape[a2.shape]) or '?')
+            return
+        end
+        tu.phase = 'deepen'
+    end
+    if tu.phase == 'deepen' then
+        local walls = 0
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+            if not (x == sh.sx and y == sh.sy) then
+                local a = attrs(x, y, b.z - 2)
+                if a and a.shape == Sh.WALL then walls = walls + 1 mark(jobs, x, y, b.z - 2, DD.Default) end
+            end
+        end end
+        if walls > 0 then tu.last = ('digging the tank one level deeper (level %d): %d of 8 tiles to go'):format(b.z - 2, walls) return end
+        tu.phase = 'open'
+    end
+    if tu.phase == 'open' then
+        -- the old bottom's floor channelled into the new level (1-level drop)
+        local floors = 0
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+            if not (x == sh.sx and y == sh.sy) and not open_air(x, y, b.z - 1) then
+                floors = floors + 1
+                mark(jobs, x, y, b.z - 1, DD.Channel)
+            end
+        end end
+        if floors > 0 then tu.last = ('opening the tank\'s old floor into the new level: %d of 8 to channel'):format(floors) return end
+        tu.phase = 'tunnel'
+    end
+    local last = tu.path[#tu.path]
+    if tu.phase == 'tunnel' then
+        local left = 0
+        for i = 1, #tu.path - 1 do
+            local c = tu.path[i]
+            local a = attrs(c[1], c[2], b.z)
+            if a and a.shape == Sh.WALL then left = left + 1 mark(jobs, c[1], c[2], b.z, DD.Default) end
+        end
+        if left > 0 then tu.last = ('digging the tunnel to the water pocket: %d of %d tiles to go'):format(left, #tu.path - 1) return end
+        tu.phase = 'carve'
+    end
+    if tu.phase == 'carve' then
+        local a = attrs(last[1], last[2], b.z)
+        local f = dfhack.maps.getTileFlags(last[1], last[2], b.z)
+        if a and a.shape == Sh.FORTIFICATION then
+            tu.phase = 'done'
+            tu.last = ('the water pocket at %d,%d,%d runs into the tank through a carved fortification at %d,%d (%d-%02d)'):format(
+                tu.px, tu.py, tu.pz, last[1], last[2], df.global.cur_year, df.global.cur_year_tick // 33600 + 1)
+            pcall(function() reqscript('dfai-projects').done('sump-topup') end)
+            dfhack.gui.showAnnouncement('Water runs into the sealed tank from a pocket in the rock.', COLOR_LIGHTCYAN, true)
+            return
+        end
+        if not a or a.shape ~= Sh.WALL then
+            tu.last = ('the tunnel end %d,%d level %d is %s, not wall: stopped (needs a look)'):format(last[1], last[2], b.z, a and tostring(df.tiletype_shape[a.shape]) or '?')
+            return
+        end
+        local smooth = a.special == df.tiletype_special.SMOOTH
+        if smooth then
+            local bd, bn = nearest_beast(last[1], last[2], b.z)
+            if bd and bd <= 30 then
+                f.smooth = 0
+                tu.last = ('waiting to carve the pocket wall: %s is %d tiles off (needs 30+)'):format(dfhack.df2utf(bn or '?'), bd)
+                return
+            end
+        end
+        if f.smooth == 0 then
+            f.smooth = 1
+            f.hidden = false
+            dfhack.maps.getTileBlock(last[1], last[2], b.z).flags.designated = true
+        end
+        local l = df.global.world.jobs.list.next
+        while l do
+            local j = l.item
+            if j and j.pos.x == last[1] and j.pos.y == last[2] and j.pos.z == b.z then j.flags.do_now = true end
+            l = l.next
+        end
+        tu.last = (smooth and 'carving a fortification into the pocket wall at %d,%d level %d (water passes, creatures do not)'
+            or 'smoothing the pocket wall at %d,%d level %d so it can be carved'):format(last[1], last[2], b.z)
+    end
 end
 
 function sump_text(b)
@@ -1999,6 +2209,27 @@ elseif cmd == 'sump' then
             for _, t in ipairs(p.path) do tiles[#tiles + 1] = t[1] .. ',' .. t[2] end
             print(('  pocket at %d,%d,%d: %d tiles, %d/7 units of water; tunnel %d tile(s) on the tank level: %s%s; lower level would hold %d/63'):format(
                 p.x, p.y, p.z, p.tiles, p.sum, #p.path, table.concat(tiles, ' '), p.safe and '' or ' (NOT sealed: a side tile is open)', p.after))
+        end
+        return
+    elseif a[2] == 'topup' then
+        -- dfai-wellshaft sump topup [cavern|show|reset]: the dry-tank top-up
+        local s0 = load()
+        if not s0.sump or s0.sump.phase ~= 'done' then print('sump topup: no finished sealed tank') return end
+        if a[3] == 'cavern' then
+            s0.topup_cavern = true
+            if s0.sump.topup and s0.sump.topup.phase == 'none' then s0.sump.topup = nil end
+            save(s0)
+            print('sump topup: cavern pockets allowed (owner); the loop plans on its next pass')
+        elseif a[3] == 'reset' then
+            s0.sump.topup = nil
+            save(s0)
+            print('sump topup: plan dropped (marks already made stay)')
+        else
+            local t, why = topup_plan(s0.sump, s0)
+            print(('sump topup (dry run): tank lower water %d/%d; cavern pockets %s; %s'):format(sump_lower_sum(s0.sump), 63,
+                s0.topup_cavern and 'allowed' or 'not allowed', t and (('%s pocket at %d,%d,%d, %d/7 units, tunnel %d tile(s), deepen %s'):format(
+                t.cavern and 'cavern' or 'sealed', t.px, t.py, t.pz, t.sum, #t.path, tostring(t.deep))) or ('nothing: ' .. tostring(why))))
+            if s0.sump.topup then print('current: ' .. tostring(s0.sump.topup.phase) .. ': ' .. tostring(s0.sump.topup.last)) end
         end
         return
     elseif a[2] == 'stop' then

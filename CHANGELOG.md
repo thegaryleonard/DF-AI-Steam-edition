@@ -1,5 +1,7 @@
 # Unreleased
 
+- Water: a sealed water tank that runs dry is topped up from the nearest water pocket in the rock (cavern pockets only once allowed): the tank is first dug one level deeper when the pocket holds more than it can take, and the tunnel ends in a carved fortification so water flows in but nothing walks through (`dfai-wellshaft sump topup [cavern|reset]`).
+
 - Work orders: df-ai's one-time bone orders (bone bolts) wait while no bone the crafters will carve is in reach (sapient and own-race bones don't count when the civ shuns such trophies), instead of posting jobs that cancel "Needs unrotten bone body part".
 
 - Well shaft helper: `dfai-wellshaft sump pockets` (dry run) lists sealed water pockets near the sump tank (no cavern tile, no beast can walk up to them) that a short rock tunnel could join to the tank.

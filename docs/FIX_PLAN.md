@@ -248,6 +248,22 @@ dll-keep/r398, waits for the swap.)
   (bug 3327: swimmers pass a 7/7 fortification) or be pumped. Owner Q36.
   Generic finder rule to add with the answer: an inlet faces the lake's
   full (7/7) level, never only its top level.
+  Run 400 (138-243k..): OWNER ANSWERED Q36 "D dig deeper for more water".
+  Built generic `topup_step` in dfai-wellshaft (runs after the tank is
+  done, when its lower level holds < 27/63): picks the nearest pocket a
+  short rock tunnel on the tank's upper level reaches (sealed pockets
+  always, cavern ones only after `sump topup cavern` = site data
+  topup_cavern, set now per the answer); if pocket + tank > 63 it first
+  digs the tank ONE LEVEL DEEPER (stair foot UpStair -> UpDown, z-2 UpStair,
+  8 tiles dug, z-1 floor channelled), then digs the tunnel and leaves its
+  LAST tile as a carved FORTIFICATION (no walkable cavern gap; carve waits
+  for no great beast within 30). Pocket tunnels count safe without the
+  last tile's sides (carved_safe: 61,7 is a cave tree). DEPLOYED md5
+  bcf5d0c1 (laptop match): planned "cavern pocket at 61,8,122 (119/7
+  units), tunnel 2 tile(s), tank dug one level deeper first"; the first
+  job (CarveUpDownStaircase 57,5,121) was posted within one pass. Verify:
+  phases stair -> deepen -> open -> tunnel -> carve -> done, then the tank
+  sum (18 at start; >= 63 expected) and its well no longer "dry".
   Run 399 (138-90k): 7 MORE thirst deaths in 138 (wounded in beds at
   33,71-75,158 / 73-74,59,132 / 71,8,133), tank z121 2/7 all 9 tiles,
   "Give water: No water source" 589 + "Clean patient" 107 in 3000 lines.
@@ -1424,6 +1440,17 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **Swap run 400 (04:01-04:05): stage-r399 (df-ai dll-keep/r399 md5
+  07c92291 = items 106 + 112) installed**, laptop md5 match, autosave 1
+  loaded, no new crashlog, last "Planning complete" still year 106 (no
+  re-plan). Within 4 game days both new paths logged: 106 "[MILITARY]
+  archery range at (17, 86, 164) is cut off from the fort (walk group 272,
+  fort 12): digging a new tunnel (27, 73)-(34, 73)" (138-08-09); 112
+  "held 1 order(s) that need a bone the crafters will carve: none in reach"
+  (138-08-09), "released ... 18 in reach again" (138-08-15). Before-swap
+  baselines (r400h, last 3000 gamelog lines): bone bolts cancels 209,
+  range floor 20,80,164 group 272 vs fort 12.
 
 - **106. The shared range barracks was cut off from the fort for 23 game
   years (run 398, system conflict: try_digpitshaft's stair seal vs the

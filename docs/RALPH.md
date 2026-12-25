@@ -41,13 +41,16 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q36** The sealed tank is dry (2/7, a well needs 3/7): 7 wounded died of thirst in
-  3 game months. (a) 2nd inlet at the lake's full level, floodgate shut while creatures
-  are near, (b) hand pump by the lake, (d) one-time fill from a 7/7 cave pool 2 tiles
-  from the tank (opens a small cavern gap), (c) wait. Meanwhile (c). I'd pick (d) then (a).
-  Answer:
-
 ### Answered
+
+- **Q36** (sealed tank dry, wounded dying of thirst: 2nd inlet / hand pump /
+  one-time fill from the cave pool by the tank / wait?)
+  Answer: D dig deeper for more water.
+  Run 400: doing it, for every fort: when a sealed tank runs dry, df-ai digs
+  it one level deeper so it holds more, then tunnels to the nearest water
+  pocket and leaves a carved wall-with-slits at the end (water flows in,
+  creatures can't walk through, so no open hole into the cavern). Here the
+  first dig (the stair down) was ordered; the fill comes once the new level is dug.
 
 - **Q32** (wells dry, patients dying of thirst: sealed tank, pump stack or
   quick well?) Answer: A and B, pump stack to secure cistern and hospital above cistern.
