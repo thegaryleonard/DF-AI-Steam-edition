@@ -219,6 +219,18 @@ function find_site()
     return {x = site.x1, y = site.y1, z = site.z, phase = 'A'}
 end
 
+-- Priming takes buckets from the fort's water, and a running ring that
+-- loses its water goes back to priming: only with water to spare
+-- (dfai-hospital-water.water_to_spare, 3 passes in a row to start), or the
+-- pond comes down. Exported for dfai-mist's underground ring.
+function prime_ok(p)
+    local ok, spare, why = pcall(function() return reqscript('dfai-hospital-water').water_to_spare(p.spare) end)
+    if not ok then return true, 'water check failed: ' .. tostring(spare) end
+    if spare then p.spare_n = (p.spare_n or 0) + 1 else p.spare_n = 0 end
+    p.spare = spare and (p.spare or p.spare_n >= 3) or false
+    return p.spare, why
+end
+
 -- one pass; returns the status line
 function step(p)
     local res
@@ -254,6 +266,12 @@ function step(p)
             if z then pcall(dfhack.buildings.deconstruct, z) end
             p.phase = 'running'
             return ('surface mist generator: primed with %d/7 of water, pond removed'):format(w)
+        end
+        local go, why = prime_ok(p)
+        if not go then
+            local z = pond_zone(p)
+            if z then pcall(dfhack.buildings.deconstruct, z) end
+            return ('surface mist generator: priming held, %d/7 of water in; no water to spare (%s)'):format(w, why)
         end
         if not pond_zone(p) then make_pond(p) end
         local cur, need = power(p)

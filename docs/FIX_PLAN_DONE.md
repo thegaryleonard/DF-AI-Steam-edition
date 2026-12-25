@@ -2,6 +2,11 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **107. CONFIRMED run 396.** Low wells retired once the sump well serves:
+  0 wells left in 65,17 z126-163, column floored, and "Carve downward
+  staircase: Inappropriate dig square" 0 in the 1338 gamelog lines after
+  byte 1756100955 (was 79 per 3000 before run 395's deploy).
+
 - **105. CONFIRMED run 391.** After the r387 swap (134-~86650) no
   "irrigation: deep enough again" line in ~6 game months (to 134-08-27),
   vs 8 in the 6 months before (all while the well tile read 2-3/7); "Fill

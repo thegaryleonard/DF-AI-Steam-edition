@@ -69,6 +69,10 @@ Updates replace the question text; never append paragraphs.
   Run 395: the old dry wells are coming down. Another of our helpers had
   put bars in front of the new well, so nobody could reach it (a doctor
   died of thirst meanwhile); fixed, the well is open to the whole fort again.
+  Run 396: the tank is down to about a third full (it refills slowly from
+  the lake's shallow top). The mist generator had been bucketing water out
+  of it; it now waits until there is water to spare. The pump stack (B) is
+  the next real step.
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.

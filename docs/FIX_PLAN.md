@@ -80,21 +80,6 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
-(107 moved to Waiting to verify, run 395.)
-
-107-old. **(new run 394, system conflict, not fixed) dfai-wellshaft re-marks a
-  DownStair dig on a CONSTRUCTED floor at the old shaft's stair head
-  (66,17,164; original tile StoneStairD).** `low_wells` step 1b sees shape
-  FLOOR and marks DownStair, DF cancels "Carve downward staircase:
-  Inappropriate dig square" (68 per 3000 gamelog lines, 8 per 283). The
-  branch never checks `material == CONSTRUCTION` (removal is what it needs,
-  lesson: designateRemove when the original tile was a stair), and who
-  floored it (df-ai fixup_open? keep_open covers it?) is unknown. Also the
-  low wells it reopens the stair for are the 4 DRY ones over the beast lake
-  (1/7) that item 83 A4b wants taken down now the sealed tank's well works:
-  likely fix = low_wells stands down once a sump well is done (and A4b
-  takes those wells down), plus the CONSTRUCTION check for every fort.
-
 106. **(new run 392, not probed) 12 furniture placements at the range
   barracks sit unworked with their item attached.** ConstructBuilding jobs
   368111-368122 (5 armor stands, 2 weapon racks 17-23,73,164; 5 cabinets
@@ -254,6 +239,11 @@ probe that shows it, and what "fixed" looks like.
   suffocated 205379. Left: A4b (old low wells 65,17,129-132 are dry 2/7:
   take them down and floor the column) and B (pump stack to a cistern with
   the hospital above it). Waiting: see "Sump tank guard" under Waiting.
+  Run 396: tank 2-3/7 at z121, z122 dry; the sump well reads 2-3/7 (dry for
+  a bucket below 3/7). Irrigation is held and the mist pond now too (110),
+  so what is left is patients and drinkers on one slow-filling tank: the
+  next step is B or a second, lower inlet (owner decision if it needs a
+  gate; a 7/7 fortification lets swimmers through).
   Run 395: the sealed tank is down to 4/7 (refilled only through the
   inlet facing the lake's 1-2/7 top level) and its well was cut off by
   floodguard bars (Waiting 109, fixed); the 4 dry low wells are retired
@@ -1415,6 +1405,28 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
+- **110. The mist generators' priming pond took the fort's last bucket
+  water (run 396, system conflict: dfai-mist-surface vs the patients and
+  irrigation; Lua DEPLOYED 23:25, hospital-water c47c2f33, mist-surface
+  f5dc226f, mist abbd2d07, laptop match).** Probe
+  r396p (137-~12k): the only keep_filled pond of 76 was 9661 "Mist Generator
+  Priming Pond" (75,39,169), new since run 395: a running ring that drops
+  under 3/7 goes back to priming and opens a pond again, with no regard for
+  the water. C++ irrigation already held ("too shallow to share"), so the 41
+  "Fill pond: No water source" per 3000 gamelog lines were the mist pond's,
+  while the sealed tank is at 2-3/7 (z121 3 3 3 2 3 3 2 2 3, z122 dry) and
+  32 citizens have thirst > 20000. Fix (generic): dfai-hospital-water
+  `water_to_spare(was)` (a finished, unfrozen well whose first water level
+  is 5/7+, 4/7 to keep, or an active Water Source zone on open-sky water at
+  that depth); dfai-mist-surface `prime_ok(p)` (3 spare passes in a row to
+  start) gates the priming pond in both mist scripts and takes the pond down
+  when held. Live: "priming held, 0/7 of water in; no water to spare (no
+  well or open water holds 5/7 (best well 2/7))", pond 9661 gone,
+  keep_filled ponds 0. Gamelog byte 1756177294. Verify: "Fill pond: No
+  water source" per 1000 lines from that byte near 0, no new priming pond
+  while the best well is under 5/7, and the ring primes again once one is.
+  Left: the Herald's mist card still reads stage "priming" while held.
+
 - **109. dfai-floodguard barred the sump well's only standing tile (run
   395, system conflict; Lua DEPLOYED 22:05: floodguard md5 883202b9,
   wellshaft bb3aa31e, laptop match).** Probe r395t (136-~230k): Well 9550 at
@@ -1437,23 +1449,12 @@ probe that shows it, and what "fixed" looks like.
   4/7 tank is still walkable (its top is only diagonally reachable, so a
   floor order there would never be claimed, run 392); seal it from an
   orthogonal tile if a dwarf is ever seen on it.
-
-- **107. Low wells retired once the sump well serves; no carving of a
-  built floor (run 395, Lua DEPLOYED 21:55, md5 9adc031b, laptop match).**
-  Probe r395w (136-~197k): stair head 66,17,164 is a ConstructedFloor
-  (original StoneStairD) with an idle CarveDownwardStaircase job 1771285;
-  the 4 low wells 6787/6984/7005/7011 at 65,17,129-132 stand over 1/7
-  water, the sump well 9550 over 4/7. Fix (generic): `low_wells` hands off
-  to `retire_low_wells` when s.sump is done and its well is built: unmarks
-  its own stair-head dig, drops the idle carve job, deconstructs the low
-  wells, then floors the open well column (<= 4 floors pending, top level
-  first) and leaves the stair head floor alone (it seals the shaft). Without
-  a sump, a CONSTRUCTED floor over the stair head is taken up
-  (designateRemove) instead of being carved. Live: on deploy "the low well
-  at 65,17 level 129 comes down", status "4 coming down". Gamelog baseline
-  byte 1756086437. Verify: "Carve downward staircase: Inappropriate dig
-  square" ~0 after the baseline (was 79/3000), 0 wells in 65,17 z126-163,
-  the column floored, no new well ordered there by anyone.
+  Run 396 (137-~12k, 1338 lines after that byte): Give water NWS 0, Clean
+  patient 6 (4.5/1000 vs 16), Fill pond 8 (the mist pond, item 110); 58,4
+  is bare floor, well side in the citizens' group. One more thirst death
+  at 136-07-19 (Uzol Apeslings), at the bars' removal time, so not
+  counted against the fix. But the tank itself is now 2-3/7 (refill only
+  through the 1-2/7 top level): see 83 B. Keep waiting a game season.
 
 - **108. Dry Water Source zones + one deep well shared by 12 irrigation
   ponds (run 394, follow-up of the sump guard; Lua DEPLOYED 20:36, C++

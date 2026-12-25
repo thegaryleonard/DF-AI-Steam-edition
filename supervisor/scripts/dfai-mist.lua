@@ -563,6 +563,12 @@ local function step(s)
             dfhack.gui.showAnnouncement('The mist generator over the tavern is running.', COLOR_LIGHTCYAN, true)
             return ('mist generator: primed with %d/7 of water, running on its own'):format(w)
         end
+        local go, why = reqscript('dfai-mist-surface').prime_ok(p)
+        if not go then
+            local z = pond_zone(p)
+            if z then pcall(dfhack.buildings.deconstruct, z) end
+            return ('mist generator: priming held, %d/7 of water in; no water to spare (%s)'):format(w, why)
+        end
         if not pond_zone(p) then
             dfhack.filesystem.mkdir_recursive(DIR)
             local f = io.open(DIR .. '/mist_pond.csv', 'w') f:write('#zone label(pond)\np{name="Mist Generator Priming Pond"}\n') f:close()

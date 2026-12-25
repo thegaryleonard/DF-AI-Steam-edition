@@ -125,6 +125,42 @@ function well_water(x, y, z)
     return nil, 0, false
 end
 
+-- Water to spare for things that only look nice (the mist generators'
+-- priming ponds). Sculpturebells 136 (run 396): the surface mist generator
+-- went back to priming whenever its water ran low and kept a pond open on
+-- the fort's ONLY wet well, a sealed tank drained to 2-3/7, while patients
+-- needed the same buckets (41 'Fill pond: No water source' per 3000 gamelog
+-- lines, all the mist pond's). Spare = a finished well whose first water
+-- level is at least SPARE_START/7 (SPARE_KEEP/7 once spare), or an active
+-- Water Source zone on open-sky water (a river or brook that lasts); never
+-- frozen. Same bar as df-ai's irrigation (5/7 to start, 4/7 to keep).
+-- Returns spare (bool) and a short reason.
+local SPARE_START, SPARE_KEEP = 5, 4
+function water_to_spare(was)
+    local bar = was and SPARE_KEEP or SPARE_START
+    local best = 0
+    for _, b in ipairs(df.global.world.buildings.other.WELL) do
+        if b:getBuildStage() >= b:getMaxBuildStage() then
+            local wz, d = well_water(b.x1, b.y1, b.z)
+            if wz and not frozen_at(b.x1, b.y1, wz) then
+                if d >= bar then return true, ('the well at %d,%d,%d stands over %d/7'):format(b.x1, b.y1, b.z, d) end
+                best = math.max(best, d)
+            end
+        end
+    end
+    for _, z in ipairs(df.global.world.buildings.other.ANY_ZONE) do
+        if z.type == df.civzone_type.WaterSource and z.spec_sub_flag.active then
+            for x = z.x1, z.x2 do for y = z.y1, z.y2 do for _, zz in ipairs({z.z, z.z - 1}) do
+                local f = dfhack.maps.getTileFlags(x, y, zz)
+                if f and f.outside and not f.liquid_type and f.flow_size >= bar and not frozen_at(x, y, zz) then
+                    return true, ('open water at %d,%d,%d (%d/7)'):format(x, y, zz, f.flow_size)
+                end
+            end end end
+        end
+    end
+    return false, ('no well or open water holds %d/7 (best well %d/7)'):format(bar, best)
+end
+
 -- Water near the 3/7 line sloshes: Chantedink's cistern at 2/7 read 3/7 at
 -- the well in 4 of 68 samples 10 ticks apart (run 71), so a one-reading
 -- verdict flipped three hospitals open and shut every few passes (4

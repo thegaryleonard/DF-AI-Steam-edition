@@ -1,5 +1,7 @@
 # Unreleased
 
+- The mist generators (surface and underground) prime only while the fort has water to spare (a well over 5/7 water, or open river water); otherwise the priming pond comes down so the buckets stay with the wounded.
+
 - dfai-floodguard leaves dfai-wellshaft's sealed sump column alone (it had barred the sump well's only standing tile), and the wellshaft guard takes down bars, hatches or wells blocking its well.
 - dfai-wellshaft retires its low wells once the sealed sump well serves (wells down, column floored) and never tries to carve a stair through a built floor.
 
