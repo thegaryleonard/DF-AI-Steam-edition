@@ -1751,6 +1751,44 @@ bool Plan::irrigation_beast_watched(color_ostream & out)
     return held;
 }
 
+// Does the water at t belong to a body of at least `want` wet tiles (a lake
+// or river), rather than a small closed tank? Bounded flood fill over water
+// tiles (8 ways on a level, straight up/down), stops as soon as it has seen
+// `want`. Sculpturebells 139 (run 402): the sealed sump under the fort's one
+// well held 11 wet tiles (60 units, 7/7 on its lower level, 1/7 on top) with
+// no inflow; the "7/7 further down" rule below counted it as water to spare,
+// so two irrigation ponds bucketed the wounded's only reserve away (63 -> 52
+// in ~3 game months, "Fill pond: No water source" back to 4 per 1000 lines).
+static bool water_body_at_least(df::coord t, size_t want)
+{
+    std::set<df::coord> seen;
+    std::vector<df::coord> todo;
+    seen.insert(t);
+    todo.push_back(t);
+    size_t wet = 0;
+    while (!todo.empty() && seen.size() < want * 12)
+    {
+        df::coord c = todo.back();
+        todo.pop_back();
+        auto td = Maps::getTileDesignation(c);
+        if (!td || td->bits.flow_size == 0 || td->bits.liquid_type)
+            continue;
+        if (++wet >= want)
+            return true;
+        for (int16_t dz = -1; dz <= 1; dz++)
+            for (int16_t dy = -1; dy <= 1; dy++)
+                for (int16_t dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx == 0 && dy == 0 && dz == 0) || (dz != 0 && (dx != 0 || dy != 0)))
+                        continue;
+                    df::coord n(c.x + dx, c.y + dy, c.z + dz);
+                    if (seen.insert(n).second)
+                        todo.push_back(n);
+                }
+    }
+    return false;
+}
+
 // is there water a dwarf can fill a bucket from: a water source zone, or a
 // finished well whose shaft reaches water. Also sets water_check_deep: the
 // same, but a well counts only with a margin over the dry line (see below).
@@ -1846,6 +1884,12 @@ bool Plan::bucket_water_available()
                         break;
                     deep = td2->bits.flow_size >= 7;
                 }
+                // 7/7 further down is water to spare only in a lake or
+                // river: a small closed tank shallow on top is a reserve
+                // that irrigation would bucket dry (first water at the well
+                // bar still counts: that is a tank's real surplus)
+                if (deep && int32_t(td->bits.flow_size) < well_need && !water_body_at_least(t, 150))
+                    deep = false;
                 if (deep)
                 {
                     water_deep_count++;

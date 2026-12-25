@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 402 (139-128759):** 106: the shared range barracks is
+  back in the fort: shooting floor in fort group 12, the 12 waiting furniture
+  jobs built (22 buildings in zone 4229, 0 unbuilt), 27-29 soldiers standing
+  in the range zone in 3 checks 20 s apart (0 could reach it before).
+  112: "Make five bone bolts: Needs unrotten bone body part" 0 in the newest
+  3000 gamelog lines (209 before the r399 swap); the hold logged held at 0
+  bones and released at 18.
+
 - **CONFIRMED run 399 (138-90164):** 108: "Fill pond: No water source" 0
   in 8538 gamelog lines after byte 1756380341 (was 376 per 3000), dry zones
   3787/9270 stayed off with no flip; sump tank guard: no zone or second well

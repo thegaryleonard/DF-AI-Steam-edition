@@ -55,6 +55,9 @@ Updates replace the question text; never append paragraphs.
   water, so nobody could dig below), so it went straight to the tunnel:
   the tank is full again since early 139 and its well works. Six more
   wounded died of thirst while it was stuck (138-10/11).
+  Run 402: no thirst deaths so far in 139. The pocket filled the tank
+  once; nothing flows in since, and farm watering was drawing it down
+  (63 -> 52). Farm watering stops using it at the next plugin update.
 
 - **Q32** (wells dry, patients dying of thirst: sealed tank, pump stack or
   quick well?) Answer: A and B, pump stack to secure cistern and hospital above cistern.

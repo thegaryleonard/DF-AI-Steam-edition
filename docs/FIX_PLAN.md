@@ -1462,63 +1462,29 @@ dll-keep/r398, waits for the swap.)
   3000), no thirst deaths, no new WaterSource zone inside the tank box
   (zone churn until the swap: the guard removes it, C++ re-makes it
   every ~12000 frames while it finds no water).
+  Run 402 (139-128759): Give water "No water source" 2 and Clean patient 0
+  in 2357 lines after byte 1757179670 (was 510 + 87 per 3000), 0 deaths
+  in 139, 0 wounded down. But the tank is NOT refilled: its water body is
+  11 wet tiles (flood fill r402f), sum 60 (63 at 139-01): the pocket gave
+  its water once, nothing flows in, and irrigation drains it (item 113).
 
-- **Swap run 400 (04:01-04:05): stage-r399 (df-ai dll-keep/r399 md5
-  07c92291 = items 106 + 112) installed**, laptop md5 match, autosave 1
-  loaded, no new crashlog, last "Planning complete" still year 106 (no
-  re-plan). Within 4 game days both new paths logged: 106 "[MILITARY]
-  archery range at (17, 86, 164) is cut off from the fort (walk group 272,
-  fort 12): digging a new tunnel (27, 73)-(34, 73)" (138-08-09); 112
-  "held 1 order(s) that need a bone the crafters will carve: none in reach"
-  (138-08-09), "released ... 18 in reach again" (138-08-15). Before-swap
-  baselines (r400h, last 3000 gamelog lines): bone bolts cancels 209,
-  range floor 20,80,164 group 272 vs fort 12.
-  Run 401: 106 range floor 20,80,164 now in fort group 12 (tunnel dug);
-  furniture/soldier half still to check. 112: bone-bolt cancels 137 per
-  3000 lines at 05:20, 61 in the newest 3000 at 05:40 (209 before) with
-  the hold released at 18 bones: not near 0 yet, re-measure.
+- **113. C++ irrigation counted the sealed tank as water to spare (run
+  402, system conflict: irrigation vs the wounded's only reserve).** The
+  "7/7 further down the well column" rule in Plan::bucket_water_available
+  was written for a lake; the sump well's first water is 1/7 over 7/7, so
+  2 irrigation ponds (5307, 5321, keep_filled) bucketed the tank: z121 sum
+  63 -> 52 in ~3.5 game months, "Fill pond: No water source" 10 per 2357
+  lines. Fix (generic): 7/7 further down counts only when the water there
+  is part of a body of 150+ wet tiles (bounded flood fill,
+  water_body_at_least); first water at the well bar (5/7 start, 4/7 keep)
+  still counts, so a tank's real surplus is shared. BUILT dll-keep/r402
+  md5 3e774691 (= r401 + this), staged C:/dfbuild/stage-r402 (with the
+  installed helper dlls) = the next swap, after ~10:05. Verify after the
+  swap: df-ai.log "irrigation held: ... too shallow", ponds 5307/5321
+  keep_filled false, tank z121 sum stops falling (52 at 06:45), Fill pond
+  cancels near 0.
 
-- **106. The shared range barracks was cut off from the fort for 23 game
-  years (run 398, system conflict: try_digpitshaft's stair seal vs the
-  archery range tunnel; C++ BUILT dll-keep/r398 md5 1facaedd = r394 +
-  this, waits for the swap window after 03:41; run 399: the swap is now
-  dll-keep/r399 md5 07c92291 = r398 + item 112).** Probes r398f/z/c/s/t:
-  the 12 furniture jobs (368111-368122, placed 114-03-07) have their items
-  in the fort group 12 but the room 17-26,73-86,164 (ArcheryRange 4229 +
-  Barracks 7632, 17 squads each) is walk group 268. The range's tunnel
-  (dug 108) ran (25,72)-(25,63) onto the stair 25,62 of df-ai's own pit
-  shaft (corridor pitshaft z154-164), which try_digpitshaft later sealed
-  on purpose (constructed floor at 25,62,165), so every squad's shared
-  barracks/range has been unreachable. Fix (generic): `ar_find_tunnel`
-  (finder and repair share it) never ends a tunnel on or beside a pit
-  shaft (box +1, z to max+1); `repair_range_tunnel` (daily, stage >= 1):
-  shooting floor not in the fort group -> a new straight tunnel from a
-  door whose inside tile is free floor (skips Planned furniture tiles),
-  marks re-made until open, a[6..9] updated, logged "[MILITARY] archery
-  range at ... is cut off from the fort ...: digging a new tunnel".
-  Also `ai archery-range` printed "no range planned yet" for the 11-entry
-  plan (size()==10 test): now >= 10 with tunnel and barracks zone. Live
-  dry replica r398t: doors (27,73) and (27,76) reach fort floor 35,73 /
-  35,76 (group 12) through 8 rock tiles. Verify after the swap: the log
-  line, the tunnel dug, the room in group 12, then the 12 furniture jobs
-  built and soldiers standing in zone 4229 over a few checks.
-
-- **112. df-ai's one-time bone orders posted jobs with no bone to carve
-  (run 399, system not doing its job; C++ BUILT dll-keep/r399 md5 07c92291
-  = r398 + this, the NEXT SWAP after 03:41, replaces r398).** Probe r399b:
-  #7312 "Make five bone bolts" (OneTime, bone, 3 of 4 left, active, no
-  conditions) while `dfai-standing-orders bones` reads 0 free bones in reach
-  (carvable or refused); gamelog last 3000 lines: "Make five bone bolts:
-  Needs unrotten bone body part" 101 (third cancel). hold_input_orders had
-  holds for hides, logs, cloth... but none for bone. Fix (generic): input
-  hold "a bone the crafters will carve" on CORPSEPIECE for one-time orders
-  with material_category bone: counts unrotten, butchered bones in the fort
-  group whose race the civ's MAKE_TROPHY_SAPIENT / SAME_RACE ethics allow
-  (same test as the Lua Daily hold); held orders trimmed to that count.
-  Verify after the swap: the bone-bolts cancel per 3000 gamelog lines near
-  0 while #7312 (or its successor) holds with 0 bones; df-ai.log "held"
-  line for "a bone the crafters will carve"; bone bolts still made when
-  animal bones come in.
+- (Swap run 400 / items 106 + 112: CONFIRMED run 402, see FIX_PLAN_DONE.md.)
 
 - **Swap run 390 (15:19-15:22): dll-keep/r387 md5 ed9229da installed**
   (items 105 irrigation well-bar streak, 104 C++ bag-on-a-workshop rule),
