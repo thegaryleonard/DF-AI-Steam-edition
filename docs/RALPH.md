@@ -56,6 +56,9 @@ Updates replace the question text; never append paragraphs.
   Run 389: the finder now plans the whole route (an L-shaped tunnel from the
   old well stair to a well right over the tank); digging it is next. A third
   thirst death this summer: 133-06-19.
+  Run 391: the tank is fully dug. Ten more died of thirst early in 134 (nine
+  in hospital beds, one baby). The last steps are running: a walkway inside
+  the tank, carving the inlet, filling, then the new well. You were pinged.
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.
