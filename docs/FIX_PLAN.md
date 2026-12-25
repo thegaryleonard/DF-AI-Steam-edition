@@ -80,6 +80,13 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
+106. **(new run 392, not probed) 12 furniture placements at the range
+  barracks sit unworked with their item attached.** ConstructBuilding jobs
+  368111-368122 (5 armor stands, 2 weapon racks 17-23,73,164; 5 cabinets
+  17,78-82,164), ids ~1.3M jobs old; also a suspended Construction 7183 at
+  21,46,167. Next: standing tiles (orthogonal neighbour walkable?), item
+  reach from the site, and which system placed them (furnish_range_barracks?).
+
 103. **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
   trips short.** 16305 gamelog lines after byte 1753521546: "Dump item:
   Drop-off inaccessible" 476 (29 per 1000, worse than run 383's 27), 151 of
@@ -203,6 +210,15 @@ probe that shows it, and what "fixed" looks like.
   df0f5ce4 (laptop match); floor 1 ordered at once (Construction 9530,
   do_now, no builder yet at 134-274339). Next: watch the floors, the carve
   and the fill; then A4b (old low wells down) and B (pump stack).
+  Run 392: the first floor (58,6, diagonal to the escape stair) was never
+  claimed in ~5 game months (no worker, no item, no cancel; 180 builders,
+  177 logs / 53 blocks / 575 bars reachable, suspendmanager not holding
+  it). sump_access_path now steps ORTHOGONALLY (58,5 -> 59,5 -> 59,6) and
+  sump_drop_stale_floors removes unworked off-path floor orders; DEPLOYED
+  md5 09ce5d5f (laptop match). Floor 58,5 claimed within ~45 s and built in
+  ~3 min, floor 2 (59,5) claimed right after. Next: floor 3, smooth, carve.
+  Deaths since run 391: Zuntir Guildmyth thirst 134-310940 (83,36,161),
+  Ingish Quakedrum suffocated 134-347811 (73,87,166); no ping (n=3).
   Year 134 so far (run 391 probe r391d): 10 thirst deaths, 9 in hospital
   beds (MeetingHalls 3736/4169/4980, 0 wounds) 78610-115870 and a baby at a
   door 142745; owner pinged (n=3).

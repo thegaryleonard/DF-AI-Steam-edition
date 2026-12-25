@@ -59,6 +59,9 @@ Updates replace the question text; never append paragraphs.
   Run 391: the tank is fully dug. Ten more died of thirst early in 134 (nine
   in hospital beds, one baby). The last steps are running: a walkway inside
   the tank, carving the inlet, filling, then the new well. You were pinged.
+  Run 392: the walkway floor had sat unbuilt because it was ordered
+  corner-on to the stair; re-ordered side-on, dwarves built the first floor
+  within minutes. Two more deaths late in 134 (one thirst, one suffocated).
 
 - **Q35** (update the plugin while forgotten beasts live on the map?)
   Answer: ya just update its ok. strike that rule.

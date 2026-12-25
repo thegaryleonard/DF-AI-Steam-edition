@@ -1340,7 +1340,11 @@ local function sump_keep_open(b)
     pcall(ai.set_keep_open, KEY .. '-sump', table.concat(t, ';'))
 end
 -- the constructed-floor path from the escape stair to the tile just inside
--- the inlet (8-connected inside the 3x3, never the well column)
+-- the inlet, in ORTHOGONAL steps inside the 3x3, never the well column. A
+-- floor ordered only diagonally off the stair was never claimed in ~5 game
+-- months (run 392, likely cause: ConstructBuilding posted, materials reachable, 180
+-- builders, nobody took it), so every floor touches the last standing tile
+-- (the stair or the previous floor) on a side
 local function sgn(v) return v > 0 and 1 or (v < 0 and -1 or 0) end
 function sump_access_path(b)
     local sh, inl = b.shaft, b.inlet
@@ -1348,20 +1352,37 @@ function sump_access_path(b)
     if tx < b.x0 or tx > b.x0 + 2 or ty < b.y0 or ty > b.y0 + 2 then return nil, 'the inlet is not beside the cistern' end
     if tx == sh.x and ty == sh.y then return nil, 'the tile inside the inlet is the well column' end
     local path, cx, cy = {}, sh.sx, sh.sy
-    for _ = 1, 4 do
+    for _ = 1, 6 do
         if cx == tx and cy == ty then break end
-        local nx, ny = cx + sgn(tx - cx), cy + sgn(ty - cy)
-        if nx == sh.x and ny == sh.y then
-            -- round the well column on one axis
-            if cx ~= tx and not (cx + sgn(tx - cx) == sh.x and cy == sh.y) then nx, ny = cx + sgn(tx - cx), cy
-            else nx, ny = cx, cy + sgn(ty - cy) end
-        end
-        if nx == sh.x and ny == sh.y then return nil, 'no floor path round the well column' end
+        local nx, ny
+        -- x first unless that lands on the well column, then y
+        if cx ~= tx and not (cx + sgn(tx - cx) == sh.x and cy == sh.y) then nx, ny = cx + sgn(tx - cx), cy
+        elseif cy ~= ty and not (cx == sh.x and cy + sgn(ty - cy) == sh.y) then nx, ny = cx, cy + sgn(ty - cy)
+        else return nil, 'no floor path round the well column' end
         cx, cy = nx, ny
         path[#path + 1] = {cx, cy}
     end
     if cx ~= tx or cy ~= ty then return nil, 'no floor path to the inlet' end
     return path
+end
+-- floor orders inside the cistern's upper level that are no longer on the
+-- path (an older plan): removed while nobody works them and nothing is
+-- brought, so a stale unreachable order doesn't sit there for good
+function sump_drop_stale_floors(b, path)
+    local on = {}
+    for _, c in ipairs(path) do on[c[1] .. ',' .. c[2]] = true end
+    for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+        if not on[x .. ',' .. y] then
+            local bl = dfhack.buildings.findAtTile(xyz2pos(x, y, b.z))
+            if bl and bl:getType() == df.building_type.Construction and bl:getBuildStage() == 0 then
+                local busy = false
+                for _, j in ipairs(bl.jobs) do
+                    if dfhack.job.getWorker(j) or #j.items > 0 then busy = true end
+                end
+                if not busy then dfhack.buildings.deconstruct(bl) end
+            end
+        end
+    end end
 end
 function sump_step(s)
     local b = s.sump
@@ -1464,6 +1485,7 @@ function sump_step(s)
         -- needs the previous floor to stand on), never on the well column
         local path, why = sump_access_path(b)
         if not path then b.last = 'sump inlet: ' .. why .. ' (needs a look)' return end
+        pcall(sump_drop_stale_floors, b, path)
         for i, c in ipairs(path) do
             local a = attrs(c[1], c[2], b.z)
             if a and a.shape ~= Sh.FLOOR then

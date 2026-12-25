@@ -1,5 +1,6 @@
 # Unreleased
 
+- dfai-wellshaft sump builder: the walkway floors to the inlet are ordered in side-on steps from the stair (a floor ordered corner-on was never built), and stale unworked floor orders off the path are removed.
 - dfai-wellshaft sump builder (stage 2): once the tank is dug it builds floors from the escape stair to the inlet, smooths and carves the fortification inlet (never with a great beast within 30 or onto 7/7 water), waits for the tank to fill, opens the well hole and builds the well.
 - dfai-wellshaft sump builder (stage 1): `sump build` digs the tunnel, escape stair, two-level cistern and well column of the sealed lake tank in sealed rock, never the inlet; site data is now saved as UTF-8 and an unreadable store is never overwritten.
 - dfai-wellshaft sump finder: the well column may reach the fort through an L-shaped rock tunnel (one bend, up to 24 tiles), and the search reaches 16 tiles from the lake point.
