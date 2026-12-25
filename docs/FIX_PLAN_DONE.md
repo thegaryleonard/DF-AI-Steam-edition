@@ -2,6 +2,48 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 398 (137-334730):** 111: zone 9270 stayed off for 141k
+  ticks (more than a game season) and hospital-water reads "0 lasting water
+  points" steadily; 110: "Fill pond: No water source" 0 in 5532 gamelog
+  lines after byte 1756380341 (was 41 per 3000), no priming pond (status
+  "priming held ... best well 2/7"). The "primes again" half waits for water.
+- **111. Mist spray counted as a water point (run 397, system conflict:
+  dfai-mist-surface spray vs dfai-hospital-water; Lua DEPLOYED 00:58, md5
+  ab8087d5, laptop match).** Zone 9270 (1 tile, OpenSpace over a soil
+  floor at 78,42,169 under the surface mist ring) read 7/7 in 4 of 18
+  samples 50 ticks apart (r397s) and stayed active; water_points' one-shot
+  wet test counted it, so status flipped between "1 lasting water point"
+  and 0 and steering closed/reopened dry hospitals. Fix (generic):
+  `standing_water(x,y,z,min)`: water in an open-space/ramp-top tile counts
+  only over 7/7 below; used by water_points, park_dry_sources (zone_wet)
+  and water_to_spare. Live: "1 dry water source zone switched off", 9270
+  active false at 137-193028, status "0 lasting water points". Gamelog
+  byte 1756380341. Verify: 9270 stays off over a game season, no flip in
+  the lasting count while the tank is dry (cancels can't drop until Q36:
+  there is no water at all).
+
+- **110. The mist generators' priming pond took the fort's last bucket
+  water (run 396, system conflict: dfai-mist-surface vs the patients and
+  irrigation; Lua DEPLOYED 23:25, hospital-water c47c2f33, mist-surface
+  f5dc226f, mist abbd2d07, laptop match).** Probe
+  r396p (137-~12k): the only keep_filled pond of 76 was 9661 "Mist Generator
+  Priming Pond" (75,39,169), new since run 395: a running ring that drops
+  under 3/7 goes back to priming and opens a pond again, with no regard for
+  the water. C++ irrigation already held ("too shallow to share"), so the 41
+  "Fill pond: No water source" per 3000 gamelog lines were the mist pond's,
+  while the sealed tank is at 2-3/7 (z121 3 3 3 2 3 3 2 2 3, z122 dry) and
+  32 citizens have thirst > 20000. Fix (generic): dfai-hospital-water
+  `water_to_spare(was)` (a finished, unfrozen well whose first water level
+  is 5/7+, 4/7 to keep, or an active Water Source zone on open-sky water at
+  that depth); dfai-mist-surface `prime_ok(p)` (3 spare passes in a row to
+  start) gates the priming pond in both mist scripts and takes the pond down
+  when held. Live: "priming held, 0/7 of water in; no water to spare (no
+  well or open water holds 5/7 (best well 2/7))", pond 9661 gone,
+  keep_filled ponds 0. Gamelog byte 1756177294. Verify: "Fill pond: No
+  water source" per 1000 lines from that byte near 0, no new priming pond
+  while the best well is under 5/7, and the ring primes again once one is.
+  Left: the Herald's mist card still reads stage "priming" while held.
+
 - **107. CONFIRMED run 396.** Low wells retired once the sump well serves:
   0 wells left in 65,17 z126-163, column floored, and "Carve downward
   staircase: Inappropriate dig square" 0 in the 1338 gamelog lines after

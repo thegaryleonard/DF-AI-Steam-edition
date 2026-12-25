@@ -196,6 +196,10 @@ public:
     df::building *place_archery_target(df::coord t);
     df::building *place_furniture_item(df::coord t, df::building_type type, df::items_other_id idx);
     void furnish_range_barracks(color_ostream & out);
+    // a straight tunnel (up to 12 tiles) from the range room to a fort floor:
+    // the finder uses it, and the repair when the room gets cut off later
+    bool ar_find_tunnel(df::coord home, int32_t ox, int32_t oy, int16_t z, int32_t dir, uint32_t group, bool built, int32_t & cost, std::vector<int32_t> & tun);
+    void repair_range_tunnel(color_ostream & out);
     std::vector<int32_t> indoor_pasture;
     std::string indoor_pasture_mask; // row-major over the box, '1' = pasture tile
     void update_indoor_pasture(color_ostream & out);

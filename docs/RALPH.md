@@ -44,7 +44,8 @@ Updates replace the question text; never append paragraphs.
 - **Q36** The sealed tank is dry (2/7, a well needs 3/7): its inlet faces the
   lake's top level, which has sunk to 1/7; only the level below stays full.
   (a) a 2nd inlet at that full level with a floodgate opened only while no
-  creature is near, (b) a hand-worked pump beside the lake, (c) wait. Meanwhile (c).
+  creature is near, (b) a hand-worked pump beside the lake, (c) wait. Meanwhile (c);
+  run 398: 2 more wounded died of thirst (patients drink only water).
   Answer:
 
 ### Answered

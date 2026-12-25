@@ -1,5 +1,7 @@
 # Unreleased
 
+- Archery range: a range cut off from the fort (its tunnel ran onto a stair that was sealed later, e.g. the underground pit's access stair) now gets a new tunnel by itself; new range tunnels never end on a pit shaft; `ai archery-range` shows the plan again (it said "no range planned yet").
+
 - Hospital water helper: falling water (a mist ring's spray through an open tile) no longer counts as a water source; a water source zone that only catches spray is switched off and no longer reported as lasting water.
 
 - The mist generators (surface and underground) prime only while the fort has water to spare (a well over 5/7 water, or open river water); otherwise the priming pond comes down so the buckets stay with the wounded.

@@ -450,8 +450,8 @@ command_result ai_command(color_ostream & out, std::vector<std::string> & args)
             out << "archery range plan cleared" << std::endl;
             return CR_OK;
         }
-        if (a.size() == 10)
-            out << stl_sprintf("range at (%d, %d, %d) dir %d stage %d (0 dig, 1 targets, 2 channel, 3 zone, 4 ready) zone %d", a[0], a[1], a[2], a[3], a[4], a[5]) << std::endl;
+        if (a.size() >= 10)
+            out << stl_sprintf("range at (%d, %d, %d) dir %d stage %d (0 dig, 1 targets, 2 channel, 3 zone, 4 ready) zone %d, tunnel (%d, %d)-(%d, %d), barracks zone %d", a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a.size() > 10 ? a[10] : -1) << std::endl;
         else
             out << "no range planned yet" << std::endl;
         return CR_OK;

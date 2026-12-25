@@ -80,12 +80,8 @@ probe that shows it, and what "fixed" looks like.
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
-106. **(new run 392, not probed) 12 furniture placements at the range
-  barracks sit unworked with their item attached.** ConstructBuilding jobs
-  368111-368122 (5 armor stands, 2 weapon racks 17-23,73,164; 5 cabinets
-  17,78-82,164), ids ~1.3M jobs old; also a suspended Construction 7183 at
-  21,46,167. Next: standing tiles (orthogonal neighbour walkable?), item
-  reach from the site, and which system placed them (furnish_range_barracks?).
+(106 moved to Waiting to verify, run 398: cause found, C++ fix built in
+dll-keep/r398, waits for the swap.)
 
 103. **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
   trips short.** 16305 gamelog lines after byte 1753521546: "Dump item:
@@ -1418,42 +1414,29 @@ probe that shows it, and what "fixed" looks like.
 
 ## Waiting to verify
 
-- **111. Mist spray counted as a water point (run 397, system conflict:
-  dfai-mist-surface spray vs dfai-hospital-water; Lua DEPLOYED 00:58, md5
-  ab8087d5, laptop match).** Zone 9270 (1 tile, OpenSpace over a soil
-  floor at 78,42,169 under the surface mist ring) read 7/7 in 4 of 18
-  samples 50 ticks apart (r397s) and stayed active; water_points' one-shot
-  wet test counted it, so status flipped between "1 lasting water point"
-  and 0 and steering closed/reopened dry hospitals. Fix (generic):
-  `standing_water(x,y,z,min)`: water in an open-space/ramp-top tile counts
-  only over 7/7 below; used by water_points, park_dry_sources (zone_wet)
-  and water_to_spare. Live: "1 dry water source zone switched off", 9270
-  active false at 137-193028, status "0 lasting water points". Gamelog
-  byte 1756380341. Verify: 9270 stays off over a game season, no flip in
-  the lasting count while the tank is dry (cancels can't drop until Q36:
-  there is no water at all).
-
-- **110. The mist generators' priming pond took the fort's last bucket
-  water (run 396, system conflict: dfai-mist-surface vs the patients and
-  irrigation; Lua DEPLOYED 23:25, hospital-water c47c2f33, mist-surface
-  f5dc226f, mist abbd2d07, laptop match).** Probe
-  r396p (137-~12k): the only keep_filled pond of 76 was 9661 "Mist Generator
-  Priming Pond" (75,39,169), new since run 395: a running ring that drops
-  under 3/7 goes back to priming and opens a pond again, with no regard for
-  the water. C++ irrigation already held ("too shallow to share"), so the 41
-  "Fill pond: No water source" per 3000 gamelog lines were the mist pond's,
-  while the sealed tank is at 2-3/7 (z121 3 3 3 2 3 3 2 2 3, z122 dry) and
-  32 citizens have thirst > 20000. Fix (generic): dfai-hospital-water
-  `water_to_spare(was)` (a finished, unfrozen well whose first water level
-  is 5/7+, 4/7 to keep, or an active Water Source zone on open-sky water at
-  that depth); dfai-mist-surface `prime_ok(p)` (3 spare passes in a row to
-  start) gates the priming pond in both mist scripts and takes the pond down
-  when held. Live: "priming held, 0/7 of water in; no water to spare (no
-  well or open water holds 5/7 (best well 2/7))", pond 9661 gone,
-  keep_filled ponds 0. Gamelog byte 1756177294. Verify: "Fill pond: No
-  water source" per 1000 lines from that byte near 0, no new priming pond
-  while the best well is under 5/7, and the ring primes again once one is.
-  Left: the Herald's mist card still reads stage "priming" while held.
+- **106. The shared range barracks was cut off from the fort for 23 game
+  years (run 398, system conflict: try_digpitshaft's stair seal vs the
+  archery range tunnel; C++ BUILT dll-keep/r398 md5 1facaedd = r394 +
+  this, waits for the swap window after 03:41).** Probes r398f/z/c/s/t:
+  the 12 furniture jobs (368111-368122, placed 114-03-07) have their items
+  in the fort group 12 but the room 17-26,73-86,164 (ArcheryRange 4229 +
+  Barracks 7632, 17 squads each) is walk group 268. The range's tunnel
+  (dug 108) ran (25,72)-(25,63) onto the stair 25,62 of df-ai's own pit
+  shaft (corridor pitshaft z154-164), which try_digpitshaft later sealed
+  on purpose (constructed floor at 25,62,165), so every squad's shared
+  barracks/range has been unreachable. Fix (generic): `ar_find_tunnel`
+  (finder and repair share it) never ends a tunnel on or beside a pit
+  shaft (box +1, z to max+1); `repair_range_tunnel` (daily, stage >= 1):
+  shooting floor not in the fort group -> a new straight tunnel from a
+  door whose inside tile is free floor (skips Planned furniture tiles),
+  marks re-made until open, a[6..9] updated, logged "[MILITARY] archery
+  range at ... is cut off from the fort ...: digging a new tunnel".
+  Also `ai archery-range` printed "no range planned yet" for the 11-entry
+  plan (size()==10 test): now >= 10 with tunnel and barracks zone. Live
+  dry replica r398t: doors (27,73) and (27,76) reach fort floor 35,73 /
+  35,76 (group 12) through 8 rock tiles. Verify after the swap: the log
+  line, the tunnel dug, the room in group 12, then the 12 furniture jobs
+  built and soldiers standing in zone 4229 over a few checks.
 
 - **109. dfai-floodguard barred the sump well's only standing tile (run
   395, system conflict; Lua DEPLOYED 22:05: floodguard md5 883202b9,

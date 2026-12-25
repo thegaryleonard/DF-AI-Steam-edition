@@ -1427,6 +1427,155 @@ df::building_civzonest *Plan::main_range()
     return z;
 }
 
+// A straight tunnel (up to 12 tiles) from the range room's back or side wall
+// to a fort floor tile in the fort's walk group. Never onto an underground
+// pit shaft or its access stair: try_digpitshaft seals that stair on
+// purpose, which cut Sculpturebells' range (tunnel to the pit stair at
+// 25,62) off from the fort for 23 game years with every squad assigned to
+// it. built: the room is already dug (repair), so only doors whose inside
+// tile is free to walk count. tun = start x, y, last x, y; cost adds the
+// room's distance to home.
+bool Plan::ar_find_tunnel(df::coord home, int32_t ox, int32_t oy, int16_t z, int32_t dir, uint32_t group, bool built, int32_t & cost, std::vector<int32_t> & tun)
+{
+    auto reserved = [this](df::coord t, int16_t ring) -> bool
+    {
+        for (auto r : rooms_and_corridors)
+        {
+            if (r->type == room_type::corridor)
+                continue;
+            if (t.z >= r->min.z && t.z <= r->max.z && t.x >= r->min.x - ring && t.x <= r->max.x + ring && t.y >= r->min.y - ring && t.y <= r->max.y + ring)
+                return true;
+        }
+        return false;
+    };
+    auto near_pit = [this](df::coord t) -> bool
+    {
+        for (auto r : rooms_and_corridors)
+        {
+            if (r->type != room_type::corridor || r->corridor_type != corridor_type::pitshaft)
+                continue;
+            if (t.z >= r->min.z && t.z <= r->max.z + 1 && t.x >= r->min.x - 1 && t.x <= r->max.x + 1 && t.y >= r->min.y - 1 && t.y <= r->max.y + 1)
+                return true;
+        }
+        return false;
+    };
+    struct door { int16_t u, v, du, dv; };
+    static const door doors[] = {
+        {AR_W / 2, AR_L, 0, 1}, {1, AR_L, 0, 1}, {AR_W - 2, AR_L, 0, 1},
+        {-1, AR_L - 1, -1, 0}, {AR_W, AR_L - 1, 1, 0}, {-1, AR_L - 4, -1, 0}, {AR_W, AR_L - 4, 1, 0},
+    };
+    bool found = false;
+    for (auto & d : doors)
+    {
+        if (built)
+        {
+            // the room tile just inside this door must be walkable floor
+            df::coord in = ar_at(ox, oy, z, dir, d.u - d.du, d.v - d.dv);
+            auto occ = Maps::getTileOccupancy(in);
+            auto itt = Maps::getTileType(in);
+            if (!occ || !itt || ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *itt)) != tiletype_shape_basic::Floor)
+                continue;
+            auto bo = occ->bits.building;
+            if (bo != tile_building_occ::None && bo != tile_building_occ::Passable && bo != tile_building_occ::Floored)
+                continue;
+        }
+        df::coord start = ar_at(ox, oy, z, dir, d.u, d.v);
+        for (int16_t step = 0; step < 12; step++)
+        {
+            df::coord t = ar_at(ox, oy, z, dir, d.u + d.du * step, d.v + d.dv * step);
+            if (ar_wall(t))
+            {
+                // df-ai cancels digs in its rooms' walls
+                if (reserved(t, 1) || !ar_virgin(t))
+                    break;
+                continue;
+            }
+            if (reserved(t, 0))
+                break; // breaks into a room, not a corridor
+            auto tt = Maps::getTileType(t);
+            auto des = Maps::getTileDesignation(t);
+            if (step == 0 || !tt || !des || des->bits.outside || near_pit(t))
+                break;
+            auto bs = ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt));
+            if ((bs == tiletype_shape_basic::Floor || bs == tiletype_shape_basic::Stair) && (!group || Maps::getWalkableGroup(t) == group))
+            {
+                df::coord mid = ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2);
+                int32_t c = std::abs(mid.x - home.x) + std::abs(mid.y - home.y) + 6 * std::abs(z - home.z) + 2 * step;
+                if (c < cost)
+                {
+                    df::coord last = ar_at(ox, oy, z, dir, d.u + d.du * (step - 1), d.v + d.dv * (step - 1));
+                    cost = c;
+                    tun = {start.x, start.y, last.x, last.y};
+                    found = true;
+                }
+            }
+            break;
+        }
+    }
+    return found;
+}
+
+// A dug range whose shooting floor is no longer in the fort's walk group
+// (its tunnel ran onto a stair or corridor that was sealed later) gets a new
+// tunnel, checked once a game day; the marks are re-made until it is open.
+void Plan::repair_range_tunnel(color_ostream & out)
+{
+    auto & a = archery_range;
+    if (a.size() < 11 || a[4] < 1)
+        return;
+    static int32_t last = -1;
+    if (last != -1 && *cur_year_tick >= last && *cur_year_tick - last < 1200)
+        return;
+    last = *cur_year_tick;
+    uint32_t group = fort_group();
+    df::coord mid = ar_at(a[0], a[1], a[2], a[3], AR_W / 2, AR_L / 2);
+    uint32_t g = Maps::getWalkableGroup(mid);
+    if (!group || !g || g == group)
+        return;
+    // the current tunnel, if it was a repair still being dug: re-mark it
+    df::coord ta(a[6], a[7], a[2]), tb(a[8], a[9], a[2]);
+    int marked = 0;
+    bool open = true;
+    for (df::coord t = ta;; )
+    {
+        if (ar_wall(t))
+        {
+            open = false;
+            auto des = Maps::getTileDesignation(t);
+            if (des && des->bits.dig == tile_dig_designation::Default)
+                marked++;
+        }
+        if (t == tb)
+            break;
+        t.x += (tb.x > t.x) - (tb.x < t.x);
+        t.y += (tb.y > t.y) - (tb.y < t.y);
+    }
+    if (!open && marked)
+        return; // the new tunnel is still being dug
+    int32_t cost = INT32_MAX;
+    std::vector<int32_t> tun;
+    if (!ar_find_tunnel(mid, a[0], a[1], int16_t(a[2]), a[3], group, true, cost, tun))
+    {
+        ai.debug(out, stl_sprintf("[MILITARY] archery range at (%d, %d, %d) is cut off from the fort (walk group %u, fort %u) and no straight tunnel of up to 12 tiles reaches a fort floor", a[0], a[1], a[2], g, group));
+        return;
+    }
+    a[6] = tun[0];
+    a[7] = tun[1];
+    a[8] = tun[2];
+    a[9] = tun[3];
+    df::coord na(a[6], a[7], a[2]), nb(a[8], a[9], a[2]);
+    for (df::coord t = na;; )
+    {
+        if (ar_wall(t))
+            AI::dig_tile(t, tile_dig_designation::Default);
+        if (t == nb)
+            break;
+        t.x += (nb.x > t.x) - (nb.x < t.x);
+        t.y += (nb.y > t.y) - (nb.y < t.y);
+    }
+    ai.debug(out, stl_sprintf("[MILITARY] archery range at (%d, %d, %d) is cut off from the fort (walk group %u, fort %u): digging a new tunnel (%d, %d)-(%d, %d)", a[0], a[1], a[2], g, group, a[6], a[7], a[8], a[9]));
+}
+
 void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why)
 {
     auto say = [&](const std::string & s)
@@ -1520,44 +1669,12 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
                             continue;
                         // a straight tunnel (up to 12 tiles) from the back or a
                         // side wall to a fort floor tile walkable from home
-                        struct door { int16_t u, v, du, dv; };
-                        static const door doors[] = {
-                            {AR_W / 2, AR_L, 0, 1}, {1, AR_L, 0, 1}, {AR_W - 2, AR_L, 0, 1},
-                            {-1, AR_L - 1, -1, 0}, {AR_W, AR_L - 1, 1, 0}, {-1, AR_L - 4, -1, 0}, {AR_W, AR_L - 4, 1, 0},
-                        };
-                        for (auto & d : doors)
+                        int32_t cost = INT32_MAX;
+                        std::vector<int32_t> tun;
+                        if (ar_find_tunnel(home, ox, oy, z, dir, group, false, cost, tun) && cost < best_cost)
                         {
-                            df::coord start = ar_at(ox, oy, z, dir, d.u, d.v);
-                            for (int16_t step = 0; step < 12; step++)
-                            {
-                                df::coord t = ar_at(ox, oy, z, dir, d.u + d.du * step, d.v + d.dv * step);
-                                if (ar_wall(t))
-                                {
-                                    // df-ai cancels digs in its rooms' walls
-                                    if (reserved(t, 1, false) || !ar_virgin(t))
-                                        break;
-                                    continue;
-                                }
-                                if (reserved(t, 0, false))
-                                    break; // breaks into a room, not a corridor
-                                auto tt = Maps::getTileType(t);
-                                auto des = Maps::getTileDesignation(t);
-                                if (step == 0 || !tt || !des || des->bits.outside)
-                                    break;
-                                auto bs = ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt));
-                                if ((bs == tiletype_shape_basic::Floor || bs == tiletype_shape_basic::Stair) && (!group || Maps::getWalkableGroup(t) == group))
-                                {
-                                    df::coord mid = ar_at(ox, oy, z, dir, AR_W / 2, AR_L / 2);
-                                    int32_t cost = std::abs(mid.x - home.x) + std::abs(mid.y - home.y) + 6 * std::abs(z - home.z) + 2 * step;
-                                    if (cost < best_cost)
-                                    {
-                                        df::coord last = ar_at(ox, oy, z, dir, d.u + d.du * (step - 1), d.v + d.dv * (step - 1));
-                                        best_cost = cost;
-                                        best = {ox, oy, z, dir, 0, -1, start.x, start.y, last.x, last.y};
-                                    }
-                                }
-                                break;
-                            }
+                            best_cost = cost;
+                            best = {ox, oy, z, dir, 0, -1, tun[0], tun[1], tun[2], tun[3]};
                         }
                     }
         if (best.empty())
@@ -1632,6 +1749,7 @@ void Plan::update_archery_range(color_ostream & out, bool dry, std::ostream *why
         a[4] = stage = 1;
         ai.debug(out, stl_sprintf("[MILITARY] archery range at (%d, %d, %d) dug: building the targets", a[0], a[1], a[2]));
     }
+    repair_range_tunnel(out);
     if (stage == 1)
     {
         int done = 0;
