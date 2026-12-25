@@ -263,6 +263,34 @@ local function our_dead_at(x, y, z)
         end
     end
 end
+-- Our own dead must never go down the chute (owner rule). They still reach
+-- the hatch: a citizen who dies in a cage only leaves it as a dump haul, and
+-- df-ai keeps that mark "until the body is out" (stocks_update.cpp), so the
+-- hauler carries it to the dump zone, which here is the chute's hatch.
+-- Sculpturebells 139 (run 407): Kubuk Snarlfurnace (wounded, caged, died of
+-- infection) went down that way and his skeleton has held the crusher ever
+-- since. Take the dump mark off our dead on the hatch tile every pass (they
+-- get buried, or the refuse pile takes them) and keep the hatch shut until
+-- they are gone.
+local function ours_on_hatch(sh)
+    local x, y, z = sh.r[1], sh.r[2], sh.zt
+    local name = our_dead_at(x, y, z)
+    if not name then return nil, 0 end
+    local n = 0
+    local blk = dfhack.maps.getTileBlock(x, y, z)
+    for _, id in ipairs(blk and blk.items or {}) do
+        local it = df.item.find(id)
+        if it and it.pos.x == x and it.pos.y == y and it.pos.z == z and it.flags.dump
+            and (df.item_corpsest:is_instance(it) or df.item_corpsepiecest:is_instance(it)) then
+            local hf = it.hist_figure_id and df.historical_figure.find(it.hist_figure_id)
+            if hf and hf.civ_id == df.global.plotinfo.civ_id and buriable(it, hf) then
+                it.flags.dump = false
+                n = n + 1
+            end
+        end
+    end
+    return name, n
+end
 
 -- ---- find the shaft ----
 local plan_ok
@@ -616,6 +644,12 @@ end
 local step
 -- open the hatch on the load (state 0 opens it; it swings shut by itself)
 local function drop(s, sh, load_n, rotten, in_flight, drained)
+    -- same-tick check: never open on our own dead
+    local ours = ours_on_hatch(sh)
+    if ours then
+        s.ours_held = ours
+        return false
+    end
     trigger(s.hatch, false)
     s.dropped = (s.dropped or 0) + load_n
     -- remember the last few drops: in-flight dump jobs at that moment are
@@ -628,6 +662,7 @@ local function drop(s, sh, load_n, rotten, in_flight, drained)
     s.drain_tried = nil
     s.load_drains = nil
     dfhack.timeout(150, 'ticks', function() pcall(function() local st = load() step(st) save(st) end) end)
+    return true
 end
 
 -- every 20 ticks while the dump is switched off: drop once nothing is in
@@ -657,9 +692,10 @@ local function drain_check()
         if landed and sh and s.hatch and df.building.find(s.hatch) and not units_near(sh.r[1], sh.r[2], sh.zt) and not chute_busy(sh) then
             local load_n = items_at(sh.r[1], sh.r[2], sh.zt)
             if load_n > 0 then
-                drop(s, sh, load_n, items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end), fl, d.fl)
-                s.opens[#s.opens].c = carrying
-                s.drains = (s.drains or 0) + 1
+                if drop(s, sh, load_n, items_at(sh.r[1], sh.r[2], sh.zt, function(it) return it.flags.rotten end), fl, d.fl) then
+                    s.opens[#s.opens].c = carrying
+                    s.drains = (s.drains or 0) + 1
+                end
             end
             save(s)
             -- the dump comes back on once the hatch has swung shut
@@ -921,6 +957,12 @@ function step(s)
         s.stair_leak = seal_stair(sh)
         local um = unmark_foot(sh)
         if um > 0 then s.foot_unmarked = (s.foot_unmarked or 0) + um end
+        local ours_top, ou = ours_on_hatch(sh)
+        if ou > 0 then
+            s.ours_unmarked = (s.ours_unmarked or 0) + ou
+            dfhack.gui.showAnnouncement(('The remains of %s were carried to the refuse chute. They stay up for burial.'):format(dfhack.utf2df(ours_top)), COLOR_YELLOW, false)
+        end
+        s.ours_held = ours_top
         -- drop the load (state 0 opens a hatch; it swings shut by itself)
         -- ...but not while dwarves are on their way with more: an open hatch
         -- leaves the dump zone with no floor, and DF cancels EVERY dump job in
@@ -1006,6 +1048,8 @@ function step(s)
             s.reindexed and (', path index refreshed %dx after the hatch shut'):format(s.reindexed) or '',
             s.stair_leak and ('; ' .. s.stair_leak) or '',
             s.foot_unmarked and ('; %d item(s) at the foot unmarked for the dump'):format(s.foot_unmarked) or '')
+            .. (s.ours_held and ('; hatch kept shut: the remains of %s lie on it, waiting for burial'):format(s.ours_held) or '')
+            .. (s.ours_unmarked and ('; %d of our dead taken off the dump at the hatch'):format(s.ours_unmarked) or '')
     end
     return tostring(s.phase)
 end

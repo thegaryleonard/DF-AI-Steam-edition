@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse chute: our own dead are never dropped down the chute any more. A dwarf who dies inside a cage leaves it only as a rubbish haul, so his body was carried to the chute's hatch and fell with the next load; now the hatch stays shut while one of our dead lies on it, and the body loses its rubbish mark so it can be buried.
+
 - Refuse chute: the execution pit now also keeps its builders' stair and the crusher floor at the chute's foot sealed from the fort. An old archery-range tunnel had joined that stair to the fort, so haulers walked down, picked up refuse that had already been dropped and carried it back up to the hatch, and the dump never went quiet; any such opening is now walled up (once nobody is inside), and refuse lying at the foot loses its dump mark.
 
 - Refuse chute: a drain of the garbage dump that had to be given up (someone still standing at the hatch) used to mean the next drop opened blind on every dwarf still carrying rubbish there, cancelling up to 60 trips at once; the pit now waits longer for the hatch to clear and tries the drain again (up to three times) before it ever drops blind.

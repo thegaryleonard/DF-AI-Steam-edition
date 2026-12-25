@@ -42,9 +42,15 @@ is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 - **Q38** The fort's only water is a shrinking cavern lake; the sealed tank is
-  nearly dry (~4 units) with no pocket to join; 3 wounded died of thirst in late 140.
+  nearly dry (3 units) with no pocket to join; 4 died of thirst in late 140, 1 more patient near it now.
   Feed it from the lake's deep part via (a) a gate that opens only while no
   creature is near (a swimmer could get in while open), (b) the pump stack, (c) neither? Meanwhile (c).
+  Answer:
+
+- **Q39** A dead dwarf's skeleton (he died in a cage, so it was hauled as rubbish) fell down
+  the refuse chute in 139; it can't be buried now and the crusher won't run while it's there
+  (about 2,000 items piled up). He has an engraved memorial. Crush it with the rubbish (a), or leave it (b)?
+  Meanwhile (b); a new guard keeps our dead from going down the chute (not yet seen in action).
   Answer:
 
 - **Q37** A dwarf army (28 invaders, many legendary) sieged in midsummer 139

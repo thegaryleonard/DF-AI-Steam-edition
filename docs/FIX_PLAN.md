@@ -78,14 +78,8 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-- **116. A citizen's remains at the chute foot hold the crusher for good
-  (run 406, system not doing its job).** dfai-pit: "not crushing, the
-  remains of Kubuk Snarlfurnace lie there"; 1997 items pile on the crusher
-  floor (24,62,154), which is sealed from the fort now (run 406), so the
-  remains can never be buried and the crusher never runs again. Find how
-  they got down (dump_rotten/our-dead rules) and decide: carry them out
-  through the builders' stair rescue path, or crush around them. Owner
-  rule: citizen corpses must never go down the chute.
+(116 moved to Waiting to verify, run 407: cause found, Lua guard deployed;
+the remains already below wait for owner Q39.)
 
 (92 moved to Waiting to verify, run 371: built, waits for the swap.)
 
@@ -1454,6 +1448,24 @@ dll-keep/r398, waits for the swap.)
 - (Swap run 405 / items 101 standable zone tile, 113, 114, 115: CONFIRMED
   run 406, see FIX_PLAN_DONE.md.)
 
+- **116. Our dead went down the refuse chute (run 407: system conflict,
+  C++ cage-body dump mark vs dfai-pit's drop; Lua guard deployed).** Kubuk
+  Snarlfurnace (wounded speardwarf, "cancels Rest: Caged", died of infection
+  139-08-25 in a cage): stocks_update.cpp keeps a caged body's dump mark
+  "until it is carried out of its cage" (df-ai.log 139-08-26 line), so the
+  hauler took it to the dump zone = the chute hatch and the next drop sent
+  it down; his skeleton (item 511305) has held the crusher since (3270
+  items on 24,62,154 now). The other 6 "civ" remains there are stray
+  livestock (pig, cavies, langurs), not buriable. Fix dfai-pit md5 b83d0527
+  (laptop match): `ours_on_hatch` takes the dump mark off our buriable dead
+  on the hatch tile every pass (announcement) and `drop()` refuses in the
+  same tick while any lie there (returns false; drain_check books only real
+  drops); status "hatch kept shut: the remains of X lie on it". Live after
+  deploy: drops go on (41631 -> 41635, 0 cut), no error. Verify at the next
+  citizen dying in a cage / a body hauled to the dump: the status line or
+  announcement, body still up top, then buried. Kubuk's skeleton below:
+  owner Q39 (crush it; he has an engraved memorial, or leave it).
+
 - **103. Refuse chute drops still cut dump trips short (run 406: the
   real cause, a leak into the sealed shaft; Lua fix deployed).** Run 405's
   drain retries did not help: 242 Drop-off cancels in 1815 gamelog lines
@@ -1477,6 +1489,12 @@ dll-keep/r398, waits for the swap.)
   trips out, many to items in the caverns at z119-123). Verify: Drop-off
   cancels per 1000 gamelog lines after byte 1758671024 (142/1000 after
   the r405 swap), opens fl.
+  Run 407 (141-23k): after the seal the first 6 drops still cut 25-31 / 22
+  (Drop-off 176 in bytes 1758670000-1758700000, 22 at ~1758720000), then
+  opens 7-8 (141-1398 load 243, 141-9384 load 12) cut 2 and 0: Drop-off
+  2 per 915 gamelog lines after byte 1758730000 (2/1000; 110-133/1000
+  before), and 0 cut on 4 more items after the run-407 deploy. Looks fixed;
+  confirm over more drops next run (baseline byte 1758730000).
   Older text: run 405 (cause
   found, Lua fix deployed).** 2718 gamelog lines after byte 1758289183:
   Drop-off 299 (361 of the newest 3000 = the top cancel). The pit's opens
@@ -1511,6 +1529,10 @@ dll-keep/r398, waits for the swap.)
   tiles, sum 4 at 140-275289); 3 more died of thirst in 140 (Kadol
   Boundtreaty 198880, Meng Craftedwound 243190, Kogan Carnalpaddled 260825),
   Give water NWS 205 per 2251 lines. Waits for owner Q38.
+  Run 407 (141-23k): 2 more dead late 140: Nil Manorpondered thirst
+  140-12-02, Etur Cryptswamp infection 140-12-23; tank 3 tiles sum 3; Give
+  water NWS 380 of the newest 3000 lines; patient Olin Locunurvad at thirst
+  71659 (no ping: 3 today).
   Run 401 text: the sealed tank was FULL again.** Run 400's
   plan stalled 4 game months at "deepen: 8 of 8 tiles to go" while 6 more
   wounded died of thirst (138-10..11): the stair dug down drained the
