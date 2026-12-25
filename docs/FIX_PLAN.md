@@ -1461,7 +1461,9 @@ dll-keep/r398, waits for the swap.)
   per load) before any blind drop; past DRAIN_MAX drop only at <= 2
   carrying until DRAIN_MAX + 450; opens log records `tr`. First drop under
   the first version (be7a8a5d): drained, 83 let land, cut 9 (8 carrying,
-  dropped at DRAIN_MAX), hence the carrying rule. Verify: Drop-off
+  dropped at DRAIN_MAX), hence the carrying rule. Then (88a2f7d0): t141490
+  fl 24 = a drain begun under the old copy (its timeout chain outlives the
+  deploy), t150219 drained 75, cut 6 (2 carrying). Verify: Drop-off
   cancels per 1000 gamelog lines after byte 1758519812 (110 per 1000
   before), opens entries all with dr set.
 
