@@ -1,5 +1,7 @@
 # Unreleased
 
+- Water: when a sealed water tank runs low, its last water spreads thin over the floor and the well over it reads dry; the well-shaft helper now digs a one-tile pit under the well so what is left gathers deep enough to draw from, and a tank top-up that has used up its water pocket looks for the next one instead of stopping for good.
+
 - Labors: a citizen who can't grasp or can't stand (in the game's labor mode) loses animal training while it lasts and gets it back once healed; crippled dwarves kept taking training jobs and cancelling them "Too injured" (the top cancel, about a quarter of all gamelog lines in one fort).
 
 - Water: farm irrigation no longer counts a small closed water tank as water to spare just because its bottom is full: deep water further down a well only counts when it belongs to a lake or river (150+ wet tiles), so irrigation can't bucket the wounded's reserve dry.

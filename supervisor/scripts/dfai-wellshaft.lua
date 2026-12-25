@@ -1100,6 +1100,8 @@ local function tick()
         elseif s.sump then
             local oks, e = pcall(topup_step, s)
             if not oks and s.sump.topup then s.sump.topup.last = 'error: ' .. tostring(e) end
+            local okp, ep = pcall(pit_step, s)
+            if not okp then s.sump.pit = s.sump.pit or {phase = 'error'} s.sump.pit.last = 'error: ' .. tostring(ep) end
         end
         if s.sump then
             local okg, e = pcall(sump_guard, s.sump)
@@ -1187,7 +1189,8 @@ function status()
     return 'well shaft: ' .. (s.last or 'idle') .. (s.retire and ('; ' .. (s.retire.last or 'an overflowing well is coming down')) or '')
         .. (s.sump and ('; sump (' .. tostring(s.sump.phase) .. '): ' .. (s.sump.last or 'planned')
             .. (s.sump.guard and ('; ' .. s.sump.guard) or '')
-            .. (s.sump.topup and ('; top-up (' .. tostring(s.sump.topup.phase) .. '): ' .. (s.sump.topup.last or 'planned')) or '')) or '')
+            .. (s.sump.topup and ('; top-up (' .. tostring(s.sump.topup.phase) .. '): ' .. (s.sump.topup.last or 'planned')) or '')
+            .. (s.sump.pit and ('; well pit (' .. tostring(s.sump.pit.phase) .. '): ' .. (s.sump.pit.last or 'planned')) or '')) or '')
 end
 
 -- Sealed sump beside a cavern lake (docs/water-sump.md, design A; owner
@@ -1439,9 +1442,10 @@ local function sump_keep_open(b)
     end
     for _, c in ipairs(sump_tiles_top(b)) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], sh.top) end
     local tu = b.topup
-    if tu and tu.deep then
+    if sump_deep(b) then
         for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do t[#t + 1] = ('%d,%d,%d'):format(x, y, b.z - 2) end end
     end
+    if b.pit and b.pit.z then t[#t + 1] = ('%d,%d,%d'):format(sh.x, sh.y, b.pit.z) end
     if tu and tu.path then
         for _, c in ipairs(tu.path) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], b.z) end
     end
@@ -1714,7 +1718,7 @@ function sump_box()
     local s = load()
     local b = s and s.sump
     if not b or not b.x0 or not b.y0 or not b.z then return nil end
-    return {x1 = b.x0 - 1, y1 = b.y0 - 1, x2 = b.x0 + 3, y2 = b.y0 + 3, z1 = b.z - ((b.topup and b.topup.deep) and 2 or 1), z2 = b.z + 1}
+    return {x1 = b.x0 - 1, y1 = b.y0 - 1, x2 = b.x0 + 3, y2 = b.y0 + 3, z1 = sump_low(b), z2 = b.z + 1}
 end
 function in_sump(x, y, z, box)
     box = box or sump_box()
@@ -1726,7 +1730,7 @@ function sump_guard(b)
     local zones, wells = 0, 0
     -- a deepened tank reaches one level lower (run 401: df-ai's own natural
     -- water finder zoned the flooded stair foot at b.z - 2)
-    for z = b.z - ((b.topup and b.topup.deep) and 2 or 1), b.z + 1 do
+    for z = sump_low(b), b.z + 1 do
         for x = b.x0 - 1, b.x0 + 3 do
             for y = b.y0 - 1, b.y0 + 3 do
                 local pos = xyz2pos(x, y, z)
@@ -1823,7 +1827,7 @@ function sump_column(x, y, z)
     local s = load()
     local b = s and s.sump
     if not b or not b.x0 or not b.shaft or not b.shaft.top then return false end
-    return x >= b.x0 - 1 and x <= b.x0 + 3 and y >= b.y0 - 1 and y <= b.y0 + 3 and z >= b.z - ((b.topup and b.topup.deep) and 2 or 1) and z <= b.shaft.top
+    return x >= b.x0 - 1 and x <= b.x0 + 3 and y >= b.y0 - 1 and y <= b.y0 + 3 and z >= sump_low(b) and z <= b.shaft.top
 end
 function sump_start(lx, ly, lz)
     local b, why = find_sump(lx, ly, lz)
@@ -1999,17 +2003,30 @@ end
 -- creatures don't, so no walkable gap opens into a cavern. Carving waits
 -- while a great beast is within 30. Once only.
 TOPUP_DRY = 3 * 9
+-- the tank was dug one level deeper (a top-up's deepening; kept in b.deep
+-- once that top-up is dropped, so the box still covers the flooded stair foot)
+function sump_deep(b) return (b.topup and b.topup.deep) or b.deep or false end
+-- the tank's lowest wet level: the deepened level, or the well pit's floor
+function sump_low(b)
+    local z = b.z - (sump_deep(b) and 2 or 1)
+    if b.pit and b.pit.z and b.pit.z < z then z = b.pit.z end
+    return z
+end
 function sump_lower_sum(b)
     local n = 0
     for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
         local f = dfhack.maps.getTileFlags(x, y, b.z - 1)
         n = n + ((f and not f.liquid_type) and f.flow_size or 0)
     end end
-    if b.topup and b.topup.deep then
+    if sump_deep(b) then
         for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
             local f = dfhack.maps.getTileFlags(x, y, b.z - 2)
             n = n + ((f and not f.liquid_type) and f.flow_size or 0)
         end end
+    end
+    if b.pit and b.pit.z and b.shaft and (b.pit.z < b.z - 2 or not sump_deep(b)) then
+        local f = dfhack.maps.getTileFlags(b.shaft.x, b.shaft.y, b.pit.z)
+        n = n + ((f and not f.liquid_type) and f.flow_size or 0)
     end
     return n
 end
@@ -2079,10 +2096,22 @@ function topup_step(s)
     if tu.phase == 'none' then
         -- look again a game month later, or at once when allowed more
         local now = df.global.cur_year * 403200 + df.global.cur_year_tick
-        if now - (tu.at or 0) > 33600 then b.topup = nil end
+        if now - (tu.at or 0) > 33600 then b.deep = sump_deep(b) b.topup = nil end
         return
     end
-    if tu.phase == 'done' then return end
+    if tu.phase == 'done' then
+        -- the pocket it joined is spent and the tank is dry again: look for
+        -- the next one (run 404: 'once only' left a drained pocket's top-up
+        -- marked done for good, so nothing ever looked again)
+        local pf = tu.px and dfhack.maps.getTileFlags(tu.px, tu.py, tu.pz)
+        if pf and pf.flow_size == 0 and sump_lower_sum(b) < TOPUP_DRY then
+            b.deep = sump_deep(b)
+            b.topup_used = b.topup_used or {}
+            table.insert(b.topup_used, ('%d,%d,%d'):format(tu.px, tu.py, tu.pz))
+            b.topup = nil
+        end
+        return
+    end
     local sh, DD = b.shaft, df.tile_dig_designation
     local jobs = dig_jobs_at()
     sump_keep_open(b)
@@ -2202,6 +2231,102 @@ function topup_step(s)
     end
 end
 
+-- Well pit (run 404): a sealed tank drawn down spreads its last water thin
+-- over its 3x3 floor, and the well over it reads dry (a bucket needs 3/7, or
+-- 7/7 further down the same column) while 20-30 units still stand in the
+-- tank. Sculpturebells 139-11: 27 units at 2-3/7, well dry, 'Give water: No
+-- water source' 194 per 3000 gamelog lines, a wounded dwarf dead of thirst.
+-- A 1x1 pit channelled under the well column gathers the water 7/7 straight
+-- under the bucket, so the well keeps working until the tank is all but
+-- empty. Only into solid rock (no cavern, no aquifer) under and round the
+-- pit, from a dry-enough tile beside it, one level, once per tank.
+PIT_MIN_WATER = 7
+local function pit_well_wet(b)
+    local okh, hw = pcall(reqscript, 'dfai-hospital-water')
+    if okh and hw and hw.well_water then
+        local _, _, ok = hw.well_water(b.shaft.x, b.shaft.y, b.shaft.top)
+        return ok
+    end
+    return true
+end
+function pit_plan(b)
+    local sh = b.shaft
+    if not sh or not sh.x then return nil, 'no well column' end
+    -- the bottom of the well column inside the tank
+    local zb = b.z
+    while zb >= b.z - 3 do
+        local a = attrs(sh.x, sh.y, zb)
+        if not a or not (a.shape == Sh.EMPTY or a.shape == Sh.RAMP_TOP) then break end
+        zb = zb - 1
+    end
+    local a = attrs(sh.x, sh.y, zb)
+    if not a or a.shape ~= Sh.FLOOR then
+        return nil, ('the well column ends on %s at level %d, not a floor'):format(a and tostring(df.tiletype_shape[a.shape]) or '?', zb)
+    end
+    if zb < b.z - 2 then return nil, 'the well column already reaches below the tank' end
+    -- the pit tile, its floor and its ring: rock, or the tank's own dug tiles
+    local zp = zb - 1
+    if not solid(sh.x, sh.y, zp) then return nil, ('%d,%d level %d under the well is not solid rock'):format(sh.x, sh.y, zp) end
+    if not solid(sh.x, sh.y, zp - 1) then return nil, ('%d,%d level %d (the pit floor) is not solid rock'):format(sh.x, sh.y, zp - 1) end
+    for dx = -1, 1 do for dy = -1, 1 do
+        local x, y = sh.x + dx, sh.y + dy
+        local inside = x >= b.x0 and x <= b.x0 + 2 and y >= b.y0 and y <= b.y0 + 2
+        if not solid(x, y, zp) and not (inside and not in_cavern(x, y, zp)) then
+            return nil, ('%d,%d level %d beside the pit is not rock or tank'):format(x, y, zp)
+        end
+    end end
+    -- somewhere for the miner to stand: a tank tile beside it on its level, under 4/7
+    local stand
+    for dx = -1, 1 do for dy = -1, 1 do
+        local x, y = sh.x + dx, sh.y + dy
+        if (dx ~= 0 or dy ~= 0) and x >= b.x0 and x <= b.x0 + 2 and y >= b.y0 and y <= b.y0 + 2 then
+            local a2, f2 = attrs(x, y, zb), dfhack.maps.getTileFlags(x, y, zb)
+            if a2 and f2 and f2.flow_size < 4 and a2.shape ~= Sh.EMPTY and a2.shape ~= Sh.WALL then stand = stand or {x, y} end
+        end
+    end end
+    if not stand then return nil, 'no tile beside the pit under 4/7 water to dig from' end
+    return {x = sh.x, y = sh.y, zb = zb, z = zp, stand = stand}
+end
+function pit_step(s)
+    local b = s.sump
+    if not b or b.phase ~= 'done' or not b.shaft then return end
+    local pit = b.pit
+    if pit and pit.phase == 'done' then return end
+    local DD = df.tile_dig_designation
+    if not pit then
+        if pit_well_wet(b) then return end
+        local w = sump_lower_sum(b)
+        if w < PIT_MIN_WATER then return end
+        local p, why = pit_plan(b)
+        if not p then
+            b.pit = {phase = 'none', last = ('the well is dry with %d/7 units in the tank, but no pit: %s'):format(w, tostring(why)),
+                at = df.global.cur_year * 403200 + df.global.cur_year_tick}
+            return
+        end
+        pit = {phase = 'dig', x = p.x, y = p.y, zb = p.zb, z = p.z}
+        b.pit = pit
+        print(('[wellshaft] well pit: the well at %d,%d is dry with %d/7 units in the tank; channelling %d,%d level %d so the water gathers under it'):format(
+            b.shaft.x, b.shaft.y, w, p.x, p.y, p.zb))
+    end
+    if pit.phase == 'none' then
+        local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+        if now - (pit.at or 0) > 33600 then b.pit = nil end
+        return
+    end
+    sump_keep_open(b)
+    local a = attrs(pit.x, pit.y, pit.zb)
+    if a and a.shape ~= Sh.FLOOR then
+        pit.phase = 'done'
+        pit.last = ('a pit at %d,%d level %d gathers the tank\'s last water under the well (%d-%02d)'):format(pit.x, pit.y, pit.z,
+            df.global.cur_year, df.global.cur_year_tick // 33600 + 1)
+        print('[wellshaft] well pit: ' .. pit.last)
+        dfhack.gui.showAnnouncement('A pit under the tank\'s well gathers the last of its water.', COLOR_LIGHTCYAN, true)
+        return
+    end
+    mark(dig_jobs_at(), pit.x, pit.y, pit.zb, DD.Channel)
+    pit.last = ('channelling %d,%d level %d under the dry well so the tank\'s water gathers 7/7 beneath it'):format(pit.x, pit.y, pit.zb)
+end
+
 function sump_text(b)
     local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet (carved fortification) at %d,%d,%d (lake water %d/7 beside it at %d,%d, %d lake tiles near)'):format(
         b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.depth, b.inlet.lx, b.inlet.ly, b.inlet.n)}
@@ -2281,6 +2406,7 @@ elseif cmd == 'sump' then
             save(s0)
             print('sump topup: cavern pockets allowed (owner); the loop plans on its next pass')
         elseif a[3] == 'reset' then
+            s0.sump.deep = sump_deep(s0.sump)
             s0.sump.topup = nil
             save(s0)
             print('sump topup: plan dropped (marks already made stay)')
@@ -2291,6 +2417,16 @@ elseif cmd == 'sump' then
                 t.cavern and 'cavern' or 'sealed', t.px, t.py, t.pz, t.sum, #t.path, tostring(t.deep))) or ('nothing: ' .. tostring(why))))
             if s0.sump.topup then print('current: ' .. tostring(s0.sump.topup.phase) .. ': ' .. tostring(s0.sump.topup.last)) end
         end
+        return
+    elseif a[2] == 'pit' then
+        -- dfai-wellshaft sump pit: dry run of the well pit under a dry tank's well
+        local s0 = load()
+        if not s0.sump or s0.sump.phase ~= 'done' then print('sump pit: no finished sealed tank') return end
+        local p, why = pit_plan(s0.sump)
+        print(('sump pit (dry run): well wet %s; tank lower water %d/7 units; %s'):format(tostring(pit_well_wet(s0.sump)),
+            sump_lower_sum(s0.sump), p and ('would channel %d,%d level %d (pit %d), digging from %d,%d'):format(p.x, p.y, p.zb, p.z, p.stand[1], p.stand[2])
+            or ('no pit: ' .. tostring(why))))
+        if s0.sump.pit then print('current: ' .. tostring(s0.sump.pit.phase) .. ': ' .. tostring(s0.sump.pit.last)) end
         return
     elseif a[2] == 'stop' then
         local s0 = load()

@@ -1441,6 +1441,32 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **115. A sealed tank's well read dry with 27 units still in the tank;
+  the one-time top-up never looked again (run 404, system not doing its
+  job; item 83).** Sculpturebells 139-11: tank 10 wet tiles sum 27 (2-3/7
+  spread over the 3x3 floor), well 9550 first water 2/7 at 57,4,121 and
+  nothing 7/7 under it -> dry; "Give water: No water source" 194 + Clean
+  patient 58 per 3000 lines; Erib Pillarcarnal (Administrator) died of
+  thirst 139-337820; the joined cavern pool (61-66,6-10 z122) is empty and
+  `sump pockets` finds 0, but topup_step returned at phase 'done' for good.
+  Fix Lua dfai-wellshaft (md5 266ac216, laptop match): `pit_step` channels
+  a 1x1 pit under the well column (solid rock under and round it, a tank
+  tile under 4/7 to dig from) when the well is dry and the tank holds 7+
+  units, so the water gathers 7/7 under the bucket; `sump pit` = dry run;
+  the tank box/keep-open/guard cover the pit (`sump_low`); a done top-up
+  whose pocket is empty re-plans once the tank is dry (deep flag kept in
+  b.deep). Live: planned at once on deploy (57,4 level 121 -> pit 120),
+  DigChannel claimed by an engineer within ~2.5 min. Verify: pit done,
+  `well_water(57,4,133)` true, Give water NWS per 1000 lines after gamelog
+  byte 1758289183 (65 per 1000 before), no thirst deaths.
+  Run 404 result so far: channel dug within ~5 min of the deploy (57,4,120
+  RAMP 7/7, 57,4,121 1/7), `well_water` true at 140-1229; "Give water: No
+  water source" 23 in the first 39 lines after the byte, 0 in the next 428.
+  Too late for two wounded in the hospital beds at 71,8-9,133: Zulban
+  Sootheclasp and Udib Earthsword died of thirst at 140-~1000 (thirst
+  75000 = death). Top-up now says honestly "dry and nothing can top it up"
+  (re-planned, 0 pockets). Water left: tank ~26 units, no inflow: owner Q38.
+
 - **114. Crippled citizens took animal-training jobs and cancelled them
   (run 403, system not doing its job; follows item 96).** Top gamelog cancel
   139-07: "Train <animal>: Too injured" 781 of 3000 lines; 436+74 Bomrek 2594
@@ -1455,7 +1481,8 @@ dll-keep/r398, waits for the swap.)
   C:/dfbuild/stage-r403 = the next swap (after ~10:05; supersedes
   stage-r402). Verify: "Too injured" Train cancels per 3000 gamelog lines
   after byte 1758077267 (781 before) and the [LABOR] unfit line after the
-  swap.
+  swap. Run 404: 0 in the 3250 lines after that byte (hand-off still
+  holding; the C++ half waits for the swap after ~10:05).
 
 - **Siege 139-05 (run 403, LOSS, not a fix item):** The Tool of
   Coincidence (dwarf civ 44, which raided us in 137 too) sieged with 28

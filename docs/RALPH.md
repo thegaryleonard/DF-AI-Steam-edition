@@ -41,6 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- **Q38** The fort's only water is a shrinking cavern lake; the sealed tank has
+  ~26 units left and no pocket to join (3 more died of thirst this winter).
+  Feed it from the lake's deep part via (a) a gate that opens only while no
+  creature is near (a swimmer could get in while open), (b) the pump stack, (c) neither? Meanwhile (c).
+  Answer:
+
 - **Q37** A dwarf army (28 invaders, many legendary) sieged in midsummer 139
   and asked for a parley first; df-ai can't answer parleys (left unanswered); they attacked:
   66 of ours died, 25 of theirs. Should df-ai (a) accept parleys and meet them
