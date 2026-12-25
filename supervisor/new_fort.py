@@ -493,6 +493,15 @@ local function bad(dir)
   end
   return cache[dir]
 end
+-- midmap rivers: vertical segments active[16][17], horizontal [17][16];
+-- mid tile (i,j) holds water when a segment on any of its edges is active
+local function river(i,j)
+  local ok,w=pcall(function()
+    local rv,rh=d.rivers_vertical.active,d.rivers_horizontal.active
+    return rv[i][j]~=0 or rv[i][j+1]~=0 or rh[i][j]~=0 or rh[i+1][j]~=0
+  end)
+  return ok and w
+end
 local out={{}}
 for ox=0,16-E do for oy=0,16-E do
   local land,dirs,seen=0,0,{{}}
@@ -502,7 +511,12 @@ for ox=0,16-E do for oy=0,16-E do
     if not bad(dir) then land=land+1 end
     if not seen[dir] then seen[dir]=true dirs=dirs+1 end
   end end
-  if land>0 then out[#out+1]=ox..','..oy..','..land..','..dirs end
+  -- a river or brook through any of its mid tiles (run 409: the region tile
+  -- had a river along one edge, the embark went in the middle, the fort got
+  -- no surface water at all)
+  local wet=0
+  for i=ox,ox+E-1 do for j=oy,oy+E-1 do if river(i,j) then wet=1 end end end
+  if land>0 then out[#out+1]=ox..','..oy..','..land..','..dirs..','..wet end
 end end
 print('SF '..d.site_finder_x1..','..d.site_finder_y1..','..d.site_finder_x2..','..d.site_finder_y2)
 print('PL '..table.concat(out,' '))"""
@@ -522,26 +536,34 @@ def placements(x, y):
     cands = []
     for p in out.split("PL ", 1)[1].split():
         try:
-            ox, oy, land, dirs = map(int, p.split(","))
+            f = list(map(int, p.split(",")))
+            ox, oy, land, dirs = f[:4]
         except ValueError:
             continue
-        cands.append(((land < full), dirs, abs(ox - LO) + abs(oy - LO), ox, oy))
+        wet = len(f) > 4 and f[4] > 0
+        # all land first, then a river/brook on the embark (water first:
+        # the owner's rule), then the fewest biomes, then near the middle
+        cands.append(((land < full), not wet, dirs, abs(ox - LO) + abs(oy - LO), ox, oy))
     if not cands:
         return []          # all of it is mountain or water: nowhere to embark
     cands.sort()
+    any_wet = any(not c[0] and not c[1] for c in cands)
+    if any_wet:
+        log(f"new fort: ({x},{y}) has a river or brook on {sum(1 for c in cands if not c[0] and not c[1])} placements; trying those first")
     # the site finder's own match inside this tile first (it checked the
-    # finder's settings, aquifer included, on exactly that rectangle)
+    # finder's settings, aquifer included, on exactly that rectangle), unless
+    # it is dry and a wet placement exists
     picked = []
     sf = re.search(r"SF (-?\d+),(-?\d+),(-?\d+),(-?\d+)", out)
     if sf:
         fx, fy = int(sf.group(1)), int(sf.group(2))
-        ok = {(c[3], c[4]) for c in cands if not c[0]}
+        ok = {(c[4], c[5]) for c in cands if not c[0] and (c[1] is False or not any_wet)}
         if 0 <= fx <= 16 - EMBARK and 0 <= fy <= 16 - EMBARK and (fx, fy) in ok:
             picked.append((fx, fy))
     # then spread the tries out: skip offsets next to one already picked
     for c in cands:
-        if all(abs(c[3] - p[0]) + abs(c[4] - p[1]) >= max(2, EMBARK) for p in picked):
-            picked.append((c[3], c[4]))
+        if all(abs(c[4] - p[0]) + abs(c[5] - p[1]) >= max(2, EMBARK) for p in picked):
+            picked.append((c[4], c[5]))
         if len(picked) >= 4:
             break
     return picked

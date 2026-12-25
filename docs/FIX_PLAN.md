@@ -1434,6 +1434,24 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **117. New forts embark beside the river, not in the middle of its tile
+  (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);
+  the auto new fort (after a crash at 14:21, two aquifer rejects) embarked
+  Faintbridges at region tile (17,23) offset (7,7). The tile scored +200 for
+  a river, but DF's midmap rivers there run only through mid tiles x 0-5:
+  the fort has NO surface water (0 water, 0 ice from the surface down to
+  z94; the only water is a 693-tile cavern lake at z113, citizens at z156).
+  Fix (new_fort.py, deployed to the laptop, md5 5a07f305; the supervisor
+  imports it at the next fort change): PLACE_LUA flags each placement wet
+  from `rivers_vertical/horizontal.active`, placements() tries wet all-land
+  placements first and skips a dry finder match when a wet one exists.
+  Tested: the live (17,23) details give 31 wet placements, picks
+  (2,7),(3,8),(5,4),(3,5) vs (7,7) before; dry/old-format input unchanged.
+  Verify at the next embark: log line "has a river or brook on N
+  placements" and surface water tiles > 0 on the new map. Faintbridges
+  itself keeps the cavern lake as its only water (Q38-style risk; watch
+  thirst and the well/tank helpers there).
+
 
 - (Swap run 405 / items 101 standable zone tile, 113, 114, 115: CONFIRMED
   run 406, see FIX_PLAN_DONE.md.)

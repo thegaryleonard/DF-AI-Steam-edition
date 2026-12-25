@@ -41,25 +41,23 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q38** The fort's only water is a shrinking cavern lake; the sealed tank is
-  nearly dry (3 units) with no pocket to join; 4 died of thirst in late 140, 1 more patient near it now.
-  Feed it from the lake's deep part via (a) a gate that opens only while no
-  creature is near (a swimmer could get in while open), (b) the pump stack, (c) neither? Meanwhile (c).
-  Answer:
-
-- **Q39** A dead dwarf's skeleton (he died in a cage, so it was hauled as rubbish) fell down
-  the refuse chute in 139; it can't be buried now and the crusher won't run while it's there
-  (about 2,000 items piled up). He has an engraved memorial. Crush it with the rubbish (a), or leave it (b)?
-  Meanwhile (b); a new guard keeps our dead from going down the chute (not yet seen in action).
-  Answer:
-
-- **Q37** The same dwarf army sieged twice (139: 66 of ours dead; 141: 156 dead,
-  fort down to 18 and falling) and asked for a parley first both times; df-ai
-  can't answer parleys, so they attacked. Should df-ai (a) accept parleys and
-  meet them (may buy time; they may demand an item), (b) keep ignoring? Meanwhile (b).
+- **Q37** A dwarf army sieged Sculpturebells twice (222 of ours dead) and
+  asked for a parley first both times; df-ai can't answer parleys, so they
+  attacked. That fort has fallen. For future forts, should df-ai (a) accept
+  parleys and meet them (may buy time; they may demand an item), (b) keep ignoring? Meanwhile (b).
   Answer:
 
 ### Answered
+
+- **Q38** (Sculpturebells' sealed tank dry: gated inlet / pump stack / neither?)
+  Answer: (none needed)
+  Run 409: dropped, Sculpturebells fell (141, 14:19) and was abandoned; the
+  new fort Faintbridges has no tank. The new fort's own water is FIX_PLAN 117.
+
+- **Q39** (crush Kubuk's skeleton at the chute foot, or leave it?)
+  Answer: (none needed)
+  Run 409: dropped, that fort is abandoned. The guard that keeps our dead off
+  the chute stays for every fort (FIX_PLAN 116).
 
 - **Q36** (sealed tank dry, wounded dying of thirst: 2nd inlet / hand pump /
   one-time fill from the cave pool by the tank / wait?)
