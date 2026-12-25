@@ -2,6 +2,8 @@
 -- DF keeps them on the fort government's rumor_info (Civilizations/World Info screen). Prints JSON.
 -- Read-only, bounded loops only: an endless loop here freezes the whole game.
 local json = require('json')
+-- no fort map = DF is loading/unloading a world: its records may point at freed memory (crash 2026-12-25)
+if not dfhack.isMapLoaded() then print('no map loaded') return end
 local tr = dfhack.translation and dfhack.translation.translateName or dfhack.TranslateName
 local p = df.global.plotinfo
 local out = {ok = true, rumors = {}, visits = {}, year = df.global.cur_year, tick = df.global.cur_year_tick}

@@ -1,6 +1,8 @@
 -- dfai-overlay-politics: local, military and world politics plus the fort's work orders, for the Herald.
 -- Read-only and bounded: every loop has a hard cap (an endless loop here freezes the game).
 local json = require('json')
+-- no fort map = DF is loading/unloading a world: its records may point at freed memory (crash 2026-12-25)
+if not dfhack.isMapLoaded() then print('no map loaded') return end
 local tr = dfhack.translation and dfhack.translation.translateName or dfhack.TranslateName
 local p, w = df.global.plotinfo, df.global.world
 local out = {ok = true, local_posts = {}, civ_posts = {}, squads = {}, relations = {}, orders = {}, crimes = {}, mandates = {}}

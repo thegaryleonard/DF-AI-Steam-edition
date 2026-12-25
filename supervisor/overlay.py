@@ -217,6 +217,7 @@ def run_json_args(args, timeout=60):
 # but announcements and the state feed carry the dwarven ones ("Doren Langgudiden"): a read-only map from
 # one to the other for every loaded unit and the fort's/civ's office holders (first name + surname, no nickname).
 NAMES_LUA = r"""
+if not dfhack.isMapLoaded() then print('no map loaded') return end
 local tr, out, t0 = dfhack.translation, {}, os.clock()
 local function add(name)
   if not name or name.first_name == '' then return end
@@ -287,9 +288,22 @@ def notebook(tail_bytes=1_500_000, keep=120):
     return data
 
 
+def fort_change_running():
+    """True while new_fort.py is retiring/embarking: DF is in menus or loading a world then, and reading
+    world records mid-load crashed DF (rumors feed, 2026-12-25). The paper keeps its last cache meanwhile."""
+    f = HERE / "logs" / "new_fort_status.json"
+    try:
+        return bool(json.loads(f.read_text(encoding="utf-8")).get("running")) and time.time() - f.stat().st_mtime < 4 * 3600
+    except (OSError, ValueError):
+        return False
+
+
 def poller():
     last_stocks = last_rumors = 0
     while True:
+        if fort_change_running():
+            time.sleep(STATE_EVERY_S)
+            continue
         if time.time() - last_rumors > RUMORS_EVERY_S:
             last_rumors = time.time()
             ru = run_json("dfai-overlay-rumors", timeout=30)

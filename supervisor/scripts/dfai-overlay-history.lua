@@ -3,6 +3,8 @@
 -- Reads plain event fields only: never call history_event:getSentence with a
 -- nil context, which crashes DF 53.
 local json = require('json')
+-- no fort map = DF is loading/unloading a world: its records may point at freed memory (crash 2026-12-25)
+if not dfhack.isMapLoaded() then print('no map loaded') return end
 local tr = function(n, en) return dfhack.df2utf(dfhack.translation.translateName(n, en)) end
 local function hf(id)
   local h = id and id >= 0 and df.historical_figure.find(id)

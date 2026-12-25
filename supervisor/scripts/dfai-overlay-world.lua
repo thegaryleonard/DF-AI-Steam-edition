@@ -2,6 +2,8 @@
 -- Prints JSON {w, h, elev, rain, temp, veg, fort={x,y,name}, sites=[...]}.
 -- Per-tile arrays are row-major (y * w + x). Read-only; run once per world.
 local json = require('json')
+-- no fort map = DF is loading/unloading a world: its records may point at freed memory (crash 2026-12-25)
+if not dfhack.isMapLoaded() then print('no map loaded') return end
 local wd = df.global.world.world_data
 local w, h = wd.world_width, wd.world_height
 local elev, rain, temp, veg, water = {}, {}, {}, {}, {}

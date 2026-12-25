@@ -383,6 +383,7 @@ elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', function() local ok, e = pcall(day) if not ok then print(e) end end)
     print('instruments: counting on the next tick')
 elseif cmd == 'json' then
+    if not dfhack.isMapLoaded() then print('no map loaded') return end
     print(json.encode(report()))
 else
     print(status())
