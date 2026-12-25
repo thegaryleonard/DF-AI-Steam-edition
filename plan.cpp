@@ -1654,6 +1654,33 @@ bool Plan::setup_natural_water_source(color_ostream & out)
         return false;
     };
 
+    // A dwarf fills a bucket standing INSIDE the zone, on its level, with
+    // the water on that level or the one below. The zone must therefore hold
+    // a tile in the fort's walk group: Sculpturebells 138 (run 401) got a
+    // zone on a 7/7 stair foot at the bottom of a sealed tank, walls all
+    // round, "reachable" only through the stair above; nobody could stand in
+    // it, Give water kept failing and irrigation read it as deep water.
+    auto zone_level = [](df::coord t) -> int16_t
+    {
+        df::tiletype *above = Maps::getTileType(t + df::coord(0, 0, 1));
+        if (above && ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *above)) == tiletype_shape_basic::Open)
+            return t.z + 1;
+        return t.z;
+    };
+    auto standable = [fg, &zone_level](df::coord t) -> bool
+    {
+        int16_t zl = zone_level(t);
+        for (int16_t dx = -1; dx <= 1; dx++)
+            for (int16_t dy = -1; dy <= 1; dy++)
+            {
+                df::coord n(t.x + dx, t.y + dy, zl);
+                auto b = Maps::getTileBlock(n);
+                if (b && b->walkable[n.x & 0xf][n.y & 0xf] == fg)
+                    return true;
+            }
+        return false;
+    };
+
     df::coord centre = fort_entrance ? fort_entrance->pos() : df::coord(world->map.x_count / 2, world->map.y_count / 2, 0);
     df::coord best;
     best.clear();
@@ -1665,7 +1692,7 @@ bool Plan::setup_natural_water_source(color_ostream & out)
             for (int16_t y = 0; y < 16; y++)
             {
                 df::coord t = block->map_pos + df::coord(x, y, 0);
-                if (!is_water(t) || is_water(t + df::coord(0, 0, 1)) || !reachable(t))
+                if (!is_water(t) || is_water(t + df::coord(0, 0, 1)) || !reachable(t) || !standable(t))
                     continue;
                 int32_t dx = t.x - centre.x, dy = t.y - centre.y, dz = t.z - centre.z;
                 int32_t d = dx * dx + dy * dy + 25 * dz * dz;

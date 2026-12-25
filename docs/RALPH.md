@@ -51,6 +51,10 @@ Updates replace the question text; never append paragraphs.
   pocket and leaves a carved wall-with-slits at the end (water flows in,
   creatures can't walk through, so no open hole into the cavern). Here the
   first dig (the stair down) was ordered; the fill comes once the new level is dug.
+  Run 401: the deepening jammed (the stair filled with the tank's last
+  water, so nobody could dig below), so it went straight to the tunnel:
+  the tank is full again since early 139 and its well works. Six more
+  wounded died of thirst while it was stuck (138-10/11).
 
 - **Q32** (wells dry, patients dying of thirst: sealed tank, pump stack or
   quick well?) Answer: A and B, pump stack to secure cistern and hospital above cistern.

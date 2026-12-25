@@ -1724,7 +1724,9 @@ function sump_guard(b)
     if not b.x0 then return end
     local own = b.well
     local zones, wells = 0, 0
-    for z = b.z - 1, b.z + 1 do
+    -- a deepened tank reaches one level lower (run 401: df-ai's own natural
+    -- water finder zoned the flooded stair foot at b.z - 2)
+    for z = b.z - ((b.topup and b.topup.deep) and 2 or 1), b.z + 1 do
         for x = b.x0 - 1, b.x0 + 3 do
             for y = b.y0 - 1, b.y0 + 3 do
                 local pos = xyz2pos(x, y, z)
@@ -1779,6 +1781,37 @@ function sump_guard(b)
     if freed > 0 then
         b.guard = ('kept the sump well open: %d building(s) on its standing tiles coming down (%d-%02d-%d)'):format(
             freed, df.global.cur_year, df.global.cur_year_tick // 33600 + 1, df.global.cur_year_tick)
+    end
+    -- nor on the tank's own walkway (stair foot, access floors, the top-up
+    -- tunnel's standing tile): Sculpturebells 138 (run 401) found bars 9608
+    -- an older dfai-floodguard had put on 58,5 (the stair's "side opening"),
+    -- so the top-up tunnel's dig job sat unworked with the wounded dying of
+    -- thirst. Bars, hatches and doors from other helpers come down.
+    local walk = 0
+    for z = b.z - 1, b.z do
+        for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+            local pos = xyz2pos(x, y, z)
+            local fb = dfhack.buildings.findAtTile(pos)
+            if fb and fb.id ~= own then
+                local t = fb:getType()
+                if t == df.building_type.BarsVertical or t == df.building_type.BarsFloor
+                    or t == df.building_type.Hatch or t == df.building_type.Door then
+                    local queued = false
+                    for _, j in ipairs(fb.jobs) do
+                        if j.job_type == df.job_type.DestroyBuilding then j.flags.do_now = true queued = true end
+                    end
+                    if not queued then
+                        dfhack.buildings.deconstruct(fb)
+                        print(('[wellshaft] %s %d at %d,%d,%d comes down: it blocks the sealed tank\'s walkway'):format(df.building_type[t], fb.id, x, y, z))
+                    end
+                    walk = walk + 1
+                end
+            end
+        end end
+    end
+    if walk > 0 then
+        b.guard = ('kept the tank walkway open: %d building(s) inside the tank coming down (%d-%02d-%d)'):format(
+            walk, df.global.cur_year, df.global.cur_year_tick // 33600 + 1, df.global.cur_year_tick)
     end
     -- (the escape stair stays open: its top is reachable only diagonally, and
     -- a floor order with only a diagonal standing tile is never claimed, run
@@ -2013,7 +2046,12 @@ function topup_plan(b, s)
     end
     if not pick then return nil, ('no %spocket within reach with a sealed rock tunnel from a standing tile in the tank (%d looked at)'):format(s.topup_cavern and '' or 'sealed (non-cavern) ', #list) end
     local deep = false
-    if below + pick.sum > 63 then
+    -- the stair dug down first drains what is left in the tank into its one
+    -- tile: 4/7 or more there and nobody can walk down to dig the new level
+    -- (Sculpturebells 138, run 401: 8 units fell into the stair, 7/7, and
+    -- the deepening sat at 8 of 8 tiles for 4 game months while the wounded
+    -- died of thirst). Deepen only a tank that is all but empty.
+    if below + pick.sum > 63 and sump_lower_sum(b) < 4 then
         local ok, why = deepen_ok(b)
         if ok then deep = true end
     end
@@ -2048,6 +2086,28 @@ function topup_step(s)
     local sh, DD = b.shaft, df.tile_dig_designation
     local jobs = dig_jobs_at()
     sump_keep_open(b)
+    if tu.phase == 'stair' or tu.phase == 'deepen' or tu.phase == 'open' then
+        -- a flooded stair foot on the new level: nobody can get down there
+        -- to dig, so drop the deepening (its marks too) and go straight to
+        -- the tunnel; the flooded stair stays part of the tank (deep kept)
+        local f2 = dfhack.maps.getTileFlags(sh.sx, sh.sy, b.z - 2)
+        if f2 and f2.flow_size >= 4 then
+            local un = 0
+            for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+                for _, z in ipairs({b.z - 2, b.z - 1}) do
+                    local f = dfhack.maps.getTileFlags(x, y, z)
+                    if f and f.dig ~= DD.No and not (x == sh.sx and y == sh.sy) then f.dig = DD.No un = un + 1 end
+                    local j = jobs[x .. ',' .. y .. ',' .. z]
+                    if j and not dfhack.job.getWorker(j) and not (x == sh.sx and y == sh.sy) then dfhack.job.removeJob(j) end
+                end
+            end end
+            tu.want_deep = false
+            tu.phase = 'tunnel'
+            tu.skipped = ('the tank stair at %d,%d level %d is flooded (%d/7): deepening dropped, %d mark(s) cleared (%d-%02d)'):format(
+                sh.sx, sh.sy, b.z - 2, f2.flow_size, un, df.global.cur_year, df.global.cur_year_tick // 33600 + 1)
+            print('[wellshaft] sump top-up: ' .. tu.skipped)
+        end
+    end
     if tu.phase == 'stair' then
         -- the escape stair's foot (an up stair) becomes up/down, the level below an up stair
         local a1, a2 = attrs(sh.sx, sh.sy, b.z - 1), attrs(sh.sx, sh.sy, b.z - 2)

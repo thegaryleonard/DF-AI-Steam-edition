@@ -1441,6 +1441,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **83 / Q36 top-up (run 401): the sealed tank is FULL again.** Run 400's
+  plan stalled 4 game months at "deepen: 8 of 8 tiles to go" while 6 more
+  wounded died of thirst (138-10..11): the stair dug down drained the
+  tank's last 8 units into its one tile (57,5,120 7/7), so nobody could
+  walk down to dig; df-ai's C++ setup_natural_water_source then zoned that
+  flooded stair foot (WaterSource 9833, no standable tile) and irrigation
+  read it as 7/7 deep; and old floodguard bars 9608 on 58,5,122 cut the
+  walkway to the tunnel's standing tile (59,6 in group 199, not 12).
+  Fix Lua dfai-wellshaft (md5 619b050d, laptop match): deepen only when
+  the tank holds < 4 units; a flooded stair foot drops the deepening and
+  its marks (-> tunnel); sump_guard covers the deepened level and takes
+  foreign bars/hatches/doors off the tank walkway. Live: deepening dropped
+  (8 marks), zone 9833 removed, bars 9608 down, tunnel 60,6 dug in ~3 min,
+  61,6 smoothed + carved at 139-01; tank z121 7/7 x9, z122 1-2/7, well
+  9550 "water 1/7 at level 122, usable". C++ (plan.cpp standable zone
+  tile) BUILT dll-keep/r401 md5 1ef4988a (= r399 + this) = next swap
+  (after ~10:05). Verify: Give water / Clean patient "No water source"
+  per 1000 gamelog lines after byte 1757179670 (before: 510 + 87 per
+  3000), no thirst deaths, no new WaterSource zone inside the tank box
+  (zone churn until the swap: the guard removes it, C++ re-makes it
+  every ~12000 frames while it finds no water).
+
 - **Swap run 400 (04:01-04:05): stage-r399 (df-ai dll-keep/r399 md5
   07c92291 = items 106 + 112) installed**, laptop md5 match, autosave 1
   loaded, no new crashlog, last "Planning complete" still year 106 (no
@@ -1451,6 +1473,10 @@ dll-keep/r398, waits for the swap.)
   (138-08-09), "released ... 18 in reach again" (138-08-15). Before-swap
   baselines (r400h, last 3000 gamelog lines): bone bolts cancels 209,
   range floor 20,80,164 group 272 vs fort 12.
+  Run 401: 106 range floor 20,80,164 now in fort group 12 (tunnel dug);
+  furniture/soldier half still to check. 112: bone-bolt cancels 137 per
+  3000 lines at 05:20, 61 in the newest 3000 at 05:40 (209 before) with
+  the hold released at 18 bones: not near 0 yet, re-measure.
 
 - **106. The shared range barracks was cut off from the fort for 23 game
   years (run 398, system conflict: try_digpitshaft's stair seal vs the
