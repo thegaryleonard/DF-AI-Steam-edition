@@ -53,10 +53,10 @@ Updates replace the question text; never append paragraphs.
   Meanwhile (b); a new guard keeps our dead from going down the chute (not yet seen in action).
   Answer:
 
-- **Q37** A dwarf army (28 invaders, many legendary) sieged in midsummer 139
-  and asked for a parley first; df-ai can't answer parleys (left unanswered); they attacked:
-  66 of ours died, 25 of theirs. Should df-ai (a) accept parleys and meet them
-  (buys time; they may demand an item), (b) keep ignoring them? Meanwhile (b).
+- **Q37** The same dwarf army sieged twice (139: 66 of ours dead; 141: 156 dead,
+  fort down to 18 and falling) and asked for a parley first both times; df-ai
+  can't answer parleys, so they attacked. Should df-ai (a) accept parleys and
+  meet them (may buy time; they may demand an item), (b) keep ignoring? Meanwhile (b).
   Answer:
 
 ### Answered

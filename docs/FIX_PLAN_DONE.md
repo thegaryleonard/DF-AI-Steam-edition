@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 408 (141-156398):** 103 (refuse chute drops cut dump
+  trips short): after the run-406 stair seal and run-405 drain retries,
+  "Dump item: Drop-off inaccessible" 3 in the 2058 gamelog lines from byte
+  1758730000 to the siege announcement (1.5 per 1000; 110-133 per 1000
+  before), 6 in all 16018 lines since; the pit dropped 41635 -> 41771 items
+  meanwhile, last drops 0 trips cut. The siege alert (141-02-18) thins
+  hauling, so the pre-siege slice is the number that counts.
+
 - **CONFIRMED run 406 (140-275289, swap run 405 stage-r403 2b1accbd):**
   114: "Train ...: Too injured" 0 in the 2251 gamelog lines after the swap
   byte 1758482686 (781 per 3000 before); df-ai logged "[LABOR] unfit ...

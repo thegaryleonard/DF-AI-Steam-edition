@@ -86,17 +86,7 @@ the remains already below wait for owner Q39.)
 (106 moved to Waiting to verify, run 398: cause found, C++ fix built in
 dll-keep/r398, waits for the swap.)
 
-103. (Run 405: moved to Waiting to verify, cause found.) **REOPENED run 389 (was Waiting): refuse chute drops still cut dump
-  trips short.** 16305 gamelog lines after byte 1753521546: "Dump item:
-  Drop-off inaccessible" 476 (29 per 1000, worse than run 383's 27), 151 of
-  them in the newest 3000; bursts of 27-50 per 100 lines. `dfai-pit status`:
-  last drop 127 items, 57 trips cut short, held 12 passes; 121 drops drained
-  first, 18 drains given up. So the drain (Lua) helps small loads but big
-  rotten waves still end in a forced drop with dozens in flight. The C++
-  half (set_dump_drain, r383) is installed since the r384 swap, so it is not
-  the missing piece. Next: read the pit's opens log at a burst (which rule
-  forced the drop: hold cap? DRAIN_MAX?), and consider fewer items per drop
-  (drop earlier at a lower count) instead of draining longer.
+(103 CONFIRMED run 408, see FIX_PLAN_DONE.md.)
 
 87. (DEPLOYED run 365, see Waiting to verify.) **"Make bone crafts: Needs unrotten bone body part" is the top live
   cancel (run 335 found it, not probed).** Sculpturebells, last 44000 gamelog
@@ -1466,55 +1456,15 @@ dll-keep/r398, waits for the swap.)
   announcement, body still up top, then buried. Kubuk's skeleton below:
   owner Q39 (crush it; he has an engraved memorial, or leave it).
 
-- **103. Refuse chute drops still cut dump trips short (run 406: the
-  real cause, a leak into the sealed shaft; Lua fix deployed).** Run 405's
-  drain retries did not help: 242 Drop-off cancels in 1815 gamelog lines
-  after byte 1758519812 (133/1000, was 110), every logged drop drained
-  (dr set, c 0-2 carrying) yet fl 3-49. Live sample right after a drop:
-  dozens of new DumpItem jobs for items at the chute FOOT (24,62,154). The
-  shaft's builders' stair (25,62,154-164) was in the fort's walk group:
-  df-ai's archery range tunnel (25,72)-(25,63) on z164 (108-03, before
-  plan_zones near_pit existed) ends beside it, and the range's 138-08
-  repair tunnel joined that dead end to the fort again. So haulers walked
-  down, picked dropped refuse (still dump-marked, 2296 items there) and
-  carried it back up to the hatch: a loop that kept the dump stream from
-  ever going quiet. Fix dfai-pit md5 c619eec8 (laptop match): seal_stair
-  walls any fort-walkable tile beside the shaft (foot to just under the
-  cap) once none of ours is inside, forbidding and holding the loose items
-  down there meanwhile; unmark_foot clears the dump mark on items lying at
-  the foot. Live: waited for one planter to come out, wall at 25,63,164
-  built within ~3 min, stair column group 958 vs fort 957, 0 DumpItem
-  jobs to the foot after (12+ before), 1987 items forbidden, 19 unmarked.
-  First drop after the seal still cut 47 (a drain begun before it, 96
-  trips out, many to items in the caverns at z119-123). Verify: Drop-off
-  cancels per 1000 gamelog lines after byte 1758671024 (142/1000 after
-  the r405 swap), opens fl.
-  Run 407 (141-23k): after the seal the first 6 drops still cut 25-31 / 22
-  (Drop-off 176 in bytes 1758670000-1758700000, 22 at ~1758720000), then
-  opens 7-8 (141-1398 load 243, 141-9384 load 12) cut 2 and 0: Drop-off
-  2 per 915 gamelog lines after byte 1758730000 (2/1000; 110-133/1000
-  before), and 0 cut on 4 more items after the run-407 deploy. Looks fixed;
-  confirm over more drops next run (baseline byte 1758730000).
-  Older text: run 405 (cause
-  found, Lua fix deployed).** 2718 gamelog lines after byte 1758289183:
-  Drop-off 299 (361 of the newest 3000 = the top cancel). The pit's opens
-  log: 5 drained drops cut 0-2 trips, 4 UNDRAINED drops cut 44, 27, 60,
-  64 (the gamelog bursts sit at their `gl` bytes: 86 cancels right after
-  1758327935). Cause: a given-up drain ("someone at the hatch" in the 300
-  ticks after DRAIN_MAX, 22 of 448) left `drain_tried` set for the load, so
-  the lull wait ran out at held 12 and the hatch opened blind. Fix
-  dfai-pit md5 88a2f7d0 (laptop match): wait DRAIN_NEAR 900 ticks past
-  DRAIN_MAX for the hatch to clear, retry a given-up drain (DRAIN_TRIES 3
-  per load) before any blind drop; past DRAIN_MAX drop only at <= 2
-  carrying until DRAIN_MAX + 450; opens log records `tr`. First drop under
-  the first version (be7a8a5d): drained, 83 let land, cut 9 (8 carrying,
-  dropped at DRAIN_MAX), hence the carrying rule. Then (88a2f7d0): t141490
-  fl 24 = a drain begun under the old copy (its timeout chain outlives the
-  deploy), t150219 drained 75, cut 6 (2 carrying). Verify: Drop-off
-  cancels per 1000 gamelog lines after byte 1758519812 (110 per 1000
-  before), opens entries all with dr set.
-
-
+- **Siege 141 (run 408, LOSS, not a fix item):** The Tool of Coincidence
+  (civ 44) again, "preparing to lay siege. They seek a parley!" (left
+  unanswered, Q37), alert + battle stations 141-02-18, "600 ticks to gather:
+  every squad attacks" 02-19 (item 97 rule as built). 156 own deaths in 141
+  by 141-156398 (mostly STRUCK_DOWN/BLEED by legendary swords/hammer
+  masters at z162-168; 12+ THIRST: wells dry, Q38), citizens 158 -> 18 within
+  the run; 43 invaders left (4 inside Safety, 39 at the gate z165-168).
+  auto_new_fort is true on the game PC, so the supervisor retires the fort
+  when citizens reach 0. No code change: owner Q24/Q37 stance.
 
 - **Siege 139-05 (run 403, LOSS, not a fix item):** The Tool of
   Coincidence (dwarf civ 44, which raided us in 137 too) sieged with 28
