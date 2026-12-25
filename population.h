@@ -115,6 +115,8 @@ public:
     void update_jobs(color_ostream & out);
     void apply_work_details(df::unit *u);
     void game_labors_startup(color_ostream & out);
+    void unfit_labors(color_ostream & out);
+    std::set<int32_t> unfit_labors_off; // citizens df-ai took the hands-and-feet labors from while unfit
     void update_deads(color_ostream & out);
     void update_moods(color_ostream & out);
     std::set<std::string> mood_warned;

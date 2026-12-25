@@ -577,6 +577,7 @@ void Population::update(color_ostream & out)
         break;
     case 3:
         update_jobs(out);
+        unfit_labors(out);
         break;
     case 4:
         update_military(out);

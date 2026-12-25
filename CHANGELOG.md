@@ -1,5 +1,7 @@
 # Unreleased
 
+- Labors: a citizen who can't grasp or can't stand (in the game's labor mode) loses animal training while it lasts and gets it back once healed; crippled dwarves kept taking training jobs and cancelling them "Too injured" (the top cancel, about a quarter of all gamelog lines in one fort).
+
 - Water: farm irrigation no longer counts a small closed water tank as water to spare just because its bottom is full: deep water further down a well only counts when it belongs to a lake or river (150+ wet tiles), so irrigation can't bucket the wounded's reserve dry.
 
 - Water: the dry-tank top-up deepens a tank only when it is all but empty (a stair dug down under standing water floods and nobody can dig the new level) and drops a stuck deepening when the stair below is flooded; helpers' bars, hatches and doors on the tank's walkway come down; df-ai's natural water source zone now needs a tile a dwarf can stand on inside the zone (it once zoned a flooded stair foot at the bottom of a sealed tank).

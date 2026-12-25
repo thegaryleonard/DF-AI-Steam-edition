@@ -1441,6 +1441,31 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **114. Crippled citizens took animal-training jobs and cancelled them
+  (run 403, system not doing its job; follows item 96).** Top gamelog cancel
+  139-07: "Train <animal>: Too injured" 781 of 3000 lines; 436+74 Bomrek 2594
+  (stand 0/2), 186+43 Etur 3793 (grasp 0/2, dismissed from his squad by item
+  96), 42 Ushrir 8145 (grasp/stand 2: other cause, not covered). Everyone
+  holds ANIMALTRAIN (no work detail covers it, apply_work_details turns it
+  on). Hand test 139-263270: ANIMALTRAIN off for the 5 unfit (grasp 0 or
+  stand 0); still off 2600 ticks later (DF doesn't re-apply it). Fix C++
+  population_labors.cpp unfit_labors (game labor mode, every 10th update:
+  off while unfit, back on when healed, labors a work detail covers left
+  alone). BUILT dll-keep/r403 md5 2b1accbd (= r402 + this), staged
+  C:/dfbuild/stage-r403 = the next swap (after ~10:05; supersedes
+  stage-r402). Verify: "Too injured" Train cancels per 3000 gamelog lines
+  after byte 1758077267 (781 before) and the [LABOR] unfit line after the
+  swap.
+
+- **Siege 139-05 (run 403, LOSS, not a fix item):** The Tool of
+  Coincidence (dwarf civ 44, which raided us in 137 too) sieged with 28
+  ("70 soldiers against 28 invaders"), asked for a parley that df-ai's
+  petition code leaves unanswered ("answering parley petitions is not
+  supported yet"); gather 600 ticks then all attack (item 97 rule worked as
+  built); 66 of ours died 139-141945..151475 (20 recruits, 12 wrestlers,
+  11 marksdwarves), 25 of theirs. 93 soldiers now, 58 armed. Parley = owner
+  Q37.
+
 - **83 / Q36 top-up (run 401): the sealed tank is FULL again.** Run 400's
   plan stalled 4 game months at "deepen: 8 of 8 tiles to go" while 6 more
   wounded died of thirst (138-10..11): the stair dug down drained the
@@ -1467,6 +1492,12 @@ dll-keep/r398, waits for the swap.)
   in 139, 0 wounded down. But the tank is NOT refilled: its water body is
   11 wet tiles (flood fill r402f), sum 60 (63 at 139-01): the pocket gave
   its water once, nothing flows in, and irrigation drains it (item 113).
+  Run 403 (139-257098): tank body 10 wet tiles, sum 31 (60 at run 402), ponds
+  5307/5321 keep_filled false already (irrigation held "under 5/7" at
+  139-06-28), so the siege's wounded drinking is the likely draw (not
+  probed). Give water NWS 39 + Clean 7 in 11573 lines after byte 1757179670
+  (34 in the newest 3000). At this rate the tank is dry in ~a season:
+  topup_step should fire again when it is under 4 units; check it does.
 
 - **113. C++ irrigation counted the sealed tank as water to spare (run
   402, system conflict: irrigation vs the wounded's only reserve).** The

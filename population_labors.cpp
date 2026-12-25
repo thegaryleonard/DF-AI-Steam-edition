@@ -66,6 +66,72 @@ void Population::apply_work_details(df::unit *u)
     }
 }
 
+// A citizen who can't grasp (both hands lost or their nerves cut) or can't
+// stand still holds every labor the work details give everybody, and DF
+// keeps handing them jobs they cancel at once. Sculpturebells 139 (ralph run
+// 403): "Train <animal>: Too injured" was the top cancel, 781 of 3000
+// gamelog lines, nearly all from two dwarves (one with no working hand, one
+// who can't stand), so the five animals that need training upkeep waited on
+// them. Labors no work detail covers are df-ai's to set (apply_work_details
+// turns them on), so while a citizen is unfit those labors go off, and back
+// on once healed. (Military service is handled apart: cannot_fight in
+// population_military.cpp.)
+void Population::unfit_labors(color_ostream & out)
+{
+    if (config.manage_labors != "game")
+        return;
+    static const df::unit_labor hands_and_feet[] = { unit_labor::ANIMALTRAIN };
+    auto covered = [](df::unit_labor l) -> bool
+    {
+        for (auto wd : plotinfo->labor_info.work_details)
+            if (wd && wd->allowed_labors[l])
+                return true;
+        return false;
+    };
+    size_t off = 0, on = 0;
+    for (auto id : citizen)
+    {
+        auto u = df::unit::find(id);
+        if (!u || Units::isDead(u) || Units::isChild(u) || Units::isBaby(u))
+            continue;
+        bool unfit = (u->status2.limbs_grasp_max > 0 && u->status2.limbs_grasp_count == 0) ||
+            (u->status2.limbs_stand_max > 0 && u->status2.limbs_stand_count == 0);
+        bool ours = unfit_labors_off.count(id) != 0;
+        if (unfit)
+        {
+            for (auto l : hands_and_feet)
+            {
+                if (!covered(l) && u->status.labors[l])
+                {
+                    u->status.labors[l] = false;
+                    if (!ours)
+                        off++;
+                    ours = true;
+                }
+            }
+            if (ours)
+                unfit_labors_off.insert(id);
+        }
+        else if (ours)
+        {
+            for (auto l : hands_and_feet)
+                if (!covered(l))
+                    u->status.labors[l] = true;
+            unfit_labors_off.erase(id);
+            on++;
+        }
+    }
+    for (auto it = unfit_labors_off.begin(); it != unfit_labors_off.end(); )
+    {
+        if (!citizen.count(*it))
+            it = unfit_labors_off.erase(it);
+        else
+            ++it;
+    }
+    if (off || on)
+        ai.debug(out, stl_sprintf("[LABOR] unfit to work with their hands or feet: animal training off for %zu citizen(s), back on for %zu healed (%zu off now)", off, on, unfit_labors_off.size()));
+}
+
 void Population::game_labors_startup(color_ostream & out)
 {
     Core::getInstance().runCommand(out, "disable autolabor");

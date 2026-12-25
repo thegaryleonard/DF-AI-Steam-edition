@@ -41,6 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- **Q37** A dwarf army (28 invaders, many legendary) sieged in midsummer 139
+  and asked for a parley first; df-ai can't answer parleys (left unanswered); they attacked:
+  66 of ours died, 25 of theirs. Should df-ai (a) accept parleys and meet them
+  (buys time; they may demand an item), (b) keep ignoring them? Meanwhile (b).
+  Answer:
+
 ### Answered
 
 - **Q36** (sealed tank dry, wounded dying of thirst: 2nd inlet / hand pump /
