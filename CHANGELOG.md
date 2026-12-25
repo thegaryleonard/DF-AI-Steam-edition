@@ -1,5 +1,9 @@
 # Unreleased
 
+- Work orders: df-ai's one-time bone orders (bone bolts) wait while no bone the crafters will carve is in reach (sapient and own-race bones don't count when the civ shuns such trophies), instead of posting jobs that cancel "Needs unrotten bone body part".
+
+- Well shaft helper: `dfai-wellshaft sump pockets` (dry run) lists sealed water pockets near the sump tank (no cavern tile, no beast can walk up to them) that a short rock tunnel could join to the tank.
+
 - Archery range: a range cut off from the fort (its tunnel ran onto a stair that was sealed later, e.g. the underground pit's access stair) now gets a new tunnel by itself; new range tunnels never end on a pit shaft; `ai archery-range` shows the plan again (it said "no range planned yet").
 
 - Hospital water helper: falling water (a mist ring's spray through an open tile) no longer counts as a water source; a water source zone that only catches spray is switched off and no longer reported as lasting water.

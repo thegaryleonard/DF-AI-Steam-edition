@@ -35,6 +35,13 @@
 #include "df/world.h"
 #include "df/plotinfost.h"
 #include "df/item_boulderst.h"
+#include "df/item_body_component.h"
+#include "df/historical_entity.h"
+#include "df/entity_raw.h"
+#include "df/ethic_response.h"
+#include "df/ethic_type.h"
+#include "df/creature_raw.h"
+#include "df/caste_raw.h"
 #include "df/workquota_frequency_type.h"
 #include "df/items_other_id.h"
 #include "df/job_item.h"
@@ -1015,6 +1022,45 @@ static int32_t mood_leather_wanted()
     return n;
 }
 
+// One-time orders carved from bone (df-ai's bone bolts, Stocks queue_use).
+// Sculpturebells 138 (run 399): #7312 "Make five bone bolts", 3 of 4 left,
+// active with 0 free bones in the fort's reach, cancelled "Needs unrotten
+// bone body part" 101 times in 3000 gamelog lines (the fort's third cancel).
+// Bones the crafters refuse don't count: sapient ones when the civ shuns
+// sapient trophies, its own race's when it shuns those (same test as
+// dfai-standing-orders' Daily bone hold).
+static bool bone_order(df::manager_order *mo)
+{
+    return mo->material_category.bits.bone && mo->mat_type == -1;
+}
+
+static bool civ_refuses(df::ethic_type e)
+{
+    auto ent = df::historical_entity::find(plotinfo->civ_id);
+    if (!ent || !ent->entity_raw)
+        return false;
+    auto r = ent->entity_raw->ethic[e];
+    return r >= ethic_response::MISGUIDED && r <= ethic_response::UNTHINKABLE;
+}
+
+static bool carvable_bone(df::item *i)
+{
+    auto c = virtual_cast<df::item_body_component>(i);
+    if (!c || i->getType() != item_type::CORPSEPIECE || i->flags.bits.rotten ||
+        !c->corpse_flags.bits.bone || c->corpse_flags.bits.unbutchered)
+        return false;
+    if (c->race == plotinfo->race_id)
+        return !civ_refuses(ethic_type::MAKE_TROPHY_SAME_RACE);
+    auto cr = vector_get(world->raws.creatures.all, c->race);
+    if (!cr || cr->caste.empty())
+        return true;
+    auto ca = vector_get(cr->caste, c->caste);
+    if (!ca)
+        ca = cr->caste[0];
+    bool sapient = ca->flags.is_set(caste_raw_flags::CAN_LEARN) || ca->flags.is_set(caste_raw_flags::CAN_SPEAK);
+    return !(sapient && civ_refuses(ethic_type::MAKE_TROPHY_SAPIENT));
+}
+
 static const std::vector<input_hold> & input_holds()
 {
     static const std::vector<input_hold> holds
@@ -1054,6 +1100,8 @@ static const std::vector<input_hold> & input_holds()
         // hold counts them all, with headroom like cloth
         { "a tannable hide", item_type::CORPSEPIECE, -1,
             hide_order, tannable_hide, true },
+        { "a bone the crafters will carve", item_type::CORPSEPIECE, -1,
+            bone_order, carvable_bone, true },
         { "tanned leather", item_type::SKIN_TANNED, -1,
             leather_order, [](df::item *) -> bool { return true; }, false },
         // DF's condition counts every plant (food and brewing crops too), so

@@ -2,6 +2,89 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 399 (138-90164):** 108: "Fill pond: No water source" 0
+  in 8538 gamelog lines after byte 1756380341 (was 376 per 3000), dry zones
+  3787/9270 stayed off with no flip; sump tank guard: no zone or second well
+  in the tank box since 135-07 (status date unchanged); 109: no new bars at
+  58,4 (floodguard's last bars line is the old one), the well side stays in
+  the citizens' group. The water half of 109/108 (Give water / Clean patient
+  "No water source", 589/107 per 3000) is the dry tank itself: item 83, Q36.
+- **109. dfai-floodguard barred the sump well's only standing tile (run
+  395, system conflict; Lua DEPLOYED 22:05: floodguard md5 883202b9,
+  wellshaft bb3aa31e, laptop match).** Probe r395t (136-~230k): Well 9550 at
+  57,4,133 had vertical bars 9609 on 58,4,133, its one walkable neighbour;
+  the well side (escape stair 57,5) was walk group 391 vs the citizens'
+  932, so the fort's only wet well was cut off (built after run 394, which
+  saw it busy). hospital-water read "0 lasting water points" and kept
+  asking dfai-wellshaft for a new well ("no well site by the deep fort").
+  Cause: floodguard's dead-end-stair rule took the sump escape stair (over
+  4/7 water) as a trap and barred its entry. Fix (generic): wellshaft
+  exports `sump_column(x,y,z)`, floodguard skips stairs in it, and
+  sump_guard (phase done) takes down bars/hatches/wells on the well's 8
+  standing tiles. Live: "BarsVertical 9609 at 58,4,133 comes down" on
+  deploy; 3 min later 58,4 and the escape stair are in the citizens' group
+  (178 citizens), hospital-water "1 lasting water point, 1 hospital beside
+  lasting water (9 beds), 4 dry hospitals closed". Gamelog byte 1756100955.
+  Verify: Give water / Clean patient "No water source" per 1000 lines from
+  that byte well under run 395's 16/1000; no new bars at 58,4; no thirst
+  death with a free bed by the well. Left open: the escape stair into the
+  4/7 tank is still walkable (its top is only diagonally reachable, so a
+  floor order there would never be claimed, run 392); seal it from an
+  orthogonal tile if a dwarf is ever seen on it.
+  Run 396 (137-~12k, 1338 lines after that byte): Give water NWS 0, Clean
+  patient 6 (4.5/1000 vs 16), Fill pond 8 (the mist pond, item 110); 58,4
+  is bare floor, well side in the citizens' group. One more thirst death
+  at 136-07-19 (Uzol Apeslings), at the bars' removal time, so not
+  counted against the fix. But the tank itself is now 2-3/7 (refill only
+  through the 1-2/7 top level): see 83 B. Keep waiting a game season.
+
+- **108. Dry Water Source zones + one deep well shared by 12 irrigation
+  ponds (run 394, follow-up of the sump guard; Lua DEPLOYED 20:36, C++
+  BUILT dll-keep/r394 md5 a14d2b5d = r387 + this, NEXT SWAP after 21:19).**
+  Run 394 (135-367k): "Fill pond: No water source" 376 and "Give water"
+  103 in 3000 gamelog lines, worse than at the sump guard (Waiting item
+  below, so the guard alone did not fix it; the guard part itself works:
+  9548/9549 gone, no new zone in the box). Two causes found:
+  (a) two Water Source zones with NO water (3787, 7x7 at 21-27,69-75,158;
+  9270, 1 tile at 78,42,169), never removed by anyone. Hand test: both
+  switched off at byte 1755922305 -> 283 lines before/after: Give water
+  12 -> 3, Fill pond 62 -> 46. Fix (Lua, generic): dfai-hospital-water
+  `park_dry_sources` switches off every Water Source zone with no water on
+  its tiles, the level below or beside them (STEADY 3 passes), back on when
+  water returns; status "N dry water source zones off". DEPLOYED md5
+  d64e3209 (laptop match), switched both off on its first pass.
+  (b) the sealed tank's well 9550 is the ONLY wet water point; sampled
+  every 10 ticks it was in use 53 of 88 samples, with ~6 FillPond jobs (4
+  worked) vs 1 GiveWater, and 11 of 76 ponds keep_filled. Fix (C++):
+  MAX_IRRIGATING also capped at 2 per deep well/zone (`water_deep_count`,
+  bucket_water_available now counts every deep source instead of returning
+  at the first), and ponds over the cap are dropped from `irrigating`.
+  Verify after the swap: keep_filled ponds <= 2 while 9550 is the only deep
+  well, Fill pond NWS and Give water / Clean patient NWS per 1000 lines from
+  the swap's gamelog byte well under today's (Fill pond ~160, Give water
+  ~10 per 1000 after the zones were off), and `dfai-hospital-water status`
+  keeps the 2 zones off with no flip.
+  Run 395: SWAPPED 21:40-21:44 (stage-r394, dll a14d2b5d laptop match,
+  loaded the swap's autosave 3, Planning complete unchanged at line
+  3968323, no new crashlog, clock on). Gamelog byte before the swap
+  1756004882. First 1176 lines after: Fill pond NWS 0 (434 in the 3000
+  before), Give water 9 (7.7/1000, from 16/1000); df-ai "irrigation held:
+  the well water is too shallow to share" (the tank is down to 4/7). A
+  goblin raid ran through this window (civilian alert), so these numbers
+  are not clean; re-measure from item 109's byte.
+
+- **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Run 394: the
+  guard part holds (9548/9549 gone, no new zone or well in the box), but
+  the cancels it was to end did NOT drop (see 108). Other water
+  finders placed a zone and a well inside the sealed tank; dfai-wellshaft
+  now removes them and the finders skip the box. Gamelog baseline byte
+  1755781273 (135-~223000). Verify: no Water Source zone or second well
+  inside 56-60,3-7 z121-123 (`dfai-wellshaft status` shows no newer
+  "removed" date), no "deep enough again (water source zone" line naming a
+  tank tile, and Give water / Clean patient "No water source" near 0 per
+  1000 lines while patients exist (was 74/1000 after the well; 166 in the
+  3000 lines before this run). The sump well serving: bucket_z moving in
+  samples (seen 127-133).
 - **CONFIRMED run 398 (137-334730):** 111: zone 9270 stayed off for 141k
   ticks (more than a game season) and hospital-water reads "0 lasting water
   points" steadily; 110: "Fill pond: No water source" 0 in 5532 gamelog

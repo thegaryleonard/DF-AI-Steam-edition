@@ -1802,6 +1802,136 @@ function sump_start(lx, ly, lz)
     pcall(function() reqscript('dfai-projects').add('sump', 'A Sealed Water Tank by the Lake', b.x0, b.y0, b.z - 1, b.x0 + 2, b.y0 + 2, b.shaft.top, true) end)
     return b
 end
+-- Sealed water pockets that could top the tank up (DRY RUN only: digging
+-- one in is the owner's call). A still cavern lake's top level does not
+-- last: Sculpturebells 137-138 (runs 397-399) the inlet faced 1/7 water,
+-- the tank fell to 2/7, its well went dry and 7 wounded died of thirst in
+-- three game months. Rock often holds small pockets of water that are no
+-- part of the cavern: no cavern tile, not the water the inlet faces. Joined
+-- to the tank's upper level by a short tunnel through solid rock, such a
+-- pocket fills the tank's lower level once, with no route from the
+-- beasts' lake (once it has spread out it stands well under 7/7, so even
+-- a swimmer could not pass). Returns candidates sorted by tunnel length.
+local POCKET_R, POCKET_TUNNEL = 16, 8
+local D4 = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+local function pocket_body(x, y, z, lim)
+    local seen, q, body = {}, {{x, y, z}}, {tiles = 0, sum = 0, cavern = 0, set = {}, dry = {}}
+    while #q > 0 and body.tiles < 2000 do
+        local p = table.remove(q)
+        local k = p[1] .. ',' .. p[2] .. ',' .. p[3]
+        if not seen[k] and p[1] >= lim.x1 and p[1] <= lim.x2 and p[2] >= lim.y1 and p[2] <= lim.y2 and p[3] >= lim.z1 and p[3] <= lim.z2 then
+            seen[k] = true
+            local f = dfhack.maps.getTileFlags(p[1], p[2], p[3])
+            if f and f.flow_size > 0 and not f.liquid_type then
+                body.tiles, body.sum = body.tiles + 1, body.sum + f.flow_size
+                if f.feature_local or f.feature_global then body.cavern = body.cavern + 1 end
+                body.set[k] = true
+                for _, d in ipairs({{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) do
+                    q[#q + 1] = {p[1] + d[1], p[2] + d[2], p[3] + d[3]}
+                end
+            elseif f then
+                -- a dry open neighbour: who can walk up to this water?
+                local g = dfhack.maps.getWalkableGroup(xyz2pos(p[1], p[2], p[3]))
+                if g ~= 0 then body.dry[g] = true end
+            end
+        end
+    end
+    return body
+end
+function sump_pockets()
+    local s = load()
+    local b = s.sump
+    if not b or not b.x0 or not b.z then return nil, 'no sealed tank planned' end
+    local zl = b.z
+    local lim = {x1 = b.x0 - POCKET_R, x2 = b.x0 + 2 + POCKET_R, y1 = b.y0 - POCKET_R, y2 = b.y0 + 2 + POCKET_R, z1 = zl - 3, z2 = zl + 2}
+    local sbox = sump_box()
+    -- the water the inlet faces is the lake, not a pocket
+    local lake = {}
+    if b.inlet and b.inlet.lx then
+        local lb = pocket_body(b.inlet.lx, b.inlet.ly, b.inlet.z, lim)
+        lake = lb.set
+    end
+    local below = 0
+    for x = b.x0, b.x0 + 2 do for y = b.y0, b.y0 + 2 do
+        local f = dfhack.maps.getTileFlags(x, y, zl - 1)
+        below = below + (f and f.flow_size or 0)
+    end end
+    -- beasts' walk groups (a pocket they can walk up to is not sealed)
+    local beast_g = {}
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and not dfhack.units.isCitizen(u) and (dfhack.units.isGreatDanger(u) or dfhack.units.isInvader(u)) then
+            local g = dfhack.maps.getWalkableGroup(u.pos)
+            if g ~= 0 then beast_g[g] = true end
+        end
+    end
+    local done, out = {}, {}
+    for z = zl - 1, zl do
+        for x = lim.x1, lim.x2 do for y = lim.y1, lim.y2 do
+            local k = x .. ',' .. y .. ',' .. z
+            local f = dfhack.maps.getTileFlags(x, y, z)
+            if f and f.flow_size > 0 and not f.liquid_type and not done[k] and not lake[k] and not in_sump(x, y, z, sbox) then
+                local body = pocket_body(x, y, z, lim)
+                for kk in pairs(body.set) do done[kk] = true end
+                local reach = false
+                for g in pairs(body.dry) do if beast_g[g] then reach = true end end
+                if body.cavern == 0 and body.tiles >= 4 and not reach then
+                    -- shortest tunnel on the tank's upper level through solid rock
+                    local prev, q, hit = {}, {}, nil
+                    for tx = b.x0, b.x0 + 2 do for ty = b.y0, b.y0 + 2 do
+                        local kk = tx .. ',' .. ty
+                        prev[kk] = false
+                        q[#q + 1] = {tx, ty, 0}
+                    end end
+                    local qi = 1
+                    while qi <= #q and not hit do
+                        local p = q[qi]
+                        qi = qi + 1
+                        if p[3] < POCKET_TUNNEL then
+                            for _, d in ipairs(D4) do
+                                local nx, ny = p[1] + d[1], p[2] + d[2]
+                                local nk = nx .. ',' .. ny
+                                if prev[nk] == nil then
+                                    if p[3] > 0 and body.set[nx .. ',' .. ny .. ',' .. zl] then
+                                        hit = p
+                                        break
+                                    end
+                                    local inlet = b.inlet and nx == b.inlet.x and ny == b.inlet.y
+                                    if not inlet and solid(nx, ny, zl) and solid(nx, ny, zl + 1) and solid(nx, ny, zl - 1) then
+                                        prev[nk] = p[1] .. ',' .. p[2]
+                                        q[#q + 1] = {nx, ny, p[3] + 1}
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if hit then
+                        local path, kk = {}, hit[1] .. ',' .. hit[2]
+                        while prev[kk] do
+                            local px, py = kk:match('(-?%d+),(-?%d+)')
+                            table.insert(path, 1, {tonumber(px), tonumber(py)})
+                            kk = prev[kk]
+                        end
+                        -- every tunnel side tile must be rock, the tank, the tunnel or the pocket
+                        local onpath = {}
+                        for _, t in ipairs(path) do onpath[t[1] .. ',' .. t[2]] = true end
+                        local safe = true
+                        for _, t in ipairs(path) do
+                            for _, d in ipairs(D4) do
+                                local sx, sy = t[1] + d[1], t[2] + d[2]
+                                if not (onpath[sx .. ',' .. sy] or in_sump(sx, sy, zl, sbox) or body.set[sx .. ',' .. sy .. ',' .. zl] or solid(sx, sy, zl)) then safe = false end
+                            end
+                        end
+                        out[#out + 1] = {x = x, y = y, z = z, tiles = body.tiles, sum = body.sum, path = path, safe = safe,
+                            after = math.min(63, below + body.sum)}
+                    end
+                end
+            end
+        end end
+    end
+    table.sort(out, function(a, c) return #a.path < #c.path or (#a.path == #c.path and a.sum > c.sum) end)
+    return out, below
+end
+
 function sump_text(b)
     local t = {('sump (dry run): cistern %d-%d,%d-%d at levels %d-%d in solid rock; inlet (carved fortification) at %d,%d,%d (lake water %d/7 beside it at %d,%d, %d lake tiles near)'):format(
         b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, b.inlet.x, b.inlet.y, b.inlet.z, b.inlet.depth, b.inlet.lx, b.inlet.ly, b.inlet.n)}
@@ -1856,6 +1986,20 @@ elseif cmd == 'sump' then
         end)
         repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
         print('sump: planning on the next tick (read the result with `dfai-wellshaft status`)')
+        return
+    elseif a[2] == 'pockets' then
+        -- dfai-wellshaft sump pockets: sealed water pockets near the tank (dry run)
+        local t0 = os.clock()
+        local list, below = sump_pockets()
+        if not list then print('sump pockets: ' .. tostring(below)) return end
+        print(('sump pockets: tank lower level holds %d/63; %d sealed pocket(s) within %d tiles (%.2f s)'):format(below, #list, POCKET_R, os.clock() - t0))
+        for i, p in ipairs(list) do
+            if i > 5 then break end
+            local tiles = {}
+            for _, t in ipairs(p.path) do tiles[#tiles + 1] = t[1] .. ',' .. t[2] end
+            print(('  pocket at %d,%d,%d: %d tiles, %d/7 units of water; tunnel %d tile(s) on the tank level: %s%s; lower level would hold %d/63'):format(
+                p.x, p.y, p.z, p.tiles, p.sum, #p.path, table.concat(tiles, ' '), p.safe and '' or ' (NOT sealed: a side tile is open)', p.after))
+        end
         return
     elseif a[2] == 'stop' then
         local s0 = load()

@@ -248,6 +248,17 @@ dll-keep/r398, waits for the swap.)
   (bug 3327: swimmers pass a 7/7 fortification) or be pumped. Owner Q36.
   Generic finder rule to add with the answer: an inlet faces the lake's
   full (7/7) level, never only its top level.
+  Run 399 (138-90k): 7 MORE thirst deaths in 138 (wounded in beds at
+  33,71-75,158 / 73-74,59,132 / 71,8,133), tank z121 2/7 all 9 tiles,
+  "Give water: No water source" 589 + "Clean patient" 107 in 3000 lines.
+  New dry run `dfai-wellshaft sump pockets` (DEPLOYED md5 bdaf1449): sealed
+  water pockets (no cavern tile, not the inlet's water, no beast walk group
+  beside them) within 16 tiles, with a rock tunnel on the tank level: 0
+  found. The 7/7 pool 2 tiles east of the tank (61-66,6-10 z122, 17 tiles,
+  119/7, cave trees at 61,7 and 60,8) is CAVERN water (feature_global; run
+  399's first probe read only feature_local and called it sealed). Joining
+  it would be a one-time fill of the tank's lower level (18 -> 63/63) but
+  is a cavern opening: owner Q36 option (d).
   Run 396: tank 2-3/7 at z121, z122 dry; the sump well reads 2-3/7 (dry for
   a bucket below 3/7). Irrigation is held and the mist pond now too (110),
   so what is left is patients and drinkers on one slow-filling tank: the
@@ -1417,7 +1428,8 @@ dll-keep/r398, waits for the swap.)
 - **106. The shared range barracks was cut off from the fort for 23 game
   years (run 398, system conflict: try_digpitshaft's stair seal vs the
   archery range tunnel; C++ BUILT dll-keep/r398 md5 1facaedd = r394 +
-  this, waits for the swap window after 03:41).** Probes r398f/z/c/s/t:
+  this, waits for the swap window after 03:41; run 399: the swap is now
+  dll-keep/r399 md5 07c92291 = r398 + item 112).** Probes r398f/z/c/s/t:
   the 12 furniture jobs (368111-368122, placed 114-03-07) have their items
   in the fort group 12 but the room 17-26,73-86,164 (ArcheryRange 4229 +
   Barracks 7632, 17 squads each) is walk group 268. The range's tunnel
@@ -1438,82 +1450,22 @@ dll-keep/r398, waits for the swap.)
   line, the tunnel dug, the room in group 12, then the 12 furniture jobs
   built and soldiers standing in zone 4229 over a few checks.
 
-- **109. dfai-floodguard barred the sump well's only standing tile (run
-  395, system conflict; Lua DEPLOYED 22:05: floodguard md5 883202b9,
-  wellshaft bb3aa31e, laptop match).** Probe r395t (136-~230k): Well 9550 at
-  57,4,133 had vertical bars 9609 on 58,4,133, its one walkable neighbour;
-  the well side (escape stair 57,5) was walk group 391 vs the citizens'
-  932, so the fort's only wet well was cut off (built after run 394, which
-  saw it busy). hospital-water read "0 lasting water points" and kept
-  asking dfai-wellshaft for a new well ("no well site by the deep fort").
-  Cause: floodguard's dead-end-stair rule took the sump escape stair (over
-  4/7 water) as a trap and barred its entry. Fix (generic): wellshaft
-  exports `sump_column(x,y,z)`, floodguard skips stairs in it, and
-  sump_guard (phase done) takes down bars/hatches/wells on the well's 8
-  standing tiles. Live: "BarsVertical 9609 at 58,4,133 comes down" on
-  deploy; 3 min later 58,4 and the escape stair are in the citizens' group
-  (178 citizens), hospital-water "1 lasting water point, 1 hospital beside
-  lasting water (9 beds), 4 dry hospitals closed". Gamelog byte 1756100955.
-  Verify: Give water / Clean patient "No water source" per 1000 lines from
-  that byte well under run 395's 16/1000; no new bars at 58,4; no thirst
-  death with a free bed by the well. Left open: the escape stair into the
-  4/7 tank is still walkable (its top is only diagonally reachable, so a
-  floor order there would never be claimed, run 392); seal it from an
-  orthogonal tile if a dwarf is ever seen on it.
-  Run 396 (137-~12k, 1338 lines after that byte): Give water NWS 0, Clean
-  patient 6 (4.5/1000 vs 16), Fill pond 8 (the mist pond, item 110); 58,4
-  is bare floor, well side in the citizens' group. One more thirst death
-  at 136-07-19 (Uzol Apeslings), at the bars' removal time, so not
-  counted against the fix. But the tank itself is now 2-3/7 (refill only
-  through the 1-2/7 top level): see 83 B. Keep waiting a game season.
-
-- **108. Dry Water Source zones + one deep well shared by 12 irrigation
-  ponds (run 394, follow-up of the sump guard; Lua DEPLOYED 20:36, C++
-  BUILT dll-keep/r394 md5 a14d2b5d = r387 + this, NEXT SWAP after 21:19).**
-  Run 394 (135-367k): "Fill pond: No water source" 376 and "Give water"
-  103 in 3000 gamelog lines, worse than at the sump guard (Waiting item
-  below, so the guard alone did not fix it; the guard part itself works:
-  9548/9549 gone, no new zone in the box). Two causes found:
-  (a) two Water Source zones with NO water (3787, 7x7 at 21-27,69-75,158;
-  9270, 1 tile at 78,42,169), never removed by anyone. Hand test: both
-  switched off at byte 1755922305 -> 283 lines before/after: Give water
-  12 -> 3, Fill pond 62 -> 46. Fix (Lua, generic): dfai-hospital-water
-  `park_dry_sources` switches off every Water Source zone with no water on
-  its tiles, the level below or beside them (STEADY 3 passes), back on when
-  water returns; status "N dry water source zones off". DEPLOYED md5
-  d64e3209 (laptop match), switched both off on its first pass.
-  (b) the sealed tank's well 9550 is the ONLY wet water point; sampled
-  every 10 ticks it was in use 53 of 88 samples, with ~6 FillPond jobs (4
-  worked) vs 1 GiveWater, and 11 of 76 ponds keep_filled. Fix (C++):
-  MAX_IRRIGATING also capped at 2 per deep well/zone (`water_deep_count`,
-  bucket_water_available now counts every deep source instead of returning
-  at the first), and ponds over the cap are dropped from `irrigating`.
-  Verify after the swap: keep_filled ponds <= 2 while 9550 is the only deep
-  well, Fill pond NWS and Give water / Clean patient NWS per 1000 lines from
-  the swap's gamelog byte well under today's (Fill pond ~160, Give water
-  ~10 per 1000 after the zones were off), and `dfai-hospital-water status`
-  keeps the 2 zones off with no flip.
-  Run 395: SWAPPED 21:40-21:44 (stage-r394, dll a14d2b5d laptop match,
-  loaded the swap's autosave 3, Planning complete unchanged at line
-  3968323, no new crashlog, clock on). Gamelog byte before the swap
-  1756004882. First 1176 lines after: Fill pond NWS 0 (434 in the 3000
-  before), Give water 9 (7.7/1000, from 16/1000); df-ai "irrigation held:
-  the well water is too shallow to share" (the tank is down to 4/7). A
-  goblin raid ran through this window (civilian alert), so these numbers
-  are not clean; re-measure from item 109's byte.
-
-- **Sump tank guard (run 393, item 83; Lua deployed 19:50).** Run 394: the
-  guard part holds (9548/9549 gone, no new zone or well in the box), but
-  the cancels it was to end did NOT drop (see 108). Other water
-  finders placed a zone and a well inside the sealed tank; dfai-wellshaft
-  now removes them and the finders skip the box. Gamelog baseline byte
-  1755781273 (135-~223000). Verify: no Water Source zone or second well
-  inside 56-60,3-7 z121-123 (`dfai-wellshaft status` shows no newer
-  "removed" date), no "deep enough again (water source zone" line naming a
-  tank tile, and Give water / Clean patient "No water source" near 0 per
-  1000 lines while patients exist (was 74/1000 after the well; 166 in the
-  3000 lines before this run). The sump well serving: bucket_z moving in
-  samples (seen 127-133).
+- **112. df-ai's one-time bone orders posted jobs with no bone to carve
+  (run 399, system not doing its job; C++ BUILT dll-keep/r399 md5 07c92291
+  = r398 + this, the NEXT SWAP after 03:41, replaces r398).** Probe r399b:
+  #7312 "Make five bone bolts" (OneTime, bone, 3 of 4 left, active, no
+  conditions) while `dfai-standing-orders bones` reads 0 free bones in reach
+  (carvable or refused); gamelog last 3000 lines: "Make five bone bolts:
+  Needs unrotten bone body part" 101 (third cancel). hold_input_orders had
+  holds for hides, logs, cloth... but none for bone. Fix (generic): input
+  hold "a bone the crafters will carve" on CORPSEPIECE for one-time orders
+  with material_category bone: counts unrotten, butchered bones in the fort
+  group whose race the civ's MAKE_TROPHY_SAPIENT / SAME_RACE ethics allow
+  (same test as the Lua Daily hold); held orders trimmed to that count.
+  Verify after the swap: the bone-bolts cancel per 3000 gamelog lines near
+  0 while #7312 (or its successor) holds with 0 bones; df-ai.log "held"
+  line for "a bone the crafters will carve"; bone bolts still made when
+  animal bones come in.
 
 - **Swap run 390 (15:19-15:22): dll-keep/r387 md5 ed9229da installed**
   (items 105 irrigation well-bar streak, 104 C++ bag-on-a-workshop rule),

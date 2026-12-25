@@ -41,11 +41,10 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q36** The sealed tank is dry (2/7, a well needs 3/7): its inlet faces the
-  lake's top level, which has sunk to 1/7; only the level below stays full.
-  (a) a 2nd inlet at that full level with a floodgate opened only while no
-  creature is near, (b) a hand-worked pump beside the lake, (c) wait. Meanwhile (c);
-  run 398: 2 more wounded died of thirst (patients drink only water).
+- **Q36** The sealed tank is dry (2/7, a well needs 3/7): 7 wounded died of thirst in
+  3 game months. (a) 2nd inlet at the lake's full level, floodgate shut while creatures
+  are near, (b) hand pump by the lake, (d) one-time fill from a 7/7 cave pool 2 tiles
+  from the tank (opens a small cavern gap), (c) wait. Meanwhile (c). I'd pick (d) then (a).
   Answer:
 
 ### Answered
