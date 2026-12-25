@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **105. CONFIRMED run 391.** After the r387 swap (134-~86650) no
+  "irrigation: deep enough again" line in ~6 game months (to 134-08-27),
+  vs 8 in the 6 months before (all while the well tile read 2-3/7); "Fill
+  pond: No water source" not among the top cancels in 5752 gamelog lines
+  after byte 1754986225. Patients still go without water: that is the dry
+  lake under the old wells (item 83, the sump), not irrigation.
+
 - **100. CONFIRMED run 383 (irrigation half).** "Fill pond: No water
   source" 0 in 10609 gamelog lines after byte 1751303221 (642 per 6000
   before the r380 swap). "Give water: No water source" 79 in those lines

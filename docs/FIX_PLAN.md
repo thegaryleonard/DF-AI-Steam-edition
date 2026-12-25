@@ -191,6 +191,21 @@ probe that shows it, and what "fixed" looks like.
   carve the fortification inlet while no beast within 30) and A4 (well over
   57,4,133, old low wells down). Auto-start for other forts not built yet
   (today only by command).
+  Run 391 (A3/A4 builder): stage 1 reached `dug` by 134-250874 (all 21
+  tunnel tiles, stair, cistern, column). Found: the carver had nowhere to
+  stand (the cistern's upper floors were channelled, the inlet's only
+  neighbours are open air). sump_step now goes on: access (constructed
+  floors from the escape stair to the tile inside the inlet, one at a
+  time, never the well column: 58,6 then 59,6 at z122) -> smooth -> carve
+  (fortification; mark removed while a great beast is within 30 or the
+  lake tile is 7/7) -> filling (7/7 under the well column at z121) -> hole
+  (channel the well tile) -> well (WELL_FILTERS) -> done. DEPLOYED md5
+  df0f5ce4 (laptop match); floor 1 ordered at once (Construction 9530,
+  do_now, no builder yet at 134-274339). Next: watch the floors, the carve
+  and the fill; then A4b (old low wells down) and B (pump stack).
+  Year 134 so far (run 391 probe r391d): 10 thirst deaths, 9 in hospital
+  beds (MeetingHalls 3736/4169/4980, 0 wounds) 78610-115870 and a baby at a
+  door 142745; owner pinged (n=3).
   Thirst deaths continue: Mosus Glovedsaved 133-05-25 (bed in MeetingHall
   4923), Stodir Wheelesteemed 133-06-05; Give water: No water source 161 /
   7217 gamelog lines. Owner: "need a
@@ -1344,6 +1359,11 @@ probe that shows it, and what "fixed" looks like.
   churn); Dye cloth 4 in the first 1298 lines. 105: no "deep enough again"
   line yet. Give water: No water source 455 in those 1298 lines (Q32/83).
   Next swap after ~21:20.
+  Run 391 (5752 lines after that byte): 105 CONFIRMED (Done). 104 Dye
+  cloth 18 (3.1/1000, not under 2); the C++ hold flips held/released 10
+  orders every 1-2 game days ("30 in reach again" at :0150, "none in reach"
+  at :0750: one barrel going in and out of haul jobs). Stays Waiting; if
+  still >2/1000 next run, add hysteresis (release only after N checks).
 
 - **Swap run 385 (09:15-09:18): dll-keep/r384 md5 4dca7a72 installed**
   (items 103 C++ half, 104), staged C:/dfbuild/stage-r384 with the installed
@@ -1368,7 +1388,9 @@ probe that shows it, and what "fixed" looks like.
   status "last drop: 49 items, 4 dump trip(s) cut short"). 103 has passed
   its ~24 h: next run reopen it with the burst-time pit log read first.
 
-- **105. Irrigation released on a splash: bucket_water_available counted
+- **105. CONFIRMED run 391, moved to FIX_PLAN_DONE.md (0 false
+  "deep enough again" in ~6 game months after the r387 swap).** Old text:
+  Irrigation released on a splash: bucket_water_available counted
   ANY water (1/7+) in a WaterSource zone as "deep" (run 386, system
   conflict: irrigation vs the patients' water; C++ BUILT
   C:/dfbuild/dll-keep/r386 md5 53f2b329 = r384 + this, NOT swapped, window

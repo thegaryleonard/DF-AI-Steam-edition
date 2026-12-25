@@ -1002,7 +1002,7 @@ local function tick()
     local s = load()
     local ok, err = pcall(function()
         check_retire(s)
-        if s.sump and s.sump.phase ~= 'dug' then
+        if s.sump and s.sump.phase ~= 'done' then
             local oks, e = pcall(sump_step, s)
             if not oks then s.sump.last = 'error: ' .. tostring(e) end
         end
@@ -1339,9 +1339,33 @@ local function sump_keep_open(b)
     for _, c in ipairs(sump_tiles_top(b)) do t[#t + 1] = ('%d,%d,%d'):format(c[1], c[2], sh.top) end
     pcall(ai.set_keep_open, KEY .. '-sump', table.concat(t, ';'))
 end
+-- the constructed-floor path from the escape stair to the tile just inside
+-- the inlet (8-connected inside the 3x3, never the well column)
+local function sgn(v) return v > 0 and 1 or (v < 0 and -1 or 0) end
+function sump_access_path(b)
+    local sh, inl = b.shaft, b.inlet
+    local tx, ty = 2 * inl.x - inl.lx, 2 * inl.y - inl.ly
+    if tx < b.x0 or tx > b.x0 + 2 or ty < b.y0 or ty > b.y0 + 2 then return nil, 'the inlet is not beside the cistern' end
+    if tx == sh.x and ty == sh.y then return nil, 'the tile inside the inlet is the well column' end
+    local path, cx, cy = {}, sh.sx, sh.sy
+    for _ = 1, 4 do
+        if cx == tx and cy == ty then break end
+        local nx, ny = cx + sgn(tx - cx), cy + sgn(ty - cy)
+        if nx == sh.x and ny == sh.y then
+            -- round the well column on one axis
+            if cx ~= tx and not (cx + sgn(tx - cx) == sh.x and cy == sh.y) then nx, ny = cx + sgn(tx - cx), cy
+            else nx, ny = cx, cy + sgn(ty - cy) end
+        end
+        if nx == sh.x and ny == sh.y then return nil, 'no floor path round the well column' end
+        cx, cy = nx, ny
+        path[#path + 1] = {cx, cy}
+    end
+    if cx ~= tx or cy ~= ty then return nil, 'no floor path to the inlet' end
+    return path
+end
 function sump_step(s)
     local b = s.sump
-    if not b or b.phase == 'dug' then return end
+    if not b or b.phase == 'done' then return end
     local sh, DD = b.shaft, df.tile_dig_designation
     local jobs = dig_jobs_at()
     sump_keep_open(b)
@@ -1427,7 +1451,124 @@ function sump_step(s)
         b.phase = 'dug'
         b.last = ('sump dug (cistern %d-%d,%d-%d levels %d-%d, well column %d,%d up to level %d); the lake wall stays whole until the inlet is carved (A3)'):format(
             b.x0, b.x0 + 2, b.y0, b.y0 + 2, b.z - 1, b.z, sh.x, sh.y, sh.top)
-        pcall(function() reqscript('dfai-projects').update('sump', {critical = false}) end)
+        return
+    end
+    -- stage 2 (A3/A4): floors to the inlet, smooth + carve the fortification
+    -- inlet, let the tank fill, open the well hole, build the well
+    if b.phase == 'dug' then b.phase = 'access' end
+    local inl = b.inlet
+    if b.phase == 'access' then
+        -- the upper cistern level was channelled away, so nobody can stand
+        -- beside the inlet to carve it: constructed floors from the escape
+        -- stair to the tile just inside the inlet, one at a time (a builder
+        -- needs the previous floor to stand on), never on the well column
+        local path, why = sump_access_path(b)
+        if not path then b.last = 'sump inlet: ' .. why .. ' (needs a look)' return end
+        for i, c in ipairs(path) do
+            local a = attrs(c[1], c[2], b.z)
+            if a and a.shape ~= Sh.FLOOR then
+                if a.shape ~= Sh.EMPTY then
+                    b.last = ('sump floor %d,%d level %d is %s, not open: stopped (needs a look)'):format(c[1], c[2], b.z, tostring(df.tiletype_shape[a.shape]))
+                    return
+                end
+                local pos = xyz2pos(c[1], c[2], b.z)
+                local bl = dfhack.buildings.findAtTile(pos)
+                if bl then
+                    for _, j in ipairs(bl.jobs) do j.flags.do_now = true j.flags.suspend = false end
+                else
+                    -- constructBuilding returns nil (no error) when the site is refused
+                    local ok, fl = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Construction, subtype = df.construction_type.Floor, pos = pos})
+                    if not ok or not fl then
+                        b.last = ('could not order a floor at %d,%d level %d inside the sump (%s)'):format(c[1], c[2], b.z, tostring(ok and 'site refused' or fl))
+                        return
+                    end
+                end
+                b.last = ('building floor %d of %d inside the sump so the inlet can be carved (%d,%d level %d)'):format(i, #path, c[1], c[2], b.z)
+                return
+            end
+        end
+        b.phase = 'smooth'
+    end
+    if b.phase == 'smooth' or b.phase == 'carve' then
+        local a = attrs(inl.x, inl.y, inl.z)
+        local f = dfhack.maps.getTileFlags(inl.x, inl.y, inl.z)
+        if a and a.shape == Sh.FORTIFICATION then
+            b.phase = 'filling'
+        elseif not a or a.shape ~= Sh.WALL then
+            b.last = ('the sump inlet %d,%d level %d is %s, not wall: stopped (needs a look)'):format(inl.x, inl.y, inl.z, a and tostring(df.tiletype_shape[a.shape]) or '?')
+            return
+        else
+            local smooth = a.special == df.tiletype_special.SMOOTH
+            if smooth then
+                -- carving opens the lake wall: never with a great beast
+                -- within 30, never onto 7/7 (submerged fortifications let
+                -- swimmers through, DF bug 3327); the mark comes off again
+                local bd, bn = nearest_beast(inl.x, inl.y, inl.z)
+                local of = dfhack.maps.getTileFlags(inl.lx, inl.ly, inl.z)
+                if bd and bd <= 30 then
+                    f.smooth = 0
+                    b.last = ('waiting to carve the sump inlet: %s is %d tiles off (needs 30+)'):format(dfhack.df2utf(bn or '?'), bd)
+                    return
+                end
+                if of and of.flow_size >= 7 then
+                    f.smooth = 0
+                    b.last = 'waiting to carve the sump inlet: the lake beside it stands 7/7 (a submerged fortification lets swimmers through)'
+                    return
+                end
+                b.phase = 'carve'
+            end
+            if f.smooth == 0 then
+                f.smooth = 1
+                f.hidden = false
+                dfhack.maps.getTileBlock(inl.x, inl.y, inl.z).flags.designated = true
+            end
+            local l = df.global.world.jobs.list.next
+            while l do
+                local j = l.item
+                if j and j.pos.x == inl.x and j.pos.y == inl.y and j.pos.z == inl.z then j.flags.do_now = true end
+                l = l.next
+            end
+            b.last = (smooth and 'carving the fortification inlet at %d,%d level %d (water passes, creatures do not)'
+                or 'smoothing the lake wall at %d,%d level %d so the inlet can be carved'):format(inl.x, inl.y, inl.z)
+            return
+        end
+    end
+    if b.phase == 'filling' then
+        -- wells count 7/7 anywhere below; the lower level fills first
+        local f = dfhack.maps.getTileFlags(sh.x, sh.y, b.z - 1)
+        local d = (f and not f.liquid_type) and f.flow_size or 0
+        if d < 7 then b.last = ('the sump is filling through its inlet: %d/7 under the well column'):format(d) return end
+        b.phase = 'hole'
+    end
+    if b.phase == 'hole' then
+        -- the well tile's floor comes off only now, with the well ordered
+        -- right after (a well stands over open space)
+        if not open_air(sh.x, sh.y, sh.top) then
+            mark(jobs, sh.x, sh.y, sh.top, DD.Channel)
+            b.last = ('opening the well hole at %d,%d level %d over the filled sump'):format(sh.x, sh.y, sh.top)
+            return
+        end
+        b.phase = 'well'
+    end
+    if b.phase == 'well' then
+        local pos = xyz2pos(sh.x, sh.y, sh.top)
+        local wb = dfhack.buildings.findAtTile(pos)
+        if wb and wb:getType() == df.building_type.Well then
+            if wb:getBuildStage() >= wb:getMaxBuildStage() then
+                b.phase = 'done'
+                b.well = wb.id
+                b.last = ('sump well built at %d,%d level %d over the sealed tank'):format(sh.x, sh.y, sh.top)
+                dfhack.gui.showAnnouncement('A well now draws water from the sealed tank by the lake.', COLOR_LIGHTCYAN, true)
+                pcall(function() reqscript('dfai-projects').done('sump') end)
+                return
+            end
+            for _, j in ipairs(wb.jobs) do j.flags.do_now = true j.flags.suspend = false end
+            b.last = rope_ready() and 'the sump well is being built' or 'the sump well waits for a rope or chain'
+            return
+        end
+        local ok, w = pcall(dfhack.buildings.constructBuilding, {type = df.building_type.Well, pos = pos, filters = WELL_FILTERS})
+        if not ok or not w then b.last = 'could not order the sump well (' .. tostring(ok and 'site refused' or w) .. ')' return end
+        b.last = 'sump well ordered over the filled tank'
     end
 end
 function sump_start(lx, ly, lz)
