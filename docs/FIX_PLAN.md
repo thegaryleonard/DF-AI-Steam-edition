@@ -95,6 +95,11 @@ probe that shows it, and what "fixed" looks like.
   burial). No code bug proven; nobody is left to haul. Re-probe in the next
   fort before its first siege with probes/r420/r420b.lua (per-site loose
   item flags); the run-419 pre-siege count (169/3000) is the baseline.
+  Run 421 (153-137604, 17 citizens): 28 of the last 3000 gamelog lines;
+  r420b now finds 7 sites with loose items (was 27): 4 coffins with
+  dump-marked boulders waiting for a hauler, 1 coffin with a ROUGH gem
+  (clear_build_sites' switch has no case for rough gems), 2 statues on
+  their own site. The daily dump/undump churn on one site was item 129.
 
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
@@ -1493,6 +1498,22 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **129. Dump/undump churn on our own remains (run 421, system conflict:
+  Population clear_build_sites vs Stocks::update_corpses).** Faintbridges
+  152-07..153-02-18: every game day clear_build_sites logged "cleared planned
+  building sites: 1 items to the dump" and ~250 ticks later Stocks logged
+  "undump wild boar sow bone [12] so it can be buried": 172 pairs in the
+  last 4000 df-ai.log lines, then it stopped (the site went). Probe r421b:
+  bone 575118 has unit 10142 civ -1 (the sow went feral) but hf 6040 civ 44
+  (ours). clear_build_sites and dump_rotten asked only the BODY UNIT's civ;
+  Stocks asks the corpse's HISTORICAL FIGURE civ, so they disagreed. Fix C++
+  population.cpp own_remains(): ours if getCorpseInfo's hf or unit, or the
+  body's unit or hf, is our civ; used by both clear_build_sites and
+  dump_rotten. BUILT dll-keep/r421 md5 03bb777d (= r418 fc5f3260 + this; no
+  other C++ change since 2776e47), NOT swapped (window after 10:30). Done =
+  0 undump lines paired with a same-day "cleared planned building sites"
+  line over 20 game days after the swap (probe: the r421a.sh interleave).
 
 - **127. The farm house roof was cut off and a dwarf died of thirst on it
   (run 419, system not doing its job: dfai-farmhouse never re-checked its

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse: df-ai no longer marks a pet's or citizen's remains for the dump on one pass and takes the mark off again on the next. Two checks disagreed about whose remains they were (one asked the animal, the other its history record), so a feral pet's bone on a building site went back and forth every game day for half a year.
+
 - Farm house: the stair up to the roof is now checked on every pass after the house is finished, and put back if it goes missing. In one fort the inside stair vanished while the roof's stair still stood, so the roof and its bolt throwers were cut off; a dwarf who had gone up to fire a gun died of thirst there, and the other operators could no longer reach the guns.
 - Execution pit: a caged animal that was tamed after it had been set for the pit is now taken off the pit and let out into a pasture. The game never pits a tame animal of ours, and its untaken pit job held up every other captive, so the pit queue stood still for most of a game year while 20 goblins waited in cages.
 - Execution pit: the crusher at the foot of the refuse chute now gets built. The pit forbade every loose item around its shaft, including the stones lying where the crusher goes, and the game can't build over a forbidden item, so the pit waited for years with captives piling up in cages. df-ai also no longer marks those stones for the dump, which only sent haulers down the shaft to carry them back up the chute.

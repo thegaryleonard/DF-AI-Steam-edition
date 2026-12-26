@@ -152,6 +152,34 @@ bool fort_has_dump_zone()
     return false;
 }
 
+// Our people's and pets' remains stay for burial. Stocks::update_corpses
+// undumps a body whose historical figure is ours; this test must say yes
+// to everything that one does, or a pass here dumps it and Stocks undumps
+// it again the same day: a wild boar sow bone (unit civ -1 after it went
+// feral, hf civ ours) lay on a building site at Faintbridges and was dumped
+// by clear_build_sites and undumped by Stocks 172 game days running (run 421).
+static bool own_remains(df::item *it)
+{
+    int16_t race = -1, caste = -1;
+    df::historical_figure *hf = nullptr;
+    df::unit *cu = nullptr;
+    it->getCorpseInfo(&race, &caste, &hf, &cu);
+    if (hf && hf->civ_id == plotinfo->civ_id)
+        return true;
+    if (cu && cu->civ_id == plotinfo->civ_id)
+        return true;
+    if (auto body = virtual_cast<df::item_body_component>(it))
+    {
+        auto u = df::unit::find(body->unit_id);
+        if (u && u->civ_id == plotinfo->civ_id)
+            return true;
+        auto bhf = df::historical_figure::find(body->hist_figure_id);
+        if (bhf && bhf->civ_id == plotinfo->civ_id)
+            return true;
+    }
+    return false;
+}
+
 static void dump_rotten(AI & ai, color_ostream & out)
 {
     static int32_t last_day = -1;
@@ -205,12 +233,8 @@ static void dump_rotten(AI & ai, color_ostream & out)
         if (!f.rotten || f.dump || f.in_job || f.in_inventory || f.in_building || f.construction ||
             f.artifact || f.owned || f.trader || f.forbid || f.removed || f.garbage_collect || f.hidden)
             continue;
-        if (auto body = virtual_cast<df::item_body_component>(it))
-        {
-            auto u = df::unit::find(body->unit_id);
-            if (u && u->civ_id == plotinfo->civ_id)
-                continue; // a citizen or pet: keep for burial
-        }
+        if (own_remains(it))
+            continue; // a citizen or pet: keep for burial
         f.dump = 1;
         n++;
     }
@@ -304,12 +328,8 @@ static void clear_build_sites(AI & ai, color_ostream & out)
             kept++;
             continue;
         }
-        if (auto body = virtual_cast<df::item_body_component>(it))
-        {
-            auto u = df::unit::find(body->unit_id);
-            if (u && u->civ_id == plotinfo->civ_id)
-                continue; // a citizen or pet: keep for burial
-        }
+        if (own_remains(it))
+            continue; // a citizen or pet: keep for burial
         // most blockers were FORBIDDEN (the leftovers of a removed workshop:
         // blocks, stone, buckets, old bones), which nobody ever hauls
         if (f.forbid)
