@@ -1375,6 +1375,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     mine_for_fuel_orders(out, fg);
     trim_melt_orders(out, fg);
     trim_ore_reaction_orders(out, fg);
+    trim_gem_orders(out, fg);
 }
 
 // Melt orders are sized by the melt-designated items counted when they were
@@ -1420,6 +1421,63 @@ void Stocks::trim_melt_orders(color_ostream & out, uint32_t fg)
         excess -= cut;
     }
     ai.debug(out, stl_sprintf("stocks: trimmed melt orders to the %d melt-designated item(s) in reach:%s", usable, trimmed.str().c_str()));
+}
+
+// One-time gem orders name one gem ("Cut rose quartz") and were sized by
+// the rough gems of it counted when they were placed; nothing shrank them
+// when those gems went to a mood, a trade or the Daily cut-any order. Such
+// an order with 1 left and no rough gem of its kind on the map posted a job
+// every game day that cancelled "Needs gem rough rose quartzes", and
+// queue_use_gems places no new gem order while any one-time one is open, so
+// it also stopped every other cut (Faintbridges 146: order #730, 0 rough rose
+// quartz, 27 cancels per 3000 gamelog lines, ~200 other rough gems uncut;
+// 143-08-21 a mood's gem cutting waited on a stale "Cut green jade (1
+// remaining)"). Cut one-time single-gem orders, oldest first, to the rough
+// gems of that kind in the fort's walk group (free or already in a job); an
+// order left at 0 is retired by the runaway-order pass.
+void Stocks::trim_gem_orders(color_ostream & out, uint32_t fg)
+{
+    std::map<int32_t, int32_t> budget;
+    bool any_order = false;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (mo && mo->job_type == job_type::CutGems && mo->frequency == workquota_frequency_type::OneTime &&
+            mo->amount_left > 0 && mo->mat_type == 0 && mo->mat_index >= 0)
+        {
+            any_order = true;
+            budget[mo->mat_index] = 0;
+        }
+    }
+    if (!any_order)
+        return;
+    for (auto i : world->items.other[items_other_id::ROUGH])
+    {
+        if (!i || i->getMaterial() != 0 || !(is_item_free(i) || i->flags.bits.in_job))
+            continue;
+        auto b = budget.find(i->getMaterialIndex());
+        if (b == budget.end())
+            continue;
+        if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+            continue;
+        b->second++;
+    }
+    std::ostringstream trimmed;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || mo->job_type != job_type::CutGems || mo->frequency != workquota_frequency_type::OneTime ||
+            mo->amount_left <= 0 || mo->mat_type != 0 || mo->mat_index < 0)
+            continue;
+        int32_t & left = budget[mo->mat_index];
+        if (int32_t(mo->amount_left) > left)
+        {
+            int32_t to = std::max(int32_t(0), left);
+            trimmed << " #" << mo->id << " " << AI::describe_job(mo) << " " << mo->amount_left << " -> " << to;
+            mo->amount_left = to;
+        }
+        left -= mo->amount_left;
+    }
+    if (!trimmed.str().empty())
+        ai.debug(out, "stocks: trimmed gem orders to the rough gems of their kind in reach:" + trimmed.str());
 }
 
 // One-time smelter reactions that take boulders ("make bronze bars (use

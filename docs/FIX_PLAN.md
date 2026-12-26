@@ -78,6 +78,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+122. **Two human caravan guards killed 3 dwarves (run 413, fort harm, cause
+  not found).** Faintbridges 145-05-07..09: the Belrokdur caravan (civ 36,
+  The Scorching Empire, at Peace with us) announced "leaving soon"; ~130
+  gamelog lines later its lasher Uda and pikeman Apup attacked a trapper
+  training a "Stray Gray Langur" and a miner on a dump job, then killed
+  Endok (Trapper), Inod (Miner) and Lokum (Axedwarf). df-ai reacted as
+  built (dangerous creature -> squads, civilian alert, muster, both killed).
+  No war-office raid (log empty), no df-ai trade line that visit. Leads,
+  unproven: the langur was the caravan's animal (taming/caging it?), or a
+  dump job touching caravan goods. Probe at the next caravan: caravan
+  animals vs our cage traps/train jobs, dump-marked items with flags.trader.
+
 (116 moved to Waiting to verify, run 407: cause found, Lua guard deployed;
 the remains already below wait for owner Q39.)
 
@@ -1468,6 +1480,27 @@ dll-keep/r398, waits for the swap.)
   the next swap, window after 22:27). Hand test: CLEAN off for the three at
   145-50726, baseline gamelog byte 1761014405. Verify after the swap: the
   [LABOR] line and 0 "Clean: Too injured" over the next ~5000 lines.
+  Run 413 (146-10358): the three stay off; a FOURTH such unit now cancels
+  it (Nomal 9345, Siege Operator, killed, grasp/stand 0, CLEAN on: 9 of
+  the last 3000 lines), which the r412/r413 build covers. Next swap is
+  dll-keep/r413 (r412 + item 121).
+
+- **121. A stale one-gem cut order blocked all gem cutting (run 413,
+  system not doing its job, C++).** Faintbridges 146: one-time order #730
+  "Cut rose quartz" 1/6 left, 0 rough rose quartz on the map; its job posts
+  daily and cancels "Cut rose quartz: Needs gem rough rose quartzes" (27 of
+  the last 3000 gamelog lines), and Stocks::queue_use_gems places no gem
+  order while ANY one-time CutGems order is open, so ~200 other rough gems
+  (33 kinds, all in reach) wait; 143-08-21 a mood's gem cutting logged
+  "there is already a manager order to cut gems: Cut green jade (1
+  remaining)" three times. Fix: Stocks::trim_gem_orders (end of
+  hold_input_orders) cuts one-time single-gem orders, oldest first, to the
+  rough gems of that kind in the fort group (free or in a job); 0-left
+  orders are retired by the runaway pass. BUILT dll-keep/r413 md5 b8220672
+  (= r412 + this), NOT swapped (window after 22:27). Probe r413g.lua
+  (rough per kind, CutGems orders/jobs). Verify after the swap: df-ai.log
+  "trimmed gem orders ... #730 ... 1 -> 0", order 730 gone, 0 "Cut rose
+  quartz" cancels, and a new CutGems order for a gem in stock.
 
 - **117. New forts embark beside the river, not in the middle of its tile
   (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);
