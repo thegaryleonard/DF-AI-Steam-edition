@@ -100,6 +100,23 @@ probe that shows it, and what "fixed" looks like.
   dump-marked boulders waiting for a hauler, 1 coffin with a ROUGH gem
   (clear_build_sites' switch has no case for rough gems), 2 statues on
   their own site. The daily dump/undump churn on one site was item 129.
+  Run 423 (155, at work, 89 citizens): 156 of the last 3000 gamelog lines,
+  every one followed by "The dwarves suspended the construction of Floor";
+  0 construct sites held a loose item (watcher every 25 ticks for 4750
+  ticks). The ONLY unfinished construction was the floor 13827 at
+  52,30,162 (df-ai infirmary room, placer unknown: no df-ai.log line, not
+  buildingplan), in place since run 419: DF suspends it, suspendmanager
+  resumes it, the next dwarf anywhere cancels. Its one component (claystone
+  block 579476) read flags in_job only (neither on_ground nor in_building).
+  The tile is a dead shrub, but that is NOT the blocker: a test floor on the
+  next dead shrub (51,30,162, bld 14870) was built in ~8000 ticks. Hand fix:
+  deconstructed 13827 (stage 0, no worker) at 155-138214; nothing re-placed
+  it by 155-201609 and 0 blocking cancels in the next 64 gamelog lines
+  (small sample). Next run: count over 3000 lines from byte 1766592009;
+  if the cancels are gone, the item becomes 'a site whose component is
+  stuck in no-place': a generic guard (fort-health: stage-0 construct site,
+  no worker, component neither on_ground nor in_building -> take down and
+  log) only once a second case shows; if they go on, find the new site.
 
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
@@ -1754,28 +1771,6 @@ dll-keep/r398, waits for the swap.)
 
 - (Swap run 405 / items 101 standable zone tile, 113, 114, 115: CONFIRMED
   run 406, see FIX_PLAN_DONE.md.)
-
-- **116. Our dead went down the refuse chute (run 407: system conflict,
-  C++ cage-body dump mark vs dfai-pit's drop; Lua guard deployed).** Kubuk
-  Snarlfurnace (wounded speardwarf, "cancels Rest: Caged", died of infection
-  139-08-25 in a cage): stocks_update.cpp keeps a caged body's dump mark
-  "until it is carried out of its cage" (df-ai.log 139-08-26 line), so the
-  hauler took it to the dump zone = the chute hatch and the next drop sent
-  it down; his skeleton (item 511305) has held the crusher since (3270
-  items on 24,62,154 now). The other 6 "civ" remains there are stray
-  livestock (pig, cavies, langurs), not buriable. Fix dfai-pit md5 b83d0527
-  (laptop match): `ours_on_hatch` takes the dump mark off our buriable dead
-  on the hatch tile every pass (announcement) and `drop()` refuses in the
-  same tick while any lie there (returns false; drain_check books only real
-  drops); status "hatch kept shut: the remains of X lie on it". Live after
-  deploy: drops go on (41631 -> 41635, 0 cut), no error. Verify at the next
-  citizen dying in a cage / a body hauled to the dump: the status line or
-  announcement, body still up top, then buried. Kubuk's skeleton below:
-  owner Q39 (crush it; he has an engraved memorial, or leave it).
-  Run 422 (154-121563): the guard is SEEN working: dfai-pit status "hatch
-  kept shut: the remains of Asmel Lockbust lie on it, waiting for burial"
-  (Spring Break holiday parks the haulers, so the burial waits); verify the
-  burial after the holiday, then this item is done.
 
 - **Siege 141 (run 408, LOSS, not a fix item):** The Tool of Coincidence
   (civ 44) again, "preparing to lay siege. They seek a parley!" (left

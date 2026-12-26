@@ -422,3 +422,10 @@ facts.
   dig-now, at the sump inlet (FIX_PLAN 83 A3). Verified on our game: no.
 - Reddit archive: r/dwarffortress timed out, r/dfhack 0 posts for "cistern
   well cavern lake": not in the archive.
+- Dead shrubs and construction (run 423, 2026-12-26): the DF wiki Shrub
+  page (v53.17) only says a shrub tile "can be designated ... to be dug out
+  or removed". On our fort a dig mark on a ShrubDead floor tile got no job
+  in 14000 ticks, and a constructed floor placed on a ShrubDead tile was
+  built in ~8000 ticks: a dead shrub does not block a construction.
+  Source: https://dwarffortresswiki.org/index.php/Shrub. Reddit archive: 0
+  posts for "item blocking site shrub". Verified on our game: yes.

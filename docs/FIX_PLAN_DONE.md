@@ -2,6 +2,12 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 423 (155-138000):** 116 (our dead down the refuse chute):
+  dfai-pit held the chute hatch shut while Asmel Lockbust's remains lay on
+  it (run 422 status line); after Spring Break the body was carried off
+  and buried: corpse 592228 now sits in a Coffin (63,57,158), and the pit
+  runs again (1614 items crushed, 0 dump trips cut short).
+
 - **CONFIRMED run 417 (149-229924):** 120 (walking-dead migrants held
   cleaning): after the r414 swap, 0 "Clean: Too injured" in the last 6000
   gamelog lines (148 autumn .. 149 autumn; 215 in 5169 lines before), and
