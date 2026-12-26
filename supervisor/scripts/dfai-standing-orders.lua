@@ -316,6 +316,48 @@ function dyes_free()
     return n
 end
 
+-- Brewable plants/fruit a brewer can take: DRINK_MAT reaction product (DF's
+-- "fermentable"), unrotten, free, in the fort's walk group. The owner's Daily
+-- "drink (fruit)" entry is gated on drink < 100 only, so in a dry spell with
+-- no fruit about DF posts its 10 jobs again and again and the brewer cancels
+-- "Brew drink from fruit: Needs unrotten fermentable leaf or fruit"
+-- (Faintbridges 143-147: 417 cancels in 20000 gamelog lines, in bursts that
+-- each ended with that order's "(10) has been completed"). kind = 'PLANT' or
+-- 'PLANT_GROWTH'; nil if the scan ran out of time.
+BREW_HOLD_AT = 2
+BREW_RELEASE_AT = 10   -- the entries' own amount
+function brewables_free(kind)
+    local g = fort_group()
+    if not g then return 0 end
+    local n, t0 = 0, os.clock()
+    for _, i in ipairs(df.global.world.items.other[kind]) do
+        local f = i.flags
+        if not (f.rotten or f.forbid or f.in_job or f.trader or f.dump or f.removed or f.garbage_collect or f.construction) then
+            local mi = dfhack.matinfo.decode(i)
+            local ok = false
+            if mi and mi.material then
+                local rp = mi.material.reaction_product
+                for k = 0, #rp.id - 1 do
+                    if rp.id[k].value == 'DRINK_MAT' then ok = true break end
+                end
+            end
+            if ok then
+                local x, y, z = dfhack.items.getPosition(i)
+                if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then n = n + i.stack_size end
+            end
+        end
+        if os.clock() - t0 > 1 then return nil end
+    end
+    return n
+end
+
+-- the item list an entry brews from, or nil
+function brews_from(o)
+    if o.reaction == 'BREW_DRINK_FROM_PLANT_GROWTH' then return 'PLANT_GROWTH' end
+    if o.reaction == 'BREW_DRINK_FROM_PLANT' then return 'PLANT' end
+    return nil
+end
+
 -- an entry that dyes cloth
 function needs_dye(o)
     return o.job == 'DyeCloth'
@@ -690,6 +732,12 @@ function step()
         S.dye = 'dye count ran out of time; dye orders left as they were'
     end
     local dye_held, dye_freed = {}, {}
+    local brew = {}   -- kind -> free brewables in reach (nil: left as is)
+    for _, kind in ipairs({'PLANT', 'PLANT_GROWTH'}) do
+        local okb2, nb = pcall(brewables_free, kind)
+        if okb2 then brew[kind] = nb end
+    end
+    local brew_held, brew_freed = {}, {}
     local oko, ore_free, ore_busy = pcall(ores_free)
     if not oko then
         S.ore = 'ore count failed (' .. tostring(ore_free) .. '); smelt orders left as they were'
@@ -768,6 +816,15 @@ function step()
                     dye_held[#dye_held + 1] = e.name
                 elseif dyes >= DYE_RELEASE_AT and stone_hold(cur, false) then
                     dye_freed[#dye_freed + 1] = e.name
+                end
+            end
+            local bk = cur and brews_from(e.order)
+            local nb = bk and brew[bk]
+            if nb then
+                if nb <= BREW_HOLD_AT and stone_hold(cur, true) then
+                    brew_held[#brew_held + 1] = ('%s (%d in reach)'):format(e.name, nb)
+                elseif nb >= BREW_RELEASE_AT and stone_hold(cur, false) then
+                    brew_freed[#brew_freed + 1] = ('%s (%d in reach)'):format(e.name, nb)
                 end
             end
             local omx, oneed
@@ -850,6 +907,11 @@ function step()
     end
     if #dye_held > 0 then print(('[dfai-standing-orders] only %d takeable dye(s), holding: %s'):format(dyes, table.concat(dye_held, ', '))) end
     if #dye_freed > 0 then print(('[dfai-standing-orders] %d takeable dye(s) again, released: %s'):format(dyes, table.concat(dye_freed, ', '))) end
+    S.brew = ('y%d d%d: brewable plants %s, fruit/leaves %s in reach; brew orders hold at %d or fewer, release at %d'):format(
+        df.global.cur_year, df.global.cur_year_tick // 1200, tostring(brew.PLANT or '?'), tostring(brew.PLANT_GROWTH or '?'),
+        BREW_HOLD_AT, BREW_RELEASE_AT)
+    if #brew_held > 0 then print('[dfai-standing-orders] nothing to brew in reach, holding: ' .. table.concat(brew_held, ', ')) end
+    if #brew_freed > 0 then print('[dfai-standing-orders] brewables in reach again, released: ' .. table.concat(brew_freed, ', ')) end
     if ore_free then
         S.ore = ('y%d d%d: %d smelt order(s) held: their ore in reach is short of their own gate (DF counts unreachable ore too)'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, ore_waiting)
@@ -902,6 +964,7 @@ elseif cmd == 'status' then
     if S.release then print('last release: ' .. S.release) end
     if S.bone then print('bone: ' .. S.bone) end
     if S.dye then print('dye: ' .. S.dye) end
+    if S.brew then print('brew: ' .. S.brew) end
     if S.ore then print('ore: ' .. S.ore) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0

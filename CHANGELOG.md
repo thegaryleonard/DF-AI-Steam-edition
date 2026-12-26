@@ -1,5 +1,7 @@
 # Unreleased
 
+- Standing orders: the daily "brew drink from fruit" and "brew drink from plants" orders now wait while the fort has nothing of that kind to brew within reach (2 or fewer), and start again at 10. Before this, in a dry spell the fruit order posted brewing jobs with no fruit about, and brewers cancelled them hundreds of times instead of brewing plants.
+
 - Military: a person (not an animal) who is trying to kill one of our dwarves is now fought even when they stand outside the 15-tile area around the gate where the army normally stays, as long as they are within 50 tiles of the gate. Every squad goes and the civilians go to safety. Before this, a caravan guard from a civilization at peace with us killed two dwarves 25 and 34 tiles out from the gate, and df-ai neither sent a squad nor raised the alert.
 
 - Gems: a gem-cutting order for one kind of gem is cut down to the rough gems of that kind the fort can still reach. An old "cut rose quartz" order with no rose quartz left kept posting a job that failed every day, and because df-ai places no new gem order while one is open, it also stopped every other gem from being cut (strange moods that needed a cut gem included).

@@ -78,13 +78,38 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-123. **"Brew drink from fruit: Needs unrotten fermentable leaf or fruit" is
+124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
+  not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
+  ambushes) for 8 goblins and 1 manera dead; of our dead 4 were Wrestlers and
+  6 Recruits (unarmed or untrained soldiers). df-ai raised the alert at
+  01-12:1010 and gave murder-ball kill orders from 01-13:0150. 7 goblins are
+  caged now. Live at 147-319729 (Harvest Fest, off duty): 98 soldiers, 60
+  carrying a weapon, 60 free weapons of 160. Next, outside a holiday: per
+  squad, members with no weapon vs free weapons that fit (military-equipment.md
+  bare-army counts); probes/r349/r349arms.lua is the ready probe.
+
+(123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
+order now holds while no fruit is in reach; full notes below.)
+
+123. (DEPLOYED run 415, see Waiting to verify.) **"Brew drink from fruit: Needs unrotten fermentable leaf or fruit" is
   the top live cancel (run 414, not probed): 310 of the last 3000 gamelog
   lines, spread across the slice (Faintbridges 146-147).** Next: list the
   open BrewDrink orders (fruit vs plant, one-time vs Daily, amount_left), who
   placed them (df-ai.log has 8 "Brew drink from fruit" add_manager_order
   lines + 5 merges), and count free unrotten fermentable fruit/leaves in the
   fort group (DF's reagent); then hold or trim like 121/86 if it is ours.
+  Run 415: the poster is the OWNER'S Daily "drink (fruit)" entry (#32, amount
+  10, gate drink < 100 only): in the last 20000 gamelog lines the 417 fruit
+  cancels came in bursts (lines 5786-17185), each followed by "Brew drink
+  from fruit (10) has been completed" (4 times); df-ai's own one-time fruit
+  orders are amount 1 and complete as "(1)". Live now: 19-20 free fermentable
+  growths in reach, order #32 inactive (drink 609). Fix (Lua, generic):
+  dfai-standing-orders.lua brewables_free(kind) counts free, unrotten
+  DRINK_MAT plants / growths in the fort walk group; every brew entry gets the
+  hold marker at <= 2 and loses it at >= 10. DEPLOYED md5 1547bf60 (laptop
+  match); status line "brew: ... plants 312, fruit/leaves 19 in reach".
+  Done = fruit cancels near 0 in the next dry spell (drink < 100) while fruit
+  brewing still completes when fruit is about.
 
 (122 moved to Waiting to verify, run 414: cause found, C++ fix built in
 dll-keep/r414, waits for the swap.)
@@ -1444,6 +1469,18 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **Swap note (run 415): dll-keep/r414 md5 05066fd7 (items 119, 120, 121,
+  122) was SWAPPED 22:27-22:30 (autosave 1, Planning complete count
+  unchanged, no new crashlog, clock running). Each item below still waits
+  for its own probe or event.**
+
+- **123. The owner's Daily brew-from-fruit order posted jobs with no fruit
+  in reach (run 415, Lua hold DEPLOYED md5 1547bf60).** Probe: count "Brew
+  drink from fruit: Needs unrotten fermentable" per 2000 gamelog lines while
+  drink < 100, and `dfai-standing-orders status` brew line / "[dfai-standing-
+  orders] nothing to brew in reach, holding" in the console log. Before: 417
+  in 20000 lines (bursts up to 224 per 2000). Full notes in Open 123.
 
 - **122. A hostile human of a caravan at peace killed dwarves out past the
   15-tile home box and df-ai did nothing (run 413 found, run 414 cause).**
