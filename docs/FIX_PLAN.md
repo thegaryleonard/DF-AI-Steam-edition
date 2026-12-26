@@ -78,46 +78,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-128. **"Construct building: Item blocking site" is the top cancel again (run
-  419, not probed): 169 of the last 3000 gamelog lines, many cancellers
-  (gelder, doctors, presser, spinner...).** Live: construction job 490630
-  (bld 13827 at 52,30,162) suspended with 3 loose items on its tile. Next:
-  list suspended ConstructBuilding jobs with loose items on their site, who
-  owns each site (df-ai plan / helper script) and whether clear_build_sites
-  or a helper forbid holds those items (like 126).
-  Run 420 (152-189739, AFTER a siege that left 2 citizens): 83 construct
-  jobs, nearly all suspended; 27 sites hold loose items. The bulk is siege
-  debris on re-placed workshop/furnace sites (crafts, furniture, seeds
-  already dump-marked by clear_build_sites, whose 13 'cleared planned
-  building sites' lines show it working), plus items clear_build_sites
-  skips by design: in_job BLOCKS (7) and STATUES (11, mostly a statue's own
-  material on its own site) and 5 forbidden CORPSEPIECEs (our dead, kept for
-  burial). No code bug proven; nobody is left to haul. Re-probe in the next
-  fort before its first siege with probes/r420/r420b.lua (per-site loose
-  item flags); the run-419 pre-siege count (169/3000) is the baseline.
-  Run 421 (153-137604, 17 citizens): 28 of the last 3000 gamelog lines;
-  r420b now finds 7 sites with loose items (was 27): 4 coffins with
-  dump-marked boulders waiting for a hauler, 1 coffin with a ROUGH gem
-  (clear_build_sites' switch has no case for rough gems), 2 statues on
-  their own site. The daily dump/undump churn on one site was item 129.
-  Run 423 (155, at work, 89 citizens): 156 of the last 3000 gamelog lines,
-  every one followed by "The dwarves suspended the construction of Floor";
-  0 construct sites held a loose item (watcher every 25 ticks for 4750
-  ticks). The ONLY unfinished construction was the floor 13827 at
-  52,30,162 (df-ai infirmary room, placer unknown: no df-ai.log line, not
-  buildingplan), in place since run 419: DF suspends it, suspendmanager
-  resumes it, the next dwarf anywhere cancels. Its one component (claystone
-  block 579476) read flags in_job only (neither on_ground nor in_building).
-  The tile is a dead shrub, but that is NOT the blocker: a test floor on the
-  next dead shrub (51,30,162, bld 14870) was built in ~8000 ticks. Hand fix:
-  deconstructed 13827 (stage 0, no worker) at 155-138214; nothing re-placed
-  it by 155-201609 and 0 blocking cancels in the next 64 gamelog lines
-  (small sample). Next run: count over 3000 lines from byte 1766592009;
-  if the cancels are gone, the item becomes 'a site whose component is
-  stuck in no-place': a generic guard (fort-health: stage-0 construct site,
-  no worker, component neither on_ground nor in_building -> take down and
-  log) only once a second case shows; if they go on, find the new site.
-
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
   ambushes) for 8 goblins and 1 manera dead; of our dead 4 were Wrestlers and
@@ -1515,6 +1475,23 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **131. The deep shaft re-marked semi-molten rock for 8 game years (run
+  424, system not doing its job: dfai-deep-dig).** Faintbridges: the shaft
+  at 21,93 was dug from 64 to 43 by 148; levels 42..34 are SemiMoltenRock
+  (tiletype material MAGMA, shape WALL, no flow), which can't be dug, so
+  every dig job ended "Carve up/down staircase: Inappropriate dig square"
+  (50 of the last 6000 gamelog lines, many cancellers walking to z34) and the
+  STALL_DAYS pass re-marked them every 10 days; status stuck at "waiting for
+  the miners: 9 of the batch". danger_at only knew flowing magma. Fix Lua
+  dfai-deep-dig: danger_at returns 'magma' for tiletype material MAGMA, and
+  an undug batch level that is itself dangerous trims the shaft (marks and
+  unclaimed jobs cleared from it down, bottom = level above). DEPLOYED md5
+  4c047152 (laptop match) at 156-~104700 during Spring Break: status went
+  "done: magma", shaft 64..43, 0 stair marks left in 34..42, Deep Hall (19
+  tiles) marked at 43. (feature_global was NOT added: caverns carry it too.)
+  Verify after the holiday: 0 "Inappropriate dig square" from gamelog byte
+  1766739374, and the hall dug.
 
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges

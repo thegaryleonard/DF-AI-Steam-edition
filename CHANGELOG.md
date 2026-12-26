@@ -1,5 +1,7 @@
 # Unreleased
 
+- Deep dig: the shaft now stops above the semi-molten rock that caps the magma sea (it can't be dug) and carves the Deep Hall there. Before, it kept marking those levels for digging every 10 game days, so dwarves walked down, gave up, and the hall was never started (8 game years in the current fort).
+
 - Strange moods: df-ai no longer counts items a creature is carrying (a caged goblin's pack) as material the moody dwarf can use. It used to take the dump mark off those items on every pass while the prisoner-stripping code put it back, so the goblin was never stripped, and the fort was never told it was actually short of the material.
 
 - Refuse: df-ai no longer marks a pet's or citizen's remains for the dump on one pass and takes the mark off again on the next. Two checks disagreed about whose remains they were (one asked the animal, the other its history record), so a feral pet's bone on a building site went back and forth every game day for half a year.

@@ -429,3 +429,12 @@ facts.
   built in ~8000 ticks: a dead shrub does not block a construction.
   Source: https://dwarffortresswiki.org/index.php/Shrub. Reddit archive: 0
   posts for "item blocking site shrub". Verified on our game: yes.
+- Semi-molten rock (run 424, 2026-12-26): the DF wiki (v53.17) says SMR
+  lies under every magma sea and in a layer near the map bottom, "cannot be
+  mined through by conventional means, nor smoothed"; channelling down
+  into UNREVEALED SMR can open the underworld (an eerie glowing pit). So a
+  deep shaft must stop above it, never dig into it. In DFHack it reads as
+  tiletype material MAGMA, shape WALL, flow 0 (SemiMoltenRock).
+  Source: https://dwarffortresswiki.org/index.php/Semi-molten_rock.
+  Verified on our game: yes (Faintbridges z34-42: every stair job there
+  cancelled "Inappropriate dig square").

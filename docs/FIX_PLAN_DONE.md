@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 424 (156-104619):** 128 ("Construct building: Item
+  blocking site"): after run 423 took down the stuck stage-0 floor 13827 at
+  52,30,162 (its block component stuck in_job, neither on the ground nor in
+  the building), the cancels fell from 156 per 3000 gamelog lines to 2 in
+  the 2375 work-time lines from byte 1766592009 (Spring Break began at the
+  very end). Nothing re-placed the floor. No generic guard written: one case.
+
 - **CONFIRMED run 423 (155-138000):** 116 (our dead down the refuse chute):
   dfai-pit held the chute hatch shut while Asmel Lockbust's remains lay on
   it (run 422 status line); after Spring Break the body was carried off

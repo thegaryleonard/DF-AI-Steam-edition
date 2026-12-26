@@ -45,6 +45,12 @@ local function danger_at(x, y, z)
             local f = dfhack.maps.getTileFlags(x + dx, y + dy, z)
             if not f then return 'map edge' end
             if f.flow_size > 0 then return f.liquid_type and 'magma' or 'water' end
+            -- semi-molten rock (tiletype material MAGMA, shape WALL) caps the
+            -- magma sea: it can't be dug ("Inappropriate dig square"), and
+            -- Faintbridges' shaft re-marked it every 10 days for 8 game years
+            local tt = dfhack.maps.getTileType(x + dx, y + dy, z)
+            if tt and df.tiletype.attrs[tt].material == df.tiletype_material.MAGMA then return 'magma' end
+
             if f.water_table then return 'aquifer' end
             local s = shape(x + dx, y + dy, z)
             if s == df.tiletype_shape.EMPTY then return 'open space' end
@@ -328,6 +334,35 @@ function step()
         if not is_stair(s.x, s.y, z) then undug[#undug + 1] = z end
     end
     if #undug > 0 then
+        -- an undug level that is itself undiggable or dangerous (semi-molten
+        -- rock, liquid: marked before danger_at knew it) ends the shaft there:
+        -- clear the marks from it down and let the hall be carved above it
+        local stop_z, stop_why
+        for _, z in ipairs(undug) do
+            local w = danger_at(s.x, s.y, z)
+            if w and (not stop_z or z > stop_z) then stop_z, stop_why = z, w end
+        end
+        if stop_z and stop_z < s.top then
+            local l = df.global.world.jobs.list.next
+            local jobs = {}
+            while l do
+                local j = l.item
+                if j.pos.x == s.x and j.pos.y == s.y and j.pos.z <= stop_z and j.pos.z >= s.cur and not dfhack.job.getWorker(j) then
+                    jobs[#jobs + 1] = j
+                end
+                l = l.next
+            end
+            for _, j in ipairs(jobs) do dfhack.job.removeJob(j) end
+            for z = s.cur, stop_z do
+                local f = dfhack.maps.getTileFlags(s.x, s.y, z)
+                if f and f.dig ~= df.tile_dig_designation.No and not is_stair(s.x, s.y, z) then f.dig = df.tile_dig_designation.No end
+            end
+            note(s, ('The miners struck %s at level %d: the shaft ends just above it.'):format(stop_why, stop_z))
+            s.cur = stop_z + 1
+            s.trimmed = (s.trimmed or 0) + 1
+            save_state(s)
+            return ('trimmed: %s at level %d, shaft bottom now %d'):format(stop_why, stop_z, s.cur)
+        end
         if now_days() - (s.designated_at or 0) > STALL_DAYS then
             -- a stalled level: clear every dig job in the shaft column (stale
             -- ones on dug levels and duplicates from earlier re-designations
