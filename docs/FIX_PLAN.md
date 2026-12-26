@@ -78,6 +78,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+128. **"Construct building: Item blocking site" is the top cancel again (run
+  419, not probed): 169 of the last 3000 gamelog lines, many cancellers
+  (gelder, doctors, presser, spinner...).** Live: construction job 490630
+  (bld 13827 at 52,30,162) suspended with 3 loose items on its tile. Next:
+  list suspended ConstructBuilding jobs with loose items on their site, who
+  owns each site (df-ai plan / helper script) and whether clear_build_sites
+  or a helper forbid holds those items (like 126).
+
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
   ambushes) for 8 goblins and 1 manera dead; of our dead 4 were Wrestlers and
