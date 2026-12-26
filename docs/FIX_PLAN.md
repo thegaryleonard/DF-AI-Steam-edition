@@ -1498,6 +1498,25 @@ dll-keep/r398, waits for the swap.)
   dll-keep/r417 md5 ef95b133 (= r416 + this), NOT swapped (window after
   04:27). Done = the pit reaches 'running' and the caged count falls (22
   invaders on the map now), with no dwarf shut below.
+  Run 418 (150-225k): the pit is 'running' but NOTHING was pitted in the
+  ~0.9 game years since: 23 caged non-citizens (all stripped, inv 0), pit
+  zone 11505 (Pond on closed+forbidden hatch 11503, 89,34,161) assigned
+  [9902 Badger Sow, 10149 Gray Langur, 10628 Monstercrew], only 2
+  PitLargeAnimal jobs (badger, langur), never worked; the 3-tile queue pile
+  10350 (88,33-35) full, the other 20 cages on piles at 44-50,49-67,155.
+  Badger 9902 is TAME and OUR civ (semi-wild): marked for pitting 149-04-15
+  while wild, tamed in its cage later; df-ai's pen_caged_pet skipped it as
+  "already zoned" (zoned = the pit). Same shape as Chantedink run 246 (a tame
+  dingo on the queue; pitting resumed ~30000 ticks after it was penned).
+  Hand fix at 150-257949 (r418fix.lua, on a tick): unzoned 9902 from the pit
+  and removed its pit job 416582; df-ai's existing pen_caged_pet penned it
+  at 150-08-19 ("assigned to pasture zone 10246"), it is out of the cage.
+  Fix C++ (population_justice.cpp pen_caged_pet): a tame own-civ animal
+  zoned to a Pond (pit) zone counts as not zoned; its pit jobs are removed
+  and it is penned (log "is tame and ours but was still set for the pit").
+  BUILT dll-keep/r418 md5 fc5f3260 (= r417 + this), NOT swapped (window
+  after 04:27). Done = the langur / Monstercrew pit jobs get worked and the
+  caged count (23) falls.
 
 - **125. The civilian alert's shelter held none of the fort's working wells,
   so the wounded died of thirst through a long alert (run 416, system

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Execution pit: a caged animal that was tamed after it had been set for the pit is now taken off the pit and let out into a pasture. The game never pits a tame animal of ours, and its untaken pit job held up every other captive, so the pit queue stood still for most of a game year while 20 goblins waited in cages.
 - Execution pit: the crusher at the foot of the refuse chute now gets built. The pit forbade every loose item around its shaft, including the stones lying where the crusher goes, and the game can't build over a forbidden item, so the pit waited for years with captives piling up in cages. df-ai also no longer marks those stones for the dump, which only sent haulers down the shaft to carry them back up the chute.
 - Military: the civilian alert's shelter now includes every well that has water under it, as long as no enemy stands near it. Before, a fort whose only working wells were deep below the living levels kept them all outside the shelter, so through a long alert nobody could fetch water for the wounded and they died of thirst in their beds.
 

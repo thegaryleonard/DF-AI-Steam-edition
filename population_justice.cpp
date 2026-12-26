@@ -6,6 +6,7 @@
 
 #include "modules/Gui.h"
 #include "modules/Items.h"
+#include "modules/Job.h"
 #include "modules/Maps.h"
 #include "modules/Screen.h"
 #include "modules/Units.h"
@@ -29,6 +30,9 @@
 #include "df/widget_unit_portrait.h"
 #include "df/general_ref_contains_itemst.h"
 #include "df/general_ref_contains_unitst.h"
+#include "df/general_ref_building_civzone_assignedst.h"
+#include "df/job.h"
+#include "df/job_list_link.h"
 #include "df/item.h"
 #include "df/items_other_id.h"
 #include "df/plotinfost.h"
@@ -536,8 +540,21 @@ static bool pen_caged_pet(AI & ai, Population & pop, color_ostream & out, df::un
     auto cst = Units::getCasteRaw(u);
     if (!cst || cst->flags.is_set(caste_raw_flags::CAN_LEARN) || cst->flags.is_set(caste_raw_flags::CAN_SPEAK))
         return false;
-    if (cage->flags.bits.in_job || Units::getGeneralRef(u, general_ref_type::BUILDING_CIVZONE_ASSIGNED))
+    if (cage->flags.bits.in_job)
         return false;
+    // A tame animal still assigned to the PIT (it was caught wild, marked
+    // for pitting, then tamed in its cage) counts as not zoned: DF never
+    // takes the pit job of a tame animal of ours, and that untaken job held
+    // every other pit job back (Faintbridges 149-150, run 418: a tame badger
+    // sow on a queue tile ~0.9 game years, 20 caged goblins waiting;
+    // Chantedink run 246 the same with a dingo).
+    df::building_civzonest *on_pit = nullptr;
+    if (auto zref = virtual_cast<df::general_ref_building_civzone_assignedst>(Units::getGeneralRef(u, general_ref_type::BUILDING_CIVZONE_ASSIGNED)))
+    {
+        on_pit = virtual_cast<df::building_civzonest>(df::building::find(zref->building_id));
+        if (!on_pit || on_pit->type != civzone_type::Pond)
+            return false;
+    }
     df::building_civzonest *zone = nullptr;
     if (ai.plan.pasture_grass_need(u) > 0)
     {
@@ -563,6 +580,23 @@ static bool pen_caged_pet(AI & ai, Population & pop, color_ostream & out, df::un
     }
     if (!zone)
         return false;
+    if (on_pit)
+    {
+        std::vector<df::job *> pit_jobs;
+        for (auto l = world->jobs.list.next; l; l = l->next)
+        {
+            df::job *j = l->item;
+            if (!j || (j->job_type != job_type::PitLargeAnimal && j->job_type != job_type::PitSmallAnimal))
+                continue;
+            auto cref = Job::getGeneralRef(j, general_ref_type::UNIT_CAGEE);
+            if (cref && cref->getUnit() == u)
+                pit_jobs.push_back(j);
+        }
+        for (auto j : pit_jobs)
+            Job::removeJob(j);
+        ai.debug(out, stl_sprintf("pop: %s is tame and ours but was still set for the pit (zone %d): taken off it, %zu pit job(s) dropped, so the pit queue moves", AI::describe_unit(u).c_str(), on_pit->id, pit_jobs.size()));
+    }
+    // assign_unit_to_zone also takes it off the pit zone
     pop.assign_unit_to_zone(u, zone);
     if (caged_pet_penned.insert(u->id).second)
         ai.debug(out, stl_sprintf("pop: %s sits tame in a cage at (%d, %d, %d) with no release room: assigned to pasture zone %d so the game lets it out", AI::describe_unit(u).c_str(), cage->pos.x, cage->pos.y, cage->pos.z, zone->id));
