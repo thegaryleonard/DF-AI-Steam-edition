@@ -397,8 +397,18 @@ static void drop_clothless_orders(AI & ai, color_ostream & out)
 // container-free so viewers can see what's in the room; every later pile of
 // that kind gets a bin per tile (small goods) or a barrel per tile (food), so
 // fewer storerooms fill up. No pile had a single bin before (358 piles, 0 bin
-// slots) and every stack took its own tile. Barrels are never reduced: drinks
-// only come in barrels. Once a game day.
+// slots) and every stack took its own tile. Barrels are never reduced on a
+// pile that takes drinks: drinks only come in barrels. Once a game day.
+//
+// Drink first (run 411): DF keeps one EMPTY barrel claimed ahead as the next
+// container of every pile that allows barrels (`item.stockpile.id`), and a
+// claimed barrel is never given to a still. Faintbridges 143 (no water on the
+// map, migrants 15 -> 38): 20 of its 29 empty barrels sat claimed by 24 food
+// piles while brewing found 1-3 ("held ... only 2 in reach (50 on the
+// map)"), drink fell 199 -> 0 and 24 healthy dwarves died of thirst in one
+// game season. So while drinks are under 3 per dwarf, food piles that take
+// no drinks keep no barrels (DF frees the claim within ~50 ticks, tested
+// live), and they get their barrels back at 5 per dwarf.
 static void stockpile_containers(AI & ai, color_ostream & out)
 {
     static int32_t last_day = -1;
@@ -437,7 +447,28 @@ static void stockpile_containers(AI & ai, color_ostream & out)
             first[cat] = sp->id;
     }
 
-    int32_t changed = 0, unpicked = 0;
+    static bool drink_lean = false;
+    int32_t drinks = 0;
+    for (auto item : world->items.other[items_other_id::DRINK])
+        drinks += item->getStackSize();
+    int32_t pop = int32_t(ai.pop.citizen.size());
+    bool was_lean = drink_lean;
+    if (pop > 0 && drinks < 3 * pop)
+        drink_lean = true;
+    else if (pop == 0 || drinks >= 5 * pop)
+        drink_lean = false;
+    auto takes_drinks = [](df::building_stockpilest *sp) -> bool
+    {
+        for (bool b : sp->settings.food.drink_plant)
+            if (b)
+                return true;
+        for (bool b : sp->settings.food.drink_animal)
+            if (b)
+                return true;
+        return false;
+    };
+
+    int32_t changed = 0, unpicked = 0, leaned = 0;
     for (auto bld : world->buildings.other[buildings_other_id::STOCKPILE])
     {
         auto sp = virtual_cast<df::building_stockpilest>(bld);
@@ -473,12 +504,25 @@ static void stockpile_containers(AI & ai, color_ostream & out)
                 }
             }
         }
+        if (k == K_BARREL && drink_lean && !takes_drinks(sp))
+        {
+            if (sp->storage.max_barrels > 0)
+            {
+                sp->storage.max_barrels = 0;
+                leaned++;
+            }
+            continue;
+        }
         if (k == K_BARREL && sp->storage.max_barrels < tiles)
         {
             sp->storage.max_barrels = tiles;
             changed++;
         }
     }
+    if (leaned)
+        ai.debug(out, stl_sprintf("[STOCKS] drinks low (%d for %d dwarves): %d food stockpile(s) that take no drinks keep no barrels, so their empty barrels go to the stills", drinks, pop, leaned));
+    if (was_lean && !drink_lean)
+        ai.debug(out, stl_sprintf("[STOCKS] drinks back up (%d for %d dwarves): food stockpiles take barrels again", drinks, pop));
     if (changed)
         ai.debug(out, stl_sprintf("[STOCKS] containers allowed on %d stockpiles (the first of each kind stays open for viewing)", changed));
     if (unpicked)

@@ -1434,6 +1434,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **119. Food stockpiles hoarded the empty barrels while the fort died of
+  thirst (run 411, system conflict: Population::stockpile_containers vs
+  brewing / Stocks' empty-barrel hold). LOSS: 24 dwarves of Faintbridges
+  died of THIRST 143-09-22..11-28, none wounded or a patient (r411d).** The
+  map has no reachable water (item 117), migrants took the fort 15 -> 38 in
+  143, drink fell 199 -> 0 (history.json 16:35-17:21). df-ai.log all
+  autumn: "held 1 order(s) that need an empty barrel or pot: only 1-3 in
+  reach (50 on the map)". Live after (r411b/r411p): 20 of 29 empty barrels
+  CLAIMED as next container by 20 of the 24 barrel-taking food piles
+  (stockpile_containers gives every non-showcase food pile a barrel per
+  tile, and DF claims one empty ahead per pile), 6 free; 148 brewable
+  plants, 226 logs, 2 stills. Lever test (r411t): pile 10257 max_barrels
+  3 -> 0 freed its claimed barrel within 50 ticks; df-ai's next daily pass
+  set it back to 3 and the barrel was re-claimed (self-reverting). Fix C++
+  stockpile_containers: while drinks < 3 per citizen, food piles that take
+  no drinks get max_barrels 0; back to a barrel per tile at 5 per citizen
+  (log "[STOCKS] drinks low ... keep no barrels" / "drinks back up");
+  drink piles untouched. BUILT dll-keep/r411 md5 dd5b92eb, NOT swapped
+  (window after 22:27). Verify after the swap at the next drink dip: the
+  log line, claimed empty barrels near 0, brew orders no longer held for
+  barrels, drinks rising. No owner ping (3 today).
+
 - **118. A "walking dead" migrant held animal training (run 410, system
   not doing its job; follows 114).** Faintbridges' gamelog: 2998 of the
   last 3000 lines were "Vutok Dakostkôn, Miner cancels Train Stray Gray
@@ -1452,6 +1474,10 @@ dll-keep/r398, waits for the swap.)
   off for 1"); 0 "Too injured" from gamelog byte 1760682033. Verify: 0
   Too injured over the next ~20000 gamelog lines. Not touched: the unit
   itself (clearing `killed` would be a resurrection cheat).
+  Run 411: 0 "Train ... Too injured" in the 2155 gamelog lines after the
+  byte (838 in the lines just before). New noise from the same kind of
+  unit: "Clean: Too injured" 121 (Alath Taremzuglar 71, Dodok Likotcemosh
+  38, Vutok 13: all three walking-dead migrants); low, watch.
 
 - **117. New forts embark beside the river, not in the middle of its tile
   (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);
