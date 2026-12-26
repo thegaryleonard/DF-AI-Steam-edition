@@ -82,7 +82,10 @@ void Population::unfit_labors(color_ostream & out)
 {
     if (config.manage_labors != "game")
         return;
-    static const df::unit_labor hands_and_feet[] = { unit_labor::ANIMALTRAIN };
+    // CLEAN too (run 412): with training off, the same three walking-dead
+    // migrants at Faintbridges cancelled "Clean: Too injured" 215 times in
+    // 5169 gamelog lines; no work detail covers cleaning, so it is ours.
+    static const df::unit_labor hands_and_feet[] = { unit_labor::ANIMALTRAIN, unit_labor::CLEAN };
     auto covered = [](df::unit_labor l) -> bool
     {
         for (auto wd : plotinfo->labor_info.work_details)
@@ -147,7 +150,7 @@ void Population::unfit_labors(color_ostream & out)
             ++it;
     }
     if (off || on)
-        ai.debug(out, stl_sprintf("[LABOR] unfit to work with their hands or feet: animal training off for %zu citizen(s), back on for %zu healed (%zu off now)", off, on, unfit_labors_off.size()));
+        ai.debug(out, stl_sprintf("[LABOR] unfit to work with their hands or feet: animal training and cleaning off for %zu citizen(s), back on for %zu healed (%zu off now)", off, on, unfit_labors_off.size()));
 }
 
 void Population::game_labors_startup(color_ostream & out)

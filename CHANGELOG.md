@@ -1,5 +1,6 @@
 # Unreleased
 
+- Labors: a dwarf who can't use their hands or feet (including a "walking dead" migrant) now also loses cleaning while unfit, not just animal training, so they stop taking cleaning jobs and cancelling them as too injured; it comes back once they heal.
 - Drink: while drinks are under 3 per dwarf, food stockpiles that don't take drinks keep no barrels, so the empty barrels they held in reserve go to the stills. In a fort with no water, 20 of 29 empty barrels sat reserved by food piles while brewing waited and 24 dwarves died of thirst. They get their barrels back at 5 drinks per dwarf.
 - Labors: a dwarf the game still marks as killed but who walks around and takes jobs (it can happen when a dwarf struck down at an older fort comes back as a migrant) now also loses animal training while he has no working hands or feet, like crippled citizens do. One such miner had filled the game log with thousands of "Too injured" training cancels.
 

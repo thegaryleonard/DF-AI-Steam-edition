@@ -1455,29 +1455,19 @@ dll-keep/r398, waits for the swap.)
   (window after 22:27). Verify after the swap at the next drink dip: the
   log line, claimed empty barrels near 0, brew orders no longer held for
   barrels, drinks rising. No owner ping (3 today).
+  Run 412: the next swap is dll-keep/r412 (r411 + item 120).
 
-- **118. A "walking dead" migrant held animal training (run 410, system
-  not doing its job; follows 114).** Faintbridges' gamelog: 2998 of the
-  last 3000 lines were "Vutok Dakostkôn, Miner cancels Train Stray Gray
-  Langur (Trained): Too injured" (6259 of 40000). Vutok (unit 8646) is a
-  Tool of Coincidence raider struck down at Sculpturebells 137-07-11
-  (incident STRUCK_DOWN, corpse dumped) whose figure has no death date
-  (hf died_year -1); our new fort is that civ, and DF brought him back as
-  a migrant with `flags2.killed` still set: active, grasp 0/2, stand 0/2,
-  every labor on. `Units::isDead` is true, so he is not in df-ai's citizen
-  set and 114's unfit_labors skipped him. Hand test: ANIMALTRAIN off ->
-  stays off 4000 ticks, 0 Too injured in the next lines. Fix C++
-  Population::unfit_labors also covers active, non-ghost, killed units of
-  our civ and race. dll-keep/r410 md5 bff94def, SWAPPED 16:27-16:31
-  (autosave 2, Planning complete 11 before and after, no crashlog). Live:
-  labor set back on by hand at 143-52402 -> off by 52603 ("[LABOR] ...
-  off for 1"); 0 "Too injured" from gamelog byte 1760682033. Verify: 0
-  Too injured over the next ~20000 gamelog lines. Not touched: the unit
-  itself (clearing `killed` would be a resurrection cheat).
-  Run 411: 0 "Train ... Too injured" in the 2155 gamelog lines after the
-  byte (838 in the lines just before). New noise from the same kind of
-  unit: "Clean: Too injured" 121 (Alath Taremzuglar 71, Dodok Likotcemosh
-  38, Vutok 13: all three walking-dead migrants); low, watch.
+- **120. Walking-dead migrants also held cleaning (run 412, follows 118).**
+  With training off (118), the same three units (Vutok 8646, Alath 8648,
+  Dodok 8939: flags2.killed, active, grasp 0/2, stand 0/2) cancelled "Clean:
+  Too injured" 215 times in the 5169 gamelog lines after byte 1760682033
+  (2nd top cancel). No work detail covers CLEAN (only Haulers and Orderlies
+  are EverybodyDoesThis), so it is df-ai's labor. Fix C++ unfit_labors:
+  hands_and_feet = ANIMALTRAIN + CLEAN (log "animal training and cleaning
+  off"). BUILT dll-keep/r412 md5 ef5fcb76 (= r411 + this; supersedes r411 for
+  the next swap, window after 22:27). Hand test: CLEAN off for the three at
+  145-50726, baseline gamelog byte 1761014405. Verify after the swap: the
+  [LABOR] line and 0 "Clean: Too injured" over the next ~5000 lines.
 
 - **117. New forts embark beside the river, not in the middle of its tile
   (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);

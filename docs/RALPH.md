@@ -41,13 +41,14 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q37** A dwarf army sieged Sculpturebells twice (222 of ours dead) and
-  asked for a parley first both times; df-ai can't answer parleys, so they
-  attacked. That fort has fallen. For future forts, should df-ai (a) accept
-  parleys and meet them (may buy time; they may demand an item), (b) keep ignoring? Meanwhile (b).
-  Answer:
+(none open)
 
 ### Answered
+
+- **Q37** (accept parleys from a besieging army, or keep ignoring them?)
+  Answer: no thats the point. phase one muster your troops phase two murderball
+  Run 412: kept as it is: parleys stay unanswered, sieges get the muster
+  then all-attack rule (FIX_PLAN 97); no code change.
 
 - **Q38** (Sculpturebells' sealed tank dry: gated inlet / pump stack / neither?)
   Answer: (none needed)

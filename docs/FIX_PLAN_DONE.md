@@ -2,6 +2,11 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 412 (145-50726):** 118 (walking-dead migrant held animal
+  training): after the r410 swap, 0 "Train ... Too injured" in the 5169
+  gamelog lines from byte 1760682033 (2998 of 3000 lines before). The same
+  units' "Clean: Too injured" is the follow-up, item 120.
+
 - **CONFIRMED run 408 (141-156398):** 103 (refuse chute drops cut dump
   trips short): after the run-406 stair seal and run-405 drain retries,
   "Dump item: Drop-off inaccessible" 3 in the 2058 gamelog lines from byte
