@@ -452,6 +452,33 @@ static df::unit *citizen_near(AI & ai, df::coord p, int16_t r, int16_t rz)
     return nullptr;
 }
 
+// A sapient non-raider killing our dwarves where they work (a guard of a
+// peaceful caravan turned on us, a lone bandit) is fought, not left alone
+// for standing outside the 15-tile home box: the stay-home rule is about
+// not chasing things across the map, not about watching dwarves die at the
+// pasture. Faintbridges 146 (ralph run 414): a human swordsman of the
+// Belrokdur caravan (civ at peace) killed the captain of the guard 25 tiles
+// north of the gate and a miner 34 tiles west, and df-ai neither ordered a
+// squad nor raised the alert (no log line at all), while the same caravan's
+// guards in 145, 14 tiles from the gate, got every squad at once. Take test:
+// in a lethal fight with a citizen within 50 tiles / 8 levels of the gate.
+// Keep test: already on a kill list in that box with a citizen within 20.
+// Wildlife keeps the old rule (owner: no squads chasing herds).
+static bool defending_citizens(AI & ai, df::unit *u)
+{
+    if (u->flags1.bits.active_invader || u->flags1.bits.marauder || !ai.plan.entrance())
+        return false;
+    if (!Units::casteFlagSet(u->race, u->caste, caste_raw_flags::CAN_LEARN))
+        return false;
+    df::coord p = Units::getPosition(u);
+    df::coord e = ai.plan.entrance()->pos();
+    if (std::abs(p.x - e.x) > 50 || std::abs(p.y - e.y) > 50 || std::abs(p.z - e.z) > 8)
+        return false;
+    if (AI::is_attacking_citizen(u))
+        return true;
+    return invader_targeted(u) && citizen_near(ai, p, 20, 4) != nullptr;
+}
+
 // invaders and marauders keep their own rules (muster, hold inside the wall)
 static bool close_threat(AI & ai, df::unit *u)
 {
@@ -766,7 +793,7 @@ bool AI::tag_enemies(color_ostream & out)
             !unit_tile_hidden(u) && !AI::being_pitted(u))
         {
             bool raider = u->flags1.bits.active_invader || u->flags1.bits.marauder;
-            if (!(gathered && raider) && !target_at_home(*this, u) && !target_kept_home(*this, u) && !engaged_on_leash(*this, u) && !Units::isOwnCiv(u))
+            if (!(gathered && raider) && !target_at_home(*this, u) && !target_kept_home(*this, u) && !engaged_on_leash(*this, u) && !defending_citizens(*this, u) && !Units::isOwnCiv(u))
             {
                 // out past home: no squad goes after it (owner: keep
                 // everyone at home); it still counts as a far invader for
@@ -1049,6 +1076,7 @@ void AI::describe_threats(std::ostream & os)
            << ": " << (fl ? "HOSTILE FLIER over the fort -> every crossbow squad + civilian alert" :
                        ct ? "CLOSE THREAT -> every home squad + civilian alert" : "dangerous, not close (normal rules)")
            << (in_fort_dug(p) ? "; in fort-dug space" : "") << (c ? "; a citizen within 15 tiles" : "")
+           << (defending_citizens(*this, u) ? "; attacking our dwarves (fought past the home box)" : "")
            << (pop.military_target_reachable(u) ? "; reachable" : "; not reachable") << stl_sprintf("; held by %d squads", holders) << "\n";
         n++;
     }

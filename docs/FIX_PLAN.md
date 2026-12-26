@@ -78,17 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-122. **Two human caravan guards killed 3 dwarves (run 413, fort harm, cause
-  not found).** Faintbridges 145-05-07..09: the Belrokdur caravan (civ 36,
-  The Scorching Empire, at Peace with us) announced "leaving soon"; ~130
-  gamelog lines later its lasher Uda and pikeman Apup attacked a trapper
-  training a "Stray Gray Langur" and a miner on a dump job, then killed
-  Endok (Trapper), Inod (Miner) and Lokum (Axedwarf). df-ai reacted as
-  built (dangerous creature -> squads, civilian alert, muster, both killed).
-  No war-office raid (log empty), no df-ai trade line that visit. Leads,
-  unproven: the langur was the caravan's animal (taming/caging it?), or a
-  dump job touching caravan goods. Probe at the next caravan: caravan
-  animals vs our cage traps/train jobs, dump-marked items with flags.trader.
+123. **"Brew drink from fruit: Needs unrotten fermentable leaf or fruit" is
+  the top live cancel (run 414, not probed): 310 of the last 3000 gamelog
+  lines, spread across the slice (Faintbridges 146-147).** Next: list the
+  open BrewDrink orders (fruit vs plant, one-time vs Daily, amount_left), who
+  placed them (df-ai.log has 8 "Brew drink from fruit" add_manager_order
+  lines + 5 merges), and count free unrotten fermentable fruit/leaves in the
+  fort group (DF's reagent); then hold or trim like 121/86 if it is ours.
+
+(122 moved to Waiting to verify, run 414: cause found, C++ fix built in
+dll-keep/r414, waits for the swap.)
 
 (116 moved to Waiting to verify, run 407: cause found, Lua guard deployed;
 the remains already below wait for owner Q39.)
@@ -1445,6 +1444,47 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **122. A hostile human of a caravan at peace killed dwarves out past the
+  15-tile home box and df-ai did nothing (run 413 found, run 414 cause).**
+  122. **Two human caravan guards killed 3 dwarves (run 413, fort harm, cause
+  not found).** Faintbridges 145-05-07..09: the Belrokdur caravan (civ 36,
+  The Scorching Empire, at Peace with us) announced "leaving soon"; ~130
+  gamelog lines later its lasher Uda and pikeman Apup attacked a trapper
+  training a "Stray Gray Langur" and a miner on a dump job, then killed
+  Endok (Trapper), Inod (Miner) and Lokum (Axedwarf). df-ai reacted as
+  built (dangerous creature -> squads, civilian alert, muster, both killed).
+  No war-office raid (log empty), no df-ai trade line that visit. Leads,
+  unproven: the langur was the caravan's animal (taming/caging it?), or a
+  dump job touching caravan goods. Probe at the next caravan: caravan
+  animals vs our cage traps/train jobs, dump-marked items with flags.trader.
+  Run 414: it happened again. Faintbridges 146: Tod Gisudidde, a human
+  swordsman (hf 6041, member of civ 36 The Scorching Empire, at peace, and of
+  its site government 52), came with the next Belrokdur caravan; 25 gamelog
+  lines after the arrival our messenger cancelled "Harvest plants:
+  Interrupted by a human swordsman". He killed Ineth Uzolamud (captain of the
+  guard, 146-140910, at 85,9,164 outside), a wild gray langur and Unul
+  Shakethkib (Miner, 159042, at 48,53,164 outside), then left with the
+  "stuck merchants". df-ai.log has NO line naming him (no order, no alert),
+  while 145's pikeman at 81,20,165 got "dangerous creature close to ...:
+  every squad at home". Cause: tag_enemies' stay-home branch (military.cpp
+  `target_at_home`: indoors, inside the wall, or within 15 tiles / 3 z of
+  the entrance; muster point 82,34,165): 85,9 is 25 north, 48,53 is 34 west,
+  so the cancel branch ran (silent: no order to cancel), close_threat was
+  never reached, and no civilian alert came either (invaders_far counts only
+  raiders). Why the guards turn hostile is still unknown. Fix (C++):
+  `defending_citizens` - a sapient (CAN_LEARN) non-raider in a lethal fight
+  with a citizen (`is_attacking_citizen`) within 50 tiles / 8 z of the gate
+  skips the stay-home cancel, so close_threat gives every home squad + the
+  civilian alert; keep test: already on a kill list in that box with a
+  citizen within 20. Wildlife keeps the old rule. `ai threats` prints
+  "attacking our dwarves (fought past the home box)". BUILT dll-keep/r414
+  md5 05066fd7 (= r413 + this), NOT swapped (window after 22:27). Verify at
+  the next hostile non-raider attacking a dwarf out past the box: a
+  "dangerous creature close to" line for it and squads' kill lists naming
+  it; trigger untested until then. Also: Deduk (Scholar) died of thirst
+  146-192164 at 43,60,113 after "missing for a week" (cavern level,
+  crundles), separate.
 
 - **119. Food stockpiles hoarded the empty barrels while the fort died of
   thirst (run 411, system conflict: Population::stockpile_containers vs
