@@ -2,6 +2,15 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 426 (157-299031):** 132 (rith string orders cancelled for
+  uncollected silk): 1 "Make rith strings: Needs" cancel in the 15550 gamelog
+  lines from byte 1767416514 (that one at the deploy; 118 per 20000 before).
+  125 (alert shelter without wells): the 157-05-03..06 alert logged "Safety
+  burrow: 4 well(s) with water inside"; 0 "Give water / Clean patient: No
+  water source" in the last 20000 gamelog lines (only 22 "Fill pond: No water
+  source"), 0 thirst deaths at Faintbridges since 151-07 (the alert was short,
+  3 days).
+
 - **CONFIRMED run 425 (157-7300):** 131 (deep shaft re-marking semi-molten
   rock): 0 "Inappropriate dig square" in the 9118 gamelog lines from byte
   1766739374 (50 per 6000 before), shaft stays 64..43 ("done", stop_reason

@@ -78,6 +78,27 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+133. **Plant seeds cancel bursts for cave crops while their seeds sit in
+  bags inside one seed barrel (run 426, not proven; DF bug 9004 suspected).**
+  Faintbridges 157 autumn: "Plant seeds: Needs plump helmet spawn" 114 in ONE
+  burst (gamelog lines 1785-2355 of the last 4000, ~95 cancellers), 21 "Needs
+  cave wheat seeds"; df-ai.log "left fallow: no free seeds of any crop" 634
+  in 8000 lines (154-07..157-10; top plots 14877/14801/14010 ~50 each, mostly
+  next-season decisions, so log noise). Live (157-299923): plump 144 tiles,
+  123 planted, 36 free spawn, 33 of them in BAG 579836 (in a StoreItemInBag
+  job, no worker, at the first look) inside "Seed Barrel" 545038 on seeds-only
+  pile 12182 (max_barrels 9, set by stockpile_containers), which holds 45
+  seed bags of every crop; fort-wide 193 bags (1347 seeds) sit in barrels.
+  Ten samples 8 s apart (r426e.lua) found 0 seed bags or barrels in a job,
+  so no lock was caught outside the burst. df-ai's seed count checks the
+  bag's in_job but not the barrel's (is_item_free lets Hauling-job
+  containers through). Next: run probes/r426/r426e.sh (sampler) DURING the
+  next burst (cancels show in the gamelog tail, usually after a season turn):
+  locked seeds > 0 with a barrel-target StoreItemInBarrel job = the barrel
+  layer; then either seed_plantable also checks the outer container, or seed
+  piles keep no barrels (wiki workaround; survey tile room first: 193 bags
+  would each need a tile).
+
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
   ambushes) for 8 goblins and 1 manera dead; of our dead 4 were Wrestlers and
@@ -1476,25 +1497,6 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **132. Instrument string orders cancelled for silk nobody collected (run
-  425, system not doing its job: dfai-instruments' raw holds).** Faintbridges
-  156-157: "Make rith strings: Needs collected silk thread" 118 of the last
-  20000 gamelog lines (23 of the last 3000, top live cancel). The reagent is
-  a whole COLLECTED silk thread (THREAD q 15000, flags1.collected,
-  flags2.silk); the fort's 103 silk THREAD items were all uncollected webs
-  (`flags.spider_web`), 0 collected. hold_raw_orders only knew sand, clay and
-  leather. Fix Lua dfai-instruments: THREAD reagents with silk/yarn/plant are
-  rare raws (`thread_ok`: a free, non-web, whole thread of that fibre);
-  kinds needing one are not ordered, and an open piece order gets an AtLeast
-  1 THREAD condition (collected + fibre flag), so DF holds it itself.
-  DEPLOYED md5 6e37097f (laptop match) at 157-~7300: "1 instrument piece
-  order(s) now wait", order #3333 active false / validated false, 1 cond.
-  Done = 0 "Make rith strings" cancels from gamelog byte 1767416514 over a
-  few game days AND #3333 still inactive after DF's own order checks.
-  After the run-425 swap reload: #3333 validated true, active false (DF
-  re-checked and kept it held, so webs don't meet the condition); 1 rith
-  cancel in the first 1611 gamelog lines (at the deploy).
-
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges
   153-12-20..27: update_caged logged "pop: marked item serpentine blocks for
@@ -1604,34 +1606,6 @@ dll-keep/r398, waits for the swap.)
   3. The langur is dead; a goblin siege (152-04) left 2 citizens and 58
   caged invaders, so the pit can't be judged in this fort: verify in the
   next one.
-
-- **125. The civilian alert's shelter held none of the fort's working wells,
-  so the wounded died of thirst through a long alert (run 416, system
-  conflict: civilian_alert's Safety burrow vs the helper-made low wells).**
-  Faintbridges 148: a 77-invader siege (148-05-09) killed 97 dwarves in a
-  game month (128 own dead in 148, 23 citizens left); the alert stayed up
-  for 3 months (4 goblin pikemen still on the map, every squad on them, a
-  troll inside). The only wet wells are dfai-wellshaft's 4 low wells at
-  42,31 z120-123 (stair 41,31 z118-155); the Safety burrow is cut to 4
-  levels below the lowest bedroom and only adds df-ai's own dining hall,
-  cistern and food-pile rooms, so all 7 wells sat outside it. Last 3000
-  gamelog lines: 65 "Clean patient: No water source", 54 "Give water: No
-  water source", 5 "Apply cast: No water source"; 17 THIRST deaths in
-  148-07. Fix (C++ population_military.cpp safety_add_wells): at each alert
-  raise every Well with real water below (first water 3/7+, or 7/7 further
-  down) goes into Safety with its 3x3 ring, unless a danger/invader/marauder
-  stands within 20 tiles / 8 z; log "[MILITARY] Safety burrow: N well(s)
-  with water inside". BUILT dll-keep/r416 md5 f07a5e18 (= r414 + 125), NOT
-  swapped (window after 04:27). Hand test (same lever): `burrow tiles
-  box-add Safety 41,30,120 43,32,123` at 148-253236 (gamelog byte
-  1764539767). Hand-test result, 28000 ticks later (148-281090):
-  inconclusive: 1 "No water source" cancel in 39 gamelog lines, but 0
-  citizens went into the well shaft and 2-4 GiveWater jobs stayed open; 3
-  "Give water: Animal inaccessible" = wounded soldiers lying OUTSIDE
-  Safety (e.g. a marksdwarf at 89,93,168), whom sheltered carers can't
-  reach: a second gap (patients outside the burrow), not yet fixed. Done = 0 "No water source" cancels per 2000
-  gamelog lines during the next alert, and no THIRST deaths of patients
-  while drink/wells exist.
 
 - **Swap note (run 415): dll-keep/r414 md5 05066fd7 (items 119, 120, 121,
   122) was SWAPPED 22:27-22:30 (autosave 1, Planning complete count
