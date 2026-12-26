@@ -138,6 +138,27 @@ probe that shows it, and what "fixed" looks like.
   (great_danger false by then). Next lead (not probed): armor worn per
   soldier and soldier skill vs the goblins' masters; still read the kit at
   the next "battle stations" line.
+  Run 429: a FOURTH siege, 159-02-03 (53 invaders under a demon, "seeking
+  a parley", ignored per Q37): muster, then "every squad attacks" at
+  02-04:0299 as built; 62 own dwarves dead 159-37184..47785 (all but 4
+  outside on the surface z164-165 at x57-82 y0-34; 56 struck down, 5 bled,
+  1 suffocated; plus a Recruit who fell 50 levels down the surface well
+  88,3 mid-fight, COLLISION at z114), 79 invaders dead this year; 159 -> 123
+  citizens. Probes r429k/a/c/t/x: killers were masters: six goblin Mace
+  Lords (mace skill 13-14) killed 22, lashers (whip 10) 13, hammermen
+  (7-8) 12. Our dead: top combat skill novice (<3) for ~33 of 62. Live
+  army 90-99 soldiers: 66 novice, 18 competent, 6 expert; 77 armed; 62 wear
+  metal body armour (copper/iron/bronze, 7 steel in the fort), 56 a full
+  metal body+helm+legs set; 16 in-uniform soldiers have an assigned metal
+  breastplate lying in a stockpile in reach (1 of 15 picked up in ~12000
+  ticks: slow DF pickup, not stuck). Training works but little: each squad
+  trains 3 of 12 months (4 rotation groups, no churn: 118 rotation lines
+  this fort, all at squad-set changes); in a training month ~49 combat
+  exp per soldier per 2800 ticks (about one level a month at novice), 0
+  in off months; 10-12 of ~19 training soldiers stood in the barracks with
+  no activity in 5 samples (wiki: demonstrations wait for all students).
+  So the gap is skill, not arms or tactics: novices vs master goblins.
+  More training time is the owner's call (Q40); no code change.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)

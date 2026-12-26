@@ -41,7 +41,11 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-(none open)
+- **Q40** Four sieges here killed 19, 97, 53 and now 62 dwarves; goblin
+  masters beat our mostly novice soldiers (66 of 90). Each squad trains 3
+  months a year. Train more: (a) half the year, (b) all year for squads
+  below competent, (c) keep as is? Meanwhile (c).
+  Answer:
 
 ### Answered
 

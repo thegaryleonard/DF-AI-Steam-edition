@@ -447,3 +447,14 @@ facts.
   Verified on our game: freezing yes (Faintbridges z114 FrozenFloor1 under
   3 surface wells, early spring 159); stacked wells: hospital-water reads
   all 4 of 42,31,120-123 usable, carer use not yet watched.
+
+- 2026-12-26 (run 429) Military training, DF wiki Training (v53.17),
+  https://dwarffortresswiki.org/index.php/Training: demonstrations start only
+  when all their students are present (those there wait or drill alone);
+  sparring needs two soldiers at competent (3) fighter skill and is the
+  fastest trainer; squads of 2-3 with one weapon type spar most; soldiers
+  dodge into wells and off cliffs, so keep barracks away from them.
+  Verified on our game: partly. Faintbridges 159: 10-12 of ~19 training
+  soldiers stood in the barracks with no activity in 5 samples; training
+  squads gained ~49 combat exp each per 2800 ticks, off-month squads 0;
+  a Recruit fell down a surface well mid-siege (COLLISION 50 levels down).
