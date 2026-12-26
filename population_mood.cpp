@@ -596,6 +596,53 @@ void Population::update_moods(color_ostream & out)
                     {
                         ai.debug(out, stl_sprintf("[MOOD] %s had not claimed a %s for %d ticks: cleared %d job(s) out of the busy workshop(s)", AI::describe_unit(u).c_str(), enum_item_key(need_ws).c_str(), now - seen->second, cleared));
                     }
+                    // The only reachable workshop of the kind may be the one
+                    // placed for this mood, still unbuilt. Likot "Wadeships"
+                    // (fey gem cutter) waited 20 game days beside a Jeweler's
+                    // whose ConstructBuilding job nobody took (blocks attached,
+                    // no worker), to hunger 75000: nothing above fires for an
+                    // unfinished workshop. Hurry its build job, and once the
+                    // dwarf is getting thirsty finish it outright (a cheat).
+                    df::building_workshopst *unbuilt = nullptr;
+                    bool any_finished = false;
+                    for (auto b : world->buildings.other[buildings_other_id::WORKSHOP_ANY])
+                    {
+                        auto ws = virtual_cast<df::building_workshopst>(b);
+                        if (!ws || ws->type != need_ws ||
+                            !Maps::canWalkBetween(u->pos, df::coord(ws->centerx, ws->centery, ws->z)))
+                        {
+                            continue;
+                        }
+                        if (ws->getBuildStage() >= ws->getMaxBuildStage())
+                        {
+                            any_finished = true;
+                        }
+                        else if (!unbuilt)
+                        {
+                            unbuilt = ws;
+                        }
+                    }
+                    if (!any_finished && unbuilt)
+                    {
+                        for (auto wj : unbuilt->jobs)
+                        {
+                            if (wj && wj->job_type == job_type::ConstructBuilding && !wj->flags.bits.do_now)
+                            {
+                                wj->flags.bits.do_now = true;
+                                ai.debug(out, stl_sprintf("[MOOD] %s is waiting on an unbuilt %s at (%d, %d, %d): marked its build job do-now", AI::describe_unit(u).c_str(), enum_item_key(need_ws).c_str(), unbuilt->centerx, unbuilt->centery, unbuilt->z));
+                            }
+                        }
+                        if (mood_urgent(u, 25000))
+                        {
+                            std::string cmd = stl_sprintf("build-now %d,%d,%d", unbuilt->centerx, unbuilt->centery, unbuilt->z);
+                            std::ostringstream discard_s;
+                            color_ostream_wrapper discard(discard_s);
+                            if (Core::getInstance().runCommand(discard, cmd) == CR_OK)
+                            {
+                                ai.debug(out, stl_sprintf("[MOOD] CHEAT: %s still had no %s (thirst %d, hunger %d): finished the unbuilt one at (%d, %d, %d) with build-now", AI::describe_unit(u).c_str(), enum_item_key(need_ws).c_str(), u->counters2.thirst_timer, u->counters2.hunger_timer, unbuilt->centerx, unbuilt->centery, unbuilt->z));
+                            }
+                        }
+                    }
                     seen->second = now;
                 }
             }
