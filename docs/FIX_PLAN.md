@@ -87,6 +87,12 @@ probe that shows it, and what "fixed" looks like.
   carrying a weapon, 60 free weapons of 160. Next, outside a holiday: per
   squad, members with no weapon vs free weapons that fit (military-equipment.md
   bare-army counts); probes/r349/r349arms.lua is the ready probe.
+  Run 416 (148-242684, at work): the probe found 0 unarmed: 16 soldiers on
+  the map in 4 squads, all armed; the 147 siege's army is gone. A second
+  siege, 77 invaders (148-05-09, every squad mustered then murder ball),
+  killed 97 dwarves that month (76 struck down + 14 bled by goblins);
+  23 citizens left. Too late to read the 147 kit; keep for the next siege:
+  run probes/r416/r416arms.lua at the "battle stations" line.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1469,6 +1475,29 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **125. The civilian alert's shelter held none of the fort's working wells,
+  so the wounded died of thirst through a long alert (run 416, system
+  conflict: civilian_alert's Safety burrow vs the helper-made low wells).**
+  Faintbridges 148: a 77-invader siege (148-05-09) killed 97 dwarves in a
+  game month (128 own dead in 148, 23 citizens left); the alert stayed up
+  for 3 months (4 goblin pikemen still on the map, every squad on them, a
+  troll inside). The only wet wells are dfai-wellshaft's 4 low wells at
+  42,31 z120-123 (stair 41,31 z118-155); the Safety burrow is cut to 4
+  levels below the lowest bedroom and only adds df-ai's own dining hall,
+  cistern and food-pile rooms, so all 7 wells sat outside it. Last 3000
+  gamelog lines: 65 "Clean patient: No water source", 54 "Give water: No
+  water source", 5 "Apply cast: No water source"; 17 THIRST deaths in
+  148-07. Fix (C++ population_military.cpp safety_add_wells): at each alert
+  raise every Well with real water below (first water 3/7+, or 7/7 further
+  down) goes into Safety with its 3x3 ring, unless a danger/invader/marauder
+  stands within 20 tiles / 8 z; log "[MILITARY] Safety burrow: N well(s)
+  with water inside". BUILT dll-keep/r416 md5 f07a5e18 (= r414 + 125), NOT
+  swapped (window after 04:27). Hand test (same lever): `burrow tiles
+  box-add Safety 41,30,120 43,32,123` at 148-253236 (gamelog byte
+  1764539767); RESULT below. Done = 0 "No water source" cancels per 2000
+  gamelog lines during the next alert, and no THIRST deaths of patients
+  while drink/wells exist.
 
 - **Swap note (run 415): dll-keep/r414 md5 05066fd7 (items 119, 120, 121,
   122) was SWAPPED 22:27-22:30 (autosave 1, Planning complete count

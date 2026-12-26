@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: the civilian alert's shelter now includes every well that has water under it, as long as no enemy stands near it. Before, a fort whose only working wells were deep below the living levels kept them all outside the shelter, so through a long alert nobody could fetch water for the wounded and they died of thirst in their beds.
+
 - Standing orders: the daily "brew drink from fruit" and "brew drink from plants" orders now wait while the fort has nothing of that kind to brew within reach (2 or fewer), and start again at 10. Before this, in a dry spell the fruit order posted brewing jobs with no fruit about, and brewers cancelled them hundreds of times instead of brewing plants.
 
 - Military: a person (not an animal) who is trying to kill one of our dwarves is now fought even when they stand outside the 15-tile area around the gate where the army normally stays, as long as they are within 50 tiles of the gate. Every squad goes and the civilians go to safety. Before this, a caravan guard from a civilization at peace with us killed two dwarves 25 and 34 tiles out from the gate, and df-ai neither sent a squad nor raised the alert.

@@ -2056,6 +2056,86 @@ void Population::battle_stations(color_ostream & out, bool danger, size_t cap)
 // the dining hall and always holds the dining hall, the food (drink)
 // stockpiles and the wells, and a thirsty or hungry fort gets a drink break
 // unless the danger is a siege or a great beast.
+// Faintbridges (148, ralph run 416): the fort's only working wells were the
+// four low wells a helper script sank in a sealed shaft 30+ levels down, and
+// the Safety burrow (cut to 4 levels below the lowest bedroom, plus df-ai's
+// own cistern rooms) held none of them. Through a three-month alert every
+// carer cancelled "Give water / Clean patient: No water source" (119 of 3000
+// gamelog lines) and 17 wounded died of thirst in their hospital beds. Every
+// well with real water under it (first water 3/7+, or 7/7 further down the
+// same column, as DF wants) goes into the shelter with its ring of tiles,
+// unless a danger stands within 20 tiles / 8 levels of it. Burrows limit
+// where civilians work, not where they walk, so the well is enough.
+static size_t safety_add_wells(df::burrow *safety)
+{
+    std::vector<df::coord> foes;
+    for (auto u : world->units.active)
+    {
+        if (!u || !Units::isAlive(u) || u->flags1.bits.caged || u->flags1.bits.chained || u->flags1.bits.inactive)
+            continue;
+        if (Units::isDanger(u) || u->flags1.bits.active_invader || u->flags1.bits.marauder)
+            foes.push_back(Units::getPosition(u));
+    }
+    size_t added = 0;
+    for (auto b : world->buildings.other[buildings_other_id::WELL])
+    {
+        if (!b || b->getType() != building_type::Well)
+            continue;
+        df::coord w(b->centerx, b->centery, b->z);
+        bool wet = false;
+        bool first_seen = false;
+        for (int z = w.z - 1; z >= 0 && z >= w.z - 40; z--)
+        {
+            df::coord t(w.x, w.y, z);
+            auto d = Maps::getTileDesignation(t);
+            if (!d)
+                break;
+            if (d->bits.flow_size > 0 && d->bits.liquid_type == tile_liquid::Water)
+            {
+                if (!first_seen && d->bits.flow_size >= 3)
+                {
+                    wet = true;
+                    break;
+                }
+                first_seen = true;
+                if (d->bits.flow_size == 7)
+                {
+                    wet = true;
+                    break;
+                }
+                continue;
+            }
+            if (first_seen)
+                break;
+            df::tiletype *tt = Maps::getTileType(t);
+            if (!tt || ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) == tiletype_shape_basic::Wall)
+                break;
+        }
+        if (!wet)
+            continue;
+        bool near_foe = false;
+        for (auto &f : foes)
+        {
+            if (std::abs(f.x - w.x) <= 20 && std::abs(f.y - w.y) <= 20 && std::abs(f.z - w.z) <= 8)
+            {
+                near_foe = true;
+                break;
+            }
+        }
+        if (near_foe)
+            continue;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                df::coord t(w.x + dx, w.y + dy, w.z);
+                if (Maps::isValidTilePos(t) && !Burrows::isAssignedTile(safety, t))
+                    Burrows::setAssignedTile(safety, t, true);
+            }
+        added++;
+    }
+    return added;
+}
+
 // free drink units on the Safety burrow's tiles (0 if there is no burrow)
 static size_t safety_drink()
 {
@@ -2312,6 +2392,8 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
                 return false; // visit them all
             });
         }
+        size_t wells = safety_add_wells(safety);
+        ai.debug(out, stl_sprintf("[MILITARY] Safety burrow: %zu well(s) with water inside", wells));
     }
 
     // find or create the alert that uses it
