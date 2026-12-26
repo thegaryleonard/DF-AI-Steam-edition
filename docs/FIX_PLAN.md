@@ -1476,6 +1476,29 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **126. The execution pit's crusher never got built, so no captive was
+  pitted for 2 game years (run 417, system conflict: dfai-pit's bait forbid
+  vs its own crusher site; df-ai clear_build_sites dump marks).**
+  Faintbridges 147-01..149-07: dfai-pit stayed in phase 'crusher' (pit zone
+  off while WORKING), df-ai.log "waiting for <goblin> to be stripped for
+  pitting" for 15+ caged goblins (1086 lines since 147-01; 22 invaders on
+  the map, all caged). The 2x1 bridge 11585 at 91-92,34,150 (the chute's
+  foot) sat at stage 0, job 88156 suspended: 2 boulders (limonite, rock
+  salt) on 91,34,150 were FORBIDDEN by forbid_shaft_items every pass and
+  DUMP-marked by df-ai's daily clear_build_sites; gamelog "Construct
+  building: Item blocking site" 8 in 30000 lines; dfai-fort-health had
+  resumed the job 3 times and given up (unsusp n=3). Fix (Lua, generic):
+  forbid_shaft_items skips the unbuilt crusher's 2 tiles; crusher phase
+  clears forbid + dump on loose items there and resumes the job every 2000
+  ticks (status "site: N item(s) freed ... job resumed N"). DEPLOYED md5
+  00afcbab at 149-~243000: BUILT, bridge 11585 stage 3/3 by 149-270939 (~25k
+  ticks), phase moved on to reseal ("capping the shaft stair again").
+  C++ half: clear_build_sites skips tiles held via set_hold_forbidden (log
+  "[REFUSE] left N item(s) ... tiles a helper script holds"); BUILT
+  dll-keep/r417 md5 ef95b133 (= r416 + this), NOT swapped (window after
+  04:27). Done = the pit reaches 'running' and the caged count falls (22
+  invaders on the map now), with no dwarf shut below.
+
 - **125. The civilian alert's shelter held none of the fort's working wells,
   so the wounded died of thirst through a long alert (run 416, system
   conflict: civilian_alert's Safety burrow vs the helper-made low wells).**
@@ -1580,22 +1603,6 @@ dll-keep/r398, waits for the swap.)
   barrels, drinks rising. No owner ping (3 today).
   Run 412: the next swap is dll-keep/r412 (r411 + item 120).
 
-- **120. Walking-dead migrants also held cleaning (run 412, follows 118).**
-  With training off (118), the same three units (Vutok 8646, Alath 8648,
-  Dodok 8939: flags2.killed, active, grasp 0/2, stand 0/2) cancelled "Clean:
-  Too injured" 215 times in the 5169 gamelog lines after byte 1760682033
-  (2nd top cancel). No work detail covers CLEAN (only Haulers and Orderlies
-  are EverybodyDoesThis), so it is df-ai's labor. Fix C++ unfit_labors:
-  hands_and_feet = ANIMALTRAIN + CLEAN (log "animal training and cleaning
-  off"). BUILT dll-keep/r412 md5 ef5fcb76 (= r411 + this; supersedes r411 for
-  the next swap, window after 22:27). Hand test: CLEAN off for the three at
-  145-50726, baseline gamelog byte 1761014405. Verify after the swap: the
-  [LABOR] line and 0 "Clean: Too injured" over the next ~5000 lines.
-  Run 413 (146-10358): the three stay off; a FOURTH such unit now cancels
-  it (Nomal 9345, Siege Operator, killed, grasp/stand 0, CLEAN on: 9 of
-  the last 3000 lines), which the r412/r413 build covers. Next swap is
-  dll-keep/r413 (r412 + item 121).
-
 - **121. A stale one-gem cut order blocked all gem cutting (run 413,
   system not doing its job, C++).** Faintbridges 146: one-time order #730
   "Cut rose quartz" 1/6 left, 0 rough rose quartz on the map; its job posts
@@ -1612,6 +1619,10 @@ dll-keep/r398, waits for the swap.)
   (rough per kind, CutGems orders/jobs). Verify after the swap: df-ai.log
   "trimmed gem orders ... #730 ... 1 -> 0", order 730 gone, 0 "Cut rose
   quartz" cancels, and a new CutGems order for a gem in stock.
+  Run 417 (149-229924): order 730 is gone and 0 "Cut rose quartz" cancels
+  in the last 6000 gamelog lines, a new one-time CutGems #1776 (11 left,
+  mat 0:40) is open; but df-ai.log has NO "trimmed gem orders" line, so
+  730 left some other way: still waiting for the trim to be seen.
 
 - **117. New forts embark beside the river, not in the middle of its tile
   (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);

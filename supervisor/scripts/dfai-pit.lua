@@ -457,7 +457,9 @@ end
 -- the reseal took the stair out behind them, and 7 starved below
 -- (Chantedink 213). Forbid everything loose in the pen, the foot, the
 -- crusher tile and the shaft columns while the pit is being worked on.
-local function forbid_shaft_items(sh)
+-- `keep` (optional): set of 'x,y,z' tiles whose items are left alone (the
+-- unbuilt crusher's own site, see clear_crusher_site)
+local function forbid_shaft_items(sh, keep)
     local n = forbid_pen_items(sh)
     local sx, sy = spur(sh)
     local cr, beyond = crusher(sh)
@@ -465,7 +467,8 @@ local function forbid_shaft_items(sh)
     for zz = sh.zb, sh.zt - 1 do
         for _, t in ipairs(cols) do
             local blk = dfhack.maps.getTileBlock(t[1], t[2], zz)
-            for _, id in ipairs(blk and blk.items or {}) do
+            local skip = keep and keep[t[1] .. ',' .. t[2] .. ',' .. zz]
+            for _, id in ipairs((not skip) and blk and blk.items or {}) do
                 local it = df.item.find(id)
                 if it and it.pos.x == t[1] and it.pos.y == t[2] and it.pos.z == zz and it.flags.on_ground
                     and not it.flags.forbid and not it.flags.in_job then
@@ -620,6 +623,50 @@ local function unbuildable(x, y, z)
     end
 end
 
+-- The crusher (a 2-tile drawbridge at the chute's foot) is built where the
+-- dropped refuse lies, and forbid_shaft_items forbids everything there while
+-- the pit is worked on. DF can't build over a FORBIDDEN item: the builder
+-- cancels "Construct building: Item blocking site" and DF suspends the job
+-- again; dfai-fort-health gives up after 3 resumes. Faintbridges 147-149
+-- (run 417): the bridge sat suspended for 2 game years on 2 forbidden,
+-- dump-marked boulders while 22 caged goblins waited for the pit. While the
+-- bridge is unbuilt its site is kept out of the forbid, its loose items are
+-- unforbidden and un-dumped (the builder moves them off; a dump trip would
+-- carry them back up to the chute), and the job is resumed every 2000 ticks.
+local function crusher_site(sh)
+    local cr, beyond = crusher(sh)
+    return {[cr[1] .. ',' .. cr[2] .. ',' .. sh.zb] = true, [beyond[1] .. ',' .. beyond[2] .. ',' .. sh.zb] = true}, {cr, beyond}
+end
+local function clear_crusher_site(s, sh, b)
+    local _, tiles = crusher_site(sh)
+    local n = 0
+    for _, t in ipairs(tiles) do
+        local blk = dfhack.maps.getTileBlock(t[1], t[2], sh.zb)
+        for _, id in ipairs(blk and blk.items or {}) do
+            local it = df.item.find(id)
+            if it and it.pos.x == t[1] and it.pos.y == t[2] and it.pos.z == sh.zb and it.flags.on_ground
+                and not it.flags.in_job and (it.flags.forbid or it.flags.dump) then
+                it.flags.forbid = false
+                it.flags.dump = false
+                n = n + 1
+            end
+        end
+    end
+    s.crusher_cleared = (s.crusher_cleared or 0) + n
+    local j = b.jobs[0]
+    local resumed = false
+    if j and j.job_type == df.job_type.ConstructBuilding and j.flags.suspend then
+        local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+        if not s.crusher_resumed_at or now - s.crusher_resumed_at >= 2000 or now < s.crusher_resumed_at then
+            j.flags.suspend = false
+            s.crusher_resumed_at = now
+            s.crusher_resumes = (s.crusher_resumes or 0) + 1
+            resumed = true
+        end
+    end
+    return n, resumed
+end
+
 local function guard(s)
     local sh = s.shaft
     hold_bait(sh, sh and (WORKING[s.phase] or s.stair_leak ~= nil))
@@ -743,7 +790,7 @@ function step(s)
     end
     local function removing(x, y, z) return removal_job(x, y, z) ~= nil end
     if WORKING[s.phase] then
-        local nf = forbid_shaft_items(sh)
+        local nf = forbid_shaft_items(sh, s.phase == 'crusher' and (crusher_site(sh)) or nil)
         if nf > 0 then s.forbidden_bait = (s.forbidden_bait or 0) + nf end
         for _, t in ipairs({{sh.s[1], sh.s[2], sh.zt}, {sx, sy, sh.zb}}) do
             local why = unbuildable(t[1], t[2], t[3])
@@ -902,7 +949,9 @@ function step(s)
                 width = sh.d[1] ~= 0 and 2 or 1, height = sh.d[2] ~= 0 and 2 or 1, direction = bridge_dir(sh.d)})
             return 'building the crusher at the foot of the chute'
         else
-            return 'building the crusher at the foot of the chute'
+            local n, resumed = clear_crusher_site(s, sh, b)
+            return ('building the crusher at the foot of the chute (site: %d item(s) freed now, %d so far; job resumed %d time(s)%s)'):format(
+                n, s.crusher_cleared or 0, s.crusher_resumes or 0, resumed and ', just now' or '')
         end
     end
     if s.phase == 'reseal' then

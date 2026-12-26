@@ -2,6 +2,11 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 417 (149-229924):** 120 (walking-dead migrants held
+  cleaning): after the r414 swap, 0 "Clean: Too injured" in the last 6000
+  gamelog lines (148 autumn .. 149 autumn; 215 in 5169 lines before), and
+  df-ai.log carries the "animal training and cleaning off" [LABOR] line.
+
 - **CONFIRMED run 412 (145-50726):** 118 (walking-dead migrant held animal
   training): after the r410 swap, 0 "Train ... Too injured" in the 5169
   gamelog lines from byte 1760682033 (2998 of 3000 lines before). The same
