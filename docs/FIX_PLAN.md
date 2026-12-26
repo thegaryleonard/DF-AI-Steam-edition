@@ -85,6 +85,16 @@ probe that shows it, and what "fixed" looks like.
   list suspended ConstructBuilding jobs with loose items on their site, who
   owns each site (df-ai plan / helper script) and whether clear_build_sites
   or a helper forbid holds those items (like 126).
+  Run 420 (152-189739, AFTER a siege that left 2 citizens): 83 construct
+  jobs, nearly all suspended; 27 sites hold loose items. The bulk is siege
+  debris on re-placed workshop/furnace sites (crafts, furniture, seeds
+  already dump-marked by clear_build_sites, whose 13 'cleared planned
+  building sites' lines show it working), plus items clear_build_sites
+  skips by design: in_job BLOCKS (7) and STATUES (11, mostly a statue's own
+  material on its own site) and 5 forbidden CORPSEPIECEs (our dead, kept for
+  burial). No code bug proven; nobody is left to haul. Re-probe in the next
+  fort before its first siege with probes/r420/r420b.lua (per-site loose
+  item flags); the run-419 pre-siege count (169/3000) is the baseline.
 
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
@@ -1505,6 +1515,14 @@ dll-keep/r398, waits for the swap.)
   all 81 citizens). Cancel baseline: gamelog byte 1765053038. Done = bolt-thrower "Could not
   find path" cancels near 0; repairs count stays 1 (a rising count means
   something keeps removing it: find it).
+  Run 420 (152-189739): repairs = 2, so the stair vanished AGAIN: 51,33,164
+  reads SoilFloor1 (was SoilFloor3), no construction, new ConstructBuilding
+  job 593832 suspended (alert on, 2 citizens). Not dfai-gateturret (its only
+  gate 84,34,165 is still in 'site', never built a stair). Next lead: list
+  every writer that can delete a Construction or reset a soil floor there
+  (plan_construct.cpp:630 deconstruct, farm-plot placement, grass regrowth
+  under a construction?) and log the stair's state every ~500 ticks in the
+  next fort to date the removal.
 
 - **126. The execution pit's crusher never got built, so no captive was
   pitted for 2 game years (run 417, system conflict: dfai-pit's bait forbid
@@ -1547,6 +1565,11 @@ dll-keep/r398, waits for the swap.)
   BUILT dll-keep/r418 md5 fc5f3260 (= r417 + this), NOT swapped (window
   after 04:27). Done = the langur / Monstercrew pit jobs get worked and the
   caged count (23) falls.
+  Run 420: SWAPPED dll-keep/r418 (fc5f3260, carries 119-126) at 04:27-04:30
+  via stage-r420; dll+pdb md5 match, no crashlog, clock on, loaded autosave
+  3. The langur is dead; a goblin siege (152-04) left 2 citizens and 58
+  caged invaders, so the pit can't be judged in this fort: verify in the
+  next one.
 
 - **125. The civilian alert's shelter held none of the fort's working wells,
   so the wounded died of thirst through a long alert (run 416, system
