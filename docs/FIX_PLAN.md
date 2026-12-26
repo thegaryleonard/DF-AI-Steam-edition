@@ -1495,7 +1495,12 @@ dll-keep/r398, waits for the swap.)
   with water inside". BUILT dll-keep/r416 md5 f07a5e18 (= r414 + 125), NOT
   swapped (window after 04:27). Hand test (same lever): `burrow tiles
   box-add Safety 41,30,120 43,32,123` at 148-253236 (gamelog byte
-  1764539767); RESULT below. Done = 0 "No water source" cancels per 2000
+  1764539767). Hand-test result, 28000 ticks later (148-281090):
+  inconclusive: 1 "No water source" cancel in 39 gamelog lines, but 0
+  citizens went into the well shaft and 2-4 GiveWater jobs stayed open; 3
+  "Give water: Animal inaccessible" = wounded soldiers lying OUTSIDE
+  Safety (e.g. a marksdwarf at 89,93,168), whom sheltered carers can't
+  reach: a second gap (patients outside the burrow), not yet fixed. Done = 0 "No water source" cancels per 2000
   gamelog lines during the next alert, and no THIRST deaths of patients
   while drink/wells exist.
 
