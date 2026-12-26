@@ -1434,6 +1434,25 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **118. A "walking dead" migrant held animal training (run 410, system
+  not doing its job; follows 114).** Faintbridges' gamelog: 2998 of the
+  last 3000 lines were "Vutok Dakostkôn, Miner cancels Train Stray Gray
+  Langur (Trained): Too injured" (6259 of 40000). Vutok (unit 8646) is a
+  Tool of Coincidence raider struck down at Sculpturebells 137-07-11
+  (incident STRUCK_DOWN, corpse dumped) whose figure has no death date
+  (hf died_year -1); our new fort is that civ, and DF brought him back as
+  a migrant with `flags2.killed` still set: active, grasp 0/2, stand 0/2,
+  every labor on. `Units::isDead` is true, so he is not in df-ai's citizen
+  set and 114's unfit_labors skipped him. Hand test: ANIMALTRAIN off ->
+  stays off 4000 ticks, 0 Too injured in the next lines. Fix C++
+  Population::unfit_labors also covers active, non-ghost, killed units of
+  our civ and race. dll-keep/r410 md5 bff94def, SWAPPED 16:27-16:31
+  (autosave 2, Planning complete 11 before and after, no crashlog). Live:
+  labor set back on by hand at 143-52402 -> off by 52603 ("[LABOR] ...
+  off for 1"); 0 "Too injured" from gamelog byte 1760682033. Verify: 0
+  Too injured over the next ~20000 gamelog lines. Not touched: the unit
+  itself (clearing `killed` would be a resurrection cheat).
+
 - **117. New forts embark beside the river, not in the middle of its tile
   (run 409, system not doing its job).** Sculpturebells fell 141 (14:19);
   the auto new fort (after a crash at 14:21, two aquifer rejects) embarked

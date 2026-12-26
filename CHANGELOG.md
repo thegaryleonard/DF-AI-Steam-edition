@@ -1,5 +1,7 @@
 # Unreleased
 
+- Labors: a dwarf the game still marks as killed but who walks around and takes jobs (it can happen when a dwarf struck down at an older fort comes back as a migrant) now also loses animal training while he has no working hands or feet, like crippled citizens do. One such miner had filled the game log with thousands of "Too injured" training cancels.
+
 - New fort: the embark now goes on the part of the chosen map tile where the river or brook runs. Before, it always went near the middle, and a tile whose river ran along one edge gave a fort with no surface water at all.
 
 - Refuse chute: our own dead are never dropped down the chute any more. A dwarf who dies inside a cage leaves it only as a rubbish haul, so his body was carried to the chute's hatch and fell with the next load; now the hatch stays shut while one of our dead lies on it, and the body loses its rubbish mark so it can be buried.

@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-25 (run 410, daily sweep) DFHack releases: newest is still
+  53.18-r1 (2026-12-17), which the game PC runs; nothing new to test.
+  GitHub issues: nothing on active units carrying flags2.killed (searched
+  "killed unit still active"; only #957 cursecheck, #1246 dead-units).
+  Verified on our fort: a raider killed at Sculpturebells 137 came back
+  to Faintbridges as a migrant of the same civ with `killed` set, hf
+  died_year -1, active and taking jobs (FIX_PLAN 118).
+
 - 2026-12-23 (run 360, for FIX_PLAN 14) DFHack autonestbox source
   (C:/dfbuild/dfhack-5318r1/plugins/autonestbox.cpp, our installed 53.18-r1):
   it never creates, moves or removes a building or zone. It only adds a

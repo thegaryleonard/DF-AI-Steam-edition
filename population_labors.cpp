@@ -8,10 +8,12 @@
 #include "df/labor_infost.h"
 #include "df/work_detail.h"
 #include "df/unit.h"
+#include "df/world.h"
 #include "df/unit_labor.h"
 #include "df/job_skill.h"
 
 REQUIRE_GLOBAL(plotinfo);
+REQUIRE_GLOBAL(world);
 
 // manage_labors "game" (the default): DFHack's autolabor is worse than the
 // game's own labor system (user, 2026-11-14), which already has everybody do
@@ -88,11 +90,27 @@ void Population::unfit_labors(color_ostream & out)
                 return true;
         return false;
     };
+    // Who: every citizen, plus "walking dead" units of our civ and race:
+    // DF can bring a dwarf whose unit still carries flags2.killed (a raider
+    // struck down at an older fort whose figure never got a death date)
+    // back as a migrant. Units::isDead() is true for it, so it is no
+    // citizen to df-ai, yet DF hands it jobs; at Faintbridges one such
+    // miner (no hands or feet) cancelled "Train <animal>: Too injured"
+    // ~6000 times per 40000 gamelog lines.
+    auto walking_dead = [](df::unit *u) -> bool
+    {
+        return u->flags2.bits.killed && !u->flags1.bits.inactive && !u->flags3.bits.ghostly &&
+            u->civ_id == plotinfo->civ_id && Units::isOwnRace(u);
+    };
+    std::set<int32_t> workers(citizen.begin(), citizen.end());
+    for (auto u : world->units.active)
+        if (u && walking_dead(u))
+            workers.insert(u->id);
     size_t off = 0, on = 0;
-    for (auto id : citizen)
+    for (auto id : workers)
     {
         auto u = df::unit::find(id);
-        if (!u || Units::isDead(u) || Units::isChild(u) || Units::isBaby(u))
+        if (!u || (Units::isDead(u) && !walking_dead(u)) || Units::isChild(u) || Units::isBaby(u))
             continue;
         bool unfit = (u->status2.limbs_grasp_max > 0 && u->status2.limbs_grasp_count == 0) ||
             (u->status2.limbs_stand_max > 0 && u->status2.limbs_stand_count == 0);
@@ -123,7 +141,7 @@ void Population::unfit_labors(color_ostream & out)
     }
     for (auto it = unfit_labors_off.begin(); it != unfit_labors_off.end(); )
     {
-        if (!citizen.count(*it))
+        if (!workers.count(*it))
             it = unfit_labors_off.erase(it);
         else
             ++it;
