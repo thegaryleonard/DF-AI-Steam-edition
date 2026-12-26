@@ -78,6 +78,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+134. **"Give water / Clean patient: No water source" burst at the end of
+  winter 157, a few weeks after the siege (run 427, not probed live; cause
+  unknown).** Faintbridges: 28 such cancels in ~60 gamelog lines just
+  before "Spring has arrived!" (158), 5 more in early spring, 0 since Spring
+  Break; 0 thirst deaths, 0 wounded down at 158-150349. Not during the
+  civilian alert (lifted 157-12-03), so item 125 (shelter wells) stands.
+  Live wells (r427i.lua): all 7 draw 7/7 water at z113 (cavern 14); the three
+  at 85-90,2-4,164 hang over a column whose water tile reads light=true,
+  subterranean=false, temp 10009 in spring (water freezes at 10000;
+  hospital-water says "water freezes here"); the four at 42,31,120-123 sit
+  stacked in one column (subterranean, temp 10015). Hospital-water: "5
+  hospitals, 0 beside lasting water", every hospital zone "served by none".
+  Hypotheses (unproven): (a) the lit column under the surface wells freezes
+  in winter, leaving the stacked shaft wells, of which maybe only the
+  lowest works; (b) carers can't reach a working well from the hospitals.
+  Next: in late winter 158 run probes/r427/r427i.lua (tiletype Ice?, temp
+  per well water tile) and count the cancels per 2000 gamelog lines; also
+  test whether a well directly above another well is usable (gamelog "well
+  dry"?) before touching dfai-wellshaft or hospital-water.
+
 133. **Plant seeds cancel bursts for cave crops while their seeds sit in
   bags inside one seed barrel (run 426, not proven; DF bug 9004 suspected).**
   Faintbridges 157 autumn: "Plant seeds: Needs plump helmet spawn" 114 in ONE
@@ -114,6 +134,18 @@ probe that shows it, and what "fixed" looks like.
   killed 97 dwarves that month (76 struck down + 14 bled by goblins);
   23 citizens left. Too late to read the 147 kit; keep for the next siege:
   run probes/r416/r416arms.lua at the "battle stations" line.
+  Run 427: a THIRD siege, 157-11-26 (40 invaders vs 105 soldiers; muster
+  then "every squad attacks" after 600 ticks at 11-27:0285): 53 own dwarves
+  dead 157-11-26..12-03 (35 struck down, 15 bled, 3 suffocated; 45 in
+  11-26..29), 24 goblins + 2 trolls killed; 177 -> 151 citizens after
+  migrants. The arms probe at 158-162498 (r416arms.lua): 122 soldiers in
+  18 squads, every member on the map armed, 0 wanting a weapon, ~200 free
+  weapons in reach, so arms are not the gap now. The civilian alert was
+  lifted at 12-03:0220 for a strange mood while battle stations still
+  held (1 more death 118 ticks later); low harm, designed tradeoff
+  (great_danger false by then). Next lead (not probed): armor worn per
+  soldier and soldier skill vs the goblins' masters; still read the kit at
+  the next "battle stations" line.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1513,22 +1545,11 @@ dll-keep/r398, waits for the swap.)
   10:30). Done = at the next mood whose item a caged invader carries, no
   "[MOOD] released" line alternating with "pop: marked item ... for dumping"
   for that kind (probe: probes/r422/r422a.sh digit tail).
-
-- **129. Dump/undump churn on our own remains (run 421, system conflict:
-  Population clear_build_sites vs Stocks::update_corpses).** Faintbridges
-  152-07..153-02-18: every game day clear_build_sites logged "cleared planned
-  building sites: 1 items to the dump" and ~250 ticks later Stocks logged
-  "undump wild boar sow bone [12] so it can be buried": 172 pairs in the
-  last 4000 df-ai.log lines, then it stopped (the site went). Probe r421b:
-  bone 575118 has unit 10142 civ -1 (the sow went feral) but hf 6040 civ 44
-  (ours). clear_build_sites and dump_rotten asked only the BODY UNIT's civ;
-  Stocks asks the corpse's HISTORICAL FIGURE civ, so they disagreed. Fix C++
-  population.cpp own_remains(): ours if getCorpseInfo's hf or unit, or the
-  body's unit or hf, is our civ; used by both clear_build_sites and
-  dump_rotten. BUILT dll-keep/r421 md5 03bb777d (= r418 fc5f3260 + this; no
-  other C++ change since 2776e47), SWAPPED run 425 (in r422). Done =
-  0 undump lines paired with a same-day "cleared planned building sites"
-  line over 20 game days after the swap (probe: the r421a.sh interleave).
+  Run 427: one mood since the swap (Bootelbow, 157-11-28..158-01-01) logged
+  15 "[MOOD] released" lines (blocks, wood, bone, boulders) and 0 "marked
+  item ... for dumping" lines for those kinds (the dump marks were caged
+  goblins' clothes and weapons), so no churn, but its items were not in a
+  caged carrier's pack: still waiting for that case.
 
 - **127. The farm house roof was cut off and a dwarf died of thirst on it
   (run 419, system not doing its job: dfai-farmhouse never re-checked its

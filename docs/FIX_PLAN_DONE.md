@@ -2,6 +2,12 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 427 (158-150349):** 129 (bone dump/undump churn between
+  clear_build_sites and Stocks::update_corpses): 0 "undump" lines and 0
+  "cleared planned building sites" lines in the 4885 df-ai.log lines since
+  the r425 swap (157-02-08 .. 158-05), against 172 same-day pairs in 4000
+  lines before.
+
 - **CONFIRMED run 426 (157-299031):** 132 (rith string orders cancelled for
   uncollected silk): 1 "Make rith strings: Needs" cancel in the 15550 gamelog
   lines from byte 1767416514 (that one at the deploy; 118 per 20000 before).
