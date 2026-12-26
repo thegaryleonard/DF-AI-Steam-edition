@@ -1,5 +1,7 @@
 # Unreleased
 
+- Instruments: string pieces that need collected silk (or wool/plant) thread now wait until the fort has some, instead of cancelling over and over while the only silk is uncollected webs in the caverns.
+
 - Deep dig: the shaft now stops above the semi-molten rock that caps the magma sea (it can't be dug) and carves the Deep Hall there. Before, it kept marking those levels for digging every 10 game days, so dwarves walked down, gave up, and the hall was never started (8 game years in the current fort).
 
 - Strange moods: df-ai no longer counts items a creature is carrying (a caged goblin's pack) as material the moody dwarf can use. It used to take the dump mark off those items on every pass while the prisoner-stripping code put it back, so the goblin was never stripped, and the fort was never told it was actually short of the material.

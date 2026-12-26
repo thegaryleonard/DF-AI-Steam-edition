@@ -131,6 +131,29 @@ local function rare_reagent(rg)
     -- slaughter yet) cancelled "Make <x> head: Needs tanned hide" ~190 times
     -- per 6000 gamelog lines (run 381), and the order held the collection
     if rg.item_type == df.item_type.SKIN_TANNED then return 'leather' end
+    -- strings need COLLECTED thread of one fibre (rith strings: "collected
+    -- silk thread", a whole 15000 unit): spider webs still hanging in the
+    -- caverns are THREAD items too but don't count. Faintbridges cancelled
+    -- "Make rith strings: Needs collected silk thread" 118 times per 20000
+    -- gamelog lines with 103 webs and 0 collected silk (run 425)
+    if rg.item_type == df.item_type.THREAD then
+        if rg.flags2.silk then return 'silk' end
+        if rg.flags2.yarn then return 'yarn' end
+        if rg.flags2.plant then return 'plantthread' end
+    end
+end
+local THREAD_FLAG = {silk = 'SILK', yarn = 'YARN', plantthread = 'THREAD_PLANT'}
+function thread_ok(kind)
+    local flag = THREAD_FLAG[kind]
+    for _, it in ipairs(df.global.world.items.other.THREAD) do
+        local f = it.flags
+        if not f.spider_web and not f.forbid and not f.trader and not f.in_job and not f.garbage_collect and not f.dump
+            and not f.construction and it.dimension >= 15000 then
+            local mi = dfhack.matinfo.decode(it)
+            if mi and mi.material.flags[flag] then return true end
+        end
+    end
+    return false
 end
 function leather_ok()
     for _, it in ipairs(df.global.world.items.other.SKIN_TANNED) do
@@ -146,6 +169,7 @@ local function reagent_ok(rg, cache)
     if cache[key] == nil then
         if kind == 'sand' then cache[key] = sand_ok()
         elseif kind == 'leather' then cache[key] = leather_ok()
+        elseif THREAD_FLAG[kind] then cache[key] = thread_ok(kind)
         else cache[key] = clay_ok(rg.has_material_reaction_product) end
     end
     return cache[key]
@@ -177,7 +201,7 @@ function sand_ok()
     return false
 end
 local function has_raw_condition(o)
-    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' or c.item_type == df.item_type.SKIN_TANNED then return true end end
+    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' or c.item_type == df.item_type.SKIN_TANNED or c.item_type == df.item_type.THREAD then return true end end
     return false
 end
 -- returns the number of orders newly held
@@ -199,6 +223,15 @@ local function hold_raw_orders(cache)
                 c.compare_val = math.max(1, rg.quantity)
                 c.item_type = rg.item_type
                 if rg.flags3.sand then c.flags3.sand = true end
+                if rg.item_type == df.item_type.THREAD then
+                    -- one whole collected thread of the fibre (DF counts
+                    -- items here, the reagent's 15000 is the thread's size)
+                    c.compare_val = 1
+                    c.flags1.collected = true
+                    if rg.flags2.silk then c.flags2.silk = true end
+                    if rg.flags2.yarn then c.flags2.yarn = true end
+                    if rg.flags2.plant then c.flags2.plant = true end
+                end
                 if rg.has_material_reaction_product ~= '' then c.has_material_reaction_product = rg.has_material_reaction_product end
                 c.min_dimension = -1
                 c.reaction_id = -1
@@ -338,7 +371,7 @@ local function day()
     local okh, held = pcall(hold_raw_orders, {})
     if okh and held > 0 then
         s.sand_held = (s.sand_held or 0) + held
-        print(('[instruments] %d instrument piece order(s) now wait for sand, clay or leather the fort lacks'):format(held))
+        print(('[instruments] %d instrument piece order(s) now wait for sand, clay, leather or thread the fort lacks'):format(held))
     elseif not okh then
         print('[instruments] hold_raw_orders: ' .. tostring(held))
     end
@@ -370,7 +403,7 @@ function status()
     local full = 0
     for _, p in ipairs(c.peoples) do if p.have == p.total then full = full + 1 end end
     return ('instrument collection: %d of %d kinds, from %d peoples (%d full set%s)%s%s%s'):format(c.have, c.total, #c.peoples, full, full == 1 and '' or 's',
-        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay/leather'):format(s.sand_held) or '')
+        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay/leather/thread'):format(s.sand_held) or '')
 end
 
 if dfhack_flags.module then return end

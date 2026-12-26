@@ -1476,22 +1476,24 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **131. The deep shaft re-marked semi-molten rock for 8 game years (run
-  424, system not doing its job: dfai-deep-dig).** Faintbridges: the shaft
-  at 21,93 was dug from 64 to 43 by 148; levels 42..34 are SemiMoltenRock
-  (tiletype material MAGMA, shape WALL, no flow), which can't be dug, so
-  every dig job ended "Carve up/down staircase: Inappropriate dig square"
-  (50 of the last 6000 gamelog lines, many cancellers walking to z34) and the
-  STALL_DAYS pass re-marked them every 10 days; status stuck at "waiting for
-  the miners: 9 of the batch". danger_at only knew flowing magma. Fix Lua
-  dfai-deep-dig: danger_at returns 'magma' for tiletype material MAGMA, and
-  an undug batch level that is itself dangerous trims the shaft (marks and
-  unclaimed jobs cleared from it down, bottom = level above). DEPLOYED md5
-  4c047152 (laptop match) at 156-~104700 during Spring Break: status went
-  "done: magma", shaft 64..43, 0 stair marks left in 34..42, Deep Hall (19
-  tiles) marked at 43. (feature_global was NOT added: caverns carry it too.)
-  Verify after the holiday: 0 "Inappropriate dig square" from gamelog byte
-  1766739374, and the hall dug.
+- **132. Instrument string orders cancelled for silk nobody collected (run
+  425, system not doing its job: dfai-instruments' raw holds).** Faintbridges
+  156-157: "Make rith strings: Needs collected silk thread" 118 of the last
+  20000 gamelog lines (23 of the last 3000, top live cancel). The reagent is
+  a whole COLLECTED silk thread (THREAD q 15000, flags1.collected,
+  flags2.silk); the fort's 103 silk THREAD items were all uncollected webs
+  (`flags.spider_web`), 0 collected. hold_raw_orders only knew sand, clay and
+  leather. Fix Lua dfai-instruments: THREAD reagents with silk/yarn/plant are
+  rare raws (`thread_ok`: a free, non-web, whole thread of that fibre);
+  kinds needing one are not ordered, and an open piece order gets an AtLeast
+  1 THREAD condition (collected + fibre flag), so DF holds it itself.
+  DEPLOYED md5 6e37097f (laptop match) at 157-~7300: "1 instrument piece
+  order(s) now wait", order #3333 active false / validated false, 1 cond.
+  Done = 0 "Make rith strings" cancels from gamelog byte 1767416514 over a
+  few game days AND #3333 still inactive after DF's own order checks.
+  After the run-425 swap reload: #3333 validated true, active false (DF
+  re-checked and kept it held, so webs don't meet the condition); 1 rith
+  cancel in the first 1611 gamelog lines (at the deploy).
 
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges
@@ -1504,7 +1506,8 @@ dll-keep/r398, waits for the swap.)
   blocks shortfall was hidden from the blocks handler. The mood ended by
   itself (octopus leather quiver). Fix C++ population_mood.cpp: the first loop
   skips `in_inventory && getHolderUnit` items. BUILT dll-keep/r422 md5
-  46ca251e (= r421 03bb777d + this; carries 129), NOT swapped (window after
+  46ca251e (= r421 03bb777d + this; carries 129), SWAPPED run 425 10:30-10:33
+  (dll+pdb md5 match, autosave 1 loaded, no crashlog). Was: NOT swapped (window after
   10:30). Done = at the next mood whose item a caged invader carries, no
   "[MOOD] released" line alternating with "pop: marked item ... for dumping"
   for that kind (probe: probes/r422/r422a.sh digit tail).
@@ -1521,7 +1524,7 @@ dll-keep/r398, waits for the swap.)
   population.cpp own_remains(): ours if getCorpseInfo's hf or unit, or the
   body's unit or hf, is our civ; used by both clear_build_sites and
   dump_rotten. BUILT dll-keep/r421 md5 03bb777d (= r418 fc5f3260 + this; no
-  other C++ change since 2776e47), NOT swapped (window after 10:30). Done =
+  other C++ change since 2776e47), SWAPPED run 425 (in r422). Done =
   0 undump lines paired with a same-day "cleared planned building sites"
   line over 20 game days after the swap (probe: the r421a.sh interleave).
 

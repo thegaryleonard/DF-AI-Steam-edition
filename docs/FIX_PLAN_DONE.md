@@ -2,6 +2,12 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 425 (157-7300):** 131 (deep shaft re-marking semi-molten
+  rock): 0 "Inappropriate dig square" in the 9118 gamelog lines from byte
+  1766739374 (50 per 6000 before), shaft stays 64..43 ("done", stop_reason
+  magma, trimmed 1), and the Deep Hall at 43 is dug: 20 open tiles, 0 dig
+  marks left in the 25x25 box.
+
 - **CONFIRMED run 424 (156-104619):** 128 ("Construct building: Item
   blocking site"): after run 423 took down the stuck stage-0 floor 13827 at
   52,30,162 (its block component stuck in_job, neither on the ground nor in
