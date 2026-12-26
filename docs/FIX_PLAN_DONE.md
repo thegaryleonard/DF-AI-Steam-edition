@@ -2,6 +2,20 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CLOSED run 428 (159-20949), not ours:** 133 (Plant seeds cancel bursts
+  for cave crops while their seeds sit in one bag). Two snapshots ~1300
+  ticks apart at the start of spring 159: 29 then 21 seed bags locked
+  (in_job), every one the TARGET (role 2) of a workerless StoreItemInBag job
+  carrying ONE seed from a workshop, kitchen or dining spot, with no job id
+  in common between the two snapshots (1111705-1111825, then 1111905+); 0
+  seed barrels in a job, 0 PlantSeeds jobs holding a bag. So the lock is
+  DF's own seed hauling: each single seed being bagged locks the whole bag
+  for a few minutes (DF bug 9004: seeds in a bag in a job can't be
+  planted), and a crop whose seeds all sit in one bag (plump helmet 33 of
+  36, eaten and re-bagged all day) cancels in bursts. Not the seed barrel
+  layer run 426 suspected, and not a conflict between our systems;
+  df-ai's seed_plantable already skips locked bags. No fix.
+
 - **CONFIRMED run 427 (158-150349):** 129 (bone dump/undump churn between
   clear_build_sites and Stocks::update_corpses): 0 "undump" lines and 0
   "cleared planned building sites" lines in the 4885 df-ai.log lines since

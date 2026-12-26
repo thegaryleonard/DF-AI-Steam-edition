@@ -438,3 +438,12 @@ facts.
   Source: https://dwarffortresswiki.org/index.php/Semi-molten_rock.
   Verified on our game: yes (Faintbridges z34-42: every stair job there
   cancelled "Inappropriate dig square").
+
+- 2026-12-26 run 428: wells (FIX_PLAN 134). The wiki (Well, v53.17) says
+  wells may be stacked directly above one another in one shaft and all
+  work; only stairs, hatches, floor bars or grates in the column block a
+  well; a water tile under a well can still freeze when it is exposed (the
+  well then has no water). Source: https://dwarffortresswiki.org/index.php/Well.
+  Verified on our game: freezing yes (Faintbridges z114 FrozenFloor1 under
+  3 surface wells, early spring 159); stacked wells: hospital-water reads
+  all 4 of 42,31,120-123 usable, carer use not yet watched.

@@ -97,27 +97,19 @@ probe that shows it, and what "fixed" looks like.
   per well water tile) and count the cancels per 2000 gamelog lines; also
   test whether a well directly above another well is usable (gamelog "well
   dry"?) before touching dfai-wellshaft or hospital-water.
-
-133. **Plant seeds cancel bursts for cave crops while their seeds sit in
-  bags inside one seed barrel (run 426, not proven; DF bug 9004 suspected).**
-  Faintbridges 157 autumn: "Plant seeds: Needs plump helmet spawn" 114 in ONE
-  burst (gamelog lines 1785-2355 of the last 4000, ~95 cancellers), 21 "Needs
-  cave wheat seeds"; df-ai.log "left fallow: no free seeds of any crop" 634
-  in 8000 lines (154-07..157-10; top plots 14877/14801/14010 ~50 each, mostly
-  next-season decisions, so log noise). Live (157-299923): plump 144 tiles,
-  123 planted, 36 free spawn, 33 of them in BAG 579836 (in a StoreItemInBag
-  job, no worker, at the first look) inside "Seed Barrel" 545038 on seeds-only
-  pile 12182 (max_barrels 9, set by stockpile_containers), which holds 45
-  seed bags of every crop; fort-wide 193 bags (1347 seeds) sit in barrels.
-  Ten samples 8 s apart (r426e.lua) found 0 seed bags or barrels in a job,
-  so no lock was caught outside the burst. df-ai's seed count checks the
-  bag's in_job but not the barrel's (is_item_free lets Hauling-job
-  containers through). Next: run probes/r426/r426e.sh (sampler) DURING the
-  next burst (cancels show in the gamelog tail, usually after a season turn):
-  locked seeds > 0 with a barrel-target StoreItemInBarrel job = the barrel
-  layer; then either seed_plantable also checks the outer container, or seed
-  piles keep no barrels (wiki workaround; survey tile room first: 193 bags
-  would each need a tile).
+  Run 428 (159-5609, early spring): (a) half CONFIRMED: the three surface
+  wells' water tile at z114 is now FrozenFloor1 (flow 0, temp 9993), and
+  hospital-water reads them DRY; the four stacked shaft wells draw 7/7 at
+  z113 (temp 10015). The wiki (Well, v53.17) says stacked wells all work and
+  that only stairs/hatches/bars in the column block one, so the shaft is
+  fine. But freezing alone is NOT the burst: winter 158 with the same frozen
+  wells logged only 2 Give water cancels (gamelog lines 38930-38932 of the
+  last 40000), against 28 at the end of winter 157 right after the siege's
+  wounded. Each shaft well has ONE walkable tile beside it (walk group
+  1375x1), so four carers at a time serve the whole fort in winter. Next:
+  at the next mass-wounded event in winter, sample Give water jobs (worker,
+  bucket, target well) every 8 s; if carers queue at the shaft, the fix is
+  a second unfrozen well site (dfai-wellshaft) or a wider landing per well.
 
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
   not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
