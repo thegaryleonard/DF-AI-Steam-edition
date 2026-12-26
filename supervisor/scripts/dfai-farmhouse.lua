@@ -412,6 +412,39 @@ local function guns(s, h)
     return ready, #GUNS, unmanned
 end
 
+-- the stair up to the roof, re-checked on every pass once the house stands.
+-- Run 419 (Faintbridges 151): the inside up stair (house level) was gone,
+-- removed by something since 'done' (natural soil floor again, no
+-- construction), while the roof's down stair still stood: the roof and its
+-- three west guns became their own walking area, a bookkeeper who had gone
+-- up to fire a gun could never come down and died of thirst there, and
+-- every other siege operator cancelled "Fire bolt thrower: Could not find
+-- path" (91 in 3000 gamelog lines). A finished phase must keep checking the
+-- path it depends on. Returns a note while repairing, nil when whole.
+local function stair_repair(s, h)
+    local note
+    each(h, 'stair', function(x, y)
+        local parts = {{h.z, df.tiletype_shape.STAIR_UP, df.construction_type.UpStair, 'up stair'},
+                       {h.z + 1, df.tiletype_shape.STAIR_DOWN, df.construction_type.DownStair, 'roof stair'}}
+        for _, p in ipairs(parts) do
+            local z, shp, ctype, what = p[1], p[2], p[3], p[4]
+            if not is_shape(x, y, z, shp) then
+                local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+                local a = S.attrs(x, y, z)
+                if not b and a and (a.shape == df.tiletype_shape.FLOOR or a.shape == df.tiletype_shape.EMPTY) then
+                    if place(df.building_type.Construction, ctype, x, y, z) then
+                        s.stair_repairs = (s.stair_repairs or 0) + 1
+                        print(('dfai-farmhouse: the %s at %d,%d,%d was gone: placed it again (repair %d)'):format(what, x, y, z, s.stair_repairs))
+                    end
+                end
+                hurry(x, y, z)
+                note = ('putting the %s back at %d,%d,%d (the roof was cut off; repairs so far %d)'):format(what, x, y, z, s.stair_repairs or 0)
+            end
+        end
+    end)
+    return note
+end
+
 local function house_plots(h)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
@@ -471,6 +504,8 @@ local function step(s)
             s.last = ('farm house: standing, growing %s; roof guns %d of %d%s'):format(table.concat(crops, ', '), r, t,
                 un > 0 and (' (%d unmanned: the civilian alert keeps the operators indoors)'):format(un) or '')
             if s.crop_note then s.last = s.last .. '; last crop change: ' .. s.crop_note end
+            local rep = stair_repair(s, h)
+            if rep then s.last = s.last .. '; ' .. rep end
         end
     end
 end

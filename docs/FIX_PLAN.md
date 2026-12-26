@@ -1476,6 +1476,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **127. The farm house roof was cut off and a dwarf died of thirst on it
+  (run 419, system not doing its job: dfai-farmhouse never re-checked its
+  roof stair after 'done').** Faintbridges 151-224139: Urith Mosusakil
+  (bookkeeper/Doctor, unit 10548) stood on the farm-house roof at 53,30,165
+  on a Fire bolt thrower job, thirst 71660 -> 75001, and was "found dead,
+  dehydrated" minutes later. The roof (x50-53 west of the bunker's
+  fortifications, guns 11087/11186/11496) was walk group 606 vs the fort's
+  14: the house's inside UpStair at 51,33,164 was GONE (SoilFloor3, no
+  construction) while the roof's ConstructedStairD at 51,33,165 still
+  stood. Remover not found (no df-ai.log line for that tile; dfai-stranded
+  only handles walls). Other operators: "Fire bolt thrower: Could not find
+  path" 91 of the last 3000 gamelog lines. Fix (Lua, generic):
+  dfai-farmhouse stair_repair() re-checks both stair halves every pass in
+  phase 'done' and re-places a missing one (status "putting the up stair
+  back ... repairs so far N", console line "was gone: placed it again").
+  DEPLOYED md5 d154254f (laptop match): placed at once (building 14023),
+  claimed by unit 10949 within a minute, BUILT by 151-263744
+  (ConstructedStairU): the roof tiles joined the fort's walk group (1274,
+  all 81 citizens). Cancel baseline: gamelog byte 1765053038. Done = bolt-thrower "Could not
+  find path" cancels near 0; repairs count stays 1 (a rising count means
+  something keeps removing it: find it).
+
 - **126. The execution pit's crusher never got built, so no captive was
   pitted for 2 game years (run 417, system conflict: dfai-pit's bait forbid
   vs its own crusher site; df-ai clear_build_sites dump marks).**
