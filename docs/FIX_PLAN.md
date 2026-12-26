@@ -1499,6 +1499,22 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **130. Mood release vs caged-invader stripping (run 422, system conflict:
+  population_mood.cpp item scan vs Population::update_caged).** Faintbridges
+  153-12-20..27: update_caged logged "pop: marked item serpentine blocks for
+  dumping" 412 times (14 blocks in a caged goblin's pack, every pass) and the
+  mood helper "[MOOD] released 14 forbidden/dumped item(s) for Udib Monomezar,
+  Leatherworker: BLOCKS of rock" 30 times: the mood's first item loop counted
+  items CARRIED BY A UNIT as usable and cleared their dump mark (its carry-in
+  loop already skipped them), so the goblin's strip never finished and the
+  blocks shortfall was hidden from the blocks handler. The mood ended by
+  itself (octopus leather quiver). Fix C++ population_mood.cpp: the first loop
+  skips `in_inventory && getHolderUnit` items. BUILT dll-keep/r422 md5
+  46ca251e (= r421 03bb777d + this; carries 129), NOT swapped (window after
+  10:30). Done = at the next mood whose item a caged invader carries, no
+  "[MOOD] released" line alternating with "pop: marked item ... for dumping"
+  for that kind (probe: probes/r422/r422a.sh digit tail).
+
 - **129. Dump/undump churn on our own remains (run 421, system conflict:
   Population clear_build_sites vs Stocks::update_corpses).** Faintbridges
   152-07..153-02-18: every game day clear_build_sites logged "cleared planned
@@ -1756,6 +1772,10 @@ dll-keep/r398, waits for the swap.)
   citizen dying in a cage / a body hauled to the dump: the status line or
   announcement, body still up top, then buried. Kubuk's skeleton below:
   owner Q39 (crush it; he has an engraved memorial, or leave it).
+  Run 422 (154-121563): the guard is SEEN working: dfai-pit status "hatch
+  kept shut: the remains of Asmel Lockbust lie on it, waiting for burial"
+  (Spring Break holiday parks the haulers, so the burial waits); verify the
+  burial after the holiday, then this item is done.
 
 - **Siege 141 (run 408, LOSS, not a fix item):** The Tool of Coincidence
   (civ 44) again, "preparing to lay siege. They seek a parley!" (left

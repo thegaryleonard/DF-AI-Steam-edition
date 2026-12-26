@@ -1,5 +1,7 @@
 # Unreleased
 
+- Strange moods: df-ai no longer counts items a creature is carrying (a caged goblin's pack) as material the moody dwarf can use. It used to take the dump mark off those items on every pass while the prisoner-stripping code put it back, so the goblin was never stripped, and the fort was never told it was actually short of the material.
+
 - Refuse: df-ai no longer marks a pet's or citizen's remains for the dump on one pass and takes the mark off again on the next. Two checks disagreed about whose remains they were (one asked the animal, the other its history record), so a feral pet's bone on a building site went back and forth every game day for half a year.
 
 - Farm house: the stair up to the roof is now checked on every pass after the house is finished, and put back if it goes missing. In one fort the inside stair vanished while the roof's stair still stood, so the roof and its bolt throwers were cut off; a dwarf who had gone up to fire a gun died of thirst there, and the other operators could no longer reach the guns.

@@ -806,6 +806,15 @@ void Population::update_moods(color_ostream & out)
                 {
                     continue;
                 }
+                // Carried by a unit (not in a bin): the mood can't fetch it.
+                // 14 serpentine blocks in a caged goblin's pack counted as
+                // usable for Udib's leather mood and lost their dump mark
+                // every pass, while update_caged put it back for stripping
+                // (412 marks in 7 game days, Faintbridges 153-12).
+                if (f.in_inventory && Items::getHolderUnit(item))
+                {
+                    continue;
+                }
                 // Items in a chest (the hospital's cloth, thread, splints)
                 // are not fetched by the mood even when not flagged foreign:
                 // Monom waited a month beside two whole yarn cloths there.
