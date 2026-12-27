@@ -926,6 +926,49 @@ void PerformTradeExclusive::Run(color_ostream & out)
         ai.debug(out, "[trade] Requesting item: " + AI::describe_item(g.item));
     }
 
+    // Nothing on our wish list: still buy one thing, so the traders sell
+    // something and leave with a profit (owner: trade with every caravan,
+    // the goal is for them to leave happy). Without this a civ whose goods
+    // we never want got no trade at all, year after year (Faintbridges:
+    // Lor Rafum's summer caravans 161, 162, 164 left with nothing, trade
+    // sentiment "terrible"). Pick their most valuable good we can pay 4x
+    // for, so the generous 3x offer below applies.
+    if (request.empty())
+    {
+        const good_t *pick = nullptr;
+        int32_t pick_pv = 0;
+        for (auto & g : trader_goods)
+        {
+            if (contains_unit(g.item))
+            {
+                continue;
+            }
+            int32_t g_pv = perceived_value(g.item, caravan);
+            if (g_pv <= 0 || int64_t(g_pv) * 4 > max_offer_value)
+            {
+                continue;
+            }
+            if (!pick || g_pv > pick_pv)
+            {
+                pick = &g;
+                pick_pv = g_pv;
+            }
+        }
+        if (pick)
+        {
+            good_t g = *pick;
+            g.price = ai.trade.item_or_container_price_for_caravan(g.item, caravan, entity, creature, g.item->getStackSize(), caravan->buy_prices, caravan->sell_prices);
+            if (g.price <= 0)
+            {
+                g.price = pick_pv;
+            }
+            request_pv += pick_pv;
+            request_value += g.price;
+            request.push_back(g);
+            ai.debug(out, stl_sprintf("[trade] Nothing on our wish list from %s; buying one item anyway so they leave happy (worth %d to them): ", from.c_str(), pick_pv) + AI::describe_item(g.item));
+        }
+    }
+
     if (request.empty())
     {
         ai.debug(out, "[trade] Nothing we want and can afford from " + from + "; goods stay at the depot for the player.");

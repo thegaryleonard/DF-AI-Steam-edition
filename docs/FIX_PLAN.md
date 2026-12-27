@@ -1588,25 +1588,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **140. The owner's Daily weave orders posted jobs on thread DF won't weave
-  (run 438, system not doing its job: owner's gates vs hospital-reserved
-  thread).** Faintbridges 164-241859: "Weave thread into cloth: Needs 1
-  unused collected plant thread" 16 + "Weave yarn into cloth ... yarn" 12
-  in the last 20000 gamelog lines, in bursts of 1-6 since Spring Break 164
-  (probe r438g). df-ai last ordered a weave in 148 (df-ai.log), so the
-  poster is the owner's Daily cloth (plant/yarn/silk) entries #41-43
-  (AtLeast 5 collected thread, min 15000). Thread (r438t): plant 12-17, 9
-  flags2.location_reserved (hospital supplies), 1-3 whole free pieces in
-  reach; yarn 15, 10 reserved, 0 whole free; silk 100 uncollected webs; 4
-  plant WeaveCloth jobs at once (order_id -1), 1 worked. Fix (Lua, generic):
-  dfai-standing-orders.lua threads_free() counts whole (15000+) thread per
-  kind that is not location_reserved, not in a chest/building or busy
-  container, free, in the fort walk group; weave entries get the hold
-  marker at <= 2 and lose it at >= 5. DEPLOYED md5 abf93f34 (laptop match):
-  `threads` dry run plant 3 (left as is), silk 0 + yarn 0 held. Baseline
-  gamelog byte 1796206966. Done = weave "Needs ... unused collected"
-  cancels per 20000 lines near 0 (was 28) while cloth is still woven when
-  whole thread is free.
+- **141. Caravans whose goods we never want get no trade at all (run 439,
+  system not doing its job vs owner rule "trade with every caravan, they
+  should leave happy").** Faintbridges df-ai.log: Lor Rafum's summer
+  caravans 161-07-16 and 164-07-25 (and 162-07, no Traded line) logged
+  "Scanning 100 goods ... We have 10947/11683 dorfbux ... Nothing we want
+  and can afford from Lor Rafum; goods stay at the depot", no Requesting
+  line (empty wish list), and its next arrival read trade sentiment
+  "terrible"; the winter elven caravans traded every year (3x offers).
+  Fix (C++ trade_manager.cpp PerformTradeExclusive): with an empty request,
+  buy the trader good of highest perceived value we can pay 4x for, so the
+  3x generosity path runs; log "[trade] Nothing on our wish list from X;
+  buying one item anyway so they leave happy (worth N to them)". BUILT
+  dll-keep/r439 md5 0179b366 (= r437 99c58583 + this; r437's items 134/139
+  ride along), NOT swapped (window from ~05:45). Done = at the next Lor
+  Rafum (summer 165) caravan: that log line, then "Traded N stacks" and
+  "Adding N extra items"; later, its arrival sentiment better than
+  "terrible". (Side, found same run: 64 of 97 civilians + 21 soldiers on
+  BringItemToDepot right after an elven caravan's arrival, 183 marked: a
+  game-day burst by the run-278 cap, so workshop probes then are void.)
+
+- **140** CONFIRMED run 439 (orders held; the rest is DF's auto_loom), see
+  FIX_PLAN_DONE.md.
 
 - **134. "No water source" (Fill pond / Give water / Clean patient) all
   autumn-winter-spring once the surface wells freeze (run 437).**

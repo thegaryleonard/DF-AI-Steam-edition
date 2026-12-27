@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 439 (165-14800, orders part):** 140 (the owner's Daily
+  weave orders held while no whole, unreserved thread is free). All three
+  (#41-43) read active false with 0 whole free thread (plant 4 / yarn 4
+  whole, all hospital-reserved). The weave cancels go on (35 since baseline
+  byte 1796206966 in 53,880 lines, ~13 per 20,000, was 28), right up to the
+  newest lines while every order is held, and 0 WeaveCloth jobs carry an
+  order: the rest is DF's own `standing_orders_auto_loom` = 2 (weave all
+  thread; nothing of ours sets it), the same remainder runs 95/151 found.
+  Left as DF's (noise; switching auto_loom is a fort-wide setting).
+
 - **CONFIRMED run 436 (163-08-03..09-08, r435 swapped 23:42):** 137 (soap
   orders' lye hold). The new code acted at once ("released 1 held order(s)
   that need lye that isn't frozen ... trimmed #4378 3 -> 1"), then held and
