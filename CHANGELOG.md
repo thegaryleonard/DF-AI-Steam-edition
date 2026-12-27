@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: new dye-cloth orders are sized by the dyes a dyer can actually take (not dye sitting in a barrel a hauler is filling), less what open orders already owe, so df-ai no longer places a big dye order every few days only to cut it back the next day.
+
 - Military: in the current month the training rota leaves the game's own trainer swaps alone (the game takes a wounded soldier resting in hospital off the training order and puts a squadmate on instead); df-ai only frees places when too many train, so it no longer undoes that swap every game day.
 
 - Standing orders: the "cut gems" order waits while the fort has no rough gems it can reach, instead of posting a job every day that a gem cutter cancels; it starts again once mining brings three or more

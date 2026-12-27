@@ -1633,6 +1633,31 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **145. Dye cloth orders placed and trimmed back the same day (run 449,
+  system conflict: queue_use(cloth_nodye) vs hold_input_orders' dye hold).**
+  Faintbridges 168-169, df-ai.log tail 8000 (current fort, above line
+  4080942): 31 "add_manager_order(N) Dye cloth", 39 "trimmed order(s) that
+  need dye out of a busy barrel" (e.g. 169-01-02 add #5574 18 -> trimmed
+  18 -> 2 one pass later), 147 held / 123 released. Probe r449o: 10 one-time
+  Dye cloth orders open (9 at 1 left, #5592 19 left) + the owner's Daily #44;
+  `ai report` dye 39 / 10 while 0 dye items were takeable (13 dye items, all
+  in a barrel a hauler held; the hold logs 0-15 in reach day to day). The
+  placer clamped by the stock count (39), the hold by takeable dye. Dye
+  cancels only ~3 / 20000 gamelog lines: harm is churn, not cancels; the
+  daily held/released flip is the hold doing its job (busy barrel) and stays.
+  Fix (C++): `Stocks::input_free_in_reach(hold name)` = the hold's own free
+  count in the fort group minus active repeating orders' promise (shared
+  `hold_items`); queue_use(cloth_nodye) clamps to it, so add_manager_order
+  (which subtracts one-time orders already queued, 28 now) places nothing
+  until the open orders fit. Replica on today's numbers: max 15 takeable - 1
+  promised - 28 queued < 0 -> no new order (old: 17-19 every few days).
+  BUILT dll-keep/r449 md5 2125634a / pdb 8d6344d5 = HEAD e6a6eac+0e3d309 (incl.
+  item 144) + this; staged C:/dfbuild/stage-r449 (helper dlls match the
+  laptop). REPLACES stage-r447 for the window (epoch >= 1798422330, ~17:45).
+  Done = after the swap, 0 "trimmed order(s) that need dye" lines and "Dye
+  cloth" adds only when takeable dye exceeds the queue, while "Dye cloth
+  ... has been completed" continues (63 per 100000 gamelog lines before).
+
 - **144. The training rota fights DF over a wounded trainer every game day
   (run 447, system conflict: schedule_training vs DF's day-start re-pick).**
   Faintbridges after the 168-02 siege: squads 171/173 (later 172) logged
@@ -1659,7 +1684,8 @@ dll-keep/r398, waits for the swap.)
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
-  ~17:45 (epoch >= 1798422330); r447 (item 144) is staged for it.
+  ~17:45 (epoch >= 1798422330); r449 (items 144 + 145, stage-r449) is
+  staged for it (run 449; supersedes stage-r447).
 
 - **Swap done run 446 (11:45-11:48, autosave 3, ~0.5 game day lost to the
   swap save delay):** run 445

@@ -295,6 +295,7 @@ public:
     void hold_input_orders(color_ostream & out);
     int32_t input_owed(stock_item::item what);
     int32_t plain_stone_budget();
+    int32_t input_free_in_reach(const char *what);
     static bool plain_stone_job(df::job_type job, int16_t mat_type, int32_t mat_index);
     void hold_bar_orders(color_ostream & out, uint32_t fg);
     void hold_mill_orders(color_ostream & out, uint32_t fg);

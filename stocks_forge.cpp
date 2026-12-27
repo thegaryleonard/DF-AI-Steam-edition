@@ -1203,6 +1203,70 @@ int32_t Stocks::input_owed(stock_item::item what)
     return 0;
 }
 
+// The items a hold looks at: the list of its item type (large pots join
+// the barrels: they hold food too, though the condition counts barrels only)
+static std::vector<df::item *> hold_items(const input_hold & h)
+{
+    auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
+        h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
+        h.item_type == item_type::BARREL ? items_other_id::BARREL :
+        h.item_type == item_type::BOULDER ? items_other_id::BOULDER :
+        h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
+        h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED :
+        h.item_type == item_type::PLANT ? items_other_id::PLANT :
+        h.item_type == item_type::LIQUID_MISC ? items_other_id::LIQUID_MISC :
+        h.item_type == item_type::POWDER_MISC ? items_other_id::POWDER_MISC : items_other_id::BAR;
+    std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
+    if (h.item_type == item_type::BARREL)
+    {
+        for (auto i : world->items.other[items_other_id::TOOL])
+        {
+            if (free_food_storage(i))
+                items.push_back(i);
+        }
+    }
+    return items;
+}
+
+// Inputs a NEW order of a hold's kind may still count on: the hold's own
+// rule (free, matching, in the fort's walk group), less what the active
+// repeating orders on the same input are promised (hold_input_orders gives
+// those first). A placer that sized its order by its stock count instead
+// placed orders the hold trimmed back the same pass: Faintbridges 168-169
+// (run 449) counted 39 dye ("dye: 39 / 10") while 0-15 dyes were out of a
+// busy barrel, so every few game days a Dye cloth order of 16-19 was added
+// and cut to 1-2 the next pass (31 orders and 39 trims in 8000 df-ai.log
+// lines, ten one-time Dye cloth orders open). add_manager_order then takes
+// what is already queued off this.
+int32_t Stocks::input_free_in_reach(const char *what)
+{
+    uint32_t fg = ai.plan.fort_group();
+    for (auto & h : input_holds())
+    {
+        if (std::string(h.what) != what)
+            continue;
+        int32_t free_usable = 0;
+        for (auto i : hold_items(h))
+        {
+            if (!h.matches(i) || !is_item_free(i))
+                continue;
+            if (fg && Maps::getWalkableGroup(Items::getPosition(i)) != fg)
+                continue;
+            free_usable++;
+        }
+        int32_t promised = 0;
+        for (auto mo : world->manager_orders.all)
+        {
+            if (!mo || mo->amount_left <= 0 || mo->frequency == workquota_frequency_type::OneTime ||
+                !mo->status.bits.active || !h.needs(mo))
+                continue;
+            promised += mo->amount_left;
+        }
+        return std::max(int32_t(0), free_usable - promised);
+    }
+    return 0;
+}
+
 // Plain stone a NEW mason order may still take: free plain boulders in the
 // fort's walk group, less what every open plain-stone order owes (one-time
 // orders held or not, active repeating ones). hold_input_orders trims a
@@ -1243,26 +1307,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     for (auto & h : input_holds())
     {
         int32_t total = 0, usable = 0, free_usable = 0;
-        auto list = h.item_type == item_type::WOOD ? items_other_id::WOOD :
-            h.item_type == item_type::CLOTH ? items_other_id::CLOTH :
-            h.item_type == item_type::BARREL ? items_other_id::BARREL :
-            h.item_type == item_type::BOULDER ? items_other_id::BOULDER :
-            h.item_type == item_type::CORPSEPIECE ? items_other_id::CORPSEPIECE :
-            h.item_type == item_type::SKIN_TANNED ? items_other_id::SKIN_TANNED :
-            h.item_type == item_type::PLANT ? items_other_id::PLANT :
-            h.item_type == item_type::LIQUID_MISC ? items_other_id::LIQUID_MISC :
-            h.item_type == item_type::POWDER_MISC ? items_other_id::POWDER_MISC : items_other_id::BAR;
-        std::vector<df::item *> items(world->items.other[list].begin(), world->items.other[list].end());
-        // large pots hold food too; the condition still counts barrels only
-        if (h.item_type == item_type::BARREL)
-        {
-            for (auto i : world->items.other[items_other_id::TOOL])
-            {
-                if (free_food_storage(i))
-                    items.push_back(i);
-            }
-        }
-        for (auto i : items)
+        for (auto i : hold_items(h))
         {
             if (h.count_all && i->getType() == h.item_type)
                 total += i->getStackSize();
