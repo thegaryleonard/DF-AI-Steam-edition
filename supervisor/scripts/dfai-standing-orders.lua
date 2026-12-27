@@ -52,7 +52,7 @@
 -- cancel, ~110 per 1000 gamelog lines). A kept order whose material category
 -- is bone gets the same hold marker while bones_free() <= BONE_HOLD_AT and
 -- loses it at BONE_RELEASE_AT (hysteresis: no daily flip).
---   dfai-standing-orders start | now | status | drift | stone | bones | dyes | stop
+--   dfai-standing-orders start | now | status | drift | stone | bones | dyes | threads | gems | ores | stop
 --@module = true
 
 local json = require('json')
@@ -412,6 +412,44 @@ function weaves_from(o)
         if THREAD_KINDS[c] then return c end
     end
     return nil
+end
+
+-- Rough gems a gem cutter can take: ROUGH of an inorganic gem (mat_type 0;
+-- 3-5 is raw glass, which is CutGlass), free, not on a workshop, not in a
+-- busy/forbidden container, in the fort's walk group. The owner's Daily 'cut
+-- gems' entry is gated only on 'LessThan 10 GEM' (the product), so a fort
+-- with no rough gems left posts a job every day that cancels 'Cut gems:
+-- Needs gem rough gems' (Faintbridges 167: 0 rough gems on the map, 1 raw
+-- glass, 42 such cancels in 20000 gamelog lines). nil if out of time.
+GEM_HOLD_AT = 0
+GEM_RELEASE_AT = 3
+function roughs_free()
+    local g = fort_group()
+    if not g then return 0 end
+    local n, t0 = 0, os.clock()
+    for _, i in ipairs(df.global.world.items.other.ROUGH) do
+        local f = i.flags
+        if i.mat_type == 0 and not (f.forbid or f.in_job or f.trader or f.dump or f.removed or f.garbage_collect
+                or f.construction or f.owned) and not dfhack.items.getHolderBuilding(i) then
+            local c, d, ok = dfhack.items.getContainer(i), 0, true
+            while ok and c and d < 4 do
+                d = d + 1
+                if c.flags.in_job or c.flags.forbid or c.flags.trader or dfhack.items.getHolderBuilding(c) then ok = false end
+                c = dfhack.items.getContainer(c)
+            end
+            if ok then
+                local x, y, z = dfhack.items.getPosition(i)
+                if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then n = n + i.stack_size end
+            end
+        end
+        if os.clock() - t0 > 1 then return nil end
+    end
+    return n
+end
+
+-- an entry that cuts rough gems
+function cuts_gems(o)
+    return o.job == 'CutGems'
 end
 
 -- an entry that dyes cloth
@@ -842,6 +880,14 @@ function step()
         S.thread = 'thread count ran out of time; weave orders left as they were'
     end
     local thread_held, thread_freed = {}, {}
+    local okg, gems = pcall(roughs_free)
+    if not okg then
+        S.gem = 'rough gem count failed (' .. tostring(gems) .. '); gem orders left as they were'
+        gems = nil
+    elseif not gems then
+        S.gem = 'rough gem count ran out of time; gem orders left as they were'
+    end
+    local gem_held, gem_freed = {}, {}
     local oko, ore_free, ore_busy = pcall(ores_free)
     if not oko then
         S.ore = 'ore count failed (' .. tostring(ore_free) .. '); smelt orders left as they were'
@@ -941,6 +987,13 @@ function step()
                     thread_held[#thread_held + 1] = ('%s (%d whole %s thread free)'):format(e.name, nt, tk)
                 elseif nt >= THREAD_RELEASE_AT and stone_hold(cur, false) then
                     thread_freed[#thread_freed + 1] = ('%s (%d whole %s thread free)'):format(e.name, nt, tk)
+                end
+            end
+            if cur and gems and cuts_gems(e.order) then
+                if gems <= GEM_HOLD_AT and stone_hold(cur, true) then
+                    gem_held[#gem_held + 1] = e.name
+                elseif gems >= GEM_RELEASE_AT and stone_hold(cur, false) then
+                    gem_freed[#gem_freed + 1] = e.name
                 end
             end
             local omx, oneed
@@ -1047,6 +1100,12 @@ function step()
     end
     if #thread_held > 0 then print('[dfai-standing-orders] too little thread to weave, holding: ' .. table.concat(thread_held, ', ')) end
     if #thread_freed > 0 then print('[dfai-standing-orders] thread to weave again, released: ' .. table.concat(thread_freed, ', ')) end
+    if gems then
+        S.gem = ('y%d d%d: %d rough gem(s) a gem cutter can take; gem orders hold at %d or fewer, release at %d'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, gems, GEM_HOLD_AT, GEM_RELEASE_AT)
+    end
+    if #gem_held > 0 then print('[dfai-standing-orders] no rough gems in reach, holding: ' .. table.concat(gem_held, ', ')) end
+    if #gem_freed > 0 then print(('[dfai-standing-orders] %d rough gem(s) in reach again, released: %s'):format(gems, table.concat(gem_freed, ', '))) end
     if ore_free then
         S.ore = ('y%d d%d: %d smelt order(s) held: their ore in reach is short of their own gate (DF counts unreachable ore too)'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, ore_waiting)
@@ -1107,6 +1166,7 @@ elseif cmd == 'status' then
     if S.dye then print('dye: ' .. S.dye) end
     if S.brew then print('brew: ' .. S.brew) end
     if S.thread then print('thread: ' .. S.thread) end
+    if S.gem then print('gem: ' .. S.gem) end
     if S.ore then print('ore: ' .. S.ore) end
     if S.flux then print('flux: ' .. S.flux) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
@@ -1216,6 +1276,21 @@ elseif cmd == 'threads' then   -- dry run: weavable thread per kind, weave order
                 tostring(mo.status.active), n[tk] <= THREAD_HOLD_AT and 'held' or (n[tk] >= THREAD_RELEASE_AT and 'free' or 'left as is')))
         end
     end
+elseif cmd == 'gems' then   -- dry run: rough gems in reach, gem orders held or not
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local n = roughs_free()
+    if not n then print('rough gem count ran out of time') return end
+    print(('%d rough gem(s) a gem cutter can take; hold at <= %d, release at >= %d'):format(n, GEM_HOLD_AT, GEM_RELEASE_AT))
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        if mo and cuts_gems(e.order) then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            print(('  %s (#%d): %s, active %s; would be %s'):format(e.name, id, h and 'held' or 'free',
+                tostring(mo.status.active), n <= GEM_HOLD_AT and 'held' or (n >= GEM_RELEASE_AT and 'free' or 'left as is')))
+        end
+    end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -1230,5 +1305,5 @@ elseif cmd == 'drift' then   -- dry run: which kept orders differ from the libra
     end
     print(('%d kept order(s) differ from the library'):format(n))
 else
-    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|threads|ores|stop')
+    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|threads|gems|ores|stop')
 end

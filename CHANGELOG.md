@@ -1,5 +1,7 @@
 # Unreleased
 
+- Standing orders: the "cut gems" order waits while the fort has no rough gems it can reach, instead of posting a job every day that a gem cutter cancels; it starts again once mining brings three or more
+
 - Military: the monthly training rota counts only soldiers who are actually on the map, so it no longer fights the game every day over a captain who is away (the game swapped one trainer in, df-ai swapped it back)
 
 - Trade: when a caravan has nothing df-ai wants, it still buys their most valuable good it can pay four times over for, so every caravan trades and leaves with a profit (a civilization whose goods were never wanted got no trade for years)

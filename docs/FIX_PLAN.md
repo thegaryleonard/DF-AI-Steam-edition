@@ -1609,6 +1609,31 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **Next swap (window from 11:45, run 444 note):** dll-keep/r442 lacks
+  commit 0d52f6e (another session's population_mood.cpp mood rescue,
+  08:40), so it is no longer HEAD's C++: rebuild from HEAD at the swap
+  (check `git status` for foreign uncommitted .cpp first) instead of
+  swapping the kept r442.
+
+- **143. The owner's Daily "cut gems" order posts a doomed job every day
+  once the fort has no rough gems (run 444, system not doing its job).**
+  Faintbridges 167-01: "Cut gems: Needs gem rough gems" 42 in the last
+  20000 gamelog lines (3rd top cancel); probe r444g: order #30 (Daily,
+  gate LessThan 10 GEM only) active, 0 rough gems on the map (1 raw glass,
+  which is CutGlass), 1 CutGems job posted. Fix (Lua, generic, same shape
+  as 123/140): dfai-standing-orders roughs_free() counts free ROUGH with
+  mat_type 0 in the fort walk group (not on a workshop, no busy/forbidden
+  container); every CutGems entry gets the hold marker at <= 0 and loses it
+  at >= 3; `dfai-standing-orders gems` = dry run, status "gem:" line.
+  DEPLOYED md5 bf8d2940 (laptop match): "no rough gems in reach, holding:
+  cut gems", #30 active false. Baseline gamelog byte 1813830997. Done =
+  0-2 such cancels (the one job already posted) in the next 20000 lines,
+  and the order released ("rough gem(s) in reach again") once mining
+  brings 3+ rough gems.
+
+- **134** CONFIRMED run 444 (0-1 "No water source" over autumn+winter 166),
+  see FIX_PLAN_DONE.md.
+
 - **141** CONFIRMED run 443 (Lor Rafum 166-07-14: fallback buy, "Traded 8
   stacks"), see FIX_PLAN_DONE.md.
 
@@ -1641,7 +1666,7 @@ dll-keep/r398, waits for the swap.)
 - **140** CONFIRMED run 439 (orders held; the rest is DF's auto_loom), see
   FIX_PLAN_DONE.md.
 
-- **134. "No water source" (Fill pond / Give water / Clean patient) all
+- **134 (old notes). "No water source" (Fill pond / Give water / Clean patient) all
   autumn-winter-spring once the surface wells freeze (run 437).**
   Faintbridges, gamelog per season (probe r437q): spring+summer 163 0 in
   62626 lines; autumn 163 35 (34 Fill pond); winter 163 111 (54 Fill pond,
@@ -1671,6 +1696,7 @@ dll-keep/r398, waits for the swap.)
   Done = the cancel rate stays near 0 through spring 166 and next winter.
   Run 443 (166-269039, just into autumn): 1 'No water source' in the last
   20000 gamelog lines (a Fill pond). Waits for winter 166.
+  Run 444 (167-21499, early spring): CONFIRMED, see FIX_PLAN_DONE.md.
 
 - **139. Workshops idle under all-year training (run 434; owner Q41 answered
   run 435: "anyone available ... stop limiting dwarves").** Run 435 probes

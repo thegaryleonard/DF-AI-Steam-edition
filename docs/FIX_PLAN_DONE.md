@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 444 (167-21499):** 134 (bucket jobs per well once the
+  surface wells freeze). Last 120000 gamelog lines (probe r444b): autumn
+  166 begins at line 88887, winter at ~line 107000 (r444c), spring 167 at
+  117803; "No water source" by 10000-line bucket 3/9/4/2 in spring-summer
+  166, 1 in 80000-89999, 0 from line 90000 to the end (all of autumn and
+  winter 166), against 111 in winter 163 and 35 in autumn 163. Caveat:
+  winter 165, still on the old dll, was already low (0 in 20000 lines
+  before the swap), so the cap is not the only cause; pond zones
+  keep_filled now 0 of 75 (frozen surface wells don't count). 0 thirst
+  deaths in 166-167.
 - **CONFIRMED run 443 (166-269039):** 141 (empty-wish-list caravans get a
   trade). Lor Rafum's caravan 166-07-14 logged "Nothing on our wish list
   from Lor Rafum; buying one item anyway so they leave happy (worth 75 to
