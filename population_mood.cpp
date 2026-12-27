@@ -985,6 +985,8 @@ void Population::update_moods(color_ostream & out)
                 df::item *far_item = nullptr;
                 int32_t far_d = std::numeric_limits<int32_t>::max();
                 bool attached = false;
+                int32_t move_failed = 0;
+                df::item *failed_item = nullptr;
                 for (auto item : world->items.other[items_other_id::IN_PLAY])
                 {
                     df::item_type itype = item->getType();
@@ -1019,6 +1021,14 @@ void Population::update_moods(color_ostream & out)
                         }
                         continue;
                     }
+                    // An item in a bin: tip it out first. Tulon "Sabrefed"'s
+                    // mason mood had the fort's only two rough gems counted
+                    // usable, the rescue carried his bone, log and bars but
+                    // never the gems, and hunger passed 63000 with no log line.
+                    if (Items::getContainer(item))
+                    {
+                        Items::moveToGround(item, ipos);
+                    }
                     if (Items::moveToBuilding(item, holder, df::building_item_role_type::TEMP) &&
                         Job::attachJobItem(job, item, df::job_role_type::Reagent, int32_t(idx), -1))
                     {
@@ -1029,6 +1039,32 @@ void Population::update_moods(color_ostream & out)
                     }
                     // a failed move (item held by a building, container) must
                     // not end the search: Rakust waited on BLOCKS this way
+                    move_failed++;
+                    if (!failed_item)
+                        failed_item = item;
+                }
+                if (!attached && !far_item && failed_item && mood_warned.insert(who + "|movefail|" + std::to_string(idx)).second)
+                {
+                    ai.debug(out, stl_sprintf("[MOOD] %s was not fetching %s (thirst %d): could not carry any of %d reachable item(s) in, e.g. %s",
+                        who.c_str(), describe_job_item(ji).c_str(), u->counters2.thirst_timer, move_failed, AI::describe_item(failed_item).c_str()));
+                }
+                // Every reachable item failed to move in and the dwarf is past
+                // the cheat line: create one at the workshop (rough gems/logs
+                // are handled below only when nothing is usable).
+                if (!attached && !far_item && failed_item && mood_urgent(u, MOOD_CHEAT_THIRST) &&
+                    (ji->item_type == item_type::ROUGH || ji->item_type == item_type::WOOD) && ji->mat_type >= 0)
+                {
+                    int32_t mi = failed_item->getMaterialIndex();
+                    std::vector<df::item *> made;
+                    if (Items::createItem(made, u, ji->item_type, -1, failed_item->getMaterial(), mi) && !made.empty() &&
+                        Items::moveToBuilding(made[0], holder, df::building_item_role_type::TEMP) &&
+                        Job::attachJobItem(job, made[0], df::job_role_type::Reagent, int32_t(idx), -1))
+                    {
+                        ai.debug(out, stl_sprintf("[MOOD] CHEAT: no %s could be carried in for %s (thirst %d): created %s at the workshop",
+                            describe_job_item(ji).c_str(), who.c_str(), u->counters2.thirst_timer, AI::describe_item(made[0]).c_str()));
+                        have = ji->quantity;
+                        attached = true;
+                    }
                 }
                 if (!attached && far_item && (ws_cut_off || mood_urgent(u, MOOD_CHEAT_THIRST)) &&
                     Items::moveToBuilding(far_item, holder, df::building_item_role_type::TEMP) &&
