@@ -102,7 +102,19 @@ dll-keep/r435, waits for the swap.)
   it to `members`), or training months back to a rotation. Done = brew/mill
   completions back near the 160 level.
 
-138. (part of 139: every workshop is idle, not just the ashery)
+(138 CONFIRMED run 448 with 139: both asheries' jobs are worked again; see
+FIX_PLAN_DONE.md.)
+
+(Run 448 triage, noise: 49-61 of 63 underground farm plots lie fallow each
+season and df-ai.log logs ~300 "left fallow ... no free seeds" lines a year
+(max 7 per plot in 168). Real seed shortage, not a bug: autumn underground
+seeds in reach are plump 74 (81 tiles sown), cave wheat 60, pig tail 47,
+quarry bush 64; seed bags sit in transient StoreItemInBag jobs (new job ids
+every ~40 s, worked; seeds_held covers them on the keep side). Food is
+plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
+3617), 0 hunger deaths, 13 Plant seeds cancels per 20000 gamelog lines.)
+
+138. (CONFIRMED run 448, kept for the notes) (part of 139: every workshop is idle, not just the ashery)
   **The asheries made no lye or potash for all of 161 (run 433, cause
   unknown; DF or ours?).** Faintbridges: last gamelog "Make lye"/"Make potash"
   completions at line 22782767 (spring 160), none since. Live at 161-12:
@@ -1639,6 +1651,11 @@ dll-keep/r398, waits for the swap.)
   from epoch 1798422330, ~17:45). Done = after the swap, "month place"
   lines per game day near 0 while wounded soldiers are in hospital, and
   jobless soldiers still ~half the army.
+  Run 448 baseline (old dll 93ba9d15, df-ai.log): squad 174 logged one
+  "month place" line on 14 of the 27 days of 168-07 (07-02..07-27), and
+  168-09-17 one for squad 173; month-start bursts (all squads on 08-01,
+  09-01) are the rota's normal monthly write, not churn. Count per day
+  from the second game day after the swap, excluding day 01.
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from

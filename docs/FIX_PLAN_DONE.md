@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 448 (168-274829):** 138 (asheries made no lye or potash
+  in 161), fixed with 139 (half-squad training frees soldiers for work).
+  Live: both asheries (11493, 12118) have a worked first job (MakeLye
+  1941507, MakePotashFromAsh 1932163); gamelog over the last 200000 lines
+  (10 slices of 20000): 6 "Make lye (10-16) has been completed" and 5
+  potash completions (orders, not jobs), 63 soap completions; 56 ash bars,
+  14 potash, 6 lye on hand. Was 0 of either for all of 161.
+
 - **CONFIRMED run 446 (167-361344):** 139 (workshops idle under all-year
   training). r445 swapped 11:45-11:48 (md5 93ba9d15, autosave 3). The
   daily rota fight is gone: df-ai.log "set to train" 14 lines every game
