@@ -847,8 +847,11 @@ void Population::update_moods(color_ostream & out)
                 // as usable hid that the fort had no free rock blocks at all,
                 // so the blocks handler never fired (a fey carpenter waited
                 // past thirst 30000 for 2 BLOCKS while 6 sat in buildings).
+                // encased: sealed in ice/obsidian, unreachable (two encased
+                // rough gems hid Ast "Archbolted"'s missing gem, so no vein
+                // was mined and thirst passed 49000).
                 if (f.in_job || f.owned || f.trader || f.foreign || f.artifact || f.removed ||
-                    f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden ||
+                    f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden || f.encased ||
                     f.in_building)
                 {
                     continue;
@@ -996,7 +999,7 @@ void Population::update_moods(color_ostream & out)
                     // all 183 of Reg's cut gems sat in bins and were skipped);
                     // items a unit carries do not
                     if (f.in_job || f.owned || f.trader || f.foreign || f.artifact || f.removed || f.forbid || f.dump ||
-                        f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden ||
+                        f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden || f.encased ||
                         (f.in_inventory && Items::getHolderUnit(item)) || f.in_building)
                     {
                         continue;
@@ -1306,7 +1309,7 @@ void Population::update_moods(color_ostream & out)
                         {
                             auto & f = item->flags.bits;
                             if (f.in_job || f.owned || f.trader || f.foreign || f.artifact || f.removed || f.forbid || f.dump ||
-                                f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden ||
+                                f.garbage_collect || f.on_fire || f.rotten || f.construction || f.spider_web || f.hidden || f.encased ||
                                 f.in_inventory || f.in_building || !mood_item_matches(ji, item))
                             {
                                 continue;
