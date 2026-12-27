@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 445 (167-174939):** 143 (owner's Daily "cut gems" order
+  posting a doomed job daily with no rough gems). "Cut gems: Needs gem
+  rough gems" 0 in the 16947 gamelog lines (1.30 MB) after baseline byte
+  1813830997, against 42 in the 20000 before; `dfai-standing-orders status`
+  "gem: 0 rough gem(s) a gem cutter can take", order still held. The
+  release half (3+ rough gems) is not seen yet; the same hold/release code
+  as 123/140 is proven there.
 - **CONFIRMED run 444 (167-21499):** 134 (bucket jobs per well once the
   surface wells freeze). Last 120000 gamelog lines (probe r444b): autumn
   166 begins at line 88887, winter at ~line 107000 (r444c), spring 167 at

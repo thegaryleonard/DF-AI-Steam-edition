@@ -211,6 +211,12 @@ dll-keep/r435, waits for the swap.)
   all-squad kill orders and were cancelled ~200 ticks later as "out past
   the fort" (65 cancels, each target once: a one-off flip, not a loop).
   Not probed further (arms/skill reads as in run 429 still the lead).
+  Run 445: a raid 167-02-03 (battle stations 02-03:0610, every squad
+  attacks 02-04:0075, stand down 02-05:0710): 1 own death, Deler
+  "Flagshocked" (Doctor) bled to death 02-05:1090, slain by a war cave
+  dragon; 12+ war cave dragons dead (dump lines 167-04-18). A 1-invader
+  alarm 02-28..03-02 the same way. The 20-odd goblins at 86-90,32-35,149
+  are the old sealed pocket (`ai threats`: not reachable, held by 0).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1609,27 +1615,16 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **Next swap (window from 11:45, run 444 note):** dll-keep/r442 lacks
-  commit 0d52f6e (another session's population_mood.cpp mood rescue,
-  08:40), so it is no longer HEAD's C++: rebuild from HEAD at the swap
-  (check `git status` for foreign uncommitted .cpp first) instead of
-  swapping the kept r442.
+- **Next swap (window from 11:45, i.e. epoch >= 1798400711):** run 445
+  REBUILT from HEAD 445d684 (no foreign uncommitted .cpp/.h): dll-keep/r445
+  md5 93ba9d15 (pdb d206f598) = r442 (139 on-map rota) + 0d52f6e (mood
+  rescue, string "could not carry any of" present). Staged with the
+  laptop's helper dlls (md5 match) in C:/dfbuild/stage-r445: swap with
+  `DFAI_PLUGIN_DIR=C:/dfbuild/stage-r445`, after checking
+  `git diff --stat 445d684 HEAD -- '*.cpp' '*.h'` is still empty.
 
-- **143. The owner's Daily "cut gems" order posts a doomed job every day
-  once the fort has no rough gems (run 444, system not doing its job).**
-  Faintbridges 167-01: "Cut gems: Needs gem rough gems" 42 in the last
-  20000 gamelog lines (3rd top cancel); probe r444g: order #30 (Daily,
-  gate LessThan 10 GEM only) active, 0 rough gems on the map (1 raw glass,
-  which is CutGlass), 1 CutGems job posted. Fix (Lua, generic, same shape
-  as 123/140): dfai-standing-orders roughs_free() counts free ROUGH with
-  mat_type 0 in the fort walk group (not on a workshop, no busy/forbidden
-  container); every CutGems entry gets the hold marker at <= 0 and loses it
-  at >= 3; `dfai-standing-orders gems` = dry run, status "gem:" line.
-  DEPLOYED md5 bf8d2940 (laptop match): "no rough gems in reach, holding:
-  cut gems", #30 active false. Baseline gamelog byte 1813830997. Done =
-  0-2 such cancels (the one job already posted) in the next 20000 lines,
-  and the order released ("rough gem(s) in reach again") once mining
-  brings 3+ rough gems.
+- **143** CONFIRMED run 445 (0 "Cut gems: Needs" in 16947 gamelog lines
+  since the hold, was 42/20000), see FIX_PLAN_DONE.md.
 
 - **134** CONFIRMED run 444 (0-1 "No water source" over autumn+winter 166),
   see FIX_PLAN_DONE.md.
