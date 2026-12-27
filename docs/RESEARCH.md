@@ -467,3 +467,10 @@ facts.
   barracks training is the better way; so no danger room for Q40.
   Reddit archive ("training military"): nothing usable, newest 2026-09.
   Verified on our game: no (not tried; the wiki advises against it).
+- 2026-12-26 (run 433) DF wiki Lye (v53.17),
+  https://dwarffortresswiki.org/index.php/Lye: lye = 1 ash bar + 1 EMPTY
+  bucket at an ashery (no water); lye freezes in cold weather and soap must
+  wait for it to thaw; frozen lye has no stockpile entry, so it is never
+  hauled. Used for df-ai's soap lye hold (unfrozen lye only). Verified on our
+  game: partly (raws: MAKE_SOAP_FROM_TALLOW reagent 0 = LIQUID_MISC mat 11,
+  LYE melting point 10000; the freeze case not seen live).

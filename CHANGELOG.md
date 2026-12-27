@@ -1,5 +1,6 @@
 # Unreleased
 
+- Soap orders wait while the fort has no usable lye (unfrozen, in a container) instead of posting jobs that cancel "Needs lye-containing item"
 - Army: at most 60 soldiers (`army_cap` in df-ai.json, 0 = no cap), and every squad trains all year (`train_all_year`, default on) instead of 3 months in 12; squads on a guard post that month still guard (owner's choice after sieges kept killing novice soldiers)
 
 - Steel: the owner's pig iron and steel orders now wait while the flux stone the furnace can actually reach is short of their own "5 flux" check (the game also counted flux in walled-off spots, so the furnace kept starting and cancelling "Needs flux boulders")

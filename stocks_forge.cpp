@@ -45,6 +45,7 @@
 #include "df/workquota_frequency_type.h"
 #include "df/items_other_id.h"
 #include "df/job_item.h"
+#include "df/item_actual.h"
 
 REQUIRE_GLOBAL(cur_year);
 REQUIRE_GLOBAL(cur_year_tick);
@@ -1061,6 +1062,49 @@ static bool carvable_bone(df::item *i)
     return !(sapient && civ_refuses(ethic_type::MAKE_TROPHY_SAPIENT));
 }
 
+// One-time reaction orders that take lye (df-ai's soap from tallow, Stocks
+// queue_use): placed while lye was in stock, they outlive it. Faintbridges
+// 161 (run 433): #4378 "Make soap from tallow", 3 of 5 left, active with 0
+// lye on the map (the asheries made none all year) cancelled "Needs
+// lye-containing item" 39 times in 20000 gamelog lines. Keyed on the
+// reaction's own reagent (a LIQUID_MISC of the LYE material), not its name.
+static bool lye_order(df::manager_order *mo)
+{
+    if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
+        return false;
+    for (auto r : world->raws.reactions.reactions)
+    {
+        if (!r || r->code != mo->reaction_name)
+            continue;
+        for (auto rr : r->reagents)
+        {
+            auto ri = virtual_cast<df::reaction_reagent_itemst>(rr);
+            if (ri && ri->item_type == item_type::LIQUID_MISC && ri->mat_type == builtin_mats::LYE)
+                return true;
+        }
+        return false;
+    }
+    return false;
+}
+
+// Lye a soap job can take: in a container no building holds, not frozen
+// (lye freezes at 10000, the wiki: "wait until it thaws to make soap"),
+// same container rules as milk (Stocks::is_usable_milk)
+static bool usable_lye(df::item *i)
+{
+    if (i->getType() != item_type::LIQUID_MISC || i->getMaterial() != builtin_mats::LYE || i->flags.bits.rotten)
+        return false;
+    MaterialInfo mi(i);
+    auto ia = virtual_cast<df::item_actual>(i);
+    if (mi.material && ia && mi.material->heat.melting_point != 60001 &&
+        int32_t(ia->temperature.whole) < int32_t(mi.material->heat.melting_point))
+        return false;
+    auto c = Items::getContainer(i);
+    if (!c)
+        return false;
+    return c->flags.bits.in_job || !Items::getHolderBuilding(c);
+}
+
 static const std::vector<input_hold> & input_holds()
 {
     static const std::vector<input_hold> holds
@@ -1117,6 +1161,11 @@ static const std::vector<input_hold> & input_holds()
         { "milk in a container", item_type::LIQUID_MISC, -1,
             [](df::manager_order *mo) -> bool { return mo->job_type == job_type::MakeCheese; },
             Stocks::is_usable_milk, true },
+        // the condition is keyed on the LYE material (milk's is mat -1), so
+        // the two holds never take each other's marker; DF counts frozen lye
+        // too, so count every misc liquid
+        { "lye that isn't frozen", item_type::LIQUID_MISC, int16_t(builtin_mats::LYE),
+            lye_order, usable_lye, true },
     };
     return holds;
 }

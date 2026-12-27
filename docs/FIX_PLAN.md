@@ -78,6 +78,21 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+138. **The asheries made no lye or potash for all of 161 (run 433, cause
+  unknown; DF or ours?).** Faintbridges: last gamelog "Make lye"/"Make potash"
+  completions at line 22782767 (spring 160), none since. Live at 161-12:
+  MakeLye jobs 1220672/1240030 (order #4199) sit in asheries 11493/12118
+  (41,66,162 / 37,66,162; same walk group 1418 as citizens), posted
+  (postings 12/4, not dead, rough_number_of_applications 1), no worker, not
+  suspended, 0 cancels; the 2nd job per ashery (potash) posting -1. Inputs
+  there: 75 ash (67 in a bin, 2 loose, 6 in a bin in a job), 33 loose empty
+  buckets in group 1418, 112 citizens with LYE_MAKING; 52 adult civilians
+  (60 soldiers train all year since run 431, but the stall began before).
+  Next: sample which buckets DF may take (hospital/location-assigned?
+  `specific_refs`, stockpile, `flags1.empty`=bit 10 needs no contents incl.
+  water residue), try one bucket from a store pile by hand, and compare with
+  the Soap maker's jobs, which ARE claimed.
+
 134. **"Give water / Clean patient: No water source" burst at the end of
   winter 157, a few weeks after the siege (run 427, not probed live; cause
   unknown).** Faintbridges: 28 such cancels in ~60 gamelog lines just
@@ -1550,6 +1565,20 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+- **137. df-ai's one-time soap orders had no lye hold (run 433, system not
+  doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5
+  left, active) with 0 LYE items on the map cancelled "Make soap from tallow:
+  Needs lye-containing item" 39 times in 20000 gamelog lines (2nd cancel).
+  Fix (C++, stocks_forge.cpp input_holds): hold "lye that isn't frozen"
+  (LIQUID_MISC, mat LYE; needs = a CustomReaction whose reagent is LYE
+  liquid; matches = unfrozen lye in a container no building holds; count_all
+  since DF counts frozen lye too). Built r433 (dll-keep/r433 md5 4c87bc45),
+  NOT swapped (6 h rule: window from ~23:42). Interim hand hold on #4378 (the
+  exact condition, AtLeast LIQUID_MISC mat 11 = 127, inactive) at 162-7649;
+  the new code adopts it. Probe: 0 "Needs lye-containing" from gamelog byte
+  1777575983 (2 jobs already posted cancel once), and after the swap a
+  df-ai.log hold line naming "lye that isn't frozen".
 
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges
