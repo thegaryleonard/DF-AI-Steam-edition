@@ -414,6 +414,46 @@ function ores_free()
     return free, busy
 end
 
+-- An entry gated on flux boulders (pig iron, steel): the count its own gate
+-- asks for. DF's gate counts every unforbidden flux boulder on the map, so
+-- flux in a sealed pocket keeps the order active while the furnace finds
+-- none it can reach and the job cancels "Needs flux boulders" (Faintbridges
+-- 160: 5 flux boulders in reach, 11 more in two walled-off groups; 31 pig
+-- iron/steel flux cancels in 20000 gamelog lines; ralph run 430). Held like
+-- the smelt orders, from the same boulder count.
+function flux_gate(o)
+    for _, c in ipairs(o.item_conditions or {}) do
+        if c.item_type == 'BOULDER' and c.reaction_class == 'FLUX' then
+            if c.condition == 'GreaterThan' then return (c.value or 0) + 1 end
+            if c.condition == 'AtLeast' then return c.value or 1 end
+        end
+    end
+    return nil
+end
+
+local flux_cache
+function flux_mats()   -- inorganic index -> true for every FLUX-class stone
+    if flux_cache then return flux_cache end
+    local t = {}
+    for i, ino in ipairs(df.global.world.raws.inorganics.all) do
+        for _, c in ipairs(ino.material.reaction_class) do
+            if c.value == 'FLUX' then t[i] = true break end
+        end
+    end
+    flux_cache = t
+    return t
+end
+
+-- flux boulders free in reach and in jobs, summed from ores_free's tables
+function flux_count(free, busy)
+    local f, b = 0, 0
+    for mx in pairs(flux_mats()) do
+        f = f + (free[mx] or 0)
+        b = b + (busy[mx] or 0)
+    end
+    return f, b
+end
+
 -- mason/mechanic job types that take plain stone when no stone is named
 -- (the same list as df-ai's C++ "plain stone" hold, stocks_forge.cpp)
 STONE_JOBS = {}
@@ -746,6 +786,9 @@ function step()
         S.ore = 'ore count ran out of time; smelt orders left as they were'
     end
     local ore_held, ore_freed, ore_waiting = {}, {}, 0
+    local flux_free, flux_busy
+    if ore_free then flux_free, flux_busy = flux_count(ore_free, ore_busy) end
+    local flux_held, flux_freed, flux_waiting = {}, {}, 0
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -842,6 +885,18 @@ function step()
                     if is_stone_hold(c) then ore_waiting = ore_waiting + 1 end
                 end
             end
+            local fneed = cur and flux_free and flux_gate(e.order)
+            if fneed then
+                -- the same hold for the flux gate of pig iron and steel
+                if flux_free + flux_busy < fneed and stone_hold(cur, true) then
+                    flux_held[#flux_held + 1] = ('%s (%d in reach, gate %d)'):format(e.name, flux_free, fneed)
+                elseif flux_free >= fneed and stone_hold(cur, false) then
+                    flux_freed[#flux_freed + 1] = ('%s (%d in reach)'):format(e.name, flux_free)
+                end
+                for _, c in ipairs(cur.item_conditions) do
+                    if is_stone_hold(c) then flux_waiting = flux_waiting + 1 end
+                end
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -918,6 +973,12 @@ function step()
     end
     if #ore_held > 0 then print('[dfai-standing-orders] ore out of reach, holding: ' .. table.concat(ore_held, ', ')) end
     if #ore_freed > 0 then print('[dfai-standing-orders] ore in reach again, released: ' .. table.concat(ore_freed, ', ')) end
+    if flux_free then
+        S.flux = ('y%d d%d: %d flux boulder(s) free in reach, %d in jobs; %d pig iron/steel order(s) held (DF counts unreachable flux too)'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, flux_free, flux_busy, flux_waiting)
+    end
+    if #flux_held > 0 then print('[dfai-standing-orders] flux out of reach, holding: ' .. table.concat(flux_held, ', ')) end
+    if #flux_freed > 0 then print('[dfai-standing-orders] flux in reach again, released: ' .. table.concat(flux_freed, ', ')) end
     if #bone_held > 0 then print(('[dfai-standing-orders] only %d carvable bone(s) in reach (%d refused), holding: %s'):format(bones, refused, table.concat(bone_held, ', '))) end
     if #bone_freed > 0 then print(('[dfai-standing-orders] %d carvable bone(s) in reach again, released: %s'):format(bones, table.concat(bone_freed, ', '))) end
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
@@ -966,6 +1027,7 @@ elseif cmd == 'status' then
     if S.dye then print('dye: ' .. S.dye) end
     if S.brew then print('brew: ' .. S.brew) end
     if S.ore then print('ore: ' .. S.ore) end
+    if S.flux then print('flux: ' .. S.flux) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do

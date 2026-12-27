@@ -1542,6 +1542,24 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **135. Pig iron / steel posted jobs with no flux in reach (run 430, system
+  not doing its job: the owner's Daily gate "AtLeast 5 FLUX boulders" counts
+  every unforbidden flux boulder on the map).** Faintbridges 160-104269:
+  "Make pig iron bars: Needs flux boulders" 24 + "Make steel bars: Needs
+  flux boulders" 7 in the last 20000 gamelog lines; flux boulders (probe
+  r430i.lua): 5 free in the fort group, 10 free in walk group 163 and 1 in
+  162 (sealed), 19 forbidden in group 0, 58 built in, 4 in buildings; so the
+  gate read 16 while 5 were usable. Cause inferred from the counts (the
+  cancels came before this probe; not watched live). Fix Lua, generic:
+  dfai-standing-orders flux_gate/flux_count (from ores_free's per-material
+  boulder counts in the fort group) holds every entry with a FLUX boulder
+  gate while free + in-job < the gate, releases at free >= gate. DEPLOYED
+  md5 8db583a9 (laptop match); status line "flux: 5 flux boulder(s) free in
+  reach, 0 in jobs; 0 ... held" (5 = the gate, so not held now). Baseline
+  gamelog byte 1772489018. Done = flux cancels near 0 in the next 20000
+  gamelog lines outside a holiday, and a "flux out of reach, holding" line
+  once reachable flux drops below 5 (the hold path is untested live).
+
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges
   153-12-20..27: update_caged logged "pop: marked item serpentine blocks for

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Steel: the owner's pig iron and steel orders now wait while the flux stone the furnace can actually reach is short of their own "5 flux" check (the game also counted flux in walled-off spots, so the furnace kept starting and cancelling "Needs flux boulders")
+
 - Instruments: string pieces that need collected silk (or wool/plant) thread now wait until the fort has some, instead of cancelling over and over while the only silk is uncollected webs in the caverns.
 
 - Deep dig: the shaft now stops above the semi-molten rock that caps the magma sea (it can't be dug) and carves the Deep Hall there. Before, it kept marking those levels for digging every 10 game days, so dwarves walked down, gave up, and the hall was never started (8 game years in the current fort).

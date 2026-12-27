@@ -458,3 +458,12 @@ facts.
   soldiers stood in the barracks with no activity in 5 samples; training
   squads gained ~49 combat exp each per 2800 ticks, off-month squads 0;
   a Recruit fell down a surface well mid-siege (COLLISION 50 levels down).
+
+- 2026-12-26 (run 430) daily sweep: no new DF or DFHack release (DFHack
+  53.18-r1 of 2026-12-17 is still latest; bay12 news newest is DF 53.18,
+  12/17). DF wiki Danger room (2026-03-09 edit),
+  https://dwarffortresswiki.org/index.php/Danger_room: the old spear-trap
+  training room is now far more dangerous since the combat changes, and
+  barracks training is the better way; so no danger room for Q40.
+  Reddit archive ("training military"): nothing usable, newest 2026-09.
+  Verified on our game: no (not tried; the wiki advises against it).
