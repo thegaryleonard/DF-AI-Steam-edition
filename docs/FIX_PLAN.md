@@ -1618,6 +1618,12 @@ dll-keep/r398, waits for the swap.)
   "terrible". (Side, found same run: 64 of 97 civilians + 21 soldiers on
   BringItemToDepot right after an elven caravan's arrival, 183 marked: a
   game-day burst by the run-278 cap, so workshop probes then are void.)
+  Run 441: r439 SWAPPED 05:45-05:48 (dll+pdb md5 0179b366/475c4421 match,
+  autosave 2 loaded, no game time lost, Planning complete 11 -> 11, no new
+  crashlog). Lor Rafum sent NO caravan in summer 165 (last df-ai.log
+  mention 164-07-25; the old dll was still in then), so the test waits for
+  their next one (summer 166). If they never come back after 'terrible',
+  verify on the next caravan of any civ whose wish list is empty.
 
 - **140** CONFIRMED run 439 (orders held; the rest is DF's auto_loom), see
   FIX_PLAN_DONE.md.
@@ -1645,6 +1651,11 @@ dll-keep/r398, waits for the swap.)
   on a WALL tile inside the cavern lake, walk group 0 (creator unknown, not
   df-ai's finder this fort); dfai-hospital-water counts it wet (water next
   to it). Not shown to cause cancels; leave.
+  Run 441: in with the r439 swap (05:48, 165-361698, late winter). Before:
+  0 'No water source' in the last 20000 gamelog lines (gamelog byte
+  1806122975), so this winter's rate was already low on the old dll.
+  After: 4 of 75 pond zones keep_filled (cap 1 per deep well, as built).
+  Done = the cancel rate stays near 0 through spring 166 and next winter.
 
 - **139. Workshops idle under all-year training (run 434; owner Q41 answered
   run 435: "anyone available ... stop limiting dwarves").** Run 435 probes
@@ -1693,6 +1704,11 @@ dll-keep/r398, waits for the swap.)
   32 of 60 (hand replica holds); the next swap is dll-keep/r437 (= r436 +
   item 134). Gamelog completions since byte 1781740206: 152 (dye 28, rock
   coffin 18, pig iron 9, steel 8, soap 8, brew 6).
+  Run 441: C++ version installed (r439 swap 05:48). Its first pass at
+  165-11-23 logged 'N month place(s) freed for work, 1 set to train' for
+  every squad, mostly 0-1 freed (the hand replica already matched), so the
+  code acts. Soldiers jobless 23/60 just before, 25/60 after. Still to
+  read: completions per half-year from byte 1806122975.
 
 - **137. CONFIRMED run 436, moved to FIX_PLAN_DONE.md.** df-ai's one-time soap orders had no lye hold (run 433, system not
   doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5
