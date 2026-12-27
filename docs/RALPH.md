@@ -41,7 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-(none open)
+- **Q42** (the 5 roof guns never fire in a siege: the civilian alert
+  keeps their operators indoors; 165-02 siege: 0 shots, 14 dead)
+  Options: (a) let up to one operator per gun out to the roof while no
+  invader is near the yard, (b) put house + roof in the shelter, (c) keep.
+  Meanwhile (c).
+  Answer:
 
 ### Answered
 

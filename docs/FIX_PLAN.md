@@ -196,6 +196,11 @@ dll-keep/r435, waits for the swap.)
   no activity in 5 samples (wiki: demonstrations wait for all students).
   So the gap is skill, not arms or tactics: novices vs master goblins.
   More training time is the owner's call (Q40); no code change.
+  Run 440: a SEVENTH siege, 165-02-04 (vile force, 43 invaders + 3
+  ambushes; muster then every squad attacks at 02-05:0090 as built): 14 own
+  dwarves dead 02-04..12 (12 struck down, 2 suffocated) for ~13 goblins;
+  alert lifted 02-09, stand down 02-10; 175 citizens after migrants. The
+  5 roof guns got 0 shots (item 78, Q42).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -498,8 +503,14 @@ dll-keep/r398, waits for the swap.)
   open yard during a raid. Run 325 (Lua, deployed md5 3a7e7b42): status now
   says "(N unmanned: the civilian alert keeps the operators indoors)" while
   an alert is up (check verified on the live burrow: 5 of 5 guns outside
-  Safety; the line itself shows only at the next alert). Probe: r325f.lua
-  (engines, groups, Safety), r325b.sh (gamelog bolt-thrower lines).
+  Safety burrow; the line itself shows only at the next alert). Probe:
+  r325f.lua (engines, groups, Safety), r325b.sh (gamelog bolt-thrower lines).
+  Run 440: the same at Faintbridges (owner-style farm house, roof guns 5 of
+  5): the 165-02-04 vile force (43 invaders, 14 own dwarves dead) got 0
+  shots; 4 "Fire bolt thrower: Forbidden area" cancels (siege operator,
+  planter, furnace operator, carpenter) in the first ~150 gamelog lines of
+  the siege, then none (probes/r440/r440g.sh). Still the shelter-vs-guns
+  tradeoff: asked the owner again as Q42 (short form).
 
 77. **A miner fell down a low well into the forgotten-beast lake and was
   killed (run 323, harm from runs 318-319's low wells; needs the owner, Q30).**
@@ -1719,83 +1730,6 @@ dll-keep/r398, waits for the swap.)
   item ... for dumping" lines for those kinds (the dump marks were caged
   goblins' clothes and weapons), so no churn, but its items were not in a
   caged carrier's pack: still waiting for that case.
-
-- **127. The farm house roof was cut off and a dwarf died of thirst on it
-  (run 419, system not doing its job: dfai-farmhouse never re-checked its
-  roof stair after 'done').** Faintbridges 151-224139: Urith Mosusakil
-  (bookkeeper/Doctor, unit 10548) stood on the farm-house roof at 53,30,165
-  on a Fire bolt thrower job, thirst 71660 -> 75001, and was "found dead,
-  dehydrated" minutes later. The roof (x50-53 west of the bunker's
-  fortifications, guns 11087/11186/11496) was walk group 606 vs the fort's
-  14: the house's inside UpStair at 51,33,164 was GONE (SoilFloor3, no
-  construction) while the roof's ConstructedStairD at 51,33,165 still
-  stood. Remover not found (no df-ai.log line for that tile; dfai-stranded
-  only handles walls). Other operators: "Fire bolt thrower: Could not find
-  path" 91 of the last 3000 gamelog lines. Fix (Lua, generic):
-  dfai-farmhouse stair_repair() re-checks both stair halves every pass in
-  phase 'done' and re-places a missing one (status "putting the up stair
-  back ... repairs so far N", console line "was gone: placed it again").
-  DEPLOYED md5 d154254f (laptop match): placed at once (building 14023),
-  claimed by unit 10949 within a minute, BUILT by 151-263744
-  (ConstructedStairU): the roof tiles joined the fort's walk group (1274,
-  all 81 citizens). Cancel baseline: gamelog byte 1765053038. Done = bolt-thrower "Could not
-  find path" cancels near 0; repairs count stays 1 (a rising count means
-  something keeps removing it: find it).
-  Run 420 (152-189739): repairs = 2, so the stair vanished AGAIN: 51,33,164
-  reads SoilFloor1 (was SoilFloor3), no construction, new ConstructBuilding
-  job 593832 suspended (alert on, 2 citizens). Not dfai-gateturret (its only
-  gate 84,34,165 is still in 'site', never built a stair). Next lead: list
-  every writer that can delete a Construction or reset a soil floor there
-  (plan_construct.cpp:630 deconstruct, farm-plot placement, grass regrowth
-  under a construction?) and log the stair's state every ~500 ticks in the
-  next fort to date the removal.
-
-- **126. The execution pit's crusher never got built, so no captive was
-  pitted for 2 game years (run 417, system conflict: dfai-pit's bait forbid
-  vs its own crusher site; df-ai clear_build_sites dump marks).**
-  Faintbridges 147-01..149-07: dfai-pit stayed in phase 'crusher' (pit zone
-  off while WORKING), df-ai.log "waiting for <goblin> to be stripped for
-  pitting" for 15+ caged goblins (1086 lines since 147-01; 22 invaders on
-  the map, all caged). The 2x1 bridge 11585 at 91-92,34,150 (the chute's
-  foot) sat at stage 0, job 88156 suspended: 2 boulders (limonite, rock
-  salt) on 91,34,150 were FORBIDDEN by forbid_shaft_items every pass and
-  DUMP-marked by df-ai's daily clear_build_sites; gamelog "Construct
-  building: Item blocking site" 8 in 30000 lines; dfai-fort-health had
-  resumed the job 3 times and given up (unsusp n=3). Fix (Lua, generic):
-  forbid_shaft_items skips the unbuilt crusher's 2 tiles; crusher phase
-  clears forbid + dump on loose items there and resumes the job every 2000
-  ticks (status "site: N item(s) freed ... job resumed N"). DEPLOYED md5
-  00afcbab at 149-~243000: BUILT, bridge 11585 stage 3/3 by 149-270939 (~25k
-  ticks), phase moved on to reseal ("capping the shaft stair again").
-  C++ half: clear_build_sites skips tiles held via set_hold_forbidden (log
-  "[REFUSE] left N item(s) ... tiles a helper script holds"); BUILT
-  dll-keep/r417 md5 ef95b133 (= r416 + this), NOT swapped (window after
-  04:27). Done = the pit reaches 'running' and the caged count falls (22
-  invaders on the map now), with no dwarf shut below.
-  Run 418 (150-225k): the pit is 'running' but NOTHING was pitted in the
-  ~0.9 game years since: 23 caged non-citizens (all stripped, inv 0), pit
-  zone 11505 (Pond on closed+forbidden hatch 11503, 89,34,161) assigned
-  [9902 Badger Sow, 10149 Gray Langur, 10628 Monstercrew], only 2
-  PitLargeAnimal jobs (badger, langur), never worked; the 3-tile queue pile
-  10350 (88,33-35) full, the other 20 cages on piles at 44-50,49-67,155.
-  Badger 9902 is TAME and OUR civ (semi-wild): marked for pitting 149-04-15
-  while wild, tamed in its cage later; df-ai's pen_caged_pet skipped it as
-  "already zoned" (zoned = the pit). Same shape as Chantedink run 246 (a tame
-  dingo on the queue; pitting resumed ~30000 ticks after it was penned).
-  Hand fix at 150-257949 (r418fix.lua, on a tick): unzoned 9902 from the pit
-  and removed its pit job 416582; df-ai's existing pen_caged_pet penned it
-  at 150-08-19 ("assigned to pasture zone 10246"), it is out of the cage.
-  Fix C++ (population_justice.cpp pen_caged_pet): a tame own-civ animal
-  zoned to a Pond (pit) zone counts as not zoned; its pit jobs are removed
-  and it is penned (log "is tame and ours but was still set for the pit").
-  BUILT dll-keep/r418 md5 fc5f3260 (= r417 + this), NOT swapped (window
-  after 04:27). Done = the langur / Monstercrew pit jobs get worked and the
-  caged count (23) falls.
-  Run 420: SWAPPED dll-keep/r418 (fc5f3260, carries 119-126) at 04:27-04:30
-  via stage-r420; dll+pdb md5 match, no crashlog, clock on, loaded autosave
-  3. The langur is dead; a goblin siege (152-04) left 2 citizens and 58
-  caged invaders, so the pit can't be judged in this fort: verify in the
-  next one.
 
 - **Swap note (run 415): dll-keep/r414 md5 05066fd7 (items 119, 120, 121,
   122) was SWAPPED 22:27-22:30 (autosave 1, Planning complete count
