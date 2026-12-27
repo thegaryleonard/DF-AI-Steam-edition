@@ -41,13 +41,21 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+(none open)
+
+### Answered
+
 - **Q41** (all-year training stopped the workshops: 60 soldiers train, 51
   civilians only haul; brewing, milling, coffins, weaving ~0 since 161)
   Options: (a) army at most ~40% of adults, (b) half of each squad trains,
   half works, (c) back to taking turns, (d) keep. Meanwhile (d).
-  Answer:
-
-### Answered
+  Answer: the hauling,brewing,milling work order jobs can be done by anyone available. stop limiting dwarves and their jobs.
+  Run 435: checked first that nothing of ours limits jobs: every adult
+  holds every workshop labor, no workshop has a worker limit. What kept 51
+  of 60 soldiers jobless is the training order itself (the whole squad had
+  to train). Now half of each squad trains each month (at least 2) and the
+  other half is free for any job, in every fort (setting train_share, 100 =
+  old way). Built; goes in at the next plugin update (after ~23:42).
 
 - **Q40** (sieges kill our novice soldiers; train more?)
   Answer: maybe cap the soldiers at 60 and have them constantly train. lets try that.

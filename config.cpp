@@ -30,6 +30,7 @@ Config::Config() :
     tavern_keepers(false),
     army_cap(60),
     train_all_year(true),
+    train_share(50),
     random_embark(false),
     random_embark_world(""),
     world_size(1),
@@ -118,6 +119,10 @@ void Config::load(color_ostream & out)
             {
                 train_all_year = v["train_all_year"].asBool();
             }
+            if (v.isMember("train_share"))
+            {
+                train_share = std::min(100, std::max(0, v["train_share"].asInt()));
+            }
             if (v.isMember("tavern_keepers"))
             {
                 tavern_keepers = v["tavern_keepers"].asBool();
@@ -204,6 +209,7 @@ void Config::save(color_ostream & out)
     setComment(v["tavern_keepers"], tavern_keepers, "// true or false: should df-ai staff taverns with tavern keepers? false (default) takes every keeper off duty: dwarves still drink from barrels, but nobody serves extra mugs.");
     setComment(v["army_cap"], Json::Int(army_cap), "// most citizens the AI keeps in squads (0: no cap). Default 60.");
     setComment(v["train_all_year"], train_all_year, "// true or false: should every squad train all year (true, default) instead of taking turns, 3 months each?");
+    setComment(v["train_share"], Json::Int(train_share), "// with train_all_year: percent of each squad (at least 2) that trains each month; the rest work civilian jobs. Default 50; 100 = the whole squad trains.");
     setComment(v["random_embark"], random_embark, "// true or false: (experimental) should df-ai create or pick a world and embark automatically from the title screen, and start a new fort after one falls?");
     setComment(v["random_embark_world"], random_embark_world, "// save folder name (e.g. \"region1\") of an existing world to embark in, or \"\" to generate a new world.");
     setComment(v["world_size"], Json::Int(world_size), "// size of generated worlds: 0: pocket, 1: smaller, 2: small, 3: medium, 4: large");

@@ -53,6 +53,12 @@ struct Config
     // (squads on a guard post that month guard instead) rather than 3 of 12.
     int32_t army_cap;
     bool train_all_year;
+    // owner Q41 (run 435): "the hauling, brewing, milling work order jobs can
+    // be done by anyone available. stop limiting dwarves and their jobs."
+    // With train_all_year, this percent of each squad (at least 2) follows
+    // the training order each month; the rest have no order and do civilian
+    // work. 100 = the whole squad trains (run 431's behaviour).
+    int32_t train_share;
     bool random_embark;
     std::string random_embark_world;
     int32_t world_size;

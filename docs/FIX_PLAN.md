@@ -78,7 +78,10 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-139. **Workshops have nearly stopped since the army trains all year (run 434,
+(139 moved to Waiting to verify, run 435: owner Q41 answered, C++ built in
+dll-keep/r435, waits for the swap.)
+
+139. (see Waiting to verify) **Workshops have nearly stopped since the army trains all year (run 434,
   system conflict: owner Q40's train_all_year + army_cap 60 vs every
   workshop's labor; needs the owner, Q41).** Faintbridges 162-203k..206k,
   119 citizens = 60 soldiers + 51 adult civilians + 8 children. Six job
@@ -1585,6 +1588,26 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **139. Workshops idle under all-year training (run 434; owner Q41 answered
+  run 435: "anyone available ... stop limiting dwarves").** Run 435 probes
+  (probes r435w/p/j/s, Faintbridges 162-402k..163-4.7k): 128 citizens = 60
+  soldiers + 60 adult civilians + 8 kids; every adult holds BREWER, MILLER,
+  LYE_MAKING, WEAVER etc. (work details: only Miners/Woodcutters/Hunters/
+  Fishers are only-selected); 0 of 80 workshops have a profile limit;
+  43 hold a job, 11 first jobs worked; soldiers 48-51 of 60 jobless in 4
+  snapshots, every squad's month order trainst min_count 10 = whole squad.
+  Fix (C++ population_military.cpp schedule_training + config train_share,
+  default 50): with train_all_year each training order's min_count = max(2,
+  ceil(occupied * share / 100)), guard orders unchanged; log "[MILITARY]
+  squad N: X of Y soldiers train each month, the rest work". BUILT
+  dll-keep/r435 md5 6e4b57de (= r433 lye hold + this), NOT swapped (window
+  ~23:42). Baseline: gamelog byte 1781740206; soldiers jobless 48-51/60;
+  workshop first jobs worked 11/43. Done = after the swap soldiers with a
+  civilian job rise (jobless well under 50) and brew/mill completions per
+  half-year climb back toward run 434's 160 level (214/152). Unknown (wiki
+  Scheduling): high-discipline soldiers off order may still drill instead
+  of working; count it.
+
 - **137. df-ai's one-time soap orders had no lye hold (run 433, system not
   doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5
   left, active) with 0 LYE items on the map cancelled "Make soap from tallow:
@@ -1593,7 +1616,8 @@ dll-keep/r398, waits for the swap.)
   (LIQUID_MISC, mat LYE; needs = a CustomReaction whose reagent is LYE
   liquid; matches = unfrozen lye in a container no building holds; count_all
   since DF counts frozen lye too). Built r433 (dll-keep/r433 md5 4c87bc45),
-  NOT swapped (6 h rule: window from ~23:42). Interim hand hold on #4378 (the
+  NOT swapped (6 h rule: window from ~23:42; run 435: swap r435 instead,
+  which = r433 + item 139). Interim hand hold on #4378 (the
   exact condition, AtLeast LIQUID_MISC mat 11 = 127, inactive) at 162-7649;
   the new code adopts it. Probe: 0 "Needs lye-containing" from gamelog byte
   1777575983 (2 jobs already posted cancel once), and after the swap a

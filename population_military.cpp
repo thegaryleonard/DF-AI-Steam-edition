@@ -2656,15 +2656,31 @@ void Population::schedule_training(color_ostream & out)
         }
         if (slept_fixed)
             ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d month(s) set to sleep in bed at will (were None)", squad->id, squad_label(squad).c_str(), slept_fixed));
+        // owner Q41: with train_all_year only train_share percent of the
+        // squad's soldiers (at least 2, for sparring) follow the training
+        // order; DF leaves the rest with no order, free for civilian work.
+        int32_t occupied = int32_t(std::count_if(squad->positions.begin(), squad->positions.end(), [](df::squad_position *p) { return p && p->occupant != -1; }));
+        int32_t trainers = members;
+        if (config.train_all_year && config.train_share < 100)
+            trainers = std::min(members, std::max(int32_t(2), (occupied * config.train_share + 99) / 100));
+        int32_t retuned = 0;
         for (int32_t m = 0; m < 12; m++)
         {
             for (auto o : rt->month[m].orders)
             {
-                // the whole squad trains; four stand guard (the rest work)
-                if (o)
-                    o->min_count = strict_virtual_cast<df::squad_order_movest>(o->order) ? std::min(members, int32_t(4)) : members;
+                // the training share trains; four stand guard (the rest work)
+                if (!o)
+                    continue;
+                int32_t want = strict_virtual_cast<df::squad_order_movest>(o->order) ? std::min(members, int32_t(4)) : trainers;
+                if (o->min_count != want)
+                {
+                    o->min_count = want;
+                    retuned++;
+                }
             }
         }
+        if (retuned)
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d of %d soldiers train each month, the rest work (%d order(s) set)", squad->id, squad_label(squad).c_str(), trainers == members ? occupied : std::min(trainers, occupied), occupied, retuned));
 
         if (squad->cur_routine_idx == 0 && bar != -1 && !sheltering.count(squad->id))
         {

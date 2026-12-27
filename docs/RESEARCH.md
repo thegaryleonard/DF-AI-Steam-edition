@@ -17,6 +17,15 @@ facts.
 
 ## Findings
 
+- 2026-12-26 (run 435) DF wiki Scheduling (v53.17,
+  https://dwarffortresswiki.org/index.php/Scheduling): an order's
+  "Minimum soldiers to follow" (squad_schedule_order.min_count) sets how
+  many soldiers follow it; the rest have no order. Off-order soldiers whose
+  squad has a training barracks may still do individual drill, and "off-duty
+  soldiers with high discipline tend to ignore all civilian labors if
+  training is an option"; sparring wants 2+ per training order. Verified on
+  our fort: not yet (train_share 50 waits for the r435 swap).
+
 - 2026-12-25 (run 410, daily sweep) DFHack releases: newest is still
   53.18-r1 (2026-12-17), which the game PC runs; nothing new to test.
   GitHub issues: nothing on active units carrying flags2.killed (searched
