@@ -47,6 +47,12 @@ struct Config
     // fort turned lethal; with this false df-ai fills no TAVERN_KEEPER slot
     // and takes every keeper at the fort off duty (dwarves drink from barrels)
     bool tavern_keepers;
+    // owner Q40 (run 431): "cap the soldiers at 60 and have them constantly
+    // train". army_cap = most citizens df-ai keeps in squads (0 = no cap);
+    // train_all_year = every squad trains every month of its training routine
+    // (squads on a guard post that month guard instead) rather than 3 of 12.
+    int32_t army_cap;
+    bool train_all_year;
     bool random_embark;
     std::string random_embark_world;
     int32_t world_size;

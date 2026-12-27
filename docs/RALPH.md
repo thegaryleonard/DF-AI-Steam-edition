@@ -41,13 +41,14 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q40** Four sieges here killed 19, 97, 53 and now 62 dwarves; goblin
-  masters beat our mostly novice soldiers (66 of 90). Each squad trains 3
-  months a year. Train more: (a) half the year, (b) all year for squads
-  below competent, (c) keep as is? Meanwhile (c).
-  Answer:
-
 ### Answered
+
+- **Q40** (sieges kill our novice soldiers; train more?)
+  Answer: maybe cap the soldiers at 60 and have them constantly train. lets try that.
+  Run 431: done for every fort and installed (17:42): at most 60 soldiers,
+  and every squad now trains all 12 months instead of 3 (all 17 squads
+  switched). A fifth siege (160-10-09) had killed 77 more just before.
+  Whether skills rise faster shows once the fighting stops.
 
 - **Q37** (accept parleys from a besieging army, or keep ignoring them?)
   Answer: no thats the point. phase one muster your troops phase two murderball

@@ -1542,6 +1542,22 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **136. Owner Q40: army capped at 60, every squad trains all year (run
+  431, C++, SWAPPED 17:42 dll-keep/r431 md5 0725492e; also carries the
+  committed dcd73b7 mood-workshop hurry).** New df-ai.json settings
+  `army_cap` (default 60; target = min(old target, cap), dismiss above the
+  cap with no band, never under attack) and `train_all_year` (default
+  true: schedule_training's months are T in all 12, except a squad's
+  guard-post month; no guard posts exist at Faintbridges now). Live after
+  the swap (160-11-01:1195): all 17 squads logged "months TTTTTTTTTTTT"
+  (were 3 of 12) and the probe reads TTTTTTTTTTTT on every squad. Cap
+  untested: 44 soldiers / 85 citizens (the old 30% target had already
+  dismissed 58 -> 34 at 10-21..23 after a fifth siege). Done = combat exp
+  rises for squads in non-battle months they used to have off: re-run
+  probes/r431/r431x.lua (baseline r431x.out at 160-346175, taken under
+  battle stations) once the routine is back on Staggered training, and
+  compare against run 429's ~49 exp/soldier/2800 ticks in a training month.
+
 - **135. Pig iron / steel posted jobs with no flux in reach (run 430, system
   not doing its job: the owner's Daily gate "AtLeast 5 FLUX boulders" counts
   every unforbidden flux boulder on the map).** Faintbridges 160-104269:

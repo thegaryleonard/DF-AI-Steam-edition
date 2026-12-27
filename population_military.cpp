@@ -2442,7 +2442,9 @@ bool Population::carries_baby(df::unit *u)
     return false;
 }
 
-// Training rotates through every squad over the year. Squads are split into
+// Training rotates through every squad over the year (or, with
+// config.train_all_year, the owner's Q40 default, every squad trains every
+// month and only its guard-post months are spent on guard). Squads are split into
 // G groups (G = number of squads, at least 2, at most 4); group k trains in
 // the months m with m % G == k, so each squad trains 12/G months spread over
 // the year and only about 1/G of the army trains at a time while the rest
@@ -2528,18 +2530,23 @@ void Population::schedule_training(color_ostream & out)
         int32_t N = int32_t(squads.size()), G = int32_t(guard_posts.size());
         auto guard_post = [&](int32_t m) -> int32_t
         {
-            if (G == 0 || m % groups == group)
+            if (G == 0 || (!config.train_all_year && m % groups == group))
                 return -1;
             // the year moves it on, so with more squads than months every
             // squad takes its turn over the years
             int32_t slot = int32_t((k + size_t(m) + size_t(12 * std::max(*cur_year, int32_t(0)))) % size_t(N));
             return slot < G ? slot : -1;
         };
+        // a training month: all year (except guard months) or this group's
+        auto trains = [&](int32_t m) -> bool
+        {
+            return config.train_all_year ? guard_post(m) == -1 : m % groups == group;
+        };
 
         bool already = true;
         for (int32_t m = 0; m < 12; m++)
         {
-            bool want = m % groups == group;
+            bool want = trains(m);
             int32_t post = guard_post(m);
             auto & orders = rt->month[m].orders;
             bool has = orders.size() == 1 && orders.at(0) && strict_virtual_cast<df::squad_order_trainst>(orders.at(0)->order);
@@ -2592,7 +2599,7 @@ void Population::schedule_training(color_ostream & out)
                     rt->month[m].orders.push_back(o);
                     continue;
                 }
-                if (m % groups != group)
+                if (!trains(m))
                     continue;
                 df::squad_schedule_order *o = nullptr;
                 if (!spare.empty())
@@ -2613,7 +2620,7 @@ void Population::schedule_training(color_ostream & out)
             }
             std::string months;
             for (int32_t m = 0; m < 12; m++)
-                months += m % groups == group ? 'T' : guard_post(m) != -1 ? 'G' : '.';
+                months += trains(m) ? 'T' : guard_post(m) != -1 ? 'G' : '.';
             ai.debug(out, stl_sprintf("[MILITARY] training rotation: squad %d %s: group %d of %d, months %s", squad->id, squad_label(squad).c_str(), group + 1, groups, months.c_str()));
         }
         // A training month must be a uniform month. DF's "Staggered training"
@@ -2626,7 +2633,7 @@ void Population::schedule_training(color_ostream & out)
         int32_t dressed = 0;
         for (int32_t m = 0; m < 12; m++)
         {
-            if (m % groups == group && rt->month[m].uniform_mode != df::squad_civilian_uniform_type::Regular)
+            if (trains(m) && rt->month[m].uniform_mode != df::squad_civilian_uniform_type::Regular)
             {
                 rt->month[m].uniform_mode = df::squad_civilian_uniform_type::Regular;
                 dressed++;
@@ -3601,6 +3608,11 @@ void Population::update_military(color_ostream & out)
             size_t eligible = citizen_military + draft_pool.size();
             target = std::max(best_fighters, eligible > short_by ? eligible - short_by : size_t(0));
         }
+        // owner Q40: the army is capped (army_cap, default 60) and trains
+        // all year, so fewer, better-trained soldiers and the rest work
+        size_t cap = config.army_cap > 0 ? size_t(config.army_cap) : SIZE_MAX;
+        if (target > cap)
+            target = cap;
         if (citizen_military < target && !draft_pool.empty())
         {
             std::sort(draft_pool.begin(), draft_pool.end(), [&](df::unit *a, df::unit *b) { return combat(a) > combat(b); });
@@ -3614,7 +3626,7 @@ void Population::update_military(color_ostream & out)
         // (Chantedink 234: Minkot recruited and dismissed 6 times in a game
         // month), each time handing out and dropping a weapon. Draft up to
         // the target, but dismiss only when the army is over it by a band.
-        else if (citizen_military > target + std::max<size_t>(6, citizen.size() * 4 / 100) && !under_attack && !battle_mode && !soldiers.empty())
+        else if ((citizen_military > target + std::max<size_t>(6, citizen.size() * 4 / 100) || citizen_military > cap) && !under_attack && !battle_mode && !soldiers.empty())
         {
             std::sort(soldiers.begin(), soldiers.end(), [&](df::unit *a, df::unit *b) { return combat(a) < combat(b); });
             auto mid = soldiers.begin() + std::min(std::min(citizen_military - target, soldiers.size()), size_t(4));
