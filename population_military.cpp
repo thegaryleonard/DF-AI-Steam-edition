@@ -2659,7 +2659,15 @@ void Population::schedule_training(color_ostream & out)
         // owner Q41: with train_all_year only train_share percent of the
         // squad's soldiers (at least 2, for sparring) follow the training
         // order; DF leaves the rest with no order, free for civilian work.
-        int32_t occupied = int32_t(std::count_if(squad->positions.begin(), squad->positions.end(), [](df::squad_position *p) { return p && p->occupant != -1; }));
+        // Count only soldiers ON THE MAP. DF re-picks the current month's
+        // trainers at each day start: a position whose soldier is away (the
+        // militia captains stuck in DF's "has returned" loop) goes to -1 and
+        // a present member is put on the order to keep min_count, so a
+        // rotation that counted the absent captain undid DF every day and DF
+        // undid it back (Faintbridges 166, run 442: all 17 squads logged
+        // "1 set to train" every game day). Absent soldiers' places are
+        // left to DF.
+        int32_t occupied = int32_t(std::count_if(squad->positions.begin(), squad->positions.end(), [](df::squad_position *p) { return position_unit_on_map(p) != nullptr; }));
         int32_t trainers = members;
         if (config.train_all_year && config.train_share < 100)
             trainers = std::min(members, std::max(int32_t(2), (occupied * config.train_share + 99) / 100));
@@ -2693,7 +2701,7 @@ void Population::schedule_training(color_ostream & out)
         std::vector<int32_t> filled;
         for (int32_t i = 0; i < int32_t(squad->positions.size()); i++)
         {
-            if (squad->positions.at(i) && squad->positions.at(i)->occupant != -1)
+            if (position_unit_on_map(squad->positions.at(i)))
                 filled.push_back(i);
         }
         int32_t nfilled = int32_t(filled.size());

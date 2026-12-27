@@ -78,6 +78,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+142. **Weapon drop/give churn for one soldier (run 442, system conflict, not
+  probed).** df-ai.log: "[MILITARY] dropped weapon 490000 from the uniform of
+  Unib Mosusemäth "Roomband": bronze mace is in someone else's hands" then
+  "gave iron mace to ..." every 250 ticks (~134 lines per game month in
+  165-11/12 and 166-04). Next: who holds item 490000, the squad's uniform
+  spec (assigned_items vs indiv choice), and what re-adds 490000 after the
+  drop (DF re-pairing or df-ai's own give path).
+
 (139 moved to Waiting to verify, run 435: owner Q41 answered, C++ built in
 dll-keep/r435, waits for the swap.)
 
@@ -1709,6 +1717,19 @@ dll-keep/r398, waits for the swap.)
   every squad, mostly 0-1 freed (the hand replica already matched), so the
   code acts. Soldiers jobless 23/60 just before, 25/60 after. Still to
   read: completions per half-year from byte 1806122975.
+  Run 442 (166-118k..126k, Spring Break holiday: workshop counts void):
+  the C++ rotation FIGHTS DF daily. Every game day all 17 squads log
+  "0-1 freed, 1 set to train" (116 lines per squad in 4000 df-ai.log
+  lines). Probes r442p/q (all 12 months, 10 samples): 0 mismatches between
+  passes except right after each day start (123669, 126029: 18 each), all
+  in the CURRENT month: DF sets the off-map captain's place (pos 0, the Q7
+  "has returned" loop; 13 squads have one) to -1 and puts one present
+  member on the order to keep min_count, then df-ai flips both back.
+  Fix (C++ schedule_training): count and rotate only soldiers on the map
+  (position_unit_on_map); absent soldiers' places are left to DF. BUILT
+  dll-keep/r442 md5 a6d233c3 (= r439 + ff2f7ad moods + this), NOT swapped
+  (window from ~11:45). Done = after the swap no "set to train" lines on
+  ordinary days (only at month or membership changes).
 
 - **137. CONFIRMED run 436, moved to FIX_PLAN_DONE.md.** df-ai's one-time soap orders had no lye hold (run 433, system not
   doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5

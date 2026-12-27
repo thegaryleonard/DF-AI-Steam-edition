@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: the monthly training rota counts only soldiers who are actually on the map, so it no longer fights the game every day over a captain who is away (the game swapped one trainer in, df-ai swapped it back)
+
 - Trade: when a caravan has nothing df-ai wants, it still buys their most valuable good it can pay four times over for, so every caravan trades and leaves with a profit (a civilization whose goods were never wanted got no trade for years)
 
 - Standing orders: the daily weave orders wait while the fort has too little whole thread a weaver can take (thread kept for the hospitals or in chests doesn't count), so they no longer post weave jobs that cancel for want of thread
