@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 446 (167-361344):** 139 (workshops idle under all-year
+  training). r445 swapped 11:45-11:48 (md5 93ba9d15, autosave 3). The
+  daily rota fight is gone: df-ai.log "set to train" 14 lines every game
+  day 167-11-02..12 on the old dll, 1 line in the 8 game days after the
+  swap (squad 174, 11-19). Soldiers jobless 27/60 after Harvest Fest (was
+  48-53 under whole-squad training). Gamelog completions per year
+  (summer to summer, from byte 1781740206): 158 (163), 247 (164), 214
+  (165), 209 (166), vs ~95/year under whole-squad training (run 434) and
+  366 in 160 with a smaller army share; brew 51/11/6/22 per year.
+
 - **CONFIRMED run 445 (167-174939):** 143 (owner's Daily "cut gems" order
   posting a doomed job daily with no rough gems). "Cut gems: Needs gem
   rough gems" 0 in the 16947 gamelog lines (1.30 MB) after baseline byte

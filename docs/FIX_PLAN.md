@@ -1615,7 +1615,12 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **Next swap (window from 11:45, i.e. epoch >= 1798400711):** run 445
+- **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
+  jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
+  ~17:45 (epoch >= 1798422330); nothing C++ is waiting.
+
+- **Swap done run 446 (11:45-11:48, autosave 3, ~0.5 game day lost to the
+  swap save delay):** run 445
   REBUILT from HEAD 445d684 (no foreign uncommitted .cpp/.h): dll-keep/r445
   md5 93ba9d15 (pdb d206f598) = r442 (139 on-map rota) + 0d52f6e (mood
   rescue, string "could not carry any of" present). Staged with the
