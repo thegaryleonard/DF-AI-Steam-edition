@@ -78,7 +78,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-138. **The asheries made no lye or potash for all of 161 (run 433, cause
+139. **Workshops have nearly stopped since the army trains all year (run 434,
+  system conflict: owner Q40's train_all_year + army_cap 60 vs every
+  workshop's labor; needs the owner, Q41).** Faintbridges 162-203k..206k,
+  119 citizens = 60 soldiers + 51 adult civilians + 8 children. Six job
+  snapshots 10 s apart (probes/r434/r434q): 49-50 workshops/furnaces hold a
+  job, 4-6 worked (3-4 of them butchers); every civilian busy (0 idle, 8-21
+  hauling); 45 of 60 soldiers hold no job (training, r434s). Unworked first
+  jobs (r434p) are up to ~167k job ids old: brewing x5, milling x4, coffins
+  x9, process plants, loom x4 (incl. cloth for the moody Dyer who "needs
+  silk"), lye. Gamelog half-years (r434r, "has been completed"): 214 in
+  spring 160, 152 in autumn 160 (swap at 160-10), then 57, 38, 38; brew,
+  mill, weave, lye, coffin completions ~70 -> 0-1. Before run 431 soldiers
+  worked 9 of 12 months. Drinks 3862 (enough for about a year). Levers
+  (owner's call): army share of adults, `min_count` below squad size so
+  part of each squad works (population_military.cpp schedule_training sets
+  it to `members`), or training months back to a rotation. Done = brew/mill
+  completions back near the 160 level.
+
+138. (part of 139: every workshop is idle, not just the ashery)
+  **The asheries made no lye or potash for all of 161 (run 433, cause
   unknown; DF or ours?).** Faintbridges: last gamelog "Make lye"/"Make potash"
   completions at line 22782767 (spring 160), none since. Live at 161-12:
   MakeLye jobs 1220672/1240030 (order #4199) sit in asheries 11493/12118

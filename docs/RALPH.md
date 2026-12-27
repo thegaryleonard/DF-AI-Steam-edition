@@ -41,6 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- **Q41** (all-year training stopped the workshops: 60 soldiers train, 51
+  civilians only haul; brewing, milling, coffins, weaving ~0 since 161)
+  Options: (a) army at most ~40% of adults, (b) half of each squad trains,
+  half works, (c) back to taking turns, (d) keep. Meanwhile (d).
+  Answer:
+
 ### Answered
 
 - **Q40** (sieges kill our novice soldiers; train more?)
