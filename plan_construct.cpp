@@ -1637,7 +1637,7 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
     if (auto pond = virtual_cast<df::building_civzonest>(r->dfbuilding()))
     {
         // a few at a time, more for a big fort (49 farm plots waited 3 at a
-        // time at 183 dwarves), but never more than 2 per well (or zone)
+        // time at 183 dwarves), but never more than 1 per well (or zone)
         // with water to spare: a well serves one bucket at a time.
         // Sculpturebells 135 (run 394): one deep well (the sealed tank's, 12
         // levels of rope) was busy 60% of the time with 4-5 irrigation fills
@@ -1646,7 +1646,15 @@ bool Plan::monitor_farm_irrigation(color_ostream & out, room *r, std::ostream & 
         bool water = bucket_water_available();
         if (!water && setup_natural_water_source(out))
             water = bucket_water_available();
-        const size_t MAX_IRRIGATING = std::min<size_t>(std::min<size_t>(12, 3 + ai.pop.citizen.size() / 20), std::max<size_t>(1, 2 * size_t(std::max<int32_t>(0, water_deep_count))));
+        // Faintbridges 163-164 (run 437): ONE pond per deep water point.
+        // A bucket job walks to its bucket first and only then looks for
+        // a well (probe r437t); with too many fills per well it cancels
+        // "No water source" where the bucket lay (likely: no free well).
+        // Summer, 7 wells, 10 ponds: 0 such cancels
+        // in 62626 gamelog lines; autumn/winter, the 3 surface wells
+        // frozen, 4 left, 8 ponds: 35, then 111 (54 Fill pond, 26 Give
+        // water, 22 Clean patient), so the wounded lost their turn.
+        const size_t MAX_IRRIGATING = std::min<size_t>(std::min<size_t>(12, 3 + ai.pop.citizen.size() / 20), std::max<size_t>(1, size_t(std::max<int32_t>(0, water_deep_count))));
         bool shallow = water && !water_check_deep;
         static bool shallow_logged = false;
         if (shallow != shallow_logged)

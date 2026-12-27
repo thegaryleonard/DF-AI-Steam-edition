@@ -115,7 +115,7 @@ dll-keep/r435, waits for the swap.)
   water residue), try one bucket from a store pile by hand, and compare with
   the Soap maker's jobs, which ARE claimed.
 
-134. **"Give water / Clean patient: No water source" burst at the end of
+134. (see Waiting to verify, run 437: cause narrowed, C++ built in dll-keep/r437) **"Give water / Clean patient: No water source" burst at the end of
   winter 157, a few weeks after the siege (run 427, not probed live; cause
   unknown).** Faintbridges: 28 such cancels in ~60 gamelog lines just
   before "Spring has arrived!" (158), 5 more in early spring, 0 since Spring
@@ -1588,6 +1588,30 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **134. "No water source" (Fill pond / Give water / Clean patient) all
+  autumn-winter-spring once the surface wells freeze (run 437).**
+  Faintbridges, gamelog per season (probe r437q): spring+summer 163 0 in
+  62626 lines; autumn 163 35 (34 Fill pond); winter 163 111 (54 Fill pond,
+  26 Give water, 22 Clean patient); spring 164 so far 70 in 11314 (42/7/12).
+  The 3 surface wells (85-90,2-4,164) read "no water below" (frozen column)
+  from autumn on; the 4 stacked shaft wells 42,31,120-123 stay 7/7. Job trace
+  (r437t, 25-tick steps): a bucket job walks to its BUCKET first (bucket
+  piles 28-34,9-79,155-162), then to a well, then to the target; the cancel
+  reports sit at the bucket piles. Wells sampled every 5 ticks (r437s): two
+  stacked wells busy at once in 54 of 287 samples, so they do work in
+  parallel. 8 irrigation ponds keep_filled (cap 2 per deep well = 8 for 4
+  wells; summer had 10 for 7 wells with 0 cancels). Likely cause: too many
+  bucket jobs per well once 3 freeze. Fix (C++ plan_construct.cpp
+  monitor_farm_irrigation): irrigation cap 1 pond per deep water point
+  (was 2). BUILT dll-keep/r437 md5 99c58583 (= r436 + this), NOT swapped
+  (window from ~05:45). Done = after the swap, keep_filled ponds <= 4 here
+  and No water source per 2000 gamelog lines well under ~13 (spring 164
+  rate) while the surface wells stay frozen; Give water/Clean patient part
+  falls too. Side note: water source zone 13479 (1x1, 57,33,113) is active
+  on a WALL tile inside the cavern lake, walk group 0 (creator unknown, not
+  df-ai's finder this fort); dfai-hospital-water counts it wet (water next
+  to it). Not shown to cause cancels; leave.
+
 - **139. Workshops idle under all-year training (run 434; owner Q41 answered
   run 435: "anyone available ... stop limiting dwarves").** Run 435 probes
   (probes r435w/p/j/s, Faintbridges 162-402k..163-4.7k): 128 citizens = 60
@@ -1631,6 +1655,10 @@ dll-keep/r398, waits for the swap.)
   MillPlants, MakePotashFromAsh, DyeCloth, MakeCheese, HarvestPlants among
   their jobs; adult civilians idle 2. Hand replica works; still waiting for
   the C++ swap and for the half-year completion counts.
+  Run 437 (164-42724, after a 1-goblin stand-down 01-15): soldiers jobless
+  32 of 60 (hand replica holds); the next swap is dll-keep/r437 (= r436 +
+  item 134). Gamelog completions since byte 1781740206: 152 (dye 28, rock
+  coffin 18, pig iron 9, steel 8, soap 8, brew 6).
 
 - **137. CONFIRMED run 436, moved to FIX_PLAN_DONE.md.** df-ai's one-time soap orders had no lye hold (run 433, system not
   doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5

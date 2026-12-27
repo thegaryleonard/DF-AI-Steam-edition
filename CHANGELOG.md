@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farming: irrigation fills at most one pond per well with water to spare (was two), so the wounded's water buckets aren't stuck behind pond fills when some wells freeze in winter
+
 - Army: the soldiers who don't train that month are now actually taken off the training order (the game had put every soldier on it, so the lower minimum alone freed nobody); which half trains turns each month
 
 - Army: with all-year training only half of each squad (at least 2) trains each month and the rest are free for workshop jobs, hauling and the rest (`train_share` in df-ai.json, default 50; 100 = the whole squad trains)
