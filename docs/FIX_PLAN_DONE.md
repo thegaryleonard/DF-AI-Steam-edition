@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 436 (163-08-03..09-08, r435 swapped 23:42):** 137 (soap
+  orders' lye hold). The new code acted at once ("released 1 held order(s)
+  that need lye that isn't frozen ... trimmed #4378 3 -> 1"), then held and
+  released as lye trickled in (08-11 held, 09-01 released: the hold doing
+  its job). Since the run-433 baseline: 13 "Needs lye-containing item"
+  cancels in 143,889 gamelog lines (was 39 per 20,000) and 11 soap made
+  ("Make soap from tallow (5) has been completed" twice, (1) once).
+  Residual: lye in a barrel that is itself in a haul job still counts as in
+  reach; a few cancels, low harm.
+
 - **CONFIRMED run 432 (161-170344..182944):** 136 (owner Q40: army cap 60,
   every squad trains all year). Cap: 60 soldiers alive on the map (+15
   squad occupants off the map) with 114 citizens, where full_militia alone

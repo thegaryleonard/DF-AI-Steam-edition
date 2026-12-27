@@ -56,6 +56,11 @@ Updates replace the question text; never append paragraphs.
   to train). Now half of each squad trains each month (at least 2) and the
   other half is free for any job, in every fort (setting train_share, 100 =
   old way). Built; goes in at the next plugin update (after ~23:42).
+  Run 436: installed, but the lower minimum alone freed nobody (the game
+  still put every soldier on the order). Now the non-training half is taken
+  off the order each month: jobless soldiers went from ~50 to ~27 of 60
+  and they work coffins, gem cutting, milling, potash. Done by hand for
+  now; the code version goes in at the next plugin update (~05:45).
 
 - **Q40** (sieges kill our novice soldiers; train more?)
   Answer: maybe cap the soldiers at 60 and have them constantly train. lets try that.

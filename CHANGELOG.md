@@ -1,5 +1,7 @@
 # Unreleased
 
+- Army: the soldiers who don't train that month are now actually taken off the training order (the game had put every soldier on it, so the lower minimum alone freed nobody); which half trains turns each month
+
 - Army: with all-year training only half of each squad (at least 2) trains each month and the rest are free for workshop jobs, hauling and the rest (`train_share` in df-ai.json, default 50; 100 = the whole squad trains)
 - Soap orders wait while the fort has no usable lye (unfrozen, in a container) instead of posting jobs that cancel "Needs lye-containing item"
 - Army: at most 60 soldiers (`army_cap` in df-ai.json, 0 = no cap), and every squad trains all year (`train_all_year`, default on) instead of 3 months in 12; squads on a guard post that month still guard (owner's choice after sieges kept killing novice soldiers)

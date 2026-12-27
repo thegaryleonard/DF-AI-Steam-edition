@@ -1607,8 +1607,32 @@ dll-keep/r398, waits for the swap.)
   half-year climb back toward run 434's 160 level (214/152). Unknown (wiki
   Scheduling): high-discipline soldiers off order may still drill instead
   of working; count it.
+  Run 436: r435 SWAPPED 23:42-23:46 (md5 6e4b57de match, Planning complete
+  count 11 -> 11, no new crashlog); df-ai logged "5 of 10 soldiers train
+  each month" for all 17 squads at 163-08-03. But soldiers stayed jobless
+  50/53/50/50 of 60 in 4 snapshots: min_count frees NOBODY, because DF puts
+  every position on the order (`month[m].order_assignments[pos]
+  .assigned_order_idx` = 0 for all 10). Live test squad 170 month 7:
+  positions 5-9 set to -1 -> within ~4000 ticks all 5 took civilian jobs
+  (MakeLye, ConstructSlab, CustomReaction, HarvestPlants, FillPond) and the
+  other 5 began training activities; DF kept the -1s across the month 7->8
+  change. Fix (C++ schedule_training, BUILT dll-keep/r436 md5 cf1db4d7, NOT
+  swapped, window from ~05:45): every train month, the k-th filled position
+  trains if (k + m) % n < trainers, else -1 (rotates monthly); log
+  "[MILITARY] squad N ...: X month place(s) freed for work, Y set to train".
+  Interim hand replica on every squad (probes/r436/r436r.lua set: 334
+  freed, 173 set to train; dry run after = 0), so after the swap the code
+  should log nothing for these squads. First post-change sample was void: a
+  1-goblin battle stations 163-09-06..08 put 44 jobless soldiers in
+  Conflict activities. Done = in peace, jobless soldiers well under 50 of
+  60 and workshop completions per half-year back toward 160's 214/152.
+  Run 436 after the stand-down (163-280584..283459, 4 snapshots): soldiers
+  jobless 26/26/27/28 of 60 (was 48-53), with ConstructCoffin, CutGems,
+  MillPlants, MakePotashFromAsh, DyeCloth, MakeCheese, HarvestPlants among
+  their jobs; adult civilians idle 2. Hand replica works; still waiting for
+  the C++ swap and for the half-year completion counts.
 
-- **137. df-ai's one-time soap orders had no lye hold (run 433, system not
+- **137. CONFIRMED run 436, moved to FIX_PLAN_DONE.md.** df-ai's one-time soap orders had no lye hold (run 433, system not
   doing its job).** Faintbridges 161-12: #4378 MAKE_SOAP_FROM_TALLOW (3 of 5
   left, active) with 0 LYE items on the map cancelled "Make soap from tallow:
   Needs lye-containing item" 39 times in 20000 gamelog lines (2nd cancel).

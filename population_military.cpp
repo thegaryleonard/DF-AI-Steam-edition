@@ -2681,6 +2681,47 @@ void Population::schedule_training(color_ostream & out)
         }
         if (retuned)
             ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d of %d soldiers train each month, the rest work (%d order(s) set)", squad->id, squad_label(squad).c_str(), trainers == members ? occupied : std::min(trainers, occupied), occupied, retuned));
+        // min_count alone frees nobody: DF assigns EVERY position to the
+        // month's order (order_assignments[pos].assigned_order_idx = 0), so
+        // all 10 stood waiting with no job (Faintbridges 163, run 436: 50 of
+        // 60 soldiers jobless after min_count 5). A position set to -1 has no
+        // order and takes civilian jobs at once (live test: 5 of 5 freed
+        // soldiers working within ~4000 ticks, the other 5 started training).
+        // Which soldiers train turns with the month, so everyone trains about
+        // train_share percent of the year. Guard months are left to DF.
+        int32_t freed = 0, reassigned = 0;
+        std::vector<int32_t> filled;
+        for (int32_t i = 0; i < int32_t(squad->positions.size()); i++)
+        {
+            if (squad->positions.at(i) && squad->positions.at(i)->occupant != -1)
+                filled.push_back(i);
+        }
+        int32_t nfilled = int32_t(filled.size());
+        for (int32_t m = 0; m < 12 && nfilled > 0; m++)
+        {
+            auto & orders = rt->month[m].orders;
+            if (orders.size() != 1 || !orders.at(0) || !strict_virtual_cast<df::squad_order_trainst>(orders.at(0)->order))
+                continue;
+            auto & oa = rt->month[m].order_assignments;
+            for (int32_t k2 = 0; k2 < nfilled; k2++)
+            {
+                int32_t pos = filled.at(k2);
+                if (pos >= int32_t(oa.size()) || !oa.at(pos))
+                    continue;
+                bool trains_now = trainers >= nfilled || (k2 + m) % nfilled < trainers;
+                int32_t want = trains_now ? 0 : -1;
+                if (oa.at(pos)->assigned_order_idx != want)
+                {
+                    oa.at(pos)->assigned_order_idx = want;
+                    if (want == -1)
+                        freed++;
+                    else
+                        reassigned++;
+                }
+            }
+        }
+        if (freed || reassigned)
+            ai.debug(out, stl_sprintf("[MILITARY] squad %d %s: %d month place(s) freed for work, %d set to train", squad->id, squad_label(squad).c_str(), freed, reassigned));
 
         if (squad->cur_routine_idx == 0 && bar != -1 && !sheltering.count(squad->id))
         {
