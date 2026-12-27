@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: in the current month the training rota leaves the game's own trainer swaps alone (the game takes a wounded soldier resting in hospital off the training order and puts a squadmate on instead); df-ai only frees places when too many train, so it no longer undoes that swap every game day.
+
 - Standing orders: the "cut gems" order waits while the fort has no rough gems it can reach, instead of posting a job every day that a gem cutter cancels; it starts again once mining brings three or more
 
 - Military: the monthly training rota counts only soldiers who are actually on the map, so it no longer fights the game every day over a captain who is away (the game swapped one trainer in, df-ai swapped it back)

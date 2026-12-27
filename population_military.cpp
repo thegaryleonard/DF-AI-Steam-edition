@@ -2705,12 +2705,55 @@ void Population::schedule_training(color_ostream & out)
                 filled.push_back(i);
         }
         int32_t nfilled = int32_t(filled.size());
+        // The CURRENT month is DF's once it holds the right number of
+        // trainers: at each day start DF takes a soldier it can't train (a
+        // wounded one resting in hospital) off the order and puts a free
+        // squadmate on in his place, keeping min_count. Writing the formula
+        // back undid that every game day and DF undid it again (Faintbridges
+        // 168 after the siege, run 447: squads 171/173 logged "1 freed, 1 set
+        // to train" every day for 47 days, each time the patient's place).
+        // So the current month is only corrected when it holds MORE trainers
+        // than wanted (new recruits join on the order), freeing as few places
+        // as possible and the formula's free places first. Fewer is left
+        // alone: DF tops the order up itself at each day start, and a short
+        // order means DF found nobody able (adding the patient back was the
+        // fight). Later months follow the formula, which keeps it fair.
+        int32_t cur_m = int32_t(*cur_year_tick / 33600);
         for (int32_t m = 0; m < 12 && nfilled > 0; m++)
         {
             auto & orders = rt->month[m].orders;
             if (orders.size() != 1 || !orders.at(0) || !strict_virtual_cast<df::squad_order_trainst>(orders.at(0)->order))
                 continue;
             auto & oa = rt->month[m].order_assignments;
+            if (m == cur_m)
+            {
+                int32_t want_n = std::min(trainers, nfilled);
+                int32_t have = 0;
+                for (int32_t k2 = 0; k2 < nfilled; k2++)
+                {
+                    int32_t pos = filled.at(k2);
+                    if (pos < int32_t(oa.size()) && oa.at(pos) && oa.at(pos)->assigned_order_idx == 0)
+                        have++;
+                }
+                // two passes: first the places the formula frees, then any
+                for (int32_t pass = 0; pass < 2 && have > want_n; pass++)
+                {
+                    for (int32_t k2 = 0; k2 < nfilled && have > want_n; k2++)
+                    {
+                        int32_t pos = filled.at(k2);
+                        if (pos >= int32_t(oa.size()) || !oa.at(pos))
+                            continue;
+                        bool formula_trains = trainers >= nfilled || (k2 + m) % nfilled < trainers;
+                        if (oa.at(pos)->assigned_order_idx == 0 && (pass == 1 || !formula_trains))
+                        {
+                            oa.at(pos)->assigned_order_idx = -1;
+                            have--;
+                            freed++;
+                        }
+                    }
+                }
+                continue;
+            }
             for (int32_t k2 = 0; k2 < nfilled; k2++)
             {
                 int32_t pos = filled.at(k2);

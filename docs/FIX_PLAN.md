@@ -211,6 +211,12 @@ dll-keep/r435, waits for the swap.)
   all-squad kill orders and were cancelled ~200 ticks later as "out past
   the fort" (65 cancels, each target once: a one-off flip, not a loop).
   Not probed further (arms/skill reads as in run 429 still the lead).
+  Run 447: a NINTH siege, 168-02-10 (32 invaders + war cave dragons/beak
+  dogs vs 50 soldiers; alert + battle stations 02-10:0420, every squad
+  attacks 02-10:1085, alert lifted 02-16:0470, stand down 02-16:0720): 23
+  own dwarves dead 02-11..02-17 (20 struck down, 3 suffocated after), ~35
+  goblins/trolls/mounts killed; ~40 tame animals killed in the outdoor
+  main pasture 10245 (49-74,46-95,166); 183 -> 160 citizens. Not probed.
   Run 445: a raid 167-02-03 (battle stations 02-03:0610, every squad
   attacks 02-04:0075, stand down 02-05:0710): 1 own death, Deler
   "Flagshocked" (Doctor) bled to death 02-05:1090, slain by a war cave
@@ -1615,9 +1621,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **144. The training rota fights DF over a wounded trainer every game day
+  (run 447, system conflict: schedule_training vs DF's day-start re-pick).**
+  Faintbridges after the 168-02 siege: squads 171/173 (later 172) logged
+  "1 month place(s) freed for work, 1 set to train" every game day,
+  168-02-17..04-06 (44 + 38 lines). Probe r447r (current month 3, sampled
+  before and after a day start): sq171 pos0 = a wounded soldier (Rest job,
+  care flags, unconscious) on the formula's train list; DF set him -1 and
+  put pos5 on (5 trainers kept = min_count); df-ai's next pass flipped both
+  back. Fix (C++ population_military.cpp schedule_training): the CURRENT
+  month is only corrected when it holds MORE trainers than wanted (frees the
+  formula's free places first); fewer is DF's (it tops up itself); later
+  months follow the formula. Replica on the live state: sq171 has 5 of 5
+  wanted -> new code writes nothing (old code wrote 2). BUILT dll-keep/r447
+  md5 53d83f65 (pdb 125c9aae) = HEAD 2414076 + this, staged in
+  C:/dfbuild/stage-r447 (helper dlls match the laptop), NOT swapped (window
+  from epoch 1798422330, ~17:45). Done = after the swap, "month place"
+  lines per game day near 0 while wounded soldiers are in hospital, and
+  jobless soldiers still ~half the army.
+
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
-  ~17:45 (epoch >= 1798422330); nothing C++ is waiting.
+  ~17:45 (epoch >= 1798422330); r447 (item 144) is staged for it.
 
 - **Swap done run 446 (11:45-11:48, autosave 3, ~0.5 game day lost to the
   swap save delay):** run 445
