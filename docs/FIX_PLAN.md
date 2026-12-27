@@ -1588,6 +1588,26 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **140. The owner's Daily weave orders posted jobs on thread DF won't weave
+  (run 438, system not doing its job: owner's gates vs hospital-reserved
+  thread).** Faintbridges 164-241859: "Weave thread into cloth: Needs 1
+  unused collected plant thread" 16 + "Weave yarn into cloth ... yarn" 12
+  in the last 20000 gamelog lines, in bursts of 1-6 since Spring Break 164
+  (probe r438g). df-ai last ordered a weave in 148 (df-ai.log), so the
+  poster is the owner's Daily cloth (plant/yarn/silk) entries #41-43
+  (AtLeast 5 collected thread, min 15000). Thread (r438t): plant 12-17, 9
+  flags2.location_reserved (hospital supplies), 1-3 whole free pieces in
+  reach; yarn 15, 10 reserved, 0 whole free; silk 100 uncollected webs; 4
+  plant WeaveCloth jobs at once (order_id -1), 1 worked. Fix (Lua, generic):
+  dfai-standing-orders.lua threads_free() counts whole (15000+) thread per
+  kind that is not location_reserved, not in a chest/building or busy
+  container, free, in the fort walk group; weave entries get the hold
+  marker at <= 2 and lose it at >= 5. DEPLOYED md5 abf93f34 (laptop match):
+  `threads` dry run plant 3 (left as is), silk 0 + yarn 0 held. Baseline
+  gamelog byte 1796206966. Done = weave "Needs ... unused collected"
+  cancels per 20000 lines near 0 (was 28) while cloth is still woven when
+  whole thread is free.
+
 - **134. "No water source" (Fill pond / Give water / Clean patient) all
   autumn-winter-spring once the surface wells freeze (run 437).**
   Faintbridges, gamelog per season (probe r437q): spring+summer 163 0 in

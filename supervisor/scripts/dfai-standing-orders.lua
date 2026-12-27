@@ -358,6 +358,62 @@ function brews_from(o)
     return nil
 end
 
+-- Thread a weaver can take, per kind (plant/silk/yarn): THREAD of that
+-- material flag with 15000+ dimension (one weave takes a whole piece),
+-- collected, not reserved for a location (the hospital's supplies), not in a
+-- chest or other building, not in a busy/forbidden container, free, in the
+-- fort's walk group. The owner's Daily 'cloth (plant/yarn/silk)' gates
+-- (AtLeast 5 collected thread, min 15000) pass on thread DF won't weave, so
+-- the weave jobs post and cancel 'Weave thread into cloth: Needs 1 unused
+-- collected plant thread' (Faintbridges 164: 12 plant thread, 9 reserved
+-- by hospitals, 1 whole piece free; 16 plant + 12 yarn cancels in 20000
+-- gamelog lines while df-ai itself last ordered a weave in 148). nil if the
+-- scan ran out of time.
+THREAD_HOLD_AT = 2
+THREAD_RELEASE_AT = 5  -- the owner's gate
+THREAD_KINDS = {plant = 'THREAD_PLANT', silk = 'SILK', yarn = 'YARN'}
+function threads_free()
+    local g = fort_group()
+    local n = {plant = 0, silk = 0, yarn = 0}
+    if not g then return n end
+    local t0 = os.clock()
+    for _, i in ipairs(df.global.world.items.other.THREAD) do
+        local f = i.flags
+        if not (f.rotten or f.forbid or f.in_job or f.trader or f.dump or f.removed or f.garbage_collect
+                or f.construction or f.spider_web or f.owned or i.flags2.location_reserved)
+                and i:getTotalDimension() >= 15000 and not dfhack.items.getHolderBuilding(i) then
+            local mi = dfhack.matinfo.decode(i)
+            local kind
+            if mi and mi.material then
+                for k, flag in pairs(THREAD_KINDS) do
+                    if mi.material.flags[flag] then kind = k break end
+                end
+            end
+            local c, d, ok = dfhack.items.getContainer(i), 0, kind ~= nil
+            while ok and c and d < 4 do
+                d = d + 1
+                if c.flags.in_job or c.flags.forbid or c.flags.trader or dfhack.items.getHolderBuilding(c) then ok = false end
+                c = dfhack.items.getContainer(c)
+            end
+            if ok then
+                local x, y, z = dfhack.items.getPosition(i)
+                if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then n[kind] = n[kind] + 1 end
+            end
+        end
+        if os.clock() - t0 > 1 then return nil end
+    end
+    return n
+end
+
+-- the thread kind a WeaveCloth entry weaves, or nil
+function weaves_from(o)
+    if o.job ~= 'WeaveCloth' then return nil end
+    for _, c in ipairs(o.material_category or {}) do
+        if THREAD_KINDS[c] then return c end
+    end
+    return nil
+end
+
 -- an entry that dyes cloth
 function needs_dye(o)
     return o.job == 'DyeCloth'
@@ -778,6 +834,14 @@ function step()
         if okb2 then brew[kind] = nb end
     end
     local brew_held, brew_freed = {}, {}
+    local okt, threads = pcall(threads_free)
+    if not okt then
+        S.thread = 'thread count failed (' .. tostring(threads) .. '); weave orders left as they were'
+        threads = nil
+    elseif not threads then
+        S.thread = 'thread count ran out of time; weave orders left as they were'
+    end
+    local thread_held, thread_freed = {}, {}
     local oko, ore_free, ore_busy = pcall(ores_free)
     if not oko then
         S.ore = 'ore count failed (' .. tostring(ore_free) .. '); smelt orders left as they were'
@@ -868,6 +932,15 @@ function step()
                     brew_held[#brew_held + 1] = ('%s (%d in reach)'):format(e.name, nb)
                 elseif nb >= BREW_RELEASE_AT and stone_hold(cur, false) then
                     brew_freed[#brew_freed + 1] = ('%s (%d in reach)'):format(e.name, nb)
+                end
+            end
+            local tk = cur and threads and weaves_from(e.order)
+            if tk then
+                local nt = threads[tk]
+                if nt <= THREAD_HOLD_AT and stone_hold(cur, true) then
+                    thread_held[#thread_held + 1] = ('%s (%d whole %s thread free)'):format(e.name, nt, tk)
+                elseif nt >= THREAD_RELEASE_AT and stone_hold(cur, false) then
+                    thread_freed[#thread_freed + 1] = ('%s (%d whole %s thread free)'):format(e.name, nt, tk)
                 end
             end
             local omx, oneed
@@ -967,6 +1040,13 @@ function step()
         BREW_HOLD_AT, BREW_RELEASE_AT)
     if #brew_held > 0 then print('[dfai-standing-orders] nothing to brew in reach, holding: ' .. table.concat(brew_held, ', ')) end
     if #brew_freed > 0 then print('[dfai-standing-orders] brewables in reach again, released: ' .. table.concat(brew_freed, ', ')) end
+    if threads then
+        S.thread = ('y%d d%d: whole thread a weaver can take (not hospital-reserved, not in chests): plant %d, silk %d, yarn %d; weave orders hold at %d or fewer, release at %d'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, threads.plant, threads.silk, threads.yarn,
+            THREAD_HOLD_AT, THREAD_RELEASE_AT)
+    end
+    if #thread_held > 0 then print('[dfai-standing-orders] too little thread to weave, holding: ' .. table.concat(thread_held, ', ')) end
+    if #thread_freed > 0 then print('[dfai-standing-orders] thread to weave again, released: ' .. table.concat(thread_freed, ', ')) end
     if ore_free then
         S.ore = ('y%d d%d: %d smelt order(s) held: their ore in reach is short of their own gate (DF counts unreachable ore too)'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, ore_waiting)
@@ -1026,6 +1106,7 @@ elseif cmd == 'status' then
     if S.bone then print('bone: ' .. S.bone) end
     if S.dye then print('dye: ' .. S.dye) end
     if S.brew then print('brew: ' .. S.brew) end
+    if S.thread then print('thread: ' .. S.thread) end
     if S.ore then print('ore: ' .. S.ore) end
     if S.flux then print('flux: ' .. S.flux) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
@@ -1118,6 +1199,23 @@ elseif cmd == 'ores' then   -- dry run: ore in reach per smelt order vs its gate
                 have + b < need and 'held' or (have >= need and 'free' or 'left as is')))
         end
     end
+elseif cmd == 'threads' then   -- dry run: weavable thread per kind, weave orders held or not
+    local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
+    local n = threads_free()
+    if not n then print('thread count ran out of time') return end
+    print(('whole thread a weaver can take: plant %d, silk %d, yarn %d; hold at <= %d, release at >= %d'):format(
+        n.plant, n.silk, n.yarn, THREAD_HOLD_AT, THREAD_RELEASE_AT))
+    for _, e in ipairs(entries()) do
+        local id = (data.ids or {})[e.name]
+        local mo = id and order_by_id(id)
+        local tk = weaves_from(e.order)
+        if mo and tk then
+            local h = false
+            for _, c in ipairs(mo.item_conditions) do if is_stone_hold(c) then h = true end end
+            print(('  %s (#%d): %s, active %s; would be %s'):format(e.name, id, h and 'held' or 'free',
+                tostring(mo.status.active), n[tk] <= THREAD_HOLD_AT and 'held' or (n[tk] >= THREAD_RELEASE_AT and 'free' or 'left as is')))
+        end
+    end
 elseif cmd == 'drift' then   -- dry run: which kept orders differ from the library
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
@@ -1132,5 +1230,5 @@ elseif cmd == 'drift' then   -- dry run: which kept orders differ from the libra
     end
     print(('%d kept order(s) differ from the library'):format(n))
 else
-    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|ores|stop')
+    print('usage: dfai-standing-orders start|now|status|drift|stone|bones|threads|ores|stop')
 end
