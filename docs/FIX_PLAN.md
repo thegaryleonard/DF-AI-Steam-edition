@@ -78,13 +78,8 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-142. **Weapon drop/give churn for one soldier (run 442, system conflict, not
-  probed).** df-ai.log: "[MILITARY] dropped weapon 490000 from the uniform of
-  Unib Mosusemäth "Roomband": bronze mace is in someone else's hands" then
-  "gave iron mace to ..." every 250 ticks (~134 lines per game month in
-  165-11/12 and 166-04). Next: who holds item 490000, the squad's uniform
-  spec (assigned_items vs indiv choice), and what re-adds 490000 after the
-  drop (DF re-pairing or df-ai's own give path).
+(142 CLOSED run 443 as a false alarm: the lines came from an older world's
+fort earlier in df-ai.log; see FIX_PLAN_DONE.md.)
 
 (139 moved to Waiting to verify, run 435: owner Q41 answered, C++ built in
 dll-keep/r435, waits for the swap.)
@@ -209,6 +204,13 @@ dll-keep/r435, waits for the swap.)
   dwarves dead 02-04..12 (12 struck down, 2 suffocated) for ~13 goblins;
   alert lifted 02-09, stand down 02-10; 175 citizens after migrants. The
   5 roof guns got 0 shots (item 78, Q42).
+  Run 443: an EIGHTH siege, 166-06-01 (80 invaders, 51 soldiers on the
+  map; alert + battle stations 06-01:0560, stand down 06-09:0710): 31 own
+  dwarves dead in 166-06 (38 in 166 so far) for 24 goblins; 182 -> 145
+  citizens. Before battle stations (06-01:0480..1080) 4 marauders got
+  all-squad kill orders and were cancelled ~200 ticks later as "out past
+  the fort" (65 cancels, each target once: a one-off flip, not a loop).
+  Not probed further (arms/skill reads as in run 429 still the lead).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1607,7 +1609,10 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **141. Caravans whose goods we never want get no trade at all (run 439,
+- **141** CONFIRMED run 443 (Lor Rafum 166-07-14: fallback buy, "Traded 8
+  stacks"), see FIX_PLAN_DONE.md.
+
+- **141 (old notes). Caravans whose goods we never want get no trade at all (run 439,
   system not doing its job vs owner rule "trade with every caravan, they
   should leave happy").** Faintbridges df-ai.log: Lor Rafum's summer
   caravans 161-07-16 and 164-07-25 (and 162-07, no Traded line) logged
@@ -1664,6 +1669,8 @@ dll-keep/r398, waits for the swap.)
   1806122975), so this winter's rate was already low on the old dll.
   After: 4 of 75 pond zones keep_filled (cap 1 per deep well, as built).
   Done = the cancel rate stays near 0 through spring 166 and next winter.
+  Run 443 (166-269039, just into autumn): 1 'No water source' in the last
+  20000 gamelog lines (a Fill pond). Waits for winter 166.
 
 - **139. Workshops idle under all-year training (run 434; owner Q41 answered
   run 435: "anyone available ... stop limiting dwarves").** Run 435 probes

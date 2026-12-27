@@ -2,6 +2,21 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 443 (166-269039):** 141 (empty-wish-list caravans get a
+  trade). Lor Rafum's caravan 166-07-14 logged "Nothing on our wish list
+  from Lor Rafum; buying one item anyway so they leave happy (worth 75 to
+  them)", "Adding 7 extra items", "Traded 8 stacks worth 490 dorfbux for 1
+  stacks worth 75" (161/162/164 visits: no trade at all). Its arrival still
+  read "terrible" (sentiment set before this visit); whether it improves
+  shows at the next visit, no item kept for that.
+- **CLOSED run 443, false alarm:** 142 (weapon drop/give churn for
+  "Roomband", item 490000). Every Roomband line is at df-ai.log lines
+  63693-81575 (an older world's fort, year 168), far above this fort's
+  `Planning complete` line 4080942; the "gave <weapon> to" string is not in
+  the source any more and item 490000 does not exist. This fort logged 76
+  weapon drops in 25 game years (max 15 a year). Same trap as run 147: slice
+  df-ai.log by line number before opening a log-pattern item.
+
 - **CONFIRMED run 440 (165-184798):** 127 (farm-house roof stair repair)
   and 126 (pit crusher + tame-on-the-pit-queue). 127: 0 "Fire bolt
   thrower: Could not find path" cancels in 482,928 gamelog lines since
