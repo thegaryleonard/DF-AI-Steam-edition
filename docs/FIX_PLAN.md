@@ -857,6 +857,15 @@ dll-keep/r398, waits for the swap.)
    A prune of the 2369 dead ids would be harmless but changes nothing the
    dwarves do; pruning "worn by other" ids is the only lever with an
    effect and is untested (crash risk unknown): owner's call if it grows.
+   Run 432 (Faintbridges 161-170k..183k): "Equipment mismatch" up to 42-95
+   per 5000 gamelog lines (was 1-44) since every squad wears its uniform all
+   year (item 136). 10 soldiers make ~all of it, 8 of them in crossbow squad
+   171; every one of them HOLDS all assigned gear (probe r432i.lua: armor,
+   weapon, quiver, flask), and the pickups are AMMO only (wood/bone training
+   bolts in bins, in jobs or in another member's quiver). dfai-ammo-unlock:
+   0 edits ("0 after our edits, 26 with none"). So it is DF re-pairing
+   training bolts for a squad that now trains every month: walking only, not
+   ours. Reopen only if marksdwarves' quivers read empty.
 
 26. (watch, low) **The deep-dig shaft is flooded 7/7 from level 119 down to
    its Deep Hall at 72 (run 66).** Found: water entry unknown (no wet or
@@ -1541,40 +1550,6 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
-
-- **136. Owner Q40: army capped at 60, every squad trains all year (run
-  431, C++, SWAPPED 17:42 dll-keep/r431 md5 0725492e; also carries the
-  committed dcd73b7 mood-workshop hurry).** New df-ai.json settings
-  `army_cap` (default 60; target = min(old target, cap), dismiss above the
-  cap with no band, never under attack) and `train_all_year` (default
-  true: schedule_training's months are T in all 12, except a squad's
-  guard-post month; no guard posts exist at Faintbridges now). Live after
-  the swap (160-11-01:1195): all 17 squads logged "months TTTTTTTTTTTT"
-  (were 3 of 12) and the probe reads TTTTTTTTTTTT on every squad. Cap
-  untested: 44 soldiers / 85 citizens (the old 30% target had already
-  dismissed 58 -> 34 at 10-21..23 after a fifth siege). Done = combat exp
-  rises for squads in non-battle months they used to have off: re-run
-  probes/r431/r431x.lua (baseline r431x.out at 160-346175, taken under
-  battle stations) once the routine is back on Staggered training, and
-  compare against run 429's ~49 exp/soldier/2800 ticks in a training month.
-
-- **135. Pig iron / steel posted jobs with no flux in reach (run 430, system
-  not doing its job: the owner's Daily gate "AtLeast 5 FLUX boulders" counts
-  every unforbidden flux boulder on the map).** Faintbridges 160-104269:
-  "Make pig iron bars: Needs flux boulders" 24 + "Make steel bars: Needs
-  flux boulders" 7 in the last 20000 gamelog lines; flux boulders (probe
-  r430i.lua): 5 free in the fort group, 10 free in walk group 163 and 1 in
-  162 (sealed), 19 forbidden in group 0, 58 built in, 4 in buildings; so the
-  gate read 16 while 5 were usable. Cause inferred from the counts (the
-  cancels came before this probe; not watched live). Fix Lua, generic:
-  dfai-standing-orders flux_gate/flux_count (from ores_free's per-material
-  boulder counts in the fort group) holds every entry with a FLUX boulder
-  gate while free + in-job < the gate, releases at free >= gate. DEPLOYED
-  md5 8db583a9 (laptop match); status line "flux: 5 flux boulder(s) free in
-  reach, 0 in jobs; 0 ... held" (5 = the gate, so not held now). Baseline
-  gamelog byte 1772489018. Done = flux cancels near 0 in the next 20000
-  gamelog lines outside a holiday, and a "flux out of reach, holding" line
-  once reachable flux drops below 5 (the hold path is untested live).
 
 - **130. Mood release vs caged-invader stripping (run 422, system conflict:
   population_mood.cpp item scan vs Population::update_caged).** Faintbridges

@@ -2,6 +2,24 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 432 (161-170344..182944):** 136 (owner Q40: army cap 60,
+  every squad trains all year). Cap: 60 soldiers alive on the map (+15
+  squad occupants off the map) with 114 citizens, where full_militia alone
+  would draft ~105; 44 at the swap, no over-cap dismissals logged. Training:
+  all 60 in a T month; combat exp +92 per soldier per 2800 ticks over a
+  quiet 12600-tick window (run 429: +49 in a training month, 0 in the 9 off
+  months); over 160-346175..161-170344 (incl. a 6-day siege) +69, every
+  one of the 29 kept soldiers gained (probes r431x.out, r432x.out,
+  r432x2.out, compare script r432/cmp.py). Side effect: more DF ammo
+  re-pairing cancels ("Equipment mismatch", item 29 note), walking only.
+
+- **CONFIRMED run 432 (cancel part):** 135 (pig iron / steel posted with
+  no flux in reach). "Needs flux boulders" 0 in the 27818 gamelog lines
+  from byte 1772489018 (was 31 per 20000), pig iron/steel worked 4 times;
+  status "7 flux boulder(s) free in reach ... 0 held". The hold path
+  itself (free flux < 5) has not fired yet; it logs "flux out of reach,
+  holding" when it does.
+
 - **CLOSED run 428 (159-20949), not ours:** 133 (Plant seeds cancel bursts
   for cave crops while their seeds sit in one bag). Two snapshots ~1300
   ticks apart at the start of spring 159: 29 then 21 seed bags locked

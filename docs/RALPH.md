@@ -49,6 +49,9 @@ Updates replace the question text; never append paragraphs.
   and every squad now trains all 12 months instead of 3 (all 17 squads
   switched). A fifth siege (160-10-09) had killed 77 more just before.
   Whether skills rise faster shows once the fighting stops.
+  Run 432: it works. The army holds at 60 (114 citizens), and in peace each
+  soldier gains about twice the combat practice of an old training month,
+  now in every month instead of 3 of 12.
 
 - **Q37** (accept parleys from a besieging army, or keep ignoring them?)
   Answer: no thats the point. phase one muster your troops phase two murderball
