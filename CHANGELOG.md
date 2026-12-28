@@ -1,5 +1,6 @@
 # Unreleased
 
+- Strange moods: the mood pass no longer frees items on tiles a helper holds forbidden (the execution pit's sealed pen and chute), and frees items lying on a garbage dump only when nothing else will do: DF forbids everything dumped there, so a freed bone fell down the pit chute and the next arrival was freed again every pass.
 - Strange moods: a mood missing one bone (or a few boulders) now frees only the nearest few forbidden or dumped matches, not every one on the map; freeing 300-660 dumped bones per mood made the corpse dumper re-mark ~580 items in one burst after each mood.
 - Refuse yard: prisoners still alive in the sealed execution-pit pen no longer count as danger, so "gather outdoor refuse" is not held off for good; an invader counts only under the open sky or where it can walk to a citizen.
 

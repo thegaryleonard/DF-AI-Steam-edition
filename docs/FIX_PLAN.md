@@ -258,6 +258,14 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   non-citizens on the map; the last "marked for pitting" 171-02-02), so
   the 10-27..01-06 gap was a slow haul, not a stuck cage. Since the siege:
   0 own deaths to 171-05, 184 citizens.
+  Run 460: an ELEVENTH siege, 173-03-15 (48 invaders vs 54 soldiers;
+  muster, every squad attacks 03-15:1125, alert lifted / stand down
+  03-23:1060): 18 own dwarves dead 03-16..03-24 (13 struck down on
+  03-16/17, 1 bled by an arrow, 4 suffocated of wounds), 13 goblins killed
+  by dwarves; 25 invaders on the map after (prisoners being stripped for
+  the pit). Plus Mestthos Pointcrafted killed by a crundle inside the fort
+  173-05-16 (squad ordered, nearest member 115 tiles off). 185 -> 176
+  citizens. Not probed (owner accepts war losses; army watch announces).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1656,6 +1664,23 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
+  (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,
+  Datan's mason mood (wants a [bone] [body_part]): the installed r456 loop
+  released 229 bones at the start, then 1-7 more EVERY pass (~250 ticks) for
+  8 game days. r460f: 47 corpse pieces flipped dump -> forbidden in 100 s, all
+  at 91,34,161 = Dump zone 11504 on the pit's drop hatch 14226 (437 items);
+  DF forbids every item dumped (wiki Garbage dump), the release unforbade the
+  arrivals, the next drop sent them down the chute. Also nothing kept the
+  release off dfai-pit's held-forbidden tiles (pen/shaft bait). Fix C++ (on
+  top of 149): flagged matches on a `held_forbidden` tile are never released;
+  reachable ones on a Dump zone tile rank last (tier max/4). BUILT
+  dll-keep/r460 md5 e13fb894 / pdb b9581bd6 (= r458 + this), staged
+  C:/dfbuild/stage-r460 (helpers = stage-r458's, which matched the laptop at
+  run 458; recheck), supersedes stage-r458. Swap window ~05:50. Done = at
+  the next bone mood, no repeating 1-7 "released" lines per pass and no
+  release from 91,34,161 while other bones are about.
+
 149. **Mood release vs corpse dumper (run 458, system conflict; explains
   148's re-mark bursts).** Every bone mood's release loop (population_mood.cpp)
   unflagged EVERY matching forbidden/dumped item for one missing bone: 237-662
@@ -1666,7 +1691,8 @@ dll-keep/r398, waits for the swap.)
   reachable ones up to 3x the missing count (min 3; cloth/thread in whole
   pieces), far ones only when none reachable. BUILT dll-keep/r458 md5
   5776c8f6 / pdb d2d6c790, staged C:/dfbuild/stage-r458 (helpers match the
-  laptop); swap window opens ~05:50 (last_swap 1798444160). Done = the next
+  laptop); swap window opens ~05:50 (last_swap 1798444160). Run 460: the
+  swap build is now stage-r460 (= this + 149b); stage-r458 removed. Done = the next
   bone mood logs "released <= 3 ... [bone] [body_part]" and no ~580-line
   dump burst follows its end (grep `\[MOOD\] released` and per-tick `dump `
   counts in the df-ai.log tail, r458r.sh).

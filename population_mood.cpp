@@ -66,6 +66,9 @@
 #include "df/job_role_type.h"
 
 #include "df/plotinfost.h"
+#include "df/building_civzonest.h"
+#include "df/civzone_type.h"
+#include <map>
 REQUIRE_GLOBAL(standing_orders_auto_collect_webs);
 REQUIRE_GLOBAL(world);
 REQUIRE_GLOBAL(plotinfo);
@@ -834,6 +837,32 @@ void Population::update_moods(color_ostream & out)
             // at thirst 42000 beside 55 unreachable logs.
             int32_t usable = 0, released = 0, reachable = 0;
             std::vector<std::pair<int32_t, df::item *>> flagged;
+            // garbage-dump zone test, cached per tile for this pass (a dump
+            // tile can hold hundreds of items)
+            std::map<df::coord, bool> dump_tile;
+            auto on_dump_zone = [&dump_tile](df::coord t) -> bool
+            {
+                auto c = dump_tile.find(t);
+                if (c != dump_tile.end())
+                {
+                    return c->second;
+                }
+                bool dump = false;
+                std::vector<df::building_civzonest *> zs;
+                if (Buildings::findCivzonesAt(&zs, t))
+                {
+                    for (auto z : zs)
+                    {
+                        if (z->type == civzone_type::Dump)
+                        {
+                            dump = true;
+                            break;
+                        }
+                    }
+                }
+                dump_tile[t] = dump;
+                return dump;
+            };
             for (auto item : world->items.other[items_other_id::IN_PLAY])
             {
                 df::item_type itype = item->getType();
@@ -881,13 +910,32 @@ void Population::update_moods(color_ostream & out)
                 bool can_reach = ipos.isValid() && Maps::canWalkBetween(u->pos, ipos);
                 if (f.forbid || f.dump)
                 {
+                    // A tile a helper holds forbidden (dfai-pit's sealed pen,
+                    // shaft and chute foot): those items are bait that shut
+                    // haulers in below, and the helper forbids them again
+                    // every pass. Never release them.
+                    if (ipos.isValid() && !ai.stocks.hold_forbidden_by.empty() && ai.stocks.held_forbidden(ipos))
+                    {
+                        continue;
+                    }
                     // Released later, only as many as the mood needs: freeing
                     // every match (300-660 dumped bones and skeletons per
                     // bone mood at Faintbridges) left them for the corpse
                     // dumper to re-mark in one ~580-line burst after each
                     // mood (171-06-15, 171-12-13, 172-03-20).
                     int32_t d = ipos.isValid() ? std::abs(ipos.x - u->pos.x) + std::abs(ipos.y - u->pos.y) + 10 * std::abs(ipos.z - u->pos.z) : std::numeric_limits<int32_t>::max() / 2;
-                    flagged.push_back(std::make_pair((can_reach ? 0 : std::numeric_limits<int32_t>::max() / 2) + d, item));
+                    int32_t tier = can_reach ? 0 : std::numeric_limits<int32_t>::max() / 2;
+                    // On a garbage dump: DF forbids every item dumped there,
+                    // and the pit's dump sits on its drop hatch, so a released
+                    // bone falls down the chute with the next drop and the
+                    // next arrival is released again (Faintbridges 173-05:
+                    // 1-7 per mood pass for a week, 437 items on the hatch).
+                    // Reachable ones there are the last choice.
+                    if (can_reach && on_dump_zone(ipos))
+                    {
+                        tier = std::numeric_limits<int32_t>::max() / 4;
+                    }
+                    flagged.push_back(std::make_pair(tier + d, item));
                     continue;
                 }
                 usable++;
