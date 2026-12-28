@@ -274,6 +274,13 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   citizens. Not probed (owner accepts war losses; army watch announces).
   Run 462: Udil Tongsrain suffocated, slain by the cave dragon Azstrog
   Ulcerdoomed, 174-01-22 (not probed; 183 citizens at 174-72574).
+  Run 464: a TWELFTH siege, 174-08-19 (vile force under Cubor
+  Councilfallen, 55 invaders incl. blind cave ogres vs 56 soldiers; muster,
+  every squad attacks 08-20:0430, alert lifted 08-25:1170, stand down
+  08-26): 6 own dwarves dead 08-20..08-25 (Oddom, Udib, Deler, Mistem
+  struck down/shot, Lorbam and Unib suffocated of wounds), all outside at
+  26-68,18-29,164; ~5 goblins + 2 ogres killed; 34 caged after. Roof guns 0
+  shots (item 150). 177 citizens.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1696,6 +1703,21 @@ dll-keep/r398, waits for the swap.)
   50,29/50,33/50,37/54,29/54,37/55,32 z165 and 55,32 z166). Done = a farm-
   house engine > 0 after the next raid. Possible follow-up: the 600-tick
   farm-house pass leaves up to 600 ticks of indoor hold after a raise.
+  Run 464, second raid (TWELFTH siege, vile force 174-08-19..25, 55
+  invaders vs 56 soldiers; alert 257670, shelter add 257819 = 149 ticks): 7
+  "Fire bolt thrower: Forbidden area" cancels all at 257671 (report times),
+  0 after the add, and still 0 shots from all 11 engines (turretwatch 482
+  before and after, per-engine all 0) while dwarves died 10-15 tiles north
+  of the house (52,18 / 61,26 / 68,21 z164). In peace afterwards 7 of 11
+  engines are manned (r464j), so jobs and the stair path work. Unknown:
+  unmanned during the raid, or manned with nothing in front. Now
+  dfai-turretwatch samples every engine every 100 ticks while an alert is up
+  (manned / worker walking / a live foe within 40 tiles in its 90-degree
+  cone) and keeps the raid summary in `status` (DEPLOYED md5 dfd4b161, laptop
+  match; `dfai-turretwatch test` = one dry sample: 7 manned now). Next raid:
+  read `status` "raid ..." line; manned 0 with foes in front -> operators
+  don't return after the raise cancel (lever: re-post / do_now the engine
+  jobs after the shelter add); manned with foes 0 -> facings or placement.
 
 149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
   (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,

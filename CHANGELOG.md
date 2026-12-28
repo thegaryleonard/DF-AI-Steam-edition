@@ -1,5 +1,6 @@
 # Unreleased
 
+- Turret watch: during a civilian alert it now samples every bolt thrower (manned, operator on the way, an enemy in front of it) and shows the raid's summary in its status, so a raid with no shots tells whether the guns were unmanned or had nothing to aim at.
 - Turret watch: its status now lists shots per bolt thrower (position and date of the last shot), so a raid shows which guns actually fired.
 
 - Farm house: during a civilian alert the farm house and its roof are part of the shelter (owner's choice), so siege operators may man the five roof guns instead of being held indoors; the tiles are re-added after every alert raise.

@@ -4,7 +4,7 @@
 -- It watches bolts in flight from every bolt thrower's tile, remembers who
 -- fired them, and on a death checks whether one of those operators (or a
 -- bolt shot moments before) was the killer.
---   dfai-turretwatch start | stop | status
+--   dfai-turretwatch start | stop | status | test (one raid sample now, dry)
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -51,6 +51,7 @@ local function scan()
     local now = df.global.world.frame_counter
     local list = engines()
     if #list == 0 then return end
+    if now % 100 < 3 then pcall(sample_raid, list) end
     local s
     local link = df.global.world.projectiles.all.next
     while link do
@@ -81,6 +82,77 @@ local function scan()
     if s then save(s) end
     -- forget old shots
     for id, t in pairs(state.shots) do if now - t > 4800 then state.shots[id] = nil end end
+end
+
+-- Raid sampling (run 464): the 174-08 siege at Faintbridges got 0 shots from
+-- all 11 engines although the farm house was in the shelter 149 ticks after
+-- the raise and no "Forbidden area" cancel came after that. Shots alone can't
+-- tell an unmanned gun from a manned one with nothing in front of it, so
+-- every 100 ticks while a civilian alert is up each engine is sampled:
+-- manned (its FireBoltThrower job's worker stands within 1 tile), walking
+-- (a worker holds the job but is elsewhere), foes (a live, uncaged invader
+-- or marauder within 40 tiles, 3 z, inside the 90-degree cone the engine
+-- faces). At the alert's end the counts go into s.raids (last 5) and status.
+local DIRS = {[0] = {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}}
+local function in_arc(b, u)
+    local d = DIRS[b.facing]
+    if not d then return false end
+    local dx, dy, dz = u.pos.x - b.centerx, u.pos.y - b.centery, u.pos.z - b.z
+    if math.abs(dz) > 3 then return false end
+    local r = math.sqrt(dx * dx + dy * dy)
+    if r < 1 or r > 40 then return false end
+    local dl = math.sqrt(d[1] * d[1] + d[2] * d[2])
+    return (dx * d[1] + dy * d[2]) / (r * dl) >= 0.7
+end
+
+local function sample_raid(list, dry)
+    local s = load()
+    local alert = dry or df.global.plotinfo.alerts.civ_alert_idx > 0
+    if not alert then
+        if s.raid then
+            s.raid.ended = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+            s.raid.shots1 = s.shots or 0
+            s.raids = s.raids or {}
+            table.insert(s.raids, s.raid)
+            while #s.raids > 5 do table.remove(s.raids, 1) end
+            s.raid = nil
+            save(s)
+        end
+        return
+    end
+    local foes = {}
+    for _, u in ipairs(df.global.world.units.active) do
+        if (u.flags1.active_invader or u.flags1.marauder) and not u.flags1.caged
+            and not u.flags1.inactive and not dfhack.units.isDead(u) then
+            foes[#foes + 1] = u
+        end
+    end
+    local r = s.raid or {began = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick),
+                         shots0 = s.shots or 0, n = 0, by = {}}
+    r.n = r.n + 1
+    for _, b in ipairs(list) do
+        local k = tostring(b.id)
+        local e = r.by[k] or {m = 0, w = 0, f = 0, at = ('%d,%d,%d'):format(b.centerx, b.centery, b.z)}
+        for _, j in ipairs(b.jobs) do
+            if j.job_type == df.job_type.FireBoltThrower then
+                local w = dfhack.job.getWorker(j)
+                if w then
+                    if w.pos.z == b.z and math.abs(w.pos.x - b.centerx) <= 1 and math.abs(w.pos.y - b.centery) <= 1 then
+                        e.m = e.m + 1
+                    else
+                        e.w = e.w + 1
+                    end
+                end
+            end
+        end
+        for _, u in ipairs(foes) do
+            if in_arc(b, u) then e.f = e.f + 1 break end
+        end
+        r.by[k] = e
+    end
+    if dry then return r end
+    s.raid = r
+    save(s)
 end
 
 local function flier(u)
@@ -136,6 +208,17 @@ function status()
     if #per > 0 then
         out = out .. '\nshots per engine since ' .. (s.by_since or 'now') .. ': ' .. table.concat(per, '; ')
     end
+    local function raid_line(r, live)
+        local parts = {}
+        for k, e in pairs(r.by or {}) do
+            parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d'):format(k, e.at or '?', e.m, e.w, e.f)
+        end
+        table.sort(parts)
+        return ('%s %s..%s, %d samples, shots %d: %s'):format(live and 'raid now' or 'raid', r.began or '?',
+            r.ended or 'now', r.n or 0, (r.shots1 or s.shots or 0) - (r.shots0 or 0), table.concat(parts, '; '))
+    end
+    if s.raid then out = out .. '\n' .. raid_line(s.raid, true) end
+    if s.raids and #s.raids > 0 then out = out .. '\n' .. raid_line(s.raids[#s.raids], false) end
     return out
 end
 
@@ -147,6 +230,12 @@ if cmd == 'start' then
     eventful.onUnitDeath[KEY] = on_death
     repeatUtil.scheduleEvery(KEY, 3, 'ticks', function() pcall(scan) end)
     print('turret watch: on')
+elseif cmd == 'test' then
+    -- one raid sample now, alert or not, nothing saved
+    local r = sample_raid(engines(), true)
+    for k, e in pairs(r.by) do
+        print(('%s at %s: manned %d, walking %d, foes in front %d'):format(k, e.at, e.m, e.w, e.f))
+    end
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
     pcall(function() require('plugins.eventful').onUnitDeath[KEY] = nil end)
