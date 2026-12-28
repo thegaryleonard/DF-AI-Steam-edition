@@ -1690,6 +1690,13 @@ dll-keep/r398, waits for the swap.)
   this; no other .cpp/.h change since 409c8bd), staged C:/dfbuild/stage-r467.
   Done = 0 new "Make totem" orders over the next game month and the
   "totem reserve full" reason in `ai report`/log; totem count stops rising.
+  Run 467: SWAPPED 13:02-13:05 right after the 13:01 quicksave (laptop dll/pdb
+  83fe1d58/82120c78, loaded autosave 2 first try, no crashlog, Planning
+  complete 11 -> 11, no game time lost). Old dll's last totem orders
+  175-09-19 / 09-28 (#6576 10 left, #6559 5 left still open). First 17 game
+  days after the load (175-10-23..11-10): 0 "Make totem" orders (old gaps
+  9-13 days); 1988 totems. Text `ai report` does not print the reason
+  (HTML only); judge by the log and the count.
 
 151. **Strange mood vs a great-danger civilian alert (run 465, system
   conflict: C++ civilian_alert keeps the alert up for a siege while a mood
