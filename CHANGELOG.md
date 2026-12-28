@@ -1,5 +1,7 @@
 # Unreleased
 
+- Mood shelter (new helper): when a civilian alert holds everyone indoors, a dwarf in a strange mood gets his workshop and the items he needs added to the shelter, so he no longer cancels the mood ("Forbidden area") and goes mad.
+
 - Turret watch: during a civilian alert it now samples every bolt thrower (manned, operator on the way, an enemy in front of it) and shows the raid's summary in its status, so a raid with no shots tells whether the guns were unmanned or had nothing to aim at.
 - Turret watch: its status now lists shots per bolt thrower (position and date of the last shot), so a raid shows which guns actually fired.
 

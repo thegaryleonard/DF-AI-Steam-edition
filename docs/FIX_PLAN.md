@@ -1679,6 +1679,26 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+151. **Strange mood vs a great-danger civilian alert (run 465, system
+  conflict: C++ civilian_alert keeps the alert up for a siege while a mood
+  gathers; the burrow then forbids the mood's workshop/items).** Faintbridges:
+  Shorast "Brasssports" (fey poet) claimed a workshop just before the 174-08-19
+  siege; ~300 gamelog lines after the raise he "cancels Strange mood:
+  Forbidden area", went stark raving mad, died of thirst 174-10-06 (the only
+  mood cancel in the last 60 MB of gamelog). Wiki Burrow (v53.17): burrows
+  restrict jobs and item fetching, not walking. Fix Lua, every fort:
+  `dfai-mood-shelter` (onMapLoad; every 100 ticks while an alert is up) adds
+  each moody citizen's job workshop footprint, attached items' tiles and the 3
+  nearest free suitable items (same walk group) per open requirement to every
+  alert burrow; only adds, redone per raise. DEPLOYED md5 efee17b3 (laptop
+  match), loop started, live init line 79. Dry tests (r465v/r465w): workshop
+  path: 3 of 10 tiles of two live workshops are outside Safety today; finder
+  found 3 candidates per typed requirement (ash, plant, bag, bucket, thread)
+  in 3-80 ms; untyped body-part requirements (MakeTotem skull) found 0, so
+  bone/skull moods get the workshop only. Done = at the next mood during an
+  alert, status "mood shelter: N tile(s) added" and no "cancels Strange mood:
+  Forbidden area". Not verified.
+
 150. **Roof guns unmanned in raids: the farm house joins the shelter
   (run 462, owner Q42 (b); item 78).** dfai-farmhouse.lua shelter_house():
   each 600-tick pass while a civilian alert is up, the house box (floor +

@@ -17,6 +17,14 @@ facts.
 
 ## Findings
 
+- 2026-12-28 (run 465) DF wiki Burrow (v53.17,
+  https://dwarffortresswiki.org/index.php/Burrow): citizens in active burrows
+  take jobs only inside them and never leave them to collect job items, but
+  "a dwarf can walk out of a burrow to get to another part of it" (non-
+  contiguous burrows work). Basis of dfai-mood-shelter (FIX_PLAN 151) and the
+  farm-house shelter add. Walking part not yet verified on our fort (no mood
+  in an alert since).
+
 - 2026-12-26 (run 435) DF wiki Scheduling (v53.17,
   https://dwarffortresswiki.org/index.php/Scheduling): an order's
   "Minimum soldiers to follow" (squad_schedule_order.min_count) sets how
