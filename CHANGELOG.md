@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: new brewing orders (and any order that needs an empty barrel or pot) are sized by the empty barrels in reach that the older orders don't already owe, so df-ai no longer places a brew order only to cut it back the same day.
+
 - Stocks: new dye-cloth orders are sized by the dyes a dyer can actually take (not dye sitting in a barrel a hauler is filling), less what open orders already owe, so df-ai no longer places a big dye order every few days only to cut it back the next day.
 
 - Military: in the current month the training rota leaves the game's own trainer swaps alone (the game takes a wounded soldier resting in hospital off the training order and puts a squadmate on instead); df-ai only frees places when too many train, so it no longer undoes that swap every game day.

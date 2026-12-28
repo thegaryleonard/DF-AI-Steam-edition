@@ -1122,6 +1122,10 @@ void Stocks::queue_need(color_ostream & out, stock_item::item what, int32_t amou
         }
     }
 
+    // brewing and other orders on empty barrels/pots: the barrel hold's
+    // budget, so it never trims a fresh order (clamp_to_hold)
+    clamp_to_hold(out, tmpl, input, amount, reason);
+
     add_manager_order(out, tmpl, amount, reason);
 }
 
@@ -1537,6 +1541,8 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
 
         amount = i_amount;
     }
+
+    clamp_to_hold(out, tmpl, input, amount, reason);
 
     add_manager_order(out, tmpl, amount, reason);
 }

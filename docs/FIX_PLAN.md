@@ -1633,6 +1633,25 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **146. Brew orders placed and trimmed back the same day (run 450, system
+  conflict, same shape as 145).** df-ai.log tail (8000 lines, 168-09..169-06,
+  current fort above the last Planning complete): 14 "Brew drink from
+  plant/fruit" orders and 26 "trimmed order(s) that need an empty barrel or
+  pot" lines, e.g. 169-04-02 add #5631 (6) then trimmed 6 -> 2 the same day,
+  169-04-05 #5632 6 -> 2, 169-04-08 #5635 5 -> 3, with 24-31 barrels free in
+  reach: the older plant order #5626 (21 left) and fruit #5624 (3) already
+  owed them. Cause: queue_use/queue_need clamp brewing by the fort-wide free
+  barrel count, while the hold trims by free-in-reach after every open order
+  ahead; add_manager_order only subtracts the SAME template (plant vs fruit
+  differ). Fix C++ (stocks_forge.cpp `Stocks::hold_budget` = input_free_in_reach
+  less every open one-time order of the hold; `clamp_to_hold` cuts any new
+  order whose inputs ask for barrel/food_storage to queued + budget, called
+  from queue_use and queue_need, log "not enough empty barrels or pots in
+  reach"). BUILT dll-keep/r450 md5 1d05a29a / pdb e4338e75 (= 1b06206 + this,
+  incl. 144 + 145), staged C:/dfbuild/stage-r450 (helper dlls match), NOT
+  swapped (window from epoch 1798422330 ~17:45). Done = after the swap, 0
+  barrel-hold trims of a brew order placed the same or previous game day in
+  the next 8000 df-ai.log lines (baseline 26 trims / 14 brew adds).
 - **145. Dye cloth orders placed and trimmed back the same day (run 449,
   system conflict: queue_use(cloth_nodye) vs hold_input_orders' dye hold).**
   Faintbridges 168-169, df-ai.log tail 8000 (current fort, above line

@@ -1267,6 +1267,54 @@ int32_t Stocks::input_free_in_reach(const char *what)
     return 0;
 }
 
+// What a NEW order of a hold's kind will get once hold_input_orders has
+// served every open one-time order ahead of it (oldest first): the free
+// inputs in reach less the active repeating orders' share
+// (input_free_in_reach) and less every open one-time order's jobs left.
+// Brewing sized its orders by the fort-wide free barrel count with no look
+// at the other brew orders, so a fresh "Brew drink from plant" of 5-6
+// was trimmed to 2-3 the same game day, because a plant order of 21 and a
+// fruit order of 3 already owed 24 of the 26 empty barrels in reach
+// (Faintbridges 168-09..169-04, run 450: 26 barrel trims in 8000 df-ai.log
+// lines, 14 brew orders placed). Same rule as the trim, so a new order fits.
+int32_t Stocks::hold_budget(const char *what)
+{
+    int32_t budget = input_free_in_reach(what);
+    for (auto & h : input_holds())
+    {
+        if (std::string(h.what) != what)
+            continue;
+        for (auto mo : world->manager_orders.all)
+        {
+            if (!mo || mo->amount_left <= 0 || mo->frequency != workquota_frequency_type::OneTime || !h.needs(mo))
+                continue;
+            budget -= mo->amount_left;
+        }
+        break;
+    }
+    return budget;
+}
+
+// A new order whose input list asks for an empty barrel or pot is cut to
+// the barrel hold's budget (on top of what the same order already has
+// queued, since add_manager_order takes that off), so the hold never has
+// to trim it the pass after it is placed.
+void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template & tmpl, const std::vector<stock_item::item> & input, int32_t & amount, std::ostream & reason)
+{
+    if (amount <= 0)
+        return;
+    if (std::find(input.begin(), input.end(), stock_item::barrel) == input.end() &&
+        std::find(input.begin(), input.end(), stock_item::food_storage) == input.end())
+        return;
+    int32_t queued = count_manager_orders(out, tmpl);
+    int32_t budget = hold_budget("an empty barrel or pot");
+    if (amount - queued > budget)
+    {
+        reason << "not enough empty barrels or pots in reach (" << budget << " left after open orders)\n";
+        amount = queued + std::max(int32_t(0), budget);
+    }
+}
+
 // Plain stone a NEW mason order may still take: free plain boulders in the
 // fort's walk group, less what every open plain-stone order owes (one-time
 // orders held or not, active repeating ones). hold_input_orders trims a
