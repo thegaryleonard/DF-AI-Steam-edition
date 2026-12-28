@@ -248,6 +248,10 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   until 171-01-06, so the cages sat away from the pitcage room ~70 days
   ("not in place" logs nothing); next time, log or probe cage positions
   vs the pit room before calling the queue slow. Not probed further.
+  Run 455 (171-166389): lead closed, the queue is EMPTY (0 caged
+  non-citizens on the map; the last "marked for pitting" 171-02-02), so
+  the 10-27..01-06 gap was a slow haul, not a stuck cage. Since the siege:
+  0 own deaths to 171-05, 184 citizens.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1656,6 +1660,12 @@ dll-keep/r398, waits for the swap.)
   barrel's dye is out of reach until it ends. The hold follows real state,
   logs only on change; its trims (18 in that span) that I sampled (r453e)
   hit orders placed days earlier, not in the pass after placement: working.
+  Run 455 triage (lye hold, noise): ~1 soap-order hold/release pair a
+  week in 171-02..05 ("none in reach (N on the map)"); r455l/w: only 2 lye
+  items, one bucket still inside Ashery 11493 as a product (contained,
+  use_mode 0, not in a job) waiting for a hauler. Fresh lye sits there
+  until hauled, so "none in reach" is true; soap bars 53, soap orders
+  complete (new order ids each time). No change.
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
