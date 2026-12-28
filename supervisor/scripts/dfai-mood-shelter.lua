@@ -94,7 +94,47 @@ local function vectors(ji)
     return {}
 end
 
+-- A body-part requirement (job_item flags2.body_part, e.g. a mood's "bones"
+-- or a totem's skull) is matched by DF on the corpse piece's own flags, not
+-- its material: dfhack.job.isSuitableMaterial rejects every corpse piece for
+-- it (run 466: 0 of 5441 for a live MakeTotem job). job flags2 -> piece
+-- corpse_flags; unbutchered pieces don't count.
+local BODY_FLAG = {bone = 'bone', shell = 'shell', totemable = 'skull', horn = 'horn',
+    pearl = 'pearl', ivory_tooth = 'tooth', hair_wool = 'hair_wool', silk = 'silk',
+    leather = 'leather', plant = 'plant', wood = 'wood', soap = 'soap'}
+local function flag_on(f, k)
+    local ok, v = pcall(function() return f[k] end)
+    return ok and v
+end
+local function suits_body(ji, it)
+    local t = it:getType()
+    if t ~= df.item_type.CORPSE and t ~= df.item_type.CORPSEPIECE then return false end
+    local cf = it.corpse_flags
+    if cf.unbutchered then return false end
+    if flag_on(ji.flags1, 'unrotten') and it.flags.rotten then return false end
+    for jk, ck in pairs(BODY_FLAG) do
+        if flag_on(ji.flags2, jk) and not flag_on(cf, ck) then return false end
+    end
+    return true
+end
+-- remains of a people race (CAN_LEARN): dwarves may shun crafting them, so
+-- they rank after animal remains
+local sapient_race = {}
+local function sapient(it)
+    local r = it.race
+    if sapient_race[r] == nil then
+        local ok, v = pcall(function()
+            local cr = df.creature_raw.find(r)
+            if not cr or #cr.caste == 0 then return false end
+            return cr.caste[0].flags.CAN_LEARN and true or false
+        end)
+        sapient_race[r] = ok and v or false
+    end
+    return sapient_race[r]
+end
+
 local function suits(ji, it)
+    if flag_on(ji.flags2, 'body_part') then return suits_body(ji, it) end
     local t = it:getType()
     if ji.item_type ~= -1 and t ~= ji.item_type then return false end
     if ji.item_subtype ~= -1 and it:getSubtype() ~= ji.item_subtype then return false end
@@ -135,6 +175,7 @@ local function wanted_tiles(u, job)
             open = open + 1
             local best = {}
             local looked = 0
+            local body = flag_on(ji.flags2, 'body_part')
             for _, vec in ipairs(vectors(ji)) do
                 for _, it in ipairs(vec) do
                     looked = looked + 1
@@ -143,6 +184,7 @@ local function wanted_tiles(u, job)
                         local x, y, z = dfhack.items.getPosition(it)
                         if x and g ~= 0 and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then
                             local d = math.abs(x - u.pos.x) + math.abs(y - u.pos.y) + 3 * math.abs(z - u.pos.z)
+                            if body and sapient(it) then d = d + 100000 end
                             best[#best + 1] = {d = d, x = x, y = y, z = z}
                         end
                     end
@@ -157,6 +199,21 @@ local function wanted_tiles(u, job)
     end
     note[#note + 1] = ('%d open requirement(s), %d candidate item tile(s)'):format(open, found)
     return tiles, table.concat(note, ', ')
+end
+
+-- body-part scans walk thousands of corpse pieces (~1 s at Faintbridges 175):
+-- keep each job's answer for CACHE_TICKS unless its attached items change
+local CACHE_TICKS = 1200
+local cache = {}
+local function wanted_cached(u, job)
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local c = cache[job.id]
+    if c and c.n == #job.items and now - c.at >= 0 and now - c.at < CACHE_TICKS then
+        return c.tiles, c.note
+    end
+    local tiles, note = wanted_tiles(u, job)
+    cache[job.id] = {at = now, n = #job.items, tiles = tiles, note = note}
+    return tiles, note
 end
 
 local function mood_jobs(test_id)
@@ -174,7 +231,8 @@ end
 local function pass(bs, dry, test_id)
     local added, wanted, lines = 0, 0, {}
     for _, m in ipairs(mood_jobs(test_id)) do
-        local tiles, note = wanted_tiles(m.u, m.job)
+        local tiles, note
+        if dry then tiles, note = wanted_tiles(m.u, m.job) else tiles, note = wanted_cached(m.u, m.job) end
         local a = 0
         for _, p in ipairs(tiles) do
             for _, b in ipairs(bs) do

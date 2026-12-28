@@ -1698,6 +1698,15 @@ dll-keep/r398, waits for the swap.)
   bone/skull moods get the workshop only. Done = at the next mood during an
   alert, status "mood shelter: N tile(s) added" and no "cancels Strange mood:
   Forbidden area". Not verified.
+  Run 466: body-part gap closed. Cause (r466t): for a job item with
+  flags2.body_part DF matches the piece's corpse_flags (bone/skull/shell...),
+  and dfhack.job.isSuitableMaterial rejected all 5441 corpse pieces (0
+  matches for the live MakeTotem job). Now suits_body() maps job flags2 ->
+  corpse_flags (totemable -> skull, ivory_tooth -> tooth), skips unbutchered
+  and (unrotten) rotten pieces, ranks sapient remains last; each mood job's
+  answer is cached 1200 ticks (a body-part scan costs ~300 ms). DEPLOYED md5
+  2a13aebc (laptop match); dry test r466u: MakeTotem and MakeCrafts (bone)
+  0 -> 3 candidates each. Still waits for a real mood during an alert.
 
 150. **Roof guns unmanned in raids: the farm house joins the shelter
   (run 462, owner Q42 (b); item 78).** dfai-farmhouse.lua shelter_house():
