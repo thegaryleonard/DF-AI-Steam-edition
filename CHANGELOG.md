@@ -1,5 +1,7 @@
 # Unreleased
 
+- Clay statues: df-ai no longer fires surplus clay into statues once the fort holds one free statue per dwarf (at least 20), and never while coal is short for smelting (without a magma kiln each firing burns a coal bar). One fort had 467 fired statues, 394 of them unused.
+
 - Totems: df-ai no longer carves surplus skulls into totems once the fort holds one totem per dwarf (at least 20). One fort had piled up almost 2,000 of them from a 15-totem order every game week; the skulls now wait (moods can use them).
 
 - Mood shelter: moods that need bones, skulls, shells, horn, teeth or other body parts now get the nearest such items added to the shelter too (before, only their workshop was), and the item search is reused for a while so it doesn't slow the game.

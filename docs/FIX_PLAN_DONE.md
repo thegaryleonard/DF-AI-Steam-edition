@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **152 CONFIRMED run 468 (176-69092):** surplus totems capped. Since the
+  r467 swap (load 175-10-23) df-ai placed 0 "Make totem" orders in ~4.5 game
+  months (last ones 175-09-19/09-28 from the old dll; old gaps 9-13 days,
+  205 such orders in the last 40000 log lines). The two open old orders
+  finished (1988 -> 2003 totems, +15 = their remainder) and the count stopped
+  there; 0 MakeTotem orders open, 133 skulls left loose.
+
 - **148 CONFIRMED run 463 (siege half):** the refuse yard's outdoor refuse
   order switched OFF at 174-214312 for the elf ambush (invader Elf Spearman
   in sight; df-ai's alert followed at 214420) and back ON at 174-217512

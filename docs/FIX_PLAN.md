@@ -1679,24 +1679,29 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-152. **Surplus skulls carved into totems with no cap (run 467, system not
-  doing its job: Stocks::queue_use(skull) had no reserve, unlike training
-  bolts and drink/meals).** Faintbridges 175-284k (r467k): 1980 TOTEM items
-  on the map (crundle 566, guineafowl 261, turkey 219...), 77 free skulls,
-  order #6559 MakeTotem 13 of 15 left; df-ai.log tail: 47 "add_manager_order
-  Make totem" in 175-05..09 (about weekly). Fix C++: the skull case returns
-  "totem reserve full (N on the map, cap C)" while undumped totems >=
-  max(citizens, 20). BUILT dll-keep/r467 md5 83fe1d58 / pdb 82120c78 (= r460 +
-  this; no other .cpp/.h change since 409c8bd), staged C:/dfbuild/stage-r467.
-  Done = 0 new "Make totem" orders over the next game month and the
-  "totem reserve full" reason in `ai report`/log; totem count stops rising.
-  Run 467: SWAPPED 13:02-13:05 right after the 13:01 quicksave (laptop dll/pdb
-  83fe1d58/82120c78, loaded autosave 2 first try, no crashlog, Planning
-  complete 11 -> 11, no game time lost). Old dll's last totem orders
-  175-09-19 / 09-28 (#6576 10 left, #6559 5 left still open). First 17 game
-  days after the load (175-10-23..11-10): 0 "Make totem" orders (old gaps
-  9-13 days); 1988 totems. Text `ai report` does not print the reason
-  (HTML only); judge by the log and the count.
+153. **Surplus clay fired into statues with no cap, burning coal (run 468,
+  system not doing its job; the queue_use audit after 152).** Faintbridges
+  176-69092 (r468s/r468r): 519 statues on the map, 467 of them fired clay
+  (porcelain 361, earthenware 106), 394 free vs need 1, 125 placed; plain
+  kilns only (2, no magma), and each MAKE_CLAY_STATUE firing takes a coal
+  bar while df-ai mines coal veins for fuel-gated smelt orders (coal 144
+  free now, gate 100). df-ai.log last 40000 lines (167-11..176-03): 24 "Make
+  clay statue" orders. Fix C++ (stocks_queue.cpp clay case): return
+  "statue reserve full (N free, cap C): leaving the clay" while free statues
+  >= max(citizens, 20), and "coal kept for smelting" while coal < 100 with
+  no magma kiln (same gate as goblinite melting). BUILT dll-keep/r468 md5
+  624f5a36 / pdb 806b6f2a (= r467 + this), staged C:/dfbuild/stage-r468
+  (helper dlls = stage-r467's). NOT SWAPPED: the 6 h window opens 19:02
+  (last swap 13:02); swap within ~2 min after a supervisor quicksave.
+  Done = 0 "Make clay statue" orders for a few game months after the swap
+  (old rate ~3 a year, bursts of 3-4 in a month) and the ceramic statue
+  count flat.
+  Audit of the other queue_use cases (r468o/r468r, `ai report`): cloth
+  1495 / 40 is fed by thread_plant -> ProcessPlants and wool -> SpinThread
+  (75 + 78 orders) with DF's auto loom weaving it; NOT capped on purpose:
+  processing pig tails is the last seed source while the drink and meal
+  reserves are full (seeds were short, run 448). Milk/cheese, honey and
+  bag_plant (quarry bush) make food/drink with small volumes; fine.
 
 151. **Strange mood vs a great-danger civilian alert (run 465, system
   conflict: C++ civilian_alert keeps the alert up for a siege while a mood

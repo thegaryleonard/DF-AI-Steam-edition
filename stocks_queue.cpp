@@ -1242,6 +1242,29 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
                 break;
             }
         }
+        // Clay statues are surplus-only goods, and each firing in a plain
+        // kiln burns a coal bar the smelt orders wait for (Faintbridges 176:
+        // 467 fired statues on the map, 394 statues free, while df-ai mined
+        // coal veins for fuel-gated orders). Leave the clay once the fort
+        // holds one free statue per dwarf (at least 20), or while coal is
+        // under the smelting gate.
+        {
+            int32_t pop = std::max(int32_t(ai.pop.citizen.size()), int32_t(20));
+            auto st = count_free.find(stock_item::statue);
+            int32_t statues = st == count_free.end() ? 0 : st->second;
+            if (statues >= pop)
+            {
+                reason << "statue reserve full (" << statues << " free, cap " << pop << "): leaving the clay";
+                return;
+            }
+            auto cl = count_free.find(stock_item::coal);
+            int32_t coal = cl == count_free.end() ? 0 : cl->second;
+            if (!magma_kiln && coal < 100)
+            {
+                reason << "coal kept for smelting (" << coal << " bars): leaving the clay";
+                return;
+            }
+        }
         if (!magma_kiln)
         {
             input.push_back(stock_item::coal);
