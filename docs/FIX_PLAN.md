@@ -78,6 +78,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 463 triage, noise: the top gamelog cancel, 204 "Store owned item: Too
+injured" per 60000 lines, is ONE butcher (unit 14173) with the motor nerves
+of both hands severed (0 of 2 GRASP parts usable, 10 owned items carried).
+DF's own retry loop; no system of ours involved. 96 "Equipment mismatch":
+`dfai-ammo-unlock mismatch` 1 after our edits, 26 with none = DF's.)
+
 (Run 459 triage, noise: 32 "Weave yarn into cloth: Needs 1 unused collected
 yarn thread" cancels per 20000 gamelog lines (172-09..173-01). The standing
 yarn-cloth order's THREAD AtLeast 5 full-size yarn condition counts thread
@@ -1679,6 +1685,17 @@ dll-keep/r398, waits for the swap.)
   no "Fire bolt thrower: Forbidden area" cancels after it, and roof-gun
   shots (dfai-turretwatch / gamelog bolt lines) > 0. Watch: farmers going
   out to the house plots mid-raid (deaths at 50-59,29-37,164).
+  Run 463, first raid (elf ambush 174-07-11, alert 214420..~217500, 0 own
+  deaths, every live elf cage-trapped): the shelter add CONFIRMED (status
+  "180 house/roof tile(s) added (174-214576)", Safety 180 of 180 inside,
+  156 ticks after the raise); 4 "Fire bolt thrower: Forbidden area"
+  cancels came in that 156-tick gap, 0 after it in ~1500 gamelog lines of
+  the fight. Shots NOT attributable: turretwatch kept one fort-wide total
+  (482). Now per engine (deployed md5 8de1e50a, `dfai-turretwatch status`
+  lists the 11 engines, all 0, counting from the deploy at ~174-219100; the 7 farm-house ones are
+  50,29/50,33/50,37/54,29/54,37/55,32 z165 and 55,32 z166). Done = a farm-
+  house engine > 0 after the next raid. Possible follow-up: the 600-tick
+  farm-house pass leaves up to 600 ticks of indoor hold after a raise.
 
 149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
   (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,
@@ -1718,27 +1735,8 @@ dll-keep/r398, waits for the swap.)
   dump burst follows its end (grep `\[MOOD\] released` and per-tick `dump `
   counts in the df-ai.log tail, r458r.sh).
 
-148. **The refuse yard held "gather outdoor refuse" OFF for 17 game years
-  because of live prisoners in the pit pen (run 457, system conflict:
-  dfai-pit's sealed pen vs dfai-refuse-yard's danger check, owner Q28).**
-  Faintbridges: `dfai-refuse-yard status` "off (invader ... Goblin
-  Crossbowman) since 155-236194"; the 6 invaders it saw stand in the pit
-  pen at 87-90,33-35,149 (indoors, walk group 132, fort group 15). 615
-  dump-marked corpses lay outside with 0 DumpItem jobs (r457q/r457v). Fix
-  (Lua, deployed 01:20, md5 eab7a81f): an invader counts only outside or
-  in a citizen's walk group. The order switched on at once; first DumpItem
-  job worked ~8000 ticks later (614 left; still 614 at 172-118139, so the
-  hauls are slow: the only dump is the pit's 1-tile hatch, whose drains and
-  held passes may gate them). Done = the outdoor marked count
-  falling over the next game month (r457v.lua), and the order going off
-  again for a real siege. Run 458 (172-265649): hauls CONFIRMED: 0 corpses
-  dump-marked (was 614 outside), 79 unmarked corpses left outside (65 on
-  z164, the refuse pile's level), dfai-pit drops of 138/15/3/2/1 loads in
-  172; order on since 172-106584. Only the siege half waits. The re-mark
-  lead is solved: item 149 (mood release). Old note: the same ~580 corpses
-  are re-marked in one-tick bursts ~3 months apart (171-12-13 579 lines,
-  172-03-20 583, 577 identical), so something clears their dump flag
-  silently between; dfai-pit's drains switch the dump zone off, a suspect.
+- **148** CONFIRMED run 463 (siege half: off for the 174-07 elf ambush at
+  214312, on again at 217512 after the alert lifted), see FIX_PLAN_DONE.md.
 
 
 - **147** (run 456, system conflict) Corpse dumper vs mood release: during

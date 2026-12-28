@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **148 CONFIRMED run 463 (siege half):** the refuse yard's outdoor refuse
+  order switched OFF at 174-214312 for the elf ambush (invader Elf Spearman
+  in sight; df-ai's alert followed at 214420) and back ON at 174-217512
+  once every live elf was cage-trapped and the alert lifted (47 switches,
+  caged/chained skipped). The haul half was confirmed run 458 (614 -> 0
+  dump-marked corpses outside).
+
 - **CONFIRMED run 452 (170-111224), r450 swapped 17:45:** df-ai.log from
   169-11-12 to 170-04-14 (1329 lines, ~5 game months):
   - 144 (training rota vs DF's day-start re-pick): "month place" lines only

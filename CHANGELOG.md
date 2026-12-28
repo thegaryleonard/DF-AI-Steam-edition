@@ -1,5 +1,7 @@
 # Unreleased
 
+- Turret watch: its status now lists shots per bolt thrower (position and date of the last shot), so a raid shows which guns actually fired.
+
 - Farm house: during a civilian alert the farm house and its roof are part of the shelter (owner's choice), so siege operators may man the five roof guns instead of being held indoors; the tiles are re-added after every alert raise.
 
 - Strange moods: the mood pass no longer frees items on tiles a helper holds forbidden (the execution pit's sealed pen and chute), and frees items lying on a garbage dump only when nothing else will do: DF forbids everything dumped there, so a freed bone fell down the pit chute and the next arrival was freed again every pass.

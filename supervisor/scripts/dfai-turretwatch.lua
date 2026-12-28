@@ -63,6 +63,17 @@ local function scan()
                 if p.firer then state.firers[p.firer.id] = {t = now, engine = b.id} end
                 s = s or load()
                 s.shots = (s.shots or 0) + 1
+                -- per engine, so a raid's shots can be told apart by gun
+                -- (e.g. the farm-house roof guns vs the bunker's)
+                s.by = s.by or {}
+                if not s.by_since then
+                    s.by_since = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+                end
+                local k = tostring(b.id)
+                local e = s.by[k] or {n = 0}
+                e.n = (e.n or 0) + 1
+                e.last = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+                s.by[k] = e
             end
         end
         link = link.next
@@ -113,8 +124,19 @@ end
 function status()
     local s = load()
     local last = s.log and s.log[#s.log]
-    return ('turret watch: %d bolts fired, %d kills%s'):format(s.shots or 0, s.kills or 0,
+    local out = ('turret watch: %d bolts fired, %d kills%s'):format(s.shots or 0, s.kills or 0,
         last and ('; last: ' .. last.victim .. ' by ' .. last.where) or '')
+    -- shots per standing engine (0 = never fired since per-engine counting began)
+    local per = {}
+    for _, b in ipairs(engines()) do
+        local e = s.by and s.by[tostring(b.id)]
+        per[#per + 1] = ('%d at %d,%d,%d: %d%s'):format(b.id, b.centerx, b.centery, b.z,
+            e and e.n or 0, e and e.last and (' (last ' .. e.last .. ')') or '')
+    end
+    if #per > 0 then
+        out = out .. '\nshots per engine since ' .. (s.by_since or 'now') .. ': ' .. table.concat(per, '; ')
+    end
+    return out
 end
 
 if dfhack_flags.module then return end
