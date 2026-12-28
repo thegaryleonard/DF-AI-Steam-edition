@@ -485,13 +485,12 @@ void Stocks::update_ingots(color_ostream & out)
 // or CORPSEPIECE with a body_part flag): Minkot's possessed carpenter mood sat
 // a week at thirst 37000 while this pass re-dumped ~520 animal bones every
 // half day and the mood pass released them again, so none stayed fetchable.
-static bool mood_wants_body_part()
+static bool mood_wants_body_part(std::vector<df::job_item *> & open)
 {
     // Count by quantity (mood_open_job_items): Ablel's bone carver wanted
     // "[bone] [body_part] x3", and once ONE bone was attached the old
     // any-item-attached check switched this guard off, so the pass re-dumped
     // 7-8 skeletons twice a game day and the mood pass released them again.
-    std::vector<df::job_item *> open;
     mood_open_job_items(open);
     for (auto ji : open)
     {
@@ -526,7 +525,8 @@ void Stocks::update_corpses(color_ostream & out)
         t = r->min + df::coord(1, 0, -1);
     }
 
-    bool keep_parts = mood_wants_body_part();
+    std::vector<df::job_item *> mood_open;
+    bool keep_parts = mood_wants_body_part(mood_open);
     // A helper may hold the dump's foot forbidden: dfai-pit forbids every
     // loose item in the refuse chute's shaft while it is open for work, so
     // haulers aren't lured down a shaft that gets sealed behind them (7
@@ -571,6 +571,13 @@ void Stocks::update_corpses(color_ostream & out)
                 if (cf.bone || cf.shell || cf.horn || cf.pearl || cf.tooth || cf.skull)
                     continue;
             }
+            // "Mangled skeleton" corpses carry NO corpse_flags at all (bone
+            // material, bone flag unset), yet the mood pass matches them by
+            // material: a great horned owl's skeleton was re-dumped twice a
+            // game day and released again ~30 times during Zefon's scribe
+            // mood (Faintbridges 171-05/06). Ask the mood's own test too.
+            if (mood_wants_item(mood_open, i))
+                continue;
         }
         int16_t race = -1;
         int16_t caste = -1;

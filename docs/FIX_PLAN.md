@@ -1650,6 +1650,19 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+- **147** (run 456, system conflict) Corpse dumper vs mood release: during
+  Zefon's scribe mood (171-05-26..06-19, wants "[bone] [body_part]") a great
+  horned owl skeleton was dumped by Stocks::update_corpses twice a game day
+  and released by the mood pass again, 30 pairs in df-ai.log. The keep guard
+  tested corpse_flags only; "mangled skeleton" corpses carry NO corpse_flags
+  (live r456e: 2 chicken mangled skeletons, BONE material, flags {}), while
+  the mood matches by material. Fix: update_corpses also skips any corpse
+  `mood_wants_item` accepts (same test as the mood pass). C++, dll-keep/r456
+  md5 37f58f3a / pdb 7d027839, staged C:/dfbuild/stage-r456.
+  Verify at the next bone/body_part mood: 0 repeated "dump CORPSE of X" +
+  "released 1 ... [bone] [body_part]" pairs for the same item (probe: grep
+  MOOD and "dump CORPSE" in the df-ai.log tail per mood).
+
 - **144, 145, 146** CONFIRMED run 452 (r450 swapped 17:45; ~5 game months
   after: rota writes only on day 01, 0 dye or brew orders cut in the pass
   after placement, 4 one-unit barrel trims as barrels were used), see

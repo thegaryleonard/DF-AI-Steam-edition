@@ -1,5 +1,7 @@
 # Unreleased
 
+- Stocks: while a strange mood waits for bone, the corpse dumper no longer marks "mangled skeletons" (which carry no bone flag) for the dump, so the mood's release and the dumper stop flipping the same skeleton twice a day.
+
 - Stocks: new brewing orders (and any order that needs an empty barrel or pot) are sized by the empty barrels in reach that the older orders don't already owe, so df-ai no longer places a brew order only to cut it back the same day.
 
 - Stocks: new dye-cloth orders are sized by the dyes a dyer can actually take (not dye sitting in a barrel a hauler is filling), less what open orders already owe, so df-ai no longer places a big dye order every few days only to cut it back the next day.
