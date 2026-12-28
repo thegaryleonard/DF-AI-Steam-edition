@@ -281,6 +281,13 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   struck down/shot, Lorbam and Unib suffocated of wounds), all outside at
   26-68,18-29,164; ~5 goblins + 2 ogres killed; 34 caged after. Roof guns 0
   shots (item 150). 177 citizens.
+  Run 469: a THIRTEENTH siege, 176-05-13..20 (goblins + a troll; alert and
+  battle stations 05-13:0975, lifted 05-20:0825): 5 own dwarves dead
+  05-15..19 (Sarvesh, Zasit, Fikod struck down/shot, Domas and Medtob
+  suffocated of wounds); ~10 goblins killed. Roof guns 1 shot, bunker 67
+  (item 150). Afterwards 282 dump-marked corpses outside, 45 civilians on
+  DumpItem and 0 of 36 workshop first jobs worked a month later (the 148
+  refuse order doing its job; 282 -> 243 in ~6 game days). 171 citizens.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1771,6 +1778,15 @@ dll-keep/r398, waits for the swap.)
   read `status` "raid ..." line; manned 0 with foes in front -> operators
   don't return after the raise cancel (lever: re-post / do_now the engine
   jobs after the shelter add); manned with foes 0 -> facings or placement.
+  Run 469, third raid (THIRTEENTH siege 176-05-13..20, goblins + trolls,
+  5 own dwarves dead): shelter add again ("180 ... added (176-152245)"),
+  farm-house guns 1 shot in all (11087, 176-152299), bunker roof 13642 67
+  shots. NO raid line: the sampler never ran. Our bug: scan() called
+  `sample_raid` before its `local function` line, so scan saw a nil global
+  and the pcall swallowed the error every time (`test` worked: it runs
+  below the definition). Fixed with a forward declaration + one printed
+  error per message (DEPLOYED md5 120f8036, laptop match; `test` still
+  samples all 11). Next raid: the raid line finally says manned vs foes.
 
 149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
   (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,

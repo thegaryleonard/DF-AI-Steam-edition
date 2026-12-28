@@ -1,5 +1,7 @@
 # Unreleased
 
+- Turret watch: the per-gun raid tally (manned, walking, enemies in front) now actually runs during a civilian alert; a scoping slip meant it silently never did.
+
 - Clay statues: df-ai no longer fires surplus clay into statues once the fort holds one free statue per dwarf (at least 20), and never while coal is short for smelting (without a magma kiln each firing burns a coal bar). One fort had 467 fired statues, 394 of them unused.
 
 - Totems: df-ai no longer carves surplus skulls into totems once the fort holds one totem per dwarf (at least 20). One fort had piled up almost 2,000 of them from a 15-totem order every game week; the skulls now wait (moods can use them).

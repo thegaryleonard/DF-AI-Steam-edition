@@ -41,6 +41,12 @@ local function where(b)
     return open and 'the bolt thrower on the bunker roof' or 'the bolt thrower inside the bunker'
 end
 
+-- forward declaration: scan() below calls sample_raid, defined further down.
+-- Without it scan's pcall got a nil global and every raid sample failed
+-- silently (run 469: the 176-05 siege left no raid line).
+local sample_raid
+local sample_err
+
 local function notify(text)
     local f = io.open(NOTIFY, 'a')
     if f then f:write(text .. '\n') f:close() end
@@ -51,7 +57,13 @@ local function scan()
     local now = df.global.world.frame_counter
     local list = engines()
     if #list == 0 then return end
-    if now % 100 < 3 then pcall(sample_raid, list) end
+    if now % 100 < 3 then
+        local ok, err = pcall(sample_raid, list)
+        if not ok and err ~= sample_err then
+            sample_err = err
+            print('[turretwatch] raid sample error: ' .. tostring(err))
+        end
+    end
     local s
     local link = df.global.world.projectiles.all.next
     while link do
@@ -105,7 +117,7 @@ local function in_arc(b, u)
     return (dx * d[1] + dy * d[2]) / (r * dl) >= 0.7
 end
 
-local function sample_raid(list, dry)
+sample_raid = function(list, dry)
     local s = load()
     local alert = dry or df.global.plotinfo.alerts.civ_alert_idx > 0
     if not alert then
