@@ -1679,6 +1679,18 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+152. **Surplus skulls carved into totems with no cap (run 467, system not
+  doing its job: Stocks::queue_use(skull) had no reserve, unlike training
+  bolts and drink/meals).** Faintbridges 175-284k (r467k): 1980 TOTEM items
+  on the map (crundle 566, guineafowl 261, turkey 219...), 77 free skulls,
+  order #6559 MakeTotem 13 of 15 left; df-ai.log tail: 47 "add_manager_order
+  Make totem" in 175-05..09 (about weekly). Fix C++: the skull case returns
+  "totem reserve full (N on the map, cap C)" while undumped totems >=
+  max(citizens, 20). BUILT dll-keep/r467 md5 83fe1d58 / pdb 82120c78 (= r460 +
+  this; no other .cpp/.h change since 409c8bd), staged C:/dfbuild/stage-r467.
+  Done = 0 new "Make totem" orders over the next game month and the
+  "totem reserve full" reason in `ai report`/log; totem count stops rising.
+
 151. **Strange mood vs a great-danger civilian alert (run 465, system
   conflict: C++ civilian_alert keeps the alert up for a siege while a mood
   gathers; the burrow then forbids the mood's workshop/items).** Faintbridges:

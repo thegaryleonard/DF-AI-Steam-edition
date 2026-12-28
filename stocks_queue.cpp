@@ -1433,6 +1433,25 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
     }
     case stock_item::skull:
     {
+        // Totems are surplus-only goods (nothing in the fort uses them), so
+        // like training bolts they need a cap: Faintbridges 175 held 1980
+        // totems with a 15-totem order every game week (crundle skulls from
+        // the pastures). Leave the skulls once the fort holds one totem per
+        // dwarf (at least 20); they keep for moods and later carving.
+        {
+            int32_t totems = 0;
+            for (auto it : world->items.other[items_other_id::TOTEM])
+            {
+                if (!it->flags.bits.dump && !it->flags.bits.garbage_collect)
+                    totems++;
+            }
+            int32_t totem_cap = std::max(int32_t(ai.pop.citizen.size()), int32_t(20));
+            if (totems >= totem_cap)
+            {
+                reason << "totem reserve full (" << totems << " on the map, cap " << totem_cap << "): leaving the skulls";
+                return;
+            }
+        }
         tmpl.job_type = job_type::MakeTotem;
         may_rot();
         break;
