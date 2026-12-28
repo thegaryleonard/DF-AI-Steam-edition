@@ -266,6 +266,8 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   the pit). Plus Mestthos Pointcrafted killed by a crundle inside the fort
   173-05-16 (squad ordered, nearest member 115 tiles off). 185 -> 176
   citizens. Not probed (owner accepts war losses; army watch announces).
+  Run 462: Udil Tongsrain suffocated, slain by the cave dragon Azstrog
+  Ulcerdoomed, 174-01-22 (not probed; 183 citizens at 174-72574).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -550,7 +552,7 @@ dll-keep/r398, waits for the swap.)
   -> site, 7/7 -> none, 7/7 with a 5/7 strip -> inlet faces the strip.
   NOT deployed.
 
-78. **The farm-house roof guns never fire in a raid: siege operators are
+78. (see Waiting to verify 150, run 462: owner Q42 (b) built) **The farm-house roof guns never fire in a raid: siege operators are
   civilians, and df-ai's civilian alert keeps them in the Safety burrow,
   which holds only the indoor fort (run 325, system conflict: dfai-farmhouse
   guns vs Population::civilian_alert; needs the owner, Q31).**
@@ -1663,6 +1665,20 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+150. **Roof guns unmanned in raids: the farm house joins the shelter
+  (run 462, owner Q42 (b); item 78).** dfai-farmhouse.lua shelter_house():
+  each 600-tick pass while a civilian alert is up, the house box (floor +
+  roof level, walls incl.; Faintbridges 50,29..59,37 z164-165, 180 tiles)
+  is added to every burrow of the active alert (C++ re-floods Safety at
+  each raise, so it is redone per raise); nothing written outside an
+  alert. DEPLOYED md5 ed0159d8 (laptop match); `dfai-farmhouse shelter` dry
+  run: "Safety burrow 0: 0 of 180 inside" now; write path tested on the
+  idle Safety burrow (set 180, read back 180, restored 180, r462s). Done =
+  at the next raid the status line shows "alert shelter: 180 ... added",
+  no "Fire bolt thrower: Forbidden area" cancels after it, and roof-gun
+  shots (dfai-turretwatch / gamelog bolt lines) > 0. Watch: farmers going
+  out to the house plots mid-raid (deaths at 50-59,29-37,164).
 
 149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
   (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,

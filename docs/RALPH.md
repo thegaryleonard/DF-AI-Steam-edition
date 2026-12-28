@@ -41,14 +41,21 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- (none open)
+
+### Answered
+
 - **Q42** (the 5 roof guns never fire in a siege: the civilian alert
   keeps their operators indoors; 165-02 siege: 0 shots, 14 dead)
   Options: (a) let up to one operator per gun out to the roof while no
   invader is near the yard, (b) put house + roof in the shelter, (c) keep.
   Meanwhile (c).
-  Answer:
-
-### Answered
+  Answer: b
+  Run 462: done for every fort with a farm house: during a civilian alert
+  the house and its roof (180 tiles here) are added to the shelter within
+  one pass of the alert going up, so operators may go up to the guns
+  (farmers may also tend the two house plots then). Tested the tile writes
+  on the idle shelter and put it back; the first real siege shows the shots.
 
 - **Q41** (all-year training stopped the workshops: 60 soldiers train, 51
   civilians only haul; brewing, milling, coffins, weaving ~0 since 161)

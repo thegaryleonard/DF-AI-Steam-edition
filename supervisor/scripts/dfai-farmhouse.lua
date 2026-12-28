@@ -453,6 +453,39 @@ local function house_plots(h)
     return out
 end
 
+-- Owner rule (RALPH Q42 (b)): the house and its roof are part of the
+-- civilian shelter, so siege operators may man the roof guns during an
+-- alert (two raids at two forts got 0 shots: "Fire bolt thrower: Forbidden
+-- area"). The Safety burrow belongs to df-ai's C++ civilian alert
+-- (population_military.cpp), which clears and re-floods it when it raises
+-- the alert; this pass only ADDS the house box (floor level + roof level,
+-- walls included) to every burrow of the active alert, so it is redone
+-- within one pass after each raise. Writes nothing outside an alert.
+-- Returns tiles added, tiles in the box, burrows touched.
+local function shelter_house(h, dry)
+    local al = df.global.plotinfo.alerts
+    if al.civ_alert_idx <= 0 then return 0, 0, 0 end
+    local okh, HW = pcall(reqscript, 'dfai-hospital-water')
+    local bs = okh and HW.alert_burrows() or {}
+    if #bs == 0 then return 0, 0, 0 end
+    local added, total = 0, 0
+    for z = h.z, h.z + 1 do
+        for x = h.x1, h.x2 do
+            for y = h.y1, h.y2 do
+                total = total + 1
+                local p = xyz2pos(x, y, z)
+                for _, b in ipairs(bs) do
+                    if not dfhack.burrows.isAssignedTile(b, p) then
+                        if not dry then dfhack.burrows.setAssignedTile(b, p, true) end
+                        added = added + 1
+                    end
+                end
+            end
+        end
+    end
+    return added, total, #bs
+end
+
 local function step(s)
     if not s.house then
         if #dfhack.units.getCitizens(true) < MIN_CITIZENS then s.last = ('farm house: waits for %d citizens'):format(MIN_CITIZENS) return end
@@ -500,10 +533,16 @@ local function step(s)
                 local pr = df.plant_raw.find(p.plant_id[df.global.cur_season])
                 crops[#crops + 1] = pr and pr.name or 'fallow'
             end
+            local sa = shelter_house(h)
+            if sa > 0 then
+                s.shelter_note = ('%d house/roof tile(s) added to the shelter (%d-%d)'):format(sa, df.global.cur_year, df.global.cur_year_tick)
+                print('dfai-farmhouse: ' .. s.shelter_note)
+            end
             local r, t, un = guns(s, h)
             s.last = ('farm house: standing, growing %s; roof guns %d of %d%s'):format(table.concat(crops, ', '), r, t,
                 un > 0 and (' (%d unmanned: the civilian alert keeps the operators indoors)'):format(un) or '')
             if s.crop_note then s.last = s.last .. '; last crop change: ' .. s.crop_note end
+            if s.shelter_note then s.last = s.last .. '; alert shelter: ' .. s.shelter_note end
             local rep = stair_repair(s, h)
             if rep then s.last = s.last .. '; ' .. rep end
         end
@@ -540,6 +579,24 @@ elseif cmd == 'crops' then
         local cur = p.plant_id[df.global.cur_season]
         print(('plot %d group %d: %s, %d empty tile(s), %d usable seed(s) of it'):format(
             p.id, g, plant_name(cur), empty_tiles(p), cur >= 0 and (seeds[cur] or 0) or 0))
+    end
+elseif cmd == 'shelter' then
+    -- dry run: how much of the house box the active alert's burrows lack,
+    -- and the same against the "Safety" burrow even with no alert up
+    local h = load().house
+    if not h then print('no farm house') return end
+    local a, t, nb = shelter_house(h, true)
+    print(('alert %d: %d of %d house/roof tile(s) missing from %d alert burrow(s)'):format(
+        df.global.plotinfo.alerts.civ_alert_idx, a, t, nb))
+    for _, b in ipairs(df.global.plotinfo.burrows.list) do
+        if b.name == 'Safety' then
+            local inb, all = 0, 0
+            for z = h.z, h.z + 1 do for x = h.x1, h.x2 do for y = h.y1, h.y2 do
+                all = all + 1
+                if dfhack.burrows.isAssignedTile(b, xyz2pos(x, y, z)) then inb = inb + 1 end
+            end end end
+            print(('Safety burrow %d: %d of %d house/roof tile(s) inside'):format(b.id, inb, all))
+        end
     end
 elseif cmd == 'find' then
     local site, why = find_site()
