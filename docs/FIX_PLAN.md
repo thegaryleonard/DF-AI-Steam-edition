@@ -1678,8 +1678,13 @@ dll-keep/r398, waits for the swap.)
   dll-keep/r460 md5 e13fb894 / pdb b9581bd6 (= r458 + this), staged
   C:/dfbuild/stage-r460 (helpers = stage-r458's, which matched the laptop at
   run 458; recheck), supersedes stage-r458. Swap window ~05:50. Done = at
-  the next bone mood, no repeating 1-7 "released" lines per pass and no
-  release from 91,34,161 while other bones are about.
+  at the next bone mood, no repeating 1-7 "released" lines per pass and no
+  release from 91,34,161 while other bones are about. Run 461: SWAPPED
+  05:50-05:54 (laptop dll/pdb e13fb894/b9581bd6). Old-dll baseline: Datan's
+  mood 173-05-16..26 logged 48 "released" lines (2-5 a day), then a 102-line
+  dump burst at 173-05-27:0971. The swap save (173-11-18) crashed twice on
+  load (overlay_plug Textures signature, item 41), the supervisor fell back
+  to autosave 1 (173-10-22): 26 game days lost. Waits for the next bone mood.
 
 149. **Mood release vs corpse dumper (run 458, system conflict; explains
   148's re-mark bursts).** Every bone mood's release loop (population_mood.cpp)
