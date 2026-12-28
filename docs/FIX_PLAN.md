@@ -78,6 +78,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 459 triage, noise: 32 "Weave yarn into cloth: Needs 1 unused collected
+yarn thread" cancels per 20000 gamelog lines (172-09..173-01). The standing
+yarn-cloth order's THREAD AtLeast 5 full-size yarn condition counts thread
+kept in placed chests (Box BUILDING_HOLDER, TEMP: 4 of 4 full yarns), which
+jobs can't use. No code change at this rate.)
+
 (142 CLOSED run 443 as a false alarm: the lines came from an older world's
 fort earlier in df-ai.log; see FIX_PLAN_DONE.md.)
 
