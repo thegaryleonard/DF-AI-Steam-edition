@@ -1652,6 +1652,13 @@ dll-keep/r398, waits for the swap.)
   swapped (window from epoch 1798422330 ~17:45). Done = after the swap, 0
   barrel-hold trims of a brew order placed the same or previous game day in
   the next 8000 df-ai.log lines (baseline 26 trims / 14 brew adds).
+  Run 451: SWAPPED 17:45-17:48 (dll 1d05a29a / pdb e4338e75 match, autosave
+  1, Planning complete 11 -> 11, no time lost). Pre-swap last 8000 lines:
+  35 barrel trims, 50 dye trims, 393 month-place lines. First 14 game days
+  after (169-11-12..26, 373 lines): 2 brew adds, 2 barrel trims, both of
+  #5723 (added 9 on 11-16, 9 -> 8 on 11-18, 8 -> 7 on 11-24 as free barrels
+  in reach fell 20 -> 14: barrels used later, not the same-day 6 -> 2
+  pattern); 0 "not enough empty barrels" clamp lines yet. Keep waiting.
 - **145. Dye cloth orders placed and trimmed back the same day (run 449,
   system conflict: queue_use(cloth_nodye) vs hold_input_orders' dye hold).**
   Faintbridges 168-169, df-ai.log tail 8000 (current fort, above line
@@ -1676,6 +1683,8 @@ dll-keep/r398, waits for the swap.)
   Done = after the swap, 0 "trimmed order(s) that need dye" lines and "Dye
   cloth" adds only when takeable dye exceeds the queue, while "Dye cloth
   ... has been completed" continues (63 per 100000 gamelog lines before).
+  Run 451: swapped with 146 (r450). First 14 game days: 0 Dye cloth adds,
+  1 dye trim (of an older order; 50 per 8000 lines before). Keep waiting.
 
 - **144. The training rota fights DF over a wounded trainer every game day
   (run 447, system conflict: schedule_training vs DF's day-start re-pick).**
@@ -1700,6 +1709,10 @@ dll-keep/r398, waits for the swap.)
   168-09-17 one for squad 173; month-start bursts (all squads on 08-01,
   09-01) are the rota's normal monthly write, not churn. Count per day
   from the second game day after the swap, excluding day 01.
+  Run 451: swapped with 146 (r450, 17:45). 169-11-12..26: 0 "month place"
+  lines in 14 game days (old dll 169-10-05/06/07 one a day for squads
+  172/173); jobless soldiers 39/60 a minute after load. Confirm over a
+  month start (12-01 burst is normal) and a wounded-soldier spell.
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
