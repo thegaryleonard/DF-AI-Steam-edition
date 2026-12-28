@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse yard: prisoners still alive in the sealed execution-pit pen no longer count as danger, so "gather outdoor refuse" is not held off for good; an invader counts only under the open sky or where it can walk to a citizen.
+
 - Stocks: while a strange mood waits for bone, the corpse dumper no longer marks "mangled skeletons" (which carry no bone flag) for the dump, so the mood's release and the dumper stop flipping the same skeleton twice a day.
 
 - Stocks: new brewing orders (and any order that needs an empty barrel or pot) are sized by the empty barrels in reach that the older orders don't already owe, so df-ai no longer places a brew order only to cut it back the same day.

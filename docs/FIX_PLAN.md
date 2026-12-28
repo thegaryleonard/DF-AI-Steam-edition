@@ -1650,6 +1650,25 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+148. **The refuse yard held "gather outdoor refuse" OFF for 17 game years
+  because of live prisoners in the pit pen (run 457, system conflict:
+  dfai-pit's sealed pen vs dfai-refuse-yard's danger check, owner Q28).**
+  Faintbridges: `dfai-refuse-yard status` "off (invader ... Goblin
+  Crossbowman) since 155-236194"; the 6 invaders it saw stand in the pit
+  pen at 87-90,33-35,149 (indoors, walk group 132, fort group 15). 615
+  dump-marked corpses lay outside with 0 DumpItem jobs (r457q/r457v). Fix
+  (Lua, deployed 01:20, md5 eab7a81f): an invader counts only outside or
+  in a citizen's walk group. The order switched on at once; first DumpItem
+  job worked ~8000 ticks later (614 left; still 614 at 172-118139, so the
+  hauls are slow: the only dump is the pit's 1-tile hatch, whose drains and
+  held passes may gate them). Done = the outdoor marked count
+  falling over the next game month (r457v.lua), and the order going off
+  again for a real siege. Open lead (not probed): the same ~580 corpses
+  are re-marked in one-tick bursts ~3 months apart (171-12-13 579 lines,
+  172-03-20 583, 577 identical), so something clears their dump flag
+  silently between; dfai-pit's drains switch the dump zone off, a suspect.
+
+
 - **147** (run 456, system conflict) Corpse dumper vs mood release: during
   Zefon's scribe mood (171-05-26..06-19, wants "[bone] [body_part]") a great
   horned owl skeleton was dumped by Stocks::update_corpses twice a game day

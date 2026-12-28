@@ -193,6 +193,18 @@ function danger()
     local dw = outdoor_dump()
     if dw then return dw end
     if df.global.plotinfo.alerts.civ_alert_idx > 0 then return 'civilian alert on' end
+    -- walk groups our citizens stand in: an invader indoors counts only when
+    -- it can walk to one of them. Live prisoners that survived the drop into
+    -- dfai-pit's sealed pen (seen, not hidden, indoors, their own walk group)
+    -- held this order OFF for 17 game years at Faintbridges (155-172, run
+    -- 457) while 615 dump-marked corpses lay outside with no DumpItem job.
+    local ours = {}
+    for _, c in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(c) and not dfhack.units.isDead(c) then
+            local g = dfhack.maps.getWalkableGroup(c.pos)
+            if g ~= 0 then ours[g] = true end
+        end
+    end
     for _, u in ipairs(df.global.world.units.active) do
         if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not u.flags1.caged and not u.flags1.chained
             and not dfhack.units.isCitizen(u) and not dfhack.units.isTame(u) then
@@ -200,10 +212,13 @@ function danger()
             local gd = not inv and dfhack.units.isGreatDanger(u)
             if inv or gd then
                 local f = dfhack.maps.getTileFlags(u.pos)
-                -- invaders anywhere in sight; great dangers only under the
+                -- invaders in reach (below); great dangers only under the
                 -- open sky (a beast sealed in the caverns or the underworld
                 -- doesn't make the hillside unsafe)
-                if f and not f.hidden and (inv or f.outside) then
+                -- invaders under the open sky (archers shoot across the
+                -- yard), or indoors where they can walk to a citizen
+                local reach = f and (f.outside or ours[dfhack.maps.getWalkableGroup(u.pos)])
+                if f and not f.hidden and (gd and f.outside or inv and reach) then
                     return (inv and 'invader ' or 'great danger ') .. dfhack.df2utf(dfhack.units.getReadableName(u))
                 end
             end
