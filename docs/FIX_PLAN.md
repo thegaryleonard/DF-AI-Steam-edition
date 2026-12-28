@@ -1650,6 +1650,21 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+149. **Mood release vs corpse dumper (run 458, system conflict; explains
+  148's re-mark bursts).** Every bone mood's release loop (population_mood.cpp)
+  unflagged EVERY matching forbidden/dumped item for one missing bone: 237-662
+  per mood since 165 (171-05-26 662, 171-12-03 612, 172-03-12 648), and once the
+  mood ended Stocks::update_corpses re-dumped them in one tick (171-06-15 581,
+  171-12-13 579, 172-03-20 583 lines). Boulder needs released 49-50 for 3.
+  Fix C++: the loop collects flagged matches and releases only the nearest
+  reachable ones up to 3x the missing count (min 3; cloth/thread in whole
+  pieces), far ones only when none reachable. BUILT dll-keep/r458 md5
+  5776c8f6 / pdb d2d6c790, staged C:/dfbuild/stage-r458 (helpers match the
+  laptop); swap window opens ~05:50 (last_swap 1798444160). Done = the next
+  bone mood logs "released <= 3 ... [bone] [body_part]" and no ~580-line
+  dump burst follows its end (grep `\[MOOD\] released` and per-tick `dump `
+  counts in the df-ai.log tail, r458r.sh).
+
 148. **The refuse yard held "gather outdoor refuse" OFF for 17 game years
   because of live prisoners in the pit pen (run 457, system conflict:
   dfai-pit's sealed pen vs dfai-refuse-yard's danger check, owner Q28).**
@@ -1663,7 +1678,11 @@ dll-keep/r398, waits for the swap.)
   hauls are slow: the only dump is the pit's 1-tile hatch, whose drains and
   held passes may gate them). Done = the outdoor marked count
   falling over the next game month (r457v.lua), and the order going off
-  again for a real siege. Open lead (not probed): the same ~580 corpses
+  again for a real siege. Run 458 (172-265649): hauls CONFIRMED: 0 corpses
+  dump-marked (was 614 outside), 79 unmarked corpses left outside (65 on
+  z164, the refuse pile's level), dfai-pit drops of 138/15/3/2/1 loads in
+  172; order on since 172-106584. Only the siege half waits. The re-mark
+  lead is solved: item 149 (mood release). Old note: the same ~580 corpses
   are re-marked in one-tick bursts ~3 months apart (171-12-13 579 lines,
   172-03-20 583, 577 identical), so something clears their dump flag
   silently between; dfai-pit's drains switch the dump zone off, a suspect.

@@ -10,6 +10,7 @@
 
 #include <sstream>
 #include <limits>
+#include <algorithm>
 #include "population.h"
 #include "stocks.h"
 #include "room.h"
@@ -832,6 +833,7 @@ void Population::update_moods(color_ostream & out)
             // Likot "Pagewater"'s mason mood never had trees felled and sat
             // at thirst 42000 beside 55 unreachable logs.
             int32_t usable = 0, released = 0, reachable = 0;
+            std::vector<std::pair<int32_t, df::item *>> flagged;
             for (auto item : world->items.other[items_other_id::IN_PLAY])
             {
                 df::item_type itype = item->getType();
@@ -875,18 +877,61 @@ void Population::update_moods(color_ostream & out)
                         continue;
                     }
                 }
+                df::coord ipos = Items::getPosition(item);
+                bool can_reach = ipos.isValid() && Maps::canWalkBetween(u->pos, ipos);
                 if (f.forbid || f.dump)
                 {
-                    f.forbid = false;
-                    f.dump = false;
-                    released++;
+                    // Released later, only as many as the mood needs: freeing
+                    // every match (300-660 dumped bones and skeletons per
+                    // bone mood at Faintbridges) left them for the corpse
+                    // dumper to re-mark in one ~580-line burst after each
+                    // mood (171-06-15, 171-12-13, 172-03-20).
+                    int32_t d = ipos.isValid() ? std::abs(ipos.x - u->pos.x) + std::abs(ipos.y - u->pos.y) + 10 * std::abs(ipos.z - u->pos.z) : std::numeric_limits<int32_t>::max() / 2;
+                    flagged.push_back(std::make_pair((can_reach ? 0 : std::numeric_limits<int32_t>::max() / 2) + d, item));
+                    continue;
                 }
                 usable++;
-                df::coord ipos = Items::getPosition(item);
-                if (ipos.isValid() && Maps::canWalkBetween(u->pos, ipos))
+                if (can_reach)
                 {
                     reachable++;
                 }
+            }
+            {
+                // Want a few spares per missing item (3x, at least 3) so the
+                // dwarf can pick the nearest; count cloth/thread in whole
+                // pieces (quantity is in dimension units, 10000 a piece).
+                int32_t need = ji->quantity - have;
+                if (ji->item_type == item_type::CLOTH || ji->item_type == item_type::THREAD)
+                {
+                    need = std::max(1, (need + 9999) / 10000);
+                }
+                int32_t want = std::max(3, 3 * need);
+                if (reachable < want && !flagged.empty())
+                {
+                    std::sort(flagged.begin(), flagged.end(), [](const std::pair<int32_t, df::item *> & a, const std::pair<int32_t, df::item *> & b) { return a.first < b.first; });
+                    for (auto & fi : flagged)
+                    {
+                        if (reachable >= want)
+                        {
+                            break;
+                        }
+                        fi.second->flags.bits.forbid = false;
+                        fi.second->flags.bits.dump = false;
+                        released++;
+                        usable++;
+                        if (fi.first < std::numeric_limits<int32_t>::max() / 2)
+                        {
+                            reachable++;
+                        }
+                        else if (released >= want)
+                        {
+                            // nothing reachable is flagged: a few far ones
+                            // keep the rescue's far-item path fed
+                            break;
+                        }
+                    }
+                }
+                flagged.clear();
             }
 
             std::string who = AI::describe_unit(u);

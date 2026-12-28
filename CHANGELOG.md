@@ -1,5 +1,6 @@
 # Unreleased
 
+- Strange moods: a mood missing one bone (or a few boulders) now frees only the nearest few forbidden or dumped matches, not every one on the map; freeing 300-660 dumped bones per mood made the corpse dumper re-mark ~580 items in one burst after each mood.
 - Refuse yard: prisoners still alive in the sealed execution-pit pen no longer count as danger, so "gather outdoor refuse" is not held off for good; an invader counts only under the open sky or where it can walk to a citizen.
 
 - Stocks: while a strange mood waits for bone, the corpse dumper no longer marks "mangled skeletons" (which carry no bone flag) for the dump, so the mood's release and the dumper stop flipping the same skeleton twice a day.
