@@ -1633,86 +1633,10 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-- **146. Brew orders placed and trimmed back the same day (run 450, system
-  conflict, same shape as 145).** df-ai.log tail (8000 lines, 168-09..169-06,
-  current fort above the last Planning complete): 14 "Brew drink from
-  plant/fruit" orders and 26 "trimmed order(s) that need an empty barrel or
-  pot" lines, e.g. 169-04-02 add #5631 (6) then trimmed 6 -> 2 the same day,
-  169-04-05 #5632 6 -> 2, 169-04-08 #5635 5 -> 3, with 24-31 barrels free in
-  reach: the older plant order #5626 (21 left) and fruit #5624 (3) already
-  owed them. Cause: queue_use/queue_need clamp brewing by the fort-wide free
-  barrel count, while the hold trims by free-in-reach after every open order
-  ahead; add_manager_order only subtracts the SAME template (plant vs fruit
-  differ). Fix C++ (stocks_forge.cpp `Stocks::hold_budget` = input_free_in_reach
-  less every open one-time order of the hold; `clamp_to_hold` cuts any new
-  order whose inputs ask for barrel/food_storage to queued + budget, called
-  from queue_use and queue_need, log "not enough empty barrels or pots in
-  reach"). BUILT dll-keep/r450 md5 1d05a29a / pdb e4338e75 (= 1b06206 + this,
-  incl. 144 + 145), staged C:/dfbuild/stage-r450 (helper dlls match), NOT
-  swapped (window from epoch 1798422330 ~17:45). Done = after the swap, 0
-  barrel-hold trims of a brew order placed the same or previous game day in
-  the next 8000 df-ai.log lines (baseline 26 trims / 14 brew adds).
-  Run 451: SWAPPED 17:45-17:48 (dll 1d05a29a / pdb e4338e75 match, autosave
-  1, Planning complete 11 -> 11, no time lost). Pre-swap last 8000 lines:
-  35 barrel trims, 50 dye trims, 393 month-place lines. First 14 game days
-  after (169-11-12..26, 373 lines): 2 brew adds, 2 barrel trims, both of
-  #5723 (added 9 on 11-16, 9 -> 8 on 11-18, 8 -> 7 on 11-24 as free barrels
-  in reach fell 20 -> 14: barrels used later, not the same-day 6 -> 2
-  pattern); 0 "not enough empty barrels" clamp lines yet. Keep waiting.
-- **145. Dye cloth orders placed and trimmed back the same day (run 449,
-  system conflict: queue_use(cloth_nodye) vs hold_input_orders' dye hold).**
-  Faintbridges 168-169, df-ai.log tail 8000 (current fort, above line
-  4080942): 31 "add_manager_order(N) Dye cloth", 39 "trimmed order(s) that
-  need dye out of a busy barrel" (e.g. 169-01-02 add #5574 18 -> trimmed
-  18 -> 2 one pass later), 147 held / 123 released. Probe r449o: 10 one-time
-  Dye cloth orders open (9 at 1 left, #5592 19 left) + the owner's Daily #44;
-  `ai report` dye 39 / 10 while 0 dye items were takeable (13 dye items, all
-  in a barrel a hauler held; the hold logs 0-15 in reach day to day). The
-  placer clamped by the stock count (39), the hold by takeable dye. Dye
-  cancels only ~3 / 20000 gamelog lines: harm is churn, not cancels; the
-  daily held/released flip is the hold doing its job (busy barrel) and stays.
-  Fix (C++): `Stocks::input_free_in_reach(hold name)` = the hold's own free
-  count in the fort group minus active repeating orders' promise (shared
-  `hold_items`); queue_use(cloth_nodye) clamps to it, so add_manager_order
-  (which subtracts one-time orders already queued, 28 now) places nothing
-  until the open orders fit. Replica on today's numbers: max 15 takeable - 1
-  promised - 28 queued < 0 -> no new order (old: 17-19 every few days).
-  BUILT dll-keep/r449 md5 2125634a / pdb 8d6344d5 = HEAD e6a6eac+0e3d309 (incl.
-  item 144) + this; staged C:/dfbuild/stage-r449 (helper dlls match the
-  laptop). REPLACES stage-r447 for the window (epoch >= 1798422330, ~17:45).
-  Done = after the swap, 0 "trimmed order(s) that need dye" lines and "Dye
-  cloth" adds only when takeable dye exceeds the queue, while "Dye cloth
-  ... has been completed" continues (63 per 100000 gamelog lines before).
-  Run 451: swapped with 146 (r450). First 14 game days: 0 Dye cloth adds,
-  1 dye trim (of an older order; 50 per 8000 lines before). Keep waiting.
-
-- **144. The training rota fights DF over a wounded trainer every game day
-  (run 447, system conflict: schedule_training vs DF's day-start re-pick).**
-  Faintbridges after the 168-02 siege: squads 171/173 (later 172) logged
-  "1 month place(s) freed for work, 1 set to train" every game day,
-  168-02-17..04-06 (44 + 38 lines). Probe r447r (current month 3, sampled
-  before and after a day start): sq171 pos0 = a wounded soldier (Rest job,
-  care flags, unconscious) on the formula's train list; DF set him -1 and
-  put pos5 on (5 trainers kept = min_count); df-ai's next pass flipped both
-  back. Fix (C++ population_military.cpp schedule_training): the CURRENT
-  month is only corrected when it holds MORE trainers than wanted (frees the
-  formula's free places first); fewer is DF's (it tops up itself); later
-  months follow the formula. Replica on the live state: sq171 has 5 of 5
-  wanted -> new code writes nothing (old code wrote 2). BUILT dll-keep/r447
-  md5 53d83f65 (pdb 125c9aae) = HEAD 2414076 + this, staged in
-  C:/dfbuild/stage-r447 (helper dlls match the laptop), NOT swapped (window
-  from epoch 1798422330, ~17:45). Done = after the swap, "month place"
-  lines per game day near 0 while wounded soldiers are in hospital, and
-  jobless soldiers still ~half the army.
-  Run 448 baseline (old dll 93ba9d15, df-ai.log): squad 174 logged one
-  "month place" line on 14 of the 27 days of 168-07 (07-02..07-27), and
-  168-09-17 one for squad 173; month-start bursts (all squads on 08-01,
-  09-01) are the rota's normal monthly write, not churn. Count per day
-  from the second game day after the swap, excluding day 01.
-  Run 451: swapped with 146 (r450, 17:45). 169-11-12..26: 0 "month place"
-  lines in 14 game days (old dll 169-10-05/06/07 one a day for squads
-  172/173); jobless soldiers 39/60 a minute after load. Confirm over a
-  month start (12-01 burst is normal) and a wounded-soldier spell.
+- **144, 145, 146** CONFIRMED run 452 (r450 swapped 17:45; ~5 game months
+  after: rota writes only on day 01, 0 dye or brew orders cut in the pass
+  after placement, 4 one-unit barrel trims as barrels were used), see
+  FIX_PLAN_DONE.md.
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from

@@ -2,6 +2,23 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **CONFIRMED run 452 (170-111224), r450 swapped 17:45:** df-ai.log from
+  169-11-12 to 170-04-14 (1329 lines, ~5 game months):
+  - 144 (training rota vs DF's day-start re-pick): "month place" lines only
+    on day 01 of each month (1, 6, 6, 7, 7 = the rota's monthly write), 0
+    on any other day. The old dll logged one on 14 of 27 days of 168-07 and
+    every day 168-02-17..04-06.
+  - 145 (Dye cloth placed then trimmed): 3 Dye cloth adds of 5 (one merged),
+    2 dye trims: #5708 21 -> 1 (an order from before the swap) and #5735
+    10 -> 9 13 days after it was placed. 0 cut in the pass after a placement,
+    against 31 adds / 39 trims (16-19 cut to 1-2) in 8000 lines before.
+  - 146 (brew orders placed then trimmed): 6 brew adds, 4 barrel trims, all
+    by 1 (#5723 9 -> 8 -> 7 over 8 days, #5760 25 -> 24 after 20 days,
+    #5772 2 -> 1 the next day), each as free barrels in reach fell (20 ->
+    14, 26 -> 20); 0 clamp cuts were needed. Before: 26 trims in 8000 lines,
+    new orders of 5-6 cut to 2-3 the same day. The one-unit next-day trim is
+    the hold following barrels being used, which it should.
+
 - **CONFIRMED run 448 (168-274829):** 138 (asheries made no lye or potash
   in 161), fixed with 139 (half-squad training frees soldiers for work).
   Live: both asheries (11493, 12118) have a worked first job (MakeLye
