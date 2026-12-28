@@ -235,6 +235,19 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   dragon; 12+ war cave dragons dead (dump lines 167-04-18). A 1-invader
   alarm 02-28..03-02 the same way. The 20-odd goblins at 86-90,32-35,149
   are the old sealed pocket (`ai threats`: not reachable, held by 0).
+  Run 454: a TENTH siege, 170-10-10 (58-59 invaders vs 55 soldiers;
+  alert + battle stations 10-10:0610, muster then all attack, alert lifted
+  10-21:0660, stand down 10-21:0910): 11 own dwarves dead 10-11..10-21,
+  ALL soldiers (master spear/crossbow/hammer), ALL outside at 53-74,42-73,
+  164-168 (r454s); 24 foes killed by dwarves (19 goblins, 2 trolls);
+  185 -> 174 citizens. Best ratio of the ten. Prisoners from it reach the
+  pit, slowly (~80 days: DF posts the strip DumpItem jobs late; df-ai's
+  14-day give-up then waits again while an item is in_job - correct; the
+  waiting/marked log lines flip daily as DF strips one item at a time,
+  noise). Open lead: after the 10-27 give-up NO "marked for pitting" line
+  until 171-01-06, so the cages sat away from the pitcage room ~70 days
+  ("not in place" logs nothing); next time, log or probe cage positions
+  vs the pit room before calling the queue slow. Not probed further.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1637,6 +1650,12 @@ dll-keep/r398, waits for the swap.)
   after: rota writes only on day 01, 0 dye or brew orders cut in the pass
   after placement, 4 one-unit barrel trims as barrels were used), see
   FIX_PLAN_DONE.md.
+  Run 454 triage (145, noise): 170-04..171-01 logs ~60 dye holds + ~57
+  releases, about one pair a day ("only 1 in reach" <-> "5-6 in reach
+  again"): the running dye job's barrel is busy, so the rest of that
+  barrel's dye is out of reach until it ends. The hold follows real state,
+  logs only on change; its trims (18 in that span) that I sampled (r453e)
+  hit orders placed days earlier, not in the pass after placement: working.
 
 - **139** CONFIRMED run 446 (rota churn 14 lines/day -> 1 in 8 days,
   jobless soldiers 27/60), see FIX_PLAN_DONE.md. Next swap window from
