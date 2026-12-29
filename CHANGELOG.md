@@ -1,5 +1,7 @@
 # Unreleased
 
+- Surface building: bunkers and other outdoor projects no longer go up on top of finished ones (one stood on the farm house roof and blocked two of its guns): the project areas were never actually reserved, and bunkers no longer count a roof as open ground.
+
 - Instrument collection: pieces made of plain stone (keyboards and the like) now wait while no such stone lies where a dwarf can walk, instead of posting a job that cancels every few minutes; the collection moves on to the next instrument meanwhile.
 
 - Holidays: when a moody dwarf still needs a rough gem, the party now really sends miners to dig one; raw glass no longer counts as the gem the mood is waiting for.

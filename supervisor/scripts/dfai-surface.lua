@@ -92,10 +92,25 @@ end
 function reserved()
     local boxes, ring = {}, {}
     local okp, P = pcall(reqscript, 'dfai-projects')
+    -- Project entries keep their box as p.box = {x1, y1, z1, x2, y2, z2}
+    -- (dfai-projects.add); this read p.x1, which no entry has, so no project
+    -- box was ever reserved. Finished projects are pruned an hour after
+    -- "done", so finished buildings are read from their own site data below.
+    -- Run 473 (Faintbridges): a bunker went up ON the finished farm house's
+    -- roof, and its corner walls took the operator tiles of two of the five
+    -- roof guns.
     for _, p in ipairs(okp and P.list() or {}) do
-        if not p.done and p.x1 then
+        local bx = type(p.box) == 'table' and p.box
+        if bx and bx[6] then
+            boxes[#boxes + 1] = {x1 = math.min(bx[1], bx[4]), x2 = math.max(bx[1], bx[4]), y1 = math.min(bx[2], bx[5]), y2 = math.max(bx[2], bx[5]), z1 = math.min(bx[3], bx[6]), z2 = math.max(bx[3], bx[6])}
+        elseif p.x1 and p.x2 and p.y1 and p.y2 and p.z1 and p.z2 then
             boxes[#boxes + 1] = {x1 = math.min(p.x1, p.x2), x2 = math.max(p.x1, p.x2), y1 = math.min(p.y1, p.y2), y2 = math.max(p.y1, p.y2), z1 = math.min(p.z1, p.z2), z2 = math.max(p.z1, p.z2)}
         end
+    end
+    -- the farm house (walls and roof are constructions, so no building marks it)
+    local fh = dfhack.persistent.getSiteData('dfai-farmhouse', {}).house
+    if type(fh) == 'table' and fh.x1 and fh.x2 and fh.y1 and fh.y2 and fh.z then
+        boxes[#boxes + 1] = {x1 = fh.x1, y1 = fh.y1, x2 = fh.x2, y2 = fh.y2, z1 = fh.z, z2 = fh.z + 1}
     end
     local bk = dfhack.persistent.getSiteData('dfai-bunker', {built = {}})
     for _, b in ipairs(bk.built or {}) do if b.z then boxes[#boxes + 1] = {x1 = b.x1, y1 = b.y1, x2 = b.x2, y2 = b.y2, z1 = b.z, z2 = b.z + 1} end end

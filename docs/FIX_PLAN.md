@@ -78,6 +78,22 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+157. **The farm house has lost most of its walls and nothing rebuilds
+  them (run 473, system not doing its job; remover unknown).** Faintbridges
+  slice r473z (x47-62, y26-40, z163-166): at z164 the north wall (y29) is
+  all floor and saplings, the west wall (x50) stands only at y35-37, the
+  south wall misses x51-53; the roof above the lost walls is open air
+  (50,29..30 z165 EMPTY). dfai-farmhouse still reports "standing": once
+  phase is done only the stair is re-checked (stair_repair: 2 repairs so
+  far), never the walls, door or roof. Not dfai-stranded (0 rescues since
+  load; its 8 gamelog lines are older forts' / before this house). Effect:
+  the house is open to raiders, the shelter (Q42 b) sends operators/farmers
+  into an open box, and corner gun 11087 can't be manned. Next: find the
+  remover (list `df.construction.get_vector()` entries in the box; grep the
+  other surface scripts for removal near the house), then make the done
+  phase re-check walls/door/roof like the stair and rebuild missing pieces,
+  logging each repair with the date so a remover shows up.
+
 (Run 463 triage, noise: the top gamelog cancel, 204 "Store owned item: Too
 injured" per 60000 lines, is ONE butcher (unit 14173) with the motor nerves
 of both hands severed (0 of 2 GRASP parts usable, 10 owned items carried).
@@ -1698,6 +1714,28 @@ gun scripts, so the guns are manned when a raid comes, owner Q42); wiki
 Siege engine: operators still break for food, drink and sleep. 4 of 182
 citizens over 30000 thirst, none of them at a gun.)
 
+156. **Surface projects built on top of finished ones: a bunker stands
+  on the farm house roof (run 473, system conflict: dfai-bunker vs
+  dfai-farmhouse via dfai-surface.reserved()).** Faintbridges: bunker 2
+  (54-58,30-36, z165, facing West, engines 13296/13333) sits ON the farm
+  house roof (house 50-59,29-37, z164-165). Its corner walls stand on
+  54,30 and 54,36 z165, the operator tiles of side guns 11562 (resting North)
+  and 11465 (resting South): in their own facing neither can be manned (DF
+  turned them NE/SE, the only facings with a standable tile, r473f).
+  Cause: reserved() read `p.x1` on dfai-projects entries, but add() stores
+  `p.box = {x1,y1,z1,x2,y2,z2}`, so NO project box was ever reserved; and
+  finished projects are pruned an hour after done, so a finished house had
+  no reservation at all; bunker good_tile took any FLOOR, constructed roof
+  floors included. Fix Lua (every fort): reserved() reads p.box (old p.x1
+  kept as fallback) and adds the farm house box (site data `house`, z..z+1);
+  bunker good_tile refuses CONSTRUCTION-material tiles. DEPLOYED surface md5
+  7d467fcc, bunker 8181c6de (laptop match). Probe r473p: reserved boxes 4 ->
+  6, a box holding the house floor 0 -> 1, taken(house west half) false ->
+  true; `dfai-bunker find` = no site (3 built, cap). The live bunker stays
+  (low harm: DF re-faced both guns). Done = the next bunker, refuse yard or
+  surface mist site placed in any fort lies outside every project box and
+  off constructed floors (check the new site against `reserved()` boxes).
+
 154. **Holiday mood crew read raw glass as a rough gem (run 470, our bug:
   system not doing its job).** Faintbridges 176-10 (r470m/r470n): Stukos
   "Glazeripe" (fey) needed ROUGH mat_type 0; df-ai marked a fire agate vein
@@ -1729,6 +1767,10 @@ citizens over 30000 thirst, none of them at a gun.)
   after 212580, no time lost). Before probe (r472s, 177-212580): 530
   statues, ceramic 478 (earthenware 117, porcelain 361; earthenware was 106
   at run 468), coal bars 132, last order #6744 at 176-12-20.
+  Run 473 (177-348189, ~4 game months after the swap): 0 new clay statue
+  orders, statues 530 (ceramic 478) and coal 136 flat. Weak so far: the
+  gap BEFORE the swap (176-12-20 .. 177-212580) was as long; judge at
+  177-12-20 (a full year since the last order).
   Done = 0 "Make clay statue" orders for a few game months after the swap
   (old rate ~3 a year, bursts of 3-4 in a month) and the ceramic statue
   count flat.
@@ -1738,35 +1780,6 @@ citizens over 30000 thirst, none of them at a gun.)
   processing pig tails is the last seed source while the drink and meal
   reserves are full (seeds were short, run 448). Milk/cheese, honey and
   bag_plant (quarry bush) make food/drink with small volumes; fine.
-
-151. **Strange mood vs a great-danger civilian alert (run 465, system
-  conflict: C++ civilian_alert keeps the alert up for a siege while a mood
-  gathers; the burrow then forbids the mood's workshop/items).** Faintbridges:
-  Shorast "Brasssports" (fey poet) claimed a workshop just before the 174-08-19
-  siege; ~300 gamelog lines after the raise he "cancels Strange mood:
-  Forbidden area", went stark raving mad, died of thirst 174-10-06 (the only
-  mood cancel in the last 60 MB of gamelog). Wiki Burrow (v53.17): burrows
-  restrict jobs and item fetching, not walking. Fix Lua, every fort:
-  `dfai-mood-shelter` (onMapLoad; every 100 ticks while an alert is up) adds
-  each moody citizen's job workshop footprint, attached items' tiles and the 3
-  nearest free suitable items (same walk group) per open requirement to every
-  alert burrow; only adds, redone per raise. DEPLOYED md5 efee17b3 (laptop
-  match), loop started, live init line 79. Dry tests (r465v/r465w): workshop
-  path: 3 of 10 tiles of two live workshops are outside Safety today; finder
-  found 3 candidates per typed requirement (ash, plant, bag, bucket, thread)
-  in 3-80 ms; untyped body-part requirements (MakeTotem skull) found 0, so
-  bone/skull moods get the workshop only. Done = at the next mood during an
-  alert, status "mood shelter: N tile(s) added" and no "cancels Strange mood:
-  Forbidden area". Not verified.
-  Run 466: body-part gap closed. Cause (r466t): for a job item with
-  flags2.body_part DF matches the piece's corpse_flags (bone/skull/shell...),
-  and dfhack.job.isSuitableMaterial rejected all 5441 corpse pieces (0
-  matches for the live MakeTotem job). Now suits_body() maps job flags2 ->
-  corpse_flags (totemable -> skull, ivory_tooth -> tooth), skips unbutchered
-  and (unrotten) rotten pieces, ranks sapient remains last; each mood job's
-  answer is cached 1200 ticks (a body-part scan costs ~300 ms). DEPLOYED md5
-  2a13aebc (laptop match); dry test r466u: MakeTotem and MakeCrafts (bone)
-  0 -> 3 candidates each. Still waits for a real mood during an alert.
 
 150. **Roof guns unmanned in raids: the farm house joins the shelter
   (run 462, owner Q42 (b); item 78).** dfai-farmhouse.lua shelter_house():
@@ -1816,61 +1829,22 @@ citizens over 30000 thirst, none of them at a gun.)
   below the definition). Fixed with a forward declaration + one printed
   error per message (DEPLOYED md5 120f8036, laptop match; `test` still
   samples all 11). Next raid: the raid line finally says manned vs foes.
+  Run 473: the sampler's first raid line (missed by run 472): the 177-05
+  raid (28 invaders, alert 177-151120..160149, 21 samples) got 0 shots
+  from all 11 engines while 11465 was manned in 5 samples (1 foe in front),
+  11496 4 (3), 13296 6 (8), 11186 1 (7); 11087 (8 foes) and 11562 (6) were
+  never manned. All 11 engines hold bolts (6-100, r473e), FireAtWill, every
+  operator Dabbling (skill 0-1; the bunker gun 13642 fires with the same).
+  11087 (NW corner, facing North) can't be manned: its operator tile
+  50,30,165 is open air, because the farm house's west and north walls are
+  gone (item 157). Next: why manned guns with foes in the cone fire 0 -
+  sample line of sight (walls/trees between gun and foe, foe z vs gun z)
+  at the next raid, add it to the raid sampler before then.
 
-149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
-  (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,
-  Datan's mason mood (wants a [bone] [body_part]): the installed r456 loop
-  released 229 bones at the start, then 1-7 more EVERY pass (~250 ticks) for
-  8 game days. r460f: 47 corpse pieces flipped dump -> forbidden in 100 s, all
-  at 91,34,161 = Dump zone 11504 on the pit's drop hatch 14226 (437 items);
-  DF forbids every item dumped (wiki Garbage dump), the release unforbade the
-  arrivals, the next drop sent them down the chute. Also nothing kept the
-  release off dfai-pit's held-forbidden tiles (pen/shaft bait). Fix C++ (on
-  top of 149): flagged matches on a `held_forbidden` tile are never released;
-  reachable ones on a Dump zone tile rank last (tier max/4). BUILT
-  dll-keep/r460 md5 e13fb894 / pdb b9581bd6 (= r458 + this), staged
-  C:/dfbuild/stage-r460 (helpers = stage-r458's, which matched the laptop at
-  run 458; recheck), supersedes stage-r458. Swap window ~05:50. Done = at
-  at the next bone mood, no repeating 1-7 "released" lines per pass and no
-  release from 91,34,161 while other bones are about. Run 461: SWAPPED
-  05:50-05:54 (laptop dll/pdb e13fb894/b9581bd6). Old-dll baseline: Datan's
-  mood 173-05-16..26 logged 48 "released" lines (2-5 a day), then a 102-line
-  dump burst at 173-05-27:0971. The swap save (173-11-18) crashed twice on
-  load (overlay_plug Textures signature, item 41), the supervisor fell back
-  to autosave 1 (173-10-22): 26 game days lost. Waits for the next bone mood.
-
-149. **Mood release vs corpse dumper (run 458, system conflict; explains
-  148's re-mark bursts).** Every bone mood's release loop (population_mood.cpp)
-  unflagged EVERY matching forbidden/dumped item for one missing bone: 237-662
-  per mood since 165 (171-05-26 662, 171-12-03 612, 172-03-12 648), and once the
-  mood ended Stocks::update_corpses re-dumped them in one tick (171-06-15 581,
-  171-12-13 579, 172-03-20 583 lines). Boulder needs released 49-50 for 3.
-  Fix C++: the loop collects flagged matches and releases only the nearest
-  reachable ones up to 3x the missing count (min 3; cloth/thread in whole
-  pieces), far ones only when none reachable. BUILT dll-keep/r458 md5
-  5776c8f6 / pdb d2d6c790, staged C:/dfbuild/stage-r458 (helpers match the
-  laptop); swap window opens ~05:50 (last_swap 1798444160). Run 460: the
-  swap build is now stage-r460 (= this + 149b); stage-r458 removed. Done = the next
-  bone mood logs "released <= 3 ... [bone] [body_part]" and no ~580-line
-  dump burst follows its end (grep `\[MOOD\] released` and per-tick `dump `
-  counts in the df-ai.log tail, r458r.sh).
 
 - **148** CONFIRMED run 463 (siege half: off for the 174-07 elf ambush at
   214312, on again at 217512 after the alert lifted), see FIX_PLAN_DONE.md.
 
-
-- **147** (run 456, system conflict) Corpse dumper vs mood release: during
-  Zefon's scribe mood (171-05-26..06-19, wants "[bone] [body_part]") a great
-  horned owl skeleton was dumped by Stocks::update_corpses twice a game day
-  and released by the mood pass again, 30 pairs in df-ai.log. The keep guard
-  tested corpse_flags only; "mangled skeleton" corpses carry NO corpse_flags
-  (live r456e: 2 chicken mangled skeletons, BONE material, flags {}), while
-  the mood matches by material. Fix: update_corpses also skips any corpse
-  `mood_wants_item` accepts (same test as the mood pass). C++, dll-keep/r456
-  md5 37f58f3a / pdb 7d027839, staged C:/dfbuild/stage-r456.
-  Verify at the next bone/body_part mood: 0 repeated "dump CORPSE of X" +
-  "released 1 ... [bone] [body_part]" pairs for the same item (probe: grep
-  MOOD and "dump CORPSE" in the df-ai.log tail per mood).
 
 - **144, 145, 146** CONFIRMED run 452 (r450 swapped 17:45; ~5 game months
   after: rota writes only on day 01, 0 dye or brew orders cut in the pass

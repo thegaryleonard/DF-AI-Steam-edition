@@ -67,8 +67,11 @@ local function good_tile(x, y, z, from)
     local a = attrs(x, y, z)
     -- flat ground; pebbles and shrubs are cleared by the construction (a sapling isn't)
     local S = df.tiletype_shape
+    -- natural ground only: a constructed floor is someone's roof or bridge
+    -- (run 473: a bunker stood on the finished farm house's roof)
     if not a or not (a.shape == S.FLOOR or a.shape == S.PEBBLES or a.shape == S.SHRUB)
-        or a.material == df.tiletype_material.TREE then return false end
+        or a.material == df.tiletype_material.TREE
+        or a.material == df.tiletype_material.CONSTRUCTION then return false end
     local f = dfhack.maps.getTileFlags(x, y, z)
     if f.hidden or not f.outside or f.flow_size > 0 then return false end
     if dfhack.buildings.findAtTile(xyz2pos(x, y, z)) then return false end

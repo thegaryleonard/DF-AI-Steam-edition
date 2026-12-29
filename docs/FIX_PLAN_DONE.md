@@ -2,6 +2,103 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **151 CONFIRMED run 473 (177-348189):** strange mood vs the civilian
+  alert. Olon "Sinewworks" (fey Scholar) was in his mood through the 177-05
+  alert (177-05-14..22, 28 invaders): dfai-mood-shelter added his workshop
+  tile to the shelter at 177.158306 ("1 of 10 tile(s) added, workshop 14503"),
+  df-ai started the work 177-05-19 and he made a copper figurine. "cancels
+  Strange mood: Forbidden area": 0 since (the only one in the last 40 MB of
+  gamelog is Shorast's, 174-10, before the fix).
+
+- **147, 149, 149b CONFIRMED run 473 (no churn; release branch not
+  exercised):** Erush "Floorcharmed" (fey Bone Carver, 177-08-09..09-12)
+  wanted a [shell] [body_part] the fort lacks; at thirst 30066 df-ai relaxed
+  it to bone (2115 free) and the mood finished (donkey bone earring). df-ai.log
+  for 177: 0 "[MOOD] released" lines and 0 dump lines over 177-08..11, so no
+  dump/release pairs and no burst after the mood. With bones free in reach
+  the release loop had nothing to do; reopen if a later body-part mood shows
+  repeated released/dump pairs.
+
+<!-- moved run 473 -->
+151. **Strange mood vs a great-danger civilian alert (run 465, system
+  conflict: C++ civilian_alert keeps the alert up for a siege while a mood
+  gathers; the burrow then forbids the mood's workshop/items).** Faintbridges:
+  Shorast "Brasssports" (fey poet) claimed a workshop just before the 174-08-19
+  siege; ~300 gamelog lines after the raise he "cancels Strange mood:
+  Forbidden area", went stark raving mad, died of thirst 174-10-06 (the only
+  mood cancel in the last 60 MB of gamelog). Wiki Burrow (v53.17): burrows
+  restrict jobs and item fetching, not walking. Fix Lua, every fort:
+  `dfai-mood-shelter` (onMapLoad; every 100 ticks while an alert is up) adds
+  each moody citizen's job workshop footprint, attached items' tiles and the 3
+  nearest free suitable items (same walk group) per open requirement to every
+  alert burrow; only adds, redone per raise. DEPLOYED md5 efee17b3 (laptop
+  match), loop started, live init line 79. Dry tests (r465v/r465w): workshop
+  path: 3 of 10 tiles of two live workshops are outside Safety today; finder
+  found 3 candidates per typed requirement (ash, plant, bag, bucket, thread)
+  in 3-80 ms; untyped body-part requirements (MakeTotem skull) found 0, so
+  bone/skull moods get the workshop only. Done = at the next mood during an
+  alert, status "mood shelter: N tile(s) added" and no "cancels Strange mood:
+  Forbidden area". Not verified.
+  Run 466: body-part gap closed. Cause (r466t): for a job item with
+  flags2.body_part DF matches the piece's corpse_flags (bone/skull/shell...),
+  and dfhack.job.isSuitableMaterial rejected all 5441 corpse pieces (0
+  matches for the live MakeTotem job). Now suits_body() maps job flags2 ->
+  corpse_flags (totemable -> skull, ivory_tooth -> tooth), skips unbutchered
+  and (unrotten) rotten pieces, ranks sapient remains last; each mood job's
+  answer is cached 1200 ticks (a body-part scan costs ~300 ms). DEPLOYED md5
+  2a13aebc (laptop match); dry test r466u: MakeTotem and MakeCrafts (bone)
+  0 -> 3 candidates each. Still waits for a real mood during an alert.
+
+149b. **Mood release vs DF's dump auto-forbid and dfai-pit's held tiles
+  (run 460, system conflict, same loop as 149).** Faintbridges 173-05-14..22,
+  Datan's mason mood (wants a [bone] [body_part]): the installed r456 loop
+  released 229 bones at the start, then 1-7 more EVERY pass (~250 ticks) for
+  8 game days. r460f: 47 corpse pieces flipped dump -> forbidden in 100 s, all
+  at 91,34,161 = Dump zone 11504 on the pit's drop hatch 14226 (437 items);
+  DF forbids every item dumped (wiki Garbage dump), the release unforbade the
+  arrivals, the next drop sent them down the chute. Also nothing kept the
+  release off dfai-pit's held-forbidden tiles (pen/shaft bait). Fix C++ (on
+  top of 149): flagged matches on a `held_forbidden` tile are never released;
+  reachable ones on a Dump zone tile rank last (tier max/4). BUILT
+  dll-keep/r460 md5 e13fb894 / pdb b9581bd6 (= r458 + this), staged
+  C:/dfbuild/stage-r460 (helpers = stage-r458's, which matched the laptop at
+  run 458; recheck), supersedes stage-r458. Swap window ~05:50. Done = at
+  at the next bone mood, no repeating 1-7 "released" lines per pass and no
+  release from 91,34,161 while other bones are about. Run 461: SWAPPED
+  05:50-05:54 (laptop dll/pdb e13fb894/b9581bd6). Old-dll baseline: Datan's
+  mood 173-05-16..26 logged 48 "released" lines (2-5 a day), then a 102-line
+  dump burst at 173-05-27:0971. The swap save (173-11-18) crashed twice on
+  load (overlay_plug Textures signature, item 41), the supervisor fell back
+  to autosave 1 (173-10-22): 26 game days lost. Waits for the next bone mood.
+
+149. **Mood release vs corpse dumper (run 458, system conflict; explains
+  148's re-mark bursts).** Every bone mood's release loop (population_mood.cpp)
+  unflagged EVERY matching forbidden/dumped item for one missing bone: 237-662
+  per mood since 165 (171-05-26 662, 171-12-03 612, 172-03-12 648), and once the
+  mood ended Stocks::update_corpses re-dumped them in one tick (171-06-15 581,
+  171-12-13 579, 172-03-20 583 lines). Boulder needs released 49-50 for 3.
+  Fix C++: the loop collects flagged matches and releases only the nearest
+  reachable ones up to 3x the missing count (min 3; cloth/thread in whole
+  pieces), far ones only when none reachable. BUILT dll-keep/r458 md5
+  5776c8f6 / pdb d2d6c790, staged C:/dfbuild/stage-r458 (helpers match the
+  laptop); swap window opens ~05:50 (last_swap 1798444160). Run 460: the
+  swap build is now stage-r460 (= this + 149b); stage-r458 removed. Done = the next
+  bone mood logs "released <= 3 ... [bone] [body_part]" and no ~580-line
+  dump burst follows its end (grep `\[MOOD\] released` and per-tick `dump `
+  counts in the df-ai.log tail, r458r.sh).
+- **147** (run 456, system conflict) Corpse dumper vs mood release: during
+  Zefon's scribe mood (171-05-26..06-19, wants "[bone] [body_part]") a great
+  horned owl skeleton was dumped by Stocks::update_corpses twice a game day
+  and released by the mood pass again, 30 pairs in df-ai.log. The keep guard
+  tested corpse_flags only; "mangled skeleton" corpses carry NO corpse_flags
+  (live r456e: 2 chicken mangled skeletons, BONE material, flags {}), while
+  the mood matches by material. Fix: update_corpses also skips any corpse
+  `mood_wants_item` accepts (same test as the mood pass). C++, dll-keep/r456
+  md5 37f58f3a / pdb 7d027839, staged C:/dfbuild/stage-r456.
+  Verify at the next bone/body_part mood: 0 repeated "dump CORPSE of X" +
+  "released 1 ... [bone] [body_part]" pairs for the same item (probe: grep
+  MOOD and "dump CORPSE" in the df-ai.log tail per mood).
+
 - **155 CONFIRMED run 472 (177-212580):** stone instrument pieces held while
   no plain stone is in reach. "Make razes keyboard: Needs non-economic hard
   stone boulders" went from 28 per 20000 gamelog lines to 0 in the ~45800
