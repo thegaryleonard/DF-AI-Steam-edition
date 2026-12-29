@@ -1,5 +1,7 @@
 # Unreleased
 
+- Turret watch: raid samples now say, per bolt thrower, whether a foe in its cone had a clear line of sight from the gun and from its operator, and which tile blocked it (`dfai-turretwatch los X Y Z` checks a line by hand); kills by the farm house roof guns are no longer credited to "the bunker roof".
+
 - Farm house: once finished it now keeps its walls, door and roof standing; any missing piece is put back (with a dated repair log, `dfai-farmhouse shell`), where before only its stair was checked and a house that had lost most of its walls still read "standing".
 
 - Surface building: bunkers and other outdoor projects no longer go up on top of finished ones (one stood on the farm house roof and blocked two of its guns): the project areas were never actually reserved, and bunkers no longer count a roof as open ground.

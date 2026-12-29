@@ -4,7 +4,7 @@
 -- It watches bolts in flight from every bolt thrower's tile, remembers who
 -- fired them, and on a death checks whether one of those operators (or a
 -- bolt shot moments before) was the killer.
---   dfai-turretwatch start | stop | status | test (one raid sample now, dry)
+--   dfai-turretwatch start | stop | status | test (one raid sample now, dry) | los X Y Z
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -36,6 +36,13 @@ end
 local function where(b)
     -- a bunker's roof engine stands on open sky; the other is under the roof
     if not b then return 'a bolt thrower' end
+    -- the farm house roof guns (dfai-farmhouse) stand on open sky too: run 475
+    -- found their kills credited to "the bunker roof"
+    local ok, h = pcall(function() return dfhack.persistent.getSiteData('dfai-farmhouse', {}).house end)
+    if ok and h and h.x1 and b.z == (h.z or -99) + 1 and b.centerx >= h.x1 and b.centerx <= h.x2
+        and b.centery >= h.y1 and b.centery <= h.y2 then
+        return 'the bolt thrower on the farm house roof'
+    end
     local up = dfhack.maps.getTileType(b.centerx, b.centery, b.z + 1)
     local open = up and df.tiletype.attrs[up].shape == df.tiletype_shape.EMPTY
     return open and 'the bolt thrower on the bunker roof' or 'the bolt thrower inside the bunker'
@@ -106,6 +113,57 @@ end
 -- or marauder within 40 tiles, 3 z, inside the 90-degree cone the engine
 -- faces). At the alert's end the counts go into s.raids (last 5) and status.
 local DIRS = {[0] = {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}}
+
+-- Line of sight (run 475, FIX_PLAN 158): manned guns with foes in the cone
+-- fired 0 shots in two raids. Wiki Siege engine (v53.17): a wall between the
+-- operator and the target stops the shot, fortifications don't. Each sample
+-- now also counts, per engine, foes in the cone with a clear line from the
+-- engine (c) and from where its operator stands (o). Same tile rules as
+-- dfai-archer-posts' clear_line3: every tile on the 3D line is open (floor,
+-- ramp, stair, air, fortification...), no wall-like building in it, and each
+-- level change passes through open air on the upper tile.
+local function tshape(x, y, z)
+    local tt = dfhack.maps.getTileType(x, y, z)
+    return tt and df.tiletype.attrs[tt].shape
+end
+local OPEN = {[df.tiletype_shape.FLOOR] = true, [df.tiletype_shape.RAMP] = true, [df.tiletype_shape.STAIR_UP] = true,
+    [df.tiletype_shape.STAIR_DOWN] = true, [df.tiletype_shape.STAIR_UPDOWN] = true, [df.tiletype_shape.BOULDER] = true,
+    [df.tiletype_shape.PEBBLES] = true, [df.tiletype_shape.SHRUB] = true, [df.tiletype_shape.SAPLING] = true,
+    [df.tiletype_shape.RAMP_TOP] = true, [df.tiletype_shape.EMPTY] = true, [df.tiletype_shape.FORTIFICATION] = true,
+    [df.tiletype_shape.TWIG] = true}
+local AIR = {[df.tiletype_shape.EMPTY] = true, [df.tiletype_shape.RAMP_TOP] = true}
+local function blocked_by_building(x, y, z)
+    local blk = dfhack.maps.getTileBlock(x, y, z)
+    local o = blk and blk.occupancy[x % 16][y % 16]
+    if not o then return true end
+    return o.building == df.tile_building_occ.Impassable or o.building == df.tile_building_occ.Obstacle
+end
+-- returns true, or false plus the first blocking tile as "x,y,z:SHAPE"
+local function los(x0, y0, z0, x1, y1, z1)
+    local n = math.max(math.abs(x1 - x0), math.abs(y1 - y0), math.abs(z1 - z0))
+    local px, py, pz = x0, y0, z0
+    local function why(x, y, z)
+        return ('%d,%d,%d:%s'):format(x, y, z, df.tiletype_shape[tshape(x, y, z) or -1] or '?')
+    end
+    for i = 1, n - 1 do
+        local x = x0 + math.floor((x1 - x0) * i / n + 0.5)
+        local y = y0 + math.floor((y1 - y0) * i / n + 0.5)
+        local z = z0 + math.floor((z1 - z0) * i / n + 0.5)
+        if not OPEN[tshape(x, y, z)] then return false, why(x, y, z) end
+        if blocked_by_building(x, y, z) then return false, why(x, y, z) .. '/building' end
+        if z ~= pz then
+            local top = math.max(z, pz)
+            if not AIR[tshape(x, y, top)] then return false, why(x, y, top) .. '/level' end
+        end
+        px, py, pz = x, y, z
+    end
+    if z1 ~= pz then
+        local top = math.max(z1, pz)
+        if not AIR[tshape(x1, y1, top)] and not AIR[tshape(px, py, top)] then return false, why(x1, y1, top) .. '/level' end
+    end
+    return true
+end
+
 local function in_arc(b, u)
     local d = DIRS[b.facing]
     if not d then return false end
@@ -145,21 +203,34 @@ sample_raid = function(list, dry)
     for _, b in ipairs(list) do
         local k = tostring(b.id)
         local e = r.by[k] or {m = 0, w = 0, f = 0, at = ('%d,%d,%d'):format(b.centerx, b.centery, b.z)}
+        e.c, e.o = e.c or 0, e.o or 0
+        local op
         for _, j in ipairs(b.jobs) do
             if j.job_type == df.job_type.FireBoltThrower then
                 local w = dfhack.job.getWorker(j)
                 if w then
                     if w.pos.z == b.z and math.abs(w.pos.x - b.centerx) <= 1 and math.abs(w.pos.y - b.centery) <= 1 then
                         e.m = e.m + 1
+                        op = w
                     else
                         e.w = e.w + 1
                     end
                 end
             end
         end
+        local front, clear, opclear = false, false, false
         for _, u in ipairs(foes) do
-            if in_arc(b, u) then e.f = e.f + 1 break end
+            if in_arc(b, u) then
+                front = true
+                local ok, block = los(b.centerx, b.centery, b.z, u.pos.x, u.pos.y, u.pos.z)
+                if ok then clear = true elseif block then e.block = block end
+                if op and los(op.pos.x, op.pos.y, op.pos.z, u.pos.x, u.pos.y, u.pos.z) then opclear = true end
+                if clear and (opclear or not op) then break end
+            end
         end
+        if front then e.f = e.f + 1 end
+        if clear then e.c = e.c + 1 end
+        if opclear then e.o = e.o + 1 end
         r.by[k] = e
     end
     if dry then return r end
@@ -223,7 +294,8 @@ function status()
     local function raid_line(r, live)
         local parts = {}
         for k, e in pairs(r.by or {}) do
-            parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d'):format(k, e.at or '?', e.m, e.w, e.f)
+            parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d%s'):format(k, e.at or '?', e.m, e.w, e.f,
+                e.c and (', clear line %d (operator %d)%s'):format(e.c, e.o or 0, e.block and (', last block ' .. e.block) or '') or '')
         end
         table.sort(parts)
         return ('%s %s..%s, %d samples, shots %d: %s'):format(live and 'raid now' or 'raid', r.began or '?',
@@ -246,7 +318,19 @@ elseif cmd == 'test' then
     -- one raid sample now, alert or not, nothing saved
     local r = sample_raid(engines(), true)
     for k, e in pairs(r.by) do
-        print(('%s at %s: manned %d, walking %d, foes in front %d'):format(k, e.at, e.m, e.w, e.f))
+        print(('%s at %s: manned %d, walking %d, foes in front %d, clear line %d (operator %d)%s'):format(k, e.at, e.m, e.w,
+            e.f, e.c or 0, e.o or 0, e.block and (', block ' .. e.block) or ''))
+    end
+elseif cmd == 'los' then
+    -- dfai-turretwatch los X Y Z: per engine, is the point in its cone and is
+    -- the line from the engine clear (nothing saved)
+    local a = {...}
+    local x, y, z = tonumber(a[2]), tonumber(a[3]), tonumber(a[4])
+    if not (x and y and z) then qerror('usage: dfai-turretwatch los X Y Z') end
+    for _, b in ipairs(engines()) do
+        local ok, block = los(b.centerx, b.centery, b.z, x, y, z)
+        print(('%d at %d,%d,%d (%s): in cone %s, line %s'):format(b.id, b.centerx, b.centery, b.z, where(b),
+            tostring(in_arc(b, {pos = {x = x, y = y, z = z}})), ok and 'clear' or ('blocked at ' .. tostring(block))))
     end
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)

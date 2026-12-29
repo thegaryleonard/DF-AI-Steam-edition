@@ -78,7 +78,10 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-158. **Roof guns manned with foes in the cone fire 0 shots (run 474; from
+(158 moved to Waiting to verify, run 475: the raid sampler now records
+line of sight per engine.)
+
+158. (see Waiting to verify) **Roof guns manned with foes in the cone fire 0 shots (run 474; from
   150, whose shelter half is confirmed).** dfai-turretwatch raid line for
   the FOURTEENTH siege (178-59809..68100, 23 samples): 0 shots from all 11
   engines while 11465 was manned in 3 samples (8 foes in front), 13296 3
@@ -1707,6 +1710,31 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
+  Run 475 (178-212k..214k, peace): after run 474's shell repair the two
+  west roof guns DID fire: 11087 1 -> 27 shots, 11186 0 -> 11 (last
+  178-203124/203099, early autumn, no alert; target not proven, a giant rat
+  now caged at 52,22,164 is the likely one), so the guns, bolts (17-103 each)
+  and FireAtWill work; every engine manned or worked in peace (r475e). Wiki
+  Siege engine (v53.17): a wall between operator and target stops the shot,
+  fortifications don't; the roof parapet at z165 is 14 walls + 5
+  fortifications. Built Lua dfai-turretwatch (every fort): each raid sample
+  now also counts foes in the cone with a clear 3D line from the engine (c)
+  and from the operator's tile (o) and keeps the last blocking tile; `los X
+  Y Z` dry run; kills on farm-house roof guns no longer say "bunker roof".
+  DEPLOYED md5 af8649e9 (laptop match, loop restarted). `los` live: to
+  38,25,164 11087/11186/13296/13333 in cone + clear; to 52,22,164 11496
+  blocked by the house wall 51,29,164, 13296 by the parapet wall 54,30,165.
+  Done = at the next raid the line shows clear-line counts; if manned guns
+  with clear lines still get 0 shots, the cause is elsewhere (z reach,
+  target choice); if lines are blocked, turn the blocking parapet walls into
+  fortifications (dfai-farmhouse, every fort).
+
+157 (run 475): shell WHOLE at 178-214k (`dfai-farmhouse shell`: 33 of 33
+ring walls + the door at 59,33, roof 69 floors, 37 repairs logged, all at
+178-90894, none since); the repair half works. Still waiting on the
+siege half: the repair log's dates after the next siege.
 
 (Run 471 triage, noise/by design: (a) pit escapes: a goblin Master Lasher
 released from its cage for pitting broke free at 177-01-12 and fought the
