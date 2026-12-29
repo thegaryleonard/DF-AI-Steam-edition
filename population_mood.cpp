@@ -99,6 +99,11 @@ static bool mood_item_matches(df::job_item *ji, df::item *item)
     if (ji->mat_type != -1 && ji->mat_index != -1 && minfo.index != ji->mat_index)
         return false;
     auto itype = item->getType();
+    // "any bones" (flags2 bone + body_part): the body_part bit lets hair and
+    // wool corpse pieces through DFHack's matcher (Zon "Workedswelter"'s
+    // rescue got stray cow hair and llama wool for her three bones).
+    if (ji->flags2.bits.bone && (!minfo.material || !minfo.material->flags.is_set(material_flags::BONE)))
+        return false;
     if ((itype == item_type::CLOTH || itype == item_type::THREAD) &&
         (ji->flags2.bits.plant || ji->flags2.bits.silk || ji->flags2.bits.yarn))
     {
