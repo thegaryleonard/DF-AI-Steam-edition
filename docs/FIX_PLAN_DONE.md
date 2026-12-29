@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **155 CONFIRMED run 472 (177-212580):** stone instrument pieces held while
+  no plain stone is in reach. "Make razes keyboard: Needs non-economic hard
+  stone boulders" went from 28 per 20000 gamelog lines to 0 in the ~45800
+  lines since the deploy (last one at 177-03, before the hold took effect);
+  `dfai-instruments status`: 3 piece orders wait for sand/clay/leather/
+  thread/stone, the collection keeps growing (32 of 81 kinds).
+
 - **152 CONFIRMED run 468 (176-69092):** surplus totems capped. Since the
   r467 swap (load 175-10-23) df-ai placed 0 "Make totem" orders in ~4.5 game
   months (last ones 175-09-19/09-28 from the old dll; old gaps 9-13 days,

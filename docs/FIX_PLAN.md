@@ -1686,26 +1686,6 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-155. **Instrument stone pieces cancelled for stone nobody can reach (run
-  471, system not doing its job).** Faintbridges 177-03 (r471k/r471r/r471q):
-  "Make razes keyboard: Needs non-economic hard stone boulders" 28 cancels
-  per 20000 gamelog lines (top cancel after the known yarn/injured ones);
-  order 6725 re-posted its Craftsdwarf job (14234) every few minutes. The
-  fort has 38 free non-economic hard boulders, all unreachable (walk groups
-  71/72 in the sealed pit pen at 89-90,34,149-157 and 435 in a pocket at
-  70,8,160); the other 339 free boulders are economic ores. dfai-instruments
-  had holds for sand/clay/leather/thread but none for stone, and a DF
-  condition counts unreachable boulders. Fix Lua: reagent BOULDER +
-  non_economic = kind 'stone' (`stone_ok(hard)`: a free one some citizen can
-  walk to); new kinds needing it are skipped, an open order gets a BOULDER
-  non_economic(+hard) AtLeast condition stamped at map boulders + 500 while
-  none is in reach (restamped as mining adds boulders) and set to 1 when
-  stone is back ("stone in reach again" line). DEPLOYED md5 1b5a346f (laptop
-  match): order 6725 at once inactive with AtLeast 1257, its job gone, none
-  re-posted in 2300 ticks; the collection moved on to the next kind (obot).
-  Done = 0 "Needs non-economic hard stone" cancels in the next 20000
-  gamelog lines.
-
 (Run 471 triage, noise/by design: (a) pit escapes: a goblin Master Lasher
 released from its cage for pitting broke free at 177-01-12 and fought the
 hauler; ~60 civilians cancelled jobs on seeing it, archers killed it within
@@ -1743,8 +1723,12 @@ citizens over 30000 thirst, none of them at a gun.)
   >= max(citizens, 20), and "coal kept for smelting" while coal < 100 with
   no magma kiln (same gate as goblinite melting). BUILT dll-keep/r468 md5
   624f5a36 / pdb 806b6f2a (= r467 + this), staged C:/dfbuild/stage-r468
-  (helper dlls = stage-r467's). NOT SWAPPED: the 6 h window opens 19:02
-  (last swap 13:02); swap within ~2 min after a supervisor quicksave.
+  (helper dlls = stage-r467's). SWAPPED run 472 at 19:07-19:10, right after
+  the 19:06 quicksave (laptop md5 624f5a36 match, autosave 2 = the swap's
+  slot loaded first try, no crashlog, Planning complete 11, clock 177-224193
+  after 212580, no time lost). Before probe (r472s, 177-212580): 530
+  statues, ceramic 478 (earthenware 117, porcelain 361; earthenware was 106
+  at run 468), coal bars 132, last order #6744 at 176-12-20.
   Done = 0 "Make clay statue" orders for a few game months after the swap
   (old rate ~3 a year, bursts of 3-4 in a month) and the ceramic statue
   count flat.
