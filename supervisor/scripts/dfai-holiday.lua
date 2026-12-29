@@ -241,7 +241,13 @@ local function on_hand(ji)
     if not other then return true end   -- (bones and such: df-ai frees those itself)
     for _, it in ipairs(df.global.world.items.other[other]) do
         local f = it.flags
+        -- the job item's own material type first (run 470): isSuitableMaterial
+        -- passes raw glass (mat 4/5) for a "rough gem" ROUGH of mat_type 0, so
+        -- 6 glass lumps read as "on hand" and no miner left the party to dig
+        -- the gem vein df-ai had marked for a mood
         if not (f.in_job or f.forbid or f.dump or f.garbage_collect or f.trader or f.construction or f.in_building or f.owned)
+            and (ji.mat_type == -1 or it:getMaterial() == ji.mat_type)
+            and (ji.mat_type == -1 or ji.mat_index == -1 or it:getMaterialIndex() == ji.mat_index)
             and dfhack.job.isSuitableItem(ji, it:getType(), it:getSubtype())
             and dfhack.job.isSuitableMaterial(ji, it:getMaterial(), it:getMaterialIndex(), it:getType())
             and (ji.min_dimension <= 0 or not it.dimension or it.dimension >= ji.min_dimension) then

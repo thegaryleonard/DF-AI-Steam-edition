@@ -1,5 +1,7 @@
 # Unreleased
 
+- Holidays: when a moody dwarf still needs a rough gem, the party now really sends miners to dig one; raw glass no longer counts as the gem the mood is waiting for.
+
 - Turret watch: the per-gun raid tally (manned, walking, enemies in front) now actually runs during a civilian alert; a scoping slip meant it silently never did.
 
 - Clay statues: df-ai no longer fires surplus clay into statues once the fort holds one free statue per dwarf (at least 20), and never while coal is short for smelting (without a magma kiln each firing burns a coal bar). One fort had 467 fired statues, 394 of them unused.

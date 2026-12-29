@@ -1686,6 +1686,19 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+154. **Holiday mood crew read raw glass as a rough gem (run 470, our bug:
+  system not doing its job).** Faintbridges 176-10 (r470m/r470n): Stukos
+  "Glazeripe" (fey) needed ROUGH mat_type 0; df-ai marked a fire agate vein
+  (55,36,156) at 176-10-08, but Harvest Fest had parked every labor (0
+  citizens with MINE) and dfai-holiday's `on_hand` counted 6 free raw glass
+  lumps (mat 4/5) as suitable via isSuitableMaterial, so no miner was given
+  MINE back. The dig waited for the party's end (thirst 24826 -> 30175; then
+  dug within minutes, gem attached). Fix Lua: on_hand checks the job item's
+  mat_type/mat_index first (as dfai-mood-shelter's suits() does). DEPLOYED
+  md5 53e6452b (laptop match). Done = at the next mood during a holiday that
+  lacks a made/dug item, status shows the mood line and the crew gets the
+  labor. Not verified (holiday ended before deploy).
+
 153. **Surplus clay fired into statues with no cap, burning coal (run 468,
   system not doing its job; the queue_use audit after 152).** Faintbridges
   176-69092 (r468s/r468r): 519 statues on the map, 467 of them fired clay

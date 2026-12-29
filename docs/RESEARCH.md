@@ -491,3 +491,16 @@ facts.
   hauled. Used for df-ai's soap lye hold (unfrozen lye only). Verified on our
   game: partly (raws: MAKE_SOAP_FROM_TALLOW reagent 0 = LIQUID_MISC mat 11,
   LYE melting point 10000; the freeze case not seen live).
+
+- 2026-12-28 (run 470) daily sweep: no new DF or DFHack release (gh: DFHack
+  53.18-r1 of 2026-12-17 still latest; research.py hit an SSL error, gh used).
+  New DFHack issues: #6090 crash in fix/ownership.lua (SIGSEGV in
+  virtual_identity::find, Linux 53.18-r1) - we never run fix/ownership
+  (not in onMapLoad.init/dfhack.init, no script calls it); #6083 autolabor
+  crash in jlfunc_make::get_labor on a make job with no workshop or no job
+  items - our scripts call `autolabor` (siege labors, fort-health minimums),
+  and df-ai creates workshop-less jobs rarely; watch crashlogs for
+  autolabor_plug frames; #6081 persistent json writes floats with a locale
+  decimal comma - our site data is written on an en-US laptop (not seen).
+  Verified on our game: no crash of either kind in crashlogs/ (newest
+  2026-12-28 05:52, swap-load pair).
