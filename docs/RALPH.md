@@ -37,23 +37,28 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q44** 6 of 60 soldiers (4 Spearmasters) hold only a shield: their weapon
-  slot is blank and the game hasn't filled it in 4 months (199 free spears).
-  Options: (a) df-ai gives a soldier with no weapon one free weapon for the
-  empty slot, once, (b) leave blank slots to the game. Meanwhile (b).
-  Answer:
+(none open)
 
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- **Q43** The fort is out of wood: every surface tree is cut, young trees die
-  before growing up (foot traffic, piles on them), cavern trees are out of reach.
-  Options: (a) df-ai fences off a tree patch (no walking, no piles), (b) open
-  the caverns for wood, (c) caravans only. Meanwhile (c).
-  Answer:
-
 ### Answered
+
+- **Q44** (6 soldiers with a blank weapon slot: (a) df-ai fills an empty
+  slot once with a free weapon, (b) leave it to the game)
+  Answer: Rule for the loop (owner, run 376: "these are way too long"): a question is at most 4 short lines: the problem, the options, what you do meanwhile. Updates replace the question text; never append paragraphs., also build a variety of weapons and let them choose their favorite.
+  Run 483: read as (a) plus "make several kinds of weapon and let each
+  soldier pick his favourite"; queued as FIX_PLAN 162 (plugin code, built
+  next run for the ~11:51 update).
+
+- **Q43** (out of wood: (a) a fenced tree patch, (b) open the caverns,
+  (c) caravans only)
+  Answer: b
+  Run 483: done for every fort. When no grown tree and no free log is in
+  reach, df-ai digs a stair down to a known cavern with trees and puts a
+  door on the way in, locked while anything dangerous is out there. Here:
+  an 8-level stair down to a cavern with ~160 trees; miners started at once.
 
 - **Q42** (the 5 roof guns never fire in a siege: the civilian alert
   keeps their operators indoors; 165-02 siege: 0 shots, 14 dead)

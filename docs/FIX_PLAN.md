@@ -78,6 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+164. **dfai-cavern-seal sees none of this fort's cavern breaches (run 483,
+  system silently not doing its job).** `outposts()` reads only the last 8 MB
+  of df-ai.log (460 MB, every fort) for `outpost: wall/target` lines; this
+  fort's 30 outposts were logged in 143-145, ~18 MB back, so ops is empty:
+  the first-cavern cycle sits at phase "mining" with no breach (status shows
+  no note) and the water gate can never act. Fix: keep each breach's wall +
+  target in site data when first seen (and read the log from the last
+  `Planning complete` on a miss, bounded), then re-check the first-cavern
+  step. Lua; no swap needed.
+
 162. **Soldiers with a blank weapon slot stay bare-handed (run 481, system
   not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
   180-149889 (probes/r481: r416arms): 60 soldiers, all in metal body/legs/
@@ -96,23 +106,17 @@ probe that shows it, and what "fixed" looks like.
   does not hold for slots emptied by df-ai. Q44: fill an empty slot once with
   a free reachable weapon of the spec's subtype? Probe: r416arms.lua (UNARMED
   lines, "assigned 0").
+  OWNER (Q44, run 483): (a), plus "build a variety of weapons and let them
+  choose their favorite". Next run (C++, batch with 163 for the ~11:51
+  swap): (1) arm_soldiers: a melee spec with 0 assigned gets ONE free
+  reachable weapon (the soldier's preferred weapon type first: unit
+  preferences / best weapon skill, else the spec's subtype), once per slot;
+  (2) let the melee weapon spec be individual choice where the uniform
+  template allows it; (3) standing orders: keep a few of each melee weapon
+  type the civ can make (axe, sword, mace, hammer, spear) instead of only
+  spear + war hammer. Check DF 53's uniform indiv_choice flags first.
 
-160. **The fort has no wood source left: the surface is clear-cut and its
-  saplings never grow up (run 478, fort harm, cause partly DF; owner Q43).**
-  Faintbridges 179: 0 logs in reach, 34 out of reach (caverns), autochop 1
-  accessible tree of 314, 327 harvested. Probe r478t/s: grown trees with a
-  fort-group neighbour sit only in cavern pockets (z66-94) and the open
-  cavern z113-117 (~640 grown, walk group 5, never connected); the surface
-  (z162-168) holds 0 grown trees, 686 living saplings and 565 dead ones.
-  Of the living: 544 have nothing on the tile, 69 stand on stockpile tiles
-  (24 on pile 12496), 47 under buildings, 57 under items; grow_counter <
-  50000 on 521 (young), ~87 past the ~3.5 months a sapling needs. Wiki Tree
-  (v53.17): saplings don't mature on a tile with an item, building or
-  stockpile, and heavy foot traffic kills them. Wood now comes only from
-  caravans (trade already ranks logs first). The Daily wood orders are held
-  (159), so no cancel churn. Not built: a protected tree patch (restricted
-  traffic, no piles) or a cavern breach are both owner calls (Q43, Q23 said
-  leave tree cutting as it is). Meanwhile nothing changes.
+(160 moved to Waiting to verify, run 483: owner Q43 "b", the cavern wood gate.)
 
 (158 moved to Waiting to verify, run 475: the raid sampler now records
 line of sight per engine.)
@@ -1754,6 +1758,40 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  dfai-cavern-seal now has a wood gate for every fort: when < 10 logs are
+  free in reach and < 5 grown trees stand in the fort walk group, it picks
+  the discovered cavern walk group with the most grown trees (20+), finds a
+  gate site (cavern floor C, breach tile D beside it with dry rock round it
+  and rock above, stair column B through closed rock climbing <= 12 levels
+  to a fort corridor floor beside it or a straight rock tunnel <= 10 tiles
+  to one; no zone/building on that floor), digs the tunnel + stair at dig
+  priority 1, digs D only while no great danger is in that cavern, puts a
+  door on D (seal_door.csv) and forbids it while anything dangerous is out
+  there. Dry run `dfai-cavern-seal wood`. Faintbridges 181-45234: 0 logs,
+  1 tree in reach; 163 cavern trees (group 5, whole map, z113-116); site =
+  stair 86,9 z121->114, tunnel 87,9,121 off the x88 corridor, door
+  87,9,114 onto cavern floor 88,9,114 (slice r483z). DEPLOYED md5 75e90366
+  (laptop match); 9 tiles designated, a miner on the tunnel tile within a
+  minute. Verify: stair dug, breach + door built, logs free in reach > 0
+  and the 8 held wood orders (159) released; Needs logs cancels stay low.
+  Earlier notes (run 478): **The fort has no wood source left: the surface is clear-cut and its
+  saplings never grow up (run 478, fort harm, cause partly DF; owner Q43).**
+  Faintbridges 179: 0 logs in reach, 34 out of reach (caverns), autochop 1
+  accessible tree of 314, 327 harvested. Probe r478t/s: grown trees with a
+  fort-group neighbour sit only in cavern pockets (z66-94) and the open
+  cavern z113-117 (~640 grown, walk group 5, never connected); the surface
+  (z162-168) holds 0 grown trees, 686 living saplings and 565 dead ones.
+  Of the living: 544 have nothing on the tile, 69 stand on stockpile tiles
+  (24 on pile 12496), 47 under buildings, 57 under items; grow_counter <
+  50000 on 521 (young), ~87 past the ~3.5 months a sapling needs. Wiki Tree
+  (v53.17): saplings don't mature on a tile with an item, building or
+  stockpile, and heavy foot traffic kills them. Wood now comes only from
+  caravans (trade already ranks logs first). The Daily wood orders are held
+  (159), so no cancel churn. Not built: a protected tree patch (restricted
+  traffic, no piles) or a cavern breach are both owner calls (Q43, Q23 said
+  leave tree cutting as it is). Meanwhile nothing changes.
 
 163. **The home caravan arrives "terrible" year after year: df-ai's
   generosity was a multiple of a tiny request (run 482, system not doing its

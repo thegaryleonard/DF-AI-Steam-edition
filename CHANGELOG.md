@@ -1,5 +1,7 @@
 # Unreleased
 
+- Caverns for wood: when the fort has no grown tree and no free log in reach, dfai-cavern-seal digs a stair (with a short rock tunnel if needed) from a fort corridor down to a known cavern that has trees, breaches it only while no great danger is out there, and puts a door on the way in that locks while anything dangerous is in that cavern. Dry run: `dfai-cavern-seal wood`.
+
 - Trade: caravans now leave with a profit sized to what they brought (about double their goods' value, if the fort has it), not a few times the small item df-ai bought. The home caravan had been leaving only 5-15% up and arrived with "terrible" trade sentiments almost every year; sentiment follows the profit relative to the caravan's goods.
 
 - Soldiers' weapons: when the game gave the same weapon to two soldiers, the one who did not carry it stood bare-handed for good (4 of 60 soldiers, two of them Spearmasters). df-ai now takes the weapon off the uniform of the soldier who does not carry it. Their empty weapon slot still needs filling (not yet automatic).

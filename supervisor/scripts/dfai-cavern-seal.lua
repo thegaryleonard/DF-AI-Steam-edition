@@ -360,6 +360,334 @@ local function water_gate(s, key, o, notes)
     return true
 end
 
+-- Wood from the caverns (owner, ralph Q43: "open the caverns for wood"). A
+-- fort whose surface is clear-cut (no grown tree the fort can walk to, no free
+-- log in reach) gets a gated way down into a cavern that has grown trees:
+-- a stair shaft through solid rock from a fort corridor to one tile beside
+-- the cavern floor, then that last tile is dug (the breach) and a door goes
+-- in it. The door is locked while anything dangerous is out in that cavern,
+-- like the water gate. df-ai's own outposts only go to UNDISCOVERED caverns,
+-- so a cavern the fort already knows (seen from a well shaft) never got one.
+-- Layout (side view):     fort floor . v  (down stair dug beside the floor)
+--                                      X  (up/down stairs, solid rock round)
+--                         cavern   C D ^  (D = door on the breach, ^ = up stair)
+-- s.wood = {phase, region, top, bottom, gate, cavern, trees}
+local WOOD_TREES, WOOD_LOGS, WOOD_CLIMB = 20, 10, 12
+local WOOD_STATS = {}
+local function natural_wall(x, y, z)
+    local tt = dfhack.maps.getTileType(x, y, z)
+    if not tt then return false end
+    local a = df.tiletype.attrs[tt]
+    if a.shape ~= df.tiletype_shape.WALL then return false end
+    if a.material ~= df.tiletype_material.STONE and a.material ~= df.tiletype_material.SOIL
+        and a.material ~= df.tiletype_material.MINERAL then return false end
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    if not f or f.water_table or f.flow_size > 0 then return false end
+    return not dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+end
+local function open_shape(x, y, z)
+    local s = shape(x, y, z)
+    return s ~= nil and s ~= df.tiletype_shape.WALL
+end
+-- every tile round (x,y,z) (8 neighbours, same level) is closed rock, except `skip`
+local function closed_round(x, y, z, skip)
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            if not (dx == 0 and dy == 0) and not (skip and x + dx == skip[1] and y + dy == skip[2]) then
+                local f = dfhack.maps.getTileFlags(x + dx, y + dy, z)
+                if not f or f.flow_size > 0 or f.water_table then return false end
+                if open_shape(x + dx, y + dy, z) then return false end
+            end
+        end
+    end
+    return true
+end
+-- no water, magma or aquifer on (x,y,z) or round it: the breach must not let
+-- a cavern lake in
+local function dry_round(x, y, z)
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local f = dfhack.maps.getTileFlags(x + dx, y + dy, z)
+            if not f or f.flow_size > 0 or f.water_table then return false end
+        end
+    end
+    return true
+end
+-- a civzone (any kind) on the tile? findCivzonesAt returns nil when none
+local function has_zone(p)
+    local z = dfhack.buildings.findCivzonesAt(p)
+    return z ~= nil and #z > 0
+end
+-- a floor of the fort's own corridors next to (x,y,z): fort walk group, no
+-- building, zone or stockpile on it (so no room loses a wall)
+local function fort_floor_beside(x, y, z, fg)
+    for _, d in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+        local p = xyz2pos(x + d[1], y + d[2], z)
+        if shape(p.x, p.y, p.z) == df.tiletype_shape.FLOOR and dfhack.maps.getWalkableGroup(p) == fg
+            and not dfhack.buildings.findAtTile(p) and not has_zone(p) then
+            local f = dfhack.maps.getTileFlags(p)
+            if f and f.flow_size == 0 and not f.hidden then return {p.x, p.y, p.z} end
+        end
+    end
+end
+-- a straight tunnel of up to WOOD_TUNNEL tiles from (x,y,z) through closed
+-- rock (rock on both sides) that ends beside a fort corridor floor
+local WOOD_TUNNEL = 10
+local function is_fort_floor(p, fg)
+    if shape(p.x, p.y, p.z) ~= df.tiletype_shape.FLOOR or dfhack.maps.getWalkableGroup(p) ~= fg then return false end
+    if dfhack.buildings.findAtTile(p) or has_zone(p) then return false end
+    local f = dfhack.maps.getTileFlags(p)
+    return f and f.flow_size == 0 and not f.hidden
+end
+local function tunnel_to_fort(x, y, z, fg)
+    for _, d in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+        local tiles = {}
+        for k = 1, WOOD_TUNNEL do
+            local tx, ty = x + d[1] * k, y + d[2] * k
+            local p = xyz2pos(tx, ty, z)
+            if k > 1 and is_fort_floor(p, fg) then return {floor = {tx, ty, z}, tiles = tiles} end
+            if not natural_wall(tx, ty, z) then break end
+            -- the sides must be rock (a tunnel past a room would open its wall)
+            local s1, s2 = xyz2pos(tx + d[2], ty + d[1], z), xyz2pos(tx - d[2], ty - d[1], z)
+            if open_shape(s1.x, s1.y, z) or open_shape(s2.x, s2.y, z) then break end
+            local f = dfhack.maps.getTileFlags(p)
+            if not f or f.water_table or f.flow_size > 0 then break end
+            tiles[#tiles + 1] = {tx, ty, z}
+        end
+    end
+end
+local function tree_group(p)
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local g = dfhack.maps.getWalkableGroup(xyz2pos(p.x + dx, p.y + dy, p.z))
+            if g ~= 0 then return g end
+        end
+    end
+    return 0
+end
+-- grown trees by walk group; reachable = those beside the fort group
+local function tree_census(fg)
+    local reach, groups, t0 = 0, {}, os.clock()
+    for _, p in ipairs(df.global.world.plants.all) do
+        if p.tree_info ~= nil then
+            local g = tree_group(p.pos)
+            if g == fg then reach = reach + 1
+            elseif g ~= 0 then
+                local f = dfhack.maps.getTileFlags(p.pos)
+                if f and f.feature_global then
+                    local e = groups[g] or {n = 0, x0 = 9999, y0 = 9999, z0 = 9999, x1 = -1, y1 = -1, z1 = -1}
+                    groups[g] = e
+                    e.n = e.n + 1
+                    e.x0, e.y0, e.z0 = math.min(e.x0, p.pos.x), math.min(e.y0, p.pos.y), math.min(e.z0, p.pos.z)
+                    e.x1, e.y1, e.z1 = math.max(e.x1, p.pos.x), math.max(e.y1, p.pos.y), math.max(e.z1, p.pos.z)
+                    e.region = e.region or region_of(p.pos.x, p.pos.y, p.pos.z)
+                end
+            end
+        end
+        if os.clock() - t0 > 2 then return nil end
+    end
+    return reach, groups
+end
+local function no_wood(fg)
+    local ok, so = pcall(reqscript, 'dfai-standing-orders')
+    local logs = ok and so.logs_free and so.logs_free() or nil
+    local reach, groups = tree_census(fg)
+    if logs == nil or reach == nil then return false, 'out of time', groups end
+    return logs < WOOD_LOGS and reach < 5, ('%d log(s) free in reach, %d grown tree(s) in reach'):format(logs, reach), groups
+end
+-- the gate site for one cavern tree group: cavern floor C (group g), breach D
+-- (rock beside C), shaft B (rock beside D, closed round but for D) climbing
+-- through closed rock to a level where B sits beside a fort corridor floor.
+-- Shortest climb wins, then nearest the trees' middle. Bounded by a clock.
+local function find_wood_gate(g, e, fg)
+    WOOD_STATS = {edge = 0, spot = 0, open = 0, notrock = 0, nofort = 0}
+    local best, bscore
+    local t0 = os.clock()
+    local mx, my = (e.x0 + e.x1) // 2, (e.y0 + e.y1) // 2
+    local dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+    for z = e.z0 - 1, e.z1 + 1 do
+        for x = e.x0 - 12, e.x1 + 12 do
+            for y = e.y0 - 12, e.y1 + 12 do
+                if os.clock() - t0 > 3 then return best, 'search stopped on its time limit' end
+                local cp = xyz2pos(x, y, z)
+                if dfhack.maps.isValidTilePos(cp) and shape(x, y, z) == df.tiletype_shape.FLOOR
+                    and dfhack.maps.getWalkableGroup(cp) == g then
+                    for _, d in ipairs(dirs) do
+                        local dx, dy = x + d[1], y + d[2]
+                        local bx, by = dx + d[1], dy + d[2]
+                        local st = WOOD_STATS
+                        if natural_wall(dx, dy, z) then st.edge = st.edge + 1 end
+                        if natural_wall(dx, dy, z) and natural_wall(bx, by, z) and closed_round(bx, by, z, {dx, dy})
+                            and dry_round(dx, dy, z) and dry_round(dx, dy, z + 1) then
+                            st.spot = st.spot + 1
+                            -- climb from B
+                            local top, why = nil, 'nofort'
+                            for zz = z + 1, z + WOOD_CLIMB do
+                                if not natural_wall(bx, by, zz) or not closed_round(bx, by, zz) then
+                                    -- the level where B meets the fort may have its floor beside it
+                                    why = natural_wall(bx, by, zz) and 'open' or 'notrock'
+                                    if natural_wall(bx, by, zz) then
+                                        local ff = fort_floor_beside(bx, by, zz, fg)
+                                        if ff then top = {bx, by, zz, ff, {}} end
+                                    end
+                                    break
+                                end
+                                -- or a straight tunnel through closed rock to a fort corridor
+                                local tun = tunnel_to_fort(bx, by, zz, fg)
+                                if tun then top = {bx, by, zz, tun.floor, tun.tiles} break end
+                            end
+                            if not top then st[why] = st[why] + 1 end
+                            -- the tile above D must be rock too (no open cavern roof over the door)
+                            if top and natural_wall(dx, dy, z + 1) then
+                                local score = (top[3] - z) * 1000 + #top[5] * 50 + math.abs(x - mx) + math.abs(y - my)
+                                if not bscore or score < bscore then
+                                    best, bscore = {cavern = {x, y, z}, gate = {dx, dy, z}, bottom = {bx, by, z}, top = {top[1], top[2], top[3]}, floor = top[4], tunnel = top[5]}, score
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+local function wood_dig(x, y, z, kind)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    local b = dfhack.maps.getTileBlock(x, y, z)
+    if not f or not b then return false end
+    if f.dig == df.tile_dig_designation.No then
+        f.dig = kind
+        f.hidden = false   -- a hidden tile reached only by a stair never gets a dig job
+        local ev
+        for _, v in ipairs(b.block_events) do
+            if v:getType() == df.block_square_event_type.designation_priority then ev = v break end
+        end
+        if not ev then
+            b.block_events:insert('#', {new = df.block_square_event_designation_priorityst})
+            ev = b.block_events[#b.block_events - 1]
+        end
+        ev.priority[x % 16][y % 16] = 1000   -- dig priority 1: far from the miners
+        b.flags.designated = true
+    end
+    return true
+end
+-- one pass of the wood gate; `dry` only finds and reports
+local function wood_gate(s, notes, dry)
+    local fg = fort_group()
+    if fg == 0 then return end
+    local w = s.wood
+    if not w or w.phase == 'find' then
+        local short, why, groups = no_wood(fg)
+        if not short and not dry then
+            if w then s.wood = nil end
+            return
+        end
+        local pick, pn
+        for g, e in pairs(groups or {}) do
+            if e.n >= WOOD_TREES and e.region and e.region.feature_init and e.region.feature_init.flags.Discovered
+                and (not pn or e.n > pn) then pick, pn = g, e.n end
+        end
+        if not pick then
+            notes[#notes + 1] = ('no wood (%s), and no known cavern holds %d+ grown trees'):format(why, WOOD_TREES)
+            return
+        end
+        local e = groups[pick]
+        local site, lim = find_wood_gate(pick, e, fg)
+        if not site then
+            local st = WOOD_STATS or {}
+            notes[#notes + 1] = ('no wood (%s); the cavern trees (%d, walk group %d, %d,%d..%d,%d z%d..%d) have no gate site%s (cavern edge tiles %d, breach spots %d; shaft stopped: open space %d, not rock %d, no fort floor within %d levels %d)'):format(
+                why, e.n, pick, e.x0, e.y0, e.x1, e.y1, e.z0, e.z1, lim and (' (' .. lim .. ')') or '',
+                st.edge or 0, st.spot or 0, st.open or 0, st.notrock or 0, WOOD_CLIMB, st.nofort or 0)
+            return
+        end
+        local d = ('gate site for %d cavern trees: stair %d,%d from level %d down to %d (tunnel %d tile(s) to floor %d,%d,%d), door %d,%d,%d onto cavern floor %d,%d,%d'):format(
+            e.n, site.top[1], site.top[2], site.top[3], site.bottom[3], #site.tunnel, site.floor[1], site.floor[2], site.floor[3],
+            site.gate[1], site.gate[2], site.gate[3], site.cavern[1], site.cavern[2], site.cavern[3])
+        if dry then
+            notes[#notes + 1] = (short and 'no wood (' or 'wood is fine (') .. why .. '); ' .. d
+            return
+        end
+        s.wood = {phase = 'dig', top = site.top, bottom = site.bottom, gate = site.gate, cavern = site.cavern, tunnel = site.tunnel,
+            group = pick, trees = e.n, since = df.global.cur_year * 336 + df.global.cur_year_tick // 1200}
+        notes[#notes + 1] = 'no wood (' .. why .. '): digging a way down to the cavern trees; ' .. d
+        dfhack.gui.showAnnouncement('No trees left in reach: the miners dig a gated way down to the cavern forest.', COLOR_YELLOW, true)
+        return
+    end
+    if dry then
+        notes[#notes + 1] = ('wood gate: %s, stair %d,%d levels %d..%d, door %d,%d,%d'):format(w.phase, w.top[1], w.top[2], w.top[3], w.bottom[3], w.gate[1], w.gate[2], w.gate[3])
+        return
+    end
+    local region = region_of(w.cavern[1], w.cavern[2], w.cavern[3])
+    if w.phase == 'dig' then
+        local left = 0
+        for _, t in ipairs(w.tunnel or {}) do
+            if shape(t[1], t[2], t[3]) == df.tiletype_shape.WALL then
+                left = left + 1
+                wood_dig(t[1], t[2], t[3], df.tile_dig_designation.Default)
+            end
+        end
+        for z = w.top[3], w.bottom[3], -1 do
+            local kind = z == w.top[3] and df.tile_dig_designation.DownStair
+                or (z == w.bottom[3] and df.tile_dig_designation.UpStair or df.tile_dig_designation.UpDownStair)
+            if shape(w.top[1], w.top[2], z) == df.tiletype_shape.WALL then
+                left = left + 1
+                wood_dig(w.top[1], w.top[2], z, kind)
+            end
+        end
+        if left > 0 then
+            notes[#notes + 1] = ('wood gate: digging the way down, %d of %d tiles left'):format(left, w.top[3] - w.bottom[3] + 1 + #(w.tunnel or {}))
+            return
+        end
+        w.phase = 'breach'
+    end
+    if w.phase == 'breach' then
+        local g = w.gate
+        if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
+            local great
+            if region then
+                local _, gr = cavern_creatures(region)
+                great = gr
+            end
+            if great then
+                notes[#notes + 1] = 'wood gate: stair dug; the breach waits while a great danger is out in that cavern'
+                return
+            end
+            wood_dig(g[1], g[2], g[3], df.tile_dig_designation.Default)
+            notes[#notes + 1] = 'wood gate: stair dug, breaching into the cavern'
+            return
+        end
+        w.phase = 'door'
+        dfhack.gui.showAnnouncement('The way to the cavern forest is open: a door goes in.', COLOR_LIGHTGREEN, false)
+    end
+    local d = door_at(w.gate)
+    if w.phase == 'door' then
+        if d and d:getBuildStage() >= d:getMaxBuildStage() then
+            w.phase = 'open'
+        else
+            if not d and shape(w.gate[1], w.gate[2], w.gate[3]) == df.tiletype_shape.FLOOR
+                and not dfhack.buildings.findAtTile(xyz2pos(w.gate[1], w.gate[2], w.gate[3])) then
+                pcall(dfhack.run_command_silent, 'quickfort', 'run', 'dfai-gen/seal_door.csv', '-c', ('%d,%d,%d'):format(w.gate[1], w.gate[2], w.gate[3]))
+            end
+            notes[#notes + 1] = 'wood gate: door going in'
+            return
+        end
+    end
+    if w.phase == 'open' then
+        if not d then
+            w.phase = 'door'   -- the door is gone: put it back
+            notes[#notes + 1] = 'wood gate: the door is gone, ordering a new one'
+            return
+        end
+        local foe = region and dangerous_in(region)
+        if (foe ~= nil) ~= d.door_flags.forbidden then
+            d.door_flags.forbidden = foe ~= nil
+            if foe then dfhack.gui.showAnnouncement('Danger in the caverns: the forest gate is locked.', COLOR_YELLOW, false) end
+        end
+        notes[#notes + 1] = foe and 'wood gate locked: danger in the cavern' or 'wood gate open: woodcutters go down to the cavern trees'
+    end
+end
+
 C = rawget(_G, 'dfai_cavern_seal') or {last = 'idle'}
 rawset(_G, 'dfai_cavern_seal', C)
 
@@ -415,6 +743,8 @@ local function step()
     end
     local ok, e = pcall(first_cavern_step, s, notes, ops)
     if not ok then notes[#notes + 1] = 'first cavern: ' .. tostring(e) end
+    ok, e = pcall(wood_gate, s, notes, false)
+    if not ok then notes[#notes + 1] = 'wood gate: ' .. tostring(e) end
     C.last = #notes > 0 and table.concat(notes, '; ') or 'no open cavern breach'
     save(s)
 end
@@ -438,6 +768,11 @@ if cmd == 'start' then
 elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', function() local ok, e = pcall(step) if not ok then C.last = 'error: ' .. tostring(e) end end)
     print('cavern seal: checking on the next tick')
+elseif cmd == 'wood' then
+    -- dry run of the wood gate: no wood? which cavern trees, which gate site
+    local notes = {}
+    local ok, e = pcall(wood_gate, load(), notes, true)
+    print(ok and (#notes > 0 and table.concat(notes, '; ') or 'wood gate: nothing to report') or ('wood gate error: ' .. tostring(e)))
 else
     print(status())
 end
