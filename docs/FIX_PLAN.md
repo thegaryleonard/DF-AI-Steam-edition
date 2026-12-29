@@ -88,7 +88,7 @@ probe that shows it, and what "fixed" looks like.
   `Planning complete` on a miss, bounded), then re-check the first-cavern
   step. Lua; no swap needed.
 
-162. **Soldiers with a blank weapon slot stay bare-handed (run 481, system
+162. (BUILT run 488, see Waiting to verify; history kept) **Soldiers with a blank weapon slot stay bare-handed (run 481, system
   not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
   180-149889 (probes/r481: r416arms): 60 soldiers, all in metal body/legs/
   hands armour, 54 armed; 6 hold only a shield. 4 were assigned a weapon a
@@ -1767,7 +1767,37 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+162. (moved from Open, run 488) **Blank melee weapon slots + weapon variety
+  (owner Q44).** Built C++ (dll-keep/r488 + stage-r488, md5 62d6e366, NOT
+  swapped; window opens ~18:16 after the 18:xx quicksave):
+  `Population::fill_blank_weapon` gives a blank MELEE spec one free weapon
+  from `items_unassigned` in the soldier's walk group (no picks/axes, no
+  training, minimum_size <= 60000, not forbidden/in job/owned/trader), the
+  kind he likes first (soul LikeItem), then best melee skill, then value;
+  at most once per soldier per game month; log "[MILITARY] filled the blank
+  weapon slot of". Before probe (r488e/r488f, 182-23xxxx): 60 soldiers on
+  the map, 0 blank specs, 0 without a weapon (the 6 of run 481 got filled
+  since), so this is a safety net; verify by grep of that line after a
+  drop. Lua dfai-armory DEPLOYED (6cc75e08): melee orders now spread over
+  spear, war hammer, mace, short sword (fewest in stock first) and keep 5
+  free of each kind the civ makes; here a no-op (61 free, every kind >= 5).
+  Uniform specs now: 27 fixed spear, 3 fixed short sword, 28 crossbow, 17
+  "any melee" (DF's individual choice). Open part: turn the 30 fixed melee
+  specs into individual choice (DF then picks each soldier's favourite);
+  a fort-wide uniform write, try ONE squad first and count Pickup churn.
+
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 488: lost = 4 (two more losses after run 487's fix, last
+  182-193509; wall standing again, ConstructedPillar, no dig mark, no job,
+  blocked 1, no df-ai.log/gamelog line names the tile). Found a farmer
+  (Ilral Curlgranite) SHUT OUT at the wall's cavern side (group 5 vs fort
+  746) with a Blind Cave Ogre about. Lua fix deployed (3641a777): sealed
+  takes the wall down to let shut-out dwarves home when no predator is
+  about, else says so in the status. Watcher running on the laptop
+  (r488w.lua, 150000 ticks from 182-221984: logs every tile/dig/job change
+  at 87,9,114 to C:/Users/thega/r488w.log and wraps designateRemove with a
+  Lua traceback for calls near the gate): read it next run to name the
+  remover.
   RUN 487 ROOT CAUSE (our bug, found): the remover was the gate itself.
   `sealed` with wood short (logs < 10, < 5 trees) and no predator calls
   `dfhack.constructions.designateRemove`, which sets the tile's DIG

@@ -52,6 +52,7 @@
 #include "df/job_skill.h"
 #include "df/job_skill_class.h"
 #include "df/unit_soul.h"
+#include "df/unit_preference.h"
 #include "df/unit_personality.h"
 #include "df/unit_skill.h"
 #include "df/squad_order_kill_listst.h"
@@ -1221,6 +1222,105 @@ int32_t dfai_unarmed_soldiers()
     return n;
 }
 
+// is this weapon spec a melee one? (a crossbow slot is left to DF)
+static bool spec_is_melee(df::squad_uniform_spec *spec)
+{
+    if (spec->indiv_choice.bits.ranged)
+        return false;
+    if (spec->indiv_choice.bits.melee)
+        return true;
+    if (spec->item_subtype >= 0)
+    {
+        auto def = df::itemdef_weaponst::find(spec->item_subtype);
+        return def && def->skill_ranged == job_skill::NONE;
+    }
+    return true; // "any weapon": a melee one serves
+}
+
+// how much a soldier wants this weapon: a liked kind first, then his best
+// melee skill with it, then the item's value (better metal)
+static int64_t weapon_fondness(df::unit *u, df::item_weaponst *w)
+{
+    int64_t score = 0;
+    if (u->status.current_soul)
+        for (auto p : u->status.current_soul->preferences)
+            if (p && p->type == df::unitpref_type::LikeItem && p->item_type == int32_t(item_type::WEAPON)
+                && (p->item_subtype == -1 || p->item_subtype == w->subtype->subtype))
+                score += 1000000000LL;
+    score += int64_t(Units::getNominalSkill(u, w->subtype->skill_melee)) * 1000000LL;
+    score += std::min<int64_t>(Items::getValue(w), 999999);
+    return score;
+}
+
+// give a blank melee slot one free, reachable weapon the soldier likes best
+bool Population::fill_blank_weapon(color_ostream & out, df::squad_position *pos, df::squad_uniform_spec *spec, df::unit *soldier)
+{
+    if (!spec_is_melee(spec))
+        return false;
+    // the soldier already holds a melee weapon (DF handed one out another way)
+    for (auto inv : soldier->inventory)
+        if (inv && inv->item && (inv->mode == df::inv_item_role_type::Weapon || inv->mode == df::inv_item_role_type::Strapped))
+            if (auto w = virtual_cast<df::item_weaponst>(inv->item))
+                if (w->subtype && w->subtype->skill_ranged == job_skill::NONE && !w->subtype->flags.is_set(weapon_flags::TRAINING))
+                    return false;
+    int32_t now = *cur_year * 403200 + *cur_year_tick;
+    auto last = weapon_fill_tick.find(soldier->id);
+    if (last != weapon_fill_tick.end() && now - last->second < 33600 && now >= last->second)
+        return false;
+    uint32_t group = Maps::getWalkableGroup(soldier->pos);
+    if (!group)
+        return false;
+    auto & eq = plotinfo->equipment;
+    auto & unassigned = eq.items_unassigned[item_type::WEAPON];
+    df::item_weaponst *best = nullptr;
+    int64_t best_score = 0;
+    size_t looked = 0;
+    for (auto id : unassigned)
+    {
+        if (++looked > 10000)
+            break;
+        auto w = virtual_cast<df::item_weaponst>(df::item::find(id));
+        if (!w || !w->subtype || w->subtype->skill_ranged != job_skill::NONE || w->subtype->flags.is_set(weapon_flags::TRAINING))
+            continue;
+        // picks and axes stay with the miners and woodcutters
+        if (w->subtype->skill_melee == job_skill::MINING || w->subtype->skill_melee == job_skill::AXE)
+            continue;
+        if (w->subtype->minimum_size > 60000)
+            continue;
+        if (spec->item_subtype >= 0 && !spec->indiv_choice.bits.melee && !spec->indiv_choice.bits.any && w->subtype->subtype != spec->item_subtype)
+            continue;
+        if (w->flags.bits.forbid || w->flags.bits.in_job || w->flags.bits.trader || w->flags.bits.owned || w->flags.bits.dump
+            || w->flags.bits.melt || w->flags.bits.construction || w->flags.bits.in_building || w->flags.bits.garbage_collect || w->flags.bits.removed
+            || w->flags.bits.hidden)
+            continue;
+        if (Items::getHolderUnit(w))
+            continue;
+        if (auto c = Items::getContainer(w))
+            if (Items::getHolderUnit(c))
+                continue;
+        df::coord p = Items::getPosition(w);
+        if (!p.isValid() || Maps::getWalkableGroup(p) != group)
+            continue;
+        int64_t score = weapon_fondness(soldier, w);
+        if (!best || score > best_score)
+            best = w, best_score = score;
+    }
+    weapon_fill_tick[soldier->id] = now;
+    if (!best)
+    {
+        ai.debug(out, "[MILITARY] blank weapon slot of " + AI::describe_unit(soldier) + ": no free melee weapon in reach");
+        return false;
+    }
+    spec->assigned.push_back(best->id);
+    insert_into_vector(pos->equipment.assigned_items, best->id);
+    erase_from_vector(unassigned, best->id);
+    insert_into_vector(eq.items_assigned[item_type::WEAPON], best->id);
+    soldier->uniform.pickup_flags.bits.update = 1;
+    ai.debug(out, stl_sprintf("[MILITARY] filled the blank weapon slot of ") + AI::describe_unit(soldier) + " with " + AI::describe_item(best)
+        + (best_score >= 1000000000LL ? " (a weapon kind he likes)" : best_score >= 1000000LL ? " (his best weapon skill)" : ""));
+    return true;
+}
+
 void Population::arm_soldiers(color_ostream & out)
 {
     auto & eq = plotinfo->equipment;
@@ -1341,13 +1441,14 @@ void Population::arm_soldiers(color_ostream & out)
                         changed = true;
                     }
                 }
-                // An empty slot is left blank: the game fills it from the
-                // stockpiles itself when it updates equipment (user: "you
-                // dont need to specify weapons or tools, you can leave them
-                // blank and dudes will grab them as needed"). df-ai used to
-                // hand-pick one weapon per slot, and swap it whenever it
-                // went missing, which kept hundreds of gear-hauling jobs
-                // going.
+                // An empty MELEE slot gets one free weapon (owner Q44: "fill
+                // it once", and "build a variety of weapons and let them
+                // choose their favorite"). DF does not refill a slot emptied
+                // by the drops above: run 481 found 2 soldiers blank for 4
+                // game months beside 199 free spears. Once per soldier per
+                // game month at most, so a slot DF keeps clearing never churns.
+                if (soldier && spec->assigned.empty() && fill_blank_weapon(out, pos, spec, soldier))
+                    changed = true;
             }
         }
     }

@@ -17,6 +17,8 @@ namespace df
     struct building_civzonest;
     struct entity_position_assignment;
     struct squad;
+    struct squad_position;
+    struct squad_uniform_spec;
     struct unit;
     struct viewscreen_tradegoodsst;
 }
@@ -123,6 +125,8 @@ public:
     void update_caged(color_ostream & out);
     void update_military(color_ostream & out);
     void arm_soldiers(color_ostream & out);
+    bool fill_blank_weapon(color_ostream & out, df::squad_position *pos, df::squad_uniform_spec *spec, df::unit *soldier);
+    std::map<int32_t, int32_t> weapon_fill_tick; // soldier id -> absolute tick df-ai last filled a blank melee slot (FIX_PLAN 162)
     std::set<int32_t> dead_held_weapons; // dropped from uniforms while a dead unit holds them; kept out of DF's free list until they are loose
     void schedule_training(color_ostream & out);
     static bool is_doctor(df::unit *u);

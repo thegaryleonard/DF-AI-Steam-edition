@@ -1,5 +1,8 @@
 # Unreleased
 
+- Soldiers: a blank melee weapon slot gets one free weapon in reach, the kind the soldier likes first, then his best weapon skill (at most once a game month per soldier). The armory now forges spears, war hammers, maces and short swords (fewest in stock first) and keeps 5 of each kind the civilization makes, so soldiers have a choice.
+- Cavern wood gate: a dwarf shut out on the cavern side of the sealed gate is let home (the wall comes down while no predator is about; with one about, the status says who is out there).
+
 - Cavern wood gate: the gate's own "take the wall down for wood" order no longer survives a change of mind. The removal is a dig designation the game keeps re-posting, so a later pass that found a predator or enough wood left it standing and the wall came down anyway (twice, three dwarves killed). Every pass that doesn't want the wall gone now clears the designation and cancels the job.
 
 - Cavern wood gate: a walled-up gate now checks every pass that its wall still stands. If it is gone, the gate goes back to closing (bait forbidden, wall re-ordered once everyone is home) instead of reporting "walled up" over an open floor; a removal job on the wall while a predator is about is cancelled and logged.

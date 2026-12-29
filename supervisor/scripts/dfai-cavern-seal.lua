@@ -44,6 +44,19 @@ local function citizens_out_in(region)
         if d and d.feature_global and region_of(u.pos.x, u.pos.y, u.pos.z) == region then return true end
     end
 end
+-- citizens standing in the cavern floor's walk group (shut out by the wall)
+local function shut_out(w)
+    local cg = dfhack.maps.getWalkableGroup(xyz2pos(w.cavern[1], w.cavern[2], w.cavern[3]))
+    local n, who = 0, nil
+    if cg == 0 then return 0 end
+    for _, u in ipairs(dfhack.units.getCitizens(true)) do
+        if dfhack.maps.getWalkableGroup(u.pos) == cg then
+            n = n + 1
+            who = who or u
+        end
+    end
+    return n, who
+end
 local function shape(x, y, z)
     local tt = dfhack.maps.getTileType(x, y, z)
     return tt and df.tiletype.attrs[tt].shape
@@ -805,7 +818,7 @@ local function wood_gate(s, notes, dry)
             -- came down anyway (twice: 181-403134, 182-90839; 3 dwarves killed
             -- through the gap). Now any removal not wanted THIS pass is undone:
             -- the designation cleared and the job cancelled.
-            local want = not foe and w.removing ~= nil and no_wood(fg)
+            local want = not foe and w.removing ~= nil and (no_wood(fg) or shut_out(w) > 0)
             if not want then
                 local undone = false
                 local b = dfhack.maps.getTileBlock(g[1], g[2], g[3])
@@ -847,13 +860,20 @@ local function wood_gate(s, notes, dry)
         end
     end
     if w.phase == 'sealed' then
-        -- reopen only when wood is short again (trees counted with the gate shut)
+        -- reopen only when wood is short again (trees counted with the gate shut),
+        -- or to let home a dwarf the wall shut out (run 488: a farmer stood
+        -- at the wall's cavern side, cut off, with the gate 'walled up')
         local short = no_wood(fg)
+        local nout, who = shut_out(w)
+        if nout > 0 and not foe then short = true end
         if not short or foe then
-            notes[#notes + 1] = ('wood gate walled up (%s)'):format(foe and ('predator in the cavern: ' .. dfhack.df2utf(dfhack.units.getReadableName(foe)))
-                or ('%s log(s) free'):format(tostring(logs)))
+            notes[#notes + 1] = ('wood gate walled up (%s)%s'):format(foe and ('predator in the cavern: ' .. dfhack.df2utf(dfhack.units.getReadableName(foe)))
+                or ('%s log(s) free'):format(tostring(logs)),
+                nout > 0 and (', %d dwarf(s) shut out in the cavern (%s); the wall stays while the predator is about'):format(nout,
+                    dfhack.df2utf(dfhack.units.getReadableName(who))) or '')
             return
         end
+        if nout > 0 then notes[#notes + 1] = ('wood gate: %d dwarf(s) shut out in the cavern, taking the wall down to let them home'):format(nout) end
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
             dfhack.constructions.designateRemove(gpos)
             w.removing = w.removing or ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)

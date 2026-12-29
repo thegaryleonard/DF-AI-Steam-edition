@@ -26,15 +26,20 @@ A = rawget(_G, 'dfai_armory') or {last = 'idle'}
 rawset(_G, 'dfai_armory', A)
 
 -- weapon -> metals, best first
+-- Owner Q44 (run 483): "build a variety of weapons and let them choose their
+-- favorite": every melee kind the civ can make is forged (the shortfall goes
+-- to the kinds with the fewest in stock first), and each kind is kept at
+-- VARIETY free pieces so a soldier who likes maces finds one (df-ai's blank
+-- slot fill picks the kind he likes, then his best skill). Battle axes stay
+-- the woodcutters' tools.
 local MELEE = {
     {id = 'ITEM_WEAPON_SPEAR', metals = {'STEEL', 'IRON', 'BRONZE', 'COPPER', 'SILVER'}},
     {id = 'ITEM_WEAPON_HAMMER_WAR', metals = {'STEEL', 'SILVER', 'IRON', 'BRONZE', 'COPPER'}},
-}
--- only when the civ can make neither spears nor war hammers
-local FALLBACK = {
     {id = 'ITEM_WEAPON_MACE', metals = {'STEEL', 'SILVER', 'IRON', 'BRONZE', 'COPPER'}},
     {id = 'ITEM_WEAPON_SWORD_SHORT', metals = {'STEEL', 'IRON', 'BRONZE', 'COPPER', 'SILVER'}},
 }
+local FALLBACK = {}
+local VARIETY = 5
 local TOOL_METALS = {'STEEL', 'IRON', 'BRONZE', 'COPPER', 'SILVER'}
 local MAX_PER_DAY = 25
 
@@ -189,16 +194,18 @@ local function unarmed()
 end
 local function free_weapons()
     local melee, ranged, picks, axes = 0, 0, 0, 0
+    local kind = {}
     for _, i in ipairs(df.global.world.items.other.WEAPON) do
         if free(i) and i.subtype and not i.subtype.flags.TRAINING then
             local s = i.subtype
+            kind[s.id] = (kind[s.id] or 0) + 1
             if s.skill_melee == df.job_skill.MINING then picks = picks + 1
             elseif s.skill_melee == df.job_skill.AXE then axes = axes + 1
             elseif s.skill_ranged ~= df.job_skill.NONE then ranged = ranged + 1
             else melee = melee + 1 end
         end
     end
-    return melee, ranged, picks, axes
+    return melee, ranged, picks, axes, kind
 end
 local function on_order(pred)
     local n = 0
@@ -316,7 +323,7 @@ local function step(dry, pretend)
     m_short = m_short + (pretend or 0)
     local place = order
     if dry then place = function(id, metal, n) print(('would order %d %s in %s'):format(n, id, metal or 'wood')) end end
-    local m_free, r_free, picks, axes = free_weapons()
+    local m_free, r_free, picks, axes, by_kind = free_weapons()
     local b = bars()
     commit_orders(b)
     if dry then
@@ -344,6 +351,8 @@ local function step(dry, pretend)
                 if d and civ_has(k.id) then kinds[#kinds + 1] = {k = k, d = d} end
             end
         end
+        -- the kinds with the fewest free pieces first (variety)
+        table.sort(kinds, function(a, c) return (by_kind[a.k.id] or 0) < (by_kind[c.k.id] or 0) end)
         local made = 0
         -- split evenly; a kind short of bars hands the rest of its share on
         for idx, kd in ipairs(kinds) do
@@ -365,6 +374,27 @@ local function step(dry, pretend)
             local melted = dry and 0 or melt_goblinite()
             notes[#notes + 1] = ('%d more wait for weapon-grade metal bars (ore smelting, caravans%s)'):format(
                 want - made, melted > 0 and (', ' .. melted .. ' enemy weapons marked for melting') or '')
+        end
+    end
+    -- variety: a few free pieces of every melee kind (owner Q44)
+    local budget = MAX_PER_DAY - math.max(0, want)
+    for _, k in ipairs(MELEE) do
+        local d = weapon_def(k.id)
+        if budget > 0 and d and civ_has(k.id) then
+            local have = (by_kind[k.id] or 0) + on_order(function(x) return x.id == k.id end)
+            local n = math.min(budget, VARIETY - have)
+            local per = bars_per(d)
+            while n > 0 do
+                local metal = best_metal(b, k.metals, per * n)
+                if metal then
+                    place(k.id, metal, n)
+                    b[metal] = b[metal] - per * n
+                    budget = budget - n
+                    notes[#notes + 1] = ('%d %s %s (variety, %d free)'):format(n, metal:lower(), d.name_plural, by_kind[k.id] or 0)
+                    break
+                end
+                n = n - 1
+            end
         end
     end
     -- crossbows (wood)
