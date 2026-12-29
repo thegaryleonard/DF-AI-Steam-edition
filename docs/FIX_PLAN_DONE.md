@@ -2,6 +2,106 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **153 CONFIRMED run 474 (178-80198):** 0 "Make clay statue" orders since
+  the r468 swap (last #6744 at 176-12-20, over a game year), statues 530
+  and ceramic 478 flat since run 472, coal bars 132 -> 135. Notes below.
+- **150 CONFIRMED run 474 (shelter half):** the farm house + roof joined
+  the shelter in all four raids since (180 tiles, ~150 ticks after each
+  raise, 0 Forbidden-area fire cancels after the add). The guns still
+  fire 0 shots while manned with foes in front: Open 158.
+
+  153. **Surplus clay fired into statues with no cap, burning coal (run 468,
+    system not doing its job; the queue_use audit after 152).** Faintbridges
+    176-69092 (r468s/r468r): 519 statues on the map, 467 of them fired clay
+    (porcelain 361, earthenware 106), 394 free vs need 1, 125 placed; plain
+    kilns only (2, no magma), and each MAKE_CLAY_STATUE firing takes a coal
+    bar while df-ai mines coal veins for fuel-gated smelt orders (coal 144
+    free now, gate 100). df-ai.log last 40000 lines (167-11..176-03): 24 "Make
+    clay statue" orders. Fix C++ (stocks_queue.cpp clay case): return
+    "statue reserve full (N free, cap C): leaving the clay" while free statues
+    >= max(citizens, 20), and "coal kept for smelting" while coal < 100 with
+    no magma kiln (same gate as goblinite melting). BUILT dll-keep/r468 md5
+    624f5a36 / pdb 806b6f2a (= r467 + this), staged C:/dfbuild/stage-r468
+    (helper dlls = stage-r467's). SWAPPED run 472 at 19:07-19:10, right after
+    the 19:06 quicksave (laptop md5 624f5a36 match, autosave 2 = the swap's
+    slot loaded first try, no crashlog, Planning complete 11, clock 177-224193
+    after 212580, no time lost). Before probe (r472s, 177-212580): 530
+    statues, ceramic 478 (earthenware 117, porcelain 361; earthenware was 106
+    at run 468), coal bars 132, last order #6744 at 176-12-20.
+    Run 473 (177-348189, ~4 game months after the swap): 0 new clay statue
+    orders, statues 530 (ceramic 478) and coal 136 flat. Weak so far: the
+    gap BEFORE the swap (176-12-20 .. 177-212580) was as long; judge at
+    177-12-20 (a full year since the last order).
+    Done = 0 "Make clay statue" orders for a few game months after the swap
+    (old rate ~3 a year, bursts of 3-4 in a month) and the ceramic statue
+    count flat.
+    Audit of the other queue_use cases (r468o/r468r, `ai report`): cloth
+    1495 / 40 is fed by thread_plant -> ProcessPlants and wool -> SpinThread
+    (75 + 78 orders) with DF's auto loom weaving it; NOT capped on purpose:
+    processing pig tails is the last seed source while the drink and meal
+    reserves are full (seeds were short, run 448). Milk/cheese, honey and
+    bag_plant (quarry bush) make food/drink with small volumes; fine.
+
+  150. **Roof guns unmanned in raids: the farm house joins the shelter
+    (run 462, owner Q42 (b); item 78).** dfai-farmhouse.lua shelter_house():
+    each 600-tick pass while a civilian alert is up, the house box (floor +
+    roof level, walls incl.; Faintbridges 50,29..59,37 z164-165, 180 tiles)
+    is added to every burrow of the active alert (C++ re-floods Safety at
+    each raise, so it is redone per raise); nothing written outside an
+    alert. DEPLOYED md5 ed0159d8 (laptop match); `dfai-farmhouse shelter` dry
+    run: "Safety burrow 0: 0 of 180 inside" now; write path tested on the
+    idle Safety burrow (set 180, read back 180, restored 180, r462s). Done =
+    at the next raid the status line shows "alert shelter: 180 ... added",
+    no "Fire bolt thrower: Forbidden area" cancels after it, and roof-gun
+    shots (dfai-turretwatch / gamelog bolt lines) > 0. Watch: farmers going
+    out to the house plots mid-raid (deaths at 50-59,29-37,164).
+    Run 463, first raid (elf ambush 174-07-11, alert 214420..~217500, 0 own
+    deaths, every live elf cage-trapped): the shelter add CONFIRMED (status
+    "180 house/roof tile(s) added (174-214576)", Safety 180 of 180 inside,
+    156 ticks after the raise); 4 "Fire bolt thrower: Forbidden area"
+    cancels came in that 156-tick gap, 0 after it in ~1500 gamelog lines of
+    the fight. Shots NOT attributable: turretwatch kept one fort-wide total
+    (482). Now per engine (deployed md5 8de1e50a, `dfai-turretwatch status`
+    lists the 11 engines, all 0, counting from the deploy at ~174-219100; the 7 farm-house ones are
+    50,29/50,33/50,37/54,29/54,37/55,32 z165 and 55,32 z166). Done = a farm-
+    house engine > 0 after the next raid. Possible follow-up: the 600-tick
+    farm-house pass leaves up to 600 ticks of indoor hold after a raise.
+    Run 464, second raid (TWELFTH siege, vile force 174-08-19..25, 55
+    invaders vs 56 soldiers; alert 257670, shelter add 257819 = 149 ticks): 7
+    "Fire bolt thrower: Forbidden area" cancels all at 257671 (report times),
+    0 after the add, and still 0 shots from all 11 engines (turretwatch 482
+    before and after, per-engine all 0) while dwarves died 10-15 tiles north
+    of the house (52,18 / 61,26 / 68,21 z164). In peace afterwards 7 of 11
+    engines are manned (r464j), so jobs and the stair path work. Unknown:
+    unmanned during the raid, or manned with nothing in front. Now
+    dfai-turretwatch samples every engine every 100 ticks while an alert is up
+    (manned / worker walking / a live foe within 40 tiles in its 90-degree
+    cone) and keeps the raid summary in `status` (DEPLOYED md5 dfd4b161, laptop
+    match; `dfai-turretwatch test` = one dry sample: 7 manned now). Next raid:
+    read `status` "raid ..." line; manned 0 with foes in front -> operators
+    don't return after the raise cancel (lever: re-post / do_now the engine
+    jobs after the shelter add); manned with foes 0 -> facings or placement.
+    Run 469, third raid (THIRTEENTH siege 176-05-13..20, goblins + trolls,
+    5 own dwarves dead): shelter add again ("180 ... added (176-152245)"),
+    farm-house guns 1 shot in all (11087, 176-152299), bunker roof 13642 67
+    shots. NO raid line: the sampler never ran. Our bug: scan() called
+    `sample_raid` before its `local function` line, so scan saw a nil global
+    and the pcall swallowed the error every time (`test` worked: it runs
+    below the definition). Fixed with a forward declaration + one printed
+    error per message (DEPLOYED md5 120f8036, laptop match; `test` still
+    samples all 11). Next raid: the raid line finally says manned vs foes.
+    Run 473: the sampler's first raid line (missed by run 472): the 177-05
+    raid (28 invaders, alert 177-151120..160149, 21 samples) got 0 shots
+    from all 11 engines while 11465 was manned in 5 samples (1 foe in front),
+    11496 4 (3), 13296 6 (8), 11186 1 (7); 11087 (8 foes) and 11562 (6) were
+    never manned. All 11 engines hold bolts (6-100, r473e), FireAtWill, every
+    operator Dabbling (skill 0-1; the bunker gun 13642 fires with the same).
+    11087 (NW corner, facing North) can't be manned: its operator tile
+    50,30,165 is open air, because the farm house's west and north walls are
+    gone (item 157). Next: why manned guns with foes in the cone fire 0 -
+    sample line of sight (walls/trees between gun and foe, foe z vs gun z)
+    at the next raid, add it to the raid sampler before then.
+
 - **151 CONFIRMED run 473 (177-348189):** strange mood vs the civilian
   alert. Olon "Sinewworks" (fey Scholar) was in his mood through the 177-05
   alert (177-05-14..22, 28 invaders): dfai-mood-shelter added his workshop

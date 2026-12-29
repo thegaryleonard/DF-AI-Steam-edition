@@ -445,6 +445,75 @@ local function stair_repair(s, h)
     return note
 end
 
+-- the shell (wall ring, door, roof), re-checked on every pass once the
+-- house stands, like the stair. Run 474 (Faintbridges 178): 21 of the 35
+-- ring walls, the door and roof floors were gone (natural grass again, a
+-- sapling on some) while the status still said "standing"; completed
+-- constructions only go by a deliberate removal, a cave-in or a siege's
+-- battering ram (wiki Siege, v53), and the house had seen four sieges.
+-- Each piece put back is logged with the date so a repeat remover shows.
+-- Returns a note while pieces are missing, nil when whole.
+local function shell_repair(s, h, dry)
+    local missing, placed = 0, 0
+    local function put(what, btype, sub, x, y, z, ok_here)
+        local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+        if b then
+            -- our own piece waiting for a builder; anything else (a siege
+            -- engine standing on the roof edge) is left alone
+            if b:getType() == btype then missing = missing + 1 if not dry then hurry(x, y, z) end end
+            return
+        end
+        if not ok_here(x, y, z) then return end
+        missing = missing + 1
+        if dry then print(('  missing %s at %d,%d,%d'):format(what, x, y, z)) return end
+        place(btype, sub, x, y, z)
+        if dfhack.buildings.findAtTile(xyz2pos(x, y, z)) then
+            placed = placed + 1
+            hurry(x, y, z)
+            s.shell_repairs = (s.shell_repairs or 0) + 1
+            local line = ('%s at %d,%d,%d (%d-%d)'):format(what, x, y, z, df.global.cur_year, df.global.cur_year_tick)
+            s.shell_log = s.shell_log or {}
+            table.insert(s.shell_log, line)
+            while #s.shell_log > 12 do table.remove(s.shell_log, 1) end
+            print('dfai-farmhouse: the ' .. what .. ' was gone: placed it again: ' .. line)
+        end
+    end
+    each(h, 'wall', function(x, y)
+        if is_shape(x, y, h.z, df.tiletype_shape.WALL) then return end
+        put('wall', df.building_type.Construction, df.construction_type.Wall, x, y, h.z, S.buildable)
+    end)
+    each(h, 'door', function(x, y)
+        local b = dfhack.buildings.findAtTile(xyz2pos(x, y, h.z))
+        if b and b:getType() == df.building_type.Door then return end
+        put('door', df.building_type.Door, -1, x, y, h.z, S.buildable)
+    end)
+    -- roof: only open-air tiles beside a standing roof piece (a floor is
+    -- built from a neighbour), never a tile another project built on
+    local z = h.z + 1
+    local function roofed(x, y)
+        local a = S.attrs(x, y, z)
+        return a and a.material == df.tiletype_material.CONSTRUCTION and a.shape ~= df.tiletype_shape.EMPTY
+    end
+    for u = 0, W - 1 do for v = 0, H - 1 do
+        if cell(u, v) ~= 'stair' then
+            local x, y = at(h, u, v)
+            local a = S.attrs(x, y, z)
+            if a and a.shape == df.tiletype_shape.EMPTY then
+                put('roof floor', df.building_type.Construction, df.construction_type.Floor, x, y, z, function(x, y, z)
+                    local f = dfhack.maps.getTileFlags(x, y, z)
+                    if not f or f.flow_size > 0 then return false end
+                    for dx = -1, 1 do for dy = -1, 1 do
+                        if (dx ~= 0 or dy ~= 0) and roofed(x + dx, y + dy) then return true end
+                    end end
+                    return false
+                end)
+            end
+        end
+    end end
+    if missing == 0 then return nil end
+    return ('rebuilding %d missing wall/door/roof piece(s), %d placed this pass (repairs so far %d)'):format(missing, placed, s.shell_repairs or 0)
+end
+
 local function house_plots(h)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
@@ -545,6 +614,8 @@ local function step(s)
             if s.shelter_note then s.last = s.last .. '; alert shelter: ' .. s.shelter_note end
             local rep = stair_repair(s, h)
             if rep then s.last = s.last .. '; ' .. rep end
+            local sh = shell_repair(s, h)
+            if sh then s.last = s.last .. '; ' .. sh end
         end
     end
 end
@@ -598,6 +669,14 @@ elseif cmd == 'shelter' then
             print(('Safety burrow %d: %d of %d house/roof tile(s) inside'):format(b.id, inb, all))
         end
     end
+elseif cmd == 'shell' then
+    -- dry run: wall/door/roof pieces the done phase would put back, plus the
+    -- dated repair log
+    local s = load()
+    if not s.house then print('no farm house') return end
+    local n = shell_repair(s, s.house, true)
+    print(n or 'shell whole')
+    for _, l in ipairs(s.shell_log or {}) do print('  repaired ' .. l) end
 elseif cmd == 'find' then
     local site, why = find_site()
     if not site then print('no site: ' .. tostring(why)) return end

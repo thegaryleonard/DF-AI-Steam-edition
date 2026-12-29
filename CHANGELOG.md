@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farm house: once finished it now keeps its walls, door and roof standing; any missing piece is put back (with a dated repair log, `dfai-farmhouse shell`), where before only its stair was checked and a house that had lost most of its walls still read "standing".
+
 - Surface building: bunkers and other outdoor projects no longer go up on top of finished ones (one stood on the farm house roof and blocked two of its guns): the project areas were never actually reserved, and bunkers no longer count a roof as open ground.
 
 - Instrument collection: pieces made of plain stone (keyboards and the like) now wait while no such stone lies where a dwarf can walk, instead of posting a job that cancels every few minutes; the collection moves on to the next instrument meanwhile.
