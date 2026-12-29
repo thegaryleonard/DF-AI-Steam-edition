@@ -305,6 +305,31 @@ local function dangerous_in(region)
         end
     end
 end
+-- The wood gate's danger test (run 484): a door does not stop a giant cave
+-- spider (BUILDINGDESTROYER, climber), and isDanger() is false for cavern
+-- predators, so Faintbridges' unlocked gate let two named giant cave spiders
+-- in (181-05: 7 dwarves dead). Danger here = any wild, untamed creature that
+-- is not BENIGN (predators, ambushers, crundles...) or any isDanger/great
+-- danger, hidden or not, standing in the walk group of the cavern floor.
+local function wood_danger(w, region)
+    local cg = dfhack.maps.getWalkableGroup(xyz2pos(w.cavern[1], w.cavern[2], w.cavern[3]))
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not dfhack.units.isCitizen(u)
+            and not dfhack.units.isTame(u) and not u.flags1.caged then
+            local bad = dfhack.units.isDanger(u) or dfhack.units.isGreatDanger(u)
+            if not bad and dfhack.units.isWildlife(u) then
+                local cr = df.creature_raw.find(u.race)
+                local c = cr and cr.caste[u.caste]
+                bad = not (c and c.flags.BENIGN)
+            end
+            if bad then
+                local f = dfhack.maps.getTileFlags(u.pos)
+                if f and f.feature_global and (region == nil or region_of(u.pos.x, u.pos.y, u.pos.z) == region)
+                    and (cg == 0 or dfhack.maps.getWalkableGroup(u.pos) == cg) then return u end
+            end
+        end
+    end
+end
 local function door_at(w)
     local bld = dfhack.buildings.findAtTile(xyz2pos(w[1], w[2], w[3]))
     return bld and bld:getType() == df.building_type.Door and bld or nil
@@ -365,14 +390,16 @@ end
 -- log in reach) gets a gated way down into a cavern that has grown trees:
 -- a stair shaft through solid rock from a fort corridor to one tile beside
 -- the cavern floor, then that last tile is dug (the breach) and a door goes
--- in it. The door is locked while anything dangerous is out in that cavern,
--- like the water gate. df-ai's own outposts only go to UNDISCOVERED caverns,
+-- in it. The gate is walled up again (door out, constructed wall in) once
+-- WOOD_ENOUGH logs lie free or any predator stands in the cavern (a door
+-- does not stop building destroyers such as giant cave spiders), and dug
+-- open again only when wood is short with no predator out there. df-ai's own outposts only go to UNDISCOVERED caverns,
 -- so a cavern the fort already knows (seen from a well shaft) never got one.
 -- Layout (side view):     fort floor . v  (down stair dug beside the floor)
 --                                      X  (up/down stairs, solid rock round)
 --                         cavern   C D ^  (D = door on the breach, ^ = up stair)
 -- s.wood = {phase, region, top, bottom, gate, cavern, trees}
-local WOOD_TREES, WOOD_LOGS, WOOD_CLIMB = 20, 10, 12
+local WOOD_TREES, WOOD_LOGS, WOOD_CLIMB, WOOD_ENOUGH = 20, 10, 12, 60
 local WOOD_STATS = {}
 local function natural_wall(x, y, z)
     local tt = dfhack.maps.getTileType(x, y, z)
@@ -644,13 +671,9 @@ local function wood_gate(s, notes, dry)
     if w.phase == 'breach' then
         local g = w.gate
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
-            local great
-            if region then
-                local _, gr = cavern_creatures(region)
-                great = gr
-            end
-            if great then
-                notes[#notes + 1] = 'wood gate: stair dug; the breach waits while a great danger is out in that cavern'
+            local foe = wood_danger(w, region)
+            if foe then
+                notes[#notes + 1] = 'wood gate: stair dug; the breach waits while a predator is out in that cavern (' .. dfhack.df2utf(dfhack.units.getReadableName(foe)) .. ')'
                 return
             end
             wood_dig(g[1], g[2], g[3], df.tile_dig_designation.Default)
@@ -661,6 +684,59 @@ local function wood_gate(s, notes, dry)
         dfhack.gui.showAnnouncement('The way to the cavern forest is open: a door goes in.', COLOR_LIGHTGREEN, false)
     end
     local d = door_at(w.gate)
+    local g = w.gate
+    local gpos = xyz2pos(g[1], g[2], g[3])
+    local okso, so = pcall(reqscript, 'dfai-standing-orders')
+    local logs = okso and so.logs_free and so.logs_free() or nil
+    local foe = wood_danger(w, region)
+    if w.phase == 'sealed' then
+        -- reopen only when wood is short again (trees counted with the gate shut)
+        local short = no_wood(fg)
+        if not short or foe then
+            notes[#notes + 1] = ('wood gate walled up (%s)'):format(foe and ('predator in the cavern: ' .. dfhack.df2utf(dfhack.units.getReadableName(foe)))
+                or ('%s log(s) free'):format(tostring(logs)))
+            return
+        end
+        if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
+            dfhack.constructions.designateRemove(gpos)
+            notes[#notes + 1] = 'wood gate: wood short and no predator in the cavern, taking the wall down'
+            return
+        end
+        w.phase = 'door'
+    end
+    if (w.phase == 'door' or w.phase == 'open' or w.phase == 'closing')
+        and (foe or w.phase == 'closing' or (logs and logs >= WOOD_ENOUGH)) then
+        if w.phase ~= 'closing' and foe then
+            dfhack.gui.showAnnouncement('A predator in the caverns: the forest gate is walled up.', COLOR_YELLOW, true)
+        end
+        w.phase = 'closing'
+        local bld = dfhack.buildings.findAtTile(gpos)
+        if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
+            w.phase = 'sealed'
+            notes[#notes + 1] = 'wood gate walled up'
+        elseif bld and bld:getType() == df.building_type.Construction then
+            notes[#notes + 1] = 'wood gate: wall being built'
+        elseif citizens_out_in(region) then
+            -- locked while the predator is about (an open door drew 13 haulers,
+            -- buriers and dumpers out after the dead, run 484); opened only to
+            -- let those outside home once it is gone
+            if d then d.door_flags.forbidden = foe ~= nil end
+            notes[#notes + 1] = foe and 'wood gate: closing; door locked while a predator is about, dwarves still out in the cavern'
+                or 'wood gate: closing; door open for the dwarves still out in the cavern to come home'
+        elseif d then
+            d.door_flags.forbidden = true
+            local queued = false
+            for _, j in ipairs(d.jobs) do if j.job_type == df.job_type.DestroyBuilding then queued = true end end
+            if not queued then dfhack.buildings.deconstruct(d) end
+            notes[#notes + 1] = 'wood gate: closing; the door comes out for a wall'
+        elseif not bld and shape(g[1], g[2], g[3]) == df.tiletype_shape.FLOOR then
+            local ok = pcall(dfhack.run_command_silent, 'quickfort', 'run', 'dfai-gen/seal.csv', '-c', ('%d,%d,%d'):format(g[1], g[2], g[3]))
+            notes[#notes + 1] = 'wood gate: closing; wall ordered' .. (ok and '' or ' (failed)')
+        else
+            notes[#notes + 1] = 'wood gate: closing; waiting on the gate tile'
+        end
+        return
+    end
     if w.phase == 'door' then
         if d and d:getBuildStage() >= d:getMaxBuildStage() then
             w.phase = 'open'
@@ -679,12 +755,8 @@ local function wood_gate(s, notes, dry)
             notes[#notes + 1] = 'wood gate: the door is gone, ordering a new one'
             return
         end
-        local foe = region and dangerous_in(region)
-        if (foe ~= nil) ~= d.door_flags.forbidden then
-            d.door_flags.forbidden = foe ~= nil
-            if foe then dfhack.gui.showAnnouncement('Danger in the caverns: the forest gate is locked.', COLOR_YELLOW, false) end
-        end
-        notes[#notes + 1] = foe and 'wood gate locked: danger in the cavern' or 'wood gate open: woodcutters go down to the cavern trees'
+        if d.door_flags.forbidden then d.door_flags.forbidden = false end
+        notes[#notes + 1] = ('wood gate open: woodcutters go down to the cavern trees (%s log(s) free, walled up again at %d)'):format(tostring(logs), WOOD_ENOUGH)
     end
 end
 

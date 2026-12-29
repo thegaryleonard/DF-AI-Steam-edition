@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cavern wood gate safety: a door does not stop giant cave spiders (building destroyers that the game does not count as "dangerous"), and two of them came in through the gate and killed 5 dwarves. The gate now treats any non-benign wild creature in that cavern as a predator: the breach waits for it, the door locks, and the gate is walled up (door out, constructed wall in) once dwarves are home; it is also walled up once 60 logs are stocked, and only dug open again while wood is short and the cavern is clear.
+
 - Caverns for wood: when the fort has no grown tree and no free log in reach, dfai-cavern-seal digs a stair (with a short rock tunnel if needed) from a fort corridor down to a known cavern that has trees, breaches it only while no great danger is out there, and puts a door on the way in that locks while anything dangerous is in that cavern. Dry run: `dfai-cavern-seal wood`.
 
 - Trade: caravans now leave with a profit sized to what they brought (about double their goods' value, if the fort has it), not a few times the small item df-ai bought. The home caravan had been leaving only 5-15% up and arrived with "terrible" trade sentiments almost every year; sentiment follows the profit relative to the caravan's goods.

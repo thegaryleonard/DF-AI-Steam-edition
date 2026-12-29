@@ -115,6 +115,8 @@ probe that shows it, and what "fixed" looks like.
   template allows it; (3) standing orders: keep a few of each melee weapon
   type the civ can make (axe, sword, mace, hammer, spear) instead of only
   spear + war hammer. Check DF 53's uniform indiv_choice flags first.
+  Run 484: not built (the wood gate's spider deaths took the run); build it
+  next run, swap window opens ~11:51.
 
 (160 moved to Waiting to verify, run 483: owner Q43 "b", the cavern wood gate.)
 
@@ -1760,6 +1762,22 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 484 HARM (our bug): the gate WORKED for wood (190 logs free in reach,
+  0 wood orders held at 181-160489) but its door let two named giant cave
+  spiders (Leapeddove, Fliersoothe) in: 5 dwarves dead 181-05-07..22 (two in
+  the cavern, one at z162 in the fort, two marksdwarves hunting it). Cause:
+  the door locked only for isDanger/great danger; a giant cave spider is
+  plain wildlife (isDanger false, LARGE_PREDATOR + AMBUSHPREDATOR) and a
+  BUILDINGDESTROYER, so no door stops it anyway. Fix (dfai-cavern-seal md5
+  3e4015e6, deployed 09:44): wood_danger = any non-BENIGN wild/danger unit
+  in the cavern floor's walk group, hidden or not; the breach waits for it;
+  door/open phases go to `closing` (door out, constructed wall in, waiting
+  while citizens are out in the cavern) on a predator or >= 60 logs free;
+  `sealed` reopens (wall removed, door) only when no_wood() with the gate
+  shut and no predator. Owner pinged. Live 181-163929: closing, waiting for
+  3 marksdwarves of squad 171 still hunting Fliersoothe at z117. Verify:
+  the wall stands at 87,9,114 (phase sealed), cavern group != fort group,
+  no more spider deaths.
   dfai-cavern-seal now has a wood gate for every fort: when < 10 logs are
   free in reach and < 5 grown trees stand in the fort walk group, it picks
   the discovered cavern walk group with the most grown trees (20+), finds a
@@ -1842,6 +1860,8 @@ dll-keep/r398, waits for the swap.)
   (the first hall was soil/grass, little stone). Still waiting.
 
 159. **The owner's Daily wood orders posted jobs with no log in reach (run 477,
+  RELEASE half CONFIRMED run 484: with cavern wood in reach, 190 logs free,
+  17 in jobs, 0 wood orders held at 181-05-22; move to Done next tidy.)
   system not doing its job).** Top gamelog cancels: "Make wooden barrel:
   Needs logs" 110 + "Make wooden bin: Needs logs" 79 in the last 15000 lines
   (281 "Needs logs" in the last 36990). Probe r477w/x: barrels #10 / bins #11
@@ -1863,6 +1883,12 @@ dll-keep/r398, waits for the swap.)
   0 logs in reach, autochop 1 accessible tree of 314 (see Open 160).
 
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
+  Run 484 (human siege 181-159163..165059, 17 samples): operators now REACH
+  the guns (manned samples 13296 9, 11186 3, 11465 3, 11496 2, 11562 2,
+  11087 1; every earlier raid read 0 on all 11), 5 suspended fire jobs
+  unsuspended; shots still 0 (operator 0, ready 0 in the clear-line
+  samples). Next: read the rest of this siege, then why a manned gun with a
+  clear line never fires (FireBoltThrower job worker / ammo on the engine).
   Run 475 (178-212k..214k, peace): after run 474's shell repair the two
   west roof guns DID fire: 11087 1 -> 27 shots, 11186 0 -> 11 (last
   178-203124/203099, early autumn, no alert; target not proven, a giant rat
