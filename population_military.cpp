@@ -1290,7 +1290,36 @@ void Population::arm_soldiers(color_ostream & out)
                                 if (auto c = Items::getContainer(it))
                                     h = Items::getHolderUnit(c);
                             if (h && !Units::isDead(h) && Units::isCitizen(h, true))
-                                continue; // DF's to sort out
+                            {
+                                // ...unless the holder's OWN uniform claims
+                                // it too: DF never sorts out a weapon assigned
+                                // to two soldiers, and the one without it
+                                // fights bare-handed for good (run 481: two
+                                // Spearmasters and two more of 60 soldiers,
+                                // each assigned the spear or sword a squadmate
+                                // carries, beside 185 free spears). Drop the
+                                // claim of the soldier who does NOT hold it;
+                                // the holder keeps it, so it stays off the
+                                // free list, and DF fills the empty slot.
+                                bool holder_claims = false;
+                                if (h != soldier && h->military.squad_id != -1)
+                                {
+                                    auto hs = df::squad::find(h->military.squad_id);
+                                    if (hs && h->military.squad_position >= 0 && size_t(h->military.squad_position) < hs->positions.size())
+                                    {
+                                        auto hp = hs->positions[h->military.squad_position];
+                                        holder_claims = hp && hp != pos && std::find(hp->equipment.assigned_items.begin(), hp->equipment.assigned_items.end(), id) != hp->equipment.assigned_items.end();
+                                    }
+                                }
+                                if (!holder_claims)
+                                    continue; // DF's to sort out
+                                vector_erase_at(spec->assigned, i);
+                                i--;
+                                erase_from_vector(pos->equipment.assigned_items, id);
+                                ai.debug(out, stl_sprintf("[MILITARY] dropped weapon %d from the uniform of ", id) + AI::describe_unit(soldier) + ": " + AI::describe_item(it) + " is also in the uniform of " + AI::describe_unit(h) + ", who carries it");
+                                changed = true;
+                                continue;
+                            }
                             // unheld but unusable (destroyed, a training
                             // weapon, not a weapon): dropped below
                         }
