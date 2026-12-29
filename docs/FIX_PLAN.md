@@ -1768,7 +1768,7 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 162. (moved from Open, run 488) **Blank melee weapon slots + weapon variety
-  (owner Q44).** Built C++ (dll-keep/r488 + stage-r488, md5 62d6e366, NOT
+  (owner Q44).** Built C++ (dll-keep/r488 + stage-r488, md5 554ee116 = commit 0f32482, NOT
   swapped; window opens ~18:16 after the 18:xx quicksave):
   `Population::fill_blank_weapon` gives a blank MELEE spec one free weapon
   from `items_unassigned` in the soldier's walk group (no picks/axes, no
