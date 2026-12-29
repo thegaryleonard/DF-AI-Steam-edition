@@ -17,6 +17,19 @@ facts.
 
 ## Findings
 
+- 2026-12-29 (run 482) DF wiki Trading, tips (v53.17,
+  https://dwarffortresswiki.org/index.php/Trading): high merchant profit
+  raises a civ's trade sentiment, low profit or a loss lowers it, and it is
+  the profit RELATIVE to the caravan's initial goods value that counts, not
+  the absolute profit; the home civ can't be courted by messenger
+  (ImproveTrade), so only profit helps there. Wiki Caravan lists the
+  "problems" a visit can have (vanished, hardship, seized, offended, missing
+  goods). Matches Faintbridges (run 482, r482m): home caravan Lòr Rafum
+  2700-3100 of goods per visit, left +5..+45% (one loss, 178), arrival
+  sentiment "terrible" 8 of the last 10 visits; Sodel Ngotan (messenger
+  ImproveTrade yearly) "fantastic" even after losses. Not yet verified that
+  a ~100% profit lifts the home civ's sentiment (FIX_PLAN 163).
+
 - 2026-12-29 (run 478) DF wiki Tree, Growing trees (v53.17,
   https://dwarffortresswiki.org/index.php/Tree#Growing_trees): saplings
   appear by themselves on free tiles of a fitting biome and need ~3.5 months

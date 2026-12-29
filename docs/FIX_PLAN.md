@@ -1755,6 +1755,26 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+163. **The home caravan arrives "terrible" year after year: df-ai's
+  generosity was a multiple of a tiny request (run 482, system not doing its
+  job vs owner rule "traders leave happy").** Faintbridges merchant events
+  (r482m): Lòr Rafum (our own civ) brings 2700-3100 per visit; df-ai buys one
+  item (75) and gives 3x-7x that (500 at 180-07-18), so they leave only
+  +5..+45%; arrival sentiment "terrible" 8 of the last 10 visits. Wiki
+  Trading: sentiment follows profit relative to the caravan's goods; the home
+  civ can't get ImproveTrade messengers. The extras were also capped at
+  request volume x1.5 + 200 (five bone trinkets). Fix C++ trade_manager.cpp
+  (PerformTradeExclusive): target = max(old target, request + import_value),
+  capped at 3/4 of our depot goods; carry cap += half the volume they
+  brought; log "they brought N, aiming for M; packs a of b". BUILT
+  dll-keep/r482 + stage-r482 (dll 3e9f4f99, includes r481), NOT swapped
+  (window from ~11:51, swap right after a quicksave). Done = next caravan of
+  any civ logs the new "aiming for" line with offer ~ request + import
+  (merchant event goods_value_end ~2x initial), and later the next Lòr Rafum
+  arrival (summer 181) reads better than "terrible". Units note: getBaseWeight
+  is a VOLUME (mass kg = volume x solid_density / 100000; r482w), while
+  caravan_state.total_capacity is a massst in kg, so they can't be compared.
+
 161. **The stone quarry found no site for ~4 game years: 16 stone orders
   held with 0 plain stone in reach (run 479, system not doing its job).**
   Faintbridges 179-257: `dfai-standing-orders status` stone: 0 plain boulders

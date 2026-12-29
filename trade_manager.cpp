@@ -1024,12 +1024,35 @@ void PerformTradeExclusive::Run(color_ostream & out)
         pv_target = int64_t(dfhack_request) * 2;
     else if (max_offer_value >= int64_t(dfhack_request) * 3 / 2)
         pv_target = std::max(pv_target, int64_t(dfhack_request) * 7 / 5);
+    // Trade sentiment follows the caravan's profit RELATIVE to the goods it
+    // brought, not the absolute profit (wiki Trading, v53.17), and the home
+    // civ can't be courted by messenger. A multiple of a small request is a
+    // tiny share of the caravan: Faintbridges' home caravan (~2900 of goods)
+    // left 5-15% up year after year (bought 75, given 500) and arrived
+    // "terrible" 8 of its last 10 visits. Aim for them to leave with what
+    // they brought again (profit = their import value), never more than 3/4
+    // of what we have on the depot.
+    if (caravan->import_value > 0)
+    {
+        int64_t rel_target = std::min(int64_t(dfhack_request) + caravan->import_value, max_offer_value * 3 / 4);
+        pv_target = std::max(pv_target, rel_target);
+    }
     // ...but only what they can carry: the gifts may weigh no more than what
     // they hand over plus a margin (their animals were carrying it in).
     int64_t carry_cap = 0;
     for (auto & g : request)
         carry_cap += item_weight(g.item);
     carry_cap = carry_cap * 3 / 2 + 200;
+    // ...plus half of what their animals carried in: a one-item request gave
+    // a cap of ~200 (five bone trinkets), however big the caravan. Weights
+    // here are item volumes (getBaseWeight), like the request's.
+    int64_t brought_weight = 0;
+    for (auto & g : trader_goods)
+    {
+        if (!g.container)
+            brought_weight += item_weight(g.item);
+    }
+    carry_cap += brought_weight / 2;
     // how many of the same kind we hold: piles of it are the first to go
     std::map<std::pair<int32_t, int32_t>, int32_t> copies;
     for (auto & g : fort_goods)
@@ -1092,7 +1115,7 @@ void PerformTradeExclusive::Run(color_ostream & out)
         gifts++;
     }
     if (gifts)
-        ai.debug(out, stl_sprintf("[trade] Adding %d extra items to our side of the trade to keep the traders happy (offer %d for a request they value at %d).", gifts, int32_t(dfhack_offer), dfhack_request));
+        ai.debug(out, stl_sprintf("[trade] Adding %d extra items to our side of the trade to keep the traders happy (offer %d for a request they value at %d; they brought %d, aiming for %d; packs %d of %d).", gifts, int32_t(dfhack_offer), dfhack_request, caravan->import_value, int32_t(pv_target), int32_t(offer_weight), int32_t(carry_cap)));
     else if (dfhack_offer < pv_target)
         ai.debug(out, stl_sprintf("[trade] No extra items fit the traders' packs (our side weighs %d of the %d they can take; offer %d, aiming for %d).", int32_t(offer_weight), int32_t(carry_cap), int32_t(dfhack_offer), int32_t(pv_target)));
     if (dfhack_offer < pv_target && dfhack_offer >= pv_minimum)

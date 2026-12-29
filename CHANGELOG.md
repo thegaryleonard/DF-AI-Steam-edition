@@ -1,5 +1,7 @@
 # Unreleased
 
+- Trade: caravans now leave with a profit sized to what they brought (about double their goods' value, if the fort has it), not a few times the small item df-ai bought. The home caravan had been leaving only 5-15% up and arrived with "terrible" trade sentiments almost every year; sentiment follows the profit relative to the caravan's goods.
+
 - Soldiers' weapons: when the game gave the same weapon to two soldiers, the one who did not carry it stood bare-handed for good (4 of 60 soldiers, two of them Spearmasters). df-ai now takes the weapon off the uniform of the soldier who does not carry it. Their empty weapon slot still needs filling (not yet automatic).
 
 - Farm house roof guns: during a civilian alert the house was part of the shelter, but nothing joined it to the rest of the shelter, so sheltered dwarves could never walk to the roof and the guns stood unmanned in every raid. The shortest walkable route from the house to the shelter is now added too while no raider is within 25 tiles of it (taken out again when one comes near). Suspended gun-firing jobs inside the shelter are unsuspended.
