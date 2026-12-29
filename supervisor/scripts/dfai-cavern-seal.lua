@@ -798,24 +798,48 @@ local function wood_gate(s, notes, dry)
         -- 'closing', which keeps the way open for dwarves still out there,
         -- forbids the bait, and orders the wall again once they are home.
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
-            if foe then
+            -- run 487: OUR OWN take-down was the remover. designateRemove sets
+            -- the tile's dig designation (DF re-posts the job from it), and a
+            -- later pass that found wood no longer short, or a predator about,
+            -- said "walled up" and left the designation standing, so the wall
+            -- came down anyway (twice: 181-403134, 182-90839; 3 dwarves killed
+            -- through the gap). Now any removal not wanted THIS pass is undone:
+            -- the designation cleared and the job cancelled.
+            local want = not foe and w.removing ~= nil and no_wood(fg)
+            if not want then
+                local undone = false
+                local b = dfhack.maps.getTileBlock(g[1], g[2], g[3])
+                local dsg = b and b.designation[g[1] % 16][g[2] % 16]
+                if dsg and dsg.dig ~= df.tile_dig_designation.No then
+                    dsg.dig = df.tile_dig_designation.No
+                    undone = true
+                end
                 local link = df.global.world.jobs.list.next
                 while link do
                     local j = link.item
                     link = link.next
                     if j and j.job_type == df.job_type.RemoveConstruction and j.pos.x == g[1] and j.pos.y == g[2] and j.pos.z == g[3] then
                         local wk = dfhack.job.getWorker(j)
-                        w.blocked = (w.blocked or 0) + 1
                         w.blocked_last = ('%d-%d by %s'):format(df.global.cur_year, df.global.cur_year_tick,
                             wk and dfhack.df2utf(dfhack.units.getReadableName(wk)) or 'nobody yet')
                         dfhack.job.removeJob(j)
+                        undone = true
                         break
                     end
                 end
+                if undone then
+                    w.blocked = (w.blocked or 0) + 1
+                    notes[#notes + 1] = ('wood gate: a take-down of the wall was undone (%s)'):format(foe and 'predator in the cavern' or 'wood not short')
+                end
+                w.removing = nil
             end
+        elseif w.removing and not foe then
+            -- our own take-down finished: on to the door
+            w.removing = nil
         else
             w.lost = (w.lost or 0) + 1
             w.lost_last = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+            w.removing = nil
             w.phase = 'closing'
             w.why = foe and 'predator' or (w.why or 'wood')
             notes[#notes + 1] = ('wood gate: the wall is gone (%d time(s), last %s); closing again'):format(w.lost, w.lost_last)
@@ -832,6 +856,7 @@ local function wood_gate(s, notes, dry)
         end
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
             dfhack.constructions.designateRemove(gpos)
+            w.removing = w.removing or ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
             notes[#notes + 1] = 'wood gate: wood short and no predator in the cavern, taking the wall down'
             return
         end

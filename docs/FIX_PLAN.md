@@ -117,6 +117,7 @@ probe that shows it, and what "fixed" looks like.
   spear + war hammer. Check DF 53's uniform indiv_choice flags first.
   Run 484: not built (the wood gate's spider deaths took the run); build it
   next run, swap window opens ~11:51.
+  Run 487: not built (the gate's root cause took the run); window ~18:15.
   Run 486: not built (the gate wall was found gone; that took the run);
   163 swapped alone. Build next run (next swap window ~18:15).
   Run 485: not built either (the wood gate stranded 5 more dwarves; that
@@ -1767,6 +1768,23 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 487 ROOT CAUSE (our bug, found): the remover was the gate itself.
+  `sealed` with wood short (logs < 10, < 5 trees) and no predator calls
+  `dfhack.constructions.designateRemove`, which sets the tile's DIG
+  DESIGNATION (DF re-posts the RemoveConstruction job from it). Any later
+  pass with wood no longer short or a predator about just said "walled up"
+  and returned, leaving the designation, so the wall came down anyway; run
+  486's job-cancel guard lost to DF re-posting from the designation. Lost
+  twice (181-403134, 182-90839); third death through it: Urvad Keycontrols,
+  giant cave spider Murkymeanness, 182-01-05 (dwarves out while closing).
+  Fix (md5 a15bfe74, deployed 13:28, laptop match): with the wall standing,
+  any take-down not wanted THIS pass (predator, or wood not short, or no
+  w.removing mark) clears the designation AND cancels the job (w.blocked);
+  our own take-down is marked w.removing so its finish goes to the door, not
+  counted as "lost". Live test: set the designation by hand -> one pass ->
+  designation No, a just-posted job cancelled ("undone (wood not short)"),
+  wall ConstructedPillar, group 0 (cavern 5, fort 1). Verify next runs:
+  w.lost stays 2, gate tile still a wall.
   RUN 486 HARM, part three (our bug): the gate WAS walled (phase sealed)
   but by 181-09 the wall at 87,9,114 was gone (bare StoneFloor2, no
   construction, no building) and the cavern had joined the fort's walk group

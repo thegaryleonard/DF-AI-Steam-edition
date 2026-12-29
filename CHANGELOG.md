@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cavern wood gate: the gate's own "take the wall down for wood" order no longer survives a change of mind. The removal is a dig designation the game keeps re-posting, so a later pass that found a predator or enough wood left it standing and the wall came down anyway (twice, three dwarves killed). Every pass that doesn't want the wall gone now clears the designation and cancels the job.
+
 - Cavern wood gate: a walled-up gate now checks every pass that its wall still stands. If it is gone, the gate goes back to closing (bait forbidden, wall re-ordered once everyone is home) instead of reporting "walled up" over an open floor; a removal job on the wall while a predator is about is cancelled and logged.
 
 - Cavern wood gate: the door is never locked while dwarves are out in the cavern (a locked door stranded 21 of them with a giant cave spider and 5 more died); with a predator about, the loose items out there are forbidden instead so nobody walks out after them, and freed again when the gate reopens. The gate now walls up for wood when autochop reaches its own log target, instead of at 60 logs while autochop kept sending woodcutters out.
