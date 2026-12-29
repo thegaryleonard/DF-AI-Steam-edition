@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cavern wood gate: the door is never locked while dwarves are out in the cavern (a locked door stranded 21 of them with a giant cave spider and 5 more died); with a predator about, the loose items out there are forbidden instead so nobody walks out after them, and freed again when the gate reopens. The gate now walls up for wood when autochop reaches its own log target, instead of at 60 logs while autochop kept sending woodcutters out.
+
 - Cavern wood gate safety: a door does not stop giant cave spiders (building destroyers that the game does not count as "dangerous"), and two of them came in through the gate and killed 5 dwarves. The gate now treats any non-benign wild creature in that cavern as a predator: the breach waits for it, the door locks, and the gate is walled up (door out, constructed wall in) once dwarves are home; it is also walled up once 60 logs are stocked, and only dug open again while wood is short and the cavern is clear.
 
 - Caverns for wood: when the fort has no grown tree and no free log in reach, dfai-cavern-seal digs a stair (with a short rock tunnel if needed) from a fort corridor down to a known cavern that has trees, breaches it only while no great danger is out there, and puts a door on the way in that locks while anything dangerous is in that cavern. Dry run: `dfai-cavern-seal wood`.

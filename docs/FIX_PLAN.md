@@ -1762,6 +1762,31 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 485 HARM, part two (our bug): run 484's lock stranded 21 dwarves in
+  the cavern (woodcutters, haulers) behind the forbidden door; Fliersoothe
+  killed 5 more out there 181-06-01..02 (Ingish, Dobar, Datan, Urdim, Goden;
+  all in the cavern, r485c) before Lokum shot it: 11 dwarves dead through the
+  gate. Also a conflict: the gate's 60-log "enough" vs autochop's 160-200
+  target, so autochop kept ~20 dwarves felling cavern trees and the wall could
+  never go in. Fix (md5 0fe70acc, deployed 11:05, laptop match): the door is
+  NEVER forbidden while citizens are out; with a predator the loose items in
+  that cavern (z +-6, region match, cap 400) are forbidden instead (ids in
+  w.forbade, freed on reopen); closing for wood = autochop not designating
+  (status "waiting for min threshold"; 200 logs without autochop) and a wood
+  closing goes back to open if autochop starts cutting again. First deploy
+  forbade 400 items INCLUDING logs: autochop's count fell 184 -> 76 and it
+  designated 87 cavern trees (woodcutters out again, 2 -> 15 citizens out);
+  now logs are never forbidden (the ones forbidden were freed: 205 logs),
+  and a predator closing sets `autochop target 0 0` (old 200/160 in
+  w.ac_saved, put back when walled up) and removes chop marks in that
+  cavern (0 designated tree tiles after). Live 181-27xk: predator Troll,
+  0 citizens out, door still in (next pass takes it out). Minutes later 3
+  soldiers were back out (SeekStation / asleep out there: df-ai kill orders
+  on cavern wildlife; predators now Troll, Voracious Cave Crawler), so the
+  close waits on the army's own hunts; if soldiers keep the gate open for
+  days, the fix is in military (no wildlife orders past a closing gate),
+  not walling them out.
+  Verify: citizens out -> 0, door out, wall at 87,9,114, phase sealed.
   RUN 484 HARM (our bug): the gate WORKED for wood (190 logs free in reach,
   0 wood orders held at 181-160489) but its door let two named giant cave
   spiders (Leapeddove, Fliersoothe) in: 5 dwarves dead 181-05-07..22 (two in
