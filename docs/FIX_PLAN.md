@@ -117,6 +117,9 @@ probe that shows it, and what "fixed" looks like.
   spear + war hammer. Check DF 53's uniform indiv_choice flags first.
   Run 484: not built (the wood gate's spider deaths took the run); build it
   next run, swap window opens ~11:51.
+  Run 485: not built either (the wood gate stranded 5 more dwarves; that
+  took the run). Next run: build it; r482's staged dll (163) can swap alone
+  if 162 isn't ready.
 
 (160 moved to Waiting to verify, run 483: owner Q43 "b", the cavern wood gate.)
 
