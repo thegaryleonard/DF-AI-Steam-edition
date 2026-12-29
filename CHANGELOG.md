@@ -1,5 +1,7 @@
 # Unreleased
 
+- Standing orders: the keep-10 wood orders (beds, barrels, bins, buckets, splints, crutches, charcoal, ash) now wait while fewer logs than their own gate lie where a dwarf can walk; the game's "at least 50 logs" check also counted logs in the caverns, so carpenters kept taking barrel and bin jobs and cancelling them ("Needs logs").
+
 - Turret watch: the operator's line of sight no longer counts the gun itself as a wall (bolt throwers are 1x1 and the operator stands right behind them, so every operator line read "blocked"); raid samples also count "ready" samples (manned and the operator sees a foe in the cone) with the last such foe's distance, angle, height and hidden flag.
 
 - Turret watch: raid samples now say, per bolt thrower, whether a foe in its cone had a clear line of sight from the gun and from its operator, and which tile blocked it (`dfai-turretwatch los X Y Z` checks a line by hand); kills by the farm house roof guns are no longer credited to "the bunker roof".

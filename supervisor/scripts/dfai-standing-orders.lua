@@ -548,6 +548,42 @@ function flux_count(free, busy)
     return f, b
 end
 
+-- An entry gated on logs ("AtLeast 50 WOOD": barrels, bins, beds, buckets,
+-- splints, crutches). DF's gate counts every unforbidden log on the map, so
+-- logs lying in the caverns keep the order active while the carpenter finds
+-- none he can reach and the job cancels "Needs logs" (Faintbridges 179: 45
+-- logs, every one in a cavern walk group, 0 in reach; 189 barrel/bin
+-- cancels in 15000 gamelog lines; ralph run 477). Held like the smelt orders.
+function wood_gate(o)
+    for _, c in ipairs(o.item_conditions or {}) do
+        if c.item_type == 'WOOD' then
+            if c.condition == 'GreaterThan' then return (c.value or 0) + 1 end
+            if c.condition == 'AtLeast' then return c.value or 1 end
+        end
+    end
+    return nil
+end
+
+-- logs free in the fort's walk group, and logs there already in a job (kept
+-- on the hold's KEEP side); nil if out of time
+function logs_free()
+    local g = fort_group()
+    if not g then return 0, 0 end
+    local free, busy, t0 = 0, 0, os.clock()
+    for _, it in ipairs(df.global.world.items.other.WOOD) do
+        local f = it.flags
+        if not (f.forbid or f.construction or f.in_building or f.dump or f.trader
+                or f.owned or f.removed or f.garbage_collect) then
+            local x, y, z = dfhack.items.getPosition(it)
+            if x and dfhack.maps.getWalkableGroup(xyz2pos(x, y, z)) == g then
+                if f.in_job then busy = busy + it.stack_size else free = free + it.stack_size end
+            end
+        end
+        if os.clock() - t0 > 2 then return nil end
+    end
+    return free, busy
+end
+
 -- mason/mechanic job types that take plain stone when no stone is named
 -- (the same list as df-ai's C++ "plain stone" hold, stocks_forge.cpp)
 STONE_JOBS = {}
@@ -899,6 +935,14 @@ function step()
     local flux_free, flux_busy
     if ore_free then flux_free, flux_busy = flux_count(ore_free, ore_busy) end
     local flux_held, flux_freed, flux_waiting = {}, {}, 0
+    local okw, logs, logs_busy = pcall(logs_free)
+    if not okw then
+        S.wood = 'log count failed (' .. tostring(logs) .. '); wood orders left as they were'
+        logs = nil
+    elseif not logs then
+        S.wood = 'log count ran out of time; wood orders left as they were'
+    end
+    local wood_held, wood_freed, wood_waiting = {}, {}, 0
     for _, e in ipairs(entries()) do
         local id = data.ids[e.name]
         local mo = id and order_by_id(id)
@@ -1023,6 +1067,18 @@ function step()
                     if is_stone_hold(c) then flux_waiting = flux_waiting + 1 end
                 end
             end
+            local wneed = cur and logs and wood_gate(e.order)
+            if wneed then
+                -- hold while the logs in reach can't meet the order's own gate
+                if logs + logs_busy < wneed and stone_hold(cur, true) then
+                    wood_held[#wood_held + 1] = ('%s (%d in reach, gate %d)'):format(e.name, logs, wneed)
+                elseif logs >= wneed and stone_hold(cur, false) then
+                    wood_freed[#wood_freed + 1] = ('%s (%d in reach)'):format(e.name, logs)
+                end
+                for _, c in ipairs(cur.item_conditions) do
+                    if is_stone_hold(c) then wood_waiting = wood_waiting + 1 end
+                end
+            end
         else
             local why = unusable(e.order)
             if why then
@@ -1118,6 +1174,12 @@ function step()
     end
     if #flux_held > 0 then print('[dfai-standing-orders] flux out of reach, holding: ' .. table.concat(flux_held, ', ')) end
     if #flux_freed > 0 then print('[dfai-standing-orders] flux in reach again, released: ' .. table.concat(flux_freed, ', ')) end
+    if logs then
+        S.wood = ('y%d d%d: %d log(s) free in reach, %d in jobs; %d wood order(s) held (DF counts unreachable logs too)'):format(
+            df.global.cur_year, df.global.cur_year_tick // 1200, logs, logs_busy, wood_waiting)
+    end
+    if #wood_held > 0 then print('[dfai-standing-orders] logs out of reach, holding: ' .. table.concat(wood_held, ', ')) end
+    if #wood_freed > 0 then print('[dfai-standing-orders] logs in reach again, released: ' .. table.concat(wood_freed, ', ')) end
     if #bone_held > 0 then print(('[dfai-standing-orders] only %d carvable bone(s) in reach (%d refused), holding: %s'):format(bones, refused, table.concat(bone_held, ', '))) end
     if #bone_freed > 0 then print(('[dfai-standing-orders] %d carvable bone(s) in reach again, released: %s'):format(bones, table.concat(bone_freed, ', '))) end
     if #held > 0 then print('[dfai-standing-orders] no plain stone in reach, holding: ' .. table.concat(held, ', ')) end
@@ -1169,6 +1231,7 @@ elseif cmd == 'status' then
     if S.gem then print('gem: ' .. S.gem) end
     if S.ore then print('ore: ' .. S.ore) end
     if S.flux then print('flux: ' .. S.flux) end
+    if S.wood then print('wood: ' .. S.wood) end
     local data = dfhack.persistent.getSiteData(KEY, {ids = {}})
     local n = 0
     for _, e in ipairs(entries()) do

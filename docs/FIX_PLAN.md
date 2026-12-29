@@ -1711,6 +1711,22 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+159. **The owner's Daily wood orders posted jobs with no log in reach (run 477,
+  system not doing its job).** Top gamelog cancels: "Make wooden barrel:
+  Needs logs" 110 + "Make wooden bin: Needs logs" 79 in the last 15000 lines
+  (281 "Needs logs" in the last 36990). Probe r477w/x: barrels #10 / bins #11
+  gate on "AtLeast 50 WOOD" and DF's count passes on 45 free logs that ALL lie
+  in cavern walk groups (z65-95; fort group 822: 0 logs; autochop: 0
+  accessible logs, 1 accessible tree of 312). Same trap as flux (item from
+  run 430). Fix Lua dfai-standing-orders: `wood_gate`/`logs_free`, every entry
+  with a WOOD gate is held (BOULDER 1000000 marker) while free+busy logs in
+  reach < gate, released at >= gate; status line `wood:`. DEPLOYED md5
+  18620539 (laptop match) at 179 d53, gamelog byte 1917857895: held 8 (beds,
+  barrels, bins, buckets, splints, crutches, charcoal, ash), all inactive.
+  7 already-posted barrel/bin jobs (no worker) were left to cancel once.
+  Verify: "Needs logs" per 15000 gamelog lines after that byte ~0 (was 189),
+  and a release line once 50 logs are in reach (autochop: 5 trees marked).
+
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
   Run 475 (178-212k..214k, peace): after run 474's shell repair the two
   west roof guns DID fire: 11087 1 -> 27 shots, 11186 0 -> 11 (last
