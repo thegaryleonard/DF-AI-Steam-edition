@@ -78,6 +78,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+162. **Soldiers with a blank weapon slot stay bare-handed (run 481, system
+  not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
+  180-149889 (probes/r481: r416arms): 60 soldiers, all in metal body/legs/
+  hands armour, 54 armed; 6 hold only a shield. 4 were assigned a weapon a
+  squadmate's OWN uniform also claims and carries (double assignment: DF never
+  sorts it out; arm_soldiers left any weapon in a living citizen's hands to
+  DF). Fix C++ (r481, swapped 05:53, dll d31d1717): arm_soldiers drops the
+  claim of the soldier who does NOT carry it when the holder's own position
+  lists it; live: exactly 4 "is also in the uniform of ..., who carries it"
+  lines at 180-05-21, then 0. Left: the 6 blank slots. 2 soldiers (Vabok,
+  Datan) have been blank since df-ai's drops on 180-01-23/24 (~4 game months)
+  with 199 spears on DF's items_unassigned list; neither eq.update.weapon nor
+  setting each soldier's uniform.pickup_flags.update (tested by hand, DF
+  cleared the flag within 2 min) made DF fill a slot. So the code comment
+  "DF fills an empty slot itself" (owner's "dudes will grab them as needed")
+  does not hold for slots emptied by df-ai. Q44: fill an empty slot once with
+  a free reachable weapon of the spec's subtype? Probe: r416arms.lua (UNARMED
+  lines, "assigned 0").
+
 160. **The fort has no wood source left: the surface is clear-cut and its
   saplings never grow up (run 478, fort harm, cause partly DF; owner Q43).**
   Faintbridges 179: 0 logs in reach, 34 out of reach (caverns), autochop 1
@@ -1758,6 +1777,11 @@ dll-keep/r398, waits for the swap.)
   searches) found a site at once: 62,86..66,94 z164 behind a 2-tile tunnel,
   all 45 room tiles dig-marked (probe r479s); the stone storeroom is next in
   the queue. Digging waits for Harvest Fest (8.9 days left at 179-324839).
+  Run 481 (180-143849): the first memorial hall is BUILT (62-66,86-94 z164:
+  45 floor tiles, no marks left); dfai-build is now digging a second one
+  (31-39,3-7 z157 behind a 4-tile tunnel, 12 of 45 at 180-05) with the stone
+  storeroom next. Stone: 1 plain boulder free in reach, 16 orders waiting
+  (the first hall was soil/grass, little stone). Still waiting.
 
 159. **The owner's Daily wood orders posted jobs with no log in reach (run 477,
   system not doing its job).** Top gamelog cancels: "Make wooden barrel:

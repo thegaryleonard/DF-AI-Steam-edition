@@ -1,5 +1,7 @@
 # Unreleased
 
+- Soldiers' weapons: when the game gave the same weapon to two soldiers, the one who did not carry it stood bare-handed for good (4 of 60 soldiers, two of them Spearmasters). df-ai now takes the weapon off the uniform of the soldier who does not carry it. Their empty weapon slot still needs filling (not yet automatic).
+
 - Farm house roof guns: during a civilian alert the house was part of the shelter, but nothing joined it to the rest of the shelter, so sheltered dwarves could never walk to the roof and the guns stood unmanned in every raid. The shortest walkable route from the house to the shelter is now added too while no raider is within 25 tiles of it (taken out again when one comes near). Suspended gun-firing jobs inside the shelter are unsuspended.
 
 - Rooms on order: stone storerooms (and other storerooms and memorial halls) may now sit at the end of a short tunnel of up to 10 tiles when no spot is left right beside a corridor. A grown fort had used up every such spot, so its stone quarry found no site for years and the stone furniture, coffin and slab orders waited with no stone.

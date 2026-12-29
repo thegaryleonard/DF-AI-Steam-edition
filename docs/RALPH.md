@@ -37,6 +37,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q44** 6 of 60 soldiers (4 Spearmasters) hold only a shield: their weapon
+  slot is blank and the game hasn't filled it in 4 months (199 free spears).
+  Options: (a) df-ai gives a soldier with no weapon one free weapon for the
+  empty slot, once, (b) leave blank slots to the game. Meanwhile (b).
+  Answer:
+
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
