@@ -138,8 +138,12 @@ local function blocked_by_building(x, y, z)
     if not o then return true end
     return o.building == df.tile_building_occ.Impassable or o.building == df.tile_building_occ.Obstacle
 end
--- returns true, or false plus the first blocking tile as "x,y,z:SHAPE"
-local function los(x0, y0, z0, x1, y1, z1)
+-- returns true, or false plus the first blocking tile as "x,y,z:SHAPE".
+-- sx,sy,sz (optional) is a tile to look through: the engine itself on an
+-- operator's line (run 476: bolt throwers are 1x1 Obstacle buildings and the
+-- operator stands right behind one, so every operator line "hit" its own gun
+-- and the 178-09 raid read operator 0 on every engine).
+local function los(x0, y0, z0, x1, y1, z1, sx, sy, sz)
     local n = math.max(math.abs(x1 - x0), math.abs(y1 - y0), math.abs(z1 - z0))
     local px, py, pz = x0, y0, z0
     local function why(x, y, z)
@@ -149,8 +153,9 @@ local function los(x0, y0, z0, x1, y1, z1)
         local x = x0 + math.floor((x1 - x0) * i / n + 0.5)
         local y = y0 + math.floor((y1 - y0) * i / n + 0.5)
         local z = z0 + math.floor((z1 - z0) * i / n + 0.5)
-        if not OPEN[tshape(x, y, z)] then return false, why(x, y, z) end
-        if blocked_by_building(x, y, z) then return false, why(x, y, z) .. '/building' end
+        local skip = x == sx and y == sy and z == sz
+        if not skip and not OPEN[tshape(x, y, z)] then return false, why(x, y, z) end
+        if not skip and blocked_by_building(x, y, z) then return false, why(x, y, z) .. '/building' end
         if z ~= pz then
             local top = math.max(z, pz)
             if not AIR[tshape(x, y, top)] then return false, why(x, y, top) .. '/level' end
@@ -224,13 +229,30 @@ sample_raid = function(list, dry)
                 front = true
                 local ok, block = los(b.centerx, b.centery, b.z, u.pos.x, u.pos.y, u.pos.z)
                 if ok then clear = true elseif block then e.block = block end
-                if op and los(op.pos.x, op.pos.y, op.pos.z, u.pos.x, u.pos.y, u.pos.z) then opclear = true end
+                if op and not opclear
+                    and los(op.pos.x, op.pos.y, op.pos.z, u.pos.x, u.pos.y, u.pos.z, b.centerx, b.centery, b.z) then
+                    opclear = true
+                    -- the foe a READY gun (manned, operator can see it) has in
+                    -- front: distance, angle off the facing, z difference,
+                    -- hidden ambusher flag (the next raid's answer to 158)
+                    local d = DIRS[b.facing]
+                    local dx, dy = u.pos.x - b.centerx, u.pos.y - b.centery
+                    local dist = math.sqrt(dx * dx + dy * dy)
+                    local cosv = (dx * d[1] + dy * d[2]) / (dist * math.sqrt(d[1] * d[1] + d[2] * d[2]))
+                    local hid = false
+                    pcall(function() hid = u.flags1.hidden_in_ambush or u.flags1.hidden_ambusher end)
+                    e.best = ('d%d a%d dz%d%s'):format(math.floor(dist + 0.5),
+                        math.floor(math.deg(math.acos(math.max(-1, math.min(1, cosv)))) + 0.5),
+                        u.pos.z - b.z, hid and ' hidden' or '')
+                end
                 if clear and (opclear or not op) then break end
             end
         end
         if front then e.f = e.f + 1 end
         if clear then e.c = e.c + 1 end
         if opclear then e.o = e.o + 1 end
+        -- ready: manned AND its operator sees a foe in the cone, same sample
+        e.r = (e.r or 0) + ((op and opclear) and 1 or 0)
         r.by[k] = e
     end
     if dry then return r end
@@ -295,7 +317,8 @@ function status()
         local parts = {}
         for k, e in pairs(r.by or {}) do
             parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d%s'):format(k, e.at or '?', e.m, e.w, e.f,
-                e.c and (', clear line %d (operator %d)%s'):format(e.c, e.o or 0, e.block and (', last block ' .. e.block) or '') or '')
+                e.c and (', clear line %d (operator %d, ready %d%s)%s'):format(e.c, e.o or 0, e.r or 0,
+                    e.best and (', last ready foe ' .. e.best) or '', e.block and (', last block ' .. e.block) or '') or '')
         end
         table.sort(parts)
         return ('%s %s..%s, %d samples, shots %d: %s'):format(live and 'raid now' or 'raid', r.began or '?',
@@ -318,8 +341,8 @@ elseif cmd == 'test' then
     -- one raid sample now, alert or not, nothing saved
     local r = sample_raid(engines(), true)
     for k, e in pairs(r.by) do
-        print(('%s at %s: manned %d, walking %d, foes in front %d, clear line %d (operator %d)%s'):format(k, e.at, e.m, e.w,
-            e.f, e.c or 0, e.o or 0, e.block and (', block ' .. e.block) or ''))
+        print(('%s at %s: manned %d, walking %d, foes in front %d, clear line %d (operator %d, ready %d%s)%s'):format(k, e.at, e.m, e.w,
+            e.f, e.c or 0, e.o or 0, e.r or 0, e.best and (', foe ' .. e.best) or '', e.block and (', block ' .. e.block) or ''))
     end
 elseif cmd == 'los' then
     -- dfai-turretwatch los X Y Z: per engine, is the point in its cone and is
@@ -329,8 +352,16 @@ elseif cmd == 'los' then
     if not (x and y and z) then qerror('usage: dfai-turretwatch los X Y Z') end
     for _, b in ipairs(engines()) do
         local ok, block = los(b.centerx, b.centery, b.z, x, y, z)
-        print(('%d at %d,%d,%d (%s): in cone %s, line %s'):format(b.id, b.centerx, b.centery, b.z, where(b),
-            tostring(in_arc(b, {pos = {x = x, y = y, z = z}})), ok and 'clear' or ('blocked at ' .. tostring(block))))
+        local opline = ''
+        for _, j in ipairs(b.jobs) do
+            local w = j.job_type == df.job_type.FireBoltThrower and dfhack.job.getWorker(j)
+            if w and w.pos.z == b.z and math.abs(w.pos.x - b.centerx) <= 1 and math.abs(w.pos.y - b.centery) <= 1 then
+                local ok2, block2 = los(w.pos.x, w.pos.y, w.pos.z, x, y, z, b.centerx, b.centery, b.z)
+                opline = ', operator line ' .. (ok2 and 'clear' or ('blocked at ' .. tostring(block2)))
+            end
+        end
+        print(('%d at %d,%d,%d (%s): in cone %s, line %s%s'):format(b.id, b.centerx, b.centery, b.z, where(b),
+            tostring(in_arc(b, {pos = {x = x, y = y, z = z}})), ok and 'clear' or ('blocked at ' .. tostring(block)), opline))
     end
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)

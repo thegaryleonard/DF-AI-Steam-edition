@@ -1730,11 +1730,22 @@ dll-keep/r398, waits for the swap.)
   with clear lines still get 0 shots, the cause is elsewhere (z reach,
   target choice); if lines are blocked, turn the blocking parapet walls into
   fortifications (dfai-farmhouse, every fort).
+  Run 476: the 178-09-03..10 HUMAN siege (35 invaders, 0 own dead) gave the
+  first LOS numbers: 18 samples, 0 shots; manned 5-8 samples on 6 guns with
+  foes in front and clear lines FROM THE GUN on nearly all of them (11087:
+  manned 6, front 7, clear 7), but "operator 0" on every gun. That zero was
+  our bug: bolt throwers are 1x1 Obstacle buildings and the operator stands
+  right behind one, so every operator line hit its own gun. Fixed Lua
+  (operator line looks through its own engine; new "ready" count = manned
+  AND operator sees a foe in the same sample, plus that foe's distance,
+  angle off the facing, dz and hidden-ambusher flag). DEPLOYED md5 390b01ec
+  (laptop match); `los 38 25 164` now reads operator line clear on 11087/
+  11186. Next raid: ready > 0 with 0 shots -> look at the foe's angle (cone
+  narrower than our 90 degrees?) and dz; ready 0 -> manned and clear never
+  overlap (operators come and go).
 
-157 (run 475): shell WHOLE at 178-214k (`dfai-farmhouse shell`: 33 of 33
-ring walls + the door at 59,33, roof 69 floors, 37 repairs logged, all at
-178-90894, none since); the repair half works. Still waiting on the
-siege half: the repair log's dates after the next siege.
+157 CONFIRMED run 476 (shell whole through the 178-09 human siege), see
+FIX_PLAN_DONE.md.
 
 (Run 471 triage, noise/by design: (a) pit escapes: a goblin Master Lasher
 released from its cage for pitting broke free at 177-01-12 and fought the
@@ -1770,7 +1781,7 @@ citizens over 30000 thirst, none of them at a gun.)
   surface mist site placed in any fort lies outside every project box and
   off constructed floors (check the new site against `reserved()` boxes).
 
-157. **The farm house lost most of its walls and nothing rebuilt them
+157. (CONFIRMED run 476, kept for the notes) **The farm house lost most of its walls and nothing rebuilt them
   (run 473/474, system not doing its job).** Faintbridges 178-80198
   (r474c): 21 of 35 ring walls at z164 natural grass again (saplings on 4),
   17 roof floors at z165 open air, 0 removal jobs; dfai-farmhouse said

@@ -2,6 +2,12 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **157 CONFIRMED run 476 (178-339860):** the farm house shell stayed whole
+  through the 178-09-03..10 human siege (35 invaders, 0 own dead): 33 ring
+  walls + door + 69 roof floors, every repair still dated 178-90894 (none
+  since). The repair works; whether raids strip it is now moot (it is put
+  back either way).
+
 - **153 CONFIRMED run 474 (178-80198):** 0 "Make clay statue" orders since
   the r468 swap (last #6744 at 176-12-20, over a game year), statues 530
   and ceramic 478 flat since run 472, coal bars 132 -> 135. Notes below.
