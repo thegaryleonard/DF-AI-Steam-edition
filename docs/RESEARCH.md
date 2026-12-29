@@ -17,6 +17,15 @@ facts.
 
 ## Findings
 
+- 2026-12-29 (run 478) DF wiki Tree, Growing trees (v53.17,
+  https://dwarffortresswiki.org/index.php/Tree#Growing_trees): saplings
+  appear by themselves on free tiles of a fitting biome and need ~3.5 months
+  to become trees; they never mature on a tile holding an item, a building or
+  a stockpile, and heavy foot traffic kills them. Partly matches Faintbridges
+  (686 living surface saplings, 565 dead, 173 on piles/buildings/items, 521
+  younger than 50000 ticks, 0 grown trees); the traffic part is not measured
+  on our fort (FIX_PLAN 160, Q43).
+
 - 2026-12-28 (run 465) DF wiki Burrow (v53.17,
   https://dwarffortresswiki.org/index.php/Burrow): citizens in active burrows
   take jobs only inside them and never leave them to collect job items, but

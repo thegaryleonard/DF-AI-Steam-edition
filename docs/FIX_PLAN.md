@@ -78,6 +78,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+160. **The fort has no wood source left: the surface is clear-cut and its
+  saplings never grow up (run 478, fort harm, cause partly DF; owner Q43).**
+  Faintbridges 179: 0 logs in reach, 34 out of reach (caverns), autochop 1
+  accessible tree of 314, 327 harvested. Probe r478t/s: grown trees with a
+  fort-group neighbour sit only in cavern pockets (z66-94) and the open
+  cavern z113-117 (~640 grown, walk group 5, never connected); the surface
+  (z162-168) holds 0 grown trees, 686 living saplings and 565 dead ones.
+  Of the living: 544 have nothing on the tile, 69 stand on stockpile tiles
+  (24 on pile 12496), 47 under buildings, 57 under items; grow_counter <
+  50000 on 521 (young), ~87 past the ~3.5 months a sapling needs. Wiki Tree
+  (v53.17): saplings don't mature on a tile with an item, building or
+  stockpile, and heavy foot traffic kills them. Wood now comes only from
+  caravans (trade already ranks logs first). The Daily wood orders are held
+  (159), so no cancel churn. Not built: a protected tree patch (restricted
+  traffic, no piles) or a cavern breach are both owner calls (Q43, Q23 said
+  leave tree cutting as it is). Meanwhile nothing changes.
+
 (158 moved to Waiting to verify, run 475: the raid sampler now records
 line of sight per engine.)
 
@@ -1726,6 +1743,11 @@ dll-keep/r398, waits for the swap.)
   7 already-posted barrel/bin jobs (no worker) were left to cancel once.
   Verify: "Needs logs" per 15000 gamelog lines after that byte ~0 (was 189),
   and a release line once 50 logs are in reach (autochop: 5 trees marked).
+  Run 478 (179-178k): hold half CONFIRMED: 7 "Needs logs" in the 41441
+  gamelog lines after the deploy byte (4 barrel + 3 bin = the 7 jobs posted
+  before the hold, each cancelling once; was 189 per 15000), status `wood:
+  0 log(s) free in reach, 8 wood order(s) held`. Release half still waits:
+  0 logs in reach, autochop 1 accessible tree of 314 (see Open 160).
 
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
   Run 475 (178-212k..214k, peace): after run 474's shell repair the two

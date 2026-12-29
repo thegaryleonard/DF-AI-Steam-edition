@@ -41,7 +41,11 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
-- (none open)
+- **Q43** The fort is out of wood: every surface tree is cut, young trees die
+  before growing up (foot traffic, piles on them), cavern trees are out of reach.
+  Options: (a) df-ai fences off a tree patch (no walking, no piles), (b) open
+  the caverns for wood, (c) caravans only. Meanwhile (c).
+  Answer:
 
 ### Answered
 
