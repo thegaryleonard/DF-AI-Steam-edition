@@ -1686,6 +1686,38 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+155. **Instrument stone pieces cancelled for stone nobody can reach (run
+  471, system not doing its job).** Faintbridges 177-03 (r471k/r471r/r471q):
+  "Make razes keyboard: Needs non-economic hard stone boulders" 28 cancels
+  per 20000 gamelog lines (top cancel after the known yarn/injured ones);
+  order 6725 re-posted its Craftsdwarf job (14234) every few minutes. The
+  fort has 38 free non-economic hard boulders, all unreachable (walk groups
+  71/72 in the sealed pit pen at 89-90,34,149-157 and 435 in a pocket at
+  70,8,160); the other 339 free boulders are economic ores. dfai-instruments
+  had holds for sand/clay/leather/thread but none for stone, and a DF
+  condition counts unreachable boulders. Fix Lua: reagent BOULDER +
+  non_economic = kind 'stone' (`stone_ok(hard)`: a free one some citizen can
+  walk to); new kinds needing it are skipped, an open order gets a BOULDER
+  non_economic(+hard) AtLeast condition stamped at map boulders + 500 while
+  none is in reach (restamped as mining adds boulders) and set to 1 when
+  stone is back ("stone in reach again" line). DEPLOYED md5 1b5a346f (laptop
+  match): order 6725 at once inactive with AtLeast 1257, its job gone, none
+  re-posted in 2300 ticks; the collection moved on to the next kind (obot).
+  Done = 0 "Needs non-economic hard stone" cancels in the next 20000
+  gamelog lines.
+
+(Run 471 triage, noise/by design: (a) pit escapes: a goblin Master Lasher
+released from its cage for pitting broke free at 177-01-12 and fought the
+hauler; ~60 civilians cancelled jobs on seeing it, archers killed it within
+a day, no own dead. 4 such escapes in ~400k gamelog lines (3 elf swordsmen,
+1 goblin), a known DF behaviour (wiki Mass pitting); the wiki's lever is
+animal hauling done by trained dwarves, not a squad at the pit (too many
+dwarves stops pitting). Not worth a labor change at this rate. (b) 9
+civilians stand at the 11 bolt throwers in peacetime (FireAtWill set by our
+gun scripts, so the guns are manned when a raid comes, owner Q42); wiki
+Siege engine: operators still break for food, drink and sleep. 4 of 182
+citizens over 30000 thirst, none of them at a gun.)
+
 154. **Holiday mood crew read raw glass as a rough gem (run 470, our bug:
   system not doing its job).** Faintbridges 176-10 (r470m/r470n): Stukos
   "Glazeripe" (fey) needed ROUGH mat_type 0; df-ai marked a fire agate vein

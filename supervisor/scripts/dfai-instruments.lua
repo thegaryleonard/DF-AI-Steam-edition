@@ -127,6 +127,13 @@ local function rare_reagent(rg)
     if not df.reaction_reagent_itemst:is_instance(rg) then return nil end
     if rg.flags3.sand then return 'sand' end
     if rg.item_type == df.item_type.BOULDER and rg.has_material_reaction_product ~= '' then return 'clay' end
+    -- stone keyboards and other "non-economic hard stone" pieces: a fort
+    -- whose only plain stone lies where nobody can walk (Faintbridges 177:
+    -- 38 such boulders, all in the sealed pit pen and a closed pocket)
+    -- cancelled "Make razes keyboard: Needs non-economic hard stone
+    -- boulders" 28 times per 20000 gamelog lines (run 471). DF's own
+    -- order conditions count unreachable boulders, so this one is a reach test.
+    if rg.item_type == df.item_type.BOULDER and rg.flags2.non_economic then return 'stone' end
     -- drum heads and other leather pieces: a fort with no tanned hide (no
     -- slaughter yet) cancelled "Make <x> head: Needs tanned hide" ~190 times
     -- per 6000 gamelog lines (run 381), and the order held the collection
@@ -162,13 +169,34 @@ function leather_ok()
     end
     return false
 end
+-- a free non-economic stone boulder some citizen can walk to (hard stone
+-- when the reagent asks for it)
+function stone_ok(hard)
+    local eco = df.global.plotinfo.economic_stone
+    local from
+    for _, u in ipairs(df.global.world.units.active) do
+        if dfhack.units.isCitizen(u) and not dfhack.units.isDead(u) and not u.flags1.inactive and not u.flags1.caged then from = xyz2pos(dfhack.units.getPosition(u)) break end
+    end
+    if not from then return false end
+    for _, it in ipairs(df.global.world.items.other.BOULDER) do
+        local f = it.flags
+        if it.mat_type == 0 and it.mat_index >= 0 and (eco[it.mat_index] or 0) == 0 and f.on_ground and not f.forbid and not f.trader
+            and not f.in_job and not f.dump and not f.hidden and not f.garbage_collect and not f.construction then
+            local inorg = df.global.world.raws.inorganics.all[it.mat_index]
+            local m = inorg and inorg.material.flags
+            if m and m.IS_STONE and (not hard or m.ITEMS_HARD) and dfhack.maps.canWalkBetween(from, xyz2pos(dfhack.items.getPosition(it))) then return true end
+        end
+    end
+    return false
+end
 local function reagent_ok(rg, cache)
     local kind = rare_reagent(rg)
     if not kind then return true end
-    local key = kind .. (rg.has_material_reaction_product or '')
+    local key = kind .. (rg.has_material_reaction_product or '') .. ((kind == 'stone' and rg.flags3.hard) and ':hard' or '')
     if cache[key] == nil then
         if kind == 'sand' then cache[key] = sand_ok()
         elseif kind == 'leather' then cache[key] = leather_ok()
+        elseif kind == 'stone' then cache[key] = stone_ok(rg.flags3.hard)
         elseif THREAD_FLAG[kind] then cache[key] = thread_ok(kind)
         else cache[key] = clay_ok(rg.has_material_reaction_product) end
     end
@@ -201,8 +229,49 @@ function sand_ok()
     return false
 end
 local function has_raw_condition(o)
-    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' or c.item_type == df.item_type.SKIN_TANNED or c.item_type == df.item_type.THREAD then return true end end
+    for _, c in ipairs(o.item_conditions) do if c.flags3.sand or c.has_material_reaction_product ~= '' or c.item_type == df.item_type.SKIN_TANNED or c.item_type == df.item_type.THREAD or (c.item_type == df.item_type.BOULDER and c.flags2.non_economic) then return true end end
     return false
+end
+-- the stone hold: DF counts every boulder on the map for a condition, the
+-- ones nobody can reach too, so a held order's count is stamped above the
+-- map's boulder total while no stone is in reach, and set back to 1 (met)
+-- once some is. Returns 1 when the order was newly held.
+local function hold_stone_order(o, rg, cache)
+    local sc
+    for _, c in ipairs(o.item_conditions) do
+        if c.item_type == df.item_type.BOULDER and c.flags2.non_economic then sc = c break end
+    end
+    local blocked = not reagent_ok(rg, cache)
+    local total = #df.global.world.items.other.BOULDER
+    if blocked then
+        if not sc then
+            sc = df.manager_order_condition_item:new()
+            sc.compare_type = df.logic_condition_type.AtLeast
+            sc.item_type = df.item_type.BOULDER
+            sc.flags2.non_economic = true
+            if rg.flags3.hard then sc.flags3.hard = true end
+            sc.min_dimension = -1
+            sc.reaction_id = -1
+            sc.compare_val = total + 500
+            o.item_conditions:insert('#', sc)
+            o.status.validated = false
+            o.status.active = false
+            return 1
+        end
+        -- mining adds boulders: restamp before the count can catch up
+        local was_released = sc.compare_val <= 1
+        if sc.compare_val <= total + 100 then
+            sc.compare_val = total + 500
+            o.status.validated = false
+            o.status.active = false
+        end
+        return was_released and 1 or 0
+    elseif sc and sc.compare_val ~= 1 then
+        sc.compare_val = 1
+        o.status.validated = false
+        print(('[instruments] stone in reach again: released order %d'):format(o.id))
+    end
+    return 0
 end
 -- returns the number of orders newly held
 local function hold_raw_orders(cache)
@@ -211,13 +280,18 @@ local function hold_raw_orders(cache)
     for _, r in ipairs(df.global.world.raws.reactions.reactions) do byname[r.code] = r end
     for _, o in ipairs(df.global.world.manager_orders.all) do
         local r = o.job_type == df.job_type.CustomReaction and o.amount_left > 0 and byname[o.reaction_name or '']
-        local rg = r and piece_blocked(r, cache)
-        if rg and not has_raw_condition(o) then
-            local mine = false
+        local srg
+        if r then for _, g in ipairs(r.reagents) do if rare_reagent(g) == 'stone' then srg = g break end end end
+        local rg = r and not srg and piece_blocked(r, cache)
+        local mine = false
+        if srg or rg then
             for _, d in ipairs(df.global.world.raws.itemdefs.instruments) do
                 if o.reaction_name:find(d.id, 1, true) then mine = true break end
             end
-            if mine then
+        end
+        if srg and mine then
+            n = n + hold_stone_order(o, srg, cache)
+        elseif rg and mine and not has_raw_condition(o) then
                 local c = df.manager_order_condition_item:new()
                 c.compare_type = df.logic_condition_type.AtLeast
                 c.compare_val = math.max(1, rg.quantity)
@@ -241,7 +315,6 @@ local function hold_raw_orders(cache)
                 o.status.validated = false
                 o.status.active = false
                 n = n + 1
-            end
         end
     end
     return n
@@ -371,7 +444,7 @@ local function day()
     local okh, held = pcall(hold_raw_orders, {})
     if okh and held > 0 then
         s.sand_held = (s.sand_held or 0) + held
-        print(('[instruments] %d instrument piece order(s) now wait for sand, clay, leather or thread the fort lacks'):format(held))
+        print(('[instruments] %d instrument piece order(s) now wait for sand, clay, leather, thread or stone in reach the fort lacks'):format(held))
     elseif not okh then
         print('[instruments] hold_raw_orders: ' .. tostring(held))
     end
@@ -403,7 +476,7 @@ function status()
     local full = 0
     for _, p in ipairs(c.peoples) do if p.have == p.total then full = full + 1 end end
     return ('instrument collection: %d of %d kinds, from %d peoples (%d full set%s)%s%s%s'):format(c.have, c.total, #c.peoples, full, full == 1 and '' or 's',
-        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay/leather/thread'):format(s.sand_held) or '')
+        s.tavern and ('; %s shows %d'):format(s.tavern, s.on_show or 0) or '', s.ordering and ('; making a ' .. s.ordering) or '', (s.sand_held or 0) > 0 and ('; %d piece order(s) wait for sand/clay/leather/thread/stone'):format(s.sand_held) or '')
 end
 
 if dfhack_flags.module then return end

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Instrument collection: pieces made of plain stone (keyboards and the like) now wait while no such stone lies where a dwarf can walk, instead of posting a job that cancels every few minutes; the collection moves on to the next instrument meanwhile.
+
 - Holidays: when a moody dwarf still needs a rough gem, the party now really sends miners to dig one; raw glass no longer counts as the gem the mood is waiting for.
 
 - Turret watch: the per-gun raid tally (manned, walking, enemies in front) now actually runs during a civilian alert; a scoping slip meant it silently never did.
