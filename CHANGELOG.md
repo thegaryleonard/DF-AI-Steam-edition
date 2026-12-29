@@ -1,5 +1,7 @@
 # Unreleased
 
+- Rooms on order: stone storerooms (and other storerooms and memorial halls) may now sit at the end of a short tunnel of up to 10 tiles when no spot is left right beside a corridor. A grown fort had used up every such spot, so its stone quarry found no site for years and the stone furniture, coffin and slab orders waited with no stone.
+
 - Standing orders: the keep-10 wood orders (beds, barrels, bins, buckets, splints, crutches, charcoal, ash) now wait while fewer logs than their own gate lie where a dwarf can walk; the game's "at least 50 logs" check also counted logs in the caverns, so carpenters kept taking barrel and bin jobs and cancelling them ("Needs logs").
 
 - Turret watch: the operator's line of sight no longer counts the gun itself as a wall (bolt throwers are 1x1 and the operator stands right behind them, so every operator line read "blocked"); raid samples also count "ready" samples (manned and the operator sees a foe in the cone) with the last such foe's distance, angle, height and hidden flag.

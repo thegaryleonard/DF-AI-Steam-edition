@@ -1728,6 +1728,29 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+161. **The stone quarry found no site for ~4 game years: 16 stone orders
+  held with 0 plain stone in reach (run 479, system not doing its job).**
+  Faintbridges 179-257: `dfai-standing-orders status` stone: 0 plain boulders
+  free in reach, 16 stone orders waiting, "a dug room on order will bring
+  stone"; but dfai-build's 55th stone storeroom (54 built) had failed its
+  site search 17 times (memorial hall 26), quarry `at` 1372 game days ago.
+  Every 5x9 spot straight off a corridor on the 14 anchor levels (z155-168)
+  was taken: storerooms only took a door right on the corridor (t = 1),
+  while soil rooms could sit behind a tunnel. Fix Lua dfai-build (every
+  fort): storerooms and memorial halls may sit at the end of a straight
+  tunnel of up to 10 tiles (`tunnel_max`; shortest wins via the distance
+  penalty), and a non-soil tunnel needs rock on both sides of every tile so
+  it opens into nothing; `find <kind> <i>` dry-runs one area with timing.
+  Temp-copy dry run: areas 1/2/10 now find sites (tunnels 2/6/6, 0.3-0.9 s
+  per area), area 5 none (1.0 s). DEPLOYED md5 9b0c7ed7 (laptop match).
+  Done = dfai-build digs a stone storeroom, plain boulders free in reach > 0
+  and the stone hold releases orders (status `stone:` line), after Harvest
+  Fest (starts 179-10-01, parks digging 28 days).
+  Live after the deploy (179-324839): the memorial hall order (26 failed
+  searches) found a site at once: 62,86..66,94 z164 behind a 2-tile tunnel,
+  all 45 room tiles dig-marked (probe r479s); the stone storeroom is next in
+  the queue. Digging waits for Harvest Fest (8.9 days left at 179-324839).
+
 159. **The owner's Daily wood orders posted jobs with no log in reach (run 477,
   system not doing its job).** Top gamelog cancels: "Make wooden barrel:
   Needs logs" 110 + "Make wooden bin: Needs logs" 79 in the last 15000 lines

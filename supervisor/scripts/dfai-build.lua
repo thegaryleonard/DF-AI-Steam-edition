@@ -18,6 +18,12 @@ local BP = 'dfai-gen/room.csv'
 -- failed site searches before an order pinned to one spot is dropped
 -- (one search per ~12000 ticks, so about a third of a game year)
 local PINNED_MAX_FAILS = 8
+-- storerooms and memorial halls may sit at the end of a straight tunnel of
+-- up to this many tiles from the corridor: after 54 stone storerooms every
+-- spot straight off a Faintbridges corridor was taken, the quarry's 55th room
+-- failed its site search 17 times over ~4 game years and 16 stone orders
+-- waited the whole time (run 479)
+local STORE_TUNNEL = 10
 
 -- u runs along the room's long side (0..L-1), v away from the door (0..S-1);
 -- the door opens onto v=0 at the middle of the long side
@@ -275,6 +281,14 @@ local function fits(fx, fy, z, d, L, S, soil, t)
     local w = room_of(fx, fy, z, d, L, S, t)
     if not safe(w.door[1], w.door[2], z, soil) then return nil end
     for _, c in ipairs(w.tunnel) do if not safe(c[1], c[2], z, soil) then return nil end end
+    -- a tunnel through rock must not open into anything beside it (only its
+    -- two ends touch floor): rock on both sides of every tunnel tile
+    if not soil and #w.tunnel > 0 then
+        local sx, sy = (d[2] ~= 0) and 1 or 0, (d[1] ~= 0) and 1 or 0
+        for _, c in ipairs(w.tunnel) do
+            if not is_wall(c[1] + sx, c[2] + sy, z) or not is_wall(c[1] - sx, c[2] - sy, z) then return nil end
+        end
+    end
     local x1, y1, x2, y2 = table.unpack(w.box)
     -- cheap pass first (walls all round, enough soil); the 27-tile safety
     -- check per tile only for rooms that pass it (a pasture search over
@@ -431,6 +445,13 @@ local function site_anchors(kind)
     return out
 end
 
+-- the longest tunnel a room of this kind may sit behind
+function tunnel_max(kind)
+    if kind.soil then return 30 end
+    if kind.group == 'Storerooms' or kind.wide then return STORE_TUNNEL end
+    return 1
+end
+
 -- the best site around one anchor, or nil
 local function search_anchor(kind, A)
     local cit = dfhack.units.getCitizens(true)[1]
@@ -443,7 +464,7 @@ local function search_anchor(kind, A)
                 -- straight off the corridor; soil rooms may sit at the end of a
                 -- tunnel (up to 30: the soil near a fort is often patchy, and
                 -- grass only grows on soil)
-                for t = 1, kind.soil and 30 or 1 do
+                for t = 1, tunnel_max(kind) do
                     local w = fits(x, y, A.z, d, kind.L, kind.S, kind.soil, t)
                     if w then
                         local dist = (x - A.x) ^ 2 + (y - A.y) ^ 2 + t * t * 4
@@ -839,6 +860,18 @@ elseif cmd == 'ensure' then
 elseif cmd == 'find' then
     local kind = K[args[2] or '']
     if not kind then qerror('unknown kind') end
+    if args[3] then
+        -- one area only (the whole search can stall the game for seconds)
+        local list = site_anchors(kind)
+        local A = list[tonumber(args[3])]
+        if not A then print(('no area %s (%d areas)'):format(args[3], #list)) return end
+        local t0 = os.clock()
+        local w = search_anchor(kind, A)
+        print(('area %s of %d at %d,%d,%d: %s (%.2f s)'):format(args[3], #list, A.x, A.y, A.z,
+            w and ('room %d,%d..%d,%d level %d, door %d,%d, tunnel %d'):format(w.box[1], w.box[2], w.box[3], w.box[4], w.z, w.door[1], w.door[2], #w.tunnel) or 'no site',
+            os.clock() - t0))
+        return
+    end
     local w = find_site(kind)
     if not w then print('no site') return end
     print(('site: room %d,%d..%d,%d level %d, door %d,%d'):format(w.box[1], w.box[2], w.box[3], w.box[4], w.z, w.door[1], w.door[2]))
