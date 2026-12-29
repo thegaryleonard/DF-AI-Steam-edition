@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farm house roof guns: during a civilian alert the house was part of the shelter, but nothing joined it to the rest of the shelter, so sheltered dwarves could never walk to the roof and the guns stood unmanned in every raid. The shortest walkable route from the house to the shelter is now added too while no raider is within 25 tiles of it (taken out again when one comes near). Suspended gun-firing jobs inside the shelter are unsuspended.
+
 - Rooms on order: stone storerooms (and other storerooms and memorial halls) may now sit at the end of a short tunnel of up to 10 tiles when no spot is left right beside a corridor. A grown fort had used up every such spot, so its stone quarry found no site for years and the stone furniture, coffin and slab orders waited with no stone.
 
 - Standing orders: the keep-10 wood orders (beds, barrels, bins, buckets, splints, crutches, charcoal, ash) now wait while fewer logs than their own gate lie where a dwarf can walk; the game's "at least 50 logs" check also counted logs in the caverns, so carpenters kept taking barrel and bin jobs and cancelling them ("Needs logs").

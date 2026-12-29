@@ -330,6 +330,14 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   Lokum suffocated of wounds), 19 goblins + 1 ogre killed; 185 -> 176
   citizens. Roof guns 0 shots again (item 158). 9 invaders caged, 18 in the
   pit pen group.
+  Run 480: a FIFTEENTH siege, 179-12-13..20 (39 invaders: goblins,
+  jabberers, a troll, a blind cave ogre; alert + battle stations 12-13:0810,
+  every squad attacks 12-14:0275, alert lifted 12-20:1170): 7 own dwarves
+  dead (Bembul, Lor Standardshot, Ushat, Adil shot, Mosus by the ogre, Logem;
+  Lokum suffocated of wounds 12-22), ~15 foes killed. Then a human raid
+  180-01-21 (alert 01-21:0870, attack 01-22:0280): Lor Arrowbulwark struck
+  down 01-24, Feb Anvilbreached killed by a crundle 01-26. 185 -> 176
+  citizens. Roof guns 0 shots in both (item 158, cause found run 480).
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -1804,6 +1812,31 @@ dll-keep/r398, waits for the swap.)
   11186. Next raid: ready > 0 with 0 shots -> look at the foe's angle (cone
   narrower than our 90 degrees?) and dz; ready 0 -> manned and clear never
   overlap (operators come and go).
+  Run 480: two more raids. 179-12-13..20 (FIFTEENTH siege, 39 invaders):
+  18 samples, 0 shots; manned 0-13 per gun, ready 1 once (11465, foe d36 a7
+  dz3). 180-01-21.. (humans + a crundle): 27 samples, manned 0 on ALL 11
+  guns while 6 had 13-17 foes in front with clear lines. Cause found (r480p,
+  read-only BFS over Safety tiles): the house piece of the shelter is an
+  ISLAND: 180 house/roof tiles in the burrow, 128 walkable ones reachable from
+  inside, 0 outside the house; the door (x60) opens onto yard tiles outside
+  the burrow, so burrowed civilians can never walk to the roof during an
+  alert (only those already up there man the guns: the earlier raids'
+  manned counts). Also seen: 6 of the house guns' FireBoltThrower jobs read
+  suspended at 180-32034 (9 "Fire bolt thrower: Forbidden area" cancels at
+  the raise), unsuspended again by 34000 by something not ours (r480t: none
+  suspended in 12 samples after). Fix Lua (every fort with a farm house):
+  dfai-farmhouse shelter_path adds the shortest walkable route (<= 40 tiles)
+  from the house floor to the rest of the shelter while an alert is up and
+  no live invader/marauder is within 25 tiles / 6 z of any route tile
+  (checked every pass; route tiles taken out again when one comes near; the
+  house stays in); `dfai-farmhouse shelter` prints the route. Live dry run:
+  18 route tiles 60,32,164 .. 71,28,163. dfai-turretwatch now counts
+  suspended fire jobs per raid sample and unsuspends a suspended, workerless
+  FireBoltThrower job inside the shelter (or with no alert), once per job
+  per 1200 ticks (`suspended` = dry run; 0 now). DEPLOYED farmhouse md5
+  99902cb3, turretwatch 5ca7ba99 (laptop match), alert down at deploy.
+  Done = next raid: farmhouse status "N route tile(s) join" (or "held: a
+  raider N tiles"), house guns manned > 0 in most samples, and shots > 0.
 
 157 CONFIRMED run 476 (shell whole through the 178-09 human siege), see
 FIX_PLAN_DONE.md.

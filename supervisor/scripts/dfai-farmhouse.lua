@@ -555,6 +555,142 @@ local function shelter_house(h, dry)
     return added, total, #bs
 end
 
+-- The house piece was an island (run 480, FIX_PLAN 158): the burrow had the
+-- 180 house/roof tiles but no walkable burrow tile joined them to the rest
+-- of the shelter (r480p: 128 tiles reached from inside the house, 0 outside
+-- it; the door opens onto yard tiles outside the burrow). DF keeps burrowed
+-- civilians on burrow tiles, so in the 180-01 raid no operator could walk to
+-- the roof: 0 manned samples on the 6 house guns in 27. shelter_path adds the
+-- shortest walkable route from the house's own floor to the rest of the
+-- shelter (at most PATH_MAX tiles), only while an alert is up and no live
+-- invader or marauder stands within PATH_SAFE tiles (and 6 z) of any route
+-- tile, checked every pass; when one comes near, the route tiles this pass
+-- added are taken out again (the house stays in), so civilians are never
+-- sent across a yard with a raider beside it. Route tiles are remembered in
+-- s.path and forgotten when the alert ends (the C++ alert re-floods Safety
+-- at every raise). Returns a note or nil.
+local PATH_MAX, PATH_SAFE = 40, 25
+local WALK = {}
+for _, n in ipairs({'FLOOR', 'RAMP', 'STAIR_UP', 'STAIR_DOWN', 'STAIR_UPDOWN', 'BOULDER', 'PEBBLES', 'SHRUB', 'SAPLING', 'TWIG'}) do
+    WALK[df.tiletype_shape[n]] = true
+end
+local function shp(x, y, z)
+    local tt = dfhack.maps.getTileType(x, y, z)
+    return tt and df.tiletype.attrs[tt].shape
+end
+local function in_box(h, x, y, z)
+    return z >= h.z and z <= h.z + 1 and x >= h.x1 and x <= h.x2 and y >= h.y1 and y <= h.y2
+end
+local function in_all(bs, x, y, z)
+    local p = xyz2pos(x, y, z)
+    for _, b in ipairs(bs) do if not dfhack.burrows.isAssignedTile(b, p) then return false end end
+    return true
+end
+local function step_nbs(x, y, z)
+    local nb = {}
+    for dx = -1, 1 do for dy = -1, 1 do
+        if dx ~= 0 or dy ~= 0 then nb[#nb + 1] = {x + dx, y + dy, z} end
+        if shp(x + dx, y + dy, z - 1) == df.tiletype_shape.RAMP then nb[#nb + 1] = {x + dx, y + dy, z - 1} end
+    end end
+    local sh = shp(x, y, z)
+    if sh == df.tiletype_shape.STAIR_UP or sh == df.tiletype_shape.STAIR_UPDOWN then nb[#nb + 1] = {x, y, z + 1} end
+    if sh == df.tiletype_shape.STAIR_DOWN or sh == df.tiletype_shape.STAIR_UPDOWN then nb[#nb + 1] = {x, y, z - 1} end
+    if sh == df.tiletype_shape.RAMP then
+        for dx = -1, 1 do for dy = -1, 1 do nb[#nb + 1] = {x + dx, y + dy, z + 1} end end
+    end
+    return nb
+end
+-- shortest route of walkable non-burrow tiles from a walkable burrow tile in
+-- the house box to a burrow tile outside it; nil if none within PATH_MAX
+local function route_to_shelter(h, bs)
+    local function key(x, y, z) return (z * 1000 + y) * 1000 + x end
+    local seen, par, q, qi, dist = {}, {}, {}, 1, {}
+    for z = h.z, h.z + 1 do for x = h.x1, h.x2 do for y = h.y1, h.y2 do
+        if WALK[shp(x, y, z)] and in_all(bs, x, y, z) then
+            local k = key(x, y, z)
+            seen[k] = true dist[k] = 0 q[#q + 1] = {x, y, z}
+        end
+    end end end
+    if #q == 0 then return nil, 'no walkable house tile in the shelter' end
+    local t0 = os.clock()
+    while qi <= #q and os.clock() - t0 < 0.5 do
+        local c = q[qi] qi = qi + 1
+        local ck = key(c[1], c[2], c[3])
+        local from_house = in_box(h, c[1], c[2], c[3])
+        for _, n in ipairs(step_nbs(c[1], c[2], c[3])) do
+            local k = key(n[1], n[2], n[3])
+            if not seen[k] and WALK[shp(n[1], n[2], n[3])] and not in_box(h, n[1], n[2], n[3]) then
+                seen[k] = true
+                par[k] = c
+                if in_all(bs, n[1], n[2], n[3]) then
+                    if from_house then return {} end   -- already joined
+                    local path, p = {}, c
+                    while p and not in_box(h, p[1], p[2], p[3]) do
+                        path[#path + 1] = p
+                        p = par[key(p[1], p[2], p[3])]
+                    end
+                    return path
+                end
+                dist[k] = dist[ck] + 1
+                if dist[k] <= PATH_MAX then q[#q + 1] = n end
+            end
+        end
+    end
+    return nil, ('no route of %d tiles or less'):format(PATH_MAX)
+end
+local function foe_near(path)
+    local best
+    for _, u in ipairs(df.global.world.units.active) do
+        if (u.flags1.active_invader or u.flags1.marauder) and not u.flags1.caged
+            and not u.flags1.inactive and not dfhack.units.isDead(u) then
+            for _, p in ipairs(path) do
+                local d = math.max(math.abs(u.pos.x - p[1]), math.abs(u.pos.y - p[2]))
+                if math.abs(u.pos.z - p[3]) <= 6 and d <= PATH_SAFE and (not best or d < best) then best = d end
+            end
+        end
+    end
+    return best
+end
+local function shelter_path(s, h, dry, bs_dry)
+    local al = df.global.plotinfo.alerts
+    local bs
+    if bs_dry then
+        bs = bs_dry
+    else
+        if al.civ_alert_idx <= 0 then s.path = nil return nil end
+        local okh, HW = pcall(reqscript, 'dfai-hospital-water')
+        bs = okh and HW.alert_burrows() or {}
+    end
+    if #bs == 0 then return nil end
+    -- tiles this alert's earlier passes added
+    local mine = {}
+    for _, t in ipairs(s.path or {}) do mine[#mine + 1] = t end
+    local function drop_mine()
+        for _, t in ipairs(mine) do
+            for _, b in ipairs(bs) do dfhack.burrows.setAssignedTile(b, xyz2pos(t[1], t[2], t[3]), false) end
+        end
+        s.path = nil
+    end
+    local route, why
+    if #mine > 0 then route = mine else route, why = route_to_shelter(h, bs) end
+    if not route then return 'no route from the house to the shelter (' .. tostring(why) .. ')' end
+    if #route == 0 then return nil end
+    local d = foe_near(route)
+    if d then
+        if #mine > 0 and not dry then drop_mine() end
+        return ('route to the house held: a raider %d tile(s) from it'):format(d)
+    end
+    if #mine > 0 then return nil end
+    if not dry then
+        for _, t in ipairs(route) do
+            for _, b in ipairs(bs) do dfhack.burrows.setAssignedTile(b, xyz2pos(t[1], t[2], t[3]), true) end
+        end
+        s.path = route
+    end
+    return ('%d route tile(s) %s the shelter to the house (%d-%d)'):format(#route, dry and 'would join' or 'join',
+        df.global.cur_year, df.global.cur_year_tick)
+end
+
 local function step(s)
     if not s.house then
         if #dfhack.units.getCitizens(true) < MIN_CITIZENS then s.last = ('farm house: waits for %d citizens'):format(MIN_CITIZENS) return end
@@ -607,11 +743,17 @@ local function step(s)
                 s.shelter_note = ('%d house/roof tile(s) added to the shelter (%d-%d)'):format(sa, df.global.cur_year, df.global.cur_year_tick)
                 print('dfai-farmhouse: ' .. s.shelter_note)
             end
+            local pn = shelter_path(s, h)
+            if pn then
+                if (pn:match('^[^:(]+') or pn) ~= ((s.path_note or ''):match('^[^:(]+') or '') then print('dfai-farmhouse: ' .. pn) end
+                s.path_note = pn
+            end
             local r, t, un = guns(s, h)
             s.last = ('farm house: standing, growing %s; roof guns %d of %d%s'):format(table.concat(crops, ', '), r, t,
                 un > 0 and (' (%d unmanned: the civilian alert keeps the operators indoors)'):format(un) or '')
             if s.crop_note then s.last = s.last .. '; last crop change: ' .. s.crop_note end
             if s.shelter_note then s.last = s.last .. '; alert shelter: ' .. s.shelter_note end
+            if s.path_note then s.last = s.last .. '; route: ' .. s.path_note end
             local rep = stair_repair(s, h)
             if rep then s.last = s.last .. '; ' .. rep end
             local sh = shell_repair(s, h)
@@ -667,6 +809,15 @@ elseif cmd == 'shelter' then
                 if dfhack.burrows.isAssignedTile(b, xyz2pos(x, y, z)) then inb = inb + 1 end
             end end end
             print(('Safety burrow %d: %d of %d house/roof tile(s) inside'):format(b.id, inb, all))
+            -- the walkable route that would join the house piece to the rest of it
+            local note = shelter_path({}, h, true, {b})
+            print('route: ' .. (note or 'house already joined to the shelter (or not in it)'))
+            local rt = route_to_shelter(h, {b})
+            if rt and #rt > 0 then
+                local t = {}
+                for _, p in ipairs(rt) do t[#t + 1] = ('%d,%d,%d'):format(p[1], p[2], p[3]) end
+                print('  ' .. table.concat(t, ' '))
+            end
         end
     end
 elseif cmd == 'shell' then

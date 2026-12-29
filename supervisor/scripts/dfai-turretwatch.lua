@@ -4,7 +4,7 @@
 -- It watches bolts in flight from every bolt thrower's tile, remembers who
 -- fired them, and on a death checks whether one of those operators (or a
 -- bolt shot moments before) was the killer.
---   dfai-turretwatch start | stop | status | test (one raid sample now, dry) | los X Y Z
+--   dfai-turretwatch start | stop | status | test (one raid sample now, dry) | los X Y Z | suspended (dry run)
 --@module = true
 
 local repeatUtil = require('repeat-util')
@@ -53,6 +53,7 @@ end
 -- silently (run 469: the 176-05 siege left no raid line).
 local sample_raid
 local sample_err
+local unsuspend_fire
 
 local function notify(text)
     local f = io.open(NOTIFY, 'a')
@@ -65,6 +66,11 @@ local function scan()
     local list = engines()
     if #list == 0 then return end
     if now % 100 < 3 then
+        local oku, erru = pcall(unsuspend_fire, list)
+        if not oku and erru ~= sample_err then
+            sample_err = erru
+            print('[turretwatch] unsuspend error: ' .. tostring(erru))
+        end
         local ok, err = pcall(sample_raid, list)
         if not ok and err ~= sample_err then
             sample_err = err
@@ -180,6 +186,64 @@ local function in_arc(b, u)
     return (dx * d[1] + dy * d[2]) / (r * dl) >= 0.7
 end
 
+-- Suspended fire jobs (run 480, FIX_PLAN 158): when the civilian alert goes
+-- up, operators at guns outside the shelter cancel "Fire bolt thrower:
+-- Forbidden area", and DF SUSPENDS the engine's standing FireBoltThrower job.
+-- dfai-farmhouse puts the house and roof in the shelter a pass later, but a
+-- suspended job is never claimed again (suspendmanager only handles
+-- constructions), so the roof guns stayed unmanned for the whole raid (180-01:
+-- 6 of 11 fire jobs suspended, manned 0 in 19 samples). This script is the
+-- only writer of that flag: a suspended FireBoltThrower job with no worker is
+-- unsuspended when no alert is up or the engine stands inside the shelter;
+-- each job at most once per 1200 ticks, so a job DF keeps re-suspending for
+-- another reason is not fought every pass (re-suspends are counted).
+local UNSUSPEND_GAP = 1200
+unsuspend_fire = function(list, dry)
+    local al = df.global.plotinfo.alerts
+    local bs = {}
+    if al.civ_alert_idx > 0 then
+        local ok, HW = pcall(reqscript, 'dfai-hospital-water')
+        bs = ok and HW.alert_burrows() or {}
+    end
+    local now = df.global.world.frame_counter
+    state.unsusp = state.unsusp or {}
+    local n, held, again, out = 0, 0, 0, {}
+    for _, b in ipairs(list) do
+        for _, j in ipairs(b.jobs) do
+            if j.job_type == df.job_type.FireBoltThrower and j.flags.suspend and not dfhack.job.getWorker(j) then
+                local inside = true
+                for _, br in ipairs(bs) do
+                    if not dfhack.burrows.isAssignedTile(br, xyz2pos(b.centerx, b.centery, b.z)) then inside = false end
+                end
+                local last = state.unsusp[j.id]
+                if not inside then
+                    held = held + 1
+                    out[#out + 1] = ('%d outside the shelter'):format(b.id)
+                elseif last and now - last < UNSUSPEND_GAP then
+                    held = held + 1
+                    out[#out + 1] = ('%d re-suspended %d ticks after the last unsuspend'):format(b.id, now - last)
+                else
+                    if last then again = again + 1 end
+                    if not dry then
+                        j.flags.suspend = false
+                        state.unsusp[j.id] = now
+                    end
+                    n = n + 1
+                    out[#out + 1] = ('%d unsuspended'):format(b.id)
+                end
+            end
+        end
+    end
+    if n > 0 and not dry then
+        local s = load()
+        s.unsusp_n = (s.unsusp_n or 0) + n
+        s.unsusp_again = (s.unsusp_again or 0) + again
+        s.unsusp_last = ('%d fire job(s) at %d-%d'):format(n, df.global.cur_year, df.global.cur_year_tick)
+        save(s)
+    end
+    return n, held, out
+end
+
 sample_raid = function(list, dry)
     local s = load()
     local alert = dry or df.global.plotinfo.alerts.civ_alert_idx > 0
@@ -212,6 +276,7 @@ sample_raid = function(list, dry)
         local op
         for _, j in ipairs(b.jobs) do
             if j.job_type == df.job_type.FireBoltThrower then
+                if j.flags.suspend then e.sus = (e.sus or 0) + 1 end
                 local w = dfhack.job.getWorker(j)
                 if w then
                     if w.pos.z == b.z and math.abs(w.pos.x - b.centerx) <= 1 and math.abs(w.pos.y - b.centery) <= 1 then
@@ -316,9 +381,10 @@ function status()
     local function raid_line(r, live)
         local parts = {}
         for k, e in pairs(r.by or {}) do
-            parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d%s'):format(k, e.at or '?', e.m, e.w, e.f,
+            parts[#parts + 1] = ('%s at %s: manned %d, walking %d, foes in front %d%s%s'):format(k, e.at or '?', e.m, e.w, e.f,
                 e.c and (', clear line %d (operator %d, ready %d%s)%s'):format(e.c, e.o or 0, e.r or 0,
-                    e.best and (', last ready foe ' .. e.best) or '', e.block and (', last block ' .. e.block) or '') or '')
+                    e.best and (', last ready foe ' .. e.best) or '', e.block and (', last block ' .. e.block) or '') or '',
+                (e.sus or 0) > 0 and (', job suspended %d'):format(e.sus) or '')
         end
         table.sort(parts)
         return ('%s %s..%s, %d samples, shots %d: %s'):format(live and 'raid now' or 'raid', r.began or '?',
@@ -326,6 +392,10 @@ function status()
     end
     if s.raid then out = out .. '\n' .. raid_line(s.raid, true) end
     if s.raids and #s.raids > 0 then out = out .. '\n' .. raid_line(s.raids[#s.raids], false) end
+    if s.unsusp_n then
+        out = out .. ('\nsuspended fire jobs: %d unsuspended in all (%d re-suspended later); last %s'):format(
+            s.unsusp_n, s.unsusp_again or 0, s.unsusp_last or '?')
+    end
     return out
 end
 
@@ -344,6 +414,11 @@ elseif cmd == 'test' then
         print(('%s at %s: manned %d, walking %d, foes in front %d, clear line %d (operator %d, ready %d%s)%s'):format(k, e.at, e.m, e.w,
             e.f, e.c or 0, e.o or 0, e.r or 0, e.best and (', foe ' .. e.best) or '', e.block and (', block ' .. e.block) or ''))
     end
+elseif cmd == 'suspended' then
+    -- dry run of the unsuspend pass: which fire jobs it would unsuspend now
+    local n, held, out = unsuspend_fire(engines(), true)
+    print(('fire jobs suspended: %d would be unsuspended, %d held'):format(n, held))
+    for _, l in ipairs(out) do print('  ' .. l) end
 elseif cmd == 'los' then
     -- dfai-turretwatch los X Y Z: per engine, is the point in its cone and is
     -- the line from the engine clear (nothing saved)
