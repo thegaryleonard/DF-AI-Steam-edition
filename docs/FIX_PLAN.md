@@ -117,6 +117,8 @@ probe that shows it, and what "fixed" looks like.
   spear + war hammer. Check DF 53's uniform indiv_choice flags first.
   Run 484: not built (the wood gate's spider deaths took the run); build it
   next run, swap window opens ~11:51.
+  Run 486: not built (the gate wall was found gone; that took the run);
+  163 swapped alone. Build next run (next swap window ~18:15).
   Run 485: not built either (the wood gate stranded 5 more dwarves; that
   took the run). Next run: build it; r482's staged dll (163) can swap alone
   if 162 isn't ready.
@@ -1765,6 +1767,24 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 486 HARM, part three (our bug): the gate WAS walled (phase sealed)
+  but by 181-09 the wall at 87,9,114 was gone (bare StoneFloor2, no
+  construction, no building) and the cavern had joined the fort's walk group
+  (1); `sealed` never re-checked the wall and status kept saying "walled
+  up". Maroonphrased (giant cave spider) killed 2 more out there: Datan
+  Scrapedfences (Recruit, 11,9,117, 181-09-11) and Ducim Palesyrup
+  (Marksdwarf, 32,36,115, 09-14); 10 haulers were out fetching cavern items
+  (SeekItemForStorage) at 181-392k. Who removed the wall is NOT found: no
+  script of ours names that tile (dfai-stranded needs a dwarf on the wall
+  top; 87,9,115 is rock), no gamelog announcement. Fix (md5 916b2a9b,
+  deployed 12:10, laptop match): sealed checks the wall every pass; gone ->
+  w.lost/lost_last, phase back to closing (forbid bait, door/wall logic as
+  before); a RemoveConstruction job on the walled gate while a predator is
+  about is removed and recorded in w.blocked/blocked_last (worker name) so
+  the remover shows itself. Live: "the wall is gone (1, 181-403134);
+  closing again", forbade 64 cavern items by 182-3669. Verify: wall back,
+  phase sealed, cavern group != 1; w.blocked names the remover if it tries
+  again.
   RUN 485 HARM, part two (our bug): run 484's lock stranded 21 dwarves in
   the cavern (woodcutters, haulers) behind the forbidden door; Fliersoothe
   killed 5 more out there 181-06-01..02 (Ingish, Dobar, Datan, Urdim, Goden;
@@ -1851,7 +1871,11 @@ dll-keep/r398, waits for the swap.)
   (PerformTradeExclusive): target = max(old target, request + import_value),
   capped at 3/4 of our depot goods; carry cap += half the volume they
   brought; log "they brought N, aiming for M; packs a of b". BUILT
-  dll-keep/r482 + stage-r482 (dll 3e9f4f99, includes r481), NOT swapped
+  dll-keep/r482 + stage-r482 (dll 3e9f4f99, includes r481). SWAPPED run 486
+  12:14-12:18 after the 12:13 quicksave, loaded autosave 2 (the swap save),
+  md5 match, Planning complete 11, no new crashlog, clock 182-3368 -> 3669.
+  Verify at the next caravan: the new "they brought N, aiming for M" line and
+  the leaving sentiment. (was: NOT swapped
   (window from ~11:51, swap right after a quicksave). Done = next caravan of
   any civ logs the new "aiming for" line with offer ~ request + import
   (merchant event goods_value_end ~2x initial), and later the next Lòr Rafum

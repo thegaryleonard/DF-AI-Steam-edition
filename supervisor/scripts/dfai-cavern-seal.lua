@@ -789,6 +789,40 @@ local function wood_gate(s, notes, dry)
     local logs = okso and so.logs_free and so.logs_free() or nil
     local foe = wood_danger(w, region)
     if w.phase == 'sealed' then
+        -- the wall must still stand: run 486 found the phase 'sealed' (status
+        -- "walled up") over a bare floor, the cavern in the fort's walk group,
+        -- 10 haulers out fetching items and 2 more dwarves killed by a giant
+        -- cave spider. Something else took the wall down; we never looked
+        -- again. Guard: a removal job on the gate while a predator is about is
+        -- cancelled (and counted), and a missing wall sends the gate back to
+        -- 'closing', which keeps the way open for dwarves still out there,
+        -- forbids the bait, and orders the wall again once they are home.
+        if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
+            if foe then
+                local link = df.global.world.jobs.list.next
+                while link do
+                    local j = link.item
+                    link = link.next
+                    if j and j.job_type == df.job_type.RemoveConstruction and j.pos.x == g[1] and j.pos.y == g[2] and j.pos.z == g[3] then
+                        local wk = dfhack.job.getWorker(j)
+                        w.blocked = (w.blocked or 0) + 1
+                        w.blocked_last = ('%d-%d by %s'):format(df.global.cur_year, df.global.cur_year_tick,
+                            wk and dfhack.df2utf(dfhack.units.getReadableName(wk)) or 'nobody yet')
+                        dfhack.job.removeJob(j)
+                        break
+                    end
+                end
+            end
+        else
+            w.lost = (w.lost or 0) + 1
+            w.lost_last = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+            w.phase = 'closing'
+            w.why = foe and 'predator' or (w.why or 'wood')
+            notes[#notes + 1] = ('wood gate: the wall is gone (%d time(s), last %s); closing again'):format(w.lost, w.lost_last)
+            dfhack.gui.showAnnouncement('The wall on the cavern forest gate is gone: it is being closed again.', COLOR_YELLOW, true)
+        end
+    end
+    if w.phase == 'sealed' then
         -- reopen only when wood is short again (trees counted with the gate shut)
         local short = no_wood(fg)
         if not short or foe then
