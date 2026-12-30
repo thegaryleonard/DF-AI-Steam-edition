@@ -1215,11 +1215,32 @@ local function step()
     save(s)
 end
 
+-- Run 497: the full pass runs once a game day, so with the wood gate open a
+-- crundle pack had up to a day to walk in among the woodcutters and haulers
+-- before anything closed it (184-09-08: the doctor Sazir killed out in the
+-- cavern; the gate's "predator" closing came only after she was found). This
+-- light watch runs every 100 ticks while the gate stands open (door or
+-- open phase) and, the moment a cavern predator or a danger near the gate
+-- shows up, runs the full pass at once, which starts the closing.
+local function gate_watch()
+    local s = dfhack.persistent.getSiteData(KEY, nil)
+    local w = s and s.wood
+    if not w or (w.phase ~= 'door' and w.phase ~= 'open') or not w.cavern or not w.gate then return end
+    local region = region_of(w.cavern[1], w.cavern[2], w.cavern[3])
+    local foe = wood_danger(w, region) or danger_near_gate(w)
+    if foe then
+        C.watch_hits = (C.watch_hits or 0) + 1
+        C.watch_last = ('%d-%d %s'):format(df.global.cur_year, df.global.cur_year_tick, dfhack.df2utf(dfhack.units.getReadableName(foe)))
+        step()
+    end
+end
+
 function status()
     local s = load()
     local n = 0
     for _, st in pairs(s.done) do if st == 'sealed' then n = n + 1 end end
-    return ('cavern seal: %s; %d breaches sealed'):format(C.last, n)
+    return ('cavern seal: %s; %d breaches sealed%s'):format(C.last, n,
+        C.watch_hits and ('; gate watch closed early %d time(s), last %s'):format(C.watch_hits, C.watch_last) or '')
 end
 
 -- dry run (run 492): what the loop thinks of every outpost; writes nothing
@@ -1263,6 +1284,7 @@ f = io.open(dir .. '/seal_door.csv', 'w') f:write('#build label(door) start(1;1)
 local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', function() local ok, e = pcall(step) if not ok then C.last = 'error: ' .. tostring(e) end end)
+    repeatUtil.scheduleEvery(KEY .. '-watch', 100, 'ticks', function() local ok, e = pcall(gate_watch) if not ok then C.last = 'gate watch error: ' .. tostring(e) end end)
     print('cavern seal: watching')
 elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', function() local ok, e = pcall(step) if not ok then C.last = 'error: ' .. tostring(e) end end)

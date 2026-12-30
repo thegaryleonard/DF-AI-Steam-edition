@@ -1,5 +1,6 @@
 # Unreleased
 
+- Cavern wood gate: while the gate stands open, a light watch every 100 ticks closes it as soon as a cavern predator shows up, instead of waiting for the once-a-day pass (a crundle pack killed a doctor out in the cavern between two passes).
 - Cavern wood gate: no dwarf is sent to the gate (door take-down, wall, door, breach) while a predator stands within 15 tiles of it; the door stays locked and queued take-downs are cancelled until it leaves (a planter was killed taking the door out beside a drunian).
 
 - Soldiers: a soldier whose melee weapon is not a kind he likes trades it for a free metal weapon of a kind he does like (his slot becomes the game's "individual choice, melee"; he fetches the new one himself). Never during a battle, at most once a game month per soldier and three trades at a time; axes and picks stay with the miners and woodcutters. Only fixed weapon slots are traded (each at most once), and never for a weapon too big for the soldier's race (dwarves can't hold pikes, halberds, mauls, great axes or two-handed swords; the old size check compared against the wrong scale and never fired, for blank-slot fills and caravan weapon buys too).

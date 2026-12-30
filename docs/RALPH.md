@@ -37,7 +37,11 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-(none open)
+- **Q45** Soldiers we switch to a weapon kind they like get their old kind
+  back: on "own choice" the game picks by skill (spearmasters keep spears).
+  (a) give them the liked kind as a fixed weapon anyway (favourite beats
+  skill), (b) leave the choice to the game. Meanwhile (b).
+  Answer:
 
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.

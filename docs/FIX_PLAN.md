@@ -1816,6 +1816,13 @@ dll-keep/r398, waits for the swap.)
   swap: the trade lines (expect ~12 over a few passes), each trader carrying
   the new weapon within a game month, no rise in "Equipment mismatch", no
   repeat trade for the same soldier.
+  RUN 497 (184-374909): FAILED as built. Both traders carry IRON SPEARS
+  again: DF re-filled their now-individual slots (indiv melee, sub -1) with
+  a spear (Kivish 810261 Strapped, Urvad 767983 Weapon), as it did with
+  Datan. Both are Spearmasters, so DF's individual choice looks skill-based,
+  not preference-based. Harmless (one trade per fixed slot), but no soldier
+  ends up with his liked kind. Needs the owner: Q45 (fixed slot of the liked
+  kind vs DF's skill pick). Meanwhile r494 stays as it is.
   RUN 496: SWAPPED r494 (dll 80562e99, 00:22-00:25, right after the 00:20
   quicksave; loaded autosave 1 = the swap save, md5 match, no crashlog,
   Planning complete 11). First pass 184-09-10: 2 trades (Kivish iron spear
@@ -1859,6 +1866,19 @@ dll-keep/r398, waits for the swap.)
   next fort, outposts seen from the start.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 497 (184-374909): LOSS: the doctor Sazir Strappainted killed by a
+  crundle OUT IN the cavern (body 88,3,114, feature_global, now walled off)
+  on 184-09-08; civilians brawled more crundles, one reached the stair top
+  (88,10,121). Gamelog order: "found dead" (line ~196975) BEFORE the gate's
+  "A predator in the caverns: the forest gate is walled up" (~197578): the
+  gate was open with no foe seen, because the full pass runs once a game day
+  (1200 ticks) and the pack walked in between passes (crundles are not
+  BENIGN, so they do count). Fix Lua (md5 5a74e264, laptop match): a light
+  `gate_watch` every 100 ticks while the phase is door/open runs the full
+  pass at once when wood_danger/danger_near_gate sees a foe; status adds
+  "gate watch closed early N time(s)". Live: both loops scheduled, no error,
+  phase sealed (watch idle). Verify at the next open phase: a foe closes it
+  within ~100 ticks (watch_hits), no death out there.
   RUN 495 (184-179175): LOSS through the gate's own closing: 184-05-18 a
   drunian (cavern predator) stood 3 tiles from the gate (89,12,114); the
   predator closing forbade the door and queued its Destroy building job, a
