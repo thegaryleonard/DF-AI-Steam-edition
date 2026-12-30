@@ -1,5 +1,7 @@
 # Unreleased
 
+- Cavern wood gate: no dwarf is sent to the gate (door take-down, wall, door, breach) while a predator stands within 15 tiles of it; the door stays locked and queued take-downs are cancelled until it leaves (a planter was killed taking the door out beside a drunian).
+
 - Soldiers: a soldier whose melee weapon is not a kind he likes trades it for a free metal weapon of a kind he does like (his slot becomes the game's "individual choice, melee"; he fetches the new one himself). Never during a battle, at most once a game month per soldier and three trades at a time; axes and picks stay with the miners and woodcutters. Only fixed weapon slots are traded (each at most once), and never for a weapon too big for the soldier's race (dwarves can't hold pikes, halberds, mauls, great axes or two-handed swords; the old size check compared against the wrong scale and never fired, for blank-slot fills and caravan weapon buys too).
 
 - Cavern seal: the outpost list is kept per fort (it used to read only the last 8 MB of the shared df-ai.log, so a fort whose outposts were logged earlier got no seal, water gate or first-cavern cycle at all); a breach marked sealed while its wall was still natural rock is re-checked every pass; breaches into the first cavern stay open while that cavern is open on purpose (and are walled with it when a great danger shows up); at most one new water gate a pass; new dry run `dfai-cavern-seal audit`.

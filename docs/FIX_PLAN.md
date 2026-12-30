@@ -1851,6 +1851,22 @@ dll-keep/r398, waits for the swap.)
   next fort, outposts seen from the start.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 495 (184-179175): LOSS through the gate's own closing: 184-05-18 a
+  drunian (cavern predator) stood 3 tiles from the gate (89,12,114); the
+  predator closing forbade the door and queued its Destroy building job, a
+  planter (Kubuk) took it and was attacked, then Kikrost Fencedchanneled took
+  it and was killed (184-05-19, body 88,3,113); the drunian got into the fort
+  (squads: "dangerous creature inside the fort"). Fix Lua (md5 c84ed509,
+  laptop match): danger_near_gate (any non-benign wild/danger unit, cavern or
+  not, within 15 tiles and 3 z of the gate) counts as foe for the whole gate;
+  in closing it keeps the door locked, cancels DestroyBuilding jobs on it,
+  orders no wall, and suspends (then releases, own only) a wall construction
+  job; status "closing waits, predator X N tile(s) from the gate". Live: no
+  danger within 15/40 tiles now (15 crundles within 80), phase sealed, status
+  OK after deploy. Verify at the next closing with a predator near the gate:
+  that note, `near_holds` in site data, no civilian gate job, no death there.
+  Also seen: 7 thirsty (31-33k), 3 of them walking to FireBoltThrower jobs
+  with no alert up: look next run if it repeats.
   RUN 492 (183-274600): phase open by itself (door built), logs free in
   reach 0 -> 13-15 (+6 in jobs), autochop designating, lost stays 4. The 71
   forbidden cavern logs are NOT ours: all 71 lie in 4+ water (walk group 0)

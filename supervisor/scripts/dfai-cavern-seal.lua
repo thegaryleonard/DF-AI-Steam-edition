@@ -398,6 +398,31 @@ local function wood_danger(w, region)
         end
     end
 end
+-- Run 495: closing the gate sends a dwarf TO the gate tile (take the door
+-- out, build the wall), and with the predator standing beside it that dwarf
+-- is the bait: 184-05-18 two planters in turn got the door's Destroy
+-- building job with a drunian 3 tiles off; the second, Kikrost, was killed
+-- and the drunian came into the fort. A creature of the same kind as
+-- wood_danger (cavern or not: one that already walked in counts too) within
+-- GATE_NEAR tiles and 3 levels of the gate holds every gate job.
+local GATE_NEAR = 15
+local function danger_near_gate(w)
+    local g = w.gate
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and dfhack.units.isActive(u) and not dfhack.units.isCitizen(u)
+            and not dfhack.units.isTame(u) and not u.flags1.caged
+            and math.abs(u.pos.x - g[1]) <= GATE_NEAR and math.abs(u.pos.y - g[2]) <= GATE_NEAR
+            and math.abs(u.pos.z - g[3]) <= 3 then
+            local bad = dfhack.units.isDanger(u) or dfhack.units.isGreatDanger(u)
+            if not bad and dfhack.units.isWildlife(u) then
+                local cr = df.creature_raw.find(u.race)
+                local c = cr and cr.caste[u.caste]
+                bad = not (c and c.flags.BENIGN)
+            end
+            if bad then return u, math.max(math.abs(u.pos.x - g[1]), math.abs(u.pos.y - g[2])) end
+        end
+    end
+end
 local function door_at(w)
     local bld = dfhack.buildings.findAtTile(xyz2pos(w[1], w[2], w[3]))
     return bld and bld:getType() == df.building_type.Door and bld or nil
@@ -848,7 +873,7 @@ local function wood_gate(s, notes, dry)
     if w.phase == 'breach' then
         local g = w.gate
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
-            local foe = wood_danger(w, region)
+            local foe = wood_danger(w, region) or danger_near_gate(w)
             if foe then
                 notes[#notes + 1] = 'wood gate: stair dug; the breach waits while a predator is out in that cavern (' .. dfhack.df2utf(dfhack.units.getReadableName(foe)) .. ')'
                 return
@@ -865,7 +890,7 @@ local function wood_gate(s, notes, dry)
     local gpos = xyz2pos(g[1], g[2], g[3])
     local okso, so = pcall(reqscript, 'dfai-standing-orders')
     local logs = okso and so.logs_free and so.logs_free() or nil
-    local foe = wood_danger(w, region)
+    local foe = wood_danger(w, region) or danger_near_gate(w)
     local took_down = false   -- our own take-down finished this pass
     if w.phase == 'sealed' then
         -- the wall must still stand: run 486 found the phase 'sealed' (status
@@ -1000,12 +1025,27 @@ local function wood_gate(s, notes, dry)
         end
         w.phase = 'closing'
         local bld = dfhack.buildings.findAtTile(gpos)
+        local near, nd = danger_near_gate(w)
+        local near_name = near and dfhack.df2utf(dfhack.units.getReadableName(near)) or nil
         if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
             w.phase = 'sealed'
+            w.held_build = nil
             resume_autochop(w)
             notes[#notes + 1] = 'wood gate walled up'
         elseif bld and bld:getType() == df.building_type.Construction then
-            notes[#notes + 1] = 'wood gate: wall being built'
+            -- the builder stands on the gate: hold the job while the
+            -- predator is by it, let it go again (only ours) once it left
+            for _, j in ipairs(bld.jobs) do
+                if near and not j.flags.suspend then
+                    j.flags.suspend = true
+                    w.held_build = true
+                elseif not near and w.held_build and j.flags.suspend then
+                    j.flags.suspend = false
+                end
+            end
+            if not near then w.held_build = nil end
+            notes[#notes + 1] = near and ('wood gate: the wall waits, predator %s %d tile(s) from the gate (builder held)'):format(near_name, nd)
+                or 'wood gate: wall being built'
         elseif citizens_out_in(region) then
             -- never lock the door on dwarves who are outside: run 484 locked it
             -- while a giant cave spider was about and 5 of the 21 dwarves left
@@ -1025,6 +1065,19 @@ local function wood_gate(s, notes, dry)
                 :format(dfhack.df2utf(dfhack.units.getReadableName(foe)), nf > 0 and ('; forbade %d item(s) out there'):format(nf) or '')
                 or ('wood gate: closing (%s); door open for the dwarves still out in the cavern to come home'):format(
                     ac and ('autochop at target, %s logs'):format(tostring(ac.logs)) or 'enough wood'))
+        elseif near then
+            -- nobody is sent to the gate with a predator beside it: the door
+            -- stays shut and locked, any queued take-down is cancelled
+            local nj = 0
+            if d then
+                d.door_flags.forbidden = true
+                local js = {}
+                for _, j in ipairs(d.jobs) do if j.job_type == df.job_type.DestroyBuilding then js[#js + 1] = j end end
+                for _, j in ipairs(js) do dfhack.job.removeJob(j); nj = nj + 1 end
+            end
+            w.near_holds = (w.near_holds or 0) + nj
+            notes[#notes + 1] = ('wood gate: closing waits, predator %s %d tile(s) from the gate; %s and nobody is sent to it%s'):format(
+                near_name, nd, d and 'the door stays locked' or 'the gate stays as it is', nj > 0 and (' (%d take-down job(s) cancelled)'):format(nj) or '')
         elseif d then
             d.door_flags.forbidden = true
             local queued = false
