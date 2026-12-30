@@ -78,6 +78,17 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 506 triage, Faintbridges 187-55369 (spring), no item opened: the
+187-02-04 "51 soldiers against 1 invaders" muster was a caged goblin mount
+(Ber, voracious cave crawler, marked for pitting 187-01-07) that broke free
+on the haul; every squad killed it at 187-37810, 0 own dead: rule working.
+Tooth dump lines (30-46) are one burst per fight, not per-item churn.
+Season 0 seed tiles vs free (sweet pod 126/20, quarry bush 99/19) are
+fully planted (145/103 in_building): no over-assignment. "No water source"
+Give water/Clean patient ~1 per 1000 gamelog lines in spring with 0
+patients, surface wells still DRY (frozen column), shaft wells 7/7: low.
+168/166 wait: no civilian alert since 186-11.)
+
 (Run 501 triage, Faintbridges 186-01 (new year), no item opened: 61 (watch)
 re-checked: 0 StoreSquadEquipmentItem jobs; 16 of 22 marksdwarves carry
 bolts, the 6 without are all squad 174 members off the training order at the
