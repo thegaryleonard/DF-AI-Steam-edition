@@ -1816,6 +1816,14 @@ dll-keep/r398, waits for the swap.)
   swap: the trade lines (expect ~12 over a few passes), each trader carrying
   the new weapon within a game month, no rise in "Equipment mismatch", no
   repeat trade for the same soldier.
+  RUN 496: SWAPPED r494 (dll 80562e99, 00:22-00:25, right after the 00:20
+  quicksave; loaded autosave 1 = the swap save, md5 match, no crashlog,
+  Planning complete 11). First pass 184-09-10: 2 trades (Kivish iron spear
+  -> pig iron short sword, Urvad iron spear -> steel mace); probe r496w:
+  fixed melee specs 30 -> 28, individual 8 -> 10, 1 soldier bare (fetching),
+  likers carrying a liked kind 6 (not yet moved), Equipment mismatch 40 ->
+  41 per 3 MB gamelog. Verify next runs: both carry the new weapon, no
+  repeat trade for them, no pike/halberd/maul trade, mismatch not rising.
   RUN 494 (184-81000): the hand test's second trader (Datan, squad 173 pos
   9) never fetched the silver pike: DF swapped his individual-choice slot
   back to an iron spear (assigned + carried, Strapped). Cause: dwarves can't
@@ -1867,6 +1875,7 @@ dll-keep/r398, waits for the swap.)
   that note, `near_holds` in site data, no civilian gate job, no death there.
   Also seen: 7 thirsty (31-33k), 3 of them walking to FireBoltThrower jobs
   with no alert up: look next run if it repeats.
+  Thirst note closed run 496: 1 thirsty at 184-262084, no repeat.
   RUN 492 (183-274600): phase open by itself (door built), logs free in
   reach 0 -> 13-15 (+6 in jobs), autochop designating, lost stays 4. The 71
   forbidden cavern logs are NOT ours: all 71 lie in 4+ water (walk group 0)
