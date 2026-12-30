@@ -38,12 +38,12 @@ end
 
 -- slabs, coffins, orders and jobs, indexed by historical figure
 local function index()
-    local I = {engraved = {}, set = {}, ordered = {}, carving = {}, coffin = {}, blank = 0, blank_ordered = 0}
+    local I = {engraved = {}, forbidden = {}, set = {}, ordered = {}, carving = {}, coffin = {}, blank = 0, blank_ordered = 0}
     for _, it in ipairs(df.global.world.items.other.SLAB) do
         if it.engraving_type == df.slab_engraving_type.Memorial then
             local b = dfhack.items.getHolderBuilding(it)
             if b and b:getType() == df.building_type.Slab then I.set[it.topic] = true
-            else I.engraved[it.topic] = true end
+            else I.engraved[it.topic] = true if it.flags.forbid then I.forbidden[it.topic] = true end end
         elseif it.engraving_type == df.slab_engraving_type.Slab and not it.flags.in_job and not it.flags.forbid and not it.flags.in_building then
             I.blank = I.blank + 1
         end
@@ -337,10 +337,56 @@ local function unblock_slab_sites(ghost_hf)
 end
 function unblock_slabs(ghost_hf) return unblock_slab_sites(ghost_hf) end
 
+-- Engraved memorial slabs lying FORBIDDEN on the floor. Raiders topple set
+-- slabs, and the toppled slabs lay forbidden (Faintbridges 186-03: 13 slabs
+-- toppled by goblins and humans, then 13 engraved slabs forbidden on the
+-- floor; no script of ours forbids slabs). Nothing ever freed them: the
+-- setters below skip forbidden items, the status still read "engraved,
+-- waiting to be set", and a toppled slab's ghost rises: Mestthos came back
+-- as a murderous ghost and scared Risen to death 11 days later. A memorial
+-- slab has no other use, so a loose forbidden one is freed (a dwarf still
+-- carries it) once no hostile is within 20 tiles / 5 z of it, unless it
+-- stands in water (dfai-floodguard's hold) or in a cavern.
+local RECLAIM_R, RECLAIM_Z = 20, 5
+function reclaimable_slabs()
+    local foes = {}
+    for _, u in ipairs(df.global.world.units.active) do
+        if not dfhack.units.isDead(u) and not u.flags1.inactive and not u.flags1.caged and not u.flags1.chained
+            and not dfhack.units.isCitizen(u) and (u.flags1.active_invader or u.flags1.marauder or dfhack.units.isGreatDanger(u) or dfhack.units.isDanger(u)) then
+            foes[#foes + 1] = u.pos
+        end
+    end
+    local wet = {}
+    pcall(function()
+        for _, id in ipairs(dfhack.persistent.getSiteData('dfai-floodguard-wet', {ids = {}}).ids or {}) do wet[id] = true end
+    end)
+    local out, held = {}, 0
+    for _, it in ipairs(df.global.world.items.other.SLAB) do
+        local f = it.flags
+        if it.engraving_type == df.slab_engraving_type.Memorial and it.topic ~= -1 and f.forbid and f.on_ground
+            and not (f.in_building or f.in_job or f.in_inventory or f.construction or f.trader or f.removed) and not wet[it.id] then
+            local p = it.pos
+            local d = dfhack.maps.getTileFlags(p)
+            local near = false
+            for _, q in ipairs(foes) do
+                if math.abs(q.x - p.x) <= RECLAIM_R and math.abs(q.y - p.y) <= RECLAIM_R and math.abs(q.z - p.z) <= RECLAIM_Z then near = true break end
+            end
+            if d and d.flow_size == 0 and not d.feature_global and not d.feature_local and not near then out[#out + 1] = it
+            else held = held + 1 end
+        end
+    end
+    return out, held
+end
+
 local function set_slabs(ghost_hf, unburied)
     unburied = unburied or {}
     local okb, B = pcall(reqscript, 'dfai-build')
     if not okb or not B.memorial_spots then return 0, 0, 'no room builder' end
+    local freed, held = reclaimable_slabs()
+    for _, it in ipairs(freed) do it.flags.forbid = false end
+    G.reclaimed = (G.reclaimed or 0) + #freed
+    local rnote = (#freed > 0 and ('; freed %d forbidden (toppled) memorial slab%s'):format(#freed, #freed == 1 and '' or 's') or '')
+        .. (held > 0 and ('; %d forbidden memorial slab%s left (foe near, water or cavern)'):format(held, held == 1 and '' or 's') or '')
     local free = {}
     for _, it in ipairs(df.global.world.items.other.SLAB) do
         local f = it.flags
@@ -385,7 +431,7 @@ local function set_slabs(ghost_hf, unburied)
         dfhack.gui.showAnnouncement(('%d memorial slabs have nowhere to go: a memorial hall will be dug.'):format(left), COLOR_LIGHTCYAN, false)
         ordered = ordered .. '; ordered a memorial hall'
     end
-    return set, left, ordered
+    return set, left, ordered .. rnote
 end
 
 -- Placed slabs (ConstructBuilding on a Slab) waiting to be set: while a
@@ -474,7 +520,7 @@ local function step()
     local queued, need_blank, carving = 0, 0, 0
     for _, r in ipairs(rows) do
         if I.set[r.hf] then r.slab = 'set'
-        elseif I.engraved[r.hf] then r.slab = 'engraved, waiting to be set'
+        elseif I.engraved[r.hf] then r.slab = I.forbidden[r.hf] and 'engraved, lying forbidden (toppled?)' or 'engraved, waiting to be set'
         elseif I.carving[r.hf] then r.slab = 'being carved (' .. I.carving[r.hf] .. ')' carving = carving + 1
         elseif I.ordered[r.hf] then r.slab = 'on order' need_blank = need_blank + 1
         elseif queued < QUEUE_PER_DAY and queue_slab(r.hf) then r.slab = 'on order (just queued)' queued = queued + 1 need_blank = need_blank + 1

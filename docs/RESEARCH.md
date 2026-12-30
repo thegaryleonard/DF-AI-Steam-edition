@@ -17,6 +17,13 @@ facts.
 
 ## Findings
 
+- 2026-12-30 (run 502) DF wiki Building destroyer
+  (https://dwarffortresswiki.org/index.php/Building_destroyer): most
+  buildings are "toppled" (deconstructed), leaving the material unbuilt but
+  unharmed. The page snippet says nothing about forbidding; on our fort the
+  13 slabs toppled in the 186-03 raid were all found forbidden on the floor
+  (verified yes, the forbidding itself not attributed with certainty).
+
 - 2026-12-29 (run 482) DF wiki Trading, tips (v53.17,
   https://dwarffortresswiki.org/index.php/Trading): high merchant profit
   raises a civ's trade sentiment, low profit or a loss lowers it, and it is

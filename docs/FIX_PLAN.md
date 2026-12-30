@@ -1768,6 +1768,23 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+166. **Toppled memorial slabs lie forbidden and are never set again: a
+  murderous ghost killed a dwarf (run 502, system silently not doing its
+  job).** Faintbridges 186-03-03..07 siege: raiders toppled 13 slabs
+  (gamelog), and 13 engraved memorial slabs then lay FORBIDDEN loose on the
+  floor (12 in the hall at 36-44,5-12,161, 1 by the gate). No script of ours
+  forbids slabs; ghost-watch's set_slabs (and its index) skipped forbidden
+  slabs while the status read "engraved, waiting to be set". Mestthos's
+  slab was among them: he rose as a murderous ghost and scared Risen
+  Roofgorges to death 186-03-18. Fix Lua (md5 6c6732c6, laptop match):
+  `reclaimable_slabs()` frees a loose forbidden memorial slab with no foe
+  (invader/marauder/danger, not caged) within 20 tiles / 5 z, no water,
+  not in a cavern, not on floodguard's wet list; status says "freed N" /
+  "lying forbidden (toppled?)". Live at 186-~91k: all 13 freed and put into
+  ConstructBuilding jobs on the first pass, Mestthos's first (do-now).
+  Done = the 13 set (unbuilt Slab 13 -> 0), Mestthos's ghost gone, and after
+  the next raid that topples slabs the status shows "freed" within a day.
+
 165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
   second half: "build a variety of weapons and let them choose their
   favorite").** Run 488: 27 soldiers have a fixed spear spec, 3 a fixed short
@@ -2043,6 +2060,13 @@ dll-keep/r398, waits for the swap.)
   leave tree cutting as it is). Meanwhile nothing changes.
 
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
+  RUN 502 (186-03-03..07 siege, raid 186-70510..75134, 14 samples): the
+  fast join WORKS (157 house/roof tiles added at 70328, 0 ticks after the
+  alert; route 18 tiles at 73894), but still 0 shots and manned 0 on all 11
+  guns; 4 house guns "walking 1" once; fire jobs suspended 7 of 14 samples on
+  most guns (48 unsuspended in all, 25 re-suspended). Next: find what
+  suspends the FireBoltThrower jobs at a raid (gamelog cancel reason per
+  job: "Forbidden area"/"Dangerous terrain"?) - likely the real blocker now.
   RUN 498 (184-10-20..24 siege, 16 invaders, raid 184-326384..331024, 14
   samples): 0 shots, manned 0 on ALL 11 guns in every sample, fire jobs
   suspended 2-8 samples each (42 unsuspends, 21 re-suspended). In peace
