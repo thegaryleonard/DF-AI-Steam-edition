@@ -253,7 +253,13 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   a second unfrozen well site (dfai-wellshaft) or a wider landing per well.
 
 124. **Goblin siege 147-01-12..22 at Faintbridges killed 19 dwarves (run 415,
-  not probed)**: 18 struck down or shot by goblins (Blowingfly army plus 3
+  not probed)**
+  Run 491: TWO more sieges since run 490: 183-05-22..25 (25 own dwarves
+  dead; stand down 05-26) and 183-06-05..07 (81 invaders, battle stations
+  06-05:0835, every squad attacks 06-06:0399, alert lifted 06-14:0535;
+  20 dead, goblins with halberds/pikes/great axes and blind cave ogres).
+  185 -> 171 citizens after migrants. Not probed (owner accepts war losses;
+  no ping, today's 3 used). Roof guns: 2 shots in the 183-06 raid sample.: 18 struck down or shot by goblins (Blowingfly army plus 3
   ambushes) for 8 goblins and 1 manera dead; of our dead 4 were Wrestlers and
   6 Recruits (unarmed or untrained soldiers). df-ai raised the alert at
   01-12:1010 and gave murder-ball kill orders from 01-13:0150. 7 goblins are
@@ -1779,7 +1785,15 @@ dll-keep/r398, waits for the swap.)
 ## Waiting to verify
 
 162. (moved from Open, run 488) **Blank melee weapon slots + weapon variety
-  (owner Q44).** Built C++ (dll-keep/r488 + stage-r488, md5 554ee116 = commit 0f32482, NOT
+  (owner Q44).** RUN 491: SWAPPED 18:21-18:24 (stage-r488, dll
+  554ee116 = laptop md5, loaded autosave 3 = the swap save, Planning complete
+  stays 11, no new crashlog, clock 183-191269 -> 191624). Before (r491d, two
+  sieges since run 490): 3 blank specs (Monom, Cog, Tun). After the first
+  pass (183-06-20:0460): 3 "filled the blank weapon slot of" lines (bone /
+  silver spears, "his best weapon skill"), 0 blank specs; Cog already on
+  PickupEquipment. The 10 "no weapon carried" all have a weapon assigned
+  (4 wounded on Rest, 2 asleep, 1 fetching; r491u). Verify: Monom, Cog, Tun
+  carry their spear; no repeat fill for them within the month. Built C++ (dll-keep/r488 + stage-r488, md5 554ee116 = commit 0f32482, NOT
   swapped; window opens ~18:16 after the 18:xx quicksave):
   `Population::fill_blank_weapon` gives a blank MELEE spec one free weapon
   from `items_unassigned` in the soldier's walk group (no picks/axes, no
@@ -1798,6 +1812,13 @@ dll-keep/r398, waits for the swap.)
   a fort-wide uniform write, try ONE squad first and count Pickup churn.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 491 (183-188k): phase sealed (why predator: Blind Cave Ogre), wall
+  ConstructedPillar, lost stays 4, no dig mark/job, blocked 1. So door ->
+  closing -> sealed ran by itself on a predator, as designed. Wood still 0
+  free logs in reach; 98 cavern logs on the ground, 71 forbidden (w.forbade
+  400 = cap); 1 planter shut out (Kikrost, status names her). Left: wood
+  never reached home while the door stood; check at the next door phase
+  whether cavern logs get hauled before the next predator closes it.
   RUN 490: wall stood (phase sealed, lost 4) but every sealed pass since run
   489's deploy had errored: shut_out() called the file-local fort_group()
   ABOVE its definition (nil global; status "wood gate: ...:55: attempt to
