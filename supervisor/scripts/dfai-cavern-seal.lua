@@ -48,7 +48,11 @@ end
 local function shut_out(w)
     local cg = dfhack.maps.getWalkableGroup(xyz2pos(w.cavern[1], w.cavern[2], w.cavern[3]))
     local n, who = 0, nil
-    if cg == 0 then return 0 end
+    -- an OPEN gate joins the cavern to the fort's walk group: then nobody is
+    -- shut out. Run 489: with the wall down every one of 185 citizens read as
+    -- "shut out", the gate went to 'door' and freed every forbidden cavern
+    -- item, and 11 haulers streamed out past a giant olm.
+    if cg == 0 or cg == fort_group() then return 0 end
     for _, u in ipairs(dfhack.units.getCitizens(true)) do
         if dfhack.maps.getWalkableGroup(u.pos) == cg then
             n = n + 1
@@ -441,8 +445,11 @@ local function forbid_cavern_items(w, region_id)
     for _, it in ipairs(df.global.world.items.other.IN_PLAY) do
         -- never logs: forbidden logs drop out of autochop's count, and it then
         -- designated 87 cavern trees and sent woodcutters out to the spider
+        -- (logs ARE forbidden while autochop is paused at target 0: then its
+        -- count no longer matters, and run 489 found 11 dwarves hauling cavern
+        -- logs home through an open gate that could never close behind them)
         if it.flags.on_ground and not it.flags.forbid and not it.flags.in_job and math.abs(it.pos.z - z0) <= 6
-            and it:getType() ~= df.item_type.WOOD then
+            and (it:getType() ~= df.item_type.WOOD or w.ac_saved) then
             local b = dfhack.maps.getTileBlock(it.pos)
             if b and b.global_feature == region_id then
                 local f = dfhack.maps.getTileFlags(it.pos)
@@ -846,8 +853,9 @@ local function wood_gate(s, notes, dry)
                 end
                 w.removing = nil
             end
-        elseif w.removing and not foe then
-            -- our own take-down finished: on to the door
+        elseif w.removing then
+            -- our own take-down finished (not a loss, even if a predator
+            -- turned up meanwhile: run 488 counted those as "lost")
             w.removing = nil
         else
             w.lost = (w.lost or 0) + 1
@@ -863,32 +871,55 @@ local function wood_gate(s, notes, dry)
         -- reopen only when wood is short again (trees counted with the gate shut),
         -- or to let home a dwarf the wall shut out (run 488: a farmer stood
         -- at the wall's cavern side, cut off, with the gate 'walled up')
-        local short = no_wood(fg)
+        local wood_short = no_wood(fg)
         local nout, who = shut_out(w)
-        if nout > 0 and not foe then short = true end
-        if not short or foe then
+        local short = wood_short or (nout > 0 and not foe)
+        local walled = shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL
+        if not walled and (not short or foe) then
+            -- our own take-down just finished but the reopen is no longer
+            -- wanted (a predator turned up, or the shut-out dwarves walked
+            -- home): close again at once. Run 488's version said "walled up"
+            -- over the open gap.
+            w.phase = 'closing'
+            w.why = foe and 'predator' or 'rescue'
+            w.rescue = nil
+        elseif not short or foe then
             notes[#notes + 1] = ('wood gate walled up (%s)%s'):format(foe and ('predator in the cavern: ' .. dfhack.df2utf(dfhack.units.getReadableName(foe)))
                 or ('%s log(s) free'):format(tostring(logs)),
                 nout > 0 and (', %d dwarf(s) shut out in the cavern (%s); the wall stays while the predator is about'):format(nout,
                     dfhack.df2utf(dfhack.units.getReadableName(who))) or '')
             return
+        else
+            if nout > 0 then notes[#notes + 1] = ('wood gate: %d dwarf(s) shut out in the cavern, taking the wall down to let them home'):format(nout) end
+            if walled then
+                dfhack.constructions.designateRemove(gpos)
+                w.removing = w.removing or ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
+                -- only letting dwarves home: the gap closes again behind them
+                w.rescue = (not wood_short) or nil
+                notes[#notes + 1] = wood_short and 'wood gate: wood short and no predator in the cavern, taking the wall down'
+                    or 'wood gate: taking the wall down so the shut-out dwarves can come home'
+                return
+            end
+            if w.rescue then
+                -- a rescue opening never becomes a door: run 489 found the
+                -- gate open with no door, every cavern item unforbidden and
+                -- 11 haulers out after one farmer was let home
+                w.phase = 'closing'
+                w.why = 'rescue'
+                w.rescue = nil
+            else
+                w.phase = 'door'
+                w.why = nil
+                local freed = free_cavern_items(w)
+                if freed > 0 then notes[#notes + 1] = ('wood gate: %d cavern item(s) unforbidden again'):format(freed) end
+            end
         end
-        if nout > 0 then notes[#notes + 1] = ('wood gate: %d dwarf(s) shut out in the cavern, taking the wall down to let them home'):format(nout) end
-        if shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL then
-            dfhack.constructions.designateRemove(gpos)
-            w.removing = w.removing or ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
-            notes[#notes + 1] = 'wood gate: wood short and no predator in the cavern, taking the wall down'
-            return
-        end
-        w.phase = 'door'
-        w.why = nil
-        local freed = free_cavern_items(w)
-        if freed > 0 then notes[#notes + 1] = ('wood gate: %d cavern item(s) unforbidden again'):format(freed) end
     end
     local enough, ac = wood_enough(logs)
     -- a wood closing (no predator) goes back to open when autochop starts
-    -- cutting again before everyone is home; a predator closing sticks
-    if w.phase == 'closing' and w.why ~= 'predator' and not foe and not enough then
+    -- cutting again before everyone is home; predator and rescue closings stick
+    local hold = w.why == 'predator' or w.why == 'rescue'
+    if w.phase == 'closing' and not hold and not foe and not enough then
         w.phase = 'open'
         w.why = nil
         resume_autochop(w)
@@ -915,9 +946,10 @@ local function wood_gate(s, notes, dry)
             -- so no new hauling or burial trip starts while the predator lives.
             if d then d.door_flags.forbidden = false end
             local rid = (dfhack.maps.getTileBlock(w.cavern[1], w.cavern[2], w.cavern[3]) or {global_feature = -2}).global_feature
-            local nf = foe and forbid_cavern_items(w, rid) or 0
-            local nl = release_logs(w)
-            local nt = w.why == 'predator' and pause_autochop(w, rid) or 0
+            local hold = w.why == 'predator' or w.why == 'rescue'
+            local nt = hold and pause_autochop(w, rid) or 0
+            local nl = w.ac_saved and 0 or release_logs(w)
+            local nf = (foe or hold) and forbid_cavern_items(w, rid) or 0
             if nl > 0 or nt > 0 then
                 notes[#notes + 1] = ('wood gate: %d log(s) unforbidden, %d cavern chop mark(s) removed, autochop paused while the predator is out there'):format(nl, nt)
             end

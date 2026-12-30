@@ -1787,6 +1787,22 @@ dll-keep/r398, waits for the swap.)
   a fort-wide uniform write, try ONE squad first and count Pickup churn.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 489: the watcher named the remover: OUR OWN rescue take-down
+  (designateRemove from wood_gate line 878 at 182-295734, run 488's
+  shut-out release for farmer Ilral). Two bugs after it: (1) with the wall
+  down the cavern joins the fort's walk group, so shut_out() counted all
+  185 citizens as shut out, the gate went to 'door' and free_cavern_items
+  unforbade every cavern item; the half-built door was then deconstructed
+  by closing; (2) closing waits for nobody out, but 145 unforbidden cavern
+  logs kept 11-16 haulers going out, so it never finished. Fix (md5
+  b748cebf, deployed 16:0x, laptop match): shut_out = 0 when cavern group
+  == fort group; a take-down only for shut-out dwarves is marked w.rescue
+  and goes straight back to closing (why 'rescue'), never door; own
+  take-downs finishing with a predator about are no longer counted lost;
+  predator/rescue closings pause autochop first and then forbid logs too
+  (129 of 145 cavern logs forbidden at once; forbade 384 of cap 400). Live:
+  out 16 -> 10 in ~4000 ticks. Verify: out -> 0, wall at 87,9,114, phase
+  sealed, lost stays 4.
   RUN 488: lost = 4 (two more losses after run 487's fix, last
   182-193509; wall standing again, ConstructedPillar, no dig mark, no job,
   blocked 1, no df-ai.log/gamelog line names the tile). Found a farmer

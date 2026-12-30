@@ -1,5 +1,6 @@
 # Unreleased
 
+- Cavern wood gate: letting a shut-out dwarf home no longer turns the gate into an open door (an open gate counted every citizen as "shut out" and unforbade every cavern item); the gap closes again behind them, and while it closes the cavern logs are forbidden too (autochop is paused then), so haulers stop walking out.
 - Soldiers: a blank melee weapon slot gets one free weapon in reach, the kind the soldier likes first, then his best weapon skill (at most once a game month per soldier). The armory now forges spears, war hammers, maces and short swords (fewest in stock first) and keeps 5 of each kind the civilization makes, so soldiers have a choice.
 - Cavern wood gate: a dwarf shut out on the cavern side of the sealed gate is let home (the wall comes down while no predator is about; with one about, the status says who is out there).
 
