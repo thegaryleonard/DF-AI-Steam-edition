@@ -1257,13 +1257,25 @@ static int64_t weapon_fondness(df::unit *u, df::item_weaponst *w)
 // a loose melee weapon a soldier in walk group `group` may be given: no
 // pick or axe (they stay with the miners and woodcutters), no training
 // weapon, nothing forbidden, in a job, owned, held or out of reach
-static bool free_melee_weapon(df::item_weaponst *w, uint32_t group)
+// Weapon minimum sizes in memory are the raw value / 10 (pike 62500 ->
+// 6250), the same scale as creature_raw::adultsize (dwarf 6000). A weapon
+// above the soldier's race size can't be equipped at all (wiki: dwarves
+// can't use pikes, halberds, mauls, great axes, two-handed swords); DF
+// then swaps an individual-choice slot back to something he can hold.
+static bool race_can_wield(df::item_weaponst *w, df::unit *soldier)
+{
+    auto cr = soldier ? df::creature_raw::find(soldier->race) : nullptr;
+    int32_t size = cr ? cr->adultsize : 6000;
+    return w->subtype->minimum_size <= size;
+}
+
+static bool free_melee_weapon(df::item_weaponst *w, uint32_t group, df::unit *soldier)
 {
     if (!w || !w->subtype || w->subtype->skill_ranged != job_skill::NONE || w->subtype->flags.is_set(weapon_flags::TRAINING))
         return false;
     if (w->subtype->skill_melee == job_skill::MINING || w->subtype->skill_melee == job_skill::AXE)
         return false;
-    if (w->subtype->minimum_size > 60000)
+    if (!race_can_wield(w, soldier))
         return false;
     if (w->flags.bits.forbid || w->flags.bits.in_job || w->flags.bits.trader || w->flags.bits.owned || w->flags.bits.dump
         || w->flags.bits.melt || w->flags.bits.construction || w->flags.bits.in_building || w->flags.bits.garbage_collect || w->flags.bits.removed
@@ -1318,7 +1330,7 @@ bool Population::fill_blank_weapon(color_ostream & out, df::squad_position *pos,
         if (++looked > 10000)
             break;
         auto w = virtual_cast<df::item_weaponst>(df::item::find(id));
-        if (!free_melee_weapon(w, group))
+        if (!free_melee_weapon(w, group, soldier))
             continue;
         if (spec->item_subtype >= 0 && !spec->indiv_choice.bits.melee && !spec->indiv_choice.bits.any && w->subtype->subtype != spec->item_subtype)
             continue;
@@ -1353,6 +1365,12 @@ bool Population::swap_to_favourite_weapon(color_ostream & out, df::squad_positio
 {
     if (battle_mode || spec->assigned.size() != 1 || !spec_is_melee(spec))
         return false;
+    // only FIXED slots: a trade turns the slot into individual choice, and
+    // what DF picks for an individual-choice slot is the soldier's own
+    // choice. Trading those again would fight DF every month (run 494: DF
+    // gave a traded soldier his spear back when the liked pike was too big).
+    if (spec->indiv_choice.bits.melee || spec->indiv_choice.bits.any)
+        return false;
     auto old = virtual_cast<df::item_weaponst>(df::item::find(spec->assigned[0]));
     if (!old || !old->subtype || likes_weapon_kind(soldier, old->subtype->subtype))
         return false;
@@ -1363,7 +1381,9 @@ bool Population::swap_to_favourite_weapon(color_ostream & out, df::squad_positio
             if (p && p->type == df::unitpref_type::LikeItem && p->item_type == int32_t(item_type::WEAPON) && p->item_subtype >= 0)
                 if (auto d = df::itemdef_weaponst::find(p->item_subtype))
                     if (d->skill_ranged == job_skill::NONE && d->skill_melee != job_skill::AXE && d->skill_melee != job_skill::MINING && !d->flags.is_set(weapon_flags::TRAINING))
-                        any_kind = true;
+                        if (auto cr = df::creature_raw::find(soldier->race))
+                            if (d->minimum_size <= cr->adultsize)
+                                any_kind = true;
     if (!any_kind)
         return false;
     int32_t now = *cur_year * 403200 + *cur_year_tick;
@@ -1384,7 +1404,7 @@ bool Population::swap_to_favourite_weapon(color_ostream & out, df::squad_positio
         if (++looked > 10000)
             break;
         auto w = virtual_cast<df::item_weaponst>(df::item::find(id));
-        if (!free_melee_weapon(w, group) || !likes_weapon_kind(soldier, w->subtype->subtype))
+        if (!free_melee_weapon(w, group, soldier) || !likes_weapon_kind(soldier, w->subtype->subtype))
             continue;
         MaterialInfo mat(w);
         if (!mat.isInorganic() || !mat.inorganic->material.flags.is_set(material_flags::IS_METAL))

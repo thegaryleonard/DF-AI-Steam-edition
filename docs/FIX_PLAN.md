@@ -1816,6 +1816,20 @@ dll-keep/r398, waits for the swap.)
   swap: the trade lines (expect ~12 over a few passes), each trader carrying
   the new weapon within a game month, no rise in "Equipment mismatch", no
   repeat trade for the same soldier.
+  RUN 494 (184-81000): the hand test's second trader (Datan, squad 173 pos
+  9) never fetched the silver pike: DF swapped his individual-choice slot
+  back to an iron spear (assigned + carried, Strapped). Cause: dwarves can't
+  equip pikes (wiki; pike minimum_size 6250 in memory vs dwarf adultsize
+  6000), and our filter tested `minimum_size > 60000` (raw scale), which
+  never fires; the r493 dll would then have re-traded him monthly against
+  DF. Fix C++ (r494): weapon size checked against the soldier race's
+  adultsize (free_melee_weapon, liked kinds; caravan soldier_weapon too),
+  and only FIXED slots are traded (a trade makes the slot individual, so
+  each slot trades at most once, kept in the save). Live: 69 assigned squad
+  weapons, 0 too big (the 5 blank-slot fills were spears/sword). BUILT
+  dll-keep/r494 + stage-r494 md5 80562e99 (supersedes r493; window ~00:21,
+  swap right after a quicksave). Verify after the swap as above, plus no
+  trade to a pike/halberd/maul/great axe/2h sword.
 
 164. (moved from Open, run 492) **Cavern seal: outposts out of the log
   window, natural walls counted as sealed.** RUN 492 probe (r492w): all 30

@@ -8,7 +8,11 @@
 #include "df/item_weaponst.h"
 #include "df/itemdef_weaponst.h"
 #include "df/weapon_flags.h"
+#include "df/creature_raw.h"
+#include "df/plotinfost.h"
 #include <algorithm>
+
+REQUIRE_GLOBAL(plotinfo);
 
 bool Stocks::willing_to_trade_item(color_ostream & out, df::item *item, bool checkContainer)
 {
@@ -88,7 +92,8 @@ static bool soldier_weapon(df::item *item)
     return w && w->subtype && !w->subtype->flags.is_set(weapon_flags::TRAINING) &&
         w->subtype->skill_ranged == job_skill::NONE &&
         w->subtype->skill_melee != job_skill::MINING && w->subtype->skill_melee != job_skill::AXE &&
-        w->subtype->minimum_size <= 60000;
+        // memory sizes are raw / 10, like adultsize (dwarf 6000; pike 6250)
+        w->subtype->minimum_size <= (df::creature_raw::find(plotinfo->race_id) ? df::creature_raw::find(plotinfo->race_id)->adultsize : 6000);
 }
 
 bool Stocks::want_trader_item(color_ostream &, df::item *item, const std::vector<df::item *> & already_want)
