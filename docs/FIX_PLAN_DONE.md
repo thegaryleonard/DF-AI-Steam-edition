@@ -2,6 +2,100 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **163 CONFIRMED run 500 (185-303k):** the home caravan leaves happy now.
+  Lor Rafum arrivals since the r482 swap (run 486): "very good", "good",
+  "good" (183, 184, 185) where 8 of the last 10 before read "terrible";
+  Sodel Ngotun went "tenuous at best" -> "good". Every trade since logs
+  the "they brought N, aiming for M" line (182-07 3035/3110 ... 185-07
+  8900/8975, 185-08 25031/28822).
+
+- **161 CONFIRMED run 500 (finder half; 185-248):** with tunnels allowed the
+  finder places rooms again (two memorial halls dug since 179, dfai-build
+  "a new memorial hall is ready at level 156", 117 rooms built on order).
+  The stone storeroom never needed to fire: the stone line reads 16 orders
+  held, none short (no quarry note, see work-order-holds.md). Reopen only if
+  the line shows "N short" with no room found.
+
+- **159 CONFIRMED run 500 (both halves):** hold confirmed run 478 (189 ->
+  7 "Needs logs" per 15000 lines), release run 484 (cavern wood); still
+  right at 185-248: 68 logs free in reach, 0 wood orders held, 0 "Needs
+  logs" in the last 15000 gamelog lines.
+
+  163. **The home caravan arrives "terrible" year after year: df-ai's
+    generosity was a multiple of a tiny request (run 482, system not doing its
+    job vs owner rule "traders leave happy").** Faintbridges merchant events
+    (r482m): Lòr Rafum (our own civ) brings 2700-3100 per visit; df-ai buys one
+    item (75) and gives 3x-7x that (500 at 180-07-18), so they leave only
+    +5..+45%; arrival sentiment "terrible" 8 of the last 10 visits. Wiki
+    Trading: sentiment follows profit relative to the caravan's goods; the home
+    civ can't get ImproveTrade messengers. The extras were also capped at
+    request volume x1.5 + 200 (five bone trinkets). Fix C++ trade_manager.cpp
+    (PerformTradeExclusive): target = max(old target, request + import_value),
+    capped at 3/4 of our depot goods; carry cap += half the volume they
+    brought; log "they brought N, aiming for M; packs a of b". BUILT
+    dll-keep/r482 + stage-r482 (dll 3e9f4f99, includes r481). SWAPPED run 486
+    12:14-12:18 after the 12:13 quicksave, loaded autosave 2 (the swap save),
+    md5 match, Planning complete 11, no new crashlog, clock 182-3368 -> 3669.
+    Verify at the next caravan: the new "they brought N, aiming for M" line and
+    the leaving sentiment. (was: NOT swapped
+    (window from ~11:51, swap right after a quicksave). Done = next caravan of
+    any civ logs the new "aiming for" line with offer ~ request + import
+    (merchant event goods_value_end ~2x initial), and later the next Lòr Rafum
+    arrival (summer 181) reads better than "terrible". Units note: getBaseWeight
+    is a VOLUME (mass kg = volume x solid_density / 100000; r482w), while
+    caravan_state.total_capacity is a massst in kg, so they can't be compared.
+
+  161. **The stone quarry found no site for ~4 game years: 16 stone orders
+    held with 0 plain stone in reach (run 479, system not doing its job).**
+    Faintbridges 179-257: `dfai-standing-orders status` stone: 0 plain boulders
+    free in reach, 16 stone orders waiting, "a dug room on order will bring
+    stone"; but dfai-build's 55th stone storeroom (54 built) had failed its
+    site search 17 times (memorial hall 26), quarry `at` 1372 game days ago.
+    Every 5x9 spot straight off a corridor on the 14 anchor levels (z155-168)
+    was taken: storerooms only took a door right on the corridor (t = 1),
+    while soil rooms could sit behind a tunnel. Fix Lua dfai-build (every
+    fort): storerooms and memorial halls may sit at the end of a straight
+    tunnel of up to 10 tiles (`tunnel_max`; shortest wins via the distance
+    penalty), and a non-soil tunnel needs rock on both sides of every tile so
+    it opens into nothing; `find <kind> <i>` dry-runs one area with timing.
+    Temp-copy dry run: areas 1/2/10 now find sites (tunnels 2/6/6, 0.3-0.9 s
+    per area), area 5 none (1.0 s). DEPLOYED md5 9b0c7ed7 (laptop match).
+    Done = dfai-build digs a stone storeroom, plain boulders free in reach > 0
+    and the stone hold releases orders (status `stone:` line), after Harvest
+    Fest (starts 179-10-01, parks digging 28 days).
+    Live after the deploy (179-324839): the memorial hall order (26 failed
+    searches) found a site at once: 62,86..66,94 z164 behind a 2-tile tunnel,
+    all 45 room tiles dig-marked (probe r479s); the stone storeroom is next in
+    the queue. Digging waits for Harvest Fest (8.9 days left at 179-324839).
+    Run 481 (180-143849): the first memorial hall is BUILT (62-66,86-94 z164:
+    45 floor tiles, no marks left); dfai-build is now digging a second one
+    (31-39,3-7 z157 behind a 4-tile tunnel, 12 of 45 at 180-05) with the stone
+    storeroom next. Stone: 1 plain boulder free in reach, 16 orders waiting
+    (the first hall was soil/grass, little stone). Still waiting.
+
+  159. **The owner's Daily wood orders posted jobs with no log in reach (run 477,
+    RELEASE half CONFIRMED run 484: with cavern wood in reach, 190 logs free,
+    17 in jobs, 0 wood orders held at 181-05-22; move to Done next tidy.)
+    system not doing its job).** Top gamelog cancels: "Make wooden barrel:
+    Needs logs" 110 + "Make wooden bin: Needs logs" 79 in the last 15000 lines
+    (281 "Needs logs" in the last 36990). Probe r477w/x: barrels #10 / bins #11
+    gate on "AtLeast 50 WOOD" and DF's count passes on 45 free logs that ALL lie
+    in cavern walk groups (z65-95; fort group 822: 0 logs; autochop: 0
+    accessible logs, 1 accessible tree of 312). Same trap as flux (item from
+    run 430). Fix Lua dfai-standing-orders: `wood_gate`/`logs_free`, every entry
+    with a WOOD gate is held (BOULDER 1000000 marker) while free+busy logs in
+    reach < gate, released at >= gate; status line `wood:`. DEPLOYED md5
+    18620539 (laptop match) at 179 d53, gamelog byte 1917857895: held 8 (beds,
+    barrels, bins, buckets, splints, crutches, charcoal, ash), all inactive.
+    7 already-posted barrel/bin jobs (no worker) were left to cancel once.
+    Verify: "Needs logs" per 15000 gamelog lines after that byte ~0 (was 189),
+    and a release line once 50 logs are in reach (autochop: 5 trees marked).
+    Run 478 (179-178k): hold half CONFIRMED: 7 "Needs logs" in the 41441
+    gamelog lines after the deploy byte (4 barrel + 3 bin = the 7 jobs posted
+    before the hold, each cancelling once; was 189 per 15000), status `wood:
+    0 log(s) free in reach, 8 wood order(s) held`. Release half still waits:
+    0 logs in reach, autochop 1 accessible tree of 314 (see Open 160).
+
 - **162 CONFIRMED run 492 (183-274600):** the blank-weapon fill works. After
   the r488 swap: 3 "filled the blank weapon slot" lines (Monom, Cog, Tun,
   183-06-20), 0 blank specs since, no repeat fill for them, and soldiers
