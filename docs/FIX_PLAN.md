@@ -1810,6 +1810,13 @@ dll-keep/r398, waits for the swap.)
   (one more cycle to go). Verify next run: sealed -> take-down -> phase
   'door' (not closing/rescue), lost stays 4. New tool:
   supervisor/tools/lua_use_before_local.py (run it on any edited script).
+  Third self-trap found the same run: wood_enough() read autochop's live
+  status, which OUR pause (target 0 0) always shows as "at target", so a
+  wood closing never reopened (41 logs vs a 160 minimum). Now judged by the
+  saved minimum while paused (md5 92b1acf2, laptop match). Live 183-93210:
+  phase door (door being ordered), autochop back at 160-200 designating, 7
+  out. Left: 71 cavern logs stay forbidden from the rescue closing (only the
+  sealed->door path frees w.forbade); free them on any reopen to door.
   RUN 489: the watcher named the remover: OUR OWN rescue take-down
   (designateRemove from wood_gate line 878 at 182-295734, run 488's
   shut-out release for farmer Ilral). Two bugs after it: (1) with the wall

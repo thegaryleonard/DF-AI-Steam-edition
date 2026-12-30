@@ -433,7 +433,14 @@ local function autochop_view()
     return {min = tonumber(mn), max = tonumber(mx), designating = out:find('currently designating', 1, true) ~= nil,
         logs = tonumber(out:match('accessible logs %(usable stock%): (%d+)'))}
 end
-local function wood_enough(logs)
+local function wood_enough(logs, w)
+    -- autochop paused by US (target 0 0, old target in w.ac_saved) always
+    -- reads "at target": judge by the saved minimum instead (run 490: a wood
+    -- closing held for good on its own pause, 41 logs vs a 160 minimum)
+    if w and w.ac_saved then
+        local min = tonumber(w.ac_saved[2]) or math.floor((tonumber(w.ac_saved[1]) or 200) * 0.8)
+        return logs ~= nil and logs >= min, {logs = logs, max = w.ac_saved[1], paused = true}
+    end
     local ac = autochop_view()
     if ac then return not ac.designating, ac end
     return logs ~= nil and logs >= 200, nil
@@ -928,7 +935,7 @@ local function wood_gate(s, notes, dry)
             end
         end
     end
-    local enough, ac = wood_enough(logs)
+    local enough, ac = wood_enough(logs, w)
     -- a wood closing (no predator) goes back to open when autochop starts
     -- cutting again before everyone is home; predator and rescue closings stick
     local hold = w.why == 'predator' or w.why == 'rescue'
