@@ -1,5 +1,6 @@
 # Unreleased
 
+- Tool labors: a dwarf who can't hold a tool (no working hand) or can't stand no longer gets mining, woodcutting or hunting, so those places go to dwarves who can do the work.
 - Farm house roof guns: a gun standing above the roof (a bunker turret built on the house) is now inside the civilian shelter too, so its operator can man it during a raid.
 - Yard watch: siege engine crews (fire and load jobs on bolt throwers, ballistae, catapults) are no longer suspended and called off when a raider comes near, so roof guns stay manned during a raid.
 - Ghost watch: memorial slabs that raiders toppled lie forbidden on the floor; they are now freed (once no enemy is near) and set again, ghosts first, so a toppled slab no longer lets its ghost rise for good.

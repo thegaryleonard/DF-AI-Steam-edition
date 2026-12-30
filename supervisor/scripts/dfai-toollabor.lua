@@ -34,9 +34,23 @@ local LABORS = {
 local function load() return dfhack.persistent.getSiteData(KEY, {want = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
 
+-- A dwarf with no working hand (both lost or their motor nerves cut) can't
+-- hold a pick, an axe or a crossbow, and one who can't stand can't walk to a
+-- dig face. Faintbridges 187 (ralph run 507): a miner with both hands' nerves
+-- severed kept MINE (skilled, so sorted first) and filled one of the 24
+-- miner places for good while carrying no pick. Same test as df-ai's
+-- unfit_labors (population_labors.cpp).
+function fit_for_tools(u)
+    local s = u.status2
+    if s.limbs_grasp_max > 0 and s.limbs_grasp_count == 0 then return false end
+    if s.limbs_stand_max > 0 and s.limbs_stand_count == 0 then return false end
+    return true
+end
+
 local function adult_civilian(u)
     return dfhack.units.isCitizen(u) and not dfhack.units.isChild(u) and not dfhack.units.isBaby(u)
         and dfhack.units.isSane(u) and u.military.squad_id == -1 and u.mood == -1
+        and fit_for_tools(u)
 end
 
 -- nobles have their own work (the bookkeeper was made a miner, and df-ai

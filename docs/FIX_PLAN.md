@@ -78,6 +78,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 507 triage, Faintbridges 187-05 (quiet): item 169 opened and done
+(handless miner held MINE, see FIX_PLAN_DONE). Rest noise: 87 "Pickup
+equipment: Equipment mismatch" per 60000 gamelog lines (DF's re-pairing,
+known), 34 "Weave yarn into cloth: Needs yarn thread" spread over many
+weavers/haulers (low), guild/temple petition rejects ~1 a game day (0
+rejection thoughts, run 177/255 notes), 9 "Hunt: No ammunition".)
+
 (Run 506 triage, Faintbridges 187-55369 (spring), no item opened: the
 187-02-04 "51 soldiers against 1 invaders" muster was a caged goblin mount
 (Ber, voracious cave crawler, marked for pitting 187-01-07) that broke free

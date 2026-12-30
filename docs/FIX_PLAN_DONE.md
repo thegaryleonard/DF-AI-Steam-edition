@@ -2,6 +2,18 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **169 DONE run 507 (tool labors given to a dwarf who can't hold a
+  tool):** dfai-toollabor's candidate test had no fitness check, so the
+  Faintbridges miner Morul (both hands' motor nerves severed, grasp 0/2,
+  skilled so sorted first) held MINE for good: 1 of 24 miner places with
+  no pick possible (gamelog: 49 "Store owned item: Too injured" by him, the
+  only fit-related cancel; that one is DF's own personal job, no labor).
+  Fix Lua (every fort): `fit_for_tools(u)` (grasp and stand limbs, same
+  test as df-ai's unfit_labors) gates MINE/CUTWOOD/HUNT candidates.
+  DEPLOYED md5 01928a6e (laptop match). Live r507l: MINE 24 of which fit 23
+  -> 24 of 24, Morul down to HAUL_ITEM only, held ~8600 ticks later
+  (187-140500 -> 149089).
+
 - **158 CONFIRMED run 505 (roof guns fire in a raid):** 186-11-14..21
   goblin ambush (52 invaders), turretwatch raid 186-351619..361094, 20
   samples: 97 shots (every earlier raid since 174: 0); house guns manned
