@@ -78,14 +78,8 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
-  second half: "build a variety of weapons and let them choose their
-  favorite").** Run 488: 27 soldiers have a fixed spear spec, 3 a fixed short
-  sword, 17 already "any melee" (DF's individual choice); the armory now keeps
-  4 kinds in stock. Next: on ONE squad, turn its fixed melee specs into
-  individual choice (spec `indiv_choice.melee`, item_subtype -1), then count
-  PickupEquipment / "Equipment mismatch" churn and weapons carried over a game
-  month before doing every squad (a fort-wide uniform write).
+(165 moved to Waiting to verify, run 493: favourite-weapon trade built, swap
+waits for the ~00:21 window.)
 
 (164 moved to Waiting to verify, run 492: outposts persisted, sealed
 re-checked, dry run `audit`.)
@@ -1795,6 +1789,33 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
+  second half: "build a variety of weapons and let them choose their
+  favorite").** Run 488: 27 soldiers have a fixed spear spec, 3 a fixed short
+  sword, 17 already "any melee" (DF's individual choice); the armory now keeps
+  4 kinds in stock. Next: on ONE squad, turn its fixed melee specs into
+  individual choice (spec `indiv_choice.melee`, item_subtype -1), then count
+  PickupEquipment / "Equipment mismatch" churn and weapons carried over a game
+  month before doing every squad (a fort-wide uniform write).
+  RUN 493: probe r493w: 58 fixed weapon specs (30 melee spear/sword, rest
+  crossbow), 17 already individual melee (they carry spears, war hammers,
+  maces: DF's individual choice works); 22 soldiers like a weapon kind, 15 of
+  them carry another. Hand test on ONE squad (173, r493s.lua, same steps as
+  the C++): 2 soldiers traded a spear for a free metal weapon of a liked kind
+  (slot -> individual choice melee, spear back on the free list). Asen
+  "Floorcall" carried his iron short sword ~14000 ticks later (Strapped);
+  Datan dropped his spear at once and had the silver pike on his pickup list,
+  still bare and idle at +14000 (watch). 0 "Equipment mismatch" lines named
+  either. C++ BUILT (not swapped): Population::swap_to_favourite_weapon
+  (arm_soldiers, after fill_blank_weapon): one melee weapon not of a liked
+  kind -> best-valued free reachable METAL weapon of a liked kind (no axes,
+  picks, training or bone/wood), never in battle_mode, once per soldier per
+  game month (weapon_fill_tick), max 3 a pass; log "trades X for Y, a weapon
+  kind he likes". dll-keep/r493 + stage-r493, md5 df3ad54b. Verify after the
+  swap: the trade lines (expect ~12 over a few passes), each trader carrying
+  the new weapon within a game month, no rise in "Equipment mismatch", no
+  repeat trade for the same soldier.
 
 164. (moved from Open, run 492) **Cavern seal: outposts out of the log
   window, natural walls counted as sealed.** RUN 492 probe (r492w): all 30
