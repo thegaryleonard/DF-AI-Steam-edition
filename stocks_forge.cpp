@@ -1105,17 +1105,23 @@ static bool usable_lye(df::item *i)
     return c->flags.bits.in_job || !Items::getHolderBuilding(c);
 }
 
+// Orders that take logs: charcoal, ash, and wood-material orders left to
+// pick their own wood. Shared by the logs hold (on placed orders) and
+// clamp_to_hold (on a new order's template), so both agree.
+template<typename T>
+static bool log_input_order(const T *mo)
+{
+    if (mo->job_type == job_type::MakeCharcoal || mo->job_type == job_type::MakeAsh)
+        return true;
+    return mo->material_category.bits.wood && mo->mat_type == -1;
+}
+
 static const std::vector<input_hold> & input_holds()
 {
     static const std::vector<input_hold> holds
     {
         { "logs", item_type::WOOD, -1,
-            [](df::manager_order *mo) -> bool
-            {
-                if (mo->job_type == job_type::MakeCharcoal || mo->job_type == job_type::MakeAsh)
-                    return true;
-                return mo->material_category.bits.wood && mo->mat_type == -1;
-            },
+            [](df::manager_order *mo) -> bool { return log_input_order(mo); },
             [](df::item *) -> bool { return true; }, false },
         { "fuel", item_type::BAR, int16_t(builtin_mats::COAL),
             forge_order,
@@ -1303,15 +1309,35 @@ void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template
 {
     if (amount <= 0)
         return;
-    if (std::find(input.begin(), input.end(), stock_item::barrel) == input.end() &&
-        std::find(input.begin(), input.end(), stock_item::food_storage) == input.end())
+    bool barrels = std::find(input.begin(), input.end(), stock_item::barrel) != input.end() ||
+        std::find(input.begin(), input.end(), stock_item::food_storage) != input.end();
+    // Log orders were sized by the fort-wide free log count (charcoal by the
+    // fuel need alone), while the logs hold trims to the logs in REACH, so
+    // each new one was cut the pass after it was placed (Faintbridges
+    // 187-08..09, run 509: charcoal orders of 17, 11, 11, 6, 17 trimmed to
+    // 1-6 with 12-32 of 293 logs in reach; ~250 held/released/trimmed lines
+    // in 8000 df-ai.log lines).
+    bool logs = log_input_order(&tmpl);
+    if (!barrels && !logs)
         return;
     int32_t queued = count_manager_orders(out, tmpl);
-    int32_t budget = hold_budget("an empty barrel or pot");
-    if (amount - queued > budget)
+    if (barrels)
     {
-        reason << "not enough empty barrels or pots in reach (" << budget << " left after open orders)\n";
-        amount = queued + std::max(int32_t(0), budget);
+        int32_t budget = hold_budget("an empty barrel or pot");
+        if (amount - queued > budget)
+        {
+            reason << "not enough empty barrels or pots in reach (" << budget << " left after open orders)\n";
+            amount = queued + std::max(int32_t(0), budget);
+        }
+    }
+    if (logs && amount > queued)
+    {
+        int32_t budget = hold_budget("logs");
+        if (amount - queued > budget)
+        {
+            reason << "not enough logs in reach (" << budget << " left after open orders)\n";
+            amount = queued + std::max(int32_t(0), budget);
+        }
     }
 }
 

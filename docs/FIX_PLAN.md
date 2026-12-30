@@ -1790,6 +1790,22 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+170. **New log orders cut the pass after they were placed (run 509, system
+  conflict: queue_need vs the logs hold).** Faintbridges 187-08..09: charcoal
+  orders of 17, 11, 11, 6, 17 were placed by the fuel need alone and each
+  trimmed by hold_input_orders to 1-6 within a pass (12-32 of 293 logs in
+  reach; the rest forbidden/in cavern/built in); ~250 held/released/trimmed
+  "need logs" lines in 8000 df-ai.log lines (186-07..187-10), 4 charcoal
+  orders left at 1/17. Wood orders (barrels, bins) were sized by the
+  fort-wide free count the same way. Fix C++ (stocks_forge.cpp
+  clamp_to_hold): a new order the logs hold covers (charcoal, ash, unpinned
+  wood-material orders; one shared `log_input_order` test) is cut to
+  `hold_budget("logs")` at placement, reason "not enough logs in reach (N
+  left after open orders)", like barrels and plain stone. dll-keep/r509 md5
+  d4034723. Done = 0 "trimmed order(s) that need logs" lines on orders
+  placed after the swap over a game month, "not enough logs in reach"
+  reasons instead, and no rise in "Needs logs" cancels.
+
 166. **Toppled memorial slabs lie forbidden and are never set again: a
   murderous ghost killed a dwarf (run 502, system silently not doing its
   job).** Faintbridges 186-03-03..07 siege: raiders toppled 13 slabs
@@ -1812,62 +1828,6 @@ dll-keep/r398, waits for the swap.)
   Slab buildings 0 (716 built), ghost watch "No ghosts". Raid half waits.
   RUN 505: the 186-11 goblin ambush toppled no slab (0 "toppled by" gamelog
   lines after its start; the last 13 are the 186-03 siege's); still waits.
-
-165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
-  second half: "build a variety of weapons and let them choose their
-  favorite").** Run 488: 27 soldiers have a fixed spear spec, 3 a fixed short
-  sword, 17 already "any melee" (DF's individual choice); the armory now keeps
-  4 kinds in stock. Next: on ONE squad, turn its fixed melee specs into
-  individual choice (spec `indiv_choice.melee`, item_subtype -1), then count
-  PickupEquipment / "Equipment mismatch" churn and weapons carried over a game
-  month before doing every squad (a fort-wide uniform write).
-  RUN 493: probe r493w: 58 fixed weapon specs (30 melee spear/sword, rest
-  crossbow), 17 already individual melee (they carry spears, war hammers,
-  maces: DF's individual choice works); 22 soldiers like a weapon kind, 15 of
-  them carry another. Hand test on ONE squad (173, r493s.lua, same steps as
-  the C++): 2 soldiers traded a spear for a free metal weapon of a liked kind
-  (slot -> individual choice melee, spear back on the free list). Asen
-  "Floorcall" carried his iron short sword ~14000 ticks later (Strapped);
-  Datan dropped his spear at once and had the silver pike on his pickup list,
-  still bare and idle at +14000 (watch). 0 "Equipment mismatch" lines named
-  either. C++ BUILT (not swapped): Population::swap_to_favourite_weapon
-  (arm_soldiers, after fill_blank_weapon): one melee weapon not of a liked
-  kind -> best-valued free reachable METAL weapon of a liked kind (no axes,
-  picks, training or bone/wood), never in battle_mode, once per soldier per
-  game month (weapon_fill_tick), max 3 a pass; log "trades X for Y, a weapon
-  kind he likes". dll-keep/r493 + stage-r493, md5 df3ad54b. Verify after the
-  swap: the trade lines (expect ~12 over a few passes), each trader carrying
-  the new weapon within a game month, no rise in "Equipment mismatch", no
-  repeat trade for the same soldier.
-  RUN 497 (184-374909): FAILED as built. Both traders carry IRON SPEARS
-  again: DF re-filled their now-individual slots (indiv melee, sub -1) with
-  a spear (Kivish 810261 Strapped, Urvad 767983 Weapon), as it did with
-  Datan. Both are Spearmasters, so DF's individual choice looks skill-based,
-  not preference-based. Harmless (one trade per fixed slot), but no soldier
-  ends up with his liked kind. Needs the owner: Q45 (fixed slot of the liked
-  kind vs DF's skill pick). Meanwhile r494 stays as it is.
-  RUN 496: SWAPPED r494 (dll 80562e99, 00:22-00:25, right after the 00:20
-  quicksave; loaded autosave 1 = the swap save, md5 match, no crashlog,
-  Planning complete 11). First pass 184-09-10: 2 trades (Kivish iron spear
-  -> pig iron short sword, Urvad iron spear -> steel mace); probe r496w:
-  fixed melee specs 30 -> 28, individual 8 -> 10, 1 soldier bare (fetching),
-  likers carrying a liked kind 6 (not yet moved), Equipment mismatch 40 ->
-  41 per 3 MB gamelog. Verify next runs: both carry the new weapon, no
-  repeat trade for them, no pike/halberd/maul trade, mismatch not rising.
-  RUN 494 (184-81000): the hand test's second trader (Datan, squad 173 pos
-  9) never fetched the silver pike: DF swapped his individual-choice slot
-  back to an iron spear (assigned + carried, Strapped). Cause: dwarves can't
-  equip pikes (wiki; pike minimum_size 6250 in memory vs dwarf adultsize
-  6000), and our filter tested `minimum_size > 60000` (raw scale), which
-  never fires; the r493 dll would then have re-traded him monthly against
-  DF. Fix C++ (r494): weapon size checked against the soldier race's
-  adultsize (free_melee_weapon, liked kinds; caravan soldier_weapon too),
-  and only FIXED slots are traded (a trade makes the slot individual, so
-  each slot trades at most once, kept in the save). Live: 69 assigned squad
-  weapons, 0 too big (the 5 blank-slot fills were spears/sword). BUILT
-  dll-keep/r494 + stage-r494 md5 80562e99 (supersedes r493; window ~00:21,
-  swap right after a quicksave). Verify after the swap as above, plus no
-  trade to a pike/halberd/maul/great axe/2h sword.
 
 164. (moved from Open, run 492) **Cavern seal: outposts out of the log
   window, natural walls counted as sealed.** RUN 492 probe (r492w): all 30

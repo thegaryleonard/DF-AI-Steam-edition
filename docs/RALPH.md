@@ -37,12 +37,6 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q45** Soldiers we switch to a weapon kind they like get their old kind
-  back: on "own choice" the game picks by skill (spearmasters keep spears).
-  (a) give them the liked kind as a fixed weapon anyway (favourite beats
-  skill), (b) leave the choice to the game. Meanwhile (b).
-  Answer:
-
 - **Q46** In raids the bolt throwers in the 2 yard bunkers outside the gate
   are never manned: they lie outside the civilian shelter. (a) add each
   bunker and a path to it to the shelter while no raider is near (as done
@@ -54,6 +48,13 @@ is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 ### Answered
+
+- **Q45** (traded soldiers get their old weapon kind back on "own choice":
+  (a) fixed liked weapon anyway, (b) leave the choice to the game)
+  Answer: b
+  Run 509: kept as built: a trade only turns a fixed slot into the game's
+  own choice (6 so far, never twice for one soldier); only an EMPTY slot
+  still gets one weapon picked for it (Q44). FIX_PLAN 165 closed.
 
 - **Q44** (6 soldiers with a blank weapon slot: (a) df-ai fills an empty
   slot once with a free weapon, (b) leave it to the game)

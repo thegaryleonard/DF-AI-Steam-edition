@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **165 CLOSED run 509 (owner Q44 second half / Q45 "b": fixed melee
+  specs -> the game's own choice):** r494 (dll 80562e99, swapped run 496)
+  trades a liked-kind soldier's FIXED melee slot once for a free metal
+  weapon of that kind, which makes the slot individual choice. The game
+  then picks by skill (spearmasters back on spears, run 497); the owner
+  chose to leave that to the game (Q45 b), so no fixed liked weapon is
+  forced. df-ai.log to 187-10: 6 trades, none repeated for a soldier;
+  blank-slot fills (Q44 a) still pick one weapon for an EMPTY slot.
+  "Equipment mismatch" 51 per 3 MB gamelog (40-41 before), DF re-pairing.
+
 - **168 CONFIRMED run 508 (bunker roof gun over the farm house roof left
   out of the alert shelter):** dfai-farmhouse's shelter box covered only
   the house floor + roof (z164-165), so the bunker roof gun 13333 at z166

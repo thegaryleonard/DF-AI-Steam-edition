@@ -1,5 +1,7 @@
 # Unreleased
 
+- Log orders: new charcoal, ash and wooden-goods orders are sized to the logs the fort can actually reach (after what older orders already owe), instead of being placed big and cut down on the next pass.
+
 - Turret watch: each raid's record now also counts soldiers holding a weapon and soldiers fighting bare-handed within 2 tiles of an enemy (with their unit and squad), so a siege post-mortem shows who went into the melee unarmed.
 - Tool labors: a dwarf who can't hold a tool (no working hand) or can't stand no longer gets mining, woodcutting or hunting, so those places go to dwarves who can do the work.
 - Farm house roof guns: a gun standing above the roof (a bunker turret built on the house) is now inside the civilian shelter too, so its operator can man it during a raid.
