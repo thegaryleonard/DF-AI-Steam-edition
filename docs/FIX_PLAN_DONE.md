@@ -2,6 +2,15 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **167 DONE run 504 (army-watch false @, from the 12-30 daily digest):**
+  the army watch matched substrings, so "Kubuk has created a masterpiece
+  cow bone figurine of Monom Siegedsilver" posted an @ siege alert to the
+  owner (08:38). The watch script (outside the repo, hermes/scripts
+  dfai_army_watch.sh) now matches whole words and skips "has created" /
+  "masterpiece" lines. Replay of the last 60 MB of the real gamelog: old
+  pattern 16 hits, new 14; the only lines dropped are the two figurines; all
+  11 ambushes and 3 sieges still match. Tested on the laptop's Git Bash too.
+
 - **163 CONFIRMED run 500 (185-303k):** the home caravan leaves happy now.
   Lor Rafum arrivals since the r482 swap (run 486): "very good", "good",
   "good" (183, 184, 185) where 8 of the last 10 before read "terrible";
