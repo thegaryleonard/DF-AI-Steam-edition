@@ -691,6 +691,44 @@ local function shelter_path(s, h, dry, bs_dry)
         df.global.cur_year, df.global.cur_year_tick)
 end
 
+-- Fast join (run 498, FIX_PLAN 158): the main pass runs every 600 ticks, but
+-- df-ai's C++ alert clears and re-floods the Safety burrow at the raise, so
+-- for up to a pass the roof is outside the shelter. In the 184-10 siege at
+-- Faintbridges 10 of 11 guns were manned in peace, the raise sent every
+-- operator off the roof ("Forbidden area", fire jobs suspended), the house
+-- rejoined ~1850 ticks later and the yard route stayed held (raiders near), so
+-- 0 manned in 14 samples, 0 shots. This watcher checks two house tiles every
+-- WATCH_TICKS while an alert is up and adds the house box at once when they
+-- are missing, so operators already on the roof stand on shelter tiles and
+-- dfai-turretwatch's unsuspend finds the guns inside it.
+local WATCH_KEY, WATCH_TICKS = KEY .. '-watch', 5
+local watch = {h = nil, seen = nil}
+local function house_watch()
+    if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
+    local al = df.global.plotinfo.alerts
+    if al.civ_alert_idx <= 0 then watch.seen = nil return end
+    local h = watch.h
+    if not h then return end
+    local now = df.global.world.frame_counter
+    watch.seen = watch.seen or now
+    local okh, HW = pcall(reqscript, 'dfai-hospital-water')
+    local bs = okh and HW.alert_burrows() or {}
+    if #bs == 0 then return end
+    local cx, cy = (h.x1 + h.x2) // 2, (h.y1 + h.y2) // 2
+    if in_all(bs, cx, cy, h.z) and in_all(bs, cx, cy, h.z + 1) then return end
+    local added = shelter_house(h)
+    if added > 0 then
+        local s = load()
+        s.fast_n = (s.fast_n or 0) + 1
+        s.fast_last = ('%d tile(s) at %d-%d, %d tick(s) after the alert was seen'):format(
+            added, df.global.cur_year, df.global.cur_year_tick, now - watch.seen)
+        s.shelter_note = ('%d house/roof tile(s) added to the shelter (%d-%d, fast)'):format(
+            added, df.global.cur_year, df.global.cur_year_tick)
+        save(s)
+        print('dfai-farmhouse: fast shelter join: ' .. s.fast_last)
+    end
+end
+
 local function step(s)
     if not s.house then
         if #dfhack.units.getCitizens(true) < MIN_CITIZENS then s.last = ('farm house: waits for %d citizens'):format(MIN_CITIZENS) return end
@@ -767,20 +805,32 @@ local function tick()
     local s = load()
     local ok, err = pcall(step, s)
     if not ok then s.last = 'farm house: error: ' .. tostring(err) end
+    watch.h = (s.phase == 'done' and s.house) or nil
     save(s)
 end
 
-function status() return load().last or 'farm house: idle' end
+function status()
+    local s = load()
+    local t = s.last or 'farm house: idle'
+    if s.fast_n then t = t .. ('; fast shelter joins %d (last %s)'):format(s.fast_n, s.fast_last or '?') end
+    if watch.err then t = t .. '; shelter watch error: ' .. watch.err end
+    return t
+end
 
 if dfhack_flags.module then return end
 local args = {...}
 local cmd = args[1]
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
+    repeatUtil.scheduleEvery(WATCH_KEY, WATCH_TICKS, 'ticks', function()
+        local ok, err = pcall(house_watch)
+        if not ok then watch.err = tostring(err) end
+    end)
     dfhack.timeout(1, 'ticks', tick)
     print('farm house: started')
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
+    repeatUtil.cancel(WATCH_KEY)
     print('farm house: stopped')
 elseif cmd == 'crops' then
     -- dry run: usable seeds and empty tiles per house plot, nothing changed

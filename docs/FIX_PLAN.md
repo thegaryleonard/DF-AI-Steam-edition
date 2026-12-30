@@ -2140,6 +2140,19 @@ dll-keep/r398, waits for the swap.)
   0 logs in reach, autochop 1 accessible tree of 314 (see Open 160).
 
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
+  RUN 498 (184-10-20..24 siege, 16 invaders, raid 184-326384..331024, 14
+  samples): 0 shots, manned 0 on ALL 11 guns in every sample, fire jobs
+  suspended 2-8 samples each (42 unsuspends, 21 re-suspended). In peace
+  (185-74k, `turretwatch test`) 10 of 11 are manned, so the RAISE (C++
+  alert 326220 clears + re-floods Safety without the house) sent every
+  operator off the roof; dfai-farmhouse's 600-tick pass re-added the house
+  (last add 328070) and the yard route stayed held (raiders near) until
+  330030, i.e. the siege's end. Fix Lua (md5 d659be7b, laptop match):
+  house_watch every 5 ticks while an alert is up adds the house box the
+  moment two centre tiles are missing; status "fast shelter joins N (last
+  ...)". Live: both loops scheduled, alert 0, no error. Verify at the next
+  raid: fast join within ~5 ticks of the raise, house guns manned > 0 in
+  most samples, shots > 0.
   Run 484 (human siege 181-159163..165059, 17 samples): operators now REACH
   the guns (manned samples 13296 9, 11186 3, 11465 3, 11496 2, 11562 2,
   11087 1; every earlier raid read 0 on all 11), 5 suspended fire jobs

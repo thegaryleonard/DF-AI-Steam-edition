@@ -1,5 +1,6 @@
 # Unreleased
 
+- Farm house roof guns: the house and roof join the civilian shelter within a few ticks of the alert going up (was up to a 600-tick pass), so gun operators already on the roof stay at their guns instead of being sent indoors (a siege found all 11 guns unmanned for its whole length).
 - Cavern wood gate: while the gate stands open, a light watch every 100 ticks closes it as soon as a cavern predator shows up, instead of waiting for the once-a-day pass (a crundle pack killed a doctor out in the cavern between two passes).
 - Cavern wood gate: no dwarf is sent to the gate (door take-down, wall, door, breach) while a predator stands within 15 tiles of it; the door stays locked and queued take-downs are cancelled until it leaves (a planter was killed taking the door out beside a drunian).
 
