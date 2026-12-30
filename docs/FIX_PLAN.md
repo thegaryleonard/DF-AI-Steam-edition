@@ -1786,6 +1786,8 @@ dll-keep/r398, waits for the swap.)
   1 -> 0 (Mestthos laid to rest). Probe on laptop: C:/Users/thega/r502s.lua.
   Done = the 13 set (unbuilt Slab 13 -> 0), Mestthos's ghost gone, and after
   the next raid that topples slabs the status shows "freed" within a day.
+  RUN 503 (186-194529): first half CONFIRMED: engraved not set 0, unbuilt
+  Slab buildings 0 (716 built), ghost watch "No ghosts". Raid half waits.
 
 165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
   second half: "build a variety of weapons and let them choose their
@@ -2062,6 +2064,18 @@ dll-keep/r398, waits for the swap.)
   leave tree cutting as it is). Meanwhile nothing changes.
 
 158. **Roof guns manned with foes in the cone fire 0 shots (run 474/475).**
+  RUN 503: CAUSE FOUND, our system conflict: dfai-yardwatch suspends every
+  job on an OUTSIDE tile within 25 tiles / 8 z of a raider and removes its
+  worker, and 8 of 11 FireBoltThrower jobs sit on outside tiles (roof guns,
+  r503y). That is the "re-suspended" count (25 of 48 turretwatch unsuspends
+  in 186-03) and why no operator stayed on a gun in any raid. Gamelog
+  (last 120000 lines): only 7 Fire bolt thrower cancels, all "Forbidden
+  area" at the 186-03 raise, so the rest was the silent yardwatch hold.
+  Fix Lua dfai-yardwatch (every fort): Fire/Load BoltThrower, Ballista,
+  Catapult jobs are never held (surface or deep); `test X Y Z` also prints
+  outdoor jobs held vs crew jobs kept. DEPLOYED md5 39dc6f26 (laptop match):
+  test 52 20 164 -> 1 outdoor job held, 6 crew jobs stay manned. Verify at
+  the next raid: job suspended ~0 and manned > 0 in the raid line, shots > 0.
   RUN 502 (186-03-03..07 siege, raid 186-70510..75134, 14 samples): the
   fast join WORKS (157 house/roof tiles added at 70328, 0 ticks after the
   alert; route 18 tiles at 73894), but still 0 shots and manned 0 on all 11

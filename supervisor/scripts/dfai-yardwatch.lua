@@ -105,6 +105,18 @@ function cavern_threat()
     end
 end
 
+-- Siege engine crews are never held (run 503, FIX_PLAN 158): an engine's
+-- standing Fire/Load job sits on the engine's tile, and roof guns stand on
+-- OUTSIDE tiles, so every raider within R tiles suspended 8 of 11 fire jobs
+-- and called their operators off: 0 shots and 0 manned guns in five raids
+-- while the owner wants them manned in a raid (Q42), and dfai-turretwatch's
+-- unsuspends were re-suspended here (25 of 48 in the 186-03 siege).
+local SIEGE_JOBS = {}
+for _, n in ipairs({'FireBoltThrower', 'LoadBoltThrower', 'FireBallista', 'LoadBallista', 'FireCatapult', 'LoadCatapult'}) do
+    if df.job_type[n] then SIEGE_JOBS[df.job_type[n]] = true end
+end
+function crew_job(j) return SIEGE_JOBS[j.job_type] or false end
+
 -- Every check re-applies the hold: DFHack's suspendmanager keeps
 -- construction jobs unsuspended and dfai-walls/dfai-mist run 'unsuspend',
 -- so a hold set once was gone within seconds (1,970 "held" ids, none still
@@ -125,8 +137,8 @@ local function tick()
             if j and j.pos.x >= 0 then
                 local key = tostring(j.id)
                 local f = dfhack.maps.getTileFlags(j.pos)
-                local hold = (#ts > 0 and f and f.outside and near_threat(j.pos, ts))
-                    or (#ds > 0 and f and not f.outside and (near_deep(j.pos, ds) or (cav and in_caverns(j.pos))))
+                local hold = not SIEGE_JOBS[j.job_type] and ((#ts > 0 and f and f.outside and near_threat(j.pos, ts))
+                    or (#ds > 0 and f and not f.outside and (near_deep(j.pos, ds) or (cav and in_caverns(j.pos)))))
                 if hold then
                     if not j.flags.suspend or was[key] then
                         j.flags.suspend = true
@@ -197,12 +209,16 @@ elseif cmd == 'test' then
     local p = xyz2pos(x, y, z)
     local cav = in_caverns(p)
     local n, nc = 0, 0
+    local yo, yc = 0, 0
     local l = df.global.world.jobs.list.next
     while l do
         local j = l.item
         if j and j.pos.x >= 0 then
             local f = dfhack.maps.getTileFlags(j.pos)
-            if f and not f.outside then
+            if f and f.outside and math.abs(j.pos.x - x) <= R and math.abs(j.pos.y - y) <= R and math.abs(j.pos.z - z) <= 8 then
+                if SIEGE_JOBS[j.job_type] then yc = yc + 1 else yo = yo + 1 end
+            end
+            if f and not f.outside and not SIEGE_JOBS[j.job_type] then
                 if math.abs(j.pos.x - x) <= DR and math.abs(j.pos.y - y) <= DR and math.abs(j.pos.z - z) <= DZ then n = n + 1
                 elseif cav and in_caverns(j.pos) then nc = nc + 1 end
             end
@@ -211,6 +227,8 @@ elseif cmd == 'test' then
     end
     print(('test at %d,%d,%d (%s): %d jobs within %d tiles/%d levels and %d more in the caverns would be held')
         :format(x, y, z, cav and 'cavern' or 'not cavern', n, DR, DZ, nc))
+    print(('if it stood in the yard: %d outdoor jobs within %d tiles would be held; %d siege engine crew jobs there stay manned')
+        :format(yo, R, yc))
 else
     print(status())
 end
