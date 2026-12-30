@@ -44,6 +44,21 @@ local function citizens_out_in(region)
         if d and d.feature_global and region_of(u.pos.x, u.pos.y, u.pos.z) == region then return true end
     end
 end
+-- the walk group most citizens stand in (the fort's). Defined BEFORE
+-- shut_out: a local function is only visible below its definition, and run
+-- 489's call from above it read the nil global 'fort_group', so every sealed
+-- pass errored before its wall re-check (run 490).
+local function fort_group()
+    local n, best, bn = {}, 0, 0
+    for _, u in ipairs(dfhack.units.getCitizens(true)) do
+        local g = dfhack.maps.getWalkableGroup(u.pos)
+        if g ~= 0 then
+            n[g] = (n[g] or 0) + 1
+            if n[g] > bn then best, bn = g, n[g] end
+        end
+    end
+    return best
+end
 -- citizens standing in the cavern floor's walk group (shut out by the wall)
 local function shut_out(w)
     local cg = dfhack.maps.getWalkableGroup(xyz2pos(w.cavern[1], w.cavern[2], w.cavern[3]))
@@ -98,18 +113,6 @@ local function armed_armored_squads()
         if good >= 5 then n = n + 1 end
     end
     return n
-end
--- the walk group most citizens stand in (the fort's)
-local function fort_group()
-    local n, best, bn = {}, 0, 0
-    for _, u in ipairs(dfhack.units.getCitizens(true)) do
-        local g = dfhack.maps.getWalkableGroup(u.pos)
-        if g ~= 0 then
-            n[g] = (n[g] or 0) + 1
-            if n[g] > bn then best, bn = g, n[g] end
-        end
-    end
-    return best
 end
 -- what's out there in that cavern: hostile/wild creatures and great dangers.
 -- Only creatures standing in the fort's walk group are foes (ordered and
@@ -808,6 +811,7 @@ local function wood_gate(s, notes, dry)
     local okso, so = pcall(reqscript, 'dfai-standing-orders')
     local logs = okso and so.logs_free and so.logs_free() or nil
     local foe = wood_danger(w, region)
+    local took_down = false   -- our own take-down finished this pass
     if w.phase == 'sealed' then
         -- the wall must still stand: run 486 found the phase 'sealed' (status
         -- "walled up") over a bare floor, the cavern in the fort's walk group,
@@ -857,6 +861,7 @@ local function wood_gate(s, notes, dry)
             -- our own take-down finished (not a loss, even if a predator
             -- turned up meanwhile: run 488 counted those as "lost")
             w.removing = nil
+            took_down = true
         else
             w.lost = (w.lost or 0) + 1
             w.lost_last = ('%d-%d'):format(df.global.cur_year, df.global.cur_year_tick)
@@ -875,6 +880,14 @@ local function wood_gate(s, notes, dry)
         local nout, who = shut_out(w)
         local short = wood_short or (nout > 0 and not foe)
         local walled = shape(g[1], g[2], g[3]) == df.tiletype_shape.WALL
+        if not walled and took_down and not foe and not w.rescue then
+            -- our WOOD opening just finished: the gap itself made the cavern
+            -- logs reachable, so wood reads "not short" now. Run 490: that
+            -- sent the fresh opening straight to a 'rescue' closing, which
+            -- forbade the logs and paused autochop, so wood was short again
+            -- and the wall came down again (a loop). It becomes the door.
+            short = true
+        end
         if not walled and (not short or foe) then
             -- our own take-down just finished but the reopen is no longer
             -- wanted (a predator turned up, or the shut-out dwarves walked

@@ -87,6 +87,17 @@ probe that shows it, and what "fixed" looks like.
   target in site data when first seen (and read the log from the last
   `Planning complete` on a miss, bounded), then re-check the first-cavern
   step. Lua; no swap needed.
+  RUN 490 probe (r490f/r490k, read-only): s.done holds 27 keys all
+  'sealed' (z64-93, first_cavern 1,77,93 phase 'mining'), but only 2 tiles
+  are constructed walls; 25 are smooth floors/stairs in the FORT walk group
+  (1) with cavern tiles of the same group beside them; 0 dangers in the
+  fort group now. Likely second bug (not proven): the main loop marks a breach 'sealed' when
+  shape == WALL, which a NATURAL rock wall passes (df-ai logs the outpost
+  before digging it), and never re-checks. Before restoring ops: (1) require
+  tiletype material CONSTRUCTION for 'sealed' and re-check done keys (one
+  per pass); (2) water_gate would act on all 27 at once (no_water() is true
+  here): cap it to one new water gate at a time; (3) then persist ops in
+  site data. Big live change (walls 25 corridors): dry-run first.
 
 162. (BUILT run 488, see Waiting to verify; history kept) **Soldiers with a blank weapon slot stay bare-handed (run 481, system
   not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
@@ -1787,6 +1798,18 @@ dll-keep/r398, waits for the swap.)
   a fort-wide uniform write, try ONE squad first and count Pickup churn.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 490: wall stood (phase sealed, lost 4) but every sealed pass since run
+  489's deploy had errored: shut_out() called the file-local fort_group()
+  ABOVE its definition (nil global; status "wood gate: ...:55: attempt to
+  call a nil value"). Moved it up (md5 c90dd406). The next pass then took the
+  wall down for wood (0 free logs) and, the moment it was down, re-read wood
+  as "not short" (the gap made 49 cavern logs reachable) and went to a
+  'rescue' closing, which forbids the logs and pauses autochop = a loop.
+  Fix (md5 25b02a50, deployed 17:3x, laptop match): our own WOOD take-down
+  finishing goes to 'door'. Live state at deploy: closing/rescue, 5 out
+  (one more cycle to go). Verify next run: sealed -> take-down -> phase
+  'door' (not closing/rescue), lost stays 4. New tool:
+  supervisor/tools/lua_use_before_local.py (run it on any edited script).
   RUN 489: the watcher named the remover: OUR OWN rescue take-down
   (designateRemove from wood_gate line 878 at 182-295734, run 488's
   shut-out release for farmer Ilral). Two bugs after it: (1) with the wall
