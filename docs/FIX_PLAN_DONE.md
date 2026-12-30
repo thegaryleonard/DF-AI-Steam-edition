@@ -2,6 +2,15 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **168 CONFIRMED run 508 (bunker roof gun over the farm house roof left
+  out of the alert shelter):** dfai-farmhouse's shelter box covered only
+  the house floor + roof (z164-165), so the bunker roof gun 13333 at z166
+  was never manned in the 186-11 ambush (9 foes in front, manned 0). Fix
+  Lua (md5 a178cc2a): `house_top(h)` lifts the box to the highest siege
+  engine over the house. Siege 187-05-26..06-01: fast shelter join 247
+  tiles (was 157) 0 ticks after the alert; 13333 manned in 6 of 8 raid
+  samples. No shots: no foe in its cone that raid. Yard bunkers: Q46.
+
 - **169 DONE run 507 (tool labors given to a dwarf who can't hold a
   tool):** dfai-toollabor's candidate test had no fitness check, so the
   Faintbridges miner Morul (both hands' motor nerves severed, grasp 0/2,

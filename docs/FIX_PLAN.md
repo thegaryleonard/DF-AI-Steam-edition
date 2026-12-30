@@ -376,6 +376,22 @@ plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
   180-01-21 (alert 01-21:0870, attack 01-22:0280): Lor Arrowbulwark struck
   down 01-24, Feb Anvilbreached killed by a crundle 01-26. 185 -> 176
   citizens. Roof guns 0 shots in both (item 158, cause found run 480).
+  Run 508: siege 187-05-26..06-01 (28-40 goblins vs 50 soldiers; alert +
+  battle stations 05-26:0720, every squad attacks 05-27:0285, lifted
+  06-01:0370): 4 own dead. Udil (Planter) struck down outside 315 ticks
+  after the alert while gathering plants at 83,16,164; Amost (marksdwarf)
+  went berserk, DF took him off duty and he died outside as a civilian;
+  Ingish (Spearmaster) outside 90,47,168; As "Shadowquake" fought as an
+  "Elite Wrestler" (no weapon in hand), badly injured, suffocated of
+  wounds 06-03 in a meeting hall (r508d/r508a). Every killer dead; 0
+  patients now. Roof guns 0 shots (few foes in front; 13333 manned, 168).
+  Arms now 60 of 60 squad_armed, 59 of 60 holding a weapon (r508arms).
+  New: dfai-turretwatch's raid sample also counts soldiers on the map,
+  holding a weapon (Weapon/Strapped), within 2 tiles of a foe, and bare in
+  melee (up to 8 unit ids + squad), printed on the raid line (md5
+  0a26e11d, laptop match; `test` read 60/59/0/0 in peace). Next siege: read
+  the raid line's "bare in melee" first; if > 0, those soldiers' uniform
+  specs and assigned weapons (r416arms.lua) are the lead.
 
 (123 moved to Waiting to verify, run 415: the owner's Daily brew-from-fruit
 order now holds while no fruit is in reach; full notes below.)
@@ -2071,20 +2087,8 @@ dll-keep/r398, waits for the swap.)
   traffic, no piles) or a cavern breach are both owner calls (Q43, Q23 said
   leave tree cutting as it is). Meanwhile nothing changes.
 
-168. **Bunker roof gun over the farm house roof never manned in a raid
-  (run 505, system silently not doing its job; from 158's confirmation).**
-  186-11 ambush raid line: gun 13333 (55,32,166, the roof turret of bunker 2,
-  which stands ON the house roof, see 156) had 9 foes in front, clear line 9,
-  manned 0, operator 0. dfai-farmhouse shelter_house added only the house
-  floor + roof levels (z164-165) to the alert shelter; the bunker's stair goes
-  from the roof (in the shelter) up to z166, which was outside it. Fix Lua
-  (every fort, md5 a178cc2a, laptop match): `house_top(h)` raises the shelter
-  box's top to the highest siege engine standing over the house footprint,
-  at most 2 levels above the roof (probe r505g: 166 here; stair 56,31,165-166
-  walkable from a citizen). Verify at the next alert: farmhouse shelter note
-  counts the extra level (157 -> ~247 tiles), turretwatch raid line 13333
-  manned > 0. The other bunker guns (61,52 and 78,49, out in the yard) are
-  outside the shelter in every alert: owner Q46.
+(168 CONFIRMED run 508: roof gun 13333 manned 6 of 8 raid samples, see
+FIX_PLAN_DONE.md.)
 
 157 CONFIRMED run 476 (shell whole through the 178-09 human siege), see
 FIX_PLAN_DONE.md.

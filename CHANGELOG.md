@@ -1,5 +1,6 @@
 # Unreleased
 
+- Turret watch: each raid's record now also counts soldiers holding a weapon and soldiers fighting bare-handed within 2 tiles of an enemy (with their unit and squad), so a siege post-mortem shows who went into the melee unarmed.
 - Tool labors: a dwarf who can't hold a tool (no working hand) or can't stand no longer gets mining, woodcutting or hunting, so those places go to dwarves who can do the work.
 - Farm house roof guns: a gun standing above the roof (a bunker turret built on the house) is now inside the civilian shelter too, so its operator can man it during a raid.
 - Yard watch: siege engine crews (fire and load jobs on bolt throwers, ballistae, catapults) are no longer suspended and called off when a raider comes near, so roof guns stay manned during a raid.

@@ -320,6 +320,49 @@ sample_raid = function(list, dry)
         e.r = (e.r or 0) + ((op and opclear) and 1 or 0)
         r.by[k] = e
     end
+    -- Soldiers' arms during the raid (FIX_PLAN 124, run 508): sieges kept
+    -- killing soldiers and every post-mortem came too late to read who
+    -- fought with nothing in hand (the 187-05 dead admin fought as an
+    -- "Elite Wrestler"). Per sample: soldiers on the map, those holding a
+    -- weapon (Weapon or Strapped mode; crossbows ride Strapped), those
+    -- within 2 tiles of a foe on their level, and those of them bare.
+    pcall(function()
+        local W, S = df.inv_item_role_type.Weapon, df.inv_item_role_type.Strapped
+        for _, u in ipairs(df.global.world.units.active) do
+            if u.military.squad_id ~= -1 and not u.flags1.inactive and not dfhack.units.isDead(u)
+                and dfhack.units.isCitizen(u) then
+                local armed = false
+                for _, inv in ipairs(u.inventory) do
+                    if (inv.mode == W or inv.mode == S) and inv.item:getType() == df.item_type.WEAPON then
+                        armed = true
+                        break
+                    end
+                end
+                local melee = false
+                for _, f in ipairs(foes) do
+                    if f.pos.z == u.pos.z and math.abs(f.pos.x - u.pos.x) <= 2 and math.abs(f.pos.y - u.pos.y) <= 2 then
+                        melee = true
+                        break
+                    end
+                end
+                r.sol = (r.sol or 0) + 1
+                if armed then r.arm = (r.arm or 0) + 1 end
+                if melee then
+                    r.mel = (r.mel or 0) + 1
+                    if not armed then
+                        r.melbare = (r.melbare or 0) + 1
+                        r.bare = r.bare or {}
+                        local id = tostring(u.id)
+                        if r.bare[id] == nil then
+                            local n = 0
+                            for _ in pairs(r.bare) do n = n + 1 end
+                            if n < 8 then r.bare[id] = u.military.squad_id end
+                        end
+                    end
+                end
+            end
+        end
+    end)
     if dry then return r end
     s.raid = r
     save(s)
@@ -387,8 +430,16 @@ function status()
                 (e.sus or 0) > 0 and (', job suspended %d'):format(e.sus) or '')
         end
         table.sort(parts)
-        return ('%s %s..%s, %d samples, shots %d: %s'):format(live and 'raid now' or 'raid', r.began or '?',
-            r.ended or 'now', r.n or 0, (r.shots1 or s.shots or 0) - (r.shots0 or 0), table.concat(parts, '; '))
+        local arms = ''
+        if r.sol then
+            local ids = {}
+            for id, sq in pairs(r.bare or {}) do ids[#ids + 1] = ('%s (squad %s)'):format(id, tostring(sq)) end
+            table.sort(ids)
+            arms = ('; soldiers armed %d of %d soldier-samples, in melee %d, bare in melee %d%s'):format(
+                r.arm or 0, r.sol, r.mel or 0, r.melbare or 0, #ids > 0 and (': ' .. table.concat(ids, ', ')) or '')
+        end
+        return ('%s %s..%s, %d samples, shots %d: %s%s'):format(live and 'raid now' or 'raid', r.began or '?',
+            r.ended or 'now', r.n or 0, (r.shots1 or s.shots or 0) - (r.shots0 or 0), table.concat(parts, '; '), arms)
     end
     if s.raid then out = out .. '\n' .. raid_line(s.raid, true) end
     if s.raids and #s.raids > 0 then out = out .. '\n' .. raid_line(s.raids[#s.raids], false) end
@@ -414,6 +465,10 @@ elseif cmd == 'test' then
         print(('%s at %s: manned %d, walking %d, foes in front %d, clear line %d (operator %d, ready %d%s)%s'):format(k, e.at, e.m, e.w,
             e.f, e.c or 0, e.o or 0, e.r or 0, e.best and (', foe ' .. e.best) or '', e.block and (', block ' .. e.block) or ''))
     end
+    local ids = {}
+    for id, sq in pairs(r.bare or {}) do ids[#ids + 1] = ('%s (squad %s)'):format(id, tostring(sq)) end
+    print(('soldiers %d, armed %d, in melee %d, bare in melee %d %s'):format(r.sol or 0, r.arm or 0, r.mel or 0,
+        r.melbare or 0, table.concat(ids, ', ')))
 elseif cmd == 'suspended' then
     -- dry run of the unsuspend pass: which fire jobs it would unsuspend now
     local n, held, out = unsuspend_fire(engines(), true)
