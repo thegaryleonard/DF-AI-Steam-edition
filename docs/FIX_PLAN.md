@@ -78,6 +78,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 501 triage, Faintbridges 186-01 (new year), no item opened: 61 (watch)
+re-checked: 0 StoreSquadEquipmentItem jobs; 16 of 22 marksdwarves carry
+bolts, the 6 without are all squad 174 members off the training order at the
+month turn (uniform_mode 0, 2 on PickupEquipment): the re-fetch, not a lock.
+Dye hold/release flips daily (1-4 dyes out of a busy barrel vs 12600 powder on
+the map, which counts flour/sugar), 0 Dye cloth cancels: the hold working.
+60 "Plant seeds: Needs dimple cup spawn" in winter 185 (two bursts), no plot
+holds dimple cup now, 44 free spawn: low. "not updating stocks" 87 per 8000
+df-ai.log lines = the background count overrunning the 600-tick update about
+1 pass in 3 (that update is skipped while the count runs on): low. Tidied: confirmed 162/138/157 notes
+removed (in FIX_PLAN_DONE.md).)
+
 (Run 500 triage, noise: 3 of 4 thirsty citizens (30-33k) stood on roof-gun
 FireBoltThrower jobs. By DF design (wiki Thirst): busy dwarves drink only at
 35000; the sampler saw 4 of 4 leave the gun for DrinkItem at 35000-35500. No
@@ -125,42 +137,6 @@ re-checked, dry run `audit`.)
   per pass); (2) water_gate would act on all 27 at once (no_water() is true
   here): cap it to one new water gate at a time; (3) then persist ops in
   site data. Big live change (walls 25 corridors): dry-run first.
-
-162. (CONFIRMED run 492, see FIX_PLAN_DONE.md; second half is 165; history kept) **Soldiers with a blank weapon slot stay bare-handed (run 481, system
-  not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
-  180-149889 (probes/r481: r416arms): 60 soldiers, all in metal body/legs/
-  hands armour, 54 armed; 6 hold only a shield. 4 were assigned a weapon a
-  squadmate's OWN uniform also claims and carries (double assignment: DF never
-  sorts it out; arm_soldiers left any weapon in a living citizen's hands to
-  DF). Fix C++ (r481, swapped 05:53, dll d31d1717): arm_soldiers drops the
-  claim of the soldier who does NOT carry it when the holder's own position
-  lists it; live: exactly 4 "is also in the uniform of ..., who carries it"
-  lines at 180-05-21, then 0. Left: the 6 blank slots. 2 soldiers (Vabok,
-  Datan) have been blank since df-ai's drops on 180-01-23/24 (~4 game months)
-  with 199 spears on DF's items_unassigned list; neither eq.update.weapon nor
-  setting each soldier's uniform.pickup_flags.update (tested by hand, DF
-  cleared the flag within 2 min) made DF fill a slot. So the code comment
-  "DF fills an empty slot itself" (owner's "dudes will grab them as needed")
-  does not hold for slots emptied by df-ai. Q44: fill an empty slot once with
-  a free reachable weapon of the spec's subtype? Probe: r416arms.lua (UNARMED
-  lines, "assigned 0").
-  OWNER (Q44, run 483): (a), plus "build a variety of weapons and let them
-  choose their favorite". Next run (C++, batch with 163 for the ~11:51
-  swap): (1) arm_soldiers: a melee spec with 0 assigned gets ONE free
-  reachable weapon (the soldier's preferred weapon type first: unit
-  preferences / best weapon skill, else the spec's subtype), once per slot;
-  (2) let the melee weapon spec be individual choice where the uniform
-  template allows it; (3) standing orders: keep a few of each melee weapon
-  type the civ can make (axe, sword, mace, hammer, spear) instead of only
-  spear + war hammer. Check DF 53's uniform indiv_choice flags first.
-  Run 484: not built (the wood gate's spider deaths took the run); build it
-  next run, swap window opens ~11:51.
-  Run 487: not built (the gate's root cause took the run); window ~18:15.
-  Run 486: not built (the gate wall was found gone; that took the run);
-  163 swapped alone. Build next run (next swap window ~18:15).
-  Run 485: not built either (the wood gate stranded 5 more dwarves; that
-  took the run). Next run: build it; r482's staged dll (163) can swap alone
-  if 162 isn't ready.
 
 (160 moved to Waiting to verify, run 483: owner Q43 "b", the cavern wood gate.)
 
@@ -218,9 +194,6 @@ dll-keep/r435, waits for the swap.)
   it to `members`), or training months back to a rotation. Done = brew/mill
   completions back near the 160 level.
 
-(138 CONFIRMED run 448 with 139: both asheries' jobs are worked again; see
-FIX_PLAN_DONE.md.)
-
 (Run 448 triage, noise: 49-61 of 63 underground farm plots lie fallow each
 season and df-ai.log logs ~300 "left fallow ... no free seeds" lines a year
 (max 7 per plot in 168). Real seed shortage, not a bug: autumn underground
@@ -229,22 +202,6 @@ quarry bush 64; seed bags sit in transient StoreItemInBag jobs (new job ids
 every ~40 s, worked; seeds_held covers them on the keep side). Food is
 plentiful (`ai report`: meal 3249 / 390, drink 7090 / 655, food_ingredients
 3617), 0 hunger deaths, 13 Plant seeds cancels per 20000 gamelog lines.)
-
-138. (CONFIRMED run 448, kept for the notes) (part of 139: every workshop is idle, not just the ashery)
-  **The asheries made no lye or potash for all of 161 (run 433, cause
-  unknown; DF or ours?).** Faintbridges: last gamelog "Make lye"/"Make potash"
-  completions at line 22782767 (spring 160), none since. Live at 161-12:
-  MakeLye jobs 1220672/1240030 (order #4199) sit in asheries 11493/12118
-  (41,66,162 / 37,66,162; same walk group 1418 as citizens), posted
-  (postings 12/4, not dead, rough_number_of_applications 1), no worker, not
-  suspended, 0 cancels; the 2nd job per ashery (potash) posting -1. Inputs
-  there: 75 ash (67 in a bin, 2 loose, 6 in a bin in a job), 33 loose empty
-  buckets in group 1418, 112 citizens with LYE_MAKING; 52 adult civilians
-  (60 soldiers train all year since run 431, but the stall began before).
-  Next: sample which buckets DF may take (hospital/location-assigned?
-  `specific_refs`, stockpile, `flags1.empty`=bit 10 needs no contents incl.
-  water residue), try one bucket from a store pile by hand, and compare with
-  the Soap maker's jobs, which ARE claimed.
 
 134. (see Waiting to verify, run 437: cause narrowed, C++ built in dll-keep/r437) **"Give water / Clean patient: No water source" burst at the end of
   winter 157, a few weeks after the siege (run 427, not probed live; cause
@@ -2198,24 +2155,6 @@ citizens over 30000 thirst, none of them at a gun.)
   (low harm: DF re-faced both guns). Done = the next bunker, refuse yard or
   surface mist site placed in any fort lies outside every project box and
   off constructed floors (check the new site against `reserved()` boxes).
-
-157. (CONFIRMED run 476, kept for the notes) **The farm house lost most of its walls and nothing rebuilt them
-  (run 473/474, system not doing its job).** Faintbridges 178-80198
-  (r474c): 21 of 35 ring walls at z164 natural grass again (saplings on 4),
-  17 roof floors at z165 open air, 0 removal jobs; dfai-farmhouse said
-  "standing" because its done phase re-checked only the stair. Remover not
-  proven: no script of ours removes constructions there; completed
-  constructions go only by deliberate removal, cave-in or a siege's
-  battering ram (wiki Siege/Construction, v53), and the house has seen four
-  sieges (0 "battering ram" lines in the last 120 MB of gamelog). Fix Lua
-  (every fort): `shell_repair` in the done phase puts back missing ring
-  walls, the door and roof floors (open-air roof tiles beside a standing
-  roof piece; other buildings, e.g. siege engines, left alone), hurries the
-  jobs and keeps a dated repair log (`dfai-farmhouse shell` = dry run + log).
-  DEPLOYED md5 496482e5 (laptop match): 37 pieces placed at 178-90894;
-  2150 ticks later 32 of 35 walls and 69 roof floors stand (13 / ~52
-  before), 6 sites with workers. Done = the shell whole at the next run, and
-  after the next siege the repair log's dates say whether raids remove it.
 
 154. **Holiday mood crew read raw glass as a rough gem (run 470, our bug:
   system not doing its job).** Faintbridges 176-10 (r470m/r470n): Stukos
