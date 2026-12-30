@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **162 CONFIRMED run 492 (183-274600):** the blank-weapon fill works. After
+  the r488 swap: 3 "filled the blank weapon slot" lines (Monom, Cog, Tun,
+  183-06-20), 0 blank specs since, no repeat fill for them, and soldiers
+  carrying no weapon 10 -> 1 of 60 (that one, a weaver, has his weapon
+  assigned and is hauling). The open half (fixed melee specs -> individual
+  choice) moved to Open as 165.
+
 - **157 CONFIRMED run 476 (178-339860):** the farm house shell stayed whole
   through the 178-09-03..10 human siege (35 invaders, 0 own dead): 33 ring
   walls + door + 69 roof floors, every repair still dated 178-90894 (none

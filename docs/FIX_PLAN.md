@@ -78,7 +78,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-164. **dfai-cavern-seal sees none of this fort's cavern breaches (run 483,
+165. **Fixed melee weapon specs -> each soldier's own choice (owner Q44
+  second half: "build a variety of weapons and let them choose their
+  favorite").** Run 488: 27 soldiers have a fixed spear spec, 3 a fixed short
+  sword, 17 already "any melee" (DF's individual choice); the armory now keeps
+  4 kinds in stock. Next: on ONE squad, turn its fixed melee specs into
+  individual choice (spec `indiv_choice.melee`, item_subtype -1), then count
+  PickupEquipment / "Equipment mismatch" churn and weapons carried over a game
+  month before doing every squad (a fort-wide uniform write).
+
+(164 moved to Waiting to verify, run 492: outposts persisted, sealed
+re-checked, dry run `audit`.)
+
+164. (see Waiting to verify) **dfai-cavern-seal sees none of this fort's cavern breaches (run 483,
   system silently not doing its job).** `outposts()` reads only the last 8 MB
   of df-ai.log (460 MB, every fort) for `outpost: wall/target` lines; this
   fort's 30 outposts were logged in 143-145, ~18 MB back, so ops is empty:
@@ -99,7 +111,7 @@ probe that shows it, and what "fixed" looks like.
   here): cap it to one new water gate at a time; (3) then persist ops in
   site data. Big live change (walls 25 corridors): dry-run first.
 
-162. (BUILT run 488, see Waiting to verify; history kept) **Soldiers with a blank weapon slot stay bare-handed (run 481, system
+162. (CONFIRMED run 492, see FIX_PLAN_DONE.md; second half is 165; history kept) **Soldiers with a blank weapon slot stay bare-handed (run 481, system
   not doing its job; half fixed, rest needs the owner, Q44).** Faintbridges
   180-149889 (probes/r481: r416arms): 60 soldiers, all in metal body/legs/
   hands armour, 54 armed; 6 hold only a shield. 4 were assigned a weapon a
@@ -1784,34 +1796,32 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-162. (moved from Open, run 488) **Blank melee weapon slots + weapon variety
-  (owner Q44).** RUN 491: SWAPPED 18:21-18:24 (stage-r488, dll
-  554ee116 = laptop md5, loaded autosave 3 = the swap save, Planning complete
-  stays 11, no new crashlog, clock 183-191269 -> 191624). Before (r491d, two
-  sieges since run 490): 3 blank specs (Monom, Cog, Tun). After the first
-  pass (183-06-20:0460): 3 "filled the blank weapon slot of" lines (bone /
-  silver spears, "his best weapon skill"), 0 blank specs; Cog already on
-  PickupEquipment. The 10 "no weapon carried" all have a weapon assigned
-  (4 wounded on Rest, 2 asleep, 1 fetching; r491u). Verify: Monom, Cog, Tun
-  carry their spear; no repeat fill for them within the month. Built C++ (dll-keep/r488 + stage-r488, md5 554ee116 = commit 0f32482, NOT
-  swapped; window opens ~18:16 after the 18:xx quicksave):
-  `Population::fill_blank_weapon` gives a blank MELEE spec one free weapon
-  from `items_unassigned` in the soldier's walk group (no picks/axes, no
-  training, minimum_size <= 60000, not forbidden/in job/owned/trader), the
-  kind he likes first (soul LikeItem), then best melee skill, then value;
-  at most once per soldier per game month; log "[MILITARY] filled the blank
-  weapon slot of". Before probe (r488e/r488f, 182-23xxxx): 60 soldiers on
-  the map, 0 blank specs, 0 without a weapon (the 6 of run 481 got filled
-  since), so this is a safety net; verify by grep of that line after a
-  drop. Lua dfai-armory DEPLOYED (6cc75e08): melee orders now spread over
-  spear, war hammer, mace, short sword (fewest in stock first) and keep 5
-  free of each kind the civ makes; here a no-op (61 free, every kind >= 5).
-  Uniform specs now: 27 fixed spear, 3 fixed short sword, 28 crossbow, 17
-  "any melee" (DF's individual choice). Open part: turn the 30 fixed melee
-  specs into individual choice (DF then picks each soldier's favourite);
-  a fort-wide uniform write, try ONE squad first and count Pickup churn.
+164. (moved from Open, run 492) **Cavern seal: outposts out of the log
+  window, natural walls counted as sealed.** RUN 492 probe (r492w): all 30
+  of Faintbridges' outposts lead into ONE cavern (feature 19, z64-96), the
+  first cavern, open on purpose (phase mining). So the 25 open 'sealed'
+  corridors did no harm now, but would have stayed open if a great danger
+  had sent the first cavern back to 'sealed' (only its own key was cleared,
+  and first_cavern() was recomputed from the sealed keys, so the cycle could
+  jump to another corridor). Fix Lua (md5 0ef9f16b, laptop match): outposts
+  kept in site data `ops` (first pass reads back to the last Planning
+  complete, max 64 MB, ~1 s once; then a 2 MB tail); `s.first.key` kept;
+  'sealed' keys re-checked each pass (open -> back to the loop); breaches into
+  the open first cavern's feature are neither walled nor water-gated; one new
+  water gate a pass; `dfai-cavern-seal audit` dry run. Live 183-27xxxx: ops 0
+  -> 30, done 27 -> 3 (2 constructed walls + the first key), 0 walls or doors
+  ordered, wood gate untouched (open, 15 logs). Verify at the next great
+  danger in the first cavern: every open corridor of feature 19 gets a wall
+  ("walling the outpost corridor" notes) once nobody is out there; and at the
+  next fort, outposts seen from the start.
 
 160. **No wood source: the cavern wood gate (owner Q43 "b", run 483).**
+  RUN 492 (183-274600): phase open by itself (door built), logs free in
+  reach 0 -> 13-15 (+6 in jobs), autochop designating, lost stays 4. The 71
+  forbidden cavern logs are NOT ours: all 71 lie in 4+ water (walk group 0)
+  and sit on dfai-floodguard's wet list, which frees them when dry (correct).
+  The 8 wood orders still held (gate 50 logs). Left: logs rise past the
+  gates and the orders release.
   RUN 491 (183-188k): phase sealed (why predator: Blind Cave Ogre), wall
   ConstructedPillar, lost stays 4, no dig mark/job, blocked 1. So door ->
   closing -> sealed ran by itself on a predator, as designed. Wood still 0

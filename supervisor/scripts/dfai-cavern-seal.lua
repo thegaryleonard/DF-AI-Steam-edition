@@ -13,25 +13,69 @@ local KEY = 'dfai-cavern-seal'
 local function load() return dfhack.persistent.getSiteData(KEY, {done = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
 
--- every outpost df-ai planned: its wall (corridor turn) and target (cavern floor)
-local function outposts()
-    local f = io.open(dfhack.getDFPath() .. '/df-ai.log', 'rb')
-    if not f then return {} end
-    local size = f:seek('end')
-    f:seek('set', math.max(0, size - 8 * 1024 * 1024))
-    local text = f:read('a')
-    f:close()
-    local out, wall = {}, nil
-    for line in text:gmatch('[^\n]+') do
-        local x, y, z = line:match('outpost: wall %((%d+), (%d+), (%d+)%)')
+-- every outpost df-ai planned: its wall (corridor turn) and target (cavern floor).
+-- Run 492: this used to read only the last 8 MB of df-ai.log (one file for
+-- every fort, 460 MB at Faintbridges), and that fort's 30 outposts were
+-- logged ~20 MB back, so the loop saw none and did nothing for years. Now the
+-- outposts are kept in site data (s.ops): the first pass reads back to this
+-- fort's last "Planning complete" line (at most 64 MB), later passes read a
+-- 2 MB tail and add what is new. Lines before a "Planning complete" in the
+-- text belong to an older fort and are skipped.
+local function scan_outposts(text, out)
+    local p = 1
+    while true do
+        local a = text:find('Planning complete', p, true)
+        if not a then break end
+        p = a + 1
+    end
+    local wall
+    local pos = p
+    while true do
+        local a, b = text:find('outpost: ', pos, true)
+        if not a then break end
+        local e = text:find('\n', b, true) or #text
+        local line = text:sub(a, e)
+        local x, y, z = line:match('^outpost: wall %((%d+), (%d+), (%d+)%)')
         if x then wall = {tonumber(x), tonumber(y), tonumber(z)} end
-        local tx, ty, tz = line:match('outpost: target %((%d+), (%d+), (%d+)%)')
+        local tx, ty, tz = line:match('^outpost: target %((%d+), (%d+), (%d+)%)')
         if tx and wall then
             out[('%d,%d,%d'):format(wall[1], wall[2], wall[3])] = {wall = wall, target = {tonumber(tx), tonumber(ty), tonumber(tz)}}
             wall = nil
         end
+        pos = e + 1
     end
-    return out
+end
+local SEED_MAX, CHUNK = 64 * 1024 * 1024, 4 * 1024 * 1024
+local function outposts(s)
+    s.ops = s.ops or {}
+    local f = io.open(dfhack.getDFPath() .. '/df-ai.log', 'rb')
+    if not f then return s.ops end
+    local size = f:seek('end')
+    local from = math.max(0, size - 2 * 1024 * 1024)
+    if not s.ops_seeded then
+        -- back to the last "Planning complete" (this fort's start)
+        local p, found = size, nil
+        while p > 0 and size - p < SEED_MAX and not found do
+            local a = math.max(0, p - CHUNK)
+            f:seek('set', a)
+            local chunk = f:read(p - a + 32) or ''
+            local i, last = 1, nil
+            while true do
+                local k = chunk:find('Planning complete', i, true)
+                if not k then break end
+                last, i = k, k + 1
+            end
+            if last then found = a + last - 1 end
+            p = a
+        end
+        from = found or math.max(0, size - SEED_MAX)
+    end
+    f:seek('set', from)
+    local text = f:read('a') or ''
+    f:close()
+    scan_outposts(text, s.ops)
+    s.ops_seeded = true
+    return s.ops
 end
 
 local function region_of(x, y, z)
@@ -226,6 +270,9 @@ local function kill_list(ids)
     return pick
 end
 local function first_cavern(s)
+    -- run 492: kept once chosen (s.first.key). It was recomputed every pass
+    -- from the 'sealed' keys, so re-checking those keys could move it.
+    if s.first and s.first.key then return s.first.key end
     local best, bz
     for key, st in pairs(s.done) do
         if st == 'sealed' or type(st) == 'table' then
@@ -247,6 +294,7 @@ local function first_cavern_step(s, notes, ops)
     if not region then return end
     local f = s.first or {phase = 'sealed'}
     s.first = f
+    f.key = f.key or key
     local foes, great, far = cavern_creatures(region)
     local far_note = #far > 0 and (', %d more out of reach (ignored)'):format(#far) or ''
     if great and f.phase ~= 'sealed' then
@@ -1022,11 +1070,49 @@ local function step()
     if not dfhack.isMapLoaded() then return end
     local s = load()
     local notes = {}
-    local ops = outposts()
-    local gates = 0
+    local ops = outposts(s)
+    -- the first cavern (opened on purpose, cleared and mined) and every other
+    -- breach into the same cavern: while it is open, walls or water doors on
+    -- its other corridors would only cut the miners' ways (Faintbridges: all
+    -- 30 of df-ai's outposts go into that one cavern)
+    local fkey = first_cavern(s)
+    if fkey and s.first and not s.first.key then s.first.key = fkey end
+    local fo = fkey and ops[fkey]
+    local fb = fo and dfhack.maps.getTileBlock(fo.target[1], fo.target[2], fo.target[3])
+    local first_feature = fb and fb.global_feature ~= -1 and fb.global_feature or nil
+    local first_open = first_feature ~= nil and s.first ~= nil and s.first.phase ~= 'sealed'
+    local function in_first(o)
+        if not first_open then return false end
+        local b = dfhack.maps.getTileBlock(o.target[1], o.target[2], o.target[3])
+        return b ~= nil and b.global_feature == first_feature
+    end
+    -- run 492: a breach was marked 'sealed' when its wall tile read WALL,
+    -- which a NATURAL rock wall passes (df-ai logs the outpost before digging
+    -- it), and never looked at again: 25 of Faintbridges' 27 'sealed' breaches
+    -- were open corridors. Each pass re-checks them; an open one goes back to
+    -- the loop below, which walls it unless its cavern is the open first one.
+    local reopened = 0
+    for key, st in pairs(s.done) do
+        local o = ops[key]
+        if st == 'sealed' and o and key ~= fkey and shape(o.wall[1], o.wall[2], o.wall[3]) ~= df.tiletype_shape.WALL then
+            s.done[key] = nil
+            reopened = reopened + 1
+        end
+    end
+    if reopened > 0 then notes[#notes + 1] = ('%d breach(es) marked sealed were open again'):format(reopened) end
+    local gates, newgates = 0, 0
     for key, o in pairs(ops) do
-        local okw, isgate = pcall(water_gate, s, key, o, notes)
-        if not okw then notes[#notes + 1] = 'water gate: ' .. tostring(isgate) elseif isgate then gates = gates + 1 end
+        if not in_first(o) then
+            local before = s.done[key]
+            local fresh = before ~= 'watergate' and before ~= 'to_watergate'
+            -- at most one NEW water gate a pass (no_water() can be true for
+            -- every breach at once)
+            if not (fresh and newgates > 0) then
+                local okw, isgate = pcall(water_gate, s, key, o, notes)
+                if not okw then notes[#notes + 1] = 'water gate: ' .. tostring(isgate) elseif isgate then gates = gates + 1 end
+                if fresh and s.done[key] == 'to_watergate' then newgates = newgates + 1 end
+            end
+        end
     end
     -- no water anywhere: ask df-ai for the next cavern now (every few days)
     if gates == 0 and no_water() then
@@ -1042,7 +1128,7 @@ local function step()
     end
     for key, o in pairs(ops) do
         -- the first cavern, once reopened, isn't walled up again by this loop
-        if not s.done[key] and not (s.first and s.first.phase ~= 'sealed' and first_cavern(s) == key) then
+        if not s.done[key] and not in_first(o) and not (s.first and s.first.phase ~= 'sealed' and fkey == key) then
             local w, t = o.wall, o.target
             local region = region_of(t[1], t[2], t[3])
             local tf = dfhack.maps.getTileFlags(t[1], t[2], t[3])
@@ -1079,8 +1165,41 @@ end
 function status()
     local s = load()
     local n = 0
-    for _ in pairs(s.done) do n = n + 1 end
+    for _, st in pairs(s.done) do if st == 'sealed' then n = n + 1 end end
     return ('cavern seal: %s; %d breaches sealed'):format(C.last, n)
+end
+
+-- dry run (run 492): what the loop thinks of every outpost; writes nothing
+function audit()
+    local s = load()
+    local ops = outposts(s)   -- s is a copy here and is not saved
+    local fkey = first_cavern(s)
+    local fo = fkey and ops[fkey]
+    local fb = fo and dfhack.maps.getTileBlock(fo.target[1], fo.target[2], fo.target[3])
+    local ff = fb and fb.global_feature ~= -1 and fb.global_feature or nil
+    local fopen = ff ~= nil and s.first ~= nil and s.first.phase ~= 'sealed'
+    local lines, n = {}, 0
+    for key, o in pairs(ops) do
+        n = n + 1
+        local w = o.wall
+        local tt = dfhack.maps.getTileType(w[1], w[2], w[3])
+        local a = tt and df.tiletype.attrs[tt]
+        local b = dfhack.maps.getTileBlock(o.target[1], o.target[2], o.target[3])
+        local inf = fopen and b ~= nil and b.global_feature == ff
+        local st = s.done[key]
+        local verdict
+        if key == fkey then verdict = 'first cavern (' .. tostring(s.first and s.first.phase) .. ')'
+        elseif inf then verdict = 'left open: same cavern as the open first one'
+        elseif st == 'sealed' and a and a.shape == df.tiletype_shape.WALL then verdict = 'sealed'
+        elseif st == 'sealed' then verdict = 'marked sealed but OPEN: would be walled'
+        elseif st then verdict = tostring(st)
+        else verdict = 'not done: walled once the cavern is discovered and nobody is out there' end
+        lines[#lines + 1] = ('%s -> %d,%d,%d: %s %s; %s'):format(key, o.target[1], o.target[2], o.target[3],
+            a and df.tiletype_shape[a.shape] or '?', a and df.tiletype_material[a.material] or '?', verdict)
+    end
+    table.sort(lines)
+    print(('%d outposts known (seeded %s), first cavern %s'):format(n, tostring(s.ops_seeded), tostring(fkey)))
+    for _, l in ipairs(lines) do print('  ' .. l) end
 end
 
 if dfhack_flags.module then return end
@@ -1095,6 +1214,8 @@ if cmd == 'start' then
 elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', function() local ok, e = pcall(step) if not ok then C.last = 'error: ' .. tostring(e) end end)
     print('cavern seal: checking on the next tick')
+elseif cmd == 'audit' then
+    audit()
 elseif cmd == 'wood' then
     -- dry run of the wood gate: no wood? which cavern trees, which gate site
     local notes = {}
