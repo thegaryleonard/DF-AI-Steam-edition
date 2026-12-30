@@ -1,5 +1,6 @@
 # Unreleased
 
+- Farm house roof guns: a gun standing above the roof (a bunker turret built on the house) is now inside the civilian shelter too, so its operator can man it during a raid.
 - Yard watch: siege engine crews (fire and load jobs on bolt throwers, ballistae, catapults) are no longer suspended and called off when a raider comes near, so roof guns stay manned during a raid.
 - Ghost watch: memorial slabs that raiders toppled lie forbidden on the floor; they are now freed (once no enemy is near) and set again, ghosts first, so a toppled slab no longer lets its ghost rise for good.
 - Farm house roof guns: the house and roof join the civilian shelter within a few ticks of the alert going up (was up to a 600-tick pass), so gun operators already on the roof stay at their guns instead of being sent indoors (a siege found all 11 guns unmanned for its whole length).

@@ -2,6 +2,108 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **158 CONFIRMED run 505 (roof guns fire in a raid):** 186-11-14..21
+  goblin ambush (52 invaders), turretwatch raid 186-351619..361094, 20
+  samples: 97 shots (every earlier raid since 174: 0); house guns manned
+  2-13 samples each with clear lines and ready operators; no FireBoltThrower
+  job suspended since the r503 yardwatch exemption (last 186-71209). Gamelog
+  still 10 "Fire bolt thrower: Forbidden area", likely (not proven) the
+  bunker guns outside the shelter (FIX_PLAN 168, Q46). Old notes:
+  RUN 503: CAUSE FOUND, our system conflict: dfai-yardwatch suspends every
+  job on an OUTSIDE tile within 25 tiles / 8 z of a raider and removes its
+  worker, and 8 of 11 FireBoltThrower jobs sit on outside tiles (roof guns,
+  r503y). That is the "re-suspended" count (25 of 48 turretwatch unsuspends
+  in 186-03) and why no operator stayed on a gun in any raid. Gamelog
+  (last 120000 lines): only 7 Fire bolt thrower cancels, all "Forbidden
+  area" at the 186-03 raise, so the rest was the silent yardwatch hold.
+  Fix Lua dfai-yardwatch (every fort): Fire/Load BoltThrower, Ballista,
+  Catapult jobs are never held (surface or deep); `test X Y Z` also prints
+  outdoor jobs held vs crew jobs kept. DEPLOYED md5 39dc6f26 (laptop match):
+  test 52 20 164 -> 1 outdoor job held, 6 crew jobs stay manned. Verify at
+  the next raid: job suspended ~0 and manned > 0 in the raid line, shots > 0.
+  RUN 502 (186-03-03..07 siege, raid 186-70510..75134, 14 samples): the
+  fast join WORKS (157 house/roof tiles added at 70328, 0 ticks after the
+  alert; route 18 tiles at 73894), but still 0 shots and manned 0 on all 11
+  guns; 4 house guns "walking 1" once; fire jobs suspended 7 of 14 samples on
+  most guns (48 unsuspended in all, 25 re-suspended). Next: find what
+  suspends the FireBoltThrower jobs at a raid (gamelog cancel reason per
+  job: "Forbidden area"/"Dangerous terrain"?) - likely the real blocker now.
+  RUN 498 (184-10-20..24 siege, 16 invaders, raid 184-326384..331024, 14
+  samples): 0 shots, manned 0 on ALL 11 guns in every sample, fire jobs
+  suspended 2-8 samples each (42 unsuspends, 21 re-suspended). In peace
+  (185-74k, `turretwatch test`) 10 of 11 are manned, so the RAISE (C++
+  alert 326220 clears + re-floods Safety without the house) sent every
+  operator off the roof; dfai-farmhouse's 600-tick pass re-added the house
+  (last add 328070) and the yard route stayed held (raiders near) until
+  330030, i.e. the siege's end. Fix Lua (md5 d659be7b, laptop match):
+  house_watch every 5 ticks while an alert is up adds the house box the
+  moment two centre tiles are missing; status "fast shelter joins N (last
+  ...)". Live: both loops scheduled, alert 0, no error. Verify at the next
+  raid: fast join within ~5 ticks of the raise, house guns manned > 0 in
+  most samples, shots > 0.
+  Run 484 (human siege 181-159163..165059, 17 samples): operators now REACH
+  the guns (manned samples 13296 9, 11186 3, 11465 3, 11496 2, 11562 2,
+  11087 1; every earlier raid read 0 on all 11), 5 suspended fire jobs
+  unsuspended; shots still 0 (operator 0, ready 0 in the clear-line
+  samples). Next: read the rest of this siege, then why a manned gun with a
+  clear line never fires (FireBoltThrower job worker / ammo on the engine).
+  Run 475 (178-212k..214k, peace): after run 474's shell repair the two
+  west roof guns DID fire: 11087 1 -> 27 shots, 11186 0 -> 11 (last
+  178-203124/203099, early autumn, no alert; target not proven, a giant rat
+  now caged at 52,22,164 is the likely one), so the guns, bolts (17-103 each)
+  and FireAtWill work; every engine manned or worked in peace (r475e). Wiki
+  Siege engine (v53.17): a wall between operator and target stops the shot,
+  fortifications don't; the roof parapet at z165 is 14 walls + 5
+  fortifications. Built Lua dfai-turretwatch (every fort): each raid sample
+  now also counts foes in the cone with a clear 3D line from the engine (c)
+  and from the operator's tile (o) and keeps the last blocking tile; `los X
+  Y Z` dry run; kills on farm-house roof guns no longer say "bunker roof".
+  DEPLOYED md5 af8649e9 (laptop match, loop restarted). `los` live: to
+  38,25,164 11087/11186/13296/13333 in cone + clear; to 52,22,164 11496
+  blocked by the house wall 51,29,164, 13296 by the parapet wall 54,30,165.
+  Done = at the next raid the line shows clear-line counts; if manned guns
+  with clear lines still get 0 shots, the cause is elsewhere (z reach,
+  target choice); if lines are blocked, turn the blocking parapet walls into
+  fortifications (dfai-farmhouse, every fort).
+  Run 476: the 178-09-03..10 HUMAN siege (35 invaders, 0 own dead) gave the
+  first LOS numbers: 18 samples, 0 shots; manned 5-8 samples on 6 guns with
+  foes in front and clear lines FROM THE GUN on nearly all of them (11087:
+  manned 6, front 7, clear 7), but "operator 0" on every gun. That zero was
+  our bug: bolt throwers are 1x1 Obstacle buildings and the operator stands
+  right behind one, so every operator line hit its own gun. Fixed Lua
+  (operator line looks through its own engine; new "ready" count = manned
+  AND operator sees a foe in the same sample, plus that foe's distance,
+  angle off the facing, dz and hidden-ambusher flag). DEPLOYED md5 390b01ec
+  (laptop match); `los 38 25 164` now reads operator line clear on 11087/
+  11186. Next raid: ready > 0 with 0 shots -> look at the foe's angle (cone
+  narrower than our 90 degrees?) and dz; ready 0 -> manned and clear never
+  overlap (operators come and go).
+  Run 480: two more raids. 179-12-13..20 (FIFTEENTH siege, 39 invaders):
+  18 samples, 0 shots; manned 0-13 per gun, ready 1 once (11465, foe d36 a7
+  dz3). 180-01-21.. (humans + a crundle): 27 samples, manned 0 on ALL 11
+  guns while 6 had 13-17 foes in front with clear lines. Cause found (r480p,
+  read-only BFS over Safety tiles): the house piece of the shelter is an
+  ISLAND: 180 house/roof tiles in the burrow, 128 walkable ones reachable from
+  inside, 0 outside the house; the door (x60) opens onto yard tiles outside
+  the burrow, so burrowed civilians can never walk to the roof during an
+  alert (only those already up there man the guns: the earlier raids'
+  manned counts). Also seen: 6 of the house guns' FireBoltThrower jobs read
+  suspended at 180-32034 (9 "Fire bolt thrower: Forbidden area" cancels at
+  the raise), unsuspended again by 34000 by something not ours (r480t: none
+  suspended in 12 samples after). Fix Lua (every fort with a farm house):
+  dfai-farmhouse shelter_path adds the shortest walkable route (<= 40 tiles)
+  from the house floor to the rest of the shelter while an alert is up and
+  no live invader/marauder is within 25 tiles / 6 z of any route tile
+  (checked every pass; route tiles taken out again when one comes near; the
+  house stays in); `dfai-farmhouse shelter` prints the route. Live dry run:
+  18 route tiles 60,32,164 .. 71,28,163. dfai-turretwatch now counts
+  suspended fire jobs per raid sample and unsuspends a suspended, workerless
+  FireBoltThrower job inside the shelter (or with no alert), once per job
+  per 1200 ticks (`suspended` = dry run; 0 now). DEPLOYED farmhouse md5
+  99902cb3, turretwatch 5ca7ba99 (laptop match), alert down at deploy.
+  Done = next raid: farmhouse status "N route tile(s) join" (or "held: a
+  raider N tiles"), house guns manned > 0 in most samples, and shots > 0.
+
 - **167 DONE run 504 (army-watch false @, from the 12-30 daily digest):**
   the army watch matched substrings, so "Kubuk has created a masterpiece
   cow bone figurine of Monom Siegedsilver" posted an @ siege alert to the
@@ -10,6 +112,7 @@ Newest first. Add new Done items at the top of "## Done".
   "masterpiece" lines. Replay of the last 60 MB of the real gamelog: old
   pattern 16 hits, new 14; the only lines dropped are the two figurines; all
   11 ambushes and 3 sieges still match. Tested on the laptop's Git Bash too.
+  Run 505: posted the real 186-11 goblin ambush at 10:20 ("An ambush!").
 
 - **163 CONFIRMED run 500 (185-303k):** the home caravan leaves happy now.
   Lor Rafum arrivals since the r482 swap (run 486): "very good", "good",

@@ -522,6 +522,23 @@ local function house_plots(h)
     return out
 end
 
+-- A gun standing ABOVE the roof inside the house's footprint (a bunker's roof
+-- turret built on the house roof, reached by its stair from the roof) is a
+-- roof gun too: run 505, the 186-11 ambush at Faintbridges, gun 13333 at
+-- z+2 over the house had 9 foes in front with a clear line and 0 operators
+-- (its level was outside the shelter). Returns the highest such level, at
+-- most 2 above the roof.
+local function house_top(h)
+    local top = h.z + 1
+    for _, b in ipairs(df.global.world.buildings.all) do
+        if b:getType() == df.building_type.SiegeEngine and b.z > top and b.z <= h.z + 3
+            and b.centerx >= h.x1 and b.centerx <= h.x2 and b.centery >= h.y1 and b.centery <= h.y2 then
+            top = b.z
+        end
+    end
+    return top
+end
+
 -- Owner rule (RALPH Q42 (b)): the house and its roof are part of the
 -- civilian shelter, so siege operators may man the roof guns during an
 -- alert (two raids at two forts got 0 shots: "Fire bolt thrower: Forbidden
@@ -538,7 +555,7 @@ local function shelter_house(h, dry)
     local bs = okh and HW.alert_burrows() or {}
     if #bs == 0 then return 0, 0, 0 end
     local added, total = 0, 0
-    for z = h.z, h.z + 1 do
+    for z = h.z, house_top(h) do
         for x = h.x1, h.x2 do
             for y = h.y1, h.y2 do
                 total = total + 1
