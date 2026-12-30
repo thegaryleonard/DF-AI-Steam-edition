@@ -1782,6 +1782,8 @@ dll-keep/r398, waits for the swap.)
   not in a cavern, not on floodguard's wet list; status says "freed N" /
   "lying forbidden (toppled?)". Live at 186-~91k: all 13 freed and put into
   ConstructBuilding jobs on the first pass, Mestthos's first (do-now).
+  By 186-101569 (~10 min): 11 of 13 set, 2 being carried, ghosts on the map
+  1 -> 0 (Mestthos laid to rest). Probe on laptop: C:/Users/thega/r502s.lua.
   Done = the 13 set (unbuilt Slab 13 -> 0), Mestthos's ghost gone, and after
   the next raid that topples slabs the status shows "freed" within a day.
 
