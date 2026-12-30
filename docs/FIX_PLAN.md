@@ -78,6 +78,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 499 triage, no item opened (Faintbridges 185-188989, quiet): 1002
+"left fallow: no free seeds" lines in ~2 game years for 75 plots = real
+underground seed shortage with food plenty (plump helmet 10558 plants / 36
+seeds, meals 5918, drink 7822; brewing rightly held, seedwatch on), not
+churn. Pig-tail thread: ProcessPlants order #7894 works ~5 a month (the
+monthly queue_use size), 3964 free pig tails; cloth 2827, so no harm. Broker
+waits: 38 of 73 waits in the 184-07 trade were on a Fire bolt thrower job
+(the only trade of 23 this fort with any), trade done 184-08-08: noise.
+"16 stone orders waiting" = held but stocked (0 plain stone in reach, no
+order short, so no quarry): fine. `ai report` clothes_* read 0 free with
+500+ loose clothes per slot (likely owned items, not checked); tailor owns
+clothing (dfhack_handoff), only trade reads it: low harm.)
+
 (165 moved to Waiting to verify, run 493: favourite-weapon trade built, swap
 waits for the ~00:21 window.)
 
