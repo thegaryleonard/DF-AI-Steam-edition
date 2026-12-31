@@ -78,6 +78,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 510 triage, Faintbridges 188-01 (quiet): item 171 opened (Dye cloth
+fresh-order trims, built). Noise: "outpost: searching z-level N" 184 =
+ONE burst at 187-10-20 (the swap's load: cavern_max_level starts at -1 and
+walks every z once to 0, then returns at once); 405 "left fallow: no free
+seeds" (runs 448/499: real seed shortage); plain stone trims ~3 a month
+(stone used between passes); 43 "Too injured" = Morul (DF's).)
+
 (Run 507 triage, Faintbridges 187-05 (quiet): item 169 opened and done
 (handless miner held MINE, see FIX_PLAN_DONE). Rest noise: 87 "Pickup
 equipment: Equipment mismatch" per 60000 gamelog lines (DF's re-pairing,
@@ -1790,21 +1797,23 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-170. **New log orders cut the pass after they were placed (run 509, system
-  conflict: queue_need vs the logs hold).** Faintbridges 187-08..09: charcoal
-  orders of 17, 11, 11, 6, 17 were placed by the fuel need alone and each
-  trimmed by hold_input_orders to 1-6 within a pass (12-32 of 293 logs in
-  reach; the rest forbidden/in cavern/built in); ~250 held/released/trimmed
-  "need logs" lines in 8000 df-ai.log lines (186-07..187-10), 4 charcoal
-  orders left at 1/17. Wood orders (barrels, bins) were sized by the
-  fort-wide free count the same way. Fix C++ (stocks_forge.cpp
-  clamp_to_hold): a new order the logs hold covers (charcoal, ash, unpinned
-  wood-material orders; one shared `log_input_order` test) is cut to
-  `hold_budget("logs")` at placement, reason "not enough logs in reach (N
-  left after open orders)", like barrels and plain stone. dll-keep/r509 md5
-  d4034723. Done = 0 "trimmed order(s) that need logs" lines on orders
-  placed after the swap over a game month, "not enough logs in reach"
-  reasons instead, and no rise in "Needs logs" cancels.
+171. **Fresh Dye cloth orders trimmed the pass after they were placed (run
+  510, system conflict: queue_use's dye cap vs the dye hold; same class as
+  170).** Faintbridges 187-11..12: #8426, #8428, #8439 placed at 5 and cut
+  to 4 the next pass; the case-level cap used input_free_in_reach (free
+  dye less repeating orders) but not the open one-time Dye cloth orders the
+  hold serves first. Fix C++: the DyeCloth case cap is gone; clamp_to_hold
+  caps DyeCloth to queued + `hold_budget("dye out of a busy barrel")`,
+  reason "not enough dye out of a busy barrel in reach". BUILT dll-keep/r510
+  md5 3e133aa0 (= r509 + this), staged C:/dfbuild/stage-r510 with the
+  laptop-matching helper dlls; NOT swapped (window opens ~21:33, swap right
+  after a supervisor quicksave). Done = 0 "trimmed ... dye out of a busy
+  barrel ... #<new id> 5 -> 4" lines on orders placed after the swap over
+  a game month. Not covered: the hold's daily held/released flip (9 dyes
+  in one container read 0 while a hauler has it busy; 0 Dye cloth cancels,
+  so the hold is doing its job: noise).
+
+(170 CONFIRMED run 510, see FIX_PLAN_DONE.md.)
 
 166. **Toppled memorial slabs lie forbidden and are never set again: a
   murderous ghost killed a dwarf (run 502, system silently not doing its

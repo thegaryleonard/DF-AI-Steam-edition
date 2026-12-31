@@ -2,6 +2,15 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **170 CONFIRMED run 510 (new log orders trimmed the pass after they
+  were placed):** clamp_to_hold now sizes charcoal/ash/unpinned wooden
+  orders to `hold_budget("logs")` at placement (dll d4034723, swapped run
+  509 at 187-10-20). df-ai.log 187-10-20..188-01-16 (~3 game months):
+  "need logs" held/released/trimmed lines 0 (16-29 a month in 187-01..09),
+  new log orders placed and never trimmed (charcoal 7, barrel 5, ash
+  7/5/5/5/6/8/5), "Needs logs" cancels 0 in 60000 gamelog lines. The
+  "not enough logs in reach" reason never had to fire (budget sufficed).
+
 - **165 CLOSED run 509 (owner Q44 second half / Q45 "b": fixed melee
   specs -> the game's own choice):** r494 (dll 80562e99, swapped run 496)
   trades a liked-kind soldier's FIXED melee slot once for a free metal

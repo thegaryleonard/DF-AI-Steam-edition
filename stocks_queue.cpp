@@ -1278,17 +1278,9 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
         tmpl.job_type = job_type::DyeCloth;
         input.push_back(stock_item::dye);
         may_rot();
-        // no more than the dyes the dye hold would let go (a dye in a barrel
-        // a hauler is filling is counted in stock but can't be taken), so
-        // hold_input_orders never trims a fresh order the pass it is placed
-        {
-            int32_t dye_ok = input_free_in_reach("dye out of a busy barrel");
-            if (amount > dye_ok)
-            {
-                reason << "only " << dye_ok << " dye out of a busy barrel in reach\n";
-                amount = dye_ok;
-            }
-        }
+        // sized to the dye hold's budget in clamp_to_hold (a dye in a barrel
+        // a hauler is filling is counted in stock but can't be taken, and
+        // older Dye cloth orders are served first)
         break;
     }
     case stock_item::drink_fruit:

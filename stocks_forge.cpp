@@ -1318,7 +1318,12 @@ void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template
     // 1-6 with 12-32 of 293 logs in reach; ~250 held/released/trimmed lines
     // in 8000 df-ai.log lines).
     bool logs = log_input_order(&tmpl);
-    if (!barrels && !logs)
+    // Dye cloth was capped by input_free_in_reach alone (no look at the
+    // one-time Dye cloth orders still owed dye), so each fresh order of 5
+    // was trimmed to 4 the next pass (Faintbridges 187-11..12, run 510:
+    // #8426, #8428, #8439 5 -> 4). Same budget as the dye hold's trim.
+    bool dye = tmpl.job_type == job_type::DyeCloth;
+    if (!barrels && !logs && !dye)
         return;
     int32_t queued = count_manager_orders(out, tmpl);
     if (barrels)
@@ -1336,6 +1341,15 @@ void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template
         if (amount - queued > budget)
         {
             reason << "not enough logs in reach (" << budget << " left after open orders)\n";
+            amount = queued + std::max(int32_t(0), budget);
+        }
+    }
+    if (dye && amount > queued)
+    {
+        int32_t budget = hold_budget("dye out of a busy barrel");
+        if (amount - queued > budget)
+        {
+            reason << "not enough dye out of a busy barrel in reach (" << budget << " left after open orders)\n";
             amount = queued + std::max(int32_t(0), budget);
         }
     }

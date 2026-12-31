@@ -1,5 +1,7 @@
 # Unreleased
 
+- Dye cloth: new dye orders are sized to the dye the fort can take after what older dye orders already owe, so they are no longer cut down on the next pass.
+
 - Log orders: new charcoal, ash and wooden-goods orders are sized to the logs the fort can actually reach (after what older orders already owe), instead of being placed big and cut down on the next pass.
 
 - Turret watch: each raid's record now also counts soldiers holding a weapon and soldiers fighting bare-handed within 2 tiles of an enemy (with their unit and squad), so a siege post-mortem shows who went into the melee unarmed.
