@@ -2,6 +2,36 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **177 CONFIRMED run 525 (soap orders placed big, trimmed to 1 the next pass;
+  run 522, system conflict: Stocks queue_use(tallow) vs the lye hold):**
+  Faintbridges
+  190-11..191-01 df-ai.log: 13 "add_manager_order(N) Make soap from tallow"
+  (N 6-14) and 13 "trimmed order(s) that need lye that isn't frozen ...
+  N -> 1" lines, plus 16 held / 17 released; each trim is the order placed
+  the pass before (#8883 11 -> 1, #8894 14 -> 1, #8896 13 -> 1 ...). Live
+  (r522s.lua, 191-0682x): 11 held one-time soap orders, 18 jobs left, all
+  inactive; 145-150 lye on the map, 1-11 free and thawed in reach. Cause:
+  clamp_to_hold had branches for barrels, logs and dye only; the lye hold
+  (run 433) never got one, so queue_use sized soap by the lye STOCK count.
+  0 gamelog soap cancels: the hold works, only churn. C++ fix (every fort):
+  lye_order is a template shared by the hold and clamp_to_hold, which caps
+  a new soap order to hold_budget("lye that isn't frozen"). BUILT
+  C:/dfbuild/dll-keep/r522 + stage-r522, dll md5 bc815650 (pdb 2b13ee97;
+  = r518 + this, strings of 173/174/175 present; helper dlls match the
+  laptop), NOT swapped (window from ~09:37, last swap 03:37). Verify after
+  the swap: no new "Make soap from tallow" order while held ones still owe
+  the lye, "need lye" trim lines ~0 per game month, soap still completed
+  when lye thaws/arrives.
+  Run 524: SWAPPED stage-r522 at 09:44 after the 09:38 quicksave: dll
+  bc815650 + pdb 2b13ee97 match on the laptop, loaded autosave 1 (the
+  swap's own save, no fallback), no new crashlog, Planning complete 11,
+  clock runs. Before (191-06..07): soap orders still held/released each
+  pass (3 held 07-12, released 07-13).
+  Run 525 CONFIRMED (191-10-16, ~3 game months after the swap): 0 new
+  "Make soap from tallow" orders and 0 "need lye" trims since 191-07 (13
+  adds / 13 trims in 190-11..191-01 before); the hold still holds and
+  releases (lye 99-127 on the map), 1 soap cancel in 30000 gamelog lines.
+
 - **174 CONFIRMED run 521 (no drafting in the middle of a battle):** dll
   82125217 (swapped run 519). Human raid 190-08-22..25 (20 invaders, battle
   stations 08-22:0535, every squad attacks 08-22:1199, stand down

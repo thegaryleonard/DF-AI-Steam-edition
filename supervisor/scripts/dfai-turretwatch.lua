@@ -376,7 +376,12 @@ end
 
 local function on_death(unit_id)
     local u = df.unit.find(unit_id)
-    if not u or dfhack.units.isCitizen(u) then return end
+    -- isCitizen() is false for a DEAD unit (isSane fails), so it never kept
+    -- our own dwarves out: run 525 found "the bolt thrower on the farm
+    -- house roof shot down Ilral", a Spearmaster a goblin crossbowman had
+    -- shot (191-06-04), counted as a bolt-thrower kill. Skip our own civ
+    -- (dwarves, pets, livestock) by civ id.
+    if not u or u.civ_id == df.global.plotinfo.civ_id then return end
     local now = df.global.world.frame_counter
     local inc = df.incident.find(u.counters.death_id)
     local killer = inc and inc.criminal or -1
@@ -385,7 +390,10 @@ local function on_death(unit_id)
     local engine
     if f and now - f.t < 2400 then
         engine = f.engine
-    elseif cause == df.death_type.SHOT and state.last_shot ~= -1 and now - state.last_shot < 600 then
+    elseif killer == -1 and cause == df.death_type.SHOT and state.last_shot ~= -1 and now - state.last_shot < 600 then
+        -- the time-only guess is for deaths with no named killer; a death
+        -- whose killer is a unit that never fired an engine (an enemy
+        -- crossbowman, a hunter) is not ours to claim
         engine = state.last_shot_engine
     end
     if not engine then return end

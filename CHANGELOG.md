@@ -1,5 +1,7 @@
 # Unreleased
 
+- Turret watch: our own dwarves and animals who die in a raid are no longer announced as bolt-thrower kills ("the bolt thrower ... shot down" a Spearmaster a goblin crossbowman had shot), and a shot death with a named killer who never fired an engine is not claimed for the engine.
+
 - Bolt-thrower bunkers: during a civilian alert each yard bunker (and its roof gun) joins the shelter at once, and the walk from the fort to its door joins too while no raider is within 25 tiles, so siege operators can man the bunker guns in a raid instead of leaving them empty.
 
 - Stone quarry: when the usual areas round the fort's busiest levels have no room left for a new storeroom, df-ai's room builder also searches the rest of those levels, so a fort that has dug dozens of stone storerooms still finds a site and its waiting stone orders (coffins, slabs) get stone again.

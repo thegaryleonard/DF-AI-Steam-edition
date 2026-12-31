@@ -78,6 +78,18 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 525 triage, Faintbridges 191-10 (Harvest Fest, labor probes void):
+item 180 opened and fixed (turretwatch misclaims). 191-06 siege dead by
+place (r525d): 7 soldiers in the melee NE of the farm house (58-61,
+21-25,164), 2 civilians outside the shelter in the yard (Iden, Doctor,
+52,25: 4 tiles N of the house; Alath, Bone Carver, 51,44, interrupted
+harvesting at 59,33 at 171899, ~900 ticks after the alert), Ducim
+inside (48,37,158). Winter fallow lines (232 since 191-07, 67 of 78
+plots) are the season: only plump helmet and dimple cup grow
+underground in winter. "not willing to move Finished Goods Bin" ~330
+debug lines per caravan check = bins mixing crafts with clothing: noise,
+trades still go (226 stacks for 146, 191-08-03).)
+
 (Run 524 triage, Faintbridges 191-07: LOSS, goblin siege with trolls
 191-06-03..09 (muster then all attack as built, alert up 06-03..06-09):
 10 own dead (Ilral and Iden shot by goblin crossbows, Erib, Alåth, Inod,
@@ -1876,6 +1888,22 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+180. **dfai-turretwatch claimed our own dead as bolt-thrower kills (run 525,
+  our bug: a wrong in-game announcement on stream).** Faintbridges 191-06
+  siege: "the bolt thrower on the farm house roof shot down Ilral
+  Biglashed, Spearmaster" (gamelog report 172031) while df-ai's [RIP] says
+  the goblin Damsto Terrorfoot shot him with a crossbow; the kill log also
+  held Iden (Doctor, shot by a goblin crossbowman) and a tame reindeer calf.
+  Causes: on_death skipped citizens with `isCitizen`, which is false for a
+  DEAD unit; and the time-only fallback (any SHOT death within 600 ticks of
+  a bolt) claimed deaths whose killer was a named non-operator (enemy or
+  our marksdwarf). Fix (Lua, every fort): skip units of our own civ by
+  civ_id; the fallback only for deaths with no named killer. DEPLOYED md5
+  39a90f98 (laptop match). Checked on the real dead: own dwarves and calves
+  read civ_own=true (skipped), goblins/trolls false. The 3 misclaimed
+  entries dropped from the kill log (98 -> 95). Verify at the next raid: no
+  "shot down <our dwarf/pet>" announcement, engine kills still logged.
+
 179. **Yard bunker guns never manned in raids (run 524, owner Q46 (a);
   our shelter left the bunkers out).** Faintbridges has 3 bunkers
   (dfai-bunker site data): #2 (54,30..58,36 z165) sits on the farm house
@@ -1919,30 +1947,7 @@ dll-keep/r398, waits for the swap.)
   stone line 0 -> 5 plain boulders free in reach (26 owed), still 16 stone
   orders waiting. Next: the held coffin/slab orders get stone.
 
-177. **Soap orders placed big, trimmed to 1 the next pass (run 522, system
-  conflict: Stocks queue_use(tallow) vs the lye hold).** Faintbridges
-  190-11..191-01 df-ai.log: 13 "add_manager_order(N) Make soap from tallow"
-  (N 6-14) and 13 "trimmed order(s) that need lye that isn't frozen ...
-  N -> 1" lines, plus 16 held / 17 released; each trim is the order placed
-  the pass before (#8883 11 -> 1, #8894 14 -> 1, #8896 13 -> 1 ...). Live
-  (r522s.lua, 191-0682x): 11 held one-time soap orders, 18 jobs left, all
-  inactive; 145-150 lye on the map, 1-11 free and thawed in reach. Cause:
-  clamp_to_hold had branches for barrels, logs and dye only; the lye hold
-  (run 433) never got one, so queue_use sized soap by the lye STOCK count.
-  0 gamelog soap cancels: the hold works, only churn. C++ fix (every fort):
-  lye_order is a template shared by the hold and clamp_to_hold, which caps
-  a new soap order to hold_budget("lye that isn't frozen"). BUILT
-  C:/dfbuild/dll-keep/r522 + stage-r522, dll md5 bc815650 (pdb 2b13ee97;
-  = r518 + this, strings of 173/174/175 present; helper dlls match the
-  laptop), NOT swapped (window from ~09:37, last swap 03:37). Verify after
-  the swap: no new "Make soap from tallow" order while held ones still owe
-  the lye, "need lye" trim lines ~0 per game month, soap still completed
-  when lye thaws/arrives.
-  Run 524: SWAPPED stage-r522 at 09:44 after the 09:38 quicksave: dll
-  bc815650 + pdb 2b13ee97 match on the laptop, loaded autosave 1 (the
-  swap's own save, no fallback), no new crashlog, Planning complete 11,
-  clock runs. Before (191-06..07): soap orders still held/released each
-  pass (3 held 07-12, released 07-13).
+(177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 
 176. **Soldiers die falling down the outdoor wells in raids (run 521, our
   well placement: the wells sit on open-sky ground over a 50-level column).**
