@@ -43,6 +43,17 @@ timeout 60 ./hack/dfhack-run.exe lua "print(dfhack.isMapLoaded() and 'fort loade
 # lost 5 game days. Wait for a world.sav newer than the request (max 6 min).
 SAVES="$(cygpath -u "${APPDATA:-$HOME/AppData/Roaming}" 2>/dev/null || echo "$HOME/AppData/Roaming")/Bay 12 Games/Dwarf Fortress/save"
 MARK="$HERE/logs/quicksave-request"
+# A quicksave asked for while another save (the supervisor's 20-min one) is
+# still being written lands in the SAME slot (run 519: both went to
+# autosave 2), so when the swap save then crashes on load (FIX_PLAN 41) the
+# fallback is the save before it, 20 minutes older. Wait (max 5 min) until no
+# save is in progress, so the swap save gets its own slot.
+for i in $(seq 1 30); do
+  [ -z "$(ls -A "$SAVES/current" 2>/dev/null)" ] && \
+  [ -z "$(find "$SAVES" -mindepth 2 -maxdepth 2 -newermt '-30 seconds' 2>/dev/null | head -1)" ] && break
+  [ "$i" = 1 ] && echo "a save is in progress: waiting for it to finish before the swap's quicksave"
+  sleep 10
+done
 touch "$MARK"
 timeout 60 ./hack/dfhack-run.exe quicksave >/dev/null 2>&1
 saved=""

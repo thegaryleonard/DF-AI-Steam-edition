@@ -78,29 +78,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-175. **A war animal led to the pit raises a full muster and is killed by the
-  army (run 518, system conflict? df-ai's pitting vs battle stations; cause
-  not proven).** Faintbridges 190: both caged War Jabberers marked for
-  pitting (Bax 01-03:1135, Aslot 02-02:0985) later counted as "1 invaders"
-  (01-10:1125 / 02-03:0925): every squad got "marauder (murder ball)" kill
-  orders, battle stations ~2 game days each, the civilian alert sent the
-  fort indoors ("I must withdraw!"), and the army killed them (gamelog:
-  Spearmaster, Mace Lord and bolts on "the war jabberer"). The 8 goblins
-  pitted in the same weeks went down quietly ("shut in a pocket" at
-  86-89,34-35,149). being_pitted() (run 243) covers a led prisoner only
-  while its PitLargeAnimal job HAS a worker, so the jabbers were loose with
-  no worked job at the count; why (leader dropped the job? the beast broke
-  away? it never reached the pit zone?) is unknown. 0 own deaths, so no
-  blind fix. Diagnostic C++ (army_outnumbers): when the count turns on with
-  1-3 invaders, one "[MILITARY] lone invader: <unit> at x,y,z group G (fort
-  F), pit/pond zone Z, pit job J worker W | no pit job, following U, own job
-  T" line per invader. BUILT dll-keep/r518 + stage-r518 md5 82125217 (=
-  r517 + this; pdb 1bb41cb3; helpers match laptop), NOT swapped (window
-  ~03:34). Next: at the next lone-invader muster read that line; if it is a
-  prisoner whose pit job lost its worker, decide (owner Q if it needs a
-  tradeoff: e.g. leave war animals caged, or hold the alert for a lone
-  prisoner already in the pit zone's walk group). Caged queue now 0.
-
 (Run 518 triage, Faintbridges 190-02 (quiet, at work): "Clean patient: No
 water source" 54 in the last 30000 gamelog lines, all in winter 189-190
 after the 11-15 siege's wounded (by 2000-line bucket 8/10/7/11/8/5/3/4,
@@ -1868,6 +1845,31 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+175. **A war animal led to the pit raises a full muster and is killed by the
+  army (run 518, system conflict? df-ai's pitting vs battle stations; cause
+  not proven).** Faintbridges 190: both caged War Jabberers marked for
+  pitting (Bax 01-03:1135, Aslot 02-02:0985) later counted as "1 invaders"
+  (01-10:1125 / 02-03:0925): every squad got "marauder (murder ball)" kill
+  orders, battle stations ~2 game days each, the civilian alert sent the
+  fort indoors ("I must withdraw!"), and the army killed them (gamelog:
+  Spearmaster, Mace Lord and bolts on "the war jabberer"). The 8 goblins
+  pitted in the same weeks went down quietly ("shut in a pocket" at
+  86-89,34-35,149). being_pitted() (run 243) covers a led prisoner only
+  while its PitLargeAnimal job HAS a worker, so the jabbers were loose with
+  no worked job at the count; why (leader dropped the job? the beast broke
+  away? it never reached the pit zone?) is unknown. 0 own deaths, so no
+  blind fix. Diagnostic C++ (army_outnumbers): when the count turns on with
+  1-3 invaders, one "[MILITARY] lone invader: <unit> at x,y,z group G (fort
+  F), pit/pond zone Z, pit job J worker W | no pit job, following U, own job
+  T" line per invader. BUILT dll-keep/r518 + stage-r518 md5 82125217 (=
+  r517 + this; pdb 1bb41cb3; helpers match laptop), NOT swapped (window
+  ~03:34). Next: at the next lone-invader muster read that line; if it is a
+  prisoner whose pit job lost its worker, decide (owner Q if it needs a
+  tradeoff: e.g. leave war animals caged, or hold the alert for a lone
+  prisoner already in the pit zone's walk group). Caged queue now 0.
+  Run 519: SWAPPED with stage-r518 (03:37, md5 match, see 174); the line
+  only shows at the next 1-3 invader muster.
+
 174. **Civilians drafted in the middle of a battle walk into the melee bare
   (run 517, system conflict: Population drafting vs the civilian alert /
   battle stations).** Siege 189-11-15..21 at Faintbridges (31 invaders,
@@ -1889,6 +1891,11 @@ dll-keep/r398, waits for the swap.)
   swap stage-r518 instead = r517 + item 175's log line). Verify at
   the next battle: that line, 0 "Recruiting new squad member" between
   "battle stations" and "stand down", recruits again after the stand-down.
+  Run 519: SWAPPED stage-r518 03:37 (dll 82125217 + pdb 1bb41cb3 match on
+  the laptop, df-ai on, Planning complete still 11, clock runs); the swap
+  save crashed on load twice (FIX_PLAN 41 signature, overlay_plug/Textures,
+  no df-ai frame), fallback autosave 1 = 03:16 (lost ~20 real min, 190-04-24
+  -> 04-18). Waits for the next battle.
 
 173. **Finished guildhall rooms never given to a guild (run 516, system not
   doing its job; root of 172).** Plan triage (r516plan.dat): rooms 506
@@ -1907,6 +1914,9 @@ dll-keep/r398, waits for the swap.)
   instead = r516 + item 174). Verify after the swap at the
   next hall-less guild petition: "giving it the finished, unassigned" line,
   a guildhall zone on room 650 or 506, and no new dfai-build guildhall order.
+  Run 519: SWAPPED with stage-r518 (see 174). Every asking guild has a hall
+  now (only Company of Gorges' tier-2 asks, rejected by design), so it
+  waits for a new guild's petition.
 
 (172 CONFIRMED run 514, see FIX_PLAN_DONE.md.)
 
