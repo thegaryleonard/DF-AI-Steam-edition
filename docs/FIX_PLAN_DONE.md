@@ -2,6 +2,19 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **172 CONFIRMED run 514 (guilds with no hall rejected forever):**
+  dfai-build's daily guild check (md5 0b6a2749, run 513) ordered the
+  CRAFTSMAN hall, then the PLANTER one. By 189-02 both stand at the site
+  (abstract buildings #14 CRAFTSMAN, #15 PLANTER, tier 1, value 2781 each);
+  df-ai.log 188-12-13 "tied guild #613 to its guildhall #14" + "accepting
+  petition ... location #14 already stands at tier 1", 188-12-24 "tied
+  guild #607 to its guildhall #15"; `dfai-build guilds` -> "every guild
+  asking for a hall has one" (DOCTOR's last ask, agreement 6826, is out of
+  the newest-200 window: it stopped asking). The PLANTER guild now asks for
+  tier 2 and is rejected ("cannot raise a room to tier 2"): that is the
+  run-181 design (an unmet accepted agreement brings an unhappy thought),
+  not a bug, so the run-513 "C++ follow-up" note was wrong and is dropped.
+
 - **170 CONFIRMED run 510 (new log orders trimmed the pass after they
   were placed):** clamp_to_hold now sizes charcoal/ash/unpinned wooden
   orders to `hold_budget("logs")` at placement (dll d4034723, swapped run

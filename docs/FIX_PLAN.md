@@ -1820,24 +1820,7 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-172. **Guilds with no hall are rejected forever: df-ai's plan has no
-  guildhall slot left (run 513, system silently not doing its job).**
-  Faintbridges 188-11: halls only for MINER and FARMER; the PLANTER,
-  CRAFTSMAN and DOCTOR guilds made 272 of the newest 400 agreements in the
-  world (r513p), each answered "rejecting petition ... no remaining space"
-  (88 df-ai.log lines per 4000). Fix Lua (dfai-build md5 0b6a2749, laptop
-  match): kind `guildhall` (9x5, tables, zone `m{location=guildhall
-  profession=X}`, max 6, hidden from the Desk menu, ordered as
-  `guildhall:PROF`); a daily guild check (`resume` schedules it; `guilds`
-  dry run, `guilds now`) orders one at a time for the profession with 3+
-  petitions in the newest 200 agreements and no hall at the site. Live: on
-  deploy it ordered CRAFTSMAN (65 asks), site found, digging at level 162
-  by 188-354274. Done = the hall zoned (a CRAFTSMAN guildhall in
-  site.buildings), the CRAFTSMAN petitions stop meeting "no remaining
-  space" (they meet the existing hall: tied, then tier lines), then
-  PLANTER and DOCTOR get theirs in turn. Follow-up (C++, next swap): a
-  petition against such a hall under 2000 is still rejected (`own` is only
-  a df-ai plan room); raising a dfai-build hall's value is not built.
+(172 CONFIRMED run 514, see FIX_PLAN_DONE.md.)
 
 171. **Fresh Dye cloth orders trimmed the pass after they were placed (run
   510, system conflict: queue_use's dye cap vs the dye hold; same class as
@@ -1854,6 +1837,11 @@ dll-keep/r398, waits for the swap.)
   a game month. Not covered: the hold's daily held/released flip (9 dyes
   in one container read 0 while a hauler has it busy; 0 Dye cloth cancels,
   so the hold is doing its job: noise).
+  RUN 514: SWAPPED 21:34-21:37 right after the 21:33 quicksave (stage-r510,
+  dll 3e133aa0 + pdb 8aa430af match on the laptop, loaded autosave 3 = the
+  swap's save, Planning complete still 11, clock runs, no crashlog).
+  Before (old dll, 189-02-01/05): fresh #8621 6 -> 1, #8624 5 -> 3. Check a
+  game month on (~189-04): no such trim on an order id placed after 189-02.
 
 (170 CONFIRMED run 510, see FIX_PLAN_DONE.md.)
 
