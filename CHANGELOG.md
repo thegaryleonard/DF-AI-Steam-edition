@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: when a lone invader calls the army out, df-ai.log now says what it was doing (pit job, who leads it, where), to track down prisoners on their way to the pit that set off a full muster.
+
 - Military: df-ai no longer drafts civilians into squads in the middle of a battle (they left the shelter and walked into the fight with no gear); drafting waits until the stand-down, or resumes after a game month for a battle that never ends.
 
 - Guilds: a guild petition is now given a guildhall room the plan already dug and furnished but never handed to a guild, instead of being turned down for "no remaining space".

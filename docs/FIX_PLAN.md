@@ -78,6 +78,40 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+175. **A war animal led to the pit raises a full muster and is killed by the
+  army (run 518, system conflict? df-ai's pitting vs battle stations; cause
+  not proven).** Faintbridges 190: both caged War Jabberers marked for
+  pitting (Bax 01-03:1135, Aslot 02-02:0985) later counted as "1 invaders"
+  (01-10:1125 / 02-03:0925): every squad got "marauder (murder ball)" kill
+  orders, battle stations ~2 game days each, the civilian alert sent the
+  fort indoors ("I must withdraw!"), and the army killed them (gamelog:
+  Spearmaster, Mace Lord and bolts on "the war jabberer"). The 8 goblins
+  pitted in the same weeks went down quietly ("shut in a pocket" at
+  86-89,34-35,149). being_pitted() (run 243) covers a led prisoner only
+  while its PitLargeAnimal job HAS a worker, so the jabbers were loose with
+  no worked job at the count; why (leader dropped the job? the beast broke
+  away? it never reached the pit zone?) is unknown. 0 own deaths, so no
+  blind fix. Diagnostic C++ (army_outnumbers): when the count turns on with
+  1-3 invaders, one "[MILITARY] lone invader: <unit> at x,y,z group G (fort
+  F), pit/pond zone Z, pit job J worker W | no pit job, following U, own job
+  T" line per invader. BUILT dll-keep/r518 + stage-r518 md5 82125217 (=
+  r517 + this; pdb 1bb41cb3; helpers match laptop), NOT swapped (window
+  ~03:34). Next: at the next lone-invader muster read that line; if it is a
+  prisoner whose pit job lost its worker, decide (owner Q if it needs a
+  tradeoff: e.g. leave war animals caged, or hold the alert for a lone
+  prisoner already in the pit zone's walk group). Caged queue now 0.
+
+(Run 518 triage, Faintbridges 190-02 (quiet, at work): "Clean patient: No
+water source" 54 in the last 30000 gamelog lines, all in winter 189-190
+after the 11-15 siege's wounded (by 2000-line bucket 8/10/7/11/8/5/3/4,
+1 since spring), 2 Give water; the three surface wells' column is
+FrozenFloor1 at z114 in winter, the 4 stacked shaft wells at 42,31
+z120-123 draw 7/7 at z113; 0 patients and 0 thirst deaths now. Same shape
+as item 134's winter-157 burst (hypothesis b, carers queueing at the shaft
+wells' single landing tiles): probe it at the next winter with wounded.
+Slaughter "Animal inaccessible" 43 = stray kitten/boar no longer marked;
+the 5 slaughter-marked animals now all stand in the fort group.)
+
 (Run 515 triage, Faintbridges 189-06 (quiet after a human siege
 189-05-22..25: 10 raiders, 1 own dead, Rith the carpenter shot at
 73,32,165 outside the Safety burrow 534 ticks after the alert; at the
@@ -1851,7 +1885,8 @@ dll-keep/r398, waits for the swap.)
   (33600 ticks; a longer battle drafts again), logged once per battle
   "[MILITARY] battle on: drafting waits until the stand-down (N would
   join)". BUILT dll-keep/r517 + stage-r517 md5 c2ec3704 (= r516 + this; pdb
-  aed06e06; helpers match laptop), NOT swapped (window ~03:34). Verify at
+  aed06e06; helpers match laptop), NOT swapped (window ~03:34; run 518:
+  swap stage-r518 instead = r517 + item 175's log line). Verify at
   the next battle: that line, 0 "Recruiting new squad member" between
   "battle stations" and "stand down", recruits again after the stand-down.
 

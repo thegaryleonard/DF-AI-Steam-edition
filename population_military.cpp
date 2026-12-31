@@ -73,6 +73,7 @@
 #include "df/buildings_other_id.h"
 #include "df/squad_use_flags.h"
 #include "df/building_civzonest.h"
+#include "df/general_ref.h"
 #include "df/building_squad_infost.h"
 #include "df/alert_statest.h"
 #include "df/burrow.h"
@@ -1684,6 +1685,43 @@ bool Population::outside_defenses(df::unit *u)
     return p.x <= defense_min.x || p.x >= defense_max.x || p.y <= defense_min.y || p.y >= defense_max.y;
 }
 
+// one line about a counted invader for the lone-invader log (ralph run 518)
+static std::string lone_invader_state(df::unit *u, uint32_t fg)
+{
+    df::coord p = Units::getPosition(u);
+    std::string s = AI::describe_unit(u) + stl_sprintf(" at %d,%d,%d group %u (fort %u)", p.x, p.y, p.z,
+        unsigned(Maps::getWalkableGroup(p)), unsigned(fg));
+    int32_t pit_zone = -1;
+    for (auto r : u->general_refs)
+        if (r && r->getType() == general_ref_type::BUILDING_CIVZONE_ASSIGNED)
+            if (auto z = virtual_cast<df::building_civzonest>(r->getBuilding()))
+                if (z->type == civzone_type::Pond)
+                    pit_zone = z->id;
+    s += stl_sprintf(", pit/pond zone %d", int(pit_zone));
+    int jobs = 0;
+    for (auto l = world->jobs.list.next; l; l = l->next)
+    {
+        auto j = l->item;
+        if (!j || (j->job_type != job_type::PitLargeAnimal && j->job_type != job_type::PitSmallAnimal))
+            continue;
+        bool names = false;
+        for (auto r : j->general_refs)
+            if (r && r->getUnit() == u)
+                names = true;
+        if (!names)
+            continue;
+        jobs++;
+        auto w = Job::getWorker(j);
+        s += stl_sprintf(", pit job %d worker %d", j->id, w ? int(w->id) : -1);
+    }
+    if (!jobs)
+        s += ", no pit job";
+    s += stl_sprintf(", following %d", u->following ? int(u->following->id) : -1);
+    if (u->job.current_job)
+        s += ", own job " + ENUM_KEY_STR(job_type, u->job.current_job->job_type);
+    return s;
+}
+
 bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
 {
     static int32_t at_tick = -1, at_year = -1, c_soldiers = 0, c_invaders = 0;
@@ -1711,13 +1749,17 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
                     c_soldiers++;
             }
         }
+        std::vector<df::unit *> counted;
         for (auto u : world->units.active)
         {
             if ((u->flags1.bits.active_invader || u->flags1.bits.marauder) && !Units::isDead(u) && !u->flags1.bits.inactive &&
                 !u->flags1.bits.caged && !u->flags1.bits.chained && !Units::isOwnCiv(u) && !AI::is_invader_mount_flier(u) && !AI::being_pitted(u) &&
                 !u->flags1.bits.projectile && // in flight, e.g. thrown down the pit (ralph run 247)
                 !ai.shut_in_pocket(u)) // pitted prisoners at the pit bottom (ralph run 276)
+            {
                 c_invaders++;
+                counted.push_back(u);
+            }
         }
         // owner: "stop sending troops out just keep everyone at home" - the
         // army never charges out, however many it outnumbers
@@ -1726,6 +1768,14 @@ bool Population::army_outnumbers(int32_t & soldiers, int32_t & invaders)
         if (stance != last_stance && stance >= 0)
             ai.debug(Core::getInstance().getConsole(), stl_sprintf("[MILITARY] %d soldiers against %d invaders: %s", int(c_soldiers), int(c_invaders),
                 "the squads gather at the entrance first, then attack every invader they can reach"));
+        // a lone "invader" is often a prisoner on its way to the pit: two
+        // war jabberers marked for pitting each raised a full muster and were
+        // killed by the army (Faintbridges 190-01-10 / 02-03, ralph run 518)
+        // while goblins went down quietly. Say what the game had it doing so
+        // the next one shows the mechanism (pit job, worker, leader).
+        if (stance != last_stance && stance >= 0 && c_invaders <= 3)
+            for (auto u : counted)
+                ai.debug(Core::getInstance().getConsole(), "[MILITARY] lone invader: " + lone_invader_state(u, fort_walk_group(citizen)));
         last_stance = stance;
     }
     soldiers = c_soldiers;
