@@ -43,6 +43,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
   while no raider is near (like the farm house), (b) peacetime only. Meanwhile (b).
   Answer:
 
+- **Q47** Two soldiers died falling down the 3 outdoor wells by the north
+  gate in raids (50-level drop; 159 and 190), and those wells freeze dry
+  every winter. New wells now go indoors. (a) take the 3 down and floor the
+  holes (the 4 indoor wells serve all year), (b) keep them. Meanwhile (b).
+  Answer:
+
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.

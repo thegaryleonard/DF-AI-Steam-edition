@@ -235,6 +235,19 @@ local function well_floor_ok(bx, x, y, z)
     return true
 end
 
+-- The well and its stairhead stand under a roof, never on open-sky ground
+-- (FIX_PLAN 176): Faintbridges' three surface wells (z164) hung over a
+-- 50-level open column into a cavern pool; the open sky above made that
+-- pool's top freeze every winter (the wells read dry from late autumn to
+-- spring, FIX_PLAN 134), and the yard round them is where raids are fought:
+-- two soldiers (159 and 190) dodged onto a well in a fight and fell 50
+-- levels to their death. A roofed well keeps its water liquid and lies
+-- off the battlefield.
+local function open_sky(x, y, z)
+    local f = dfhack.maps.getTileFlags(x, y, z)
+    return f and f.outside
+end
+
 -- how deep a shaft may go. A well works over water any distance below, as
 -- long as the column is open: Boatsbrands' only lasting water was a cavern
 -- lake 55 levels under the entrance, past the old 45-level limit, and a pump
@@ -266,11 +279,12 @@ function find_site(xa, xb, best)
                             local f = dfhack.maps.getTileFlags(x + dx, y + dy, wz)
                             if f and f.flow_size >= 3 and not f.liquid_type then n = n + 1 end
                         end end
-                        if n >= 12 and natural_water(x, y, wz, top - rocks - 1) and well_floor_ok(bx, x, y, top) then
+                        if n >= 12 and natural_water(x, y, wz, top - rocks - 1) and well_floor_ok(bx, x, y, top)
+                            and not open_sky(x, y, top) then
                             local zlo = top - rocks   -- lowest rock level of the shaft
                             for _, d in ipairs(D4) do
                                 local sx, sy = x + d[1], y + d[2]
-                                if fort_floor(sx, sy, top) and well_floor_ok(bx, sx, sy, top) and sealed(x, y, sx, sy, zlo, top - 1)
+                                if fort_floor(sx, sy, top) and not open_sky(sx, sy, top) and well_floor_ok(bx, sx, sy, top) and sealed(x, y, sx, sy, zlo, top - 1)
                                     -- not through rooms df-ai has planned on the levels below
                                     and not PLAN.planned_column(x, y, zlo, top - 1) and not PLAN.planned_column(sx, sy, zlo, top - 1) then
                                     -- someone can still reach the well, and the stairhead, once walled

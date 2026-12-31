@@ -2,6 +2,16 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **174 CONFIRMED run 521 (no drafting in the middle of a battle):** dll
+  82125217 (swapped run 519). Human raid 190-08-22..25 (20 invaders, battle
+  stations 08-22:0535, every squad attacks 08-22:1199, stand down
+  08-25:1185): df-ai logged "battle on: drafting waits until the stand-down
+  (1 would join)" at 08-23:0585, 0 "Recruiting new squad member" lines
+  between battle stations and stand down, then 3 recruits 1 tick after the
+  stand down (08-25:1186: Oddom, Nish, Moldath). Before (189-11 siege): 4
+  drafts during battle_mode. Raid dead: 1 (Asmel, COLLISION, body at the
+  foot of a surface well's 50-level column, item 176).
+
 - **171 CONFIRMED run 515 (fresh Dye cloth orders trimmed the pass after
   they were placed):** dll 3e133aa0 (swapped run 514, 189-02-24). From
   189-02-25 to 189-06-06 seven new Dye cloth orders (#8635, 8652, 8657,

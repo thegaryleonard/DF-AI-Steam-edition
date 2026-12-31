@@ -1,5 +1,7 @@
 # Unreleased
 
+- Well shafts: new wells and their stairheads are only placed under a roof, never on open-sky ground, so the water below doesn't freeze in winter and the well isn't on the battlefield where fighting dwarves can dodge into it and fall.
+
 - Plugin swap: waits for a save already in progress to finish before asking for its own quicksave, so the swap save gets its own slot and a load crash falls back to a minutes-old save instead of a 20-minute-old one.
 
 - Military: when a lone invader calls the army out, df-ai.log now says what it was doing (pit job, who leads it, where), to track down prisoners on their way to the pit that set off a full muster.

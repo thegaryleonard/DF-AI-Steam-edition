@@ -78,6 +78,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 521 triage, Faintbridges 190-10 (Harvest Fest), no other item opened:
+Ustuth (Planter) suffocated 190-09-25 of a beating by Adil (Surgeon) in a
+tantrum (gamelog: spine nervous tissue torn; died later in a hospital bed);
+Adil stress 36350 / long-term 77035, 4 tantrums since ~189 (DF psychology,
+no system of ours; fort stress fine: 113 of 183 below 0, 8 above 25000).
+SawDeadBody looked huge (3934 emotions on 175 citizens, 190-07..10) but
+every one is emotion type -1, strength 0: desensitized, no stress.)
+
 (Run 520 triage, Faintbridges 190-07 (quiet, at work, 2 caravans), no item
 opened: getbedroom 58 and "outpost: searching" 184 are one burst each at
 190-04-1x = the 03:43 fallback load; top cancels are known (Morul "Too
@@ -1852,6 +1860,27 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+176. **Soldiers die falling down the outdoor wells in raids (run 521, our
+  well placement: the wells sit on open-sky ground over a 50-level column).**
+  Faintbridges' three surface wells 10337/10404/10861 (85,2 / 88,3 / 90,4
+  z164, built early in the fort, before dfai-wellshaft's indoor shaft at
+  42,31) hang over an open column into a cavern pool at z114. Asmel (Mace
+  Lord) died of COLLISION 190-08-24:0560 in the human raid's melee, body at
+  85,2,114 = straight under well 10337 ("missing for a week" after); run 429
+  logged a Recruit the same way at 88,3 in the 159 siege. Raids come in at
+  the north edge (95,6..95,16), right by the wells. The open sky also
+  freezes the pool's top (z114 FrozenFloor1 now, 190-10; all 3 read dry,
+  hospital-water dry_wells 3; item 134) while the 4 roofed shaft wells draw
+  7/7 all year. Fix (Lua, every fort, deployed md5 19730e14, laptop match):
+  dfai-wellshaft find_site never takes a well tile or stairhead whose tile
+  is `outside` (open_sky). Live: `outside` true on all 3 surface wells and
+  the stair 86,2; `dfai-wellshaft find` still finds a roofed site (52,32
+  level 155, water 113). The tunnel pass already needs a roof (dig_safe).
+  Verify at the next fort's first well shaft: its well tile reads
+  outside=false. The 3 existing wells: owner Q47 (take them down or keep).
+
+(174 CONFIRMED run 521, see FIX_PLAN_DONE.md.)
+
 175. **A war animal led to the pit raises a full muster and is killed by the
   army (run 518, system conflict? df-ai's pitting vs battle stations; cause
   not proven).** Faintbridges 190: both caged War Jabberers marked for
@@ -1876,33 +1905,6 @@ dll-keep/r398, waits for the swap.)
   prisoner already in the pit zone's walk group). Caged queue now 0.
   Run 519: SWAPPED with stage-r518 (03:37, md5 match, see 174); the line
   only shows at the next 1-3 invader muster.
-
-174. **Civilians drafted in the middle of a battle walk into the melee bare
-  (run 517, system conflict: Population drafting vs the civilian alert /
-  battle stations).** Siege 189-11-15..21 at Faintbridges (31 invaders,
-  muster then every squad attacks 11-16:0125; 5 own dead: Zon, Mosus, Tun,
-  Edzul struck down, Kogsak suffocated of wounds 11-23; ~19 foes killed by
-  dwarves, bunker guns 385 shots). Turretwatch raid line: armed 835 of 899
-  soldier-samples, in melee 68, bare in melee 2: Zon (veteran; his artifact
-  spear was taken from him mid-fight, df-ai dropped it from his uniform at
-  11-16:0160 as held by a non-citizen) and Oddom (Fishery Worker, recruited
-  11-17:0720 mid-battle; r517v: his assigned mail shirt/cap/greaves/boot sit
-  on another dwarf, spear loose at 60,59,166). Draft ran 4 times while
-  battle_mode held (11-16:0920 Fath, 11-17:0470 Bembul + Minkot, 11-17:0720
-  Oddom); dismissals were already held under attack, drafts never were. C++
-  fix: no Draft exclusive while battle_mode for its first game month
-  (33600 ticks; a longer battle drafts again), logged once per battle
-  "[MILITARY] battle on: drafting waits until the stand-down (N would
-  join)". BUILT dll-keep/r517 + stage-r517 md5 c2ec3704 (= r516 + this; pdb
-  aed06e06; helpers match laptop), NOT swapped (window ~03:34; run 518:
-  swap stage-r518 instead = r517 + item 175's log line). Verify at
-  the next battle: that line, 0 "Recruiting new squad member" between
-  "battle stations" and "stand down", recruits again after the stand-down.
-  Run 519: SWAPPED stage-r518 03:37 (dll 82125217 + pdb 1bb41cb3 match on
-  the laptop, df-ai on, Planning complete still 11, clock runs); the swap
-  save crashed on load twice (FIX_PLAN 41 signature, overlay_plug/Textures,
-  no df-ai frame), fallback autosave 1 = 03:16 (lost ~20 real min, 190-04-24
-  -> 04-18). Waits for the next battle.
 
 173. **Finished guildhall rooms never given to a guild (run 516, system not
   doing its job; root of 172).** Plan triage (r516plan.dat): rooms 506
