@@ -78,6 +78,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 527, Faintbridges 192-03 (at work): 175's diagnostic fired: an
+escaped prisoner (DF cancels the pitting, see 175), now Q48. 178: 9 stone
+freed tables (192 d26), 0 free again, 16 stone orders wait; the new stone
+storeroom at level 156 is ready. 0 own deaths since Ducim (191-06-08).)
+
 (Run 526 triage, Faintbridges 192-01 (at work), no item opened: 179
 confirmed in the 191-11 human raid (0 own dead). "Hunt: No ammunition" 10
 per 30000 gamelog lines = the fort's ONE hunter (Bembul, also a tavern
@@ -1988,6 +1993,22 @@ dll-keep/r398, waits for the swap.)
   prisoner already in the pit zone's walk group). Caged queue now 0.
   Run 519: SWAPPED with stage-r518 (03:37, md5 match, see 174); the line
   only shows at the next 1-3 invader muster.
+  Run 527: the line FIRED (192-03-04:0190): "lone invader: Ngoso
+  Tickbreaths, Goblin Elite Crossbowman at 87,34,161 group 1 (fort 1),
+  pit/pond zone 11505, pit job 3426412 worker -1". Cause PROVEN, and it is
+  DF's: the gamelog has "Ilral, Weaver cancels Pit/pond Ngoso: Interrupted
+  by a goblin Elite Crossbowmen" then "Ngoso: I was released from
+  confinement"; he was marked 02-24, loose at the pitcage door, 18 squads got
+  murder-ball orders, battle stations, dead by 03-04:0830, stand down only
+  03-05:1075 (8 quiet checks). In 60 MB of gamelog: 6 such pit cancels (4 by
+  a war jabberer = the 190 cases, 2 by goblin crossbowmen), interrupter's race
+  = the prisoner's every time; 4 "released from confinement". Not our pit
+  layout: drop hatch 14524 at 89,34,161 is closed + forbidden and the queue
+  pile is beside it, the wiki's own mitigations (Zone#Pit/Pond, Mass
+  pitting: "multiple reports of hostile creatures escaping confinement while
+  pitting"). 0 own deaths in 3 escapes; cost = ~1 game day of alert. The
+  response is the owner's call (RALPH Q48): meanwhile kept as is. The
+  diagnostic line stays (cheap, fires only at 1-3 invaders).
 
 173. **Finished guildhall rooms never given to a guild (run 516, system not
   doing its job; root of 172).** Plan triage (r516plan.dat): rooms 506

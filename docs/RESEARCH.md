@@ -17,6 +17,16 @@ facts.
 
 ## Findings
 
+- 2026-12-31 (run 527) DF wiki Zone#Pit/Pond and Mass pitting
+  (https://dwarffortresswiki.org/index.php/Mass_pitting): "multiple reports
+  of hostile creatures escaping confinement while pitting"; mitigations: a
+  forbidden closed hatch over each hole, every cage directly beside the pit
+  (no leading across distance), few dwarves in the pitting area. Verified on
+  our fort: yes, it happens (Faintbridges: 6 "cancels Pit/pond ...
+  Interrupted by" + 4 "released from confinement" per 60 MB of gamelog)
+  with df-ai's pitcage already using the hatch and adjacent queue (FIX_PLAN
+  175).
+
 - 2026-12-30 (run 511) daily sweep: no new DF or DFHack release (DFHack
   53.18-r1 of 12-17 is still the newest; we run it). New DFHack items, none
   needing work: PR #6099 (https://github.com/DFHack/dfhack/pull/6099) says
