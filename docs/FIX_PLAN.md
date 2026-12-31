@@ -78,6 +78,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 512 triage, Faintbridges 188-07-22 (quiet, at work), no item opened:
+two caravans at once trade one after the other as built (Sodel Ngotun: 41
+for 145 stacks, the broker stays, 68 more goods hauled, 68 -> 11 in 4
+days); [REFUSE] 1-17 a day = summer rot, single items; cistern no-source
+1-2 a month (no spot exists); getbedroom 56 = one burst at the 187-10 swap
+load, dfai-housing 56 without a room vs 65 dorm beds: enough; gamelog
+combat spam = 102 conflicts, all Encounter level (sparring).)
+
 (Run 511 triage, Faintbridges 188-04 (Spring Break holiday, labor probes
 void), no item opened: logs hold still quiet after 170 (1 trim in
 188-01..04, an ash order 5 -> 4 a week after placement); dye trims go on
