@@ -1842,6 +1842,11 @@ dll-keep/r398, waits for the swap.)
   swap's save, Planning complete still 11, clock runs, no crashlog).
   Before (old dll, 189-02-01/05): fresh #8621 6 -> 1, #8624 5 -> 3. Check a
   game month on (~189-04): no such trim on an order id placed after 189-02.
+  First sample after the swap: #8635 placed 189-02-25:0730 at 7 (new dll),
+  NOT trimmed on the passes that followed; trimmed only 02-27 (7 -> 6, free
+  dye down to 7 with one order ahead) and 03-04 (6 -> 3, free 4): stock
+  falling, which the hold should follow. One order is not enough: confirm
+  over the month.
 
 (170 CONFIRMED run 510, see FIX_PLAN_DONE.md.)
 
