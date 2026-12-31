@@ -17,6 +17,20 @@ facts.
 
 ## Findings
 
+- 2026-12-30 (run 511) daily sweep: no new DF or DFHack release (DFHack
+  53.18-r1 of 12-17 is still the newest; we run it). New DFHack items, none
+  needing work: PR #6099 (https://github.com/DFHack/dfhack/pull/6099) says
+  DF 53.18 PAUSES and asks to enable multithreading when it is off and the
+  frame rate drops under 50; our fort runs at ~8 FPS, so checked live:
+  `d_init.feature.flags.MULTITHREADING` is true on the laptop (verified yes),
+  so that prompt can't freeze the stream. If it is ever found off, that modal
+  is a fort-freezer. Issue #6097 (item.lua `condition_type` with a number
+  never matches): no script of ours calls it (grep). #6090 (fix/ownership
+  crash) noted run 470, not used by us. Reddit archive newest 2026-09-13.
+  research.py's GitHub calls failed with Python "certificate has expired"
+  while curl/gh worked (Python's OpenSSL vs Windows TLS); get() now retries
+  through curl on CERTIFICATE_VERIFY_FAILED.
+
 - 2026-12-30 (run 502) DF wiki Building destroyer
   (https://dwarffortresswiki.org/index.php/Building_destroyer): most
   buildings are "toppled" (deconstructed), leaving the material unbuilt but

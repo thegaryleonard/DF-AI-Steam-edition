@@ -78,6 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 511 triage, Faintbridges 188-04 (Spring Break holiday, labor probes
+void), no item opened: logs hold still quiet after 170 (1 trim in
+188-01..04, an ash order 5 -> 4 a week after placement); dye trims go on
+until 171's swap; fallow lines max 3 per plot+season (real seed shortage);
+the 36 plump-helmet seed cancels were one burst; 26 "Weave yarn" cancels
+are DF's auto_loom (=2) jobs (order_id -1) for whole yarn kept in chests,
+our 3 cloth orders held (threads_free 0/0/0): DF's, as decided runs 151/439;
+48 onMapLoad script statuses read, none erroring; supervisor log clean
+since the 12-25 new-fort attempt.)
+
 (Run 510 triage, Faintbridges 188-01 (quiet): item 171 opened (Dye cloth
 fresh-order trims, built). Noise: "outpost: searching z-level N" 184 =
 ONE burst at 187-10-20 (the swap's load: cavern_max_level starts at -1 and

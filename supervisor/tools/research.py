@@ -30,8 +30,21 @@ UA = {"User-Agent": "df-ai-research/1.0 (+https://github.com/thegaryleonard/DF-A
 
 def get(url, timeout=30):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", errors="replace")
+    except urllib.error.URLError as e:
+        # Python's OpenSSL can reject a chain that Windows' own TLS accepts
+        # (2026-12-30: api.github.com "certificate has expired" here while
+        # curl and gh worked). Retry once with curl, which uses the system
+        # TLS stack, instead of losing the whole sweep.
+        if "CERTIFICATE_VERIFY_FAILED" not in str(e):
+            raise
+        out = subprocess.run(["curl", "-s", "-f", "-L", "--max-time", str(timeout),
+                              "-A", UA["User-Agent"], url], capture_output=True)
+        if out.returncode != 0:
+            raise
+        return out.stdout.decode("utf-8", errors="replace")
 
 
 def day(ts):
