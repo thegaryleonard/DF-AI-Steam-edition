@@ -78,6 +78,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 528, Faintbridges 192-06 (at work): 181 opened and built (vein digs
+with no way in held all ore and coal mining). 178 confirmed.)
+
 (Run 527, Faintbridges 192-03 (at work): 175's diagnostic fired: an
 escaped prisoner (DF cancels the pitting, see 175), now Q48. 178: 9 stone
 freed tables (192 d26), 0 free again, 16 stone orders wait; the new stone
@@ -1924,27 +1927,39 @@ dll-keep/r398, waits for the swap.)
 
 (179 CONFIRMED run 526, see FIX_PLAN_DONE.md.)
 
-178. **The stone quarry ran out of search area: 16 stone orders waited ~1.4
-  game years (run 523, system not doing its job).** Faintbridges 191-115k:
-  dfai-standing-orders "0 plain stone boulder(s) free in reach ... 16 stone
-  order(s) waiting", quarry.since day 63817 (today 64274, 84 quarry rooms
-  ordered so far); dfai-build's `stockpile-s` order had failed 10 site
-  searches ("no site yet for a stone storeroom"), `find stockpile-s` -> no
-  site. Plain boulders (r523p): 326 built in, 42 forbidden, 65 in other walk
-  groups (pit pen etc.), 0 loose in the fort group. Cause: site_anchors
-  searches a 61x61 box round each busy level's centre of rooms only; on the
-  96x96 map 2000-4800 rock tiles per busy level lay outside every box
-  (r523a). Fix (Lua, every fort): Storerooms and wide kinds (memorial
-  halls) also search four quadrant areas (centre +-32, clamped) of the 6
-  busiest levels, after the usual areas. DEPLOYED md5 a99e6d7c (laptop
-  match). Dry run `find stockpile-s` (8.97 s, one-off): site room
-  20-28,27-31 level 158, door 24,32 (tunnel 9). The live search had started
-  on the old 14-area list; reset s.search so the next pass builds the new
-  one. Verify: dfai-build "digging a new stone storeroom", then the stone
-  line's free boulders > 0 and held stone orders (coffins/slabs) released.
-  Run 524 (191-218k): dug: dfai-build "furnishing the new stone storeroom";
-  stone line 0 -> 5 plain boulders free in reach (26 owed), still 16 stone
-  orders waiting. Next: the held coffin/slab orders get stone.
+181. **Ore and coal mining stopped for good: vein digs marked deep in the
+  rock with no way in held every later vein dig (run 528, system silently
+  not doing its job; owner Q11/Q12 "mine ore and coal, keep digging").**
+  Faintbridges 192-06: 7885 dig marks on the map, all but 10 hidden in
+  solid rock with no revealed open neighbour (1580 on coal veins), 0
+  Digging-class jobs fort-wide with 24 miners holding picks; the last
+  "mining bituminous coal ... waiting on fuel" line is 191-07-23 although
+  coal bars fell 59 -> 17 (gate 100, 18 orders wait), and 12 smelt orders
+  hold for ore. Cause: Plan::do_dig_vein marks a vein with no open face and
+  asks find_typed_corridor for a vein shaft, but this plan has no veinshaft
+  corridor at all (mineshaft segments are 0..3 in generic01/tlg01; copied
+  plan: 0 veinshaft rooms, 134 outposts), so the shaft search fails, the
+  marks stay hidden forever, and mine_for_fuel_orders / mine_for_bar_orders
+  return on `vein_queued` ("still digging one") without ever re-checking.
+  Old hidden marks also told later blocks "a neighbour is marked, no shaft
+  needed". Fix (C++, every fort): (1) find the shaft BEFORE marking; with no
+  tunnel possible mark nothing and log "dig_vein X: no tunnel can reach
+  the vein at (x, y, z), not marked"; (2) with no veinshaft in the plan a
+  vein shaft may start from a FINISHED fort corridor; the rock flood fill
+  stops at 400000 tiles; (3) only a REVEALED marked neighbour counts as a
+  way in; (4) `Plan::prune_vein_queue` replaces vein_queued in both mine_for
+  paths: drops dug tiles, and a queue whose tiles are all hidden with no
+  open face (and no vein shaft being dug) is dropped with its marks
+  ("[vein] dropped the X dig queue"). BUILT dll-keep/r528 + stage-r528 md5
+  235408de (pdb dc8e479b; = r522 + this; helper dlls match the laptop), NOT
+  swapped (window opens ~15:24; swap right after a quicksave). Before
+  (r528k/m/n, 192-197k): coal bars 17 free, raw coke boulders 2 in reach,
+  Digging jobs 0. Verify after the swap: within a game day a "mining
+  bituminous coal" or "no tunnel can reach" line, then Digging jobs > 0
+  and a veinshaft tunnel dug from a corridor, coal bars rising. Left as is:
+  the 7875 orphan marks from before the reload (in no queue; harmless now
+  that hidden marks open no way in); a one-time unmark is the follow-up if
+  the owner wants the map clean.
 
 (177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 

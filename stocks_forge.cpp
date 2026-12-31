@@ -2158,7 +2158,7 @@ void Stocks::mine_for_bar_orders(color_ostream & out, uint32_t fg)
         for (auto o : ores)
         {
             have += boulders[o];
-            if (ai.plan.vein_queued(o))
+            if (ai.plan.prune_vein_queue(out, o) > 0)
                 digging = true;
         }
         if (digging || have >= 10)
@@ -2238,7 +2238,7 @@ void Stocks::mine_for_fuel_orders(color_ostream & out, uint32_t fg)
     is_raw_coke(0); // populate raw_coke / raw_coke_inv
     for (auto & rc : raw_coke)
     {
-        if (ai.plan.vein_queued(rc.first))
+        if (ai.plan.prune_vein_queue(out, rc.first) > 0)
             return; // still digging one
     }
     int32_t have = 0;

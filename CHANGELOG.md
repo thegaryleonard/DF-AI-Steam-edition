@@ -1,5 +1,7 @@
 # Unreleased
 
+- Mining: a vein deep in the rock is only marked when a tunnel can reach it (a vein shaft may now start from a finished fort corridor when the plan has none), and a vein dig nobody can ever reach no longer stops all later ore and coal mining.
+
 - Turret watch: our own dwarves and animals who die in a raid are no longer announced as bolt-thrower kills ("the bolt thrower ... shot down" a Spearmaster a goblin crossbowman had shot), and a shot death with a named killer who never fired an engine is not claimed for the engine.
 
 - Bolt-thrower bunkers: during a civilian alert each yard bunker (and its roof gun) joins the shelter at once, and the walk from the fort to its door joins too while no raider is within 25 tiles, so siege operators can man the bunker guns in a raid instead of leaving them empty.

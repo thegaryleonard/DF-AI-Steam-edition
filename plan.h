@@ -94,6 +94,10 @@ public:
         auto it = map_vein_queue.find(mat);
         return it != map_vein_queue.end() && !it->second.empty();
     }
+    // drop dug tiles from a vein's queue, and the whole queue when no queued
+    // tile can ever get a dig job (hidden in rock, no face, no vein shaft
+    // being dug); returns the tiles still queued
+    size_t prune_vein_queue(color_ostream & out, int32_t mat);
 private:
     int32_t noblesuite;
     int16_t cavern_max_level;

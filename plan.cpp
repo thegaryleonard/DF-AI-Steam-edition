@@ -781,8 +781,12 @@ int32_t Plan::do_dig_vein(color_ostream & out, int32_t mat, df::coord b, bool pl
                                 ns = false;
                             }
                         }
-                        else if (Maps::getTileDesignation(tt)->bits.dig != tile_dig_designation::No)
+                        else if (Maps::getTileDesignation(tt)->bits.dig != tile_dig_designation::No && !Maps::getTileDesignation(tt)->bits.hidden)
                         {
+                            // a revealed marked neighbour gets dug, so this
+                            // tile will be reached; a HIDDEN mark is an old
+                            // vein mark nobody can reach (Faintbridges 192:
+                            // 7885 of them) and opens no way in
                             ns = false;
                         }
                     }
@@ -800,6 +804,25 @@ int32_t Plan::do_dig_vein(color_ostream & out, int32_t mat, df::coord b, bool pl
             }
         }
     }
+    // a vein with no open face needs a shaft; with none to be had its marks
+    // would sit hidden in the rock for good, and a queued vein holds every
+    // later ore/coal dig (Faintbridges 191-07 .. 192-06: 0 dig jobs, 1580
+    // coal marks, fuel and ore mining silent), so mark nothing then
+    room *shaft = nullptr;
+    if (need_shaft && !todo.empty())
+    {
+        df::coord t0{ int16_t(b.x + (minx + maxx) / 2), int16_t(b.y + (miny + maxy) / 2), int16_t(b.z) };
+        shaft = find_typed_corridor(out, corridor_type::veinshaft, t0);
+        if (!shaft)
+        {
+            if (!plan_only)
+            {
+                ai.debug(out, stl_sprintf("dig_vein %s: no tunnel can reach the vein at (%d, %d, %d), not marked", world->raws.inorganics.all[mat]->id.c_str(), b.x, b.y, b.z));
+            }
+            return 0;
+        }
+    }
+
     if (!plan_only)
     {
         for (auto d : todo)
@@ -809,21 +832,81 @@ int32_t Plan::do_dig_vein(color_ostream & out, int32_t mat, df::coord b, bool pl
         }
     }
 
-    if (need_shaft)
+    if (shaft)
     {
-        df::coord t0{ int16_t(b.x + (minx + maxx) / 2), int16_t(b.y + (miny + maxy) / 2), int16_t(b.z) };
-        room *r = find_typed_corridor(out, corridor_type::veinshaft, t0);
-        if (r)
+        categorize_all();
+        if (!plan_only)
         {
-            categorize_all();
-            if (!plan_only)
-            {
-                digroom(out, r);
-            }
+            digroom(out, shaft);
         }
     }
 
     return count;
+}
+
+size_t Plan::prune_vein_queue(color_ostream & out, int32_t mat)
+{
+    auto qi = map_vein_queue.find(mat);
+    if (qi == map_vein_queue.end())
+    {
+        return 0;
+    }
+    auto & q = qi->second;
+    auto shape_of = [](df::coord t) -> df::tiletype_shape_basic
+    {
+        df::tiletype *tt = Maps::getTileType(t);
+        return tt ? ENUM_ATTR(tiletype_shape, basic_shape, ENUM_ATTR(tiletype, shape, *tt)) : tiletype_shape_basic::Wall;
+    };
+    q.erase(std::remove_if(q.begin(), q.end(), [&](const std::pair<df::coord, df::tile_dig_designation> & d) -> bool
+    {
+        return !Maps::getTileBlock(d.first) || shape_of(d.first) != tiletype_shape_basic::Wall;
+    }), q.end());
+    if (q.empty())
+    {
+        map_vein_queue.erase(qi);
+        return 0;
+    }
+    // a shaft still being dug reveals the vein as it comes
+    for (auto r : rooms_and_corridors)
+    {
+        if (r->type == room_type::corridor && r->corridor_type == corridor_type::veinshaft && r->status != room_status::finished)
+        {
+            return q.size();
+        }
+    }
+    for (auto & d : q)
+    {
+        df::tile_designation *td = Maps::getTileDesignation(d.first);
+        if (td && !td->bits.hidden)
+        {
+            return q.size();
+        }
+        for (int16_t dx = -1; dx <= 1; dx++)
+        {
+            for (int16_t dy = -1; dy <= 1; dy++)
+            {
+                df::coord n = d.first + df::coord(dx, dy, 0);
+                df::tile_designation *nd = Maps::getTileDesignation(n);
+                if ((dx || dy) && nd && !nd->bits.hidden && shape_of(n) != tiletype_shape_basic::Wall)
+                {
+                    return q.size();
+                }
+            }
+        }
+    }
+    size_t dropped = 0;
+    for (auto & d : q)
+    {
+        df::tile_designation *td = Maps::getTileDesignation(d.first);
+        if (td && td->bits.hidden && td->bits.dig == d.second)
+        {
+            td->bits.dig = tile_dig_designation::No;
+            dropped++;
+        }
+    }
+    ai.debug(out, stl_sprintf("[vein] dropped the %s dig queue: %d tile(s) hidden in the rock with no way in, %d mark(s) taken back", world->raws.inorganics.all[mat]->id.c_str(), int(q.size()), int(dropped)));
+    map_vein_queue.erase(qi);
+    return 0;
 }
 
 // check that tile is surrounded by solid rock/soil walls

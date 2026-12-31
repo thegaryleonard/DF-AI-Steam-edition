@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **178 CONFIRMED run 528 (the stone quarry had run out of search area):**
+  after the quadrant search (run 523) dfai-build dug the stone storeroom
+  at level 158 (run 524: 0 -> 5 plain boulders free in reach), released
+  stone went to tables (192 d26, 9 boulders), and a further storeroom
+  stands ready at level 156. At 192 d165 the stone line shows 16 stone
+  orders held but NO quarry note: none of them is short of its own keep-10
+  stock (quarry_check's short list is empty), so they wait correctly.
+
 - **179 CONFIRMED run 526 (yard bunker guns never manned in raids; owner
   Q46 (a), run 524: dfai-bunker's 5-tick shelter watcher):** first raid
   after the deploy, a human raid 191-11-14..18 (alert 11-14:0425, muster

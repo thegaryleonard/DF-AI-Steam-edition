@@ -308,6 +308,24 @@ room *Plan::find_typed_corridor(color_ostream & out, corridor_type::type type, d
     std::map<df::coord, df::coord> source_tile;
     std::vector<df::coord> check_0, check_1, check_2;
 
+    // plans may have no vein shaft at all (mineshaft segments are 0..3 in
+    // generic01/tlg01; Faintbridges has none), and then no vein deep in the
+    // rock could ever be reached: let a vein shaft start from a finished
+    // fort corridor instead
+    bool attach_corridor = false;
+    if (type == corridor_type::veinshaft)
+    {
+        attach_corridor = true;
+        for (auto r : rooms_and_corridors)
+        {
+            if (r->type == room_type::corridor && r->corridor_type == corridor_type::veinshaft)
+            {
+                attach_corridor = false;
+                break;
+            }
+        }
+    }
+
     auto queue_direction = [&](df::coord c0, int16_t dx, int16_t dy, int16_t dz, df::coord prev)
     {
         df::coord c1 = c0;
@@ -345,7 +363,8 @@ room *Plan::find_typed_corridor(color_ostream & out, corridor_type::type type, d
                 continue;
             }
 
-            if (r->type != room_type::corridor || r->corridor_type != type || no_attach_corridors.count(r))
+            bool fits = r->corridor_type == type || (attach_corridor && r->corridor_type == corridor_type::corridor && r->status == room_status::finished);
+            if (r->type != room_type::corridor || !fits || no_attach_corridors.count(r))
             {
                 continue;
             }
@@ -385,6 +404,13 @@ room *Plan::find_typed_corridor(color_ostream & out, corridor_type::type type, d
 
         check_0 = std::move(check_1);
         check_1 = std::move(check_2);
+
+        // the flood fill walks every rock tile it can reach; on a big map
+        // with nothing to attach to that is millions of tiles in one tick
+        if (source_tile.size() > 400000)
+        {
+            break;
+        }
     }
 
     out << "[TODO] Failed to find corridor of type '" << type << "' for coordinate (" << origin.x << ", " << origin.y << ", " << origin.z << ")" << std::endl;
