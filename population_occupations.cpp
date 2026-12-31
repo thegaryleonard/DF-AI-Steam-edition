@@ -737,6 +737,34 @@ private:
             }
         }
 
+        // A finished guildhall room no guild was given yet is free space too:
+        // the plan digs and furnishes it with its level, and its zone waits
+        // for a profession (try_construct_activityzone: "no profession
+        // assigned"). Looking only at planned rooms answered "no remaining
+        // space" while two such 11x11 halls stood finished and empty at
+        // Faintbridges (rooms 506/650), and the asking guilds had to get new
+        // halls dug elsewhere (FIX_PLAN 172/173). Use the idle hall first.
+        if (type == location_type::guildhall)
+        {
+            room *idle_hall = ai.find_room(room_type::location, [](room *r) -> bool
+            {
+                return r->status == room_status::finished && r->location_type == location_type::guildhall && r->data1 == profession::NONE && r->zone_id == -1;
+            });
+            if (idle_hall)
+            {
+                ai.debug(out, "[Population] accepting " + what + ": giving it the finished, unassigned " + AI::describe_room(idle_hall));
+                approve(petition);
+                insert_into_vector(plotinfo->continuing_agreement_id, petition->id);
+                idle_hall->data1 = data1;
+                idle_hall->data2 = data2;
+                idle_hall->required_value = required_value;
+                // the room's waiting construct_activityzone task now passes
+                // (add_task skips a duplicate)
+                ai.plan.add_task(task_type::construct_activityzone, idle_hall);
+                return true;
+            }
+        }
+
         auto found_room = ai.find_room(room_type::location, [type](room *r) -> bool { return r->status == room_status::plan && !r->queue_dig && r->location_type == type; });
         if (!found_room)
         {

@@ -1834,6 +1834,23 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+173. **Finished guildhall rooms never given to a guild (run 516, system not
+  doing its job; root of 172).** Plan triage (r516plan.dat): rooms 506
+  (48-58,17-27,160) and 650 (76-86,25-35,159) are status finished, type
+  guildhall, data1 NONE, zone -1; their construct_activityzone tasks wait
+  "no profession assigned" forever, because the petition handler
+  (population_occupations.cpp) looked only at status plan rooms and said "no
+  remaining space" (Hall of Gilding 188-12-03, Company of Gorges 188-12-18/24)
+  while they stood empty; 172's dfai-build then dug new halls. Live (r516z2):
+  650 = 121 open tiles, no zone, no building; 506 = 101 open tiles, its 20
+  value-wall tiles in 13 noble/hall zones. C++ fix: a guild petition first
+  takes a finished guildhall room with data1 NONE and no zone (sets data1,
+  required_value, re-adds construct_activityzone). BUILT dll-keep/r516 +
+  stage-r516 md5 a6945855 (pdb a35bf047, helpers match laptop), NOT swapped
+  (window from ~03:34, right after a quicksave). Verify after the swap at the
+  next hall-less guild petition: "giving it the finished, unassigned" line,
+  a guildhall zone on room 650 or 506, and no new dfai-build guildhall order.
+
 (172 CONFIRMED run 514, see FIX_PLAN_DONE.md.)
 
 (171 CONFIRMED run 515, see FIX_PLAN_DONE.md.)
