@@ -2,6 +2,17 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **179 CONFIRMED run 526 (yard bunker guns never manned in raids; owner
+  Q46 (a), run 524: dfai-bunker's 5-tick shelter watcher):** first raid
+  after the deploy, a human raid 191-11-14..18 (alert 11-14:0425, muster
+  then all attack, lifted 11-18:0125, 0 own dead). `dfai-bunker status`:
+  "bunker 3: 16 route tile(s) join the shelter to the bunker (191-352367)";
+  dfai-turretwatch raid 191-352389..356698, 9 samples: yard guns 11125
+  manned 5 (0 in the 191-06 siege), 11671 9, 13593 9, 13642 9; every
+  other gun 4-9. 0 shots: no foe stood in front of any yard gun (11496 had
+  the only clear line). `dfai-bunker shelter` after: all 3 boxes 70/70 in
+  Safety, routes connected. No civilian death on the route tiles.
+
 - **177 CONFIRMED run 525 (soap orders placed big, trimmed to 1 the next pass;
   run 522, system conflict: Stocks queue_use(tallow) vs the lye hold):**
   Faintbridges

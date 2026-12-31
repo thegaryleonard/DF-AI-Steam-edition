@@ -78,6 +78,19 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 526 triage, Faintbridges 192-01 (at work), no item opened: 179
+confirmed in the 191-11 human raid (0 own dead). "Hunt: No ammunition" 10
+per 30000 gamelog lines = the fort's ONE hunter (Bembul, also a tavern
+Performer, civilian): quiver holds 1 bolt, his PickupEquipment took a
+1-bolt stack (r526u/i), and every hunt ends in "I must withdraw!". 642 of
+845 free/binned bolt stacks are singles (fired bolts come back one by one)
+of mixed quality 0-5, so DFHack `combine all --types=ammo --dry-run`
+would merge only 223 -> 202 stacks: no lever there. Low (meat is not
+short). 456 single bolts "on SiegeEngine" tiles are the engines' loaded
+ammo. The range corridor 69,5..12 z159 holds 237 loose bolts in the fort
+walk group; 19 of 26 ammo store jobs carry them to bunker 1's full 2-tile
+ammo pile (z166, 23 jobs with no worker): recovery works, slowly.)
+
 (Run 525 triage, Faintbridges 191-10 (Harvest Fest, labor probes void):
 item 180 opened and fixed (turretwatch misclaims). 191-06 siege dead by
 place (r525d): 7 soldiers in the melee NE of the farm house (58-61,
@@ -1904,26 +1917,7 @@ dll-keep/r398, waits for the swap.)
   entries dropped from the kill log (98 -> 95). Verify at the next raid: no
   "shot down <our dwarf/pet>" announcement, engine kills still logged.
 
-179. **Yard bunker guns never manned in raids (run 524, owner Q46 (a);
-  our shelter left the bunkers out).** Faintbridges has 3 bunkers
-  (dfai-bunker site data): #2 (54,30..58,36 z165) sits on the farm house
-  roof, already in the shelter; #1 (59,51..65,55 z166, guns 11125/11671)
-  and #3 (76,48..82,52 z167, guns 13593/13642) stand in the yard, outside
-  it. dfai-turretwatch, 191-06 goblin siege (171144..178598, 17 samples):
-  11125 manned 0 (189-11: 4 yard guns, 0 manned). Fix (Lua, every fort):
-  dfai-farmhouse exports its shelter code (shelter_box / shelter_route /
-  route_of); dfai-bunker runs a 5-tick watcher (`dfai-bunker-shelter`):
-  during an alert each built bunker's box (floor + roof) joins every alert
-  burrow, and every 100 ticks the shortest route (<= 40 tiles) from its
-  door to the shelter joins while no live invader/marauder is within 25
-  tiles / 6 z, dropped when one comes near (route tiles kept in site data
-  s.routes). DEPLOYED bunker md5 4f57e743, farmhouse 8fc6b630 (laptop
-  match), watcher scheduled again after the 09:46 reload. One-tick test on
-  the idle Safety burrow (r524s): box 70 tiles each for #1/#3, routes 14
-  and 19 tiles (19 / 43 ms), every added tile taken out again (0 left).
-  Verify at the next raid: `dfai-bunker status` "alert shelter: bunker N:
-  ... added", turretwatch manned > 0 on 11125/11671/13593/13642, and no
-  civilian death on the route tiles.
+(179 CONFIRMED run 526, see FIX_PLAN_DONE.md.)
 
 178. **The stone quarry ran out of search area: 16 stone orders waited ~1.4
   game years (run 523, system not doing its job).** Faintbridges 191-115k:
