@@ -114,6 +114,16 @@ end
 -- plan has no furniture storeroom left to dig. Empty large pots clog the
 -- booze pile the same way (run 158: 29 on Chantedink's 5-tile tavern pile
 -- once the barrels had left), so it takes empty pots too (FOOD_STORAGE).
+-- A guild whose profession has no hall at the site petitions every few game
+-- days, and df-ai rejects each one once its plan has no guildhall slot left
+-- ("no remaining space for buildings of this type"): Faintbridges' PLANTER,
+-- CRAFTSMAN and DOCTOR guilds made 272 of the last 400 agreements in the
+-- world (run 513) and never got a hall. The guild check below orders one of
+-- these per profession (w.prof, queued as "guildhall:PROFESSION"); a
+-- guildhall is where its members meet and hold demonstrations.
+K.guildhall = {label = 'Guildhall', L = 9, S = 5, furn = tables, max_built = 6, desk = false, needs_prof = true,
+    zone = function(w) return ('m{location=guildhall profession=%s}'):format(tostring(w.prof or 'none'):lower()) end,
+    near = {df.civzone_type.MeetingHall}, help = 'a meeting hall for a guild with no hall (ordered by the guild check)'}
 K.barrels = {label = 'Empty barrel storeroom', L = 9, S = 5, pile = 'u', barrels = true, group = 'Storerooms',
     max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels and large pots only'}
 
@@ -261,7 +271,10 @@ end
 function pending(kname)
     local s = load()
     if s.current and s.current.kind == kname then return true end
-    for _, q in ipairs(s.queue or {}) do if tostring(q):match('^([^@]+)') == kname then return true end end
+    for _, q in ipairs(s.queue or {}) do
+        local k = tostring(q):match('^([^@]+)')
+        if k == kname or (k and k:match('^([^:]+)') == kname) then return true end
+    end
     return false
 end
 -- a hall of that kind with a site, being dug or furnished now (an order
@@ -532,7 +545,9 @@ local function write_bp(kind, w)
             return cells[x * 10000 + y] end)
     if kind.zone then
         body = body .. '\n#zone label(zone) start(1;1)\n' .. grid(function(x, y)
-            if x == x1 and y == y1 then return ('%s(%dx%d)'):format(kind.zone, x2 - x1 + 1, y2 - y1 + 1) end end)
+            if x == x1 and y == y1 then
+                local zs = type(kind.zone) == 'function' and kind.zone(w) or kind.zone
+                return ('%s(%dx%d)'):format(zs, x2 - x1 + 1, y2 - y1 + 1) end end)
     elseif kind.zone_each then
         body = body .. '\n#zone label(zone) start(1;1)\n' .. grid(function(x, y) if cells[x * 10000 + y] then return kind.zone_each end end)
     end
@@ -680,6 +695,8 @@ local function step(s)
         local at
         local kname, ax, ay, az = tostring(job):match('^([^@]+)@(%-?%d+),(%-?%d+),(%-?%d+)$')
         if kname then at = {x = tonumber(ax), y = tonumber(ay), z = tonumber(az)} else kname = job end
+        local prof
+        do local b, pr = tostring(kname):match('^([^:]+):(.+)$') if b then kname, prof = b, pr end end
         local kind = K[kname]
         if not kind then table.remove(s.queue, 1) s.last = 'unknown room kind ' .. tostring(job) return end
         if kind.attach and not public_tavern() then
@@ -731,7 +748,7 @@ local function step(s)
         table.remove(s.queue, 1)
         if s.fails then s.fails[tostring(job)] = nil end
         s.retry_at = nil
-        w.kind, w.phase = kname, 'dig'
+        w.kind, w.phase, w.prof = kname, 'dig', prof
         w.key = ('build-%d'):format((s.n or 0) + 1)
         s.n = (s.n or 0) + 1
         s.current = w
@@ -767,7 +784,7 @@ local function step(s)
             if not w.zoned then qf({zone = kind.attach_zone or 'm'}, w, 'zone') w.zoned = true return end   -- a plain meeting zone first
             if not attach_to_tavern(w) then s.last = 'could not join the new hall to the public tavern' end
         end
-        table.insert(s.built, {kind = w.kind, box = w.box, z = w.z, d = w.d, door = w.door})
+        table.insert(s.built, {kind = w.kind, box = w.box, z = w.z, d = w.d, door = w.door, prof = w.prof})
         s.current = nil
         project('done', w.key)
         s.last = ('a new %s is ready at level %d'):format(kind.label:lower(), w.z)
@@ -791,8 +808,65 @@ function status()
         kn = kn or k
         q[#q + 1] = (K[kn] and K[kn].label:lower() or kn) .. (where and (' at ' .. where) or '')
     end
-    return ('build: %s%s; %d rooms built on order'):format(s.last or 'nothing ordered',
-        #q > 0 and ('; next: ' .. table.concat(q, ', ')) or '', #s.built)
+    return ('build: %s%s; %d rooms built on order%s'):format(s.last or 'nothing ordered',
+        #q > 0 and ('; next: ' .. table.concat(q, ', ')) or '', #s.built, s.guilds and ('; ' .. s.guilds) or '')
+end
+
+-- Guilds asking for a hall their profession doesn't have: counts per
+-- profession over the newest 200 agreements in the world (bounded; the list
+-- holds thousands), skipping professions that have a hall at the site or one
+-- on order. A guild with an accepted, open agreement stops petitioning, so 3+
+-- asks means df-ai keeps rejecting them.
+local GKEY = 'dfai-build-guilds'
+function guild_asks()
+    local site = df.global.plotinfo.main.fortress_site
+    if not site then return {} end
+    local have = {}
+    for _, b in ipairs(site.buildings) do
+        if df.abstract_building_guildhallst:is_instance(b) then have[b.contents.profession] = true end
+    end
+    local s = load()
+    local function mark(p) local n = p and df.profession[p] if n then have[n] = true end end
+    for _, b in ipairs(s.built) do if b.kind == 'guildhall' then mark(b.prof) end end
+    if s.current and s.current.kind == 'guildhall' then mark(s.current.prof) end
+    for _, q in ipairs(s.queue) do mark(tostring(q):match('^guildhall:([%u_]+)')) end
+    local ag, asks = df.global.world.agreements.all, {}
+    for i = #ag - 1, math.max(0, #ag - 200), -1 do
+        for _, d in ipairs(ag[i].details) do
+            if d.type == df.agreement_details_type.Location then
+                local loc = d.data.Location
+                if loc.type == df.abstract_building_type.GUILDHALL and loc.site == site.id and not have[loc.profession] then
+                    asks[loc.profession] = (asks[loc.profession] or 0) + 1
+                end
+            end
+        end
+    end
+    return asks
+end
+-- one guildhall on order at a time, for the profession asking most
+function guild_check(dry)
+    if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return 'no fort' end
+    local best, bn = nil, 0
+    for p, n in pairs(guild_asks()) do if n > bn and df.profession[p] then best, bn = p, n end end
+    if not best or bn < 3 then return 'guilds: every guild asking for a hall has one' end
+    local name = df.profession[best]
+    if pending('guildhall') then return ('guilds: %s asked %d times; a guildhall is already on order'):format(name, bn) end
+    local s, built = load(), 0
+    for _, b in ipairs(s.built) do if b.kind == 'guildhall' then built = built + 1 end end
+    if built >= K.guildhall.max_built then return ('guilds: %s asked %d times; %d guildhalls built, no more'):format(name, bn, built) end
+    if dry then return ('guilds: would order a guildhall for the %s guild (%d petitions)'):format(name, bn) end
+    s.queue[#s.queue + 1] = 'guildhall:' .. name
+    s.last = ('ordered a guildhall for the %s guild (%d petitions with no hall)'):format(name, bn)
+    save(s)
+    print('[dfai-build] ' .. s.last)
+    repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
+    return s.last
+end
+local function guild_tick()
+    local ok, r = pcall(guild_check)
+    local s = load()
+    s.guilds = ok and r or ('guild check error: ' .. tostring(r))
+    save(s)
 end
 
 if dfhack_flags.module then return end
@@ -800,13 +874,15 @@ local args = {...}
 local cmd = args[1]
 if cmd == 'kinds' then
     local out = {}
-    for k, v in pairs(K) do out[#out + 1] = {key = k, label = v.label, help = v.help, group = v.group or 'Rooms'} end
+    for k, v in pairs(K) do if v.desk ~= false then out[#out + 1] = {key = k, label = v.label, help = v.help, group = v.group or 'Rooms'} end end
     local G = {Rooms = 1, Storerooms = 2, Workshops = 3}
     table.sort(out, function(a, b) if a.group ~= b.group then return G[a.group] < G[b.group] end return a.label < b.label end)
     print(json.encode(out))
 elseif cmd == 'new' then
     local kind = args[2]
-    if not K[kind] then qerror('unknown kind; see dfai-build kinds') end
+    local base, prof = tostring(kind):match('^([^:]+):?(.*)$')
+    if not K[base] then qerror('unknown kind; see dfai-build kinds') end
+    if K[base].needs_prof and (prof == '' or not df.profession[prof]) then qerror('order it as ' .. base .. ':<PROFESSION>, e.g. guildhall:PLANTER') end
     local n = math.max(1, math.min(5, tonumber(args[3]) or 1))
     local at = ''
     if args[6] then at = ('@%d,%d,%d'):format(tonumber(args[4]), tonumber(args[5]), tonumber(args[6])) end
@@ -815,7 +891,7 @@ elseif cmd == 'new' then
     save(s)
     repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick)
     dfhack.timeout(1, 'ticks', tick)
-    print(('build: %d %s ordered'):format(n, K[kind].label:lower()))
+    print(('build: %d %s ordered'):format(n, K[base].label:lower()))
 elseif cmd == 'ensure' then
     -- order one room of a kind unless one is already on order or being
     -- built, or max_built of them stand (for callers that check daily)
@@ -882,6 +958,11 @@ elseif cmd == 'cancel' then
 elseif cmd == 'resume' then
     local s = load()
     if s.current or #s.queue > 0 then repeatUtil.scheduleEvery(KEY, 600, 'ticks', tick) end
+    repeatUtil.scheduleEvery(GKEY, 1200, 'ticks', guild_tick)
+elseif cmd == 'guilds' then
+    -- `guilds` dry run (asks per profession); `guilds now` orders like the daily check
+    for p, n in pairs(guild_asks()) do print(('  %s: %d petition(s), no hall'):format(df.profession[p] or p, n)) end
+    print(guild_check(args[2] ~= 'now'))
 else
     print(status())
 end

@@ -78,6 +78,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 513 triage, Faintbridges 188-11: item 172 opened (guilds with no
+hall, see Waiting). The 19 "invaders" are uncaged goblins + a war cave
+dragon in the pit pen (walk group 67, not the fort's 758); the 3rd great
+danger is a hidden Blizzard Devil at z5. "Too injured" 72 = Morul (DF's).)
+
 (Run 512 triage, Faintbridges 188-07-22 (quiet, at work), no item opened:
 two caravans at once trade one after the other as built (Sodel Ngotun: 41
 for 145 stacks, the broker stays, 68 more goods hauled, 68 -> 11 in 4
@@ -1814,6 +1819,25 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+172. **Guilds with no hall are rejected forever: df-ai's plan has no
+  guildhall slot left (run 513, system silently not doing its job).**
+  Faintbridges 188-11: halls only for MINER and FARMER; the PLANTER,
+  CRAFTSMAN and DOCTOR guilds made 272 of the newest 400 agreements in the
+  world (r513p), each answered "rejecting petition ... no remaining space"
+  (88 df-ai.log lines per 4000). Fix Lua (dfai-build md5 0b6a2749, laptop
+  match): kind `guildhall` (9x5, tables, zone `m{location=guildhall
+  profession=X}`, max 6, hidden from the Desk menu, ordered as
+  `guildhall:PROF`); a daily guild check (`resume` schedules it; `guilds`
+  dry run, `guilds now`) orders one at a time for the profession with 3+
+  petitions in the newest 200 agreements and no hall at the site. Live: on
+  deploy it ordered CRAFTSMAN (65 asks), site found, digging at level 162
+  by 188-354274. Done = the hall zoned (a CRAFTSMAN guildhall in
+  site.buildings), the CRAFTSMAN petitions stop meeting "no remaining
+  space" (they meet the existing hall: tied, then tier lines), then
+  PLANTER and DOCTOR get theirs in turn. Follow-up (C++, next swap): a
+  petition against such a hall under 2000 is still rejected (`own` is only
+  a df-ai plan room); raising a dfai-build hall's value is not built.
 
 171. **Fresh Dye cloth orders trimmed the pass after they were placed (run
   510, system conflict: queue_use's dye cap vs the dye hold; same class as
