@@ -78,6 +78,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 524 triage, Faintbridges 191-07: LOSS, goblin siege with trolls
+191-06-03..09 (muster then all attack as built, alert up 06-03..06-09):
+10 own dead (Ilral and Iden shot by goblin crossbows, Erib, Alåth, Inod,
+Ustuth, Lòr, Atír, Ineth struck down, Ducim suffocated 06-08), ~8 foes
+killed by dwarves; 175 citizens. Yard bunker guns manned 0 -> item 179.)
+
 (Run 523 triage, Faintbridges 191-04 (Spring Break), item 178 opened (stone
 quarry). Noise: guild tier-2 petitions rejected ~2 a month (guildhalls
 #14-16 sit on z162 at value ~2770; only the value level z160 has the
@@ -1870,6 +1876,27 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+179. **Yard bunker guns never manned in raids (run 524, owner Q46 (a);
+  our shelter left the bunkers out).** Faintbridges has 3 bunkers
+  (dfai-bunker site data): #2 (54,30..58,36 z165) sits on the farm house
+  roof, already in the shelter; #1 (59,51..65,55 z166, guns 11125/11671)
+  and #3 (76,48..82,52 z167, guns 13593/13642) stand in the yard, outside
+  it. dfai-turretwatch, 191-06 goblin siege (171144..178598, 17 samples):
+  11125 manned 0 (189-11: 4 yard guns, 0 manned). Fix (Lua, every fort):
+  dfai-farmhouse exports its shelter code (shelter_box / shelter_route /
+  route_of); dfai-bunker runs a 5-tick watcher (`dfai-bunker-shelter`):
+  during an alert each built bunker's box (floor + roof) joins every alert
+  burrow, and every 100 ticks the shortest route (<= 40 tiles) from its
+  door to the shelter joins while no live invader/marauder is within 25
+  tiles / 6 z, dropped when one comes near (route tiles kept in site data
+  s.routes). DEPLOYED bunker md5 4f57e743, farmhouse 8fc6b630 (laptop
+  match), watcher scheduled again after the 09:46 reload. One-tick test on
+  the idle Safety burrow (r524s): box 70 tiles each for #1/#3, routes 14
+  and 19 tiles (19 / 43 ms), every added tile taken out again (0 left).
+  Verify at the next raid: `dfai-bunker status` "alert shelter: bunker N:
+  ... added", turretwatch manned > 0 on 11125/11671/13593/13642, and no
+  civilian death on the route tiles.
+
 178. **The stone quarry ran out of search area: 16 stone orders waited ~1.4
   game years (run 523, system not doing its job).** Faintbridges 191-115k:
   dfai-standing-orders "0 plain stone boulder(s) free in reach ... 16 stone
@@ -1888,6 +1915,9 @@ dll-keep/r398, waits for the swap.)
   on the old 14-area list; reset s.search so the next pass builds the new
   one. Verify: dfai-build "digging a new stone storeroom", then the stone
   line's free boulders > 0 and held stone orders (coffins/slabs) released.
+  Run 524 (191-218k): dug: dfai-build "furnishing the new stone storeroom";
+  stone line 0 -> 5 plain boulders free in reach (26 owed), still 16 stone
+  orders waiting. Next: the held coffin/slab orders get stone.
 
 177. **Soap orders placed big, trimmed to 1 the next pass (run 522, system
   conflict: Stocks queue_use(tallow) vs the lye hold).** Faintbridges
@@ -1908,6 +1938,11 @@ dll-keep/r398, waits for the swap.)
   the swap: no new "Make soap from tallow" order while held ones still owe
   the lye, "need lye" trim lines ~0 per game month, soap still completed
   when lye thaws/arrives.
+  Run 524: SWAPPED stage-r522 at 09:44 after the 09:38 quicksave: dll
+  bc815650 + pdb 2b13ee97 match on the laptop, loaded autosave 1 (the
+  swap's own save, no fallback), no new crashlog, Planning complete 11,
+  clock runs. Before (191-06..07): soap orders still held/released each
+  pass (3 held 07-12, released 07-13).
 
 176. **Soldiers die falling down the outdoor wells in raids (run 521, our
   well placement: the wells sit on open-sky ground over a 50-level column).**

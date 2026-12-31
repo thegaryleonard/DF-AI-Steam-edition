@@ -37,12 +37,6 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q46** In raids the bolt throwers in the 2 yard bunkers outside the gate
-  are never manned (189-11 siege: 4 guns, 0 manned, up to 8 foes in front): they lie
-  outside the civilian shelter. (a) add each bunker and its path to the shelter
-  while no raider is near (like the farm house), (b) peacetime only. Meanwhile (b).
-  Answer:
-
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north
   gate in raids (50-level drop; 159 and 190), and those wells freeze dry
   every winter. New wells now go indoors. (a) take the 3 down and floor the
@@ -54,6 +48,15 @@ is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 ### Answered
+
+- **Q46** (the 2 yard bunkers' guns are never manned in raids: (a) bunker
+  and its path join the shelter while no raider is near, (b) peacetime only)
+  Answer: a
+  Run 524: done for every fort with bunkers: during an alert each bunker
+  (inside + roof gun) joins the shelter within a few ticks; the walk to its
+  door (14 and 19 tiles here) joins only while no raider is within 25 tiles.
+  Tested on the idle shelter and put back; the next raid shows the shots
+  (in the 191-06 raid the yard guns were manned 0 times).
 
 - **Q45** (traded soldiers get their old weapon kind back on "own choice":
   (a) fixed liked weapon anyway, (b) leave the choice to the game)

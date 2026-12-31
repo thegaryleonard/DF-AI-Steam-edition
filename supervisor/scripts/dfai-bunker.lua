@@ -404,14 +404,119 @@ end
 
 function status()
     local s = load()
-    return ('bunkers: %s; %d built'):format(s.last or 'idle', #s.built)
+    local sh = s.shelter_note and ('; alert shelter: ' .. s.shelter_note) or ''
+    return ('bunkers: %s; %d built%s'):format(s.last or 'idle', #s.built, sh)
+end
+
+-- Owner rule (RALPH Q46 (a), run 524): each built bunker and the walk to it
+-- join the civilian shelter during an alert, so siege operators may man its
+-- guns (189-11 siege at Faintbridges: 4 bunker guns, 0 manned, up to 8 foes
+-- in front: the bunkers lay outside the Safety burrow). Same rule as the
+-- farm house (Q42): the walled, roofed bunker box (floor + roof level) is
+-- added within SH_TICKS of the alert being up (df-ai's C++ alert clears and
+-- re-floods Safety at each raise); the shortest walkable route from its door
+-- to the rest of the shelter (dfai-farmhouse's route finder, at most 40
+-- tiles) joins only while no live invader or marauder stands within 25
+-- tiles of it, and is taken out again when one comes near (operators
+-- already inside stay inside, behind walls and fortifications). Route tiles
+-- are kept per bunker in site data (s.routes[i]) so a reload mid-alert can
+-- still take them out; forgotten when the alert ends. Writes nothing
+-- outside an alert.
+local SH_KEY, SH_TICKS, ROUTE_EVERY = KEY .. '-shelter', 5, 20
+local sh = {built = nil, n = 0, seen = nil}
+local function shelter_watch()
+    if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
+    local al = df.global.plotinfo.alerts
+    sh.n = sh.n + 1
+    if al.civ_alert_idx <= 0 then
+        if sh.seen then
+            sh.seen = nil
+            local s = load()
+            if s.routes then s.routes = nil save(s) end
+        end
+        if sh.n % 120 == 0 then sh.built = nil end
+        return
+    end
+    local now = df.global.world.frame_counter
+    sh.seen = sh.seen or now
+    if not sh.built or sh.n % 120 == 0 then sh.built = load().built or {} end
+    if #sh.built == 0 then return end
+    local okf, FH = pcall(reqscript, 'dfai-farmhouse')
+    local okh, HW = pcall(reqscript, 'dfai-hospital-water')
+    if not okf or not okh then return end
+    local bs = HW.alert_burrows()
+    if #bs == 0 then return end
+    local s
+    for i, b in ipairs(sh.built) do
+        local cx, cy = (b.x1 + b.x2) // 2, (b.y1 + b.y2) // 2
+        local in1 = dfhack.burrows.isAssignedTile(bs[1], xyz2pos(cx, cy, b.z))
+        local in2 = dfhack.burrows.isAssignedTile(bs[1], xyz2pos(cx, cy, b.z + 1))
+        if not (in1 and in2) then
+            local added = FH.shelter_box(b)
+            if added > 0 then
+                s = s or load()
+                s.shelter_note = ('bunker %d: %d tile(s) added (%d-%d, %d tick(s) after the alert was seen)'):format(
+                    i, added, df.global.cur_year, df.global.cur_year_tick, now - sh.seen)
+                print('dfai-bunker: shelter: ' .. s.shelter_note)
+            end
+        end
+    end
+    if sh.n % ROUTE_EVERY == 0 then
+        s = s or load()
+        s.routes = s.routes or {}
+        for i, b in ipairs(sh.built) do
+            local st = {path = s.routes[tostring(i)]}
+            local note = FH.shelter_route(st, b)
+            if note then note = note:gsub('the house', 'the bunker') end
+            s.routes[tostring(i)] = st.path
+            if note and note ~= s['route_note' .. i] then
+                s['route_note' .. i] = note
+                s.shelter_note = ('bunker %d: %s'):format(i, note)
+                print('dfai-bunker: shelter: ' .. s.shelter_note)
+            end
+        end
+    end
+    if s then save(s) end
+end
+local function start_shelter()
+    repeatUtil.scheduleEvery(SH_KEY, SH_TICKS, 'ticks', function()
+        local ok, err = pcall(shelter_watch)
+        if not ok then dfhack.printerr('dfai-bunker shelter: ' .. tostring(err)) end
+    end)
 end
 
 if dfhack_flags.module then return end
 local cmd = ({...})[1] or 'status'
 if cmd == 'start' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
+    start_shelter()
     print('bunkers: watching')
+elseif cmd == 'shelter' then
+    -- dry run: each bunker against the "Safety" burrow (or the alert's)
+    local FH = reqscript('dfai-farmhouse')
+    local HW = reqscript('dfai-hospital-water')
+    local bs = HW.alert_burrows()
+    if #bs == 0 then
+        for _, b in ipairs(df.global.plotinfo.burrows.list) do if b.name == 'Safety' then bs = {b} end end
+    end
+    if #bs == 0 then print('no Safety burrow') return end
+    for i, b in ipairs(load().built or {}) do
+        local inb, all = 0, 0
+        for z = b.z, b.z + 1 do for x = b.x1, b.x2 do for y = b.y1, b.y2 do
+            all = all + 1
+            if dfhack.burrows.isAssignedTile(bs[1], xyz2pos(x, y, z)) then inb = inb + 1 end
+        end end end
+        print(('bunker %d at %d,%d..%d,%d level %d: %d of %d tile(s) in burrow %s; watcher %s'):format(i, b.x1, b.y1, b.x2, b.y2, b.z,
+            inb, all, bs[1].name, repeatUtil.isScheduled and tostring(repeatUtil.isScheduled(SH_KEY)) or '?'))
+        local rt, why = FH.route_of(b, bs)
+        if inb == 0 then print('  route: (box not in the burrow yet; the watcher adds it first)')
+        elseif not rt then print('  route: none (' .. tostring(why) .. ')')
+        else
+            local t = {}
+            for _, p in ipairs(rt) do t[#t + 1] = ('%d,%d,%d'):format(p[1], p[2], p[3]) end
+            print(('  route: %d tile(s) %s'):format(#rt, table.concat(t, ' ')))
+        end
+    end
 elseif cmd == 'new' then
     local s = load()
     if s.current then print('bunkers: one is already under way') return end

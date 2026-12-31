@@ -708,6 +708,15 @@ local function shelter_path(s, h, dry, bs_dry)
         df.global.cur_year, df.global.cur_year_tick)
 end
 
+-- The same shelter join for any other walled gun post outside the fort
+-- (owner Q46 (a), run 524: dfai-bunker's yard bunkers; 189-11 siege: 4
+-- bunker guns, 0 manned). h = {x1, y1, x2, y2, z}: the post's floor level,
+-- its roof level above. st = a table the caller keeps (and persists) per
+-- post for the route tiles it added (st.path).
+function shelter_box(h, dry) return shelter_house(h, dry) end
+function shelter_route(st, h, dry, bs) return shelter_path(st, h, dry, bs) end
+function route_of(h, bs) return route_to_shelter(h, bs) end
+
 -- Fast join (run 498, FIX_PLAN 158): the main pass runs every 600 ticks, but
 -- df-ai's C++ alert clears and re-floods the Safety burrow at the raise, so
 -- for up to a pass the roof is outside the shelter. In the 184-10 siege at

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Bolt-thrower bunkers: during a civilian alert each yard bunker (and its roof gun) joins the shelter at once, and the walk from the fort to its door joins too while no raider is within 25 tiles, so siege operators can man the bunker guns in a raid instead of leaving them empty.
+
 - Stone quarry: when the usual areas round the fort's busiest levels have no room left for a new storeroom, df-ai's room builder also searches the rest of those levels, so a fort that has dug dozens of stone storerooms still finds a site and its waiting stone orders (coffins, slabs) get stone again.
 - Soap orders: a new "Make soap from tallow" order is sized to the thawed, free lye in reach after the open orders (the lye hold's own budget), so it is no longer placed big and cut to 1 the next pass, and held one-time soap orders stop piling up.
 - Well shafts: new wells and their stairheads are only placed under a roof, never on open-sky ground, so the water below doesn't freeze in winter and the well isn't on the battlefield where fighting dwarves can dodge into it and fall.
