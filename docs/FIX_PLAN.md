@@ -78,6 +78,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 515 triage, Faintbridges 189-06 (quiet after a human siege
+189-05-22..25: 10 raiders, 1 own dead, Rith the carpenter shot at
+73,32,165 outside the Safety burrow 534 ticks after the alert; at the
+alert tick he stood on the map edge 95,6 on a Store item in bin haul, the
+siege appeared at 95,16 and the alert came 49 ticks after it: DF's
+hauling, no system of ours), no item opened. Religion temple petitions
+rejected ~37 a game year (Moist Fellowship / Silvery Coven: a temple stands
+but is not tied to them; Order of Rumors: no space). quickfort can only
+make all-gods temples (zone.lua deity_data Religion=-1), worship works
+there, and no unhappy thought comes from df-ai's reject: low; a
+"temple:RELIGION" dfai-build kind would need a deity_type/deity_data write
+after the zone (owner's call if wanted). Fallow lines: plot 13726 s0 logged
+14 times in ~2.5 game years (real seed shortage, runs 448/499).)
+
 (Run 513 triage, Faintbridges 188-11: item 172 opened (guilds with no
 hall, see Waiting). The 19 "invaders" are uncaged goblins + a war cave
 dragon in the pit pen (walk group 67, not the fort's 758); the 3rd great
@@ -1822,56 +1836,11 @@ dll-keep/r398, waits for the swap.)
 
 (172 CONFIRMED run 514, see FIX_PLAN_DONE.md.)
 
-171. **Fresh Dye cloth orders trimmed the pass after they were placed (run
-  510, system conflict: queue_use's dye cap vs the dye hold; same class as
-  170).** Faintbridges 187-11..12: #8426, #8428, #8439 placed at 5 and cut
-  to 4 the next pass; the case-level cap used input_free_in_reach (free
-  dye less repeating orders) but not the open one-time Dye cloth orders the
-  hold serves first. Fix C++: the DyeCloth case cap is gone; clamp_to_hold
-  caps DyeCloth to queued + `hold_budget("dye out of a busy barrel")`,
-  reason "not enough dye out of a busy barrel in reach". BUILT dll-keep/r510
-  md5 3e133aa0 (= r509 + this), staged C:/dfbuild/stage-r510 with the
-  laptop-matching helper dlls; NOT swapped (window opens ~21:33, swap right
-  after a supervisor quicksave). Done = 0 "trimmed ... dye out of a busy
-  barrel ... #<new id> 5 -> 4" lines on orders placed after the swap over
-  a game month. Not covered: the hold's daily held/released flip (9 dyes
-  in one container read 0 while a hauler has it busy; 0 Dye cloth cancels,
-  so the hold is doing its job: noise).
-  RUN 514: SWAPPED 21:34-21:37 right after the 21:33 quicksave (stage-r510,
-  dll 3e133aa0 + pdb 8aa430af match on the laptop, loaded autosave 3 = the
-  swap's save, Planning complete still 11, clock runs, no crashlog).
-  Before (old dll, 189-02-01/05): fresh #8621 6 -> 1, #8624 5 -> 3. Check a
-  game month on (~189-04): no such trim on an order id placed after 189-02.
-  First sample after the swap: #8635 placed 189-02-25:0730 at 7 (new dll),
-  NOT trimmed on the passes that followed; trimmed only 02-27 (7 -> 6, free
-  dye down to 7 with one order ahead) and 03-04 (6 -> 3, free 4): stock
-  falling, which the hold should follow. One order is not enough: confirm
-  over the month.
+(171 CONFIRMED run 515, see FIX_PLAN_DONE.md.)
 
 (170 CONFIRMED run 510, see FIX_PLAN_DONE.md.)
 
-166. **Toppled memorial slabs lie forbidden and are never set again: a
-  murderous ghost killed a dwarf (run 502, system silently not doing its
-  job).** Faintbridges 186-03-03..07 siege: raiders toppled 13 slabs
-  (gamelog), and 13 engraved memorial slabs then lay FORBIDDEN loose on the
-  floor (12 in the hall at 36-44,5-12,161, 1 by the gate). No script of ours
-  forbids slabs; ghost-watch's set_slabs (and its index) skipped forbidden
-  slabs while the status read "engraved, waiting to be set". Mestthos's
-  slab was among them: he rose as a murderous ghost and scared Risen
-  Roofgorges to death 186-03-18. Fix Lua (md5 6c6732c6, laptop match):
-  `reclaimable_slabs()` frees a loose forbidden memorial slab with no foe
-  (invader/marauder/danger, not caged) within 20 tiles / 5 z, no water,
-  not in a cavern, not on floodguard's wet list; status says "freed N" /
-  "lying forbidden (toppled?)". Live at 186-~91k: all 13 freed and put into
-  ConstructBuilding jobs on the first pass, Mestthos's first (do-now).
-  By 186-101569 (~10 min): 11 of 13 set, 2 being carried, ghosts on the map
-  1 -> 0 (Mestthos laid to rest). Probe on laptop: C:/Users/thega/r502s.lua.
-  Done = the 13 set (unbuilt Slab 13 -> 0), Mestthos's ghost gone, and after
-  the next raid that topples slabs the status shows "freed" within a day.
-  RUN 503 (186-194529): first half CONFIRMED: engraved not set 0, unbuilt
-  Slab buildings 0 (716 built), ghost watch "No ghosts". Raid half waits.
-  RUN 505: the 186-11 goblin ambush toppled no slab (0 "toppled by" gamelog
-  lines after its start; the last 13 are the 186-03 siege's); still waits.
+(166 CONFIRMED run 515, see FIX_PLAN_DONE.md.)
 
 164. (moved from Open, run 492) **Cavern seal: outposts out of the log
   window, natural walls counted as sealed.** RUN 492 probe (r492w): all 30

@@ -2,6 +2,24 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **171 CONFIRMED run 515 (fresh Dye cloth orders trimmed the pass after
+  they were placed):** dll 3e133aa0 (swapped run 514, 189-02-24). From
+  189-02-25 to 189-06-06 seven new Dye cloth orders (#8635, 8652, 8657,
+  8662, 8668, 8670, 8673; 5-10 each) were placed at the hold's budget; the
+  trims that followed came when free dye out of a busy barrel FELL (13 -> 4
+  in a day as haulers moved barrels; takeable_dye skips dye in a container
+  in a job), not from a placer/trim mismatch: same predicate and walk group
+  in input_free_in_reach and hold_input_orders (stocks_forge.cpp). Outcome:
+  0 "cancels Dye cloth" and 6 Dye cloth completions in the last 40000
+  gamelog lines. The remaining ~1 trim per order is the count's own swing
+  (noise, no job cancels).
+
+- **166 CONFIRMED run 515 (toppled memorial slabs lay forbidden):** the
+  raid half: the human siege of 189-05-22 toppled 2 slabs (jet, claystone,
+  gamelog 189-161141/161151, by an Elite Bowman); by 189-174399 0 memorial
+  slabs lie loose (0 forbidden), 0 unbuilt Slab buildings of 731, ghost
+  watch 0 ghosts. First half was confirmed run 503 (13 set after 186-03).
+
 - **172 CONFIRMED run 514 (guilds with no hall rejected forever):**
   dfai-build's daily guild check (md5 0b6a2749, run 513) ordered the
   CRAFTSMAN hall, then the PLANTER one. By 189-02 both stand at the site
