@@ -78,6 +78,9 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 529, Faintbridges 192-10 (Harvest Fest): r528 swapped; 181's code
+acts (Digging jobs 0 -> 72), waits for the holiday to end.)
+
 (Run 528, Faintbridges 192-06 (at work): 181 opened and built (vein digs
 with no way in held all ore and coal mining). 178 confirmed.)
 
@@ -1960,6 +1963,16 @@ dll-keep/r398, waits for the swap.)
   the 7875 orphan marks from before the reload (in no queue; harmless now
   that hidden marks open no way in); a one-time unmark is the follow-up if
   the owner wants the map clean.
+  Run 529: SWAPPED stage-r528 at 15:44-15:48 (right after the 15:42
+  quicksave; laptop dll md5 235408de = build, loaded autosave 3, Planning
+  complete still 11, no new crashlog, clock on). The new code acts: 192-10-08
+  "mining bituminous coal for 18 order(s) waiting on fuel: 9 coal bar(s)",
+  dig_vein bursts 10-08..10-10 (coal, lignite, gypsum, selenite, alabaster;
+  35 "no tunnel can reach ... not marked"), then quiet 10-11..10-14 (queues
+  held, no daily re-marking). Digging jobs 0 -> 72, all 72 beside a fort
+  group tile (r529d), 0 worked: Harvest Fest (21.7 days left at the swap)
+  parks every labor. Marks 7885 -> 8272. Still to see after the holiday
+  (~192-11-05): Dig jobs worked, coal bars above 9.
 
 (177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 
