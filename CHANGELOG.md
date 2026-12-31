@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: df-ai no longer drafts civilians into squads in the middle of a battle (they left the shelter and walked into the fight with no gear); drafting waits until the stand-down, or resumes after a game month for a battle that never ends.
+
 - Guilds: a guild petition is now given a guildhall room the plan already dug and furnished but never handed to a guild, instead of being turned down for "no remaining space".
 
 - Guilds: a guild whose trade has no guildhall in the fort, and whose petitions df-ai keeps turning down for lack of a planned hall, now gets a new guildhall dug and zoned for it (one at a time).

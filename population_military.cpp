@@ -4002,7 +4002,24 @@ void Population::update_military(color_ostream & out)
         want_draft.insert(want_draft.end(), draft_pool.begin(), mid);
     }
 
-    if (!want_draft.empty() && config.manage_squads)
+    // No drafting in the middle of a battle (ralph run 517): a civilian
+    // drafted while battle stations hold leaves the Safety burrow at once,
+    // joins a squad that is on kill orders and walks into the melee before
+    // any uniform reaches him. Faintbridges 189-11-16/17: four civilians
+    // (thresher, miner, bone carver, fishery worker) recruited mid-siege, the
+    // fishery worker seen within 2 tiles of a goblin with nothing in hand,
+    // his armour still on another dwarf. The fight's gaps are refilled at the
+    // stand-down. A battle that runs on for over a game month (a beast that
+    // never leaves) drafts again so the army can't wither.
+    static int64_t draft_held_logged = -2;
+    bool draft_held = battle_mode && battle_since >= 0 && now_tick - battle_since < 33600;
+    if (!want_draft.empty() && config.manage_squads && draft_held)
+    {
+        if (draft_held_logged != battle_since)
+            ai.debug(out, stl_sprintf("[MILITARY] battle on: drafting waits until the stand-down (%d would join)", int(want_draft.size())));
+        draft_held_logged = battle_since;
+    }
+    else if (!want_draft.empty() && config.manage_squads)
     {
         events.queue_exclusive(std::make_unique<MilitarySetupExclusive::Draft>(ai, want_draft.begin(), want_draft.end()));
     }

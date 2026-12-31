@@ -1834,6 +1834,27 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+174. **Civilians drafted in the middle of a battle walk into the melee bare
+  (run 517, system conflict: Population drafting vs the civilian alert /
+  battle stations).** Siege 189-11-15..21 at Faintbridges (31 invaders,
+  muster then every squad attacks 11-16:0125; 5 own dead: Zon, Mosus, Tun,
+  Edzul struck down, Kogsak suffocated of wounds 11-23; ~19 foes killed by
+  dwarves, bunker guns 385 shots). Turretwatch raid line: armed 835 of 899
+  soldier-samples, in melee 68, bare in melee 2: Zon (veteran; his artifact
+  spear was taken from him mid-fight, df-ai dropped it from his uniform at
+  11-16:0160 as held by a non-citizen) and Oddom (Fishery Worker, recruited
+  11-17:0720 mid-battle; r517v: his assigned mail shirt/cap/greaves/boot sit
+  on another dwarf, spear loose at 60,59,166). Draft ran 4 times while
+  battle_mode held (11-16:0920 Fath, 11-17:0470 Bembul + Minkot, 11-17:0720
+  Oddom); dismissals were already held under attack, drafts never were. C++
+  fix: no Draft exclusive while battle_mode for its first game month
+  (33600 ticks; a longer battle drafts again), logged once per battle
+  "[MILITARY] battle on: drafting waits until the stand-down (N would
+  join)". BUILT dll-keep/r517 + stage-r517 md5 c2ec3704 (= r516 + this; pdb
+  aed06e06; helpers match laptop), NOT swapped (window ~03:34). Verify at
+  the next battle: that line, 0 "Recruiting new squad member" between
+  "battle stations" and "stand down", recruits again after the stand-down.
+
 173. **Finished guildhall rooms never given to a guild (run 516, system not
   doing its job; root of 172).** Plan triage (r516plan.dat): rooms 506
   (48-58,17-27,160) and 650 (76-86,25-35,159) are status finished, type
@@ -1847,7 +1868,8 @@ dll-keep/r398, waits for the swap.)
   takes a finished guildhall room with data1 NONE and no zone (sets data1,
   required_value, re-adds construct_activityzone). BUILT dll-keep/r516 +
   stage-r516 md5 a6945855 (pdb a35bf047, helpers match laptop), NOT swapped
-  (window from ~03:34, right after a quicksave). Verify after the swap at the
+  (window from ~03:34, right after a quicksave; run 517: swap stage-r517
+  instead = r516 + item 174). Verify after the swap at the
   next hall-less guild petition: "giving it the finished, unassigned" line,
   a guildhall zone on room 650 or 506, and no new dfai-build guildhall order.
 

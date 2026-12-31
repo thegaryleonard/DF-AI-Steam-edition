@@ -38,9 +38,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 ### Open
 
 - **Q46** In raids the bolt throwers in the 2 yard bunkers outside the gate
-  are never manned: they lie outside the civilian shelter. (a) add each
-  bunker and a path to it to the shelter while no raider is near (as done
-  for the farm house), (b) leave them for peacetime only. Meanwhile (b).
+  are never manned (189-11 siege: 4 guns, 0 manned, up to 8 foes in front): they lie
+  outside the civilian shelter. (a) add each bunker and its path to the shelter
+  while no raider is near (like the farm house), (b) peacetime only. Meanwhile (b).
   Answer:
 
 Rule for the loop (owner, run 376: "these are way too long"): a question
