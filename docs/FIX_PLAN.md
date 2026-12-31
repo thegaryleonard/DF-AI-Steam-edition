@@ -78,6 +78,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 520 triage, Faintbridges 190-07 (quiet, at work, 2 caravans), no item
+opened: getbedroom 58 and "outpost: searching" 184 are one burst each at
+190-04-1x = the 03:43 fallback load; top cancels are known (Morul "Too
+injured" 57, DF auto_loom yarn 45, Equipment mismatch 37). Temple rejects
+(~37/yr) checked for harm: 0 Rejected/Ignored/Abandoned petition emotions
+on 185 citizens (r520e), so the run-260 "revisit if it climbs" stays off.)
+
 (Run 518 triage, Faintbridges 190-02 (quiet, at work): "Clean patient: No
 water source" 54 in the last 30000 gamelog lines, all in winter 189-190
 after the 11-15 siege's wounded (by 2000-line bucket 8/10/7/11/8/5/3/4,
