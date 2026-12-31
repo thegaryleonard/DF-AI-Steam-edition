@@ -1860,6 +1860,26 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+177. **Soap orders placed big, trimmed to 1 the next pass (run 522, system
+  conflict: Stocks queue_use(tallow) vs the lye hold).** Faintbridges
+  190-11..191-01 df-ai.log: 13 "add_manager_order(N) Make soap from tallow"
+  (N 6-14) and 13 "trimmed order(s) that need lye that isn't frozen ...
+  N -> 1" lines, plus 16 held / 17 released; each trim is the order placed
+  the pass before (#8883 11 -> 1, #8894 14 -> 1, #8896 13 -> 1 ...). Live
+  (r522s.lua, 191-0682x): 11 held one-time soap orders, 18 jobs left, all
+  inactive; 145-150 lye on the map, 1-11 free and thawed in reach. Cause:
+  clamp_to_hold had branches for barrels, logs and dye only; the lye hold
+  (run 433) never got one, so queue_use sized soap by the lye STOCK count.
+  0 gamelog soap cancels: the hold works, only churn. C++ fix (every fort):
+  lye_order is a template shared by the hold and clamp_to_hold, which caps
+  a new soap order to hold_budget("lye that isn't frozen"). BUILT
+  C:/dfbuild/dll-keep/r522 + stage-r522, dll md5 bc815650 (pdb 2b13ee97;
+  = r518 + this, strings of 173/174/175 present; helper dlls match the
+  laptop), NOT swapped (window from ~09:37, last swap 03:37). Verify after
+  the swap: no new "Make soap from tallow" order while held ones still owe
+  the lye, "need lye" trim lines ~0 per game month, soap still completed
+  when lye thaws/arrives.
+
 176. **Soldiers die falling down the outdoor wells in raids (run 521, our
   well placement: the wells sit on open-sky ground over a 50-level column).**
   Faintbridges' three surface wells 10337/10404/10861 (85,2 / 88,3 / 90,4

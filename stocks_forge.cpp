@@ -1068,7 +1068,8 @@ static bool carvable_bone(df::item *i)
 // lye on the map (the asheries made none all year) cancelled "Needs
 // lye-containing item" 39 times in 20000 gamelog lines. Keyed on the
 // reaction's own reagent (a LIQUID_MISC of the LYE material), not its name.
-static bool lye_order(df::manager_order *mo)
+template<typename T>
+static bool lye_order(const T *mo)
 {
     if (mo->job_type != job_type::CustomReaction || mo->reaction_name.empty())
         return false;
@@ -1171,7 +1172,7 @@ static const std::vector<input_hold> & input_holds()
         // the two holds never take each other's marker; DF counts frozen lye
         // too, so count every misc liquid
         { "lye that isn't frozen", item_type::LIQUID_MISC, int16_t(builtin_mats::LYE),
-            lye_order, usable_lye, true },
+            [](df::manager_order *mo) -> bool { return lye_order(mo); }, usable_lye, true },
     };
     return holds;
 }
@@ -1323,7 +1324,14 @@ void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template
     // was trimmed to 4 the next pass (Faintbridges 187-11..12, run 510:
     // #8426, #8428, #8439 5 -> 4). Same budget as the dye hold's trim.
     bool dye = tmpl.job_type == job_type::DyeCloth;
-    if (!barrels && !logs && !dye)
+    // Soap from tallow was capped by the lye stock count (frozen lye and lye
+    // in a building's barrel too), while the lye hold trims to the free,
+    // thawed lye in reach after the open orders, so each fresh soap order
+    // was cut to 1-2 the pass it was released (Faintbridges 190-11..12, run
+    // 522: #8883 11 -> 1, #8894 14 -> 1, #8896 13 -> 1 ... 13 orders placed
+    // and 13 trims in ~2 game months, 145 lye on the map, 1-11 usable).
+    bool lye = lye_order(&tmpl);
+    if (!barrels && !logs && !dye && !lye)
         return;
     int32_t queued = count_manager_orders(out, tmpl);
     if (barrels)
@@ -1350,6 +1358,15 @@ void Stocks::clamp_to_hold(color_ostream & out, const df::manager_order_template
         if (amount - queued > budget)
         {
             reason << "not enough dye out of a busy barrel in reach (" << budget << " left after open orders)\n";
+            amount = queued + std::max(int32_t(0), budget);
+        }
+    }
+    if (lye && amount > queued)
+    {
+        int32_t budget = hold_budget("lye that isn't frozen");
+        if (amount - queued > budget)
+        {
+            reason << "not enough lye that isn't frozen in reach (" << budget << " left after open orders)\n";
             amount = queued + std::max(int32_t(0), budget);
         }
     }

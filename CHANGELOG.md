@@ -1,5 +1,6 @@
 # Unreleased
 
+- Soap orders: a new "Make soap from tallow" order is sized to the thawed, free lye in reach after the open orders (the lye hold's own budget), so it is no longer placed big and cut to 1 the next pass, and held one-time soap orders stop piling up.
 - Well shafts: new wells and their stairheads are only placed under a roof, never on open-sky ground, so the water below doesn't freeze in winter and the well isn't on the battlefield where fighting dwarves can dodge into it and fall.
 
 - Plugin swap: waits for a save already in progress to finish before asking for its own quicksave, so the swap save gets its own slot and a load crash falls back to a minutes-old save instead of a 20-minute-old one.
