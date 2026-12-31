@@ -455,6 +455,30 @@ local function site_anchors(kind)
             out[#out + 1] = {x = A.x, y = A.y, z = A.z}
         end
     end
+    -- storerooms and memorial halls: the rest of the busiest levels too,
+    -- after the areas above. Each area is a 61x61 box round a level's
+    -- centre of rooms, so on a 96x96 map the rock beyond it was never
+    -- searched: after 84 stone storerooms Faintbridges' quarry order failed
+    -- 10 searches over ~1.4 game years with 16 stone orders (coffins and
+    -- slabs among them) waiting, while 2000-4800 rock tiles per busy level
+    -- lay outside those boxes (run 523). Four more areas per level, one
+    -- searched per check like the others.
+    if kind.group == 'Storerooms' or kind.wide then
+        local m = df.global.world.map
+        local lo_x, hi_x = 30, math.max(30, m.x_count - 31)
+        local lo_y, hi_y = 30, math.max(30, m.y_count - 31)
+        local n = #out
+        for i = 1, math.min(n, 6) do
+            local A = out[i]
+            for _, o in ipairs({{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) do
+                local x = math.max(lo_x, math.min(hi_x, A.x + o[1] * 32))
+                local y = math.max(lo_y, math.min(hi_y, A.y + o[2] * 32))
+                if math.abs(x - A.x) > 15 or math.abs(y - A.y) > 15 then
+                    out[#out + 1] = {x = x, y = y, z = A.z}
+                end
+            end
+        end
+    end
     return out
 end
 

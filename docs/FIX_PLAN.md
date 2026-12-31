@@ -78,6 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 523 triage, Faintbridges 191-04 (Spring Break), item 178 opened (stone
+quarry). Noise: guild tier-2 petitions rejected ~2 a month (guildhalls
+#14-16 sit on z162 at value ~2770; only the value level z160 has the
+platinum wall, its halls #0/#17 are tier 2), 0 Petition thoughts on 184
+citizens; idea for later: dfai-build guildhalls on the value level first.
+Dye trims ~12 a month again: fresh orders placed at a peak of dye out of a
+busy barrel and cut the next pass as it falls (171's verdict, 0 Dye cloth
+cancels). 68 "Cannot find unit for squad kill order" = one burst in the
+189-11 siege.)
+
 (Run 521 triage, Faintbridges 190-10 (Harvest Fest), no other item opened:
 Ustuth (Planter) suffocated 190-09-25 of a beating by Adil (Surgeon) in a
 tantrum (gamelog: spine nervous tissue torn; died later in a hospital bed);
@@ -1859,6 +1869,25 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+178. **The stone quarry ran out of search area: 16 stone orders waited ~1.4
+  game years (run 523, system not doing its job).** Faintbridges 191-115k:
+  dfai-standing-orders "0 plain stone boulder(s) free in reach ... 16 stone
+  order(s) waiting", quarry.since day 63817 (today 64274, 84 quarry rooms
+  ordered so far); dfai-build's `stockpile-s` order had failed 10 site
+  searches ("no site yet for a stone storeroom"), `find stockpile-s` -> no
+  site. Plain boulders (r523p): 326 built in, 42 forbidden, 65 in other walk
+  groups (pit pen etc.), 0 loose in the fort group. Cause: site_anchors
+  searches a 61x61 box round each busy level's centre of rooms only; on the
+  96x96 map 2000-4800 rock tiles per busy level lay outside every box
+  (r523a). Fix (Lua, every fort): Storerooms and wide kinds (memorial
+  halls) also search four quadrant areas (centre +-32, clamped) of the 6
+  busiest levels, after the usual areas. DEPLOYED md5 a99e6d7c (laptop
+  match). Dry run `find stockpile-s` (8.97 s, one-off): site room
+  20-28,27-31 level 158, door 24,32 (tunnel 9). The live search had started
+  on the old 14-area list; reset s.search so the next pass builds the new
+  one. Verify: dfai-build "digging a new stone storeroom", then the stone
+  line's free boulders > 0 and held stone orders (coffins/slabs) released.
 
 177. **Soap orders placed big, trimmed to 1 the next pass (run 522, system
   conflict: Stocks queue_use(tallow) vs the lye hold).** Faintbridges
