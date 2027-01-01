@@ -78,6 +78,14 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 534 triage, Faintbridges 194-01 (at work, quiet), no item opened:
+the 6 great dangers are DEMON_12 hidden at z6 (underworld, no walk to
+the fort). Top buckets are years wide (8000 df-ai.log lines = 191-07..
+194-01): fallow ~290 a year (seed shortage, runs 448/499; plump spawn
+188 free, 34 Plant seeds cancels per 30000 gamelog lines), guild tier-2
+rejects of #15 ~weekly (184's z162 halls, by design), getbedroom/outpost/
+dig_vein = the load days. 183: steel 3 free, orders 71-80 still 1/1.)
+
 (Run 533, Faintbridges 193-11 (at work, quiet): 184 opened and fixed
 (guildhalls dug off the platinum value level). 183 waits (1 free steel
 bar). Noise: outpost/getbedroom/dig_vein/cloth-plot bursts are load days
