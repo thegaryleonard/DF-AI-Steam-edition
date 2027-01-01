@@ -489,13 +489,24 @@ function tunnel_max(kind)
     return 1
 end
 
--- the best site around one anchor, or nil
-local function search_anchor(kind, A)
+-- the best site around one anchor, or nil. pinned: an order pinned to one
+-- spot ("kind@x,y,z") may also leave from a STAIR tile: the spot is often a
+-- well at the foot of a stair shaft with no corridor floor anywhere near
+-- (Faintbridges' 4 shaft wells at 42,31 z120-123: 4 hospitals ordered beside
+-- them by dfai-hospital-water, each dropped after 8 searches found no floor)
+local function corridor_at(x, y, z, pinned)
+    if is_floor(x, y, z) then return true end
+    if not pinned then return false end
+    local a = attrs(x, y, z)
+    return a and (a.shape == df.tiletype_shape.STAIR_UP or a.shape == df.tiletype_shape.STAIR_DOWN
+        or a.shape == df.tiletype_shape.STAIR_UPDOWN)
+end
+local function search_anchor(kind, A, pinned)
     local cit = dfhack.units.getCitizens(true)[1]
     local best, bd
     local R = kind.soil and 24 or 30
     for x = A.x - R, A.x + R do for y = A.y - R, A.y + R do
-        if is_floor(x, y, A.z) and not dfhack.buildings.findAtTile(xyz2pos(x, y, A.z))
+        if corridor_at(x, y, A.z, pinned) and not dfhack.buildings.findAtTile(xyz2pos(x, y, A.z))
             and (not cit or dfhack.maps.canWalkBetween(cit.pos, xyz2pos(x, y, A.z))) then
             for _, d in ipairs(DIRS) do
                 -- straight off the corridor; soil rooms may sit at the end of a
@@ -736,7 +747,7 @@ local function step(s)
         end
         local A = s.search.list[s.search.i]
         if A then
-            w = search_anchor(kind, A)
+            w = search_anchor(kind, A, at ~= nil)
             s.search.i = s.search.i + 1
             if not w then
                 s.last = ('looking for a site for a %s (%d of %d areas)'):format(kind.label:lower(), s.search.i - 1, #s.search.list)
@@ -960,6 +971,17 @@ elseif cmd == 'ensure' then
 elseif cmd == 'find' then
     local kind = K[args[2] or '']
     if not kind then qerror('unknown kind') end
+    if args[3] == 'at' then
+        -- the search a pinned order ("kind@x,y,z") runs, around that spot only
+        local A = {x = tonumber(args[4]), y = tonumber(args[5]), z = tonumber(args[6])}
+        if not (A.x and A.y and A.z) then qerror('find <kind> at X Y Z') end
+        local t0 = os.clock()
+        local w = search_anchor(kind, A, true)
+        print(('at %d,%d,%d: %s (%.2f s)'):format(A.x, A.y, A.z,
+            w and ('room %d,%d..%d,%d level %d, door %d,%d, tunnel %d'):format(w.box[1], w.box[2], w.box[3], w.box[4], w.z, w.door[1], w.door[2], #w.tunnel) or 'no site',
+            os.clock() - t0))
+        return
+    end
     if args[3] then
         -- one area only (the whole search can stall the game for seconds)
         local list = site_anchors(kind)

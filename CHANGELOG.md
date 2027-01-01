@@ -1,5 +1,6 @@
 # Unreleased
 
+- Hospitals: a hospital ordered beside a well at the foot of a stair shaft can now be dug off the stairs (it was dropped for want of a corridor), and a dropped hospital order is tried again after two game years.
 - Mining: a vein deep in the rock is only marked when a tunnel can reach it (a vein shaft may now start from a finished fort corridor when the plan has none), and a vein dig nobody can ever reach no longer stops all later ore and coal mining.
 
 - Turret watch: our own dwarves and animals who die in a raid are no longer announced as bolt-thrower kills ("the bolt thrower ... shot down" a Spearmaster a goblin crossbowman had shot), and a shot death with a named killer who never fired an engine is not claimed for the engine.

@@ -796,6 +796,14 @@ local function step(s)
         table.sort(waters, function(a, b) return dist(a, cits[1].pos) < dist(b, cits[1].pos) end)
         for _, w in ipairs(waters) do
             local key = ('%d,%d,%d'):format(w.x, w.y, w.z)
+            -- an order dfai-build dropped (a pinned spot it found no site
+            -- at: 8 searches) is tried again after 2 game years, since
+            -- dfai-build's search may have learned a way (run 530: the 4
+            -- shaft-well orders of 146-152 all dropped for want of corridor
+            -- floor, and none was ever re-ordered; `building` above is false
+            -- only while no hospital is on order)
+            local when = tonumber(s.ordered[key])
+            if when and df.global.cur_year - when >= 2 then s.ordered[key] = nil end
             if not s.ordered[key] then
                 s.ordered[key] = df.global.cur_year
                 dfhack.run_command_silent('dfai-build', 'new', 'hospital', '1', tostring(w.p.x), tostring(w.p.y), tostring(w.p.z))

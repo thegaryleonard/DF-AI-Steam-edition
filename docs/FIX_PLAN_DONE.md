@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **181 CONFIRMED run 530 (ore and coal mining had stopped: vein digs with
+  no way in held every later vein dig; r528 swapped run 529):** the 72
+  Digging jobs queued 192-10-08..10 were all worked once Harvest Fest
+  ended (0 left at 193-01-07); coal boulders 2 -> 41 bituminous (+6
+  lignite, 64 gypsum) in reach; coal bars 9 -> 127 (88 coke, 39 charcoal),
+  above the fuel gate of 100. 40 "no tunnel can reach" lines, no daily
+  re-marking since 192-10-10.
+
 - **178 CONFIRMED run 528 (the stone quarry had run out of search area):**
   after the quadrant search (run 523) dfai-build dug the stone storeroom
   at level 158 (run 524: 0 -> 5 plain boulders free in reach), released

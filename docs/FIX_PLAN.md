@@ -1930,49 +1930,25 @@ dll-keep/r398, waits for the swap.)
 
 (179 CONFIRMED run 526, see FIX_PLAN_DONE.md.)
 
-181. **Ore and coal mining stopped for good: vein digs marked deep in the
-  rock with no way in held every later vein dig (run 528, system silently
-  not doing its job; owner Q11/Q12 "mine ore and coal, keep digging").**
-  Faintbridges 192-06: 7885 dig marks on the map, all but 10 hidden in
-  solid rock with no revealed open neighbour (1580 on coal veins), 0
-  Digging-class jobs fort-wide with 24 miners holding picks; the last
-  "mining bituminous coal ... waiting on fuel" line is 191-07-23 although
-  coal bars fell 59 -> 17 (gate 100, 18 orders wait), and 12 smelt orders
-  hold for ore. Cause: Plan::do_dig_vein marks a vein with no open face and
-  asks find_typed_corridor for a vein shaft, but this plan has no veinshaft
-  corridor at all (mineshaft segments are 0..3 in generic01/tlg01; copied
-  plan: 0 veinshaft rooms, 134 outposts), so the shaft search fails, the
-  marks stay hidden forever, and mine_for_fuel_orders / mine_for_bar_orders
-  return on `vein_queued` ("still digging one") without ever re-checking.
-  Old hidden marks also told later blocks "a neighbour is marked, no shaft
-  needed". Fix (C++, every fort): (1) find the shaft BEFORE marking; with no
-  tunnel possible mark nothing and log "dig_vein X: no tunnel can reach
-  the vein at (x, y, z), not marked"; (2) with no veinshaft in the plan a
-  vein shaft may start from a FINISHED fort corridor; the rock flood fill
-  stops at 400000 tiles; (3) only a REVEALED marked neighbour counts as a
-  way in; (4) `Plan::prune_vein_queue` replaces vein_queued in both mine_for
-  paths: drops dug tiles, and a queue whose tiles are all hidden with no
-  open face (and no vein shaft being dug) is dropped with its marks
-  ("[vein] dropped the X dig queue"). BUILT dll-keep/r528 + stage-r528 md5
-  235408de (pdb dc8e479b; = r522 + this; helper dlls match the laptop), NOT
-  swapped (window opens ~15:24; swap right after a quicksave). Before
-  (r528k/m/n, 192-197k): coal bars 17 free, raw coke boulders 2 in reach,
-  Digging jobs 0. Verify after the swap: within a game day a "mining
-  bituminous coal" or "no tunnel can reach" line, then Digging jobs > 0
-  and a veinshaft tunnel dug from a corridor, coal bars rising. Left as is:
-  the 7875 orphan marks from before the reload (in no queue; harmless now
-  that hidden marks open no way in); a one-time unmark is the follow-up if
-  the owner wants the map clean.
-  Run 529: SWAPPED stage-r528 at 15:44-15:48 (right after the 15:42
-  quicksave; laptop dll md5 235408de = build, loaded autosave 3, Planning
-  complete still 11, no new crashlog, clock on). The new code acts: 192-10-08
-  "mining bituminous coal for 18 order(s) waiting on fuel: 9 coal bar(s)",
-  dig_vein bursts 10-08..10-10 (coal, lignite, gypsum, selenite, alabaster;
-  35 "no tunnel can reach ... not marked"), then quiet 10-11..10-14 (queues
-  held, no daily re-marking). Digging jobs 0 -> 72, all 72 beside a fort
-  group tile (r529d), 0 worked: Harvest Fest (21.7 days left at the swap)
-  parks every labor. Marks 7885 -> 8272. Still to see after the holiday
-  (~192-11-05): Dig jobs worked, coal bars above 9.
+182. **Hospitals ordered beside the fort's only lasting water were never
+  built, and never ordered again (run 530, system silently not doing its
+  job; owner: the wounded need water).** Faintbridges 193-01: 5 hospitals,
+  `dfai-hospital-water` "0 beside lasting water"; the only lasting water is
+  the 4 shaft wells at 42,31 z120-123 (7/7 over the level-113 pool). The
+  script had ordered a pinned hospital at each (146-152), but dfai-build's
+  pinned search only starts rooms from FLOOR tiles and the shaft is all
+  stairs: `find hospital at 42 31 121` -> "no site" in 0.01 s, so each order
+  dropped after 8 searches, and `s.ordered[key]` kept the script from ever
+  asking again. Fix (Lua, every fort): pinned searches may also start from
+  a stair tile (`corridor_at`); hospital-water re-orders a key 2 game years
+  after it was ordered while no hospital is served and none is on order;
+  new dry run `dfai-build find <kind> at X Y Z`. Deployed (laptop), same
+  find -> "room 35,27..39,35 level 12x, door 40,31" on all 4 levels;
+  `dfai-hospital-water now` re-ordered 42,31,123 (193) and dfai-build at
+  once reported "digging a new hospital at level 123": 193-22113 38 marks,
+  door + 1 tile dug, a miner on 39,31. Verify: the hospital zone stands
+  furnished and `dfai-hospital-water status` reads "1 beside lasting
+  water" with its beds counted.
 
 (177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 
