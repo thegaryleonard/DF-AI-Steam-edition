@@ -1,5 +1,7 @@
 # Unreleased
 
+- Gate: the curtain-wall gate now counts only invaders that can actually reach it (or fly). Goblins and beasts sealed at the bottom of the execution pit had read as a live siege for 40 game years, so the gate never built its lever and moved only by the trigger shortcut (66 times). It also measured reach from a ramp-top tile with no walk group. At Faintbridges the lever was placed and built within a minute of the fix.
+
 - Mist generator (surface): in cold weather it no longer pours buckets into roof holes that freeze solid. Priming waits until the air over the holes is above freezing, and the bucket pond only goes on an open hole, never an iced one (Faintbridges' pond sat 14+ game days on an ice plug with no jobs).
 - Military: a squad whose captain is gone now gets a new captain from the draft, and df-ai no longer breaks up a small squad into "room" that only a captain's place offers. Before, it broke up the same 3-soldier squad every game day and made a new one for them the next (10 days in a row at Faintbridges).
 

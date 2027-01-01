@@ -80,9 +80,7 @@ probe that shows it, and what "fixed" looks like.
 
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).
-Leads not probed: dfai-gate "no lever, shut 33 times, 0 pulls, 66
-fallbacks" = the gate moves by `ai trigger` only (item 0e's cheat
-fallback); why this fort's gate got no lever is unread. dfai-fps "running
+Leads not probed: (gate lever: item 194, run 547). dfai-fps "running
 at about 1-3" while the clock did 300 ticks in 15 s: its FPS reading is off.
 fort-health "75 plot(s) waiting for potash, 3 free". The rest is known
 noise: 192's churn until the swap, fallow, dye hold/trim ~1 a day, the
@@ -1959,6 +1957,25 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+194. **The gate never got its lever: sealed pit invaders read as a live
+  siege for good (run 547, system silently not doing its job; run 546's
+  "no lever, 0 pulls, 66 fallbacks" lead).** Faintbridges 196-11: dfai-gate
+  builds the lever only while counts().inv == 0, and 21 uncaged invaders
+  (17 goblins, 2 cave dragons, 2 jabberers) live at z149 in walk group 66
+  (the execution pit's landing), reaching neither side of the gate; the
+  last lever try was year 155. Second bug: lever_spot measured reach from
+  the tile straight inside the gate's middle, 83,34,166 = a RAMP top (walk
+  group 0), so it could never find a spot either. Fix (Lua, every fort):
+  `gate_sides(g)` = walkable tiles touching the gap (z, z-1, z+1) and the
+  inner ones; invaders count only if they can walk to one of them or are
+  FLIERs (the rest are `sealed`, shown by `test`); lever reach from the
+  first walkable inner tile. Also affects closing: pit invaders no longer
+  inflate "outnumbered". DEPLOYED md5 487fe874 (laptop match): test read
+  "0 that can reach (21 sealed)", lever 18140 placed at 81,32,166 and BUILT
+  within ~1 real minute, LinkBuildingToTrigger posted (do_now, 2
+  mechanisms). Verify: "lever linked" in status, then at the next
+  outnumbered raid "(lever pulled)" with pulls > 0 and no new fallback.
 
 193. **Surface mist generator stuck "priming, 0/7" for 14+ game days (run
   546, system silently not doing its job; the watchdog's stuck flag).**

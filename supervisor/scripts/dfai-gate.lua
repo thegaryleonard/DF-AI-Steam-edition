@@ -99,10 +99,60 @@ local function armed(u)
     return false
 end
 
--- live invaders, armed soldiers, citizens outside the ring, citizens in
--- the gateway, any unit in the gateway, invaders near the gate
+-- walkable tiles touching the gate gap (either side; the gap's own level
+-- and one up/down, since ramps lead to it), and the inner ones. The tile
+-- straight inside the middle can be a ramp top (walk group 0), so reach is
+-- always tested from a tile with a walk group.
+function gate_sides(g)
+    local dx = ({W = 1, E = -1, N = 0, S = 0})[g.side]
+    local dy = ({W = 0, E = 0, N = 1, S = -1})[g.side]
+    local gap = {}
+    for _, p in ipairs(g.tiles) do gap[p[1] .. ',' .. p[2]] = true end
+    local all, inner, seen = {}, {}, {}
+    for _, dz in ipairs({0, -1, 1}) do
+        for _, p in ipairs(g.tiles) do
+            for ox = -1, 1 do for oy = -1, 1 do
+                local x, y, z = p[1] + ox, p[2] + oy, g.z + dz
+                local k = x .. ',' .. y .. ',' .. z
+                if not seen[k] and not (dz == 0 and gap[x .. ',' .. y]) then
+                    seen[k] = true
+                    local pos = xyz2pos(x, y, z)
+                    if dfhack.maps.isValidTilePos(pos) and dfhack.maps.getWalkableGroup(pos) ~= 0 then
+                        all[#all + 1] = pos
+                        if ox * dx + oy * dy > 0 then inner[#inner + 1] = pos end
+                    end
+                end
+            end end
+        end
+    end
+    return all, inner
+end
+
+local function flier(u)
+    local cr = df.creature_raw.find(u.race)
+    local ca = cr and cr.caste[u.caste]
+    return ca and ca.flags.FLIER or false
+end
+
+-- can this unit get to the gate (either side)? Fliers always can. Invaders
+-- sealed away (a pit landing, a closed-off cavern) can't, and counting them
+-- kept the gate from ever building its lever (run 547: 21 goblins and cave
+-- beasts at the bottom of the execution pit, walk group 66, read as a live
+-- siege for good).
+function reaches(u, sides)
+    if flier(u) then return true end
+    for _, t in ipairs(sides) do
+        if dfhack.maps.canWalkBetween(u.pos, t) then return true end
+    end
+    return false
+end
+
+-- live invaders that can reach the gate, armed soldiers, citizens outside
+-- the ring, citizens in the gateway, any unit in the gateway, invaders near
+-- the gate; sealed = live invaders that can't reach it (not counted)
 function counts(g)
-    local c = {inv = 0, armed = 0, outside = 0, in_gate = 0, any_in_gate = 0, near = 0}
+    local c = {inv = 0, armed = 0, outside = 0, in_gate = 0, any_in_gate = 0, near = 0, sealed = 0}
+    local sides = gate_sides(g)
     local b = g.box
     local gx, gy = (g.x1 + g.x2) // 2, (g.y1 + g.y2) // 2
     for _, u in ipairs(df.global.world.units.active) do
@@ -115,6 +165,9 @@ function counts(g)
                 -- the ring's footprint: only open-sky tiles count)
                 if (p.x < b.x1 or p.x > b.x2 or p.y < b.y1 or p.y > b.y2) and dfhack.maps.getTileFlags(p).outside then c.outside = c.outside + 1 end
                 if on_gate(g, u) then c.in_gate = c.in_gate + 1 end
+            elseif (u.flags1.active_invader or u.flags1.marauder) and not u.flags1.caged and not u.flags1.chained
+                and not reaches(u, sides) then
+                c.sealed = c.sealed + 1
             elseif (u.flags1.active_invader or u.flags1.marauder) and not u.flags1.caged and not u.flags1.chained then
                 c.inv = c.inv + 1
                 if math.abs(p.x - gx) <= NEAR_GATE and math.abs(p.y - gy) <= NEAR_GATE and math.abs(p.z - g.z) <= 3 then c.near = c.near + 1 end
@@ -169,7 +222,9 @@ end
 function lever_spot(g)
     local dx, dy = ({W = 1, E = -1, N = 0, S = 0})[g.side], ({W = 0, E = 0, N = 1, S = -1})[g.side]
     local gx, gy = (g.x1 + g.x2) // 2, (g.y1 + g.y2) // 2
-    local from = xyz2pos(gx + dx, gy + dy, g.z)
+    local _, inner = gate_sides(g)
+    local from = inner[1]
+    if not from then return nil end
     for d = LEVER_MIN, LEVER_MAX do
         for _, o in ipairs({0, 1, -1, 2, -2, 3, -3}) do
             local x, y = gx + dx * d + dy * o, gy + dy * d + dx * o
@@ -427,7 +482,7 @@ elseif cmd == 'test' then
     if not g then print('gate: ' .. why) return end
     print(('gate tiles %d,%d..%d,%d z%d side %s'):format(g.x1, g.y1, g.x2, g.y2, g.z, g.side))
     local c = counts(g)
-    print(('invaders %d (near gate %d), armed soldiers %d, citizens outside the ring %d, in gateway %d'):format(c.inv, c.near, c.armed, c.outside, c.in_gate))
+    print(('invaders %d that can reach the gate (%d sealed away, not counted; near gate %d), armed soldiers %d, citizens outside the ring %d, in gateway %d'):format(c.inv, c.sealed, c.near, c.armed, c.outside, c.in_gate))
     local b = bridge_at(g)
     if b then
         print(('bridge %d: %s, %s'):format(b.id, finished(b) and 'built' or 'being built', raised(b) and 'raised' or 'lowered'))
