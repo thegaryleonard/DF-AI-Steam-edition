@@ -1967,6 +1967,9 @@ dll-keep/r398, waits for the swap.)
   before removing them from the fort. Verify after the swap: the next
   "Created new militia captain position" line, then that captain still on
   the map a game month later and its post's assigned_army_controller_id -1.
+  Build: dll-keep/r544 (0155b65, md5 55c30015d65448f2a82f9f166e6f23c3),
+  carries r542 (387def5) too, so swap r544 instead of r542 at the next
+  window (last_swap + 6 h, ~11:16 on 2027-01-01).
 
 189. **Gun crews leave the farm house at every alert raise, before the
   helpers put it back in the shelter (run 542, system conflict: C++
