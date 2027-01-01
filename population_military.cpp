@@ -1432,12 +1432,28 @@ bool Population::swap_to_favourite_weapon(color_ostream & out, df::squad_positio
     return true;
 }
 
+// does h's OWN squad position (not `pos`) also claim item `id`? DF never
+// sorts out an item assigned to two soldiers: the one without it goes
+// without for good (run 481 weapons, run 535 armor)
+static bool other_position_claims(df::unit *h, df::squad_position *pos, int32_t id)
+{
+    if (!h || h->military.squad_id == -1)
+        return false;
+    auto hs = df::squad::find(h->military.squad_id);
+    if (!hs || h->military.squad_position < 0 || size_t(h->military.squad_position) >= hs->positions.size())
+        return false;
+    auto hp = hs->positions[h->military.squad_position];
+    return hp && hp != pos && std::find(hp->equipment.assigned_items.begin(), hp->equipment.assigned_items.end(), id) != hp->equipment.assigned_items.end();
+}
+
 void Population::arm_soldiers(color_ostream & out)
 {
     auto & eq = plotinfo->equipment;
     auto & unassigned = eq.items_unassigned[item_type::WEAPON];
     bool changed = false;
     int swaps = 0; // favourite-weapon trades this pass (FIX_PLAN 165)
+    df::equipment_update armor_update; // categories whose double claims were dropped (run 535)
+    armor_update.whole = 0;
     // A weapon in a DEAD unit's inventory (a fallen recruit's body) can't be
     // fetched, but DF hands out whatever is in items_unassigned: putting it
     // there made DF give the same steel war hammer to the next soldier and
@@ -1470,6 +1486,62 @@ void Population::arm_soldiers(color_ostream & out)
                 continue;
             df::unit *soldier = position_unit_on_map(pos);
             bool shield = !pos->equipment.uniform[uniform_category::shield].empty();
+            // Armor, helms, gloves, boots, leggings and shields assigned to
+            // two soldiers: the same deadlock as the weapons below. Run 535:
+            // 22 pieces claimed by two squad positions, 11 soldiers without
+            // that piece (6 helms, 4 shields) beside ~1900 free helms and
+            // ~1000 free shields, and their Pickup equipment jobs cancelled
+            // "Equipment mismatch" ~15 times per 10000 gamelog lines. Drop
+            // the claim of the soldier who does NOT wear it and flag that
+            // category for DF's upgrade check: DF fills the slot from stock
+            // (hand test: 3 of 3 slots refilled within ~1300 ticks once the
+            // squad's flag was set; with no flag they stayed empty). A piece
+            // worn by a dwarf outside any squad stays DF's to sort out.
+            if (soldier)
+            {
+                static const df::uniform_category armor_cats[] = {
+                    uniform_category::body, uniform_category::head, uniform_category::pants,
+                    uniform_category::gloves, uniform_category::shoes, uniform_category::shield };
+                for (auto cat : armor_cats)
+                {
+                    for (auto aspec : pos->equipment.uniform[cat])
+                    {
+                        for (size_t i = 0; i < aspec->assigned.size(); i++)
+                        {
+                            int32_t id = aspec->assigned[i];
+                            df::item *it = df::item::find(id);
+                            if (!it)
+                                continue;
+                            df::unit *h = Items::getHolderUnit(it);
+                            if (!h)
+                                if (auto c = Items::getContainer(it))
+                                    h = Items::getHolderUnit(c);
+                            if (!h || h == soldier || Units::isDead(h) || !Units::isCitizen(h, true))
+                                continue;
+                            if (!other_position_claims(h, pos, id))
+                                continue;
+                            vector_erase_at(aspec->assigned, i);
+                            i--;
+                            erase_from_vector(pos->equipment.assigned_items, id);
+                            df::equipment_update upd;
+                            upd.whole = 0;
+                            switch (cat)
+                            {
+                            case uniform_category::body: upd.bits.armor = 1; break;
+                            case uniform_category::head: upd.bits.helm = 1; break;
+                            case uniform_category::pants: upd.bits.pants = 1; break;
+                            case uniform_category::gloves: upd.bits.gloves = 1; break;
+                            case uniform_category::shoes: upd.bits.shoes = 1; break;
+                            default: upd.bits.shield = 1; break;
+                            }
+                            squad->ammo.update.whole |= upd.whole;
+                            armor_update.whole |= upd.whole;
+                            soldier->uniform.pickup_flags.bits.update = 1;
+                            ai.debug(out, stl_sprintf("[MILITARY] dropped %s %d from the uniform of ", ENUM_KEY_STR(item_type, it->getType()).c_str(), id) + AI::describe_unit(soldier) + ": " + AI::describe_item(it) + " is also in the uniform of " + AI::describe_unit(h) + ", who has it");
+                        }
+                    }
+                }
+            }
             for (auto spec : pos->equipment.uniform[uniform_category::weapon])
             {
                 // a weapon that is gone or in someone else's hands (a dead
@@ -1513,16 +1585,7 @@ void Population::arm_soldiers(color_ostream & out)
                                 // claim of the soldier who does NOT hold it;
                                 // the holder keeps it, so it stays off the
                                 // free list, and DF fills the empty slot.
-                                bool holder_claims = false;
-                                if (h != soldier && h->military.squad_id != -1)
-                                {
-                                    auto hs = df::squad::find(h->military.squad_id);
-                                    if (hs && h->military.squad_position >= 0 && size_t(h->military.squad_position) < hs->positions.size())
-                                    {
-                                        auto hp = hs->positions[h->military.squad_position];
-                                        holder_claims = hp && hp != pos && std::find(hp->equipment.assigned_items.begin(), hp->equipment.assigned_items.end(), id) != hp->equipment.assigned_items.end();
-                                    }
-                                }
+                                bool holder_claims = h != soldier && other_position_claims(h, pos, id);
                                 if (!holder_claims)
                                     continue; // DF's to sort out
                                 vector_erase_at(spec->assigned, i);
@@ -1571,6 +1634,7 @@ void Population::arm_soldiers(color_ostream & out)
     }
     if (changed)
         eq.update.bits.weapon = 1;
+    eq.update.whole |= armor_update.whole;
 }
 
 // Megabeasts, forgotten beasts and invaders: send civilians indoors with a
