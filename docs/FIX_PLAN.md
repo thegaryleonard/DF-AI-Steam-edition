@@ -78,6 +78,25 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+188. **Flux quarry: nothing digs flux LAYER stone, so a fort in flux layers
+  with no reachable flux vein never gets flux (run 540, system not doing
+  its job; follows 187).** Faintbridges 195-06: after the r538 swap
+  mine_for_flux_orders found no calcite vein it can reach (3 "no tunnel",
+  4 empty, list emptied) and logs "no flux vein is left to mine"; flux in
+  reach 2 vs gate 5, pig iron #68 / steel #69 held, while 3000+ flux layer
+  wall tiles (dolomite z155-161, the fort's own levels) touch fort floor
+  (r540q.lua). Plan (Lua, dfai-standing-orders, beside flux_reserve, every
+  fort): while a flux gate is held, the layer reserve is on and no flux
+  vein is queued, mark ONE straight quarry tunnel (1 wide, up to ~8 tiles,
+  dig priority 1) into flux layer rock from a plain df-ai corridor floor:
+  every tile revealed natural flux WALL, not in or beside any planned room
+  (`dfai-plan at`) or another dig, no hidden open neighbour, no water/
+  aquifer, 10+ tiles from the map edge; re-mark when dug and flux is still
+  short; keep the quarry tiles on df-ai's keep-open list. Check first on
+  the wiki/live how many boulders a dug layer-stone tile drops (df-ai's
+  vein code assumes 1 in 4). Verify: Dig jobs worked, flux in reach >= 5,
+  orders 68/69 released, steel bars past 12.
+
 (Run 534 triage, Faintbridges 194-01 (at work, quiet), no item opened:
 the 6 great dangers are DEMON_12 hidden at z6 (underworld, no walk to
 the fort). Top buckets are years wide (8000 df-ai.log lines = 191-07..
@@ -1974,6 +1993,15 @@ dll-keep/r398, waits for the swap.)
   Verify: flux in reach rising (needs digging in those layers, the r538
   swap's vein mining, or the quarry), the two orders released, and the 15
   waiting stone orders not starved (stone line `waiting` vs 15 now).
+  Run 540 (195-06, SWAPPED 05:16, dll e4ff4c9b, laptop match): the vein
+  half ran at once and found nothing to mine: 7 calcite veins tried, 3
+  "no tunnel can reach the vein", 4 marked 0 tiles, calcite's vein list
+  emptied, next day "no flux vein is left to mine". Flux in reach still 2
+  (reserve on since 195-02, nothing digs those layers). Probe r540q.lua
+  (1.4 s, z127-161): unmarked, revealed flux LAYER wall tiles touching a
+  fort-group floor: 3000+ (dolomite z155-161: 698/584/342/206/233/236/
+  204; limestone z138 81; marble z127-137 ~10 each). The producer that is
+  missing is a flux quarry: Open 188.
 
 186. **Armour a soldier is assigned but a dwarf in no squad wears: the
   soldier goes bare for good (run 536, system not doing its job: 185's
@@ -2001,7 +2029,12 @@ dll-keep/r398, waits for the swap.)
   backpack/flask (outsider or double claim -> slot -1, quiver/backpack/
   flask bit). BUILT dll-keep/r537 + stage-r537 md5 7ce8c0823 (= r536 +
   this; pdb 97974ced; helpers match laptop), supersedes stage-r536; window
-  after ~05:07. Verify after the swap: the flask of sq 170 pos 6 dropped
+  after ~05:07. Run 540: SWAPPED 05:16 (dll e4ff4c9b, laptop match,
+  autosave 3, Planning complete 11, no crashlog). Acted in the first game
+  day: 3 "who is in no squad" drops (flask 638211, gloves 1183198, helm
+  768307), r536c civ 3 -> 0, bare 1 -> 0, r537p held 1 -> 0 (the flask
+  slot now empty, nobody 1). Still to see: DF refills that flask slot
+  and no drop line repeats for one id. Verify after the swap: the flask of sq 170 pos 6 dropped
   once and refilled (r537p.lua held 0), r536c `civ` 0.
 
 (185 CONFIRMED run 536, see FIX_PLAN_DONE.md.)
