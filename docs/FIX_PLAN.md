@@ -78,6 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 541 triage, Faintbridges 195-08: LOSS, goblin siege 195-07-13..18,
+76 invaders vs 49 soldiers home, muster then all-attack as built (600-tick
+gather), alert 07-13..07-18: 11 own dead 07-13/14 (Mosus, Urvad, Obok,
+Rakust, Uvash, Minkot, Monom, Oddom, Mistem, Zutthan shot, + Morul 07-18
+suffocated), ~42 foes killed (54 RIP lines in 195-07); Edzul struck down
+by a goblin 195-06-12 before the siege (escaped prisoner? cf. Q48, not
+probed). 180 citizens. Not yet split soldier/civilian or by place: next
+triage. "Give water: No water source" 32 + "Clean self: Well dry" 16 per
+30000 gamelog lines = the wounded after the siege (item 134 shape).)
+
 (Run 534 triage, Faintbridges 194-01 (at work, quiet), no item opened:
 the 6 great dangers are DEMON_12 hidden at z6 (underworld, no walk to
 the fort). Top buckets are years wide (8000 df-ai.log lines = 191-07..
@@ -1954,9 +1964,12 @@ dll-keep/r398, waits for the swap.)
   site 46,10..50,18 z156 (door 51,14): 30 of 45 tiles dolomite, 10 lignite,
   5 gems (~7-8 flux boulders expected). DEPLOYED dfai-build d5df3a30,
   dfai-standing-orders c9e2c5c8 (laptop match); status at 195-d223: "a flux
-  stone storeroom is dug if still short in 5 day(s)". Verify: the
-  "flux stone storeroom ordered" line, the room dug (dfai-build status),
-  flux in reach >= 5, orders 68/69 released, steel bars past 12.
+  stone storeroom is dug if still short in 5 day(s)". ACTS: at 195-d229
+  "ordered a flux stone storeroom", dfai-build searched 3 areas and by
+  195-282759 "digging the new flux stone storeroom: 0 of 45" at the dry-run
+  site (11 Dig jobs, 1 worked, 29 tiles marked). Verify: room dug, flux in
+  reach >= 5, orders 68/69 released, steel bars past 12; boulder yield vs
+  the wiki's 25%.
 
 187. **Nothing ever mined flux, so the steel chain stopped for good once the
   loose limestone/dolomite ran out (run 538, system not doing its job;
