@@ -1,5 +1,6 @@
 # Unreleased
 
+- Mist generator (surface): in cold weather it no longer pours buckets into roof holes that freeze solid. Priming waits until the air over the holes is above freezing, and the bucket pond only goes on an open hole, never an iced one (Faintbridges' pond sat 14+ game days on an ice plug with no jobs).
 - Military: a squad whose captain is gone now gets a new captain from the draft, and df-ai no longer breaks up a small squad into "room" that only a captain's place offers. Before, it broke up the same 3-soldier squad every game day and made a new one for them the next (10 days in a row at Faintbridges).
 
 - Military: if a fort has none of the game's own uniforms, the uniform df-ai makes for new squads no longer asks for amber-coloured gear by mistake (its colour and picture fields now mean "any", like the game's).

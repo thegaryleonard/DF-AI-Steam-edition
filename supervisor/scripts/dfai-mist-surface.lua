@@ -146,15 +146,43 @@ local function mist_near(p)
     end
     return m
 end
+-- Cold sites: the house stands under the open sky, so in a cold region the
+-- buckets poured in freeze in the hole (Faintbridges 196, run 546: the
+-- pond sat 14+ game days on a hole that had turned to an ice wall, air
+-- 9998, 0 FillPond jobs, the watchdog calling it stuck). Water freezes at
+-- 10000 degrees Urist.
+local FREEZE = 10000
+local function ice_at(x, y, z)
+    local a = S.attrs(x, y, z)
+    return a and a.material == df.tiletype_material.FROZEN_LIQUID
+end
+-- the coldest air over the holes, and how many holes hold ice
+local function hole_cold(p)
+    local lo, ice = nil, 0
+    for _, h in ipairs(holes(p)) do
+        local blk = dfhack.maps.getTileBlock(h[1], h[2], h[3])
+        local t = blk and blk.temperature_1[h[1] % 16][h[2] % 16]
+        if t and (not lo or t < lo) then lo = t end
+        if ice_at(h[1], h[2], h[3]) then ice = ice + 1 end
+    end
+    return lo, ice
+end
+-- the priming pond goes on an open hole, never one plugged with ice
+local function pond_hole(p)
+    for _, h in ipairs(holes(p)) do
+        local a = S.attrs(h[1], h[2], h[3])
+        if a and a.shape == df.tiletype_shape.EMPTY and not ice_at(h[1], h[2], h[3]) then return h end
+    end
+end
 local function pond_zone(p)
-    local h = holes(p)[1]
-    if not h then return end
-    for _, b in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
-        if b.type == df.civzone_type.Pond and b.z == h[3] and b.x1 <= h[1] and b.x2 >= h[1] and b.y1 <= h[2] and b.y2 >= h[2] then return b end
+    for _, h in ipairs(holes(p)) do
+        for _, b in ipairs(df.global.world.buildings.other.ACTIVITY_ZONE) do
+            if b.type == df.civzone_type.Pond and b.z == h[3] and b.x1 <= h[1] and b.x2 >= h[1] and b.y1 <= h[2] and b.y2 >= h[2] then return b end
+        end
     end
 end
 local function make_pond(p)
-    local h = holes(p)[1]
+    local h = pond_hole(p)
     if not h then return end
     local path = dfhack.getDFPath() .. '/dfhack-config/blueprints/' .. BP .. 'E_pond.csv'
     local f = io.open(path, 'w')
@@ -267,13 +295,26 @@ function step(p)
             p.phase = 'running'
             return ('surface mist generator: primed with %d/7 of water, pond removed'):format(w)
         end
+        local lo, ice = hole_cold(p)
+        if lo and lo <= FREEZE then p.warm_n = 0 else p.warm_n = (p.warm_n or 0) + 1 end
+        if lo and (lo <= FREEZE or (p.froze and p.warm_n < 3)) then
+            -- 3 warm passes in a row before the pond goes back (no flip-flop)
+            p.froze = true
+            local z = pond_zone(p)
+            if z then pcall(dfhack.buildings.deconstruct, z) end
+            return ('surface mist generator: priming waits for warmer weather, %d/7 of water in; water freezes up here now (air %d, freezes at %d; %d hole(s) iced)'):format(w, lo, FREEZE, ice)
+        end
+        p.froze = nil
         local go, why = prime_ok(p)
         if not go then
             local z = pond_zone(p)
             if z then pcall(dfhack.buildings.deconstruct, z) end
             return ('surface mist generator: priming held, %d/7 of water in; no water to spare (%s)'):format(w, why)
         end
-        if not pond_zone(p) then make_pond(p) end
+        -- a pond left on a hole that has since iced up gets no buckets
+        local z = pond_zone(p)
+        if z and ice_at(z.x1, z.y1, z.z) then pcall(dfhack.buildings.deconstruct, z) z = nil end
+        if not z then make_pond(p) end
         local cur, need = power(p)
         return ('surface mist generator: priming, %d/7 of water in (power %d of %d)'):format(w, cur, need)
     end

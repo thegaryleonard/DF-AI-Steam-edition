@@ -78,6 +78,16 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
+statuses read, none erroring: 193 opened and fixed (mist pond on ice).
+Leads not probed: dfai-gate "no lever, shut 33 times, 0 pulls, 66
+fallbacks" = the gate moves by `ai trigger` only (item 0e's cheat
+fallback); why this fort's gate got no lever is unread. dfai-fps "running
+at about 1-3" while the clock did 300 ticks in 15 s: its FPS reading is off.
+fort-health "75 plot(s) waiting for potash, 3 free". The rest is known
+noise: 192's churn until the swap, fallow, dye hold/trim ~1 a day, the
+195-07 "Cannot find unit" siege burst, getbedroom = the 10:54 load.)
+
 (Run 543 triage, Faintbridges 196-02 (at work, 185 citizens, 0 own dead
 since 195-07-18), no item opened: 4th pit escape (Gozru, Mace Lord, marked
 196-01-04, loose 01-11, murder ball + alert 01-12..13, dead; Q48); sweet
@@ -1949,6 +1959,21 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+193. **Surface mist generator stuck "priming, 0/7" for 14+ game days (run
+  546, system silently not doing its job; the watchdog's stuck flag).**
+  Faintbridges 196-08: the priming pond (zone 18130) sat on the first roof
+  hole 26,71,166, which had turned into an ICE WALL (FrozenWall; air over
+  the holes 9997-9998, water freezes at 10000), so DF posted 0 FillPond jobs
+  (76 pond zones, 0 FillPond jobs fort-wide) and nothing ever logged why.
+  Fix (Lua, every fort, dfai-mist-surface): priming waits while any hole's
+  air is at or under 10000 (3 warm passes to resume; status "waits for
+  warmer weather ... N hole(s) iced", idle wording for the watchdog), the
+  pond goes only on an open, ice-free hole, and a pond left on an iced hole
+  is removed. DEPLOYED md5 0d6be9fd (laptop match): status switched within a
+  pass, pond zone removed (76 -> 75). Verify at the next warm spell (summer
+  197): the pond on one of the 3 open holes, FillPond jobs posted, then
+  "primed" or the wait back in autumn with no iced pond left standing.
 
 192. **Daily squad make/disband churn after the ghost captains were released
   (run 545, system conflict: the draft vs merge_small_squads).** Faintbridges
