@@ -1973,6 +1973,12 @@ dll-keep/r398, waits for the swap.)
   laptop): swap stage-r544b at the next window (~11:16, after a quicksave).
   Run 544 check: all 29 posts read controller -1 (stopgap holds), pop 200,
   the 15 captains have no unit (hf only); removing them is owner Q49.
+  2027-01-01 10:45 (owner: "ya fix the live fort", "swap now"): the 15
+  released (release_ghosts.lua: posts histfig -1, squad place 0 emptied,
+  FORMER_MEMBER, off the fort's histfig/nemesis lists): tasks.population
+  200 -> 185. r544b (ae308bf0) swapped 10:45-10:54, laptop md5 match, clock
+  on; post 17 already refilled (hf 11228, on the map, controller -1).
+  Left: 7 other alive members off the map (not army 0), not counted.
 
 191. **df-ai's fallback uniform asked for AMBER items (run 544, our bug, same
   class as 190).** `add_uniform_part` bare-`new`ed entity_uniform_item and set

@@ -37,12 +37,6 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q49** 15 militia captains are stuck off the map for good (a df-ai bug,
-  fixed for new captains). The game still counts them, so the fort sits at
-  its 200 cap and gets no migrants (185 at home). (a) remove the 15 from the
-  fort so migrants come again, (b) leave it. Meanwhile (b).
-  Answer:
-
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north
   gate in raids (50-level drop; 159 and 190), and those wells freeze dry
   every winter. New wells now go indoors. (a) take the 3 down and floor the
@@ -54,6 +48,13 @@ is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 ### Answered
+- **Q49** 15 militia captains are stuck off the map for good (a df-ai bug,
+  fixed for new captains). The game still counts them, so the fort sits at
+  its 200 cap and gets no migrants (185 at home). (a) remove the 15 from the
+  fort so migrants come again, (b) leave it. Meanwhile (b).
+  Answer: ya fix the live fort (owner in chat, 2027-01-01)
+  Done 10:45 (owner's session): the 15 removed from the fort (posts emptied, former members), tasks.population 200 -> 185; r544b swapped 10:45-10:54 on the owner's go.
+
 
 - **Q48** (a caged goblin breaks loose on the way to the pit: (a) keep the
   full muster and indoor alert, (b) nearest squads only, no alert)
