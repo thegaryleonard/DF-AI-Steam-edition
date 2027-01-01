@@ -714,6 +714,7 @@ end
 -- its roof level above. st = a table the caller keeps (and persists) per
 -- post for the route tiles it added (st.path).
 function shelter_box(h, dry) return shelter_house(h, dry) end
+function shelter_top(h) return house_top(h) end
 function shelter_route(st, h, dry, bs) return shelter_path(st, h, dry, bs) end
 function route_of(h, bs) return route_to_shelter(h, bs) end
 
@@ -728,6 +729,23 @@ function route_of(h, bs) return route_to_shelter(h, bs) end
 -- are missing, so operators already on the roof stand on shelter tiles and
 -- dfai-turretwatch's unsuspend finds the guns inside it.
 local WATCH_KEY, WATCH_TICKS = KEY .. '-watch', 5
+
+-- Same-tick shelter (run 542, FIX_PLAN 189): the fast watcher above is still
+-- 1-5 ticks late, and DF checks the gun crews in between: at the 195-07-13
+-- raise 9 operators cancelled "Fire bolt thrower: Forbidden area", left by
+-- the door for the fort and 5 died in the yard; 0 of 11 guns manned all
+-- siege. df-ai (plugin from run 542) box-adds every box a helper hands it
+-- in the same update as its re-flood. In memory only: sent every pass.
+function publish_shelter_keep(key, boxes)
+    local okp, ai = pcall(require, 'plugins.df-ai')
+    if not okp or not ai.set_shelter_keep then return nil end
+    local t = {}
+    for _, b in ipairs(boxes) do
+        t[#t + 1] = ('%d,%d,%d,%d,%d,%d'):format(b.x1, b.y1, b.z, b.x2, b.y2, b.z2 or (b.z + 1))
+    end
+    local ok, n = pcall(ai.set_shelter_keep, key, table.concat(t, ';'))
+    return ok and n or nil
+end
 local watch = {h = nil, seen = nil}
 local function house_watch()
     if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
@@ -768,6 +786,9 @@ local function step(s)
         return
     end
     local h = s.house
+    if s.phase == 'done' or s.phase == 'plots' then
+        publish_shelter_keep(KEY, {{x1 = h.x1, y1 = h.y1, x2 = h.x2, y2 = h.y2, z = h.z, z2 = house_top(h)}})
+    end
     if s.phase == 'walls' then
         local d, t = walls(h)
         s.last = ('farm house: walls %d of %d'):format(d, t)

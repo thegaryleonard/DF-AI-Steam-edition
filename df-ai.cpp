@@ -191,6 +191,32 @@ static int set_hold_forbidden(std::string owner, std::string list)
     return int(tiles.size());
 }
 
+// "x1,y1,z1,x2,y2,z2;..." from a helper (dfai-farmhouse, dfai-bunker): boxes
+// df-ai puts in the Safety burrow in the same update as each alert's
+// re-flood, so gun crews there never see their post outside the shelter.
+// Same per-owner rules as set_keep_open; "" clears the owner's list.
+// Returns how many boxes that owner keeps.
+static int set_shelter_keep(std::string owner, std::string list)
+{
+    if (!dwarfAI)
+        return -1;
+    std::vector<std::pair<df::coord, df::coord>> boxes;
+    std::istringstream in(list);
+    std::string one;
+    while (std::getline(in, one, ';'))
+    {
+        int x1, y1, z1, x2, y2, z2;
+        if (sscanf(one.c_str(), "%d,%d,%d,%d,%d,%d", &x1, &y1, &z1, &x2, &y2, &z2) == 6)
+            boxes.push_back(std::make_pair(df::coord(std::min(x1, x2), std::min(y1, y2), std::min(z1, z2)),
+                df::coord(std::max(x1, x2), std::max(y1, y2), std::max(z1, z2))));
+    }
+    if (boxes.empty())
+        dwarfAI->pop.shelter_keep_by.erase(owner);
+    else
+        dwarfAI->pop.shelter_keep_by[owner] = boxes;
+    return int(boxes.size());
+}
+
 // a helper (dfai-pit) drains its chute's Dump zone (switched off so trips in
 // flight land before the hatch opens): df-ai keeps counting that zone as an
 // active dump for `ticks` ticks (0 ends it), so dump_rotten doesn't unmark
@@ -206,6 +232,7 @@ static int set_dump_drain(int zone_id, int ticks)
 DFHACK_PLUGIN_LUA_FUNCTIONS {
     DFHACK_LUA_FUNCTION(set_keep_open),
     DFHACK_LUA_FUNCTION(set_hold_forbidden),
+    DFHACK_LUA_FUNCTION(set_shelter_keep),
     DFHACK_LUA_FUNCTION(set_dump_drain),
     DFHACK_LUA_FUNCTION(planned_room_at),
     DFHACK_LUA_FUNCTION(planned_wells),

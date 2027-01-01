@@ -2,6 +2,23 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **188 CONFIRMED run 542 (flux quarry, Lua run 541):** the dfai-build
+  stone storeroom at 46,10..50,18 z156 is dug 45 of 45 (195-368589, 0 dig
+  marks left); 7 boulders on its floor (4 dolomite) after some were used;
+  `dfai-standing-orders` flux "5 flux boulder(s) free in reach, 1 in jobs;
+  0 pig iron/steel order(s) held" (was 2, both held). Pig iron #68 and
+  steel #69 released: "Make pig iron bars" 2 and "Make steel bars" 2
+  completed in the last 30000 gamelog lines, a STEEL_MAKING job worked
+  now; steel 4 free + 3 in a job + 10 built in = 17 (was 12).
+- **187 CONFIRMED run 542 (no flux mining; layer flux left general-use):**
+  closed with 188: the reserve kept the quarry's flux for the furnace and
+  the steel chain runs again (numbers above).
+- **186 CONFIRMED run 542 (squad pieces worn by dwarves in no squad; C++
+  runs 536/537, swapped run 540):** r537p supply slots held 0, nobody 0,
+  ok 143 (was 141 ok + 2 held), r536c civ 0 / bare 0; each of the 3
+  "who is in no squad" drops logged once (helm 768307, gloves 1183198,
+  flask 638211), none repeated.
+
 - **185 CONFIRMED run 536 (armour claimed by two squad positions, the
   one without it bare for good; C++ run 535):** 2 game months after the
   swap (194-05-11 -> 194-07), double-claimed pieces stay 0 (was 18-22),

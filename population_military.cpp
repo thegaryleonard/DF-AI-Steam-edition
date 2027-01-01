@@ -2796,6 +2796,25 @@ void Population::civilian_alert(color_ostream & out, bool danger, bool great_dan
                 return false; // visit them all
             });
         }
+        // Helpers' gun posts (run 542, FIX_PLAN 189): the clearTiles above
+        // took the farm house and the bunkers out of the burrow, and DF
+        // checked the gun crews before the helpers' 5-tick watchers put them
+        // back: at the 195-07-13 raise 9 operators cancelled "Fire bolt
+        // thrower: Forbidden area", walked out of the house door toward the
+        // fort, and 5 of them died in the yard within 700 ticks; 0 of 11 guns
+        // were manned in the whole siege. Add them in this same update.
+        size_t kept = 0;
+        for (auto & o : shelter_keep_by)
+        {
+            for (auto & b : o.second)
+            {
+                Core::getInstance().runCommand(discard_wrapper, stl_sprintf("burrow tiles box-add Safety %d,%d,%d %d,%d,%d",
+                    b.first.x, b.first.y, b.first.z, b.second.x, b.second.y, b.second.z));
+                kept++;
+            }
+        }
+        if (kept)
+            ai.debug(out, stl_sprintf("[MILITARY] Safety burrow: %zu gun post box(es) kept inside from the start", kept));
         size_t wells = safety_add_wells(safety);
         ai.debug(out, stl_sprintf("[MILITARY] Safety burrow: %zu well(s) with water inside", wells));
     }

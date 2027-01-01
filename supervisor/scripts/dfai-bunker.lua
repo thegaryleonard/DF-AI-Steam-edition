@@ -399,6 +399,17 @@ local function tick()
         step(s)
     end)
     if not ok then s.last = 'error: ' .. tostring(err) end
+    -- the built bunkers go into the Safety burrow in the same update as
+    -- df-ai's alert re-flood (run 542, FIX_PLAN 189; see dfai-farmhouse)
+    pcall(function()
+        if #s.built == 0 then return end
+        local FH = reqscript('dfai-farmhouse')
+        local boxes = {}
+        for _, b in ipairs(s.built) do
+            boxes[#boxes + 1] = {x1 = b.x1, y1 = b.y1, x2 = b.x2, y2 = b.y2, z = b.z, z2 = FH.shelter_top(b)}
+        end
+        FH.publish_shelter_keep(KEY, boxes)
+    end)
     save(s)
 end
 

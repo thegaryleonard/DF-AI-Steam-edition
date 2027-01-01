@@ -154,6 +154,11 @@ public:
     // a walkable tile just inside the curtain wall's gate (dfai-guard): the
     // squads muster and hold there in a siege
     df::coord defense_gate;
+    // walled gun posts outside the fort (dfai-farmhouse's house + roof,
+    // dfai-bunker's bunkers) that must be inside the Safety burrow from the
+    // very tick an alert re-floods it, boxes min/max per helper (set from
+    // Lua by set_shelter_keep; in memory only, helpers re-send every pass)
+    std::map<std::string, std::vector<std::pair<df::coord, df::coord>>> shelter_keep_by;
     df::coord muster_point();
     bool outside_defenses(df::unit *u);
     // the squads at home clearly outnumber the invaders on the map (2 to 1):

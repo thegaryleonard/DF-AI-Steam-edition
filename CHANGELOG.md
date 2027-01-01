@@ -1,5 +1,6 @@
 # Unreleased
 
+- Military: the farm house and the yard bunkers are now inside the civilian shelter from the very moment an alert goes up. Before, df-ai rebuilt the shelter first and the helpers put the gun posts back a few ticks later, which was enough for the game to send the gun crews out of the house toward the fort; in a 76-goblin siege they walked into the yard, 7 civilians were killed beside the house and all 11 bolt throwers stayed unmanned.
 - Metal: when pig iron or steel orders keep waiting on flux and no flux vein can be reached, the fort now digs a stone storeroom into flux rock (dolomite, limestone, marble), so the room's own boulders feed the furnace.
 - Metal: flux stone that forms whole rock layers (dolomite, limestone, marble) is usable by anyone in a new fort, so masons and builders used it all up and steel-making waited on flux for years. While pig iron or steel orders wait on flux and the masons have enough other stone, those layers are now kept for the furnace, and freed again once enough flux is on hand or other stone runs low.
 

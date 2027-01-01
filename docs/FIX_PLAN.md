@@ -79,14 +79,11 @@ probe that shows it, and what "fixed" looks like.
 ## Open
 
 (Run 541 triage, Faintbridges 195-08: LOSS, goblin siege 195-07-13..18,
-76 invaders vs 49 soldiers home, muster then all-attack as built (600-tick
-gather), alert 07-13..07-18: 11 own dead 07-13/14 (Mosus, Urvad, Obok,
-Rakust, Uvash, Minkot, Monom, Oddom, Mistem, Zutthan shot, + Morul 07-18
-suffocated), ~42 foes killed (54 RIP lines in 195-07); Edzul struck down
-by a goblin 195-06-12 before the siege (escaped prisoner? cf. Q48, not
-probed). 180 citizens. Not yet split soldier/civilian or by place: next
-triage. "Give water: No water source" 32 + "Clean self: Well dry" 16 per
-30000 gamelog lines = the wounded after the siege (item 134 shape).)
+76 invaders vs 49 soldiers home: 11 own dead in 07-13..18 (Morul of
+wounds), 9 of them CIVILIANS (gun crew, farmers, a doctor), 7 struck
+down around the farm house (box 50-59,29-37) in the first ~1050 ticks
+after the raise, Morul there of wounds later -> Waiting 189; Edzul
+(06-12) died in the 13-invader raid of 06-11 (not an escaped prisoner).)
 
 (Run 534 triage, Faintbridges 194-01 (at work, quiet), no item opened:
 the 6 great dangers are DEMON_12 hidden at z6 (underworld, no walk to
@@ -1946,112 +1943,35 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-188. **Flux quarry: nothing dug flux LAYER stone, so a fort in flux layers
-  with no reachable flux vein never got flux (run 540, system not doing its
-  job; follows 187).** After the r538 swap mine_for_flux_orders found no
-  calcite vein in reach ("no flux vein is left to mine"); flux in reach 2 vs
-  gate 5, pig iron #68 / steel #69 held, 3000+ dolomite layer faces beside
-  fort floor (r540q.lua). Wiki Mining: a dug stone tile leaves a boulder 25%
-  of the time (veins 33%, clusters 100%). Run 541 (Lua, every fort): new
-  dfai-build kind `stockpile-flux` (a 5x9 stone storeroom whose tiles are
-  60%+ of a `mat_class` rock, here FLUX: layer stone via geolayer_index, vein
-  minerals via block mineral events; areas ranked by the layer under a 5x5
-  point grid, areas with none dropped; an unsited mat_class order is dropped
-  after 8 failed searches, max_built 6), ordered by dfai-standing-orders
-  `flux_quarry` (`ensure stockpile-flux`) after 5 game days with a flux gate
-  held and the reservation on, at most one per 28 days, never while one is
-  on order. Dry run on the live fort (temp copy): 15 of 34 areas hold flux,
-  site 46,10..50,18 z156 (door 51,14): 30 of 45 tiles dolomite, 10 lignite,
-  5 gems (~7-8 flux boulders expected). DEPLOYED dfai-build d5df3a30,
-  dfai-standing-orders c9e2c5c8 (laptop match); status at 195-d223: "a flux
-  stone storeroom is dug if still short in 5 day(s)". ACTS: at 195-d229
-  "ordered a flux stone storeroom", dfai-build searched 3 areas and by
-  195-282759 "digging the new flux stone storeroom: 0 of 45" at the dry-run
-  site (11 Dig jobs, 1 worked, 29 tiles marked). Verify: room dug, flux in
-  reach >= 5, orders 68/69 released, steel bars past 12; boulder yield vs
-  the wiki's 25%.
-
-187. **Nothing ever mined flux, so the steel chain stopped for good once the
-  loose limestone/dolomite ran out (run 538, system not doing its job;
-  owner Q11/Q12 "mine and smelt bars ... keep digging").** Faintbridges
-  194-12 (r538s/r538f.lua): the owner's pig iron #68 and steel #69 Daily
-  orders pass every gate but flux (iron 219, pig iron 12, coal 268 bars,
-  steel 12 of the 14 cap) and dfai-standing-orders holds both: "2 flux
-  boulder(s) free in reach" vs gate 5. Of ~99 flux boulders, 58 are built
-  in, ~20 lie forbidden under water (z113), ~20 in the pit pen (groups
-  66/67), 5 in the fort group. df-ai mines ore for bar orders and coal for
-  fuel orders, nothing for FLUX gates; 59 calcite vein tiles are still in
-  the rock at z110-175 (0.03 s bounded scan). This is why 183's steel kit
-  never fills. C++ (stocks_forge.cpp `mine_for_flux_orders`, daily beside
-  mine_for_fuel_orders, every fort): an open order's AtLeast/GreaterThan
-  BOULDER FLUX condition above the free flux boulders in reach, no flux
-  vein still queued -> dig_vein the nearest FLUX-class mineral vein (log
-  "mining <mat> for N order(s) waiting on flux"; "no flux vein is left to
-  mine" every 28 days). Layer flux (limestone/dolomite/marble layers) is
-  not covered (only mineral veins are in map_veins). BUILT dll-keep/r538 +
-  stage-r538 md5 e4ff4c9b (= r537 + this; helpers copied from stage-r537),
-  supersedes stage-r537, NOT swapped (window after ~05:08). Verify after the
-  swap: the "mining calcite ... waiting on flux" line, Dig jobs on calcite,
-  then `dfai-standing-orders status` flux in reach >= 5 and the pig iron /
-  steel orders released (steel bars rising past 12).
-  Run 539 (195-02, at work): the bigger half of the cause. Faintbridges sits
-  in flux LAYERS (geo biome 0: dolomite, limestone, marble fill z127-161;
-  bounded layer probe r539z.lua, 190 ms) and DF leaves layer-forming
-  economic stones as general use (wiki Economic stone): economic_stone read
-  dolomite/limestone/marble 0 (calcite 1), 243 constructions are flux
-  (dolomite 238), so masons/builders ate every flux boulder dug. Lua
-  (dfai-standing-orders `flux_reserve`, every fort): while a flux gate is
-  held and >= 20 other plain stone is in reach, the flux layer stones are
-  set economic (site data flux_reserved); lifted at 3x the gate in reach,
-  at < 10 other plain stone, or with no order held and the gate met.
-  DEPLOYED md5 8fbfca52 (laptop match): "reserved dolomite, marble,
-  limestone for the furnace (57 other plain stone in reach)", flags now 1.
-  Verify: flux in reach rising (needs digging in those layers, the r538
-  swap's vein mining, or the quarry), the two orders released, and the 15
-  waiting stone orders not starved (stone line `waiting` vs 15 now).
-  Run 540 (195-06, SWAPPED 05:16, dll e4ff4c9b, laptop match): the vein
-  half ran at once and found nothing to mine: 7 calcite veins tried, 3
-  "no tunnel can reach the vein", 4 marked 0 tiles, calcite's vein list
-  emptied, next day "no flux vein is left to mine". Flux in reach still 2
-  (reserve on since 195-02, nothing digs those layers). Probe r540q.lua
-  (1.4 s, z127-161): unmarked, revealed flux LAYER wall tiles touching a
-  fort-group floor: 3000+ (dolomite z155-161: 698/584/342/206/233/236/
-  204; limestone z138 81; marble z127-137 ~10 each). The producer that is
-  missing is a flux quarry: Open 188.
-
-186. **Armour a soldier is assigned but a dwarf in no squad wears: the
-  soldier goes bare for good (run 536, system not doing its job: 185's
-  rule skipped holders outside squads).** Faintbridges 194-07: after 185,
-  5 squad pieces are worn by citizens in no squad (Morul the handless
-  miner 14173: a helm, a flask, a backpack; Geographer 18981: a helm,
-  gloves), 3 owners bare of that piece. Hand test (r536x.lua): erased
-  soldier 20359's claim on helm 1184104 (worn by the Geographer) + squad
-  and plotinfo helm bits: within ~200 ticks DF assigned ANOTHER helm
-  (1107434) from stock, not the same one, and the soldier went on a
-  PickupEquipment job for it; he WORE it ~2400 ticks after the edit. C++ (arm_soldiers, every fort): the armour
-  loop also drops the claim when the holder is a citizen with squad_id
-  -1 (log "... is worn by <unit>, who is in no squad"). Flask/backpack/
-  quiver slots are not covered (separate fields). BUILT dll-keep/r536 +
-  stage-r536 md5 56f68241 (= r535 + this; pdb 8ccf8c0b; helpers match
-  laptop), NOT swapped (window after ~05:07 = last_swap + 6 h). Verify
-  after the swap: r536c.lua `civ` armour lines 0 (flask/backpack may
-  stay), `bare` down, no "who is in no squad" line repeating for one id.
-  Run 537 (194-09, Harvest Fest): the gap closed too. r537p.lua: 2 supply
-  slots held by Morul (flask 638211 of sq 170 pos 6, backpack 569299 of
-  sq 175 pos 3; 141 slots fine, 37 empty). Hand test r537x.lua on the
-  backpack: slot -1 + assigned_items erase + squad/plotinfo backpack bit ->
-  DF assigned stock backpack 589563 in ~180 ticks, worn ~750 ticks later
-  (mid-holiday). C++: the same loop now also checks equipment.quiver/
-  backpack/flask (outsider or double claim -> slot -1, quiver/backpack/
-  flask bit). BUILT dll-keep/r537 + stage-r537 md5 7ce8c0823 (= r536 +
-  this; pdb 97974ced; helpers match laptop), supersedes stage-r536; window
-  after ~05:07. Run 540: SWAPPED 05:16 (dll e4ff4c9b, laptop match,
-  autosave 3, Planning complete 11, no crashlog). Acted in the first game
-  day: 3 "who is in no squad" drops (flask 638211, gloves 1183198, helm
-  768307), r536c civ 3 -> 0, bare 1 -> 0, r537p held 1 -> 0 (the flask
-  slot now empty, nobody 1). Still to see: DF refills that flask slot
-  and no drop line repeats for one id. Verify after the swap: the flask of sq 170 pos 6 dropped
-  once and refilled (r537p.lua held 0), r536c `civ` 0.
+189. **Gun crews leave the farm house at every alert raise, before the
+  helpers put it back in the shelter (run 542, system conflict: C++
+  civilian_alert's Safety re-flood vs dfai-farmhouse/dfai-bunker's shelter
+  joins).** Faintbridges 195-07-13 siege (76 invaders): the alert went up at
+  07-13:0945 (tick 216945); civilian_alert clears Safety and re-floods the
+  indoor fort, dropping the house/roof and bunkers; the farm house's 5-tick
+  watcher re-added 177 tiles "0 ticks after the alert was seen", but DF had
+  already checked the crews: 9 civilians cancelled "Fire bolt thrower:
+  Forbidden area" (gamelog) and walked out of the house door toward the
+  fort. 5 of those 9 (Mosus 217165, Urvad 217290 on the door tile 59,33,
+  Rakust, Uvash, Minkot) plus Monom (Planter) and Mistem (Doctor) were
+  struck down around the house (55-64,27-39,164) within ~1050 ticks of the
+  raise, Morul (Farmer) there of wounds at 223186, 2 soldiers (Obok,
+  Oddom) beside them; 9 of the siege's 11 dead were civilians. The
+  turretwatch raid line 195-217160..222790 reads manned 0 / walking 0 on
+  all 11 guns in all 17 samples, foes in front with a clear line on 3 guns
+  in 10 of 17 (the 06-11 raid before it: manned in up to 12 of 12). Fix (every fort): new plugin API `set_shelter_keep(owner,
+  "x1,y1,z1,x2,y2,z2;...")`; civilian_alert box-adds every helper box into
+  Safety in the SAME update as its re-flood (log "[MILITARY] Safety
+  burrow: N gun post box(es) kept inside from the start"); dfai-farmhouse
+  sends the house box (z to the roof guns' level) and dfai-bunker every
+  built bunker, each pass. Lua DEPLOYED (farmhouse d55a4d1e, bunker
+  bcedd018, laptop match; a no-op until the plugin has the API: it reads
+  nil now). C++ BUILT dll-keep/r542 + stage-r542 md5 3dc53261 (pdb
+  4df2e964; = r538 + this; helper dlls from stage-r538 = the installed
+  ones), NOT swapped (window after ~11:16). Verify after the swap: the
+  "gun post box(es)" line at the next alert, 0 "Fire bolt thrower:
+  Forbidden area" cancels at the raise, turretwatch manned > 0 while foes
+  are in front, and no civilian death on the house yard right after a raise.
 
 (185 CONFIRMED run 536, see FIX_PLAN_DONE.md.)
 
