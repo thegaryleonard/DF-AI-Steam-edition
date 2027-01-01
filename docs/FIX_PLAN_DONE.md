@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **183 CONFIRMED run 543 (steel gear orders posted ten jobs a day for
+  one kit; Lua run 532):** once the steel chain ran again (item 188) the
+  ten kit-gated Daily orders (71-80, amount 1/1) made one full kit: 12
+  new steel pieces (2 breastplate/mail, 1 helm, 2 gauntlets, 2 greaves/
+  leggings, 2 boots, 1 shield, 2 weapons) and 0 "Forge steel ...: Needs
+  N steel bars" cancels in the last 60000 gamelog lines (was ~36 per
+  activation). All ten inactive again at 2 free steel (196-37894).
 - **188 CONFIRMED run 542 (flux quarry, Lua run 541):** the dfai-build
   stone storeroom at 46,10..50,18 z156 is dug 45 of 45 (195-368589, 0 dig
   marks left); 7 boulders on its floor (4 dolomite) after some were used;

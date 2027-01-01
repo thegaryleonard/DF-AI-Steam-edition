@@ -38,9 +38,9 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 ### Open
 
 - **Q48** Now and then the game lets a caged goblin loose while a dwarf leads
-  it to the pit (3 times, 0 of ours hurt); df-ai then calls every squad and
-  sends the fort indoors for about a game day. (a) keep that, (b) only the
-  nearest squads go, no indoor alert. Meanwhile (a).
+  it to the pit (4 times, last 196-01; none of ours killed); df-ai then calls
+  every squad and sends the fort indoors for a game day or two. (a) keep
+  that, (b) only the nearest squads go, no indoor alert. Meanwhile (a).
   Answer:
 
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north

@@ -78,6 +78,13 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 543 triage, Faintbridges 196-02 (at work, 185 citizens, 0 own dead
+since 195-07-18), no item opened: 4th pit escape (Gozru, Mace Lord, marked
+196-01-04, loose 01-11, murder ball + alert 01-12..13, dead; Q48); sweet
+pod 21 PlantSeeds jobs for ~11 empty tiles, 29 free seeds (16 cancels,
+noise); "Store owned item: Too injured" 80 = one wounded miner (DF's);
+ash add/trim pairs are 1-job clamps (run 207's input_owed), low.)
+
 (Run 541 triage, Faintbridges 195-08: LOSS, goblin siege 195-07-13..18,
 76 invaders vs 49 soldiers home: 11 own dead in 07-13..18 (Morul of
 wounds), 9 of them CIVILIANS (gun crew, farmers, a doctor), 7 struck
@@ -1991,26 +1998,7 @@ dll-keep/r398, waits for the swap.)
   are. Verify at the next hall-less guild's order: hall dug on the value
   level, its zone gets the wall ("[VALUE] zone N ... added") and tier 2.
 
-183. **Steel gear orders post ten jobs a day for one kit of bars (run 532,
-  system not doing its job: run 161's full-kit gate).** Faintbridges 193:
-  36 "Forge steel <item>: Needs N steel bars" cancels in the last 30000
-  gamelog lines (lines 4779-11751, all ten gear kinds, then none), before
-  the steel chain got going (coal 9 -> 127 bars after item 181). The ten
-  Daily gear orders each had amount 10 and gated on AtLeast 14 steel bars
-  (one kit: 3+2+2+1+1+1+1+1+1+1); when the gate passed, each order could
-  post up to 10 jobs. Their amount_left read 3/2/7/4/7/3/6/8/8/8 of 10 =
-  ~44 jobs taken out against 14 bars (inferred from amount_left; DF does
-  not give it back on a cancel), ~36 of them cancelled. Steel now: 2 free
-  + 10 built in (forbidden), all ten inactive. Fix (Lua, every fort):
-  gen_standing_orders.py sets amount 1 on every bar_need (kit-gated)
-  entry (the "keep 10" is the LessThan 10 condition; one a day gets there)
-  and dfai-standing-orders puts a kept order's amount_total back to the
-  library's (like the material), clamping amount_left. DEPLOYED md5
-  50f7f485 (laptop match, deploy.sh hung at the audit step, done by hand):
-  "material restored: steel breastplates (amount 1), ... (10)", same order
-  ids 71-80, now 1/1, no re-import; the other 62 orders already matched.
-  Verify at the next time 14+ steel bars stand: Forge steel cancels per
-  activation near 0 (was ~36) while one of each gear piece is made.
+(183 CONFIRMED run 543, see FIX_PLAN_DONE.md.)
 
 180. **dfai-turretwatch claimed our own dead as bolt-thrower kills (run 525,
   our bug: a wrong in-game announcement on stream).** Faintbridges 191-06
