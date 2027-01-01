@@ -33,7 +33,8 @@
 --      when the wet beds are full, or when no wet hospital is left (a frozen
 --      lake): any hospital beats none. 'restore' switches them all back on.
 --   7. wildlife: a wet hospital with wild creatures in view (WILD_XY tiles,
---      WILD_Z levels; seen within WILD_HOLD ticks) is not steered to and is
+--      WILD_Z levels; seen within WILD_HOLD ticks) that can walk (or fly)
+--      to it is not steered to and is
 --      closed while empty, like a dry one. Run 168: Chantedink's only wet
 --      hospital sat 2-8 levels above a cavern lake whose crundles climbed into
 --      its well shaft; a wounded planter on the 40-level stair down to it had
@@ -557,9 +558,30 @@ local function park_undoctored(s, hosps)
     end
     return keep, n
 end
+-- Can the creature get to the hospital: it walks to some tile of the zone,
+-- or it flies (a flier comes up an open well shaft, which walk groups don't
+-- see). Run 531: Faintbridges' only wet hospital (level 123) stayed closed
+-- for a giant mole on the cavern floor 9 levels down, in another walk group
+-- (no way up); 0 "Interrupted by a giant mole" in 60 MB of gamelog.
+local function can_come(u, zn)
+    local ok, fl = pcall(function()
+        local c = df.creature_raw.find(u.race).caste[u.caste]
+        return c.flags.FLIER
+    end)
+    if ok and fl then return true end
+    for x = zn.x1, zn.x2 do for y = zn.y1, zn.y2 do
+        if not zn.room.extents or dfhack.buildings.containsTile(zn, x, y) then
+            local t = xyz2pos(x, y, zn.z)
+            if dfhack.maps.getWalkableGroup(t) ~= 0 then
+                return dfhack.maps.canWalkBetween(u.pos, t)
+            end
+        end
+    end end
+    return true     -- no walkable tile found in the zone: keep the old, careful verdict
+end
 -- A wild creature (no civ, not tame, not caged or chained, alive, on a
 -- revealed tile) or any unit DF calls a danger, within WILD_XY/WILD_Z of the
--- zone. Returns the first one found.
+-- zone, that can get to it (can_come). Returns the first one found.
 local function wild_near(zn)
     for _, u in ipairs(df.global.world.units.active) do
         local p = u.pos
@@ -571,7 +593,7 @@ local function wild_near(zn)
             local wild = u.civ_id == -1 and not dfhack.units.isTame(u)
             if wild or dfhack.units.isDanger(u) then
                 local f = dfhack.maps.getTileFlags(p)
-                if f and not f.hidden then return u end
+                if f and not f.hidden and can_come(u, zn) then return u end
             end
         end
     end

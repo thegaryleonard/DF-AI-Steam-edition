@@ -78,6 +78,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 531, Faintbridges 193-03 (Spring Break): 182 confirmed once the
+wildlife rule stopped closing the new level-123 hospital for a giant
+mole 9 levels down with no way up (creatures must now walk or fly to
+the zone).)
+
 (Run 529, Faintbridges 192-10 (Harvest Fest): r528 swapped; 181's code
 acts (Digging jobs 0 -> 72), waits for the holiday to end.)
 
@@ -1930,25 +1935,7 @@ dll-keep/r398, waits for the swap.)
 
 (179 CONFIRMED run 526, see FIX_PLAN_DONE.md.)
 
-182. **Hospitals ordered beside the fort's only lasting water were never
-  built, and never ordered again (run 530, system silently not doing its
-  job; owner: the wounded need water).** Faintbridges 193-01: 5 hospitals,
-  `dfai-hospital-water` "0 beside lasting water"; the only lasting water is
-  the 4 shaft wells at 42,31 z120-123 (7/7 over the level-113 pool). The
-  script had ordered a pinned hospital at each (146-152), but dfai-build's
-  pinned search only starts rooms from FLOOR tiles and the shaft is all
-  stairs: `find hospital at 42 31 121` -> "no site" in 0.01 s, so each order
-  dropped after 8 searches, and `s.ordered[key]` kept the script from ever
-  asking again. Fix (Lua, every fort): pinned searches may also start from
-  a stair tile (`corridor_at`); hospital-water re-orders a key 2 game years
-  after it was ordered while no hospital is served and none is on order;
-  new dry run `dfai-build find <kind> at X Y Z`. Deployed (laptop), same
-  find -> "room 35,27..39,35 level 12x, door 40,31" on all 4 levels;
-  `dfai-hospital-water now` re-ordered 42,31,123 (193) and dfai-build at
-  once reported "digging a new hospital at level 123": 193-22113 38 marks,
-  door + 1 tile dug, a miner on 39,31. Verify: the hospital zone stands
-  furnished and `dfai-hospital-water status` reads "1 beside lasting
-  water" with its beds counted.
+(182 CONFIRMED run 531, see FIX_PLAN_DONE.md.)
 
 (177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 

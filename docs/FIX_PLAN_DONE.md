@@ -2,6 +2,18 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **182 CONFIRMED run 531 (hospitals ordered beside the fort's only
+  lasting water were dropped and never re-ordered; Lua run 530):** the
+  re-ordered hospital at level 123 (zone 18056, 35,27..39,35) stands with
+  9 beds; `dfai-hospital-water status` 0 -> "1 beside lasting water (9
+  beds there)". It then sat CLOSED: the wildlife rule parked it for a
+  giant mole at 42,37,114 (walk group 5, zone group 760, canWalkBetween
+  false; 0 "Interrupted by a giant mole" in 60 MB of gamelog). Run 531:
+  wild_near counts a creature only if it can walk to a zone tile or is a
+  FLIER (can_come); deployed md5 d8880d2b; 4 min later the zone is active,
+  "5 dry hospitals closed (9 free beds by water); 1 reopened", the giant
+  rat in the box (group 0) ignored.
+
 - **181 CONFIRMED run 530 (ore and coal mining had stopped: vein digs with
   no way in held every later vein dig; r528 swapped run 529):** the 72
   Digging jobs queued 192-10-08..10 were all worked once Harvest Fest
