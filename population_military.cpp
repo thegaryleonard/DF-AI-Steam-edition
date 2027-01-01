@@ -140,6 +140,45 @@ static int32_t draft_squad_size(int32_t num_soldiers)
     return squad_size;
 }
 
+// How many soldiers the draft can still put in this squad: empty places 1..n
+// (the draft's own slot search), plus the leader's place 0 while its post is
+// vacant (no holder, or a dead one), which Run fills through appoint_leader.
+// find_good_squad and merge_small_squads both use it. Run 545: 3 squads had
+// only place 0 empty (their captains released off the map); merge counted
+// those 3 as room and disbanded a 3-soldier squad every game day, while the
+// draft saw no room and made a new squad for the same 3 (Faintbridges
+// 196-06-05..14, squads 189-199, one new captain a day).
+static int32_t draft_room(df::squad *sq, int32_t cap)
+{
+    if (!sq || sq->positions.empty())
+        return 0;
+    int32_t members = 0, empty = 0;
+    for (size_t i = 0; i < sq->positions.size(); i++)
+    {
+        auto p = sq->positions[i];
+        if (p && p->occupant != -1)
+            members++;
+        else if (i > 0)
+            empty++;
+    }
+    auto p0 = sq->positions[0];
+    if (!p0 || p0->occupant == -1)
+    {
+        auto fe = plotinfo->main.fortress_entity;
+        for (auto asn : fe->positions.assignments)
+        {
+            if (asn->id != sq->leader_assignment)
+                continue;
+            auto hf = df::historical_figure::find(asn->histfig);
+            if (!hf || hf->died_year != -1)
+                empty++;
+            break;
+        }
+    }
+    int32_t left = std::min(cap, int32_t(sq->positions.size())) - members;
+    return std::max(0, std::min(left, empty));
+}
+
 // In DF 0.47 these exclusive callbacks drove the military screen with
 // simulated keypresses. In v50+ they edit squads directly through DFHack's
 // Military module and the underlying structures.
@@ -297,21 +336,20 @@ public:
         for (auto sqid : plotinfo->main.fortress_entity->squads)
         {
             auto squad = df::squad::find(sqid);
-            if (!squad || squad->entity_id != plotinfo->main.fortress_entity->id || count_members(squad) >= std::min(squad_size, int32_t(squad->positions.size())))
+            if (!squad || squad->entity_id != plotinfo->main.fortress_entity->id)
             {
                 continue;
             }
-            // Run fills only places 1..n (the leader's place 0 goes through
-            // appoint_leader): a squad whose only empty place is the leader's
-            // is full for a draftee. Run 320: captain-of-the-guard squad 143
-            // (9 soldiers, place 0 empty) was picked every ~250 ticks and
-            // logged "Failed to recruit ... no free position" ~1500 times.
-            for (size_t i = 1; i < squad->positions.size(); i++)
+            // Run fills places 1..n, and the leader's place 0 only through
+            // appoint_leader while the post is vacant: a squad whose only
+            // empty place is a post with a living holder is full for a
+            // draftee. Run 320: captain-of-the-guard squad 143 (9 soldiers,
+            // place 0 empty) was picked every ~250 ticks and logged "Failed
+            // to recruit ... no free position" ~1500 times. draft_room holds
+            // both rules.
+            if (draft_room(squad, squad_size) > 0)
             {
-                if (!squad->positions.at(i) || squad->positions.at(i)->occupant == -1)
-                {
-                    return squad;
-                }
+                return squad;
             }
         }
 
@@ -3616,7 +3654,7 @@ static void merge_small_squads(AI & ai, color_ostream & out)
         {
             auto o = df::squad::find(oid);
             if (o && o != sq && o->assigned_army_controller_id == -1 && o->entity_id == fe->id)
-                room_elsewhere += std::max(0, std::min(cap, int32_t(o->positions.size())) - members(o));
+                room_elsewhere += draft_room(o, cap);
         }
         if (room_elsewhere < n)
             continue;
@@ -3664,7 +3702,25 @@ static void merge_small_squads(AI & ai, color_ostream & out)
             }
         }
         if (lead)
+        {
             lead->squad_id = -1;
+            // The captain steps down too (an "as needed" post, checked
+            // above): otherwise the draft seats him as leader of another
+            // squad's vacant post and he holds two captain posts.
+            if (auto hf = df::historical_figure::find(lead->histfig))
+            {
+                for (size_t j = 0; j < hf->entity_links.size(); j++)
+                {
+                    auto link = virtual_cast<df::histfig_entity_link_positionst>(hf->entity_links.at(j));
+                    if (link && link->assignment_id == lead->id && link->entity_id == fe->id)
+                    {
+                        vector_erase_at(hf->entity_links, j);
+                        break;
+                    }
+                }
+            }
+            lead->histfig = -1;
+        }
         for (auto b : world->buildings.other.ANY_ZONE)
         {
             auto z = virtual_cast<df::building_civzonest>(b);

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Military: a squad whose captain is gone now gets a new captain from the draft, and df-ai no longer breaks up a small squad into "room" that only a captain's place offers. Before, it broke up the same 3-soldier squad every game day and made a new one for them the next (10 days in a row at Faintbridges).
+
 - Military: if a fort has none of the game's own uniforms, the uniform df-ai makes for new squads no longer asks for amber-coloured gear by mistake (its colour and picture fields now mean "any", like the game's).
 
 - Military: the farm house and the yard bunkers are now inside the civilian shelter from the very moment an alert goes up. Before, df-ai rebuilt the shelter first and the helpers put the gun posts back a few ticks later, which was enough for the game to send the gun crews out of the house toward the fort; in a 76-goblin siege they walked into the yard, 7 civilians were killed beside the house and all 11 bolt throwers stayed unmanned.

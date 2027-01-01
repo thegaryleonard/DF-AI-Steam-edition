@@ -1950,6 +1950,25 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+192. **Daily squad make/disband churn after the ghost captains were released
+  (run 545, system conflict: the draft vs merge_small_squads).** Faintbridges
+  196-06-05..14: every game day merge disbanded a 3-soldier "Stukos's Squad"
+  (ids 189..198, "3 places free") and the draft made a new one for the same
+  3 with a new squad leader (10 "Recruiting new squad leader" lines, one a
+  day). Probe r545c: 7 squads, 60 soldiers; 172-174 hold 9 each with ONLY
+  place 0 empty (their captains were released at 10:45, posts 14-16 hf -1),
+  squad 199 holds 3. merge counted places up to the cap incl. place 0 as
+  room; find_good_squad only looks at places 1..n, so it saw no room. Fix
+  (C++, every fort): one helper `draft_room(sq, cap)` for both = empty places
+  1..n plus place 0 while its post is vacant (no or dead holder; the draft
+  fills it through appoint_leader), capped at the squad-size cap; a disband
+  also takes the captain off his post (hf link + histfig -1), so he can't
+  end up holding two captain posts. Built dll-keep/r545 + stage-r545 md5
+  f40b57d8 (= r544b + this; helper dlls = stage-r544b = laptop), NOT swapped
+  (window after ~16:54). Verify after the swap: squad 199 disbanded once,
+  its soldiers lead 172-174 (place 0 filled, posts 14-16 hf set), then no
+  "had only" / "Recruiting new squad leader" line for a game month.
+
 190. **New militia captains leave the map forever (owner: "stop sending
   the militia commanders out!").** Faintbridges 196 sat at 185 citizens while
   DF's population count (plotinfo.tasks.population) read 200 = the
