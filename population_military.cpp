@@ -375,10 +375,26 @@ public:
                 }
             }
 
+            // Every id field starts at -1, as in the game's own assignments
+            // (and population_nobles.cpp). A bare new left them at 0, and
+            // assigned_army_controller_id 0 sent each new militia captain off
+            // the map into worldgen army controller 0 for good: still counted
+            // as fort population, so Faintbridges sat at the strict cap of
+            // 200 with 185 dwarves home (15 ghost captains, 15 more at each
+            // earlier fort of the world).
             auto asn = new df::entity_position_assignment();
             asn->id = entity->positions.next_assignment_id++;
+            asn->histfig = -1;
+            asn->histfig2 = -1;
             asn->position_id = pos->id;
             asn->position_vector_idx = int32_t(i);
+            asn->squad_id = -1;
+            asn->st_id = -1;
+            asn->ab_id = -1;
+            asn->vassal_of_entity_id = -1;
+            asn->vassal_of_position_profile_id = -1;
+            asn->assigned_army_controller_id = -1;
+            asn->temp = 0;
             if (model)
             {
                 asn->flags = model->flags;

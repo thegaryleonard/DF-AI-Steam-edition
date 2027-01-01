@@ -1950,6 +1950,24 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+190. **New militia captains leave the map forever (owner: "stop sending
+  the militia commanders out!").** Faintbridges 196 sat at 185 citizens while
+  DF's population count (plotinfo.tasks.population) read 200 = the
+  STRICT_POPULATION_CAP, so no migrants: 15 militia captains (assignments
+  14-28, squads 172-187) were alive, fort members, IN_ARMY in worldgen army 0
+  (entity 149 "The Large Mightiness", controller 0 ESCAPE / 23 CAMP), each
+  gone since the year df-ai recruited them. Each earlier fort of the world
+  lost 15 the same way (army 0 holds 15 of site govs 200, 426, 600). Cause:
+  find_vacant_squad_assignment (population_military.cpp) made the new captain
+  post with a bare `new`, leaving assigned_army_controller_id (and histfig2,
+  st_id...) at 0; DF sends a post's holder to that army controller. Fix: every
+  id field starts at -1, like population_nobles.cpp. Live stopgap 2027-01-01
+  ~10:00: the 15 posts' controller id set to -1 by hand (clear_ac0.lua). The
+  15 already gone are NOT back and still count (pop 200): ask the owner
+  before removing them from the fort. Verify after the swap: the next
+  "Created new militia captain position" line, then that captain still on
+  the map a game month later and its post's assigned_army_controller_id -1.
+
 189. **Gun crews leave the farm house at every alert raise, before the
   helpers put it back in the shelter (run 542, system conflict: C++
   civilian_alert's Safety re-flood vs dfai-farmhouse/dfai-bunker's shelter
