@@ -1188,7 +1188,7 @@ dll-keep/r398, waits for the swap.)
   +0x1B7EE render, no df-ai frame); the fallback loaded autosave 2 at
   15:22 with the new dll (run 309 missed these files and reported none).
 
-39. **The owner's steel chain waits on flux (run 148, system not doing its
+39. **(Run 539: superseded by Waiting 187, same flux gap, two causes found: no flux mining and layer flux left general-use.) The owner's steel chain waits on flux (run 148, system not doing its
    job?).** Free bars 242-373930: iron 14, pig iron 7, steel 1; pig iron
    #9829 and steel #9830 (Daily) inactive, 0 jobs; gamelog "Make pig iron
    bars: Needs flux boulders" 16 in one 3.3 MB slice. The orders' third
@@ -1959,6 +1959,21 @@ dll-keep/r398, waits for the swap.)
   swap: the "mining calcite ... waiting on flux" line, Dig jobs on calcite,
   then `dfai-standing-orders status` flux in reach >= 5 and the pig iron /
   steel orders released (steel bars rising past 12).
+  Run 539 (195-02, at work): the bigger half of the cause. Faintbridges sits
+  in flux LAYERS (geo biome 0: dolomite, limestone, marble fill z127-161;
+  bounded layer probe r539z.lua, 190 ms) and DF leaves layer-forming
+  economic stones as general use (wiki Economic stone): economic_stone read
+  dolomite/limestone/marble 0 (calcite 1), 243 constructions are flux
+  (dolomite 238), so masons/builders ate every flux boulder dug. Lua
+  (dfai-standing-orders `flux_reserve`, every fort): while a flux gate is
+  held and >= 20 other plain stone is in reach, the flux layer stones are
+  set economic (site data flux_reserved); lifted at 3x the gate in reach,
+  at < 10 other plain stone, or with no order held and the gate met.
+  DEPLOYED md5 8fbfca52 (laptop match): "reserved dolomite, marble,
+  limestone for the furnace (57 other plain stone in reach)", flags now 1.
+  Verify: flux in reach rising (needs digging in those layers, the r538
+  swap's vein mining, or the quarry), the two orders released, and the 15
+  waiting stone orders not starved (stone line `waiting` vs 15 now).
 
 186. **Armour a soldier is assigned but a dwarf in no squad wears: the
   soldier goes bare for good (run 536, system not doing its job: 185's

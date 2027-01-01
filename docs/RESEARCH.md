@@ -576,3 +576,4 @@ facts.
   workshop or job items (the #6083 crash; DFHack autolabor is off on our
   stream fort), #6082/#6102/#6103 json decimal point, #6085 command-line
   +commands run once. Verified on our game: n/a (no release to test).
+- 2027-01-01 (run 539) DF wiki Economic stone (v53.18, https://dwarffortresswiki.org/index.php/Economic_stone): economic stones that form entire geological layers at the site (flux stones, obsidian) are allowed for general use by default; restrict them early to keep them. Verified on our fort: yes (Faintbridges economic_stone dolomite/limestone/marble 0, calcite 1; 243 flux constructions); dfai-standing-orders now reserves them while pig iron/steel wait on flux.

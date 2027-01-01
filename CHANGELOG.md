@@ -1,5 +1,7 @@
 # Unreleased
 
+- Metal: flux stone that forms whole rock layers (dolomite, limestone, marble) is usable by anyone in a new fort, so masons and builders used it all up and steel-making waited on flux for years. While pig iron or steel orders wait on flux and the masons have enough other stone, those layers are now kept for the furnace, and freed again once enough flux is on hand or other stone runs low.
+
 - Metal: when pig iron or steel orders wait on flux stone (limestone, calcite, marble...) and too little lies in reach, df-ai now mines a flux vein for them, the way it already mined ore and coal; before, the steel chain stopped for good once the loose flux from early digging was used up.
 - Military: the same goes for a soldier's quiver, backpack and flask: when another dwarf wears the one assigned to him (someone in no squad, or a second soldier it is also assigned to), it is taken off his list and DF hands him one from stock.
 - Military: an armour piece a soldier is assigned but that a dwarf outside every squad is wearing (a dismissed soldier, a civilian who can't put it away) is also taken off the soldier's uniform, and DF hands him another from stock; before, he went without that piece for good.

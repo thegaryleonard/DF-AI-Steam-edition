@@ -538,6 +538,64 @@ function flux_mats()   -- inorganic index -> true for every FLUX-class stone
     return t
 end
 
+-- Flux that forms whole rock layers (dolomite, limestone, marble) starts as
+-- general-use stone in DF (wiki Economic stone: layer-forming economic stones
+-- are allowed for general use by default), so masons and builders turn every
+-- flux boulder into furniture, blocks and walls. Faintbridges 195: dolomite,
+-- limestone and marble fill z127-161 round the fort, 243 constructions are
+-- flux, 2 flux boulders were left in reach and pig iron/steel sat held on
+-- flux for game years (ralph run 539). While a flux-gated order is held and
+-- the masons have enough OTHER plain stone, those layer stones are reserved
+-- (economic) so new flux boulders wait for the furnace; the reservation is
+-- lifted once 3x the gate stands in reach, or when other plain stone runs
+-- short (slabs and coffins for the dead come first). Only flags this set are
+-- ever cleared (calcite and the like stay as the game or the player had them).
+FLUX_RESERVE_PLAIN = 20   -- other plain stone in reach needed to reserve flux
+FLUX_RELEASE_PLAIN = 10   -- lift the reservation below this much other stone
+function flux_reserve(data, free, flux_free, waiting, gate)
+    local econ = df.global.plotinfo.economic_stone
+    local inos = df.global.world.raws.inorganics.all
+    data.flux_reserved = data.flux_reserved or {}
+    local r = data.flux_reserved
+    local general = 0      -- free flux in reach the masons may take now
+    for mx in pairs(flux_mats()) do
+        if (econ[mx] or 0) == 0 then general = general + (free[mx] or 0) end
+    end
+    local other = math.max(0, plain_stone_free() - general)
+    local names = {}
+    if next(r) then
+        if flux_free >= 3 * gate or other < FLUX_RELEASE_PLAIN or waiting == 0 and flux_free >= gate then
+            for k in pairs(r) do
+                local mx = tonumber(k)
+                if mx and econ[mx] ~= nil then econ[mx] = 0 end
+                names[#names + 1] = inos[mx] and inos[mx].id:lower() or k
+                r[k] = nil
+            end
+            print(('[dfai-standing-orders] flux reservation lifted (%d flux in reach, gate %d; %d other plain stone): %s'):format(
+                flux_free, gate, other, table.concat(names, ', ')))
+            return ('; reservation lifted (%d other plain stone)'):format(other)
+        end
+        for k in pairs(r) do names[#names + 1] = inos[tonumber(k)].id:lower() end
+        return ('; %s reserved for the furnace (%d other plain stone for the masons)'):format(table.concat(names, ', '), other)
+    end
+    if waiting > 0 and flux_free < gate and other >= FLUX_RESERVE_PLAIN then
+        for mx in pairs(flux_mats()) do
+            local ino = inos[mx]
+            if (econ[mx] or 0) == 0 and ino and ino.material.flags.IS_STONE then
+                econ[mx] = 1
+                r[tostring(mx)] = true
+                names[#names + 1] = ino.id:lower()
+            end
+        end
+        if #names > 0 then
+            print(('[dfai-standing-orders] %d pig iron/steel order(s) wait on flux (%d in reach, gate %d): reserved %s for the furnace (%d other plain stone in reach)'):format(
+                waiting, flux_free, gate, table.concat(names, ', '), other))
+            return ('; reserved %s for the furnace'):format(table.concat(names, ', '))
+        end
+    end
+    return ''
+end
+
 -- flux boulders free in reach and in jobs, summed from ores_free's tables
 function flux_count(free, busy)
     local f, b = 0, 0
@@ -1178,8 +1236,13 @@ function step()
     if #ore_held > 0 then print('[dfai-standing-orders] ore out of reach, holding: ' .. table.concat(ore_held, ', ')) end
     if #ore_freed > 0 then print('[dfai-standing-orders] ore in reach again, released: ' .. table.concat(ore_freed, ', ')) end
     if flux_free then
+        local fgate = 0
+        for _, e in ipairs(entries()) do fgate = math.max(fgate, flux_gate(e.order) or 0) end
+        local okr, rnote = true, ''
+        if fgate > 0 then okr, rnote = pcall(flux_reserve, data, ore_free, flux_free, flux_waiting, fgate) end
+        if not okr then rnote = '; flux reservation failed: ' .. tostring(rnote) end
         S.flux = ('y%d d%d: %d flux boulder(s) free in reach, %d in jobs; %d pig iron/steel order(s) held (DF counts unreachable flux too)'):format(
-            df.global.cur_year, df.global.cur_year_tick // 1200, flux_free, flux_busy, flux_waiting)
+            df.global.cur_year, df.global.cur_year_tick // 1200, flux_free, flux_busy, flux_waiting) .. (rnote or '')
     end
     if #flux_held > 0 then print('[dfai-standing-orders] flux out of reach, holding: ' .. table.concat(flux_held, ', ')) end
     if #flux_freed > 0 then print('[dfai-standing-orders] flux in reach again, released: ' .. table.concat(flux_freed, ', ')) end
