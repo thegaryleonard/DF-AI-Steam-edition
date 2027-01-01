@@ -98,7 +98,39 @@ function apply(n)
     return n
 end
 
+-- Real game speed = game ticks per real second. enabler.calculated_fps is NOT
+-- that on DF 53: it counts main-loop frames (frame_timings ~150 ms each) while
+-- the simulation runs several ticks per frame, so it read 6 while the clock
+-- did 18 ticks a second (run 548). The watcher samples (clock ms, tick) every
+-- 50 ticks; the rate is taken over the last ~30 real seconds.
+local function sample()
+    local s = F.samples or {}
+    F.samples = s
+    local ms, t = df.global.enabler.clock, now()
+    local last = s[#s]
+    if last and (ms < last[1] or t < last[2]) then for i = #s, 1, -1 do s[i] = nil end end -- reload / clock reset
+    s[#s + 1] = {ms, t}
+    while #s > 2 and ms - s[1][1] > 30000 do table.remove(s, 1) end
+end
+
+-- ticks per real second, or nil while there are too few samples (watcher off,
+-- just loaded) or the newest is stale (watcher stopped / game paused long)
+function ticks_per_second()
+    local s = F.samples
+    if not s or #s < 2 then return nil end
+    local a, b = s[1], s[#s]
+    local span = b[1] - a[1]
+    if span < 3000 then return nil end
+    local gap = df.global.enabler.clock - b[1]
+    if gap > 60000 then
+        if now() > b[2] then return nil end -- the game moves but nobody samples
+        return 0 -- paused
+    end
+    return math.floor((b[2] - a[2]) * 1000 / span + 0.5)
+end
+
 local function tick()
+    pcall(sample)
     local c = config()
     if not c.dynamic then F.fight = false apply(c.fps) return end
     local why = fight_now()
@@ -119,7 +151,9 @@ function status()
     local mode = not c.dynamic and ('fixed at %d'):format(c.fps)
         or F.fight and ('BATTLE speed %d (%s); back to %d after %d calm day%s'):format(c.battle, F.why or 'quiet now', c.fps, c.calm, c.calm == 1 and '' or 's')
         or ('normal speed %d; battles drop to %d'):format(c.fps, c.battle)
-    return ('FPS cap %d, running at about %d: %s'):format(df.global.enabler.fps, df.global.enabler.calculated_fps, mode)
+    local tps = ticks_per_second()
+    return ('FPS cap %d, running at %s: %s'):format(df.global.enabler.fps,
+        tps and ('%d game ticks a second'):format(tps) or 'an unknown speed (no recent samples)', mode)
 end
 
 if dfhack_flags.module then return end
@@ -153,7 +187,7 @@ elseif args[1] == 'start' then
     apply()
     print('dfai-fps: watching for battles (' .. (c.dynamic and 'dynamic on' or 'dynamic off') .. ')')
 elseif args[1] == 'json' then
-    print(json.encode({fps = c.fps, battle = c.battle, dynamic = c.dynamic, calm = c.calm, fight = F.fight, why = F.why, cap = df.global.enabler.fps, actual = df.global.enabler.calculated_fps}))
+    print(json.encode({fps = c.fps, battle = c.battle, dynamic = c.dynamic, calm = c.calm, fight = F.fight, why = F.why, cap = df.global.enabler.fps, actual = ticks_per_second()}))
 else
     print(status())
 end

@@ -910,7 +910,7 @@ function fillMissingCards() {   // orders the game has no status line for: the s
   const L = HIST[HIST.length - 1];
   document.querySelectorAll('.cmd .now[id^="now-"]').forEach(el => {
     if (el.dataset.got === '1') return;
-    if (el.id === 'now-game.fps' && L) { el.textContent = `Running at ${L.fps} of ${Math.round(L.fps_cap)} FPS (sampled ${ago(NOW() - L.at)}).`; el.style.display = ''; }
+    if (el.id === 'now-game.fps' && L) { el.textContent = `Running at ${L.fps ?? '–'} of ${Math.round(L.fps_cap)} FPS (sampled ${ago(NOW() - L.at)}).`; el.style.display = ''; }
     else el.style.display = 'none';
   });
 }

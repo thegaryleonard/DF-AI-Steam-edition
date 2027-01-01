@@ -40,7 +40,10 @@ out = {
     drink = count(df.global.world.items.other.DRINK, usable),
     hungry = hungry, thirsty = thirsty, unhappy = unhappy,
     ghosts = ghosts, foes = foes,
-    fps = df.global.enabler.calculated_fps, fps_cap = df.global.enabler.fps,
+    -- real speed in game ticks a second from dfai-fps's watcher samples;
+    -- enabler.calculated_fps counts main-loop frames on DF 53 (read 6 at 18 ticks/s)
+    fps = (function() local ok, m = pcall(reqscript, 'dfai-fps') if ok and m.ticks_per_second then return m.ticks_per_second() end end)(),
+    fps_cap = df.global.enabler.fps,
     jobs = (function() local n, l = 0, df.global.world.jobs.list.next while l do n = n + 1 l = l.next end return n end)(),
     wealth = df.global.plotinfo.tasks.wealth.total,
 }

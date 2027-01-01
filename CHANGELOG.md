@@ -1,5 +1,7 @@
 # Unreleased
 
+- Game speed: the Overseer's Desk and `dfai-fps` now show the real speed in game ticks a second, measured from the game clock. They showed DF's own frame counter, which on DF 53 counts screen-loop frames and read about a third of the real speed (6 while the fort ran at 18).
+
 - Gate: the curtain-wall gate now counts only invaders that can actually reach it (or fly). Goblins and beasts sealed at the bottom of the execution pit had read as a live siege for 40 game years, so the gate never built its lever and moved only by the trigger shortcut (66 times). It also measured reach from a ramp-top tile with no walk group. At Faintbridges the lever was placed and built within a minute of the fix.
 
 - Mist generator (surface): in cold weather it no longer pours buckets into roof holes that freeze solid. Priming waits until the air over the holes is above freezing, and the bucket pond only goes on an open hole, never an iced one (Faintbridges' pond sat 14+ game days on an ice plug with no jobs).

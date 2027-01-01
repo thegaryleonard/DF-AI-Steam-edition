@@ -80,8 +80,8 @@ probe that shows it, and what "fixed" looks like.
 
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).
-Leads not probed: (gate lever: item 194, run 547). dfai-fps "running
-at about 1-3" while the clock did 300 ticks in 15 s: its FPS reading is off.
+Leads not probed: (gate lever: item 194, run 547). (dfai-fps reading:
+item 195, run 548, done.)
 fort-health "75 plot(s) waiting for potash, 3 free". The rest is known
 noise: 192's churn until the swap, fallow, dye hold/trim ~1 a day, the
 195-07 "Cannot find unit" siege burst, getbedroom = the 10:54 load.)
@@ -1974,8 +1974,8 @@ dll-keep/r398, waits for the swap.)
   inflate "outnumbered". DEPLOYED md5 487fe874 (laptop match): test read
   "0 that can reach (21 sealed)", lever 18140 placed at 81,32,166 and BUILT
   within ~1 real minute, LinkBuildingToTrigger posted (do_now, 2
-  mechanisms). Verify: "lever linked" in status, then at the next
-  outnumbered raid "(lever pulled)" with pulls > 0 and no new fallback.
+  mechanisms). Run 548: status "lever linked" (half confirmed). Verify:
+  at the next outnumbered raid "(lever pulled)" with pulls > 0 and no new fallback.
 
 193. **Surface mist generator stuck "priming, 0/7" for 14+ game days (run
   546, system silently not doing its job; the watchdog's stuck flag).**

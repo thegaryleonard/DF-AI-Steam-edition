@@ -4,7 +4,7 @@ local civ = df.global.plotinfo.civ_id
 local function line(...) print(table.concat({...}, '\t')) end
 local function kv(t) local o = {} for k, v in pairs(t) do o[#o + 1] = k .. '=' .. v end table.sort(o) return table.concat(o, ' ') end
 
-line('date', df.global.cur_year, df.global.cur_year_tick, 'fps', df.global.enabler.calculated_fps)
+line('date', df.global.cur_year, df.global.cur_year_tick, 'fps', (function() local ok, m = pcall(reqscript, 'dfai-fps') return ok and m.ticks_per_second and m.ticks_per_second() or '?' end)())
 local cit = dfhack.units.getCitizens(true)
 line('citizens', #cit)
 

@@ -2,6 +2,18 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **195 DONE run 548 (the Desk's game speed read 3x low; run 546 lead):**
+  dfai-fps status, dfai-metrics (the Desk's speed stat and chart) and
+  dfai-assess showed `enabler.calculated_fps`, which on DF 53 counts
+  main-loop frames (frame_timings ~150 ms each), not game ticks: it read
+  5-6 while the clock did 18 ticks a second (378 ticks in 21.07 s of
+  `enabler.clock`). Now dfai-fps's 50-tick watcher samples (clock ms, tick)
+  into its `_G` state and `ticks_per_second()` gives the rate over the last
+  ~30 s (nil when unsampled, 0 when paused); the other two read it. Live
+  (md5 fps ea08c450, metrics ac660c95): status "running at 20 / 19 game
+  ticks a second" and metrics fps 19 beside the independent 17.9. The
+  fort's real speed is ~18-20 of the cap 100.
+
 - **183 CONFIRMED run 543 (steel gear orders posted ten jobs a day for
   one kit; Lua run 532):** once the steel chain ran again (item 188) the
   ten kit-gated Daily orders (71-80, amount 1/1) made one full kit: 12
