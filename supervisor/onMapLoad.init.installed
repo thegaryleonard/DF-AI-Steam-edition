@@ -28,6 +28,8 @@ dfai-camera-lock start
 dfai-instruments start
 dfai-archer-posts start
 dfai-tantrum-guard start
+# furniture and workshops knocked down in a tantrum (or by raiders) are rebuilt; df-ai's own rooms stay df-ai's job
+dfai-repair start
 
 dfai-cavern-seal start
 dfai-armory start
