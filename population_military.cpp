@@ -1496,7 +1496,7 @@ void Population::arm_soldiers(color_ostream & out)
             // category for DF's upgrade check: DF fills the slot from stock
             // (hand test: 3 of 3 slots refilled within ~1300 ticks once the
             // squad's flag was set; with no flag they stayed empty). A piece
-            // worn by a dwarf outside any squad stays DF's to sort out.
+            // worn by a citizen in no squad is dropped the same way (run 536).
             if (soldier)
             {
                 static const df::uniform_category armor_cats[] = {
@@ -1518,7 +1518,14 @@ void Population::arm_soldiers(color_ostream & out)
                                     h = Items::getHolderUnit(c);
                             if (!h || h == soldier || Units::isDead(h) || !Units::isCitizen(h, true))
                                 continue;
-                            if (!other_position_claims(h, pos, id))
+                            // Run 536: a piece worn by a citizen in NO squad
+                            // (a dismissed soldier, a civilian who can't put it
+                            // away) keeps its soldier bare too; DF never takes
+                            // it back. Same lever: hand test on a helm worn by
+                            // a Geographer, DF gave the soldier another helm
+                            // from stock within ~200 ticks, not the same one.
+                            bool outsider = h->military.squad_id == -1;
+                            if (!outsider && !other_position_claims(h, pos, id))
                                 continue;
                             vector_erase_at(aspec->assigned, i);
                             i--;
@@ -1537,7 +1544,7 @@ void Population::arm_soldiers(color_ostream & out)
                             squad->ammo.update.whole |= upd.whole;
                             armor_update.whole |= upd.whole;
                             soldier->uniform.pickup_flags.bits.update = 1;
-                            ai.debug(out, stl_sprintf("[MILITARY] dropped %s %d from the uniform of ", ENUM_KEY_STR(item_type, it->getType()).c_str(), id) + AI::describe_unit(soldier) + ": " + AI::describe_item(it) + " is also in the uniform of " + AI::describe_unit(h) + ", who has it");
+                            ai.debug(out, stl_sprintf("[MILITARY] dropped %s %d from the uniform of ", ENUM_KEY_STR(item_type, it->getType()).c_str(), id) + AI::describe_unit(soldier) + ": " + AI::describe_item(it) + (outsider ? " is worn by " + AI::describe_unit(h) + ", who is in no squad" : " is also in the uniform of " + AI::describe_unit(h) + ", who has it"));
                         }
                     }
                 }

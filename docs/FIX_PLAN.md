@@ -1936,35 +1936,25 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-185. **Armour pieces assigned to two soldiers: the one without it goes bare
-  for good (run 535, system not doing its job: run 481's double-claim rule
-  covered weapons only).** Faintbridges 194-04 (Spring Break): 27 squad
-  items assigned to one position but held by another unit; 22 of them are
-  claimed by BOTH positions (the holder's own uniform lists the piece too),
-  5 are worn by dwarves outside any squad. 11 owners wear nothing of that
-  type (6 helms, 4 shields, 1 flask/backpack) beside ~1880 loose free helms
-  and ~1060 shields; "Pickup equipment: Equipment mismatch" is the top
-  gamelog cancel (47 per 30000 lines, flat ~15 per 10000, mostly Elite
-  Marksdwarves; `dfai-ammo-unlock mismatch`: "no edit of ours"). Hand test
-  (r535t.lua, 3 pieces): erasing the non-holder's claim alone left the slot
-  empty for 3500+ ticks even with plotinfo's update flags; setting the
-  SQUAD's `ammo.update` helm/shield bits refilled 3 of 3 within ~1300 ticks
-  (one from stock, picked up at once; one the owner's own shield). C++ fix
-  (arm_soldiers, every fort): for body/head/pants/gloves/shoes/shield specs,
-  drop the claim of the soldier who does not have the piece when the
-  holder's own position claims it, set that category's bit on the squad's
-  and plotinfo's equipment update (log "[MILITARY] dropped HELM N from the
-  uniform of ... is also in the uniform of ..., who has it"); pieces worn
-  by non-soldiers stay DF's to sort out. BUILT dll-keep/r535 + stage-r535
-  md5 b4359877 (= r528 + this; pdb eeb24a49; helpers match laptop).
-  Verify: double-claimed count (r535c.lua `dbl`) 18 -> ~0 and owners
-  without the slot down, mismatch cancels per 10000 gamelog lines down.
-  Run 535: SWAPPED stage-r535 23:07-23:12 right after the 23:07 quicksave
-  (laptop md5 b4359877, loaded autosave 1 = the swap's save, Planning
-  complete 11, no new crashlog). First pass 194-05-11:0620: 18 "dropped
-  ... who has it" lines, then none over the next 2 game days; `dbl` 18 ->
-  0, owners without the piece 11 -> 3. Left to verify: mismatch cancels
-  per 10000 gamelog lines (was ~15) over the next game months.
+186. **Armour a soldier is assigned but a dwarf in no squad wears: the
+  soldier goes bare for good (run 536, system not doing its job: 185's
+  rule skipped holders outside squads).** Faintbridges 194-07: after 185,
+  5 squad pieces are worn by citizens in no squad (Morul the handless
+  miner 14173: a helm, a flask, a backpack; Geographer 18981: a helm,
+  gloves), 3 owners bare of that piece. Hand test (r536x.lua): erased
+  soldier 20359's claim on helm 1184104 (worn by the Geographer) + squad
+  and plotinfo helm bits: within ~200 ticks DF assigned ANOTHER helm
+  (1107434) from stock, not the same one, and the soldier went on a
+  PickupEquipment job for it; he WORE it ~2400 ticks after the edit. C++ (arm_soldiers, every fort): the armour
+  loop also drops the claim when the holder is a citizen with squad_id
+  -1 (log "... is worn by <unit>, who is in no squad"). Flask/backpack/
+  quiver slots are not covered (separate fields). BUILT dll-keep/r536 +
+  stage-r536 md5 56f68241 (= r535 + this; pdb 8ccf8c0b; helpers match
+  laptop), NOT swapped (window after ~05:07 = last_swap + 6 h). Verify
+  after the swap: r536c.lua `civ` armour lines 0 (flask/backpack may
+  stay), `bare` down, no "who is in no squad" line repeating for one id.
+
+(185 CONFIRMED run 536, see FIX_PLAN_DONE.md.)
 
 184. **New guildhalls were dug off the value level, so they never reach the
   grand tier (run 533, system not doing its job: dfai-build vs the value

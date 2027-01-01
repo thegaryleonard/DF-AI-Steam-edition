@@ -2,6 +2,15 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **185 CONFIRMED run 536 (armour claimed by two squad positions, the
+  one without it bare for good; C++ run 535):** 2 game months after the
+  swap (194-05-11 -> 194-07), double-claimed pieces stay 0 (was 18-22),
+  owners bare of a piece 11 -> 3 -> 2 (the rest are worn by non-soldiers:
+  item 186). "Pickup equipment: Equipment mismatch" per 10000 gamelog
+  lines over the last 60000: 13, 31, 11, 10, 10, 10 (newest last; ~15
+  before the swap); the rest are Elite
+  Marksdwarves' training-bolt re-pairing (DF's, item 29 run 432).
+
 - **182 CONFIRMED run 531 (hospitals ordered beside the fort's only
   lasting water were dropped and never re-ordered; Lua run 530):** the
   re-ordered hospital at level 123 (zone 18056, 35,27..39,35) stands with
