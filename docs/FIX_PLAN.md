@@ -1959,6 +1959,12 @@ dll-keep/r398, waits for the swap.)
   md5 b4359877 (= r528 + this; pdb eeb24a49; helpers match laptop).
   Verify: double-claimed count (r535c.lua `dbl`) 18 -> ~0 and owners
   without the slot down, mismatch cancels per 10000 gamelog lines down.
+  Run 535: SWAPPED stage-r535 23:07-23:12 right after the 23:07 quicksave
+  (laptop md5 b4359877, loaded autosave 1 = the swap's save, Planning
+  complete 11, no new crashlog). First pass 194-05-11:0620: 18 "dropped
+  ... who has it" lines, then none over the next 2 game days; `dbl` 18 ->
+  0, owners without the piece 11 -> 3. Left to verify: mismatch cancels
+  per 10000 gamelog lines (was ~15) over the next game months.
 
 184. **New guildhalls were dug off the value level, so they never reach the
   grand tier (run 533, system not doing its job: dfai-build vs the value
