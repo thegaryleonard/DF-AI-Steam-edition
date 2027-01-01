@@ -596,6 +596,40 @@ function flux_reserve(data, free, flux_free, waiting, gate)
     return ''
 end
 
+-- The reservation keeps flux for the furnace but makes none: something must
+-- dig flux rock. df-ai mines flux veins only, and drops every vein it can't
+-- reach (Faintbridges 195: no calcite vein left in reach, flux 2 of 5, 3000+
+-- dolomite layer faces beside fort floor; ralph run 541). While a flux gate
+-- is held and the reservation stands (so the new boulders stay flux), order
+-- one flux stone storeroom (dfai-build stockpile-flux: a 5x9 room that is
+-- 60%+ flux rock, ~7-11 flux boulders) after FLUX_QUARRY_WAIT days short, at
+-- most one every FLUX_QUARRY_EVERY days, never while one is on order.
+FLUX_QUARRY_WAIT = 5
+FLUX_QUARRY_EVERY = 28
+function flux_quarry(data, today, flux_free, waiting, gate)
+    data.flux_quarry = data.flux_quarry or {}
+    local q = data.flux_quarry
+    if waiting == 0 or flux_free >= gate or not next(data.flux_reserved or {}) then
+        q.since = nil
+        return ''
+    end
+    if not q.since or today < q.since then q.since = today end
+    local okb, B = pcall(reqscript, 'dfai-build')
+    if not okb or not B.pending then return '; no dfai-build for a flux quarry' end
+    if B.pending('stockpile-flux') then return '; a flux stone storeroom on order will bring flux' end
+    if today - q.since < FLUX_QUARRY_WAIT then
+        return ('; a flux stone storeroom is dug if still short in %d day(s)'):format(FLUX_QUARRY_WAIT - (today - q.since))
+    end
+    if q.at and today >= q.at and today - q.at < FLUX_QUARRY_EVERY then
+        return ('; next flux stone storeroom in %d day(s)'):format(FLUX_QUARRY_EVERY - (today - q.at))
+    end
+    local out = dfhack.run_command_silent('dfai-build', 'ensure', 'stockpile-flux') or ''
+    q.at, q.n = today, (q.n or 0) + 1
+    print(('[dfai-standing-orders] %d pig iron/steel order(s) short of flux (%d in reach, gate %d): flux stone storeroom ordered (%s)')
+        :format(waiting, flux_free, gate, (out:gsub('%s+$', ''))))
+    return '; ordered a flux stone storeroom'
+end
+
 -- flux boulders free in reach and in jobs, summed from ores_free's tables
 function flux_count(free, busy)
     local f, b = 0, 0
@@ -1241,6 +1275,10 @@ function step()
         local okr, rnote = true, ''
         if fgate > 0 then okr, rnote = pcall(flux_reserve, data, ore_free, flux_free, flux_waiting, fgate) end
         if not okr then rnote = '; flux reservation failed: ' .. tostring(rnote) end
+        if fgate > 0 then
+            local okq, qnote = pcall(flux_quarry, data, today, flux_free + flux_busy, flux_waiting, fgate)
+            rnote = (rnote or '') .. (okq and qnote or ('; flux quarry check failed: ' .. tostring(qnote)))
+        end
         S.flux = ('y%d d%d: %d flux boulder(s) free in reach, %d in jobs; %d pig iron/steel order(s) held (DF counts unreachable flux too)'):format(
             df.global.cur_year, df.global.cur_year_tick // 1200, flux_free, flux_busy, flux_waiting) .. (rnote or '')
     end

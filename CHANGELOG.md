@@ -1,5 +1,6 @@
 # Unreleased
 
+- Metal: when pig iron or steel orders keep waiting on flux and no flux vein can be reached, the fort now digs a stone storeroom into flux rock (dolomite, limestone, marble), so the room's own boulders feed the furnace.
 - Metal: flux stone that forms whole rock layers (dolomite, limestone, marble) is usable by anyone in a new fort, so masons and builders used it all up and steel-making waited on flux for years. While pig iron or steel orders wait on flux and the masons have enough other stone, those layers are now kept for the furnace, and freed again once enough flux is on hand or other stone runs low.
 
 - Metal: when pig iron or steel orders wait on flux stone (limestone, calcite, marble...) and too little lies in reach, df-ai now mines a flux vein for them, the way it already mined ore and coal; before, the steel chain stopped for good once the loose flux from early digging was used up.

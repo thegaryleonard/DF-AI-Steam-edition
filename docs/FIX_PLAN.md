@@ -78,25 +78,6 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
-188. **Flux quarry: nothing digs flux LAYER stone, so a fort in flux layers
-  with no reachable flux vein never gets flux (run 540, system not doing
-  its job; follows 187).** Faintbridges 195-06: after the r538 swap
-  mine_for_flux_orders found no calcite vein it can reach (3 "no tunnel",
-  4 empty, list emptied) and logs "no flux vein is left to mine"; flux in
-  reach 2 vs gate 5, pig iron #68 / steel #69 held, while 3000+ flux layer
-  wall tiles (dolomite z155-161, the fort's own levels) touch fort floor
-  (r540q.lua). Plan (Lua, dfai-standing-orders, beside flux_reserve, every
-  fort): while a flux gate is held, the layer reserve is on and no flux
-  vein is queued, mark ONE straight quarry tunnel (1 wide, up to ~8 tiles,
-  dig priority 1) into flux layer rock from a plain df-ai corridor floor:
-  every tile revealed natural flux WALL, not in or beside any planned room
-  (`dfai-plan at`) or another dig, no hidden open neighbour, no water/
-  aquifer, 10+ tiles from the map edge; re-mark when dug and flux is still
-  short; keep the quarry tiles on df-ai's keep-open list. Check first on
-  the wiki/live how many boulders a dug layer-stone tile drops (df-ai's
-  vein code assumes 1 in 4). Verify: Dig jobs worked, flux in reach >= 5,
-  orders 68/69 released, steel bars past 12.
-
 (Run 534 triage, Faintbridges 194-01 (at work, quiet), no item opened:
 the 6 great dangers are DEMON_12 hidden at z6 (underworld, no walk to
 the fort). Top buckets are years wide (8000 df-ai.log lines = 191-07..
@@ -1954,6 +1935,28 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+188. **Flux quarry: nothing dug flux LAYER stone, so a fort in flux layers
+  with no reachable flux vein never got flux (run 540, system not doing its
+  job; follows 187).** After the r538 swap mine_for_flux_orders found no
+  calcite vein in reach ("no flux vein is left to mine"); flux in reach 2 vs
+  gate 5, pig iron #68 / steel #69 held, 3000+ dolomite layer faces beside
+  fort floor (r540q.lua). Wiki Mining: a dug stone tile leaves a boulder 25%
+  of the time (veins 33%, clusters 100%). Run 541 (Lua, every fort): new
+  dfai-build kind `stockpile-flux` (a 5x9 stone storeroom whose tiles are
+  60%+ of a `mat_class` rock, here FLUX: layer stone via geolayer_index, vein
+  minerals via block mineral events; areas ranked by the layer under a 5x5
+  point grid, areas with none dropped; an unsited mat_class order is dropped
+  after 8 failed searches, max_built 6), ordered by dfai-standing-orders
+  `flux_quarry` (`ensure stockpile-flux`) after 5 game days with a flux gate
+  held and the reservation on, at most one per 28 days, never while one is
+  on order. Dry run on the live fort (temp copy): 15 of 34 areas hold flux,
+  site 46,10..50,18 z156 (door 51,14): 30 of 45 tiles dolomite, 10 lignite,
+  5 gems (~7-8 flux boulders expected). DEPLOYED dfai-build d5df3a30,
+  dfai-standing-orders c9e2c5c8 (laptop match); status at 195-d223: "a flux
+  stone storeroom is dug if still short in 5 day(s)". Verify: the
+  "flux stone storeroom ordered" line, the room dug (dfai-build status),
+  flux in reach >= 5, orders 68/69 released, steel bars past 12.
 
 187. **Nothing ever mined flux, so the steel chain stopped for good once the
   loose limestone/dolomite ran out (run 538, system not doing its job;

@@ -127,6 +127,16 @@ K.guildhall = {label = 'Guildhall', L = 9, S = 5, furn = tables, max_built = 6, 
     help = 'a meeting hall for a guild with no hall (ordered by the guild check)'}
 K.barrels = {label = 'Empty barrel storeroom', L = 9, S = 5, pile = 'u', barrels = true, group = 'Storerooms',
     max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels and large pots only'}
+-- A stone storeroom dug INTO flux rock (dolomite, limestone, marble, chalk,
+-- calcite): each dug stone tile leaves a boulder 1 time in 4 (wiki Mining),
+-- so a 5x9 room that is 60%+ flux brings ~7-11 flux boulders for pig iron and
+-- steel. df-ai mines only flux VEINS, and drops every vein it can't reach
+-- (Faintbridges 195: 7 calcite veins, none reachable, flux 2 of the 5 the
+-- steel orders want, while 3000+ dolomite layer faces touched fort floor;
+-- ralph run 541). dfai-standing-orders orders it while a flux gate is held.
+K['stockpile-flux'] = {label = 'Flux stone storeroom', L = 9, S = 5, pile = 's', group = 'Storerooms', mat_class = 'FLUX',
+    max_built = 6, help = 'a 5x9 stone stockpile dug into flux rock (its boulders feed pig iron and steel)'}
+MAT_SHARE = 0.6   -- share of a mat_class room's tiles that must be that rock
 
 local function load() return dfhack.persistent.getSiteData(KEY, {queue = {}, built = {}}) end
 local function save(s) dfhack.persistent.saveSiteData(KEY, s) end
@@ -291,7 +301,53 @@ function planned_room_at(x1, y1, x2, y2, z)
     local ok, d = pcall(DFAI.planned_room_at, x1, y1, x2, y2, z)
     if ok and d and d ~= '' then return d end
 end
-local function fits(fx, fy, z, d, L, S, soil, t)
+-- the geo layer's stone at a tile (any tile: floors keep their layer index)
+function layer_mat_at(x, y, z)
+    local b = dfhack.maps.getTileBlock(x, y, z)
+    if not b then return nil end
+    local d = b.designation[x % 16][y % 16]
+    local rx, ry = dfhack.maps.getTileBiomeRgn(xyz2pos(x, y, z))
+    local rb = rx and dfhack.maps.getRegionBiome(rx, ry)
+    local gb = rb and df.world_geo_biome.find(rb.geo_index)
+    local l = gb and gb.layers[d.geolayer_index]
+    return l and l.mat_index
+end
+-- the inorganic a natural rock tile is made of: a vein/cluster's mineral
+-- (block mineral events, the last one covering the tile) or the geo layer's
+-- stone; nil for soil, constructions and anything else
+function rock_mat_at(x, y, z)
+    local a = attrs(x, y, z)
+    if not a then return nil end
+    local b = dfhack.maps.getTileBlock(x, y, z)
+    if not b then return nil end
+    if a.material == df.tiletype_material.MINERAL then
+        local m
+        for _, ev in ipairs(b.block_events) do
+            if ev:getType() == df.block_square_event_type.mineral
+                    and (ev.tile_bitmask.bits[y % 16] & (1 << (x % 16))) ~= 0 then
+                m = ev.inorganic_mat
+            end
+        end
+        return m
+    elseif a.material == df.tiletype_material.STONE then
+        return layer_mat_at(x, y, z)
+    end
+end
+local cls_cache = {}
+function mat_in_class(mx, cls)
+    if not mx or mx < 0 then return false end
+    local k = cls .. ':' .. mx
+    if cls_cache[k] == nil then
+        local ino = df.global.world.raws.inorganics.all[mx]
+        local hit = false
+        if ino then
+            for _, c in ipairs(ino.material.reaction_class) do if c.value == cls then hit = true break end end
+        end
+        cls_cache[k] = hit
+    end
+    return cls_cache[k]
+end
+local function fits(fx, fy, z, d, L, S, soil, t, mcls)
     local w = room_of(fx, fy, z, d, L, S, t)
     if not safe(w.door[1], w.door[2], z, soil) then return nil end
     for _, c in ipairs(w.tunnel) do if not safe(c[1], c[2], z, soil) then return nil end end
@@ -313,6 +369,15 @@ local function fits(fx, fy, z, d, L, S, soil, t)
         if soil and x >= x1 and x <= x2 and y >= y1 and y <= y2 and is_soil(x, y, z) then sn = sn + 1 end
     end end
     if soil and sn < L * S * 0.7 then return nil end
+    -- a room dug for its rock (the flux quarry): most of it that rock
+    if mcls then
+        local mn = 0
+        for x = x1, x2 do for y = y1, y2 do
+            if mat_in_class(rock_mat_at(x, y, z), mcls) then mn = mn + 1 end
+        end end
+        if mn < L * S * MAT_SHARE then return nil end
+        w.mat_n = mn
+    end
     -- never on ground df-ai has planned for a room, dug or not
     if planned_room_at(x1, y1, x2, y2, z) then return nil end
     for _, c in ipairs(w.tunnel) do if planned_room_at(c[1], c[2], c[1], c[2], z) then return nil end end
@@ -515,6 +580,23 @@ local function site_anchors(kind)
             end
         end
     end
+    -- rooms dug for their rock: only areas where that rock is, most first
+    -- (the geo layer under a 5x5 grid of points 6 tiles apart; layers run
+    -- across whole levels, so this is cheap and close enough to rank by)
+    if kind.mat_class then
+        local scored = {}
+        for i, A in ipairs(out) do
+            local n = 0
+            for ox = -2, 2 do for oy = -2, 2 do
+                local x, y = A.x + ox * 6, A.y + oy * 6
+                if dfhack.maps.isValidTilePos(x, y, A.z) and mat_in_class(layer_mat_at(x, y, A.z), kind.mat_class) then n = n + 1 end
+            end end
+            if n > 0 then scored[#scored + 1] = {A = A, n = n, i = i} end
+        end
+        table.sort(scored, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.i < b.i end)
+        out = {}
+        for _, s in ipairs(scored) do out[#out + 1] = s.A end
+    end
     return out
 end
 
@@ -549,7 +631,7 @@ local function search_anchor(kind, A, pinned)
                 -- tunnel (up to 30: the soil near a fort is often patchy, and
                 -- grass only grows on soil)
                 for t = 1, tunnel_max(kind) do
-                    local w = fits(x, y, A.z, d, kind.L, kind.S, kind.soil, t)
+                    local w = fits(x, y, A.z, d, kind.L, kind.S, kind.soil, t, kind.mat_class)
                     if w then
                         local dist = (x - A.x) ^ 2 + (y - A.y) ^ 2 + t * t * 4
                         if not bd or dist < bd then best, bd = w, dist end
@@ -803,12 +885,13 @@ local function step(s)
             s.fails = s.fails or {}
             local fk = tostring(job)
             s.fails[fk] = (s.fails[fk] or 0) + 1
-            if at and s.fails[fk] >= PINNED_MAX_FAILS then
+            if at and s.fails[fk] >= PINNED_MAX_FAILS or kind.mat_class and s.fails[fk] >= PINNED_MAX_FAILS then
                 for i = #s.queue, 1, -1 do
                     if tostring(s.queue[i]) == fk then table.remove(s.queue, i) break end
                 end
                 s.fails[fk], s.failed[fk] = nil, nil
-                s.last = ('dropped the %s order at %d,%d,%d: no site there after %d searches'):format(kind.label:lower(), at.x, at.y, at.z, PINNED_MAX_FAILS)
+                s.last = at and ('dropped the %s order at %d,%d,%d: no site there after %d searches'):format(kind.label:lower(), at.x, at.y, at.z, PINNED_MAX_FAILS)
+                    or ('dropped the %s order: no site in that rock after %d searches'):format(kind.label:lower(), PINNED_MAX_FAILS)
                 print('[dfai-build] ' .. s.last)
                 return
             end
