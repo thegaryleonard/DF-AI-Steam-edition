@@ -17,6 +17,16 @@ facts.
 
 ## Findings
 
+- 2027-01-01 (run 544) DFHack 53.18-r1 `library/xml/df.entity.xml` (local
+  tree C:/dfbuild/dfhack-5318r1): `entity_position_assignment` has NO
+  init-value on `assigned_army_controller_id`, `histfig`, `histfig2`,
+  `squad_id` (st_id/ab_id/vassal_* are -1), and `entity_uniform_item` none on
+  `item_color`, `image_thread_color`, `art_image_id/subid`, so a bare `new`
+  leaves them 0 while the game itself uses -1 (`squad.assigned_army_controller_id`
+  does carry -1). Verified on our fort: yes (190: 15 captains sent to army
+  controller 0; r544b probe: the game's 4 uniform templates hold -1 in all
+  four colour/image fields). Not reported upstream (the loop never posts).
+
 - 2026-12-31 (run 527) DF wiki Zone#Pit/Pond and Mass pitting
   (https://dwarffortresswiki.org/index.php/Mass_pitting): "multiple reports
   of hostile creatures escaping confinement while pitting"; mitigations: a

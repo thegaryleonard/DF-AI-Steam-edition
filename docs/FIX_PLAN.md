@@ -1968,8 +1968,24 @@ dll-keep/r398, waits for the swap.)
   "Created new militia captain position" line, then that captain still on
   the map a game month later and its post's assigned_army_controller_id -1.
   Build: dll-keep/r544 (0155b65, md5 55c30015d65448f2a82f9f166e6f23c3),
-  carries r542 (387def5) too, so swap r544 instead of r542 at the next
-  window (last_swap + 6 h, ~11:16 on 2027-01-01).
+  carries r542 (387def5) too. Run 544: superseded by dll-keep/r544b +
+  stage-r544b (md5 ae308bf0, = r544 + item 191; helper dlls match the
+  laptop): swap stage-r544b at the next window (~11:16, after a quicksave).
+  Run 544 check: all 29 posts read controller -1 (stopgap holds), pop 200,
+  the 15 captains have no unit (hf only); removing them is owner Q49.
+
+191. **df-ai's fallback uniform asked for AMBER items (run 544, our bug, same
+  class as 190).** `add_uniform_part` bare-`new`ed entity_uniform_item and set
+  only mattype/matindex: item_color, image_thread_color, art_image_id/subid
+  stayed 0 (DFHack 53.18 xml has no init-value for them; colour 0 = AMBER),
+  and ApplyUniform copies item_color into every squad spec. Probe r544b: the
+  game's 4 templates hold -1 in all four; 1190 live specs all -1 (this fort
+  uses the game templates). The fallback ("Heavy melee/ranged") was created
+  9 times in older forts (df-ai.log 147-179, before the pick-by-name code),
+  so it only matters where a fort lacks the game's templates. Fix: set the
+  four to -1. Built in stage-r544b. Verify: compile only; no fort here
+  reaches the fallback, so it closes when the next "Created new uniform"
+  line shows specs with color -1 (or stays latent).
 
 189. **Gun crews leave the farm house at every alert raise, before the
   helpers put it back in the shelter (run 542, system conflict: C++

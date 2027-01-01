@@ -37,10 +37,10 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q48** Now and then the game lets a caged goblin loose while a dwarf leads
-  it to the pit (4 times, last 196-01; none of ours killed); df-ai then calls
-  every squad and sends the fort indoors for a game day or two. (a) keep
-  that, (b) only the nearest squads go, no indoor alert. Meanwhile (a).
+- **Q49** 15 militia captains are stuck off the map for good (a df-ai bug,
+  fixed for new captains). The game still counts them, so the fort sits at
+  its 200 cap and gets no migrants (185 at home). (a) remove the 15 from the
+  fort so migrants come again, (b) leave it. Meanwhile (b).
   Answer:
 
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north
@@ -54,6 +54,11 @@ is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 ### Answered
+
+- **Q48** (a caged goblin breaks loose on the way to the pit: (a) keep the
+  full muster and indoor alert, (b) nearest squads only, no alert)
+  Answer: a
+  Run 544: kept as it is; no code change.
 
 - **Q46** (the 2 yard bunkers' guns are never manned in raids: (a) bunker
   and its path join the shelter while no raider is near, (b) peacetime only)

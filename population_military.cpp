@@ -710,6 +710,13 @@ public:
             auto info = new df::entity_uniform_item();
             info->mattype = -1;
             info->matindex = -1; // default 0 = one specific material; nothing matched
+            // The game's own templates hold -1 in all of these (probe run
+            // 544); a bare new leaves 0 = colour AMBER, art image chunk 0,
+            // and ApplyUniform copies item_color into every squad spec.
+            info->item_color = -1;
+            info->image_thread_color = -1;
+            info->art_image_id = -1;
+            info->art_image_subid = -1;
             if (type == item_type::WEAPON)
             {
                 info->material_class = entity_material_category::None;
