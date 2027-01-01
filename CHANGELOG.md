@@ -1,5 +1,6 @@
 # Unreleased
 
+- Standing orders: the steel gear orders (breastplate, helm, shield, spear...) now make one piece each per day when a full kit of steel bars is in stock, instead of posting ten jobs each for one kit's bars and cancelling most of them ("Needs 3 steel bars"); an order's daily amount is also kept as written in the library.
 - Hospitals: a hospital beside water is no longer closed for a wild creature that is merely nearby; only one that can walk (or fly) to it counts (a giant mole on the cavern floor nine levels below, with no way up, kept the fort's only watered hospital shut).
 - Hospitals: a hospital ordered beside a well at the foot of a stair shaft can now be dug off the stairs (it was dropped for want of a corridor), and a dropped hospital order is tried again after two game years.
 - Mining: a vein deep in the rock is only marked when a tunnel can reach it (a vein shaft may now start from a finished fort corridor when the plan has none), and a vein dig nobody can ever reach no longer stops all later ore and coal mining.

@@ -34,6 +34,12 @@ for e in lib:
              and c.get('material') == e['order']['material']]
     assert len(gates) == 1, e['name'] + ': bar_need needs exactly one AtLeast BAR gate of its metal'
     gates[0]['value'] = kit[e['order']['material']]
+    # The gate covers ONE kit, so each gear order may post only one job per
+    # daily check. With amount 10 a passing gate let the forges post ~44 gear
+    # jobs for 14 bars and ~36 cancelled "Needs N steel bars" (run 532). The
+    # "keep 10" is the LessThan 10 condition; one a day still gets there.
+    e['order']['amount_total'] = 1
+    e['order']['amount_left'] = 1
 # A producer capped below the kit (steel making "AtMost 10 steel bars") would
 # stop before the gear orders' kit gate ever passes: raise such caps to the kit.
 for e in lib:

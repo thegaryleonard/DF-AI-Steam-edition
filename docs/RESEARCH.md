@@ -569,3 +569,10 @@ facts.
   #6096 mod-version Lua. Checked: no script of ours calls item.lua
   condition_type or df.job.find (grep supervisor/scripts), so none applies.
   Verified on our game: n/a (nothing to test).
+- 2026-12-31 (run 532) daily sweep: no new DF or DFHack release (gh:
+  DFHack 53.18-r1 of 2026-12-17 still latest; bay12 news newest 12/17).
+  No new DFHack issues since run 491 (#6096-#6104 already checked). Merged
+  since 12-29, not yet released: #6084 autolabor skips make jobs with no
+  workshop or job items (the #6083 crash; DFHack autolabor is off on our
+  stream fort), #6082/#6102/#6103 json decimal point, #6085 command-line
+  +commands run once. Verified on our game: n/a (no release to test).

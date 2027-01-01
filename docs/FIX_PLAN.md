@@ -78,6 +78,12 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 532, Faintbridges 193-07 (at work, 2 caravans): 183 opened and fixed
+(kit-gated steel gear orders posted 10 jobs each per passing day).
+Noise: fallow lines ~10 per plot+season over 2 game years = seed
+shortage (runs 448/499); outpost/getbedroom/dig_vein bursts are the three
+load days 191-07-23 / 192-10-08 only.)
+
 (Run 531, Faintbridges 193-03 (Spring Break): 182 confirmed once the
 wildlife rule stopped closing the new level-123 hospital for a giant
 mole 9 levels down with no way up (creatures must now walk or fly to
@@ -1916,6 +1922,27 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+183. **Steel gear orders post ten jobs a day for one kit of bars (run 532,
+  system not doing its job: run 161's full-kit gate).** Faintbridges 193:
+  36 "Forge steel <item>: Needs N steel bars" cancels in the last 30000
+  gamelog lines (lines 4779-11751, all ten gear kinds, then none), before
+  the steel chain got going (coal 9 -> 127 bars after item 181). The ten
+  Daily gear orders each had amount 10 and gated on AtLeast 14 steel bars
+  (one kit: 3+2+2+1+1+1+1+1+1+1); when the gate passed, each order could
+  post up to 10 jobs. Their amount_left read 3/2/7/4/7/3/6/8/8/8 of 10 =
+  ~44 jobs taken out against 14 bars (inferred from amount_left; DF does
+  not give it back on a cancel), ~36 of them cancelled. Steel now: 2 free
+  + 10 built in (forbidden), all ten inactive. Fix (Lua, every fort):
+  gen_standing_orders.py sets amount 1 on every bar_need (kit-gated)
+  entry (the "keep 10" is the LessThan 10 condition; one a day gets there)
+  and dfai-standing-orders puts a kept order's amount_total back to the
+  library's (like the material), clamping amount_left. DEPLOYED md5
+  50f7f485 (laptop match, deploy.sh hung at the audit step, done by hand):
+  "material restored: steel breastplates (amount 1), ... (10)", same order
+  ids 71-80, now 1/1, no re-import; the other 62 orders already matched.
+  Verify at the next time 14+ steel bars stand: Forge steel cancels per
+  activation near 0 (was ~36) while one of each gear piece is made.
 
 180. **dfai-turretwatch claimed our own dead as bolt-thrower kills (run 525,
   our bug: a wrong in-game announcement on stream).** Faintbridges 191-06
