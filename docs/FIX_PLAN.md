@@ -1953,6 +1953,17 @@ dll-keep/r398, waits for the swap.)
   laptop), NOT swapped (window after ~05:07 = last_swap + 6 h). Verify
   after the swap: r536c.lua `civ` armour lines 0 (flask/backpack may
   stay), `bare` down, no "who is in no squad" line repeating for one id.
+  Run 537 (194-09, Harvest Fest): the gap closed too. r537p.lua: 2 supply
+  slots held by Morul (flask 638211 of sq 170 pos 6, backpack 569299 of
+  sq 175 pos 3; 141 slots fine, 37 empty). Hand test r537x.lua on the
+  backpack: slot -1 + assigned_items erase + squad/plotinfo backpack bit ->
+  DF assigned stock backpack 589563 in ~180 ticks, worn ~750 ticks later
+  (mid-holiday). C++: the same loop now also checks equipment.quiver/
+  backpack/flask (outsider or double claim -> slot -1, quiver/backpack/
+  flask bit). BUILT dll-keep/r537 + stage-r537 md5 7ce8c0823 (= r536 +
+  this; pdb 97974ced; helpers match laptop), supersedes stage-r536; window
+  after ~05:07. Verify after the swap: the flask of sq 170 pos 6 dropped
+  once and refilled (r537p.lua held 0), r536c `civ` 0.
 
 (185 CONFIRMED run 536, see FIX_PLAN_DONE.md.)
 

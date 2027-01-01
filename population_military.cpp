@@ -1548,6 +1548,43 @@ void Population::arm_soldiers(color_ostream & out)
                         }
                     }
                 }
+                // Run 537: the quiver, backpack and flask slots are single
+                // ids beside the uniform lists, with the same deadlock: a
+                // flask and a backpack worn by the handless miner (no squad)
+                // kept two soldiers without one. Hand test: clearing the
+                // backpack slot + the squad's backpack bit made DF assign a
+                // stock backpack in ~180 ticks, worn ~750 ticks later.
+                struct supply_slot { int32_t *slot; bool quiver, backpack, flask; };
+                supply_slot supplies[] = {
+                    { &pos->equipment.quiver, true, false, false },
+                    { &pos->equipment.backpack, false, true, false },
+                    { &pos->equipment.flask, false, false, true } };
+                for (auto & sup : supplies)
+                {
+                    int32_t id = *sup.slot;
+                    if (id == -1)
+                        continue;
+                    df::item *it = df::item::find(id);
+                    if (!it)
+                        continue;
+                    df::unit *h = Items::getHolderUnit(it);
+                    if (!h || h == soldier || Units::isDead(h) || !Units::isCitizen(h, true))
+                        continue;
+                    bool outsider = h->military.squad_id == -1;
+                    if (!outsider && !other_position_claims(h, pos, id))
+                        continue;
+                    *sup.slot = -1;
+                    erase_from_vector(pos->equipment.assigned_items, id);
+                    df::equipment_update upd;
+                    upd.whole = 0;
+                    upd.bits.quiver = sup.quiver;
+                    upd.bits.backpack = sup.backpack;
+                    upd.bits.flask = sup.flask;
+                    squad->ammo.update.whole |= upd.whole;
+                    armor_update.whole |= upd.whole;
+                    soldier->uniform.pickup_flags.bits.update = 1;
+                    ai.debug(out, stl_sprintf("[MILITARY] dropped %s %d from the uniform of ", ENUM_KEY_STR(item_type, it->getType()).c_str(), id) + AI::describe_unit(soldier) + ": " + AI::describe_item(it) + (outsider ? " is worn by " + AI::describe_unit(h) + ", who is in no squad" : " is also in the uniform of " + AI::describe_unit(h) + ", who has it"));
+                }
             }
             for (auto spec : pos->equipment.uniform[uniform_category::weapon])
             {

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Military: the same goes for a soldier's quiver, backpack and flask: when another dwarf wears the one assigned to him (someone in no squad, or a second soldier it is also assigned to), it is taken off his list and DF hands him one from stock.
 - Military: an armour piece a soldier is assigned but that a dwarf outside every squad is wearing (a dismissed soldier, a civilian who can't put it away) is also taken off the soldier's uniform, and DF hands him another from stock; before, he went without that piece for good.
 - Military: an armour piece, helm, glove, boot, leggings or shield that DF assigned to two soldiers at once is taken off the uniform of the one who does not have it, and DF is asked to hand him another from stock; before, he went without it for good and his equipment pickups kept cancelling ("Equipment mismatch"). Weapons already worked this way.
 - Guildhalls: a new hall for a guild is dug on the fort's value level (the level with the precious-metal wall) when there is room, so it starts at the grand tier; halls dug a level off stayed at tier 1 and the guild's grand-hall petitions were turned down.
