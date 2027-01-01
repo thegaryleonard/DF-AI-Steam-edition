@@ -1936,6 +1936,30 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+187. **Nothing ever mined flux, so the steel chain stopped for good once the
+  loose limestone/dolomite ran out (run 538, system not doing its job;
+  owner Q11/Q12 "mine and smelt bars ... keep digging").** Faintbridges
+  194-12 (r538s/r538f.lua): the owner's pig iron #68 and steel #69 Daily
+  orders pass every gate but flux (iron 219, pig iron 12, coal 268 bars,
+  steel 12 of the 14 cap) and dfai-standing-orders holds both: "2 flux
+  boulder(s) free in reach" vs gate 5. Of ~99 flux boulders, 58 are built
+  in, ~20 lie forbidden under water (z113), ~20 in the pit pen (groups
+  66/67), 5 in the fort group. df-ai mines ore for bar orders and coal for
+  fuel orders, nothing for FLUX gates; 59 calcite vein tiles are still in
+  the rock at z110-175 (0.03 s bounded scan). This is why 183's steel kit
+  never fills. C++ (stocks_forge.cpp `mine_for_flux_orders`, daily beside
+  mine_for_fuel_orders, every fort): an open order's AtLeast/GreaterThan
+  BOULDER FLUX condition above the free flux boulders in reach, no flux
+  vein still queued -> dig_vein the nearest FLUX-class mineral vein (log
+  "mining <mat> for N order(s) waiting on flux"; "no flux vein is left to
+  mine" every 28 days). Layer flux (limestone/dolomite/marble layers) is
+  not covered (only mineral veins are in map_veins). BUILT dll-keep/r538 +
+  stage-r538 md5 e4ff4c9b (= r537 + this; helpers copied from stage-r537),
+  supersedes stage-r537, NOT swapped (window after ~05:08). Verify after the
+  swap: the "mining calcite ... waiting on flux" line, Dig jobs on calcite,
+  then `dfai-standing-orders status` flux in reach >= 5 and the pig iron /
+  steel orders released (steel bars rising past 12).
+
 186. **Armour a soldier is assigned but a dwarf in no squad wears: the
   soldier goes bare for good (run 536, system not doing its job: 185's
   rule skipped holders outside squads).** Faintbridges 194-07: after 185,

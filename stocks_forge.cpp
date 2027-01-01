@@ -1572,6 +1572,7 @@ void Stocks::hold_input_orders(color_ostream & out)
     hold_mill_orders(out, fg);
     mine_for_bar_orders(out, fg);
     mine_for_fuel_orders(out, fg);
+    mine_for_flux_orders(out, fg);
     trim_melt_orders(out, fg);
     trim_ore_reaction_orders(out, fg);
     trim_gem_orders(out, fg);
@@ -2267,6 +2268,107 @@ void Stocks::mine_for_fuel_orders(color_ostream & out, uint32_t fg)
     {
         last_none_day = day;
         ai.debug(out, stl_sprintf("stocks: %d order(s) wait on fuel (%d coal bar(s) in reach, they want %d) and no raw coke vein is left to mine", orders, coal, need));
+    }
+}
+
+// Flux for the orders that wait on it (owner, RALPH Q11/Q12: "mine and
+// smelt bars if that is needed ... keep digging"). Pig iron and steel (the
+// owner's standing orders, df-ai's own alloy orders) gate on "at least N
+// FLUX boulders", and nothing ever mined flux: once the loose limestone /
+// dolomite from early digging was used or lay out of reach, the steel chain
+// stopped for good (Faintbridges 194: 2 flux boulders free in reach, 219
+// iron and 12 pig iron bars, 268 coal, both orders held on flux alone; 59
+// calcite vein tiles still in the rock by the fort). Once a game day: if an
+// open order's AtLeast/GreaterThan BOULDER FLUX condition is above the free
+// flux boulders in reach and no flux vein is still queued, mark the nearest
+// flux mineral vein (calcite, marble or any FLUX-class vein).
+static bool inorganic_is_flux(int32_t idx)
+{
+    auto ino = df::inorganic_raw::find(idx);
+    if (!ino)
+        return false;
+    for (auto rc : ino->material.reaction_class)
+    {
+        if (rc && *rc == "FLUX")
+            return true;
+    }
+    return false;
+}
+
+void Stocks::mine_for_flux_orders(color_ostream & out, uint32_t fg)
+{
+    int32_t day = *cur_year * 336 + *cur_year_tick / 1200;
+    if (day == last_mine_for_flux)
+        return;
+    last_mine_for_flux = day;
+
+    auto in_reach = [fg](df::item *i) -> bool
+    {
+        return !fg || Maps::getWalkableGroup(Items::getPosition(i)) == fg;
+    };
+    int32_t flux = 0;
+    for (auto i : world->items.other[items_other_id::BOULDER])
+    {
+        if (i->getMaterial() == 0 && inorganic_is_flux(i->getMaterialIndex()) && is_item_free(i) && in_reach(i))
+            flux++;
+    }
+    int32_t need = 0, orders = 0;
+    for (auto mo : world->manager_orders.all)
+    {
+        if (!mo || (mo->frequency == workquota_frequency_type::OneTime && mo->amount_left <= 0))
+            continue;
+        for (auto c : mo->item_conditions)
+        {
+            if (c->item_type != item_type::BOULDER || c->reaction_class != "FLUX")
+                continue;
+            int32_t v;
+            if (c->compare_type == logic_condition_type::AtLeast)
+                v = c->compare_val;
+            else if (c->compare_type == logic_condition_type::GreaterThan)
+                v = c->compare_val + 1;
+            else
+                continue;
+            if (flux < v)
+            {
+                need = std::max(need, v);
+                orders++;
+                break;
+            }
+        }
+    }
+    if (!orders)
+        return;
+
+    std::vector<int32_t> mats;
+    for (size_t m = 0; m < world->raws.inorganics.all.size(); m++)
+    {
+        if (inorganic_is_flux(int32_t(m)))
+            mats.push_back(int32_t(m));
+    }
+    for (auto m : mats)
+    {
+        if (ai.plan.prune_vein_queue(out, m) > 0)
+            return; // still digging one
+    }
+    int32_t want = std::max(need, 10) - flux;
+    for (auto m : mats)
+    {
+        if (!ai.plan.map_veins.count(m))
+            continue;
+        size_t before = ai.plan.map_veins.at(m).size();
+        int32_t got = ai.plan.dig_vein(out, m, want);
+        size_t after = ai.plan.map_veins.count(m) ? ai.plan.map_veins.at(m).size() : 0;
+        if (after < before)
+        {
+            ai.debug(out, stl_sprintf("stocks: mining %s for %d order(s) waiting on flux: %d flux boulder(s) in reach, they want %d; ~%d expected from the vein", MaterialInfo(0, m).toString().c_str(), orders, flux, need, got));
+            return;
+        }
+    }
+    static int32_t last_none_day = -1000;
+    if (day - last_none_day >= 28)
+    {
+        last_none_day = day;
+        ai.debug(out, stl_sprintf("stocks: %d order(s) wait on flux (%d flux boulder(s) in reach, they want %d) and no flux vein is left to mine", orders, flux, need));
     }
 }
 

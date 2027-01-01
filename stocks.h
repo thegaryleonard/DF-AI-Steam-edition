@@ -216,6 +216,7 @@ private:
     int32_t last_managerstall;
     int32_t last_mine_for_orders;
     int32_t last_mine_for_fuel;
+    int32_t last_mine_for_flux;
     df::job_type last_managerorder;
     bool updating_seeds;
     bool updating_plants;
@@ -303,6 +304,7 @@ public:
     void hold_mill_orders(color_ostream & out, uint32_t fg);
     void mine_for_bar_orders(color_ostream & out, uint32_t fg);
     void mine_for_fuel_orders(color_ostream & out, uint32_t fg);
+    void mine_for_flux_orders(color_ostream & out, uint32_t fg);
     void trim_melt_orders(color_ostream & out, uint32_t fg);
     void trim_ore_reaction_orders(color_ostream & out, uint32_t fg);
     void trim_gem_orders(color_ostream & out, uint32_t fg);
