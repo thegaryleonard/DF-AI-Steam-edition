@@ -78,6 +78,11 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+(Run 533, Faintbridges 193-11 (at work, quiet): 184 opened and fixed
+(guildhalls dug off the platinum value level). 183 waits (1 free steel
+bar). Noise: outpost/getbedroom/dig_vein/cloth-plot bursts are load days
+or once a year; gamelog = sparring.)
+
 (Run 532, Faintbridges 193-07 (at work, 2 caravans): 183 opened and fixed
 (kit-gated steel gear orders posted 10 jobs each per passing day).
 Noise: fallow lines ~10 per plot+season over 2 game years = seed
@@ -1922,6 +1927,22 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+184. **New guildhalls were dug off the value level, so they never reach the
+  grand tier (run 533, system not doing its job: dfai-build vs the value
+  wall).** Faintbridges 193-11: the platinum wall (40 tiles) stands on z160,
+  where halls #0/#17 are tier 2 (15826/14543); dfai-build's three halls for
+  item 172 (#14-16, CRAFTSMAN/PLANTER/DOCTOR) went to z162 (busiest
+  MeetingHall level) at ~2770 value, and df-ai rejects their grand-hall
+  petitions ("cannot raise a room to tier 2", 193-10-17 and 11-01; 62 rejects
+  of all kinds in 193). Fix (Lua, every fort): guildhall anchors put the
+  value level first (level with the most constructed walls of material
+  value >= 30, from the construction list, 7 ms; needs 10+). DEPLOYED md5
+  4f3078e6 (laptop match, deploy.sh by hand path worked); `dfai-build find
+  guildhall 1` now reads area 1 = 46,31,160 -> room 42,49..50,53 level 160
+  (area 2 is 57,45,162, where #14-16 were dug). The three z162 halls stay as they
+  are. Verify at the next hall-less guild's order: hall dug on the value
+  level, its zone gets the wall ("[VALUE] zone N ... added") and tier 2.
 
 183. **Steel gear orders post ten jobs a day for one kit of bars (run 532,
   system not doing its job: run 161's full-kit gate).** Faintbridges 193:

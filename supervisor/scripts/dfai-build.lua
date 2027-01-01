@@ -123,7 +123,8 @@ end
 -- guildhall is where its members meet and hold demonstrations.
 K.guildhall = {label = 'Guildhall', L = 9, S = 5, furn = tables, max_built = 6, desk = false, needs_prof = true,
     zone = function(w) return ('m{location=guildhall profession=%s}'):format(tostring(w.prof or 'none'):lower()) end,
-    near = {df.civzone_type.MeetingHall}, help = 'a meeting hall for a guild with no hall (ordered by the guild check)'}
+    near = {df.civzone_type.MeetingHall}, value_level = true,
+    help = 'a meeting hall for a guild with no hall (ordered by the guild check)'}
 K.barrels = {label = 'Empty barrel storeroom', L = 9, S = 5, pile = 'u', barrels = true, group = 'Storerooms',
     max_built = 4, help = 'a 5x9 furniture stockpile that takes empty barrels and large pots only'}
 
@@ -356,6 +357,34 @@ function public_tavern()
     end
 end
 
+-- The fort's value level: the level with the most constructed walls of a
+-- precious material (df-ai's Plan::build_value_wall puts its platinum wall
+-- on the level holding most noble rooms, temples and guildhalls, and
+-- attach_value_walls adds that wall to every such zone on the level). A
+-- guildhall dug there starts at the grand tier; one dug a level off stays
+-- at tier 1 for good, and df-ai rejects the guild's grand-hall petitions
+-- (Faintbridges run 533: halls #14-16 on z162 at ~2770 value, ~1 rejected
+-- tier-2 petition a game month, while #0/#17 on z160 stand at tier 2).
+-- Same test as the C++ (material value >= 30). Cheap: the construction
+-- list, not the map (~1650 entries, 7 ms).
+function value_level()
+    local per, sx, sy = {}, {}, {}
+    for _, c in ipairs(df.construction.get_vector()) do
+        local tt = dfhack.maps.getTileType(c.pos)
+        if tt and df.tiletype.attrs[tt].shape == df.tiletype_shape.WALL then
+            local mi = dfhack.matinfo.decode(c.mat_type, c.mat_index)
+            if mi and mi.material and mi.material.material_value >= 30 then
+                local z = c.pos.z
+                per[z], sx[z], sy[z] = (per[z] or 0) + 1, (sx[z] or 0) + c.pos.x, (sy[z] or 0) + c.pos.y
+            end
+        end
+    end
+    local best
+    for z, n in pairs(per) do if n >= 10 and (not best or n > per[best]) then best = z end end
+    if not best then return nil end
+    return {z = best, n = per[best], x = sx[best] // per[best], y = sy[best] // per[best]}
+end
+
 local function anchors(kind)
     if kind.attach then
         local _, zones = public_tavern()
@@ -373,10 +402,17 @@ local function anchors(kind)
             by[k].n, by[k].x, by[k].y = by[k].n + 1, by[k].x + (z.x1 + z.x2) // 2, by[k].y + (z.y1 + z.y2) // 2
         end
     end
-    if not next(by) and next(want) then return anchors({}) end
+    if not next(by) and next(want) then return anchors({value_level = kind.value_level}) end
     local out = {}
     for _, a in pairs(by) do out[#out + 1] = {z = a.z, n = a.n, x = a.x // a.n, y = a.y // a.n} end
     table.sort(out, function(a, b) return a.n > b.n end)
+    if kind.value_level then
+        local V = value_level()
+        if V then
+            for i = #out, 1, -1 do if out[i].z == V.z then table.remove(out, i) end end
+            table.insert(out, 1, V)
+        end
+    end
     return out
 end
 -- soil rooms: fort corridors that border soil-rich ground, on the levels
