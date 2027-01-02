@@ -17,6 +17,18 @@ facts.
 
 ## Findings
 
+- 2027-01-01 (run 552) DFHack issues #4836 (closed: "show warning when
+  unethical items come along for the ride when selecting bins in the bring
+  goods UI") and #4808 (open: "deselect bins when changing selection of
+  items within the bin"): selecting a BIN for the depot brings everything in
+  it; items inside a bin can also be picked one by one in the UI. So a bin is
+  traded whole, and a mixed bin carries every good inside. Verified on our
+  fort: yes in effect (df-ai refuses mixed bins, 0 of 1011 tradeable at
+  Faintbridges 197); the one-by-one path was not tried.
+  https://github.com/DFHack/dfhack/issues/4836
+- 2027-01-01 (run 552) Daily sweep: no DFHack release after 53.18-r1
+  (2026-12-17); Reddit archive newest 2026-10-05, nothing for our list.
+
 - 2027-01-01 (run 544) DFHack 53.18-r1 `library/xml/df.entity.xml` (local
   tree C:/dfbuild/dfhack-5318r1): `entity_position_assignment` has NO
   init-value on `assigned_army_controller_id`, `histfig`, `histfig2`,

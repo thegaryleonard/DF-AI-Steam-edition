@@ -92,19 +92,30 @@ probe that shows it, and what "fixed" looks like.
   the dry well's shaft` in a new fort's well rooms, and bars coming off
   (`taking the floor bars off`) then a Well built once the cistern fills.
 
-197. **Long-term sink for culled livestock's skulls and hair (owner Q50,
-  run 551; follows 196).** Owner: "use the skulls to make totems, not sure
-  about hair but pretty sure you can craft with it. the refuse piles are a
-  good idea. i wonder if that would get rid of things in the garbage
-  pit/execution chamber too. give it a shot." To do (next run, probe first):
-  (1) a standing conditional order "make totem" (craftsdwarf, skull) while
-  free skulls > N, checked against the game's real reaction/job for totems
-  (grep DFHack's workorder presets / `orders` help first, not guessed);
-  (2) hair/wool: find what DF 53 can make from HAIR (spin to thread? check
-  raws + wiki, verify on our data) and add an order only if a real job
-  exists; (3) the garbage pit / execution chamber: count refuse lying there
-  (the 20 sealed invaders' zone too) and whether dfai-refuse-yard's piles
-  may take it; never our dead or named pets. Keep the yard at max 4 piles.
+197. **Skull sink: totems can't leave the fort (owner Q50, run 551/552; follows
+  196).** Probe r552 (Faintbridges 197-334160, Harvest Fest): 1705 skulls (1485
+  held in butcher's shops, 206 on piles), 581 hair (272 wool, being spun: 3
+  SpinThread orders; plain hair dumped past 50 by dfai-declutter), and 1990
+  TOTEMS already on the map, so df-ai's totem cap (one per citizen, run 467)
+  is why skulls stay skulls. The totems never leave: all 1990 sit in 238
+  Finished Goods bins, every one MIXED with clothing (gloves 3717, pants
+  1508), and `willing_to_trade_item` refuses a bin holding any unwilling good
+  ("not willing to move Finished Goods Bin ... contains sheep wool shoe"):
+  0 of 1011 filled bins were tradeable, no craft traded since 186-07-28 (the
+  last "Offering item: ... skull totem"), trades since offer food barrels.
+  Fix (C++, built, NOT swapped; stage-r552 md5 abfa76f2, includes 198):
+  `surplus_trade_good` (stocks_trade.cpp) makes non-metal wear past 2 per
+  citizen and quivers/backpacks/flasks/toys past 1 per 2 citizens (min 20;
+  never owned, worn or squad-assigned) trade goods, so such bins go whole.
+  Lua replica on the live bins: tradeable bins 0 -> 118 (5715 crafts incl.
+  428 totems, plus 2499 surplus wear); 95 bins stay blocked by quivers (free
+  count under reserve), splints, chains, tools. Free non-metal: shoes 13193,
+  gloves 9543, pants 3446, armor 2969, helms 382 (reserve 400). Verify after
+  the swap at the next caravan: "[trade] Checked ... (N willing)" well above
+  ~180-370, "Offering item: ... totem", totem count falling; then the totem
+  cap lets skulls become totems again (held skulls falling). Pit/execution
+  chamber refuse (3): the chute foot holds 69 items in the sealed pen (19
+  live prisoners, no hauler may walk in), left as is.
 
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).

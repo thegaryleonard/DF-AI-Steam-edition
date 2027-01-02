@@ -1,5 +1,7 @@
 # Unreleased
 
+- Trade: caravans take crafts again. Finished-goods bins mix crafts with clothing, and df-ai refused to send any bin holding clothing, so no craft had been traded in eleven game years at Faintbridges (1990 skull totems and over 1000 scepters sat binned). Non-metal clothing beyond two per dwarf, and quivers, backpacks, flasks and toys beyond one per two dwarves, now count as trade goods, so those bins go to the depot whole.
+
 - Wells: open-sky wells over a deep drop (a fall of 4+ levels) now come down one at a time once the fort has two roofed wells, and each hole is floored over. Soldiers fighting in the yard fell down such wells, and the open sky froze the water under them every winter. `dfai-wellshaft sky` lists them.
 
 - Refuse yard: when the open-air refuse and corpse pile is full and refuse is waiting (including the skulls and hair butcher's shops keep until a pile has room), a second pile goes down near the gate, up to four. At Faintbridges the butcher's shops held about 2000 skulls and hair of culled livestock, making miasma beside three bedrooms; the first new pile drew 43 haul jobs within a minute.

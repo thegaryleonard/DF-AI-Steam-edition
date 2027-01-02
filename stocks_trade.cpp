@@ -1,6 +1,7 @@
 #include "ai.h"
 #include "stocks.h"
 
+#include "modules/Items.h"
 #include "modules/Materials.h"
 #include "df/general_ref.h"
 #include "df/material.h"
@@ -10,9 +11,124 @@
 #include "df/weapon_flags.h"
 #include "df/creature_raw.h"
 #include "df/plotinfost.h"
+#include "df/world.h"
 #include <algorithm>
+#include <map>
 
 REQUIRE_GLOBAL(plotinfo);
+REQUIRE_GLOBAL(world);
+
+// Surplus clothing and soldiers' kit that may leave with a caravan.
+// Finished-goods piles keep their goods in bins (stockpile_containers), and
+// DF files crafts and clothing in the same bins: at Faintbridges 197 every
+// one of the 1011 filled bins mixed them, so the bin test below refused them
+// all ("not willing to move Finished Goods Bin ... contains sheep wool shoe")
+// and no craft had left by caravan since 186 (1990 skull totems and 1133
+// scepters sat binned, the butchers held ~1500 skulls with the totem reserve
+// full), while the fort held 13193 free shoes and 9543 free gloves. Non-metal
+// wear beyond two per citizen, and quivers, backpacks, flasks and toys beyond
+// one per two citizens, now count as trade goods, so such bins go whole.
+static bool is_surplus_kind(df::item_type t, bool & wear)
+{
+    switch (t)
+    {
+    case item_type::ARMOR:
+    case item_type::SHOES:
+    case item_type::GLOVES:
+    case item_type::HELM:
+    case item_type::PANTS:
+        wear = true;
+        return true;
+    case item_type::QUIVER:
+    case item_type::BACKPACK:
+    case item_type::FLASK:
+    case item_type::TOY:
+        wear = false;
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool is_metal_item(df::item *item)
+{
+    MaterialInfo mi(item);
+    return mi.material && mi.material->flags.is_set(material_flags::IS_METAL);
+}
+
+static bool surplus_trade_good(AI & ai, df::item *item)
+{
+    bool wear = false;
+    df::item_type t = item->getType();
+    if (!is_surplus_kind(t, wear) || (wear && is_metal_item(item)))
+        return false;
+
+    // one count per item kind per game tick (a trade pass asks thousands)
+    static int32_t counted_at = -1;
+    static std::map<df::item_type, int32_t> free_count;
+    if (counted_at != world->frame_counter)
+    {
+        counted_at = world->frame_counter;
+        free_count.clear();
+    }
+    auto found = free_count.find(t);
+    if (found == free_count.end())
+    {
+        int32_t n = 0;
+        std::vector<df::item *> *items = nullptr;
+        df::items_other_id oid = df::items_other_id::ANY;
+        switch (t)
+        {
+        case item_type::ARMOR: oid = items_other_id::ARMOR; break;
+        case item_type::SHOES: oid = items_other_id::SHOES; break;
+        case item_type::GLOVES: oid = items_other_id::GLOVES; break;
+        case item_type::HELM: oid = items_other_id::HELM; break;
+        case item_type::PANTS: oid = items_other_id::PANTS; break;
+        case item_type::QUIVER: oid = items_other_id::QUIVER; break;
+        case item_type::BACKPACK: oid = items_other_id::BACKPACK; break;
+        case item_type::FLASK: oid = items_other_id::FLASK; break;
+        case item_type::TOY: oid = items_other_id::TOY; break;
+        default: break;
+        }
+        if (oid != items_other_id::ANY)
+            items = &world->items.other[oid];
+        std::vector<int32_t> *assigned = nullptr;
+        if (t >= 0 && size_t(t) < plotinfo->equipment.items_assigned.size())
+            assigned = &plotinfo->equipment.items_assigned[t];
+        if (items)
+        {
+            for (auto i : *items)
+            {
+                if (i->flags.bits.owned || i->flags.bits.in_job || !Stocks::is_item_free(i))
+                    continue;
+                if (Items::getHolderUnit(i))
+                    continue;
+                if (wear && is_metal_item(i))
+                    continue;
+                if (assigned && std::binary_search(assigned->begin(), assigned->end(), i->id))
+                    continue;
+                n++;
+            }
+        }
+        found = free_count.insert(std::make_pair(t, n)).first;
+    }
+
+    int32_t citizens = int32_t(ai.pop.citizen.size());
+    int32_t reserve = std::max(int32_t(20), wear ? 2 * citizens : citizens / 2);
+    if (found->second <= reserve)
+        return false;
+
+    // never a piece someone owns, wears or a squad holds
+    if (item->flags.bits.owned || Items::getHolderUnit(item))
+        return false;
+    if (t >= 0 && size_t(t) < plotinfo->equipment.items_assigned.size())
+    {
+        auto & a = plotinfo->equipment.items_assigned[t];
+        if (std::binary_search(a.begin(), a.end(), item->id))
+            return false;
+    }
+    return true;
+}
 
 bool Stocks::willing_to_trade_item(color_ostream & out, df::item *item, bool checkContainer)
 {
@@ -49,6 +165,11 @@ bool Stocks::willing_to_trade_item(color_ostream & out, df::item *item, bool che
         return true;
     default:
         break;
+    }
+
+    if (surplus_trade_good(ai, item))
+    {
+        return true;
     }
 
     if (item->isFoodStorage() || item->getType() == item_type::BIN)
