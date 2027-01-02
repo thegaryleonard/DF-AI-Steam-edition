@@ -1,5 +1,7 @@
 # Unreleased
 
+- Milling: df-ai no longer stacks up new mill orders while the querns still have plenty queued. Each short spell of dye used to add another order for 30 that later turned into more sweet-pod milling (one fort had 101 sweet pods waiting in five orders). The watchdog also no longer reports orders as stuck when they are just waiting in line behind another order of the same kind.
+
 - Hospitals: a staffed hospital with a working well on its own level now counts as part of the civilian-alert shelter, so during a siege the wounded are carried to the beds beside the water instead of the dry upper hospitals (where carers then cancelled "Give water: No water source" for months). `dfai-hospital-water shelter` shows what joins.
 
 - Farm house: the ground door locks while a raider that can reach it is within 20 tiles (owner's choice: the crew inside stays at the guns, late crew can't get in) and opens again once none has been near for a while, or at once when someone inside needs a drink. Only its own locks are lifted. `dfai-farmhouse door` is the dry run.

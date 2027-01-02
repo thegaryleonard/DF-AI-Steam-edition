@@ -1421,6 +1421,32 @@ void Stocks::queue_use(color_ostream & out, stock_item::item what, int32_t amoun
                 }
             }
         }
+        // The querns share ONE queue, so the surplus counts every one-time
+        // mill order, whatever plant it is pinned to. add_manager_order only
+        // subtracts orders with the same material: while dye was short this
+        // path queued an UNPINNED 30, the next pass (dye enough) pinned it to
+        // sweet pods, and the next dye dip queued another unpinned 30 beside
+        // them. Faintbridges 198: 101 sweet pod mills queued in five orders
+        // (#10056/10069/10099/10103/10105) behind the one being worked, ~4
+        // milled a month (FIX_PLAN 201).
+        {
+            int32_t queued_other = 0;
+            for (auto mo : world->manager_orders.all)
+            {
+                if (mo->job_type == job_type::MillPlants && mo->frequency == workquota_frequency_type::OneTime &&
+                    mo->amount_left > 0 && !(mo->mat_type == tmpl.mat_type && mo->mat_index == tmpl.mat_index))
+                    queued_other += mo->amount_left;
+            }
+            if (queued_other > 0)
+            {
+                amount -= queued_other;
+                if (amount <= 0)
+                {
+                    reason << "the querns already have " << queued_other << " plants to mill in other mill orders";
+                    return;
+                }
+            }
+        }
         break;
     }
     case stock_item::raw_coke:

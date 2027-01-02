@@ -71,6 +71,16 @@ local function check(s, problems)
     -- waiting on materials; listing each one buried everything else)
     local stuck_orders = {}
     local live = {}
+    -- DF works orders of one job type in list order: a later order waits
+    -- untouched while the one ahead of it is worked (Faintbridges 198: a
+    -- 5-milk order sat 548 days behind a 98-milk one, Daily lye/potash behind
+    -- one-time ones), so a job type with any order that moved lately is a
+    -- queue, not a stall
+    local busy_type = {}
+    for _, mo in ipairs(df.global.world.manager_orders.all) do
+        local rec = s.orders[tostring(mo.id)]
+        if rec and (rec.left ~= mo.amount_left or (rec.prog and d - rec.prog < ORDER_DAYS)) then busy_type[mo.job_type] = true end
+    end
     for _, mo in ipairs(df.global.world.manager_orders.all) do
         local k = tostring(mo.id)
         live[k] = true
@@ -79,8 +89,9 @@ local function check(s, problems)
         -- are fewer than 10) is waiting by design, not stuck: Cloisterbolt's
         -- "43 stuck orders" were mostly these, read as a stone shortage
         local waiting_by_design = #mo.item_conditions > 0 and not mo.status.active
-        if not rec or rec.left ~= mo.amount_left or waiting_by_design then s.orders[k] = {left = mo.amount_left, since = d}
-        elseif d - rec.since >= ORDER_DAYS and mo.amount_left > 0 then
+        if not rec or rec.left ~= mo.amount_left or waiting_by_design then
+            s.orders[k] = {left = mo.amount_left, since = d, prog = (rec and rec.left ~= mo.amount_left) and d or (rec and rec.prog)}
+        elseif d - rec.since >= ORDER_DAYS and mo.amount_left > 0 and not busy_type[mo.job_type] then
             stuck_orders[#stuck_orders + 1] = df.job_type.attrs[mo.job_type] and df.job_type.attrs[mo.job_type].caption or df.job_type[mo.job_type]
         end
     end

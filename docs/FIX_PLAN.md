@@ -2077,6 +2077,28 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+201. **Sweet pod mill orders pile up: df-ai's surplus mill path queued a
+  new 30 each time dye dipped (run 558, system conflict inside Stocks).**
+  Faintbridges 198-11 (r558j/r558m): MillPlants #10056 (5/28 left, worked)
+  plus #10069 6, #10099/10103/10105 30 each, all pinned POD_SWEET, 0 jobs
+  (queued behind #10056 at the 4 querns); ~4 sweet pods milled a month.
+  Cause: queue_use(mill_plant) builds an UNPINNED template while dye is
+  short; add_manager_order counts only same-material orders, so it adds
+  "Mill plants (30)"; the next pass with dye enough pins every unpinned
+  one-time mill order to sweet pods; the next dye dip repeats (09-04,
+  09-16, 09-21 adds). Fix (C++, stocks_queue.cpp): the mill_plant case
+  subtracts every other one-time MillPlants order's amount_left (the querns'
+  shared queue) and returns "the querns already have N plants to mill".
+  BUILT dll-keep/r558 + stage-r558 md5 c41e77f9 (pdb c6faf038; helpers =
+  stage-r552), NOT swapped (window from ~05:25; last swap 23:25). Verify
+  after the swap: no new "add_manager_order(30) Mill plants" while 96+
+  sweet pods wait, the "querns already have" reason in `ai report`, the
+  queued total falling. Also the watchdog's "work orders have not moved"
+  line listed orders queued behind a moving order of the same type (milk
+  548 days behind #9820, Daily lye/potash): dfai-watchdog skips a job type
+  whose orders moved within 10 days (md5 0e14ed2c, laptop match); 9 -> 5
+  listed at once, the rest clear once their lead order records a move.
+
 (199 stays in Open with its notes: parapet no-op here, raid door lock
 built run 554; verify both at the next raid.)
 
