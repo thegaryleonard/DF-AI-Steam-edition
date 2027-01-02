@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refuse yard: when the open-air refuse and corpse pile is full and refuse is waiting (including the skulls and hair butcher's shops keep until a pile has room), a second pile goes down near the gate, up to four. At Faintbridges the butcher's shops held about 2000 skulls and hair of culled livestock, making miasma beside three bedrooms; the first new pile drew 43 haul jobs within a minute.
+
 - Game speed: the Overseer's Desk and `dfai-fps` now show the real speed in game ticks a second, measured from the game clock. They showed DF's own frame counter, which on DF 53 counts screen-loop frames and read about a third of the real speed (6 while the fort ran at 18).
 
 - Gate: the curtain-wall gate now counts only invaders that can actually reach it (or fly). Goblins and beasts sealed at the bottom of the execution pit had read as a live siege for 40 game years, so the gate never built its lever and moved only by the trigger shortcut (66 times). It also measured reach from a ramp-top tile with no walk group. At Faintbridges the lever was placed and built within a minute of the fix.

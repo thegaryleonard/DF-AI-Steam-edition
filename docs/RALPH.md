@@ -37,6 +37,13 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q50** The 4 butcher's shops hold ~2000 skulls and hair of culled
+  livestock (no pile has room; they make miasma by bedrooms). df-ai now adds
+  refuse piles by the gate, up to 4 (192 tiles): (a) mark the surplus for
+  the garbage dump (bones kept for bolts, our dead and named pets kept),
+  (b) let the outdoor piles keep growing, (c) stop at 4. Meanwhile (c).
+  Answer:
+
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north
   gate in raids (50-level drop; 159 and 190), and those wells freeze dry
   every winter. New wells now go indoors. (a) take the 3 down and floor the

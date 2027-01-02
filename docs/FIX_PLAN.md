@@ -1958,6 +1958,27 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+196. **Butcher's shops cluttered with 2012 skulls and hair, miasma by three
+  bedrooms (run 549, system silently not doing its job: dfai-refuse-yard
+  never grew its pile).** Faintbridges 197-03: dfai-assess top bad thoughts
+  Miasma 131 (LackBedroom 63); miasma flows beside butcher's shops 14233/
+  14337 (78-80,45-51,159, bedrooms at y53-55). The 4 butcher's shops HOLD
+  413/473/495/631 corpse pieces (stray poult/duckling/peachick/kitten
+  skulls, hair, wool of culled livestock) as BUILDING_HOLDER leftovers
+  (use_mode 0, not on_ground, no job); 5 rotting. Every pile that accepts
+  skulls/hair is full: the refuse yard 10265 (48/48), the z155 refuse rooms
+  15863/15887/11666; the 3-tile piles beside the shops take only corpses
+  and body parts (skulls 0/1061), by design. Fix (Lua, every fort,
+  dfai-refuse-yard): once a game day, when every open-air yard pile is 90%+
+  used and 20+ reachable loose or workshop-held corpse pieces wait, place
+  one more 8x6 yard pile near the gate, up to 4 (owner grew his from 4x3
+  to 8x9). `dry` shows use, waiting and the next site. DEPLOYED md5
+  91be2ce8 (by hand, laptop match): placed pile 18154 (8x6 at 65,8,164) on
+  the first pass; within a minute 43 StoreItemInStockpile jobs to it, 5
+  tiles used. 4 x 48 tiles cannot hold ~2000 skulls: the long-term sink is
+  owner Q50. Verify: butcher-held pieces falling from 2028, the next yard
+  pile placed once 18154 fills, fewer Miasma thoughts next assess.
+
 194. **The gate never got its lever: sealed pit invaders read as a live
   siege for good (run 547, system silently not doing its job; run 546's
   "no lever, 0 pulls, 66 fallbacks" lead).** Faintbridges 196-11: dfai-gate
@@ -1977,20 +1998,7 @@ dll-keep/r398, waits for the swap.)
   mechanisms). Run 548: status "lever linked" (half confirmed). Verify:
   at the next outnumbered raid "(lever pulled)" with pulls > 0 and no new fallback.
 
-193. **Surface mist generator stuck "priming, 0/7" for 14+ game days (run
-  546, system silently not doing its job; the watchdog's stuck flag).**
-  Faintbridges 196-08: the priming pond (zone 18130) sat on the first roof
-  hole 26,71,166, which had turned into an ICE WALL (FrozenWall; air over
-  the holes 9997-9998, water freezes at 10000), so DF posted 0 FillPond jobs
-  (76 pond zones, 0 FillPond jobs fort-wide) and nothing ever logged why.
-  Fix (Lua, every fort, dfai-mist-surface): priming waits while any hole's
-  air is at or under 10000 (3 warm passes to resume; status "waits for
-  warmer weather ... N hole(s) iced", idle wording for the watchdog), the
-  pond goes only on an open, ice-free hole, and a pond left on an iced hole
-  is removed. DEPLOYED md5 0d6be9fd (laptop match): status switched within a
-  pass, pond zone removed (76 -> 75). Verify at the next warm spell (summer
-  197): the pond on one of the 3 open holes, FillPond jobs posted, then
-  "primed" or the wait back in autumn with no iced pond left standing.
+(193 CONFIRMED run 549, see FIX_PLAN_DONE.md.)
 
 192. **Daily squad make/disband churn after the ghost captains were released
   (run 545, system conflict: the draft vs merge_small_squads).** Faintbridges

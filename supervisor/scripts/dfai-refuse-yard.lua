@@ -110,15 +110,110 @@ local function place(site, wh)
     return b
 end
 
+-- Growing the yard (run 549, Faintbridges 197): the owner grew his pile from
+-- 4x3 to 8x9 as the fort grew. One 8x6 pile filled up (48 of 48 tiles) and
+-- every other full-refuse pile indoors was full too, so 1044 skulls, hair
+-- and bones of culled strays lay on the two butcher's shops' centre tiles
+-- (nothing else accepts them: the 3-tile piles beside the shops take only
+-- corpses and body parts), cluttering them and making miasma next to three
+-- bedrooms (131 Miasma thoughts). When every yard pile is nearly full and
+-- refuse waits loose, place one more yard pile near the gate, up to MAX_YARDS.
+local MAX_YARDS, FULL, WAITING_MIN = 4, 0.9, 20
+
+-- every open-air stockpile taking corpses and refuse (the yard piles)
+function yards()
+    local out = {}
+    for _, b in ipairs(df.global.world.buildings.other.STOCKPILE) do
+        local f = b.settings.flags
+        if f.corpses and f.refuse and open_air((b.x1 + b.x2) // 2, (b.y1 + b.y2) // 2, b.z) then out[#out + 1] = b end
+    end
+    return out
+end
+
+-- tiles of a pile holding an item, and its tile count
+function occupancy(b)
+    local occ, tiles = 0, 0
+    for x = b.x1, b.x2 do
+        for y = b.y1, b.y2 do
+            if dfhack.buildings.containsTile(b, x, y) then
+                tiles = tiles + 1
+                local blk = dfhack.maps.getTileBlock(x, y, b.z)
+                if blk and blk.occupancy[x % 16][y % 16].item then occ = occ + 1 end
+            end
+        end
+    end
+    return occ, tiles
+end
+
+-- body parts (skulls, bones, hair, butcher scraps) a hauler could take to a
+-- pile but that have none: loose off any stockpile, or held by a workshop
+-- as leftovers (BUILDING_HOLDER, use_mode 0, no job: butcher's shops keep
+-- the skulls and hair of what they butchered until a pile has room; they
+-- are not on_ground, so a ground-only count read 8 while 2012 waited)
+function refuse_waiting()
+    local n = 0
+    -- only what the fort can walk to (9043 pieces lie in the execution pit)
+    local ours = {}
+    for _, c in ipairs(dfhack.units.getCitizens(true)) do
+        local g = dfhack.maps.getWalkableGroup(c.pos)
+        if g ~= 0 then ours[g] = true end
+    end
+    for _, it in ipairs(df.global.world.items.other.CORPSEPIECE) do
+        local fl = it.flags
+        if fl.on_ground and not fl.forbid and not fl.dump and not fl.in_job and not fl.trader
+            and ours[dfhack.maps.getWalkableGroup(it.pos)] then
+            local bb = dfhack.buildings.findAtTile(it.pos)
+            if not bb or bb:getType() ~= df.building_type.Stockpile then n = n + 1 end
+        end
+    end
+    for _, b in ipairs(df.global.world.buildings.other.WORKSHOP_ANY) do
+        for _, ci in ipairs(b.contained_items) do
+            local it = ci.item
+            if ci.use_mode == 0 and it:getType() == df.item_type.CORPSEPIECE and not it.flags.in_job
+                and not it.flags.forbid and not it.flags.dump then
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
 function tick()
     if df.global.gamemode ~= df.game_mode.DWARF or not dfhack.isMapLoaded() then return end
     local s = load()
     local ok, err = pcall(function()
-        local b = existing()
-        if b then
+        local ys = yards()
+        if #ys > 0 then
+            local b = ys[1]
             s.id = b.id
-            s.last = ('refuse yard: pile %d (%dx%d at %d,%d,%d) takes corpses and refuse under the open sky'):format(
-                b.id, b.x2 - b.x1 + 1, b.y2 - b.y1 + 1, b.x1, b.y1, b.z)
+            local occ, tiles = 0, 0
+            for _, y in ipairs(ys) do
+                local o, t = occupancy(y)
+                occ, tiles = occ + o, tiles + t
+            end
+            local msg = ('refuse yard: %d pile(s) under the open sky (first %d, %dx%d at %d,%d,%d), %d of %d tiles in use'):format(
+                #ys, b.id, b.x2 - b.x1 + 1, b.y2 - b.y1 + 1, b.x1, b.y1, b.z, occ, tiles)
+            if tiles > 0 and occ >= FULL * tiles then
+                local wait = refuse_waiting()
+                if wait < WAITING_MIN then
+                    msg = msg .. ('; nearly full, %d loose refuse item(s) waiting'):format(wait)
+                elseif #ys >= MAX_YARDS then
+                    msg = msg .. ('; full with %d loose refuse item(s) waiting, at the cap of %d piles'):format(wait, MAX_YARDS)
+                else
+                    local site, wh = find_site()
+                    local nb, why
+                    if site then nb, why = place(site, wh) else why = wh end
+                    if nb then
+                        s.grown = (s.grown or 0) + 1
+                        msg = msg .. ('; full with %d loose refuse item(s) waiting: placed pile %d (%dx%d at %d,%d,%d)'):format(
+                            wait, nb.id, wh[1], wh[2], site.x1, site.y1, site.z)
+                        print('[refuse-yard] ' .. msg)
+                    else
+                        msg = msg .. ('; full with %d loose refuse item(s) waiting, no room for another: %s'):format(wait, tostring(why))
+                    end
+                end
+            end
+            s.last = msg
             return
         end
         local site, wh = find_site()
@@ -270,8 +365,18 @@ elseif cmd == 'now' then
     dfhack.timeout(1, 'ticks', guarded('pile check', tick))   -- on a game tick, never from the console mid-save
     print('refuse yard: checking on the next tick; see dfai-refuse-yard status')
 elseif cmd == 'dry' then
-    local b = existing()
-    if b then print(('existing pile %d at %d,%d,%d'):format(b.id, b.x1, b.y1, b.z)) return end
+    local ys = yards()
+    if #ys > 0 then
+        for _, b in ipairs(ys) do
+            local o, t = occupancy(b)
+            print(('yard pile %d at %d,%d,%d: %d of %d tiles in use'):format(b.id, b.x1, b.y1, b.z, o, t))
+        end
+        print(('loose refuse waiting: %d (grows at %d%% full with %d+ waiting, up to %d piles)'):format(refuse_waiting(), FULL * 100, WAITING_MIN, MAX_YARDS))
+        local site, wh = find_site()
+        if site then print(('a new pile would go %dx%d at %d,%d,%d'):format(wh[1], wh[2], site.x1, site.y1, site.z)) end
+        print('outdoor refuse: ' .. (danger() or 'safe, would be on'))
+        return
+    end
     local site, wh = find_site()
     if site then print(('would place %dx%d at %d,%d,%d'):format(wh[1], wh[2], site.x1, site.y1, site.z))
     else print('no site: ' .. tostring(wh)) end

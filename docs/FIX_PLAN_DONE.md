@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **193 CONFIRMED run 549 (surface mist stuck priming on an iced roof
+  hole; Lua run 546):** with spring 197's warmer air the priming resumed
+  by itself: `dfai-mist-surface status` "running, 7/7 water, 10 mist
+  clouds" at 197-85840 (was "priming, 0/7" for 14+ game days, then "waits
+  for warmer weather ... 1 hole(s) iced" after the fix). No pond left on an
+  iced hole (75 pond zones, the iced one removed in run 546).
+
 - **195 DONE run 548 (the Desk's game speed read 3x low; run 546 lead):**
   dfai-fps status, dfai-metrics (the Desk's speed stat and chart) and
   dfai-assess showed `enabler.calculated_fps`, which on DF 53 counts
