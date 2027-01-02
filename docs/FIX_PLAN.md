@@ -94,6 +94,23 @@ probe that shows it, and what "fixed" looks like.
   ApplyCast jobs every 8 s (worker, bucket, well, holder), and test whether
   the hospitals get a nearer lasting water point (dfai-hospital-complex
   idles here: no fed water).
+  Run 556: CAUSE FOUND. The only wet hospital (zone 18056, 35-39,27-35,123,
+  9 beds, 5 tiles from the shaft wells) had 0 of 45 tiles in the Safety
+  burrow (df-ai's alert adds the watered wells, not the hospital), so at the
+  siege's alert steering saw it as outside the shelter and reopened all 5
+  dry hospitals (gamelog "No free bed with a doctor beside lasting water"
+  at line 355 of the last 90000, before the 35 cancels); the wounded went
+  to dry beds and those stayed open for their patients until the last
+  re-close (line 49677). Report spots (world.status.reports pos) were the
+  carers' bucket/workshop spots, all reachable to the 4 wells. Well sampler
+  (r556ws, 1200 ticks, 0 patients): only the top well 11745 in use (16/38).
+  Fix (Lua, every fort): dfai-hospital-water joins a staffed hospital with
+  a well on its own level within 16 tiles (box walkable, no open sky) to
+  the shelter: set_shelter_keep box (df-ai adds it at each raise) + box-add
+  during an alert. DEPLOYED md5 e3fa1edc (laptop match); `shelter` dry run:
+  box 35,27-41,35 z123, 60 tiles missing now; status "1 wet hospital(s)
+  kept in the alert shelter". Verify at the next alert: the hospital's
+  tiles in Safety, no dry-hospital reopen line, no "No water source" burst.
 
 199. **Roof gun crews killed ON the farm-house roof (run 553, fort harm;
   system hole: the Q42 (b) shelter treats the roof as safe).** Faintbridges
@@ -170,6 +187,12 @@ probe that shows it, and what "fixed" looks like.
   live prisoners, no hauler may walk in), left as is.
   Run 555: SWAPPED in stage-r552 (23:29, see 198). Waits for the next
   caravan (none on the map at 198-153094).
+  Run 556: two caravans in (Lor Rafum, Sodel Ngotan, 198-07-11): "Checked
+  5338 possible trade items (1396 willing)" (was ~180-370), but "marked 0
+  worth 0 for the depot, 242 worth 29388 already there": the depot already
+  holds loose crafts/meat/barrels, so no bin (and no totem) is hauled; trade
+  not done yet. Totems leave only once the depot runs short: watch whether
+  they are ever picked (next lead: which goods the depot marker prefers).
 
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).

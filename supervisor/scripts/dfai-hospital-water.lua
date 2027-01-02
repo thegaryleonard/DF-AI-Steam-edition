@@ -708,6 +708,85 @@ local function steer_patients(s, hosps, cits)
         back > 0 and ('; %d reopened, its water is back'):format(back) or '')
 end
 
+-- Wet hospital in the shelter (run 556, FIX_PLAN 200). df-ai's alert puts
+-- every well with water into the Safety burrow (safety_add_wells), but not
+-- the hospital beside it: Faintbridges' only wet hospital (zone 18056, 9
+-- beds, 5 tiles from the shaft wells at 42,31,123) had 0 of 45 tiles in
+-- Safety. At every alert it counted as 'outside the shelter', steering
+-- reopened all 5 dry hospitals, the siege's wounded were laid in dry beds,
+-- and those stayed open 'for the patients in it' for months: 35 'Give
+-- water / Apply cast: No water source' cancels after the 197-12 siege. So a
+-- staffed hospital that has a WELL on its own level within SHELTER_SPAN
+-- tiles (walkable inside the box, no open-sky tile in it) is handed to
+-- df-ai as a shelter keep box (added in the same update as each alert's
+-- re-flood) and, during an alert, its missing tiles are added at once.
+-- A cavern water source zone never counts (df-ai keeps caverns out).
+local SHELTER_SPAN, SHELTER_KEY = 16, 'dfai-hospital-water'
+local WALKSHAPE = {}
+for _, n in ipairs({'FLOOR', 'RAMP', 'STAIR_UP', 'STAIR_DOWN', 'STAIR_UPDOWN', 'BOULDER', 'PEBBLES'}) do
+    WALKSHAPE[df.tiletype_shape[n]] = true
+end
+local function box_walk(b, a, c)
+    -- 4/8-way walk over walkable tiles inside the box (one level), a -> c
+    local function ok(x, y)
+        if x < b.x1 or x > b.x2 or y < b.y1 or y > b.y2 then return false end
+        local at = attrs(x, y, b.z)
+        return at and WALKSHAPE[at.shape] or false
+    end
+    if not ok(a.x, a.y) or not ok(c.x, c.y) then return false end
+    local seen, q, qi = {[a.y * 1000 + a.x] = true}, {{a.x, a.y}}, 1
+    while qi <= #q do
+        local x, y = q[qi][1], q[qi][2]
+        qi = qi + 1
+        if x == c.x and y == c.y then return true end
+        for dx = -1, 1 do for dy = -1, 1 do
+            local nx, ny = x + dx, y + dy
+            if not seen[ny * 1000 + nx] and ok(nx, ny) then seen[ny * 1000 + nx] = true q[#q + 1] = {nx, ny} end
+        end end
+    end
+    return false
+end
+function wet_shelter_boxes(hosps, waters, g)
+    local boxes = {}
+    for _, h in ipairs(hosps) do
+        local zn = h.zone
+        local hp = h.doc and not h.wild and stand(h.x, h.y, h.z, g)
+        for _, w in ipairs(hp and waters or {}) do
+            if w.what ~= 'water source' and w.p.z == zn.z then
+                local b = {x1 = math.min(zn.x1, w.p.x), y1 = math.min(zn.y1, w.p.y),
+                           x2 = math.max(zn.x2, w.p.x), y2 = math.max(zn.y2, w.p.y), z = zn.z, z2 = zn.z, id = zn.id, h = h}
+                local fits = b.x2 - b.x1 <= SHELTER_SPAN and b.y2 - b.y1 <= SHELTER_SPAN
+                if fits then
+                    for x = b.x1, b.x2 do for y = b.y1, b.y2 do
+                        local f = dfhack.maps.getTileFlags(x, y, b.z)
+                        if f and f.outside then fits = false end
+                    end end
+                end
+                if fits and box_walk(b, hp, w.p) then boxes[#boxes + 1] = b break end
+            end
+        end
+    end
+    return boxes
+end
+local function join_shelter(boxes, bs, dry)
+    local okf, FH = pcall(reqscript, 'dfai-farmhouse')
+    if not dry and okf then FH.publish_shelter_keep(SHELTER_KEY, boxes) end
+    local added = 0
+    if #bs == 0 then return added end
+    for _, b in ipairs(boxes) do
+        for x = b.x1, b.x2 do for y = b.y1, b.y2 do
+            local p = xyz2pos(x, y, b.z)
+            for _, bu in ipairs(bs) do
+                if not dfhack.burrows.isAssignedTile(bu, p) then
+                    if not dry then dfhack.burrows.setAssignedTile(bu, p, true) end
+                    added = added + 1
+                end
+            end
+        end end
+    end
+    return added
+end
+
 local function step(s)
     local g = main_group()
     if not g then return 'no citizens' end
@@ -781,6 +860,21 @@ local function step(s)
         -- 3a. the hospital keeps buckets of its own
         if h.ab.contents.desired_buckets < BUCKETS_PER then h.ab.contents.desired_buckets = BUCKETS_PER end
     end
+    -- 2a. a wet hospital beside a well joins the alert shelter (run 556)
+    pcall(function()
+        local boxes = wet_shelter_boxes(hosps, waters, g)
+        local added = join_shelter(boxes, shelter)
+        if #boxes > 0 then
+            s.shelter_note = ('%d wet hospital(s) kept in the alert shelter%s'):format(#boxes,
+                added > 0 and (' (%d tile(s) added %d-%d)'):format(added, df.global.cur_year, df.global.cur_year_tick) or '')
+            report[#report + 1] = s.shelter_note
+        end
+        if added > 0 then
+            for _, b in ipairs(boxes) do
+                if b.h.out then b.h.out = nil outside = outside - 1 end
+            end
+        end
+    end)
     -- 2b. steer the wounded to the wet hospitals (see steer_patients)
     local oks, note = pcall(steer_patients, s, hosps, cits)
     if not oks then report[#report + 1] = 'steering: error: ' .. tostring(note)
@@ -913,6 +1007,20 @@ elseif cmd == 'now' then
     repeatUtil.scheduleEvery(KEY, 1200, 'ticks', tick)
     dfhack.timeout(1, 'ticks', tick)
     print('hospital water: checking on the next tick')
+elseif cmd == 'shelter' then
+    -- read-only: the wet hospitals that would join the alert shelter, and
+    -- how many of their tiles the Safety burrow lacks now
+    local g = main_group()
+    local waters = water_points(g, freezes(load()), true)
+    local hosps = hospitals()
+    for _, h in ipairs(hosps) do h.doc = has_doctor(h.ab) end
+    local boxes = wet_shelter_boxes(hosps, waters, g)
+    local bs = {}
+    for _, bu in ipairs(df.global.plotinfo.burrows.list) do if bu.name == 'Safety' then bs[#bs + 1] = bu end end
+    print(('%d box(es); Safety burrow lacks %d of their tiles'):format(#boxes, join_shelter(boxes, bs, true)))
+    for _, b in ipairs(boxes) do
+        print(('hospital zone %d: box %d,%d - %d,%d level %d'):format(b.id, b.x1, b.y1, b.x2, b.y2, b.z))
+    end
 elseif cmd == 'wells' then
     -- read-only: each finished well's verdict, and which water each hospital
     -- would be served by now

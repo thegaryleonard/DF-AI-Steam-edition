@@ -1,5 +1,7 @@
 # Unreleased
 
+- Hospitals: a staffed hospital with a working well on its own level now counts as part of the civilian-alert shelter, so during a siege the wounded are carried to the beds beside the water instead of the dry upper hospitals (where carers then cancelled "Give water: No water source" for months). `dfai-hospital-water shelter` shows what joins.
+
 - Farm house: the ground door locks while a raider that can reach it is within 20 tiles (owner's choice: the crew inside stays at the guns, late crew can't get in) and opens again once none has been near for a while, or at once when someone inside needs a drink. Only its own locks are lifted. `dfai-farmhouse door` is the dry run.
 
 - Farm house: the roof gets parapet walls where it meets outside ground (a house built against a slope let raiders walk onto the gun roof), unless a wall would cut a gun or door off the roof stair. `dfai-farmhouse parapet` is the dry run.
