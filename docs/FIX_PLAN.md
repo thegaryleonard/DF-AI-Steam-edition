@@ -78,6 +78,23 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+200. **"Give water / Apply cast: No water source" trickle after the 197-12 siege
+  (run 555, fort harm, no deaths; follows 134).** Faintbridges gamelog
+  lines 28.30M-28.39M (spring 198): 35 cancels (Give water 14, Apply cast 19,
+  Clean patient 2), ~1 per 1000 lines, steady, not one burst; 0 thirst over
+  40000, 0 deaths. Probe r555x/z: the fort's ONLY wells now are the 4
+  stacked shaft wells 42,31,120-123 (7/7 at z113; each has one landing, the
+  stair at 41,31, reachable from z158); the 3 surface wells were retired
+  (Q47) and the tavern/hospital wells at 39,36 / 46,36,158 are dry shafts
+  (bars, item 198), so every bucket job walks ~35-45 levels down. Water
+  source zones: 10438 (36-42,33-39,158, INACTIVE, 0 wet tiles) and 13479
+  (1x1 wall in the cavern lake, active, see 134). Hypothesis (unproven): a
+  bucket job whose nearest well is busy or too far cancels; DF may not
+  search that far. Next: during the next wounded spell sample GiveWater /
+  ApplyCast jobs every 8 s (worker, bucket, well, holder), and test whether
+  the hospitals get a nearer lasting water point (dfai-hospital-complex
+  idles here: no fed water).
+
 199. **Roof gun crews killed ON the farm-house roof (run 553, fort harm;
   system hole: the Q42 (b) shelter treats the roof as safe).** Faintbridges
   197-12-13..18 goblin siege (35 invaders vs 48 soldiers; muster then all
@@ -122,6 +139,10 @@ probe that shows it, and what "fixed" looks like.
   hand (copper). Verify after the next swap: df-ai.log `well: floor bars over
   the dry well's shaft` in a new fort's well rooms, and bars coming off
   (`taking the floor bars off`) then a Well built once the cistern fills.
+  Run 555: SWAPPED stage-r552 (md5 abfa76f2, laptop match) 23:25-23:29
+  after the 23:24 save check; loaded the swap's own autosave 1 (198-151920),
+  no new crashlog, clock on, Planning complete 11. No bar line yet (this
+  fort's two shafts already hold the hand-ordered bars: counted as done).
 
 197. **Skull sink: totems can't leave the fort (owner Q50, run 551/552; follows
   196).** Probe r552 (Faintbridges 197-334160, Harvest Fest): 1705 skulls (1485
@@ -147,6 +168,8 @@ probe that shows it, and what "fixed" looks like.
   cap lets skulls become totems again (held skulls falling). Pit/execution
   chamber refuse (3): the chute foot holds 69 items in the sealed pen (19
   live prisoners, no hauler may walk in), left as is.
+  Run 555: SWAPPED in stage-r552 (23:29, see 198). Waits for the next
+  caravan (none on the map at 198-153094).
 
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).
