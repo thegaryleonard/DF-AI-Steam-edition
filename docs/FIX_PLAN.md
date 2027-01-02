@@ -97,6 +97,17 @@ probe that shows it, and what "fixed" looks like.
   already outside-only (here: "none: the Door at 58,33,165 is reached only
   from outside ground"). DEPLOYED md5 bcbd48c5 (laptop match), a no-op in
   this fort. Locking the house door in a raid is owner Q51.
+  Run 554: Q51 answered (a). dfai-farmhouse door watch (every 20 ticks):
+  locks the finished ground door while a live invader/marauder that can
+  walk to its outside tiles (or flies) is within 20 tiles / 6 z, only when
+  nobody stands in the doorway (same tick); unlocks after 300 ticks with
+  none within 25, or at once for a citizen inside with thirst > 50000;
+  only its own lock (site data dfai-farmhouse-door). DEPLOYED md5 bff39f87
+  (laptop match). `door test` (real door_watch, pretend raider, one tick):
+  "locked after pretend raider: true; locked after quiet: false", door
+  10779 open after; the 19 pit prisoners (z149, group 67) don't count.
+  Verify at the next raid: a `house door locked` line in the DF console /
+  status, 0 crew struck down on the west roof, unlock after the raid.
 
 198. **Floor bars over a planned well's open shaft while its cistern is dry
   (owner, chat 2027-01-01).** Owner: "these holes in the tavern hospital
@@ -2016,6 +2027,9 @@ dll-keep/r398, waits for the swap.)
     low harm, watch.
 
 ## Waiting to verify
+
+(199 stays in Open with its notes: parapet no-op here, raid door lock
+built run 554; verify both at the next raid.)
 
 (196 CONFIRMED run 553, see FIX_PLAN_DONE.md.)
 

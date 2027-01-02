@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farm house: the ground door locks while a raider that can reach it is within 20 tiles (owner's choice: the crew inside stays at the guns, late crew can't get in) and opens again once none has been near for a while, or at once when someone inside needs a drink. Only its own locks are lifted. `dfai-farmhouse door` is the dry run.
+
 - Farm house: the roof gets parapet walls where it meets outside ground (a house built against a slope let raiders walk onto the gun roof), unless a wall would cut a gun or door off the roof stair. `dfai-farmhouse parapet` is the dry run.
 
 - Trade: caravans take crafts again. Finished-goods bins mix crafts with clothing, and df-ai refused to send any bin holding clothing, so no craft had been traded in eleven game years at Faintbridges (1990 skull totems and over 1000 scepters sat binned). Non-metal clothing beyond two per dwarf, and quivers, backpacks, flasks and toys beyond one per two dwarves, now count as trade goods, so those bins go to the depot whole.

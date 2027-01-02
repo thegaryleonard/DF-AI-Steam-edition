@@ -924,6 +924,115 @@ local function house_watch()
     end
 end
 
+-- Raid lock (owner Q51 (a), run 554; FIX_PLAN 199): the 197-12 siege killed
+-- 4 gun crew on the west roof, which only the house stair reaches, so the
+-- raiders most likely came in through the ground door. While a live invader
+-- or marauder that can walk to the door's outside (or flies) stands within
+-- LOCK_NEAR tiles and 6 z of it, the house's ground door is locked: crew
+-- already inside stay at the guns, late crew can't get in (owner's choice).
+-- It opens again once none has been within LOCK_FAR for LOCK_QUIET ticks, or
+-- at once when someone inside the house gets badly thirsty. Only a lock this
+-- script set is ever lifted (a player's lock stays), and nothing is locked
+-- while a creature stands in the doorway (checked in the same tick).
+local DOOR_KEY, DOOR_TICKS = KEY .. '-door', 20
+local LOCK_NEAR, LOCK_FAR, LOCK_QUIET, LOCK_THIRST = 20, 25, 300, 50000
+local function house_door(h)
+    local found
+    each(h, 'door', function(x, y)
+        local b = dfhack.buildings.findAtTile(xyz2pos(x, y, h.z))
+        if b and b:getType() == df.building_type.Door and b:getBuildStage() == b:getMaxBuildStage() then found = b end
+    end)
+    return found
+end
+-- walkable tiles just outside the ring next to the door
+local function door_outside(h, d)
+    local t = {}
+    for ox = -1, 1 do for oy = -1, 1 do
+        local x, y = d.x1 + ox, d.y1 + oy
+        if x < h.x1 or x > h.x2 or y < h.y1 or y > h.y2 then
+            local p = xyz2pos(x, y, h.z)
+            if dfhack.maps.isValidTilePos(p) and dfhack.maps.getWalkableGroup(p) ~= 0 then t[#t + 1] = p end
+        end
+    end end
+    return t
+end
+-- nearest live foe that can get to the door (Chebyshev tiles), or nil
+function door_foe(h, d, outs)
+    local best, bu
+    for _, u in ipairs(df.global.world.units.active) do
+        if (u.flags1.active_invader or u.flags1.marauder) and not u.flags1.caged and not u.flags1.chained
+            and not u.flags1.inactive and not dfhack.units.isDead(u) and math.abs(u.pos.z - d.z) <= 6 then
+            local dist = math.max(math.abs(u.pos.x - d.x1), math.abs(u.pos.y - d.y1))
+            if dist <= LOCK_FAR and (not best or dist < best) then
+                local cr = df.creature_raw.find(u.race)
+                local ca = cr and cr.caste[u.caste]
+                local ok = ca and ca.flags.FLIER
+                if not ok then
+                    for _, p in ipairs(outs) do
+                        if dfhack.maps.canWalkBetween(u.pos, p) then ok = true break end
+                    end
+                end
+                if ok then best, bu = dist, u end
+            end
+        end
+    end
+    return best, bu
+end
+local function thirsty_inside(h)
+    for _, u in ipairs(dfhack.units.getCitizens(true)) do
+        local p = u.pos
+        if p.z >= h.z and p.z <= house_top(h) and p.x >= h.x1 and p.x <= h.x2 and p.y >= h.y1 and p.y <= h.y2
+            and u.counters2.thirst_timer > LOCK_THIRST then return u end
+    end
+end
+local door_h, door_err = nil, nil
+local function door_watch()
+    if not dfhack.isMapLoaded() or df.global.gamemode ~= df.game_mode.DWARF then return end
+    local h = door_h
+    if not h then return end
+    local d = house_door(h)
+    if not d then return end
+    local st = dfhack.persistent.getSiteData(DOOR_KEY, {})
+    local now = df.global.world.frame_counter
+    local mine = st.locked == d.id
+    if mine and not d.door_flags.forbidden then st.locked = nil mine = false end  -- unlocked by hand
+    local dist, u = door_foe(h, d, door_outside(h, d))
+    local changed = false
+    if not mine then
+        if dist and dist <= LOCK_NEAR and not d.door_flags.forbidden and not thirsty_inside(h) then
+            local _, occ = dfhack.maps.getTileFlags(xyz2pos(d.x1, d.y1, d.z))
+            if occ and not occ.unit and not occ.unit_grounded then
+                d.door_flags.forbidden = true
+                st.locked, st.quiet_since = d.id, nil
+                st.n = (st.n or 0) + 1
+                st.note = ('locked %d-%d: %s %d tile(s) from the door'):format(df.global.cur_year, df.global.cur_year_tick,
+                    dfhack.units.getReadableName(u):gsub('[\128-\255]', '?'), dist)
+                print('dfai-farmhouse: house door ' .. st.note)
+                changed = true
+            end
+        end
+    else
+        local thirsty = thirsty_inside(h)
+        if dist then st.quiet_since = nil
+        elseif not st.quiet_since or now < st.quiet_since then st.quiet_since = now changed = true end
+        if thirsty or (st.quiet_since and now - st.quiet_since >= LOCK_QUIET) then
+            d.door_flags.forbidden = false
+            st.locked, st.quiet_since = nil, nil
+            st.note = ('unlocked %d-%d: %s'):format(df.global.cur_year, df.global.cur_year_tick,
+                thirsty and 'someone inside needs a drink' or 'no raider near for a while')
+            print('dfai-farmhouse: house door ' .. st.note)
+            changed = true
+        end
+    end
+    if changed then dfhack.persistent.saveSiteData(DOOR_KEY, st) end
+end
+function door_status()
+    local st = dfhack.persistent.getSiteData(DOOR_KEY, {})
+    local t = st.locked and 'house door locked (raiders near)' or 'house door open'
+    if st.n then t = t .. ('; raid locks %d, last %s'):format(st.n, st.note or '?') end
+    return t
+end
+
 local function step(s)
     if not s.house then
         if #dfhack.units.getCitizens(true) < MIN_CITIZENS then s.last = ('farm house: waits for %d citizens'):format(MIN_CITIZENS) return end
@@ -1006,6 +1115,7 @@ local function tick()
     local ok, err = pcall(step, s)
     if not ok then s.last = 'farm house: error: ' .. tostring(err) end
     watch.h = (s.phase == 'done' and s.house) or nil
+    door_h = ((s.phase == 'done' or s.phase == 'plots') and s.house) or nil
     save(s)
 end
 
@@ -1014,6 +1124,9 @@ function status()
     local t = s.last or 'farm house: idle'
     if s.fast_n then t = t .. ('; fast shelter joins %d (last %s)'):format(s.fast_n, s.fast_last or '?') end
     if watch.err then t = t .. '; shelter watch error: ' .. watch.err end
+    local okd, dn = pcall(door_status)
+    t = t .. '; ' .. (okd and dn or ('door status error: ' .. tostring(dn)))
+    if door_err then t = t .. '; door watch error: ' .. door_err end
     return t
 end
 
@@ -1026,11 +1139,16 @@ if cmd == 'start' then
         local ok, err = pcall(house_watch)
         if not ok then watch.err = tostring(err) end
     end)
+    repeatUtil.scheduleEvery(DOOR_KEY, DOOR_TICKS, 'ticks', function()
+        local ok, err = pcall(door_watch)
+        door_err = (not ok) and tostring(err) or nil
+    end)
     dfhack.timeout(1, 'ticks', tick)
     print('farm house: started')
 elseif cmd == 'stop' then
     repeatUtil.cancel(KEY)
     repeatUtil.cancel(WATCH_KEY)
+    repeatUtil.cancel(DOOR_KEY)
     print('farm house: stopped')
 elseif cmd == 'crops' then
     -- dry run: usable seeds and empty tiles per house plot, nothing changed
@@ -1078,6 +1196,48 @@ elseif cmd == 'shell' then
     local n = shell_repair(s, s.house, true)
     print(n or 'shell whole')
     for _, l in ipairs(s.shell_log or {}) do print('  repaired ' .. l) end
+elseif cmd == 'door' then
+    -- dry run: the house door, its lock, the nearest raider that can reach it
+    local s = load()
+    if not s.house then print('no farm house') return end
+    local d = house_door(s.house)
+    if not d then print('no finished house door') return end
+    local outs = door_outside(s.house, d)
+    local dist, u = door_foe(s.house, d, outs)
+    print(('door %d at %d,%d,%d locked %s; %d outside tile(s); nearest raider that can reach it: %s'):format(d.id, d.x1, d.y1, d.z,
+        tostring(d.door_flags.forbidden), #outs, dist and (('%d tile(s), unit %d'):format(dist, u.id)) or 'none within ' .. LOCK_FAR))
+    print(door_status())
+    if args[2] == 'test' then
+        -- one lock + unlock cycle through door_watch with a pretend raider,
+        -- both in the same game tick (the door is never left locked);
+        -- results in _G.dfai_farmhouse_door_test
+        local real, touched = door_foe, false
+        _G.dfai_farmhouse_door_test = 'pending'
+        dfhack.timeout(1, 'ticks', function()
+            local ok, err = pcall(function()
+                local st0 = dfhack.persistent.getSiteData(DOOR_KEY, {})
+                if st0.locked then error('door already locked by the watcher') end
+                if d.door_flags.forbidden then error('door already locked by hand') end
+                door_h = s.house
+                touched = true
+                local cit = dfhack.units.getCitizens(true)[1]
+                door_foe = function() return 5, cit end
+                door_watch()
+                local a = d.door_flags.forbidden
+                door_foe = function() return nil end
+                local st = dfhack.persistent.getSiteData(DOOR_KEY, {})
+                st.quiet_since = df.global.world.frame_counter - LOCK_QUIET - 1
+                dfhack.persistent.saveSiteData(DOOR_KEY, st)
+                door_watch()
+                local b = d.door_flags.forbidden
+                dfhack.persistent.saveSiteData(DOOR_KEY, st0)   -- test leaves no record
+                return ('locked after pretend raider: %s; locked after quiet: %s'):format(tostring(a), tostring(b))
+            end)
+            door_foe = real
+            if touched and not ok and d.door_flags.forbidden then d.door_flags.forbidden = false end
+            _G.dfai_farmhouse_door_test = ok and err or ('error: ' .. tostring(err))
+        end)
+    end
 elseif cmd == 'parapet' then
     -- dry run: roof edge tiles open to outside ground that would be walled
     local s = load()
