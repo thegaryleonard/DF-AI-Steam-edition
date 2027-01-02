@@ -2,6 +2,13 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **202 CONFIRMED run 560 (tavern meals pile, owner's two-pile rule):**
+  dfai-tavern-check `start` (daily) placed meals pile 18223 (1x4) in the
+  public tavern at 199-35049; 33 prepared meals on it ~2100 ticks later,
+  and by 199-105317 (three daily checks later) status reads "2 tavern(s),
+  0 without a meals pile" with still ONE meals pile per tavern (18223 in
+  The Splattered Zealot, 12818 in The Long Temple): no duplicates.
+
 - **190 CONFIRMED run 557 (militia captains sent off the map, C++ r544b):**
   at 198-08 (about a game year after the 197-06 swap) all 6 captain posts
   that lead a squad have a holder ON the map (units active), 0 posts with

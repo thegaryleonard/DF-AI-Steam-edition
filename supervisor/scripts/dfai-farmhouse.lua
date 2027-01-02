@@ -995,9 +995,17 @@ local function door_watch()
     local st = dfhack.persistent.getSiteData(DOOR_KEY, {})
     local now = df.global.world.frame_counter
     local mine = st.locked == d.id
-    if mine and not d.door_flags.forbidden then st.locked = nil mine = false end  -- unlocked by hand
-    local dist, u = door_foe(h, d, door_outside(h, d))
     local changed = false
+    -- Unlocked by someone else (or the door was rebuilt): forget our lock AND
+    -- save it, or the status keeps saying "locked" for good (run 560: the
+    -- door stood open 40000 ticks after the 199-03 siege while the status
+    -- still read "house door locked (raiders near)").
+    if st.locked and (not mine or not d.door_flags.forbidden) then
+        st.locked, st.quiet_since = nil, nil
+        st.note = ('unlocked %d-%d: opened by someone else'):format(df.global.cur_year, df.global.cur_year_tick)
+        mine, changed = false, true
+    end
+    local dist, u = door_foe(h, d, door_outside(h, d))
     if not mine then
         if dist and dist <= LOCK_NEAR and not d.door_flags.forbidden and not thirsty_inside(h) then
             local _, occ = dfhack.maps.getTileFlags(xyz2pos(d.x1, d.y1, d.z))

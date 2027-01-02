@@ -111,6 +111,23 @@ probe that shows it, and what "fixed" looks like.
   box 35,27-41,35 z123, 60 tiles missing now; status "1 wet hospital(s)
   kept in the alert shelter". Verify at the next alert: the hospital's
   tiles in Safety, no dry-hospital reopen line, no "No water source" burst.
+  Run 560 (after the 199-02-27..03-04 siege, 78 invaders, 24 own dead): the
+  shelter half WORKS: df-ai.log "5 gun post box(es) kept inside" at the
+  raise, NO "dry hospitals take patients again" line in this siege (the
+  last one is the 197-12 siege's), and all 3 wounded lie in wet hospital
+  18056 (z123). But ~45 "Give water / Clean patient: No water source"
+  cancels still came, AFTER the alert was lifted (gamelog: last siege death
+  Adil t72685 > lift 03-04:0985 = t71785, then the cancels, by 30+
+  different carers, then Spring Break), so no burrow is involved. Sampler
+  r560s (100 ticks x 43, 3 patients): 0 cancels; each GiveWater carer took
+  a bucket at z155-157 and walked ~32 levels down stair 41,31 (~1300 ticks),
+  the top well's bucket takes ~1400 ticks for its 10 levels (bucket_z
+  113..123). Hypothesis (unproven): with ~20 fresh wounded, 4 stacked wells
+  at ~1400 ticks a draw are all busy and DF cancels the extra water jobs
+  instead of queueing them. Next at a mass-wounded spell: the same sampler
+  plus each well's bucket state at the tick of each cancel report; levers
+  to test: a bucket pile beside the wet hospital (shorter trip), a 2nd well
+  column there.
 
 199. **Roof gun crews killed ON the farm-house roof (run 553, fort harm;
   system hole: the Q42 (b) shelter treats the roof as safe).** Faintbridges
@@ -142,6 +159,19 @@ probe that shows it, and what "fixed" looks like.
   10779 open after; the 19 pit prisoners (z149, group 67) don't count.
   Verify at the next raid: a `house door locked` line in the DF console /
   status, 0 crew struck down on the west roof, unlock after the raid.
+  Run 560 (199-02-27 siege, 78 invaders): the door watch ACTED (8 raid
+  locks, last 199-68924 for a beak dog 17 tiles off) and the roof guns
+  fired 179 shots in the raid (turretwatch; most earlier sieges 0-2). 24 own
+  dead (16 soldiers, 8 civilians): 0 crew struck down on the west roof, 1
+  thresher SHOT there by a goblin crossbowman (52,32,165; a lock can't stop
+  bolts), 6 planters/farmers/armorer/peasant struck down outside Safety at
+  58-61,36-41,164 just SE of the house, the siege operator killed by a cave
+  crawler at 61,33,164 by the ground door. Bug found: the door was open
+  again (not by our unlock) while the status said "locked" for up to
+  ~50000 ticks (the clear was never saved); fixed, md5 f2b1c83e (laptop match),
+  status now "house door open; ... opened by someone else". Who opened it
+  is unknown (no script of ours writes that door). Verify at the next
+  raid: lock, then our own "no raider near" unlock line.
 
 198. **Floor bars over a planned well's open shaft while its cistern is dry
   (owner, chat 2027-01-01).** Owner: "these holes in the tavern hospital
@@ -2077,26 +2107,7 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-202. **The public tavern had no prepared-meals pile (run 559, owner rule not
-  kept: "every tavern gets TWO food piles").** Faintbridges 199-35049:
-  The Splattered Zealot (public: 7x7 hall 10437 + 20x20 music hall 11990 +
-  rented-rooms Dormitory) held only booze pile 10435; the owner's rule was
-  built into df-ai's location templates only, and the live-fort repair
-  (`dfai-tavern-check fix`) was by hand and never re-run. The grand tavern
-  (The Long Temple, 16x28) has both. Fix (Lua, every fort):
-  dfai-tavern-check checks per LOCATION in its MeetingHall zones only, and
-  `start` (onMapLoad, once a game day, on a tick) places a missing meals
-  pile on a free 2-4 tile strip of the bar's hall, edge strips first, gives
-  up after 3 tries per tavern; booze piles get a barrel per tile (never
-  lowered). DEPLOYED (md5 e2b9af6c, live onMapLoad line appended): pile 18223
-  1x4 at 42,35,158 placed, reads "meals, barrels 4". Verify: prepared meals
-  stored on pile 18223 within a few game days (items on its 4 tiles), no
-  second pile placed on later days.
-  Run 559, ~2100 ticks after placing: 33 prepared meals on pile 18223, 3
-  more store jobs heading there (outcome seen); only the no-duplicate half
-  is left for the next runs.
-  Music-hall side effect: the grand tavern never becomes public (448 vs 449
-  tiles, the music hall counts for the small tavern): owner Q53.
+(202 CONFIRMED run 560, see FIX_PLAN_DONE.md.)
 
 201. **Sweet pod mill orders pile up: df-ai's surplus mill path queued a
   new 30 each time dye dipped (run 558, system conflict inside Stocks).**
@@ -2119,6 +2130,12 @@ dll-keep/r398, waits for the swap.)
   548 days behind #9820, Daily lye/potash): dfai-watchdog skips a job type
   whose orders moved within 10 days (md5 0e14ed2c, laptop match); 9 -> 5
   listed at once, the rest clear once their lead order records a move.
+  Run 560: SWAPPED stage-r558 (c41e77f9, laptop match) 05:27-05:31 right
+  after the 05:25 quicksave; loaded the swap's own autosave 3 (199-111000,
+  no time lost), no new crashlog, Planning complete 11, clock on. Before:
+  4 MillPlants orders, 85 one-time left (#10099 4, #10103 30, #10105 30,
+  #10158 21 cave wheat). Spring Break holiday: no milling, no new mill add
+  yet; verify after the holiday (no new "Mill plants (30)", total falls).
 
 (199 stays in Open with its notes: parapet no-op here, raid door lock
 built run 554; verify both at the next raid.)
