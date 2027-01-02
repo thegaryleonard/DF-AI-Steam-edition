@@ -2092,6 +2092,9 @@ dll-keep/r398, waits for the swap.)
   1x4 at 42,35,158 placed, reads "meals, barrels 4". Verify: prepared meals
   stored on pile 18223 within a few game days (items on its 4 tiles), no
   second pile placed on later days.
+  Run 559, ~2100 ticks after placing: 33 prepared meals on pile 18223, 3
+  more store jobs heading there (outcome seen); only the no-duplicate half
+  is left for the next runs.
   Music-hall side effect: the grand tavern never becomes public (448 vs 449
   tiles, the music hall counts for the small tavern): owner Q53.
 
