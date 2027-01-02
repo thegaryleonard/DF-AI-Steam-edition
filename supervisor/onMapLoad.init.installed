@@ -55,6 +55,8 @@ dfai-toollabor start
 dfai-housing start
 # an open-air refuse and corpse pile by the gate (owner, RALPH Q27)
 dfai-refuse-yard start
+# every tavern keeps a booze pile AND a prepared-meals pile (owner rule); adds a missing meals pile
+dfai-tavern-check start
 # civilian alert: bins on piles outside the shelter are held, so sheltering haulers don't loop on them (ralph run 372)
 dfai-alert-bins start
 # civilian alert: a strange mood's workshop and items join the shelter, so the moody dwarf doesn't cancel and go mad (ralph run 465)

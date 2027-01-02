@@ -2077,6 +2077,24 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
+202. **The public tavern had no prepared-meals pile (run 559, owner rule not
+  kept: "every tavern gets TWO food piles").** Faintbridges 199-35049:
+  The Splattered Zealot (public: 7x7 hall 10437 + 20x20 music hall 11990 +
+  rented-rooms Dormitory) held only booze pile 10435; the owner's rule was
+  built into df-ai's location templates only, and the live-fort repair
+  (`dfai-tavern-check fix`) was by hand and never re-run. The grand tavern
+  (The Long Temple, 16x28) has both. Fix (Lua, every fort):
+  dfai-tavern-check checks per LOCATION in its MeetingHall zones only, and
+  `start` (onMapLoad, once a game day, on a tick) places a missing meals
+  pile on a free 2-4 tile strip of the bar's hall, edge strips first, gives
+  up after 3 tries per tavern; booze piles get a barrel per tile (never
+  lowered). DEPLOYED (md5 e2b9af6c, live onMapLoad line appended): pile 18223
+  1x4 at 42,35,158 placed, reads "meals, barrels 4". Verify: prepared meals
+  stored on pile 18223 within a few game days (items on its 4 tiles), no
+  second pile placed on later days.
+  Music-hall side effect: the grand tavern never becomes public (448 vs 449
+  tiles, the music hall counts for the small tavern): owner Q53.
+
 201. **Sweet pod mill orders pile up: df-ai's surplus mill path queued a
   new 30 each time dye dipped (run 558, system conflict inside Stocks).**
   Faintbridges 198-11 (r558j/r558m): MillPlants #10056 (5/28 left, worked)

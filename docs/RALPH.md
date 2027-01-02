@@ -37,6 +37,12 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
+- **Q53** Your grand tavern is citizens-only: the small old tavern stays
+  public because the 20x20 music hall counts as its floor (449 vs 448).
+  (a) make the grand tavern public, music hall and rented rooms moved to it,
+  (b) keep. Meanwhile (b).
+  Answer:
+
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.

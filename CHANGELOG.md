@@ -1,5 +1,7 @@
 # Unreleased
 
+- Taverns: every tavern now keeps a prepared-meals pile beside its booze pile, as the owner's rule says, in any fort, not only in taverns df-ai laid out from its own templates. Once a game day `dfai-tavern-check` adds a missing meals pile on a short free strip along the bar hall's edge (it ignores a music hall's instruments pile and the rented rooms) and gives every booze pile a barrel per tile. `dfai-tavern-check` alone lists each tavern's piles.
+
 - Milling: df-ai no longer stacks up new mill orders while the querns still have plenty queued. Each short spell of dye used to add another order for 30 that later turned into more sweet-pod milling (one fort had 101 sweet pods waiting in five orders). The watchdog also no longer reports orders as stuck when they are just waiting in line behind another order of the same kind.
 
 - Hospitals: a staffed hospital with a working well on its own level now counts as part of the civilian-alert shelter, so during a siege the wounded are carried to the beds beside the water instead of the dry upper hospitals (where carers then cancelled "Give water: No water source" for months). `dfai-hospital-water shelter` shows what joins.
