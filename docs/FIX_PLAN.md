@@ -2018,6 +2018,17 @@ dll-keep/r398, waits for the swap.)
   (window after ~16:54). Verify after the swap: squad 199 disbanded once,
   its soldiers lead 172-174 (place 0 filled, posts 14-16 hf set), then no
   "had only" / "Recruiting new squad leader" line for a game month.
+  Run 550: SWAPPED stage-r545 (f40b57d8, laptop match) 17:05-17:12, loaded
+  autosave 1 (197-06-17:0651), no crashlog, Planning complete 11. Right
+  after the load: squad 516 (3) disbanded ONCE (06-17:0710), then the draft
+  filled place 0 of 172-174 (three "Recruiting new squad leader" at
+  06-17:0961); probe r550c: 6 squads, 60 soldiers, 0 leaderless, posts
+  14/15/16 hf 6589/6604/6596 (before: 7 squads, 172-174 NOLEAD, hf -1).
+  No squad line through 06-18:0879 (the old churn fired daily ~0500).
+  Left: a game month clean (to ~197-07-17). Watch too: df-ai ordered a
+  leather backpack + waterskins order about every 10 days through the
+  churn (20 orders 197-01..06), and 66 of 105 Equipment mismatch cancels
+  were the churned soldiers (run 547): both should fall now.
 
 190. **New militia captains leave the map forever (owner: "stop sending
   the militia commanders out!").** Faintbridges 196 sat at 185 citizens while
