@@ -41,6 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- **Q51** The 197-12 siege killed 4 gun crew ON the farm-house roof: goblins
+  likely walk in the unlocked house door and up its stair. (a) lock the
+  house door while a foe is within ~20 tiles (crew already inside stay, late
+  crew can't get in), (b) keep it open. Meanwhile (b).
+  Answer:
+
 ### Answered
 - **Q47** Two soldiers died falling down the 3 outdoor wells by the north
   gate in raids (50-level drop; 159 and 190), and those wells freeze dry

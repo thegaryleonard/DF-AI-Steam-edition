@@ -514,6 +514,157 @@ local function shell_repair(s, h, dry)
     return ('rebuilding %d missing wall/door/roof piece(s), %d placed this pass (repairs so far %d)'):format(missing, placed, s.shell_repairs or 0)
 end
 
+-- Parapet: roof edge walls where the roof can be walked onto from outside.
+-- Run 553 (Faintbridges 197-12 siege, 35 invaders): 4 roof gun crew (inside
+-- the shelter, Q42 (b)) were struck down by goblins with halberds ON the
+-- roof at 50-53,33-37,165. The house stands against a slope: natural ramps
+-- beside its east wall (60,28-37,164) climb onto any z+1 tile next to them,
+-- and the house's own wall ring makes the roof edge such a tile, so the
+-- roof was open ground for raiders. A roof edge tile is exposed when a tile
+-- outside the box beside it is walkable at the roof's level, or is a ramp
+-- one level down. Each exposed edge tile (constructed floor, no building)
+-- gets a constructed wall, unless walling it would cut the roof stair off a
+-- gun or door it reaches now (8-way flood over the roof); tiles next to a
+-- door are tried last, so a gun room's doorway stays open. Up to 3 placed a
+-- pass. Returns a note while walls are wanted, nil when none.
+local ROOF_WALK = {}
+for _, n in ipairs({'FLOOR', 'RAMP', 'STAIR_UP', 'STAIR_DOWN', 'STAIR_UPDOWN', 'BOULDER', 'PEBBLES', 'SHRUB', 'SAPLING', 'TWIG'}) do
+    if df.tiletype_shape[n] then ROOF_WALK[df.tiletype_shape[n]] = true end
+end
+local function roof_plan(h)
+    local z = h.z + 1
+    local function inb(x, y) return x >= h.x1 and x <= h.x2 and y >= h.y1 and y <= h.y2 end
+    local function standable(x, y, blocked)
+        if blocked[x * 10000 + y] then return false end
+        local a = S.attrs(x, y, z)
+        if not a or not ROOF_WALK[a.shape] or a.shape == df.tiletype_shape.RAMP then return false end
+        -- buildings by the game's own tile occupancy: siege engines and
+        -- planned walls block, doors (Dynamic) and furniture pass
+        local occ = dfhack.maps.getTileBlock(x, y, z).occupancy[x % 16][y % 16].building
+        return occ ~= df.tile_building_occ.Obstacle and occ ~= df.tile_building_occ.Impassable
+            and occ ~= df.tile_building_occ.Planned
+    end
+    local start
+    each(h, 'stair', function(x, y) start = {x, y} end)
+    local targets = {}
+    for _, b in ipairs(df.global.world.buildings.all) do
+        local t = b:getType()
+        if b.z == z and inb(b.centerx, b.centery) and (t == df.building_type.SiegeEngine or t == df.building_type.Door) then
+            targets[#targets + 1] = b
+        end
+    end
+    local function flood(blocked)
+        local seen, q = {}, {}
+        if not start or not standable(start[1], start[2], blocked) then return seen end
+        seen[start[1] * 10000 + start[2]] = true
+        q[1] = start
+        local i = 1
+        while q[i] do
+            local x, y = q[i][1], q[i][2]
+            i = i + 1
+            for dx = -1, 1 do for dy = -1, 1 do
+                local nx, ny = x + dx, y + dy
+                local k = nx * 10000 + ny
+                if not seen[k] and inb(nx, ny) and standable(nx, ny, blocked) then seen[k] = true q[#q + 1] = {nx, ny} end
+            end end
+        end
+        return seen
+    end
+    local function reached(seen)
+        local r = {}
+        for i, b in ipairs(targets) do
+            local ok = false
+            if b:getType() == df.building_type.Door then ok = seen[b.centerx * 10000 + b.centery]
+            else
+                for x = b.x1 - 1, b.x2 + 1 do for y = b.y1 - 1, b.y2 + 1 do if seen[x * 10000 + y] then ok = true end end end
+            end
+            r[i] = ok and true or false
+        end
+        return r
+    end
+    local blocked = {}
+    local cands = {}
+    for x = h.x1, h.x2 do for y = h.y1, h.y2 do
+        local edge = x == h.x1 or x == h.x2 or y == h.y1 or y == h.y2
+        local a = S.attrs(x, y, z)
+        if edge and a and a.shape == df.tiletype_shape.FLOOR and a.material == df.tiletype_material.CONSTRUCTION then
+            local b = dfhack.buildings.findAtTile(xyz2pos(x, y, z))
+            local exposed = false
+            for dx = -1, 1 do for dy = -1, 1 do
+                local nx, ny = x + dx, y + dy
+                if not inb(nx, ny) then
+                    local a1 = S.attrs(nx, ny, z)
+                    local a0 = S.attrs(nx, ny, h.z)
+                    if (a1 and ROOF_WALK[a1.shape]) or (a0 and a0.shape == df.tiletype_shape.RAMP) then exposed = true end
+                end
+            end end
+            if exposed then
+                if b and b:getType() == df.building_type.Construction then
+                    blocked[x * 10000 + y] = true   -- our wall waiting for a builder
+                elseif not b then
+                    local door_side = false
+                    for _, d in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+                        local nb = dfhack.buildings.findAtTile(xyz2pos(x + d[1], y + d[2], z))
+                        if nb and nb:getType() == df.building_type.Door then door_side = true end
+                    end
+                    cands[#cands + 1] = {x, y, door_side}
+                end
+            end
+        end
+    end end
+    table.sort(cands, function(p, q)
+        if p[3] ~= q[3] then return not p[3] end
+        if p[1] ~= q[1] then return p[1] < q[1] end
+        return p[2] < q[2]
+    end)
+    local base = reached(flood({}))
+    local want, kept = {}, {}
+    -- a gun or door the roof stair can't reach is manned from outside
+    -- ground: walling the edge would cut it off, so wall nothing
+    for i = 1, #targets do
+        if not base[i] then return {}, cands, z, targets[i] end
+    end
+    for _, c in ipairs(cands) do
+        local k = c[1] * 10000 + c[2]
+        blocked[k] = true
+        local r = reached(flood(blocked))
+        local ok = true
+        for i = 1, #targets do if base[i] and not r[i] then ok = false end end
+        if ok then want[#want + 1] = c else blocked[k] = nil kept[#kept + 1] = c end
+    end
+    return want, kept, z
+end
+local function parapet(s, h, dry)
+    local want, kept, z, cut = roof_plan(h)
+    if cut then
+        return ('parapet: none: the %s at %d,%d,%d is reached only from outside ground, not from the roof stair (%d open edge tile(s))'):format(
+            df.building_type[cut:getType()], cut.centerx, cut.centery, cut.z, #kept)
+    end
+    if dry then
+        for _, c in ipairs(want) do print(('  parapet wall at %d,%d,%d'):format(c[1], c[2], z)) end
+        for _, c in ipairs(kept) do print(('  left open at %d,%d,%d (the only way to a gun or door)'):format(c[1], c[2], z)) end
+    else
+        local placed = 0
+        for _, c in ipairs(want) do
+            if placed >= 3 then break end
+            if place(df.building_type.Construction, df.construction_type.Wall, c[1], c[2], z)
+                and dfhack.buildings.findAtTile(xyz2pos(c[1], c[2], z)) then
+                placed = placed + 1
+                hurry(c[1], c[2], z)
+                s.parapet_n = (s.parapet_n or 0) + 1
+            end
+        end
+        if placed > 0 then
+            print(('dfai-farmhouse: parapet: %d roof edge wall(s) ordered where the roof meets outside ground (%d-%d)'):format(placed, df.global.cur_year, df.global.cur_year_tick))
+        end
+    end
+    if #want == 0 then
+        if #kept > 0 then return ('parapet: roof sealed but %d edge tile(s) left open as the only way to a gun or door'):format(#kept) end
+        return nil
+    end
+    return ('parapet: %d roof edge tile(s) open to outside ground, walling them (%d ordered so far)'):format(#want, s.parapet_n or 0)
+end
+
 local function house_plots(h)
     local out = {}
     for _, b in ipairs(df.global.world.buildings.other.FARM_PLOT) do
@@ -843,6 +994,8 @@ local function step(s)
             if rep then s.last = s.last .. '; ' .. rep end
             local sh = shell_repair(s, h)
             if sh then s.last = s.last .. '; ' .. sh end
+            local pp = parapet(s, h)
+            if pp then s.last = s.last .. '; ' .. pp end
         end
     end
 end
@@ -925,6 +1078,13 @@ elseif cmd == 'shell' then
     local n = shell_repair(s, s.house, true)
     print(n or 'shell whole')
     for _, l in ipairs(s.shell_log or {}) do print('  repaired ' .. l) end
+elseif cmd == 'parapet' then
+    -- dry run: roof edge tiles open to outside ground that would be walled
+    local s = load()
+    if not s.house then print('no farm house') return end
+    local t0 = os.clock()
+    print(parapet(s, s.house, true) or 'parapet: no roof edge tile open to outside ground')
+    print(('(%.3f s)'):format(os.clock() - t0))
 elseif cmd == 'find' then
     local site, why = find_site()
     if not site then print('no site: ' .. tostring(why)) return end

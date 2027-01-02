@@ -2,6 +2,23 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **189 CONFIRMED run 553 (gun crews leaving the farm house at the alert
+  raise, C++ set_shelter_keep, r542 in r545):** 197-12-13 siege (35
+  invaders): "Safety burrow: 4 gun post box(es) kept inside from the start"
+  at the raise; "Fire bolt thrower: Forbidden area" 1 cancel (was 9 in the
+  195-07 siege); turretwatch raid 197-384579..392330: 431 shots, gun 11087
+  manned in 19 of 23 samples (was 0 of 17 on all 11 guns). Cost seen: 4
+  roof crew struck down on the roof itself (item 199 / Q51).
+- **194 CONFIRMED run 553 (gate lever, sealed pit invaders):** dfai-gate
+  "lever linked, shut 34 times, 2 pulls, 66 fallbacks" (run 547: 0 pulls,
+  66 fallbacks): pulls > 0 and no new fallback since the lever.
+- **196 CONFIRMED run 553 (butcher-held skulls, refuse yard piles):**
+  butcher-held corpse pieces 2028 -> 1669, yard piles 3 -> 4 (cap, 185/192
+  tiles used), Miasma thoughts 131 -> 120. The long-term sink is 197.
+- **176 CONFIRMED run 553 (outdoor deep wells retired, owner Q47 a):**
+  `dfai-wellshaft sky` "0 open-sky well(s) over a deep drop, 4 roofed";
+  85,2 / 88,3 / 90,4 z164 all ConstructedFloor, no building.
+
 - **192 CONFIRMED run 551 (daily squad make/disband churn, C++ r545,
   swapped run 550):** df-ai.log shows the last "had only 3 soldier(s):
   disbanded" at 197-06-17:0710 (the one planned disband right after the

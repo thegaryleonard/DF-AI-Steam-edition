@@ -1,5 +1,7 @@
 # Unreleased
 
+- Farm house: the roof gets parapet walls where it meets outside ground (a house built against a slope let raiders walk onto the gun roof), unless a wall would cut a gun or door off the roof stair. `dfai-farmhouse parapet` is the dry run.
+
 - Trade: caravans take crafts again. Finished-goods bins mix crafts with clothing, and df-ai refused to send any bin holding clothing, so no craft had been traded in eleven game years at Faintbridges (1990 skull totems and over 1000 scepters sat binned). Non-metal clothing beyond two per dwarf, and quivers, backpacks, flasks and toys beyond one per two dwarves, now count as trade goods, so those bins go to the depot whole.
 
 - Wells: open-sky wells over a deep drop (a fall of 4+ levels) now come down one at a time once the fort has two roofed wells, and each hole is floored over. Soldiers fighting in the yard fell down such wells, and the open sky froze the water under them every winter. `dfai-wellshaft sky` lists them.

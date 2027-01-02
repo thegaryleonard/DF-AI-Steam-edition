@@ -78,6 +78,26 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+199. **Roof gun crews killed ON the farm-house roof (run 553, fort harm;
+  system hole: the Q42 (b) shelter treats the roof as safe).** Faintbridges
+  197-12-13..18 goblin siege (35 invaders vs 48 soldiers; muster then all
+  attack as built): 18 own dead, 10 civilians; 4 gun crew (Sinewworks,
+  Bellsthroats, Glazeorb, Learnedspear) struck down by goblin halberds at
+  50-53,33-37,165 on the roof, inside Safety; 6 civilians outside Safety on
+  the yard/hillside 46-79,14-38,164 up to ~1500 ticks after the raise (DF
+  hauling pattern of runs 515/541). Map r553m: the house (50-59,29-37,164)
+  stands against a slope, natural ramps at 60,28-37,164 make the east roof
+  edge (x59) walkable from outside ground; by DF tile occupancy the guns at
+  54,29 / 54,37 (Impassable) cut the roof in two, so the east strip and the
+  gun room (door 58,33,165, gun 55,32) are reached ONLY from outside, and
+  the west roof where the 4 died only by the house stair, i.e. through the
+  unlocked ground door 59,33,164 (likely path, not proven). Built (Lua,
+  every fort): dfai-farmhouse `parapet` walls exposed roof edge tiles unless
+  that cuts the stair off a gun/door, and does nothing when some gun/door is
+  already outside-only (here: "none: the Door at 58,33,165 is reached only
+  from outside ground"). DEPLOYED md5 bcbd48c5 (laptop match), a no-op in
+  this fort. Locking the house door in a raid is owner Q51.
+
 198. **Floor bars over a planned well's open shaft while its cistern is dry
   (owner, chat 2027-01-01).** Owner: "these holes in the tavern hospital
   thing should either be a well or have bars installed so its safe."
@@ -1997,45 +2017,9 @@ dll-keep/r398, waits for the swap.)
 
 ## Waiting to verify
 
-196. **Butcher's shops cluttered with 2012 skulls and hair, miasma by three
-  bedrooms (run 549, system silently not doing its job: dfai-refuse-yard
-  never grew its pile).** Faintbridges 197-03: dfai-assess top bad thoughts
-  Miasma 131 (LackBedroom 63); miasma flows beside butcher's shops 14233/
-  14337 (78-80,45-51,159, bedrooms at y53-55). The 4 butcher's shops HOLD
-  413/473/495/631 corpse pieces (stray poult/duckling/peachick/kitten
-  skulls, hair, wool of culled livestock) as BUILDING_HOLDER leftovers
-  (use_mode 0, not on_ground, no job); 5 rotting. Every pile that accepts
-  skulls/hair is full: the refuse yard 10265 (48/48), the z155 refuse rooms
-  15863/15887/11666; the 3-tile piles beside the shops take only corpses
-  and body parts (skulls 0/1061), by design. Fix (Lua, every fort,
-  dfai-refuse-yard): once a game day, when every open-air yard pile is 90%+
-  used and 20+ reachable loose or workshop-held corpse pieces wait, place
-  one more 8x6 yard pile near the gate, up to 4 (owner grew his from 4x3
-  to 8x9). `dry` shows use, waiting and the next site. DEPLOYED md5
-  91be2ce8 (by hand, laptop match): placed pile 18154 (8x6 at 65,8,164) on
-  the first pass; within a minute 43 StoreItemInStockpile jobs to it, 5
-  tiles used. 4 x 48 tiles cannot hold ~2000 skulls: the long-term sink is
-  owner Q50. Verify: butcher-held pieces falling from 2028, the next yard
-  pile placed once 18154 fills, fewer Miasma thoughts next assess.
+(196 CONFIRMED run 553, see FIX_PLAN_DONE.md.)
 
-194. **The gate never got its lever: sealed pit invaders read as a live
-  siege for good (run 547, system silently not doing its job; run 546's
-  "no lever, 0 pulls, 66 fallbacks" lead).** Faintbridges 196-11: dfai-gate
-  builds the lever only while counts().inv == 0, and 21 uncaged invaders
-  (17 goblins, 2 cave dragons, 2 jabberers) live at z149 in walk group 66
-  (the execution pit's landing), reaching neither side of the gate; the
-  last lever try was year 155. Second bug: lever_spot measured reach from
-  the tile straight inside the gate's middle, 83,34,166 = a RAMP top (walk
-  group 0), so it could never find a spot either. Fix (Lua, every fort):
-  `gate_sides(g)` = walkable tiles touching the gap (z, z-1, z+1) and the
-  inner ones; invaders count only if they can walk to one of them or are
-  FLIERs (the rest are `sealed`, shown by `test`); lever reach from the
-  first walkable inner tile. Also affects closing: pit invaders no longer
-  inflate "outnumbered". DEPLOYED md5 487fe874 (laptop match): test read
-  "0 that can reach (21 sealed)", lever 18140 placed at 81,32,166 and BUILT
-  within ~1 real minute, LinkBuildingToTrigger posted (do_now, 2
-  mechanisms). Run 548: status "lever linked" (half confirmed). Verify:
-  at the next outnumbered raid "(lever pulled)" with pulls > 0 and no new fallback.
+(194 CONFIRMED run 553, see FIX_PLAN_DONE.md.)
 
 (193 CONFIRMED run 549, see FIX_PLAN_DONE.md.)
 
@@ -2084,35 +2068,7 @@ dll-keep/r398, waits for the swap.)
   reaches the fallback, so it closes when the next "Created new uniform"
   line shows specs with color -1 (or stays latent).
 
-189. **Gun crews leave the farm house at every alert raise, before the
-  helpers put it back in the shelter (run 542, system conflict: C++
-  civilian_alert's Safety re-flood vs dfai-farmhouse/dfai-bunker's shelter
-  joins).** Faintbridges 195-07-13 siege (76 invaders): the alert went up at
-  07-13:0945 (tick 216945); civilian_alert clears Safety and re-floods the
-  indoor fort, dropping the house/roof and bunkers; the farm house's 5-tick
-  watcher re-added 177 tiles "0 ticks after the alert was seen", but DF had
-  already checked the crews: 9 civilians cancelled "Fire bolt thrower:
-  Forbidden area" (gamelog) and walked out of the house door toward the
-  fort. 5 of those 9 (Mosus 217165, Urvad 217290 on the door tile 59,33,
-  Rakust, Uvash, Minkot) plus Monom (Planter) and Mistem (Doctor) were
-  struck down around the house (55-64,27-39,164) within ~1050 ticks of the
-  raise, Morul (Farmer) there of wounds at 223186, 2 soldiers (Obok,
-  Oddom) beside them; 9 of the siege's 11 dead were civilians. The
-  turretwatch raid line 195-217160..222790 reads manned 0 / walking 0 on
-  all 11 guns in all 17 samples, foes in front with a clear line on 3 guns
-  in 10 of 17 (the 06-11 raid before it: manned in up to 12 of 12). Fix (every fort): new plugin API `set_shelter_keep(owner,
-  "x1,y1,z1,x2,y2,z2;...")`; civilian_alert box-adds every helper box into
-  Safety in the SAME update as its re-flood (log "[MILITARY] Safety
-  burrow: N gun post box(es) kept inside from the start"); dfai-farmhouse
-  sends the house box (z to the roof guns' level) and dfai-bunker every
-  built bunker, each pass. Lua DEPLOYED (farmhouse d55a4d1e, bunker
-  bcedd018, laptop match; a no-op until the plugin has the API: it reads
-  nil now). C++ BUILT dll-keep/r542 + stage-r542 md5 3dc53261 (pdb
-  4df2e964; = r538 + this; helper dlls from stage-r538 = the installed
-  ones), NOT swapped (window after ~11:16). Verify after the swap: the
-  "gun post box(es)" line at the next alert, 0 "Fire bolt thrower:
-  Forbidden area" cancels at the raise, turretwatch manned > 0 while foes
-  are in front, and no civilian death on the house yard right after a raise.
+(189 CONFIRMED run 553, see FIX_PLAN_DONE.md.)
 
 (185 CONFIRMED run 536, see FIX_PLAN_DONE.md.)
 
@@ -2156,33 +2112,7 @@ dll-keep/r398, waits for the swap.)
 
 (177 CONFIRMED run 525, see FIX_PLAN_DONE.md.)
 
-176. **Soldiers die falling down the outdoor wells in raids (run 521, our
-  well placement: the wells sit on open-sky ground over a 50-level column).**
-  Faintbridges' three surface wells 10337/10404/10861 (85,2 / 88,3 / 90,4
-  z164, built early in the fort, before dfai-wellshaft's indoor shaft at
-  42,31) hang over an open column into a cavern pool at z114. Asmel (Mace
-  Lord) died of COLLISION 190-08-24:0560 in the human raid's melee, body at
-  85,2,114 = straight under well 10337 ("missing for a week" after); run 429
-  logged a Recruit the same way at 88,3 in the 159 siege. Raids come in at
-  the north edge (95,6..95,16), right by the wells. The open sky also
-  freezes the pool's top (z114 FrozenFloor1 now, 190-10; all 3 read dry,
-  hospital-water dry_wells 3; item 134) while the 4 roofed shaft wells draw
-  7/7 all year. Fix (Lua, every fort, deployed md5 19730e14, laptop match):
-  dfai-wellshaft find_site never takes a well tile or stairhead whose tile
-  is `outside` (open_sky). Live: `outside` true on all 3 surface wells and
-  the stair 86,2; `dfai-wellshaft find` still finds a roofed site (52,32
-  level 155, water 113). The tunnel pass already needs a roof (dig_safe).
-  Verify at the next fort's first well shaft: its well tile reads
-  outside=false. The 3 existing wells: owner Q47 (take them down or keep).
-  Run 551: owner Q47 "a". dfai-wellshaft (every fort, md5 0648b00e, laptop
-  match): a finished well on an `outside` tile with 4+ open levels under it,
-  not a df-ai planned well (planned_wells) and not in a cavern, comes down
-  once 2+ roofed wells stand, one at a time through retire_step (same-tick
-  unit check, then a Floor over the hole); `dfai-wellshaft sky` = dry run.
-  Live: fired on deploy ("4 roofed well(s) serve"), well 10337 (85,2) down
-  in ~2 game-min, floor 18171 built (85,2 reads FLOOR at 197-254600, ~7
-  game-min after the order). Waiting: 88,3 and 90,4 FLOOR too, and the
-  low-well line still "drinks from 4 low wells".
+(176 CONFIRMED run 553, see FIX_PLAN_DONE.md.)
 
 (174 CONFIRMED run 521, see FIX_PLAN_DONE.md.)
 
