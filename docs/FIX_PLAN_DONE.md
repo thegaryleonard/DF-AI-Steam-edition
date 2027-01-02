@@ -2,6 +2,14 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **192 CONFIRMED run 551 (daily squad make/disband churn, C++ r545,
+  swapped run 550):** df-ai.log shows the last "had only 3 soldier(s):
+  disbanded" at 197-06-17:0710 (the one planned disband right after the
+  load) and no "Creating new squad" / disband line through 197-08-08
+  (~1.7 game months; before: one of each every game day, 197-05-19..06-17).
+  6 squads, 60 soldiers, every squad led. "Pickup equipment: Equipment
+  mismatch" fell 77 -> 48 per 30000 gamelog lines.
+
 - **193 CONFIRMED run 549 (surface mist stuck priming on an iced roof
   hole; Lua run 546):** with spring 197's warmer air the priming resumed
   by itself: `dfai-mist-surface status` "running, 7/7 water, 10 mist

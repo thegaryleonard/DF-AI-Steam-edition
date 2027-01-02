@@ -37,24 +37,29 @@ Owner: write your answer on the `Answer:` line (anything works: "yes",
 
 ### Open
 
-- **Q50** The 4 butcher's shops hold ~2000 skulls and hair of culled
-  livestock (no pile has room; they make miasma by bedrooms). df-ai now adds
-  refuse piles by the gate, up to 4 (192 tiles): (a) mark the surplus for
-  the garbage dump (bones kept for bolts, our dead and named pets kept),
-  (b) let the outdoor piles keep growing, (c) stop at 4. Meanwhile (c).
-  Answer:
-
-- **Q47** Two soldiers died falling down the 3 outdoor wells by the north
-  gate in raids (50-level drop; 159 and 190), and those wells freeze dry
-  every winter. New wells now go indoors. (a) take the 3 down and floor the
-  holes (the 4 indoor wells serve all year), (b) keep them. Meanwhile (b).
-  Answer:
-
 Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
 ### Answered
+- **Q47** Two soldiers died falling down the 3 outdoor wells by the north
+  gate in raids (50-level drop; 159 and 190), and those wells freeze dry
+  every winter. New wells now go indoors. (a) take the 3 down and floor the
+  holes (the 4 indoor wells serve all year), (b) keep them. Meanwhile (b).
+  Answer: A
+  Run 551: done for every fort: an open-sky well over a deep drop comes
+  down (one at a time, once 2 roofed wells stand) and its hole is floored.
+  The first of the 3 came down within minutes and its floor is being built.
+
+- **Q50** The 4 butcher's shops hold ~2000 skulls and hair of culled
+  livestock (no pile has room; they make miasma by bedrooms). df-ai now adds
+  refuse piles by the gate, up to 4 (192 tiles): (a) mark the surplus for
+  the garbage dump (bones kept for bolts, our dead and named pets kept),
+  (b) let the outdoor piles keep growing, (c) stop at 4. Meanwhile (c).
+  Answer: i think you can use the skulls to make totems, not sure about hair but pretty sure you can craft with it. the refuse piles are a good idea. i wonder if that would get rid of things in the garbage pit\execution chamber too. give it a shot.
+  Run 551: queued as FIX_PLAN 197 (totems from skulls, a hair job if one
+  exists, refuse from the pit/execution chamber); yard stays at 4 piles.
+
 - **Q49** 15 militia captains are stuck off the map for good (a df-ai bug,
   fixed for new captains). The game still counts them, so the fort sits at
   its 200 cap and gets no migrants (185 at home). (a) remove the 15 from the

@@ -78,6 +78,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+197. **Long-term sink for culled livestock's skulls and hair (owner Q50,
+  run 551; follows 196).** Owner: "use the skulls to make totems, not sure
+  about hair but pretty sure you can craft with it. the refuse piles are a
+  good idea. i wonder if that would get rid of things in the garbage
+  pit/execution chamber too. give it a shot." To do (next run, probe first):
+  (1) a standing conditional order "make totem" (craftsdwarf, skull) while
+  free skulls > N, checked against the game's real reaction/job for totems
+  (grep DFHack's workorder presets / `orders` help first, not guessed);
+  (2) hair/wool: find what DF 53 can make from HAIR (spin to thread? check
+  raws + wiki, verify on our data) and add an order only if a real job
+  exists; (3) the garbage pit / execution chamber: count refuse lying there
+  (the 20 sealed invaders' zone too) and whether dfai-refuse-yard's piles
+  may take it; never our dead or named pets. Keep the yard at max 4 piles.
+
 (Run 546 triage, Faintbridges 196-08 (at work, 2 caravans), 48 onMapLoad
 statuses read, none erroring: 193 opened and fixed (mist pond on ice).
 Leads not probed: (gate lever: item 194, run 547). (dfai-fps reading:
@@ -2000,35 +2014,7 @@ dll-keep/r398, waits for the swap.)
 
 (193 CONFIRMED run 549, see FIX_PLAN_DONE.md.)
 
-192. **Daily squad make/disband churn after the ghost captains were released
-  (run 545, system conflict: the draft vs merge_small_squads).** Faintbridges
-  196-06-05..14: every game day merge disbanded a 3-soldier "Stukos's Squad"
-  (ids 189..198, "3 places free") and the draft made a new one for the same
-  3 with a new squad leader (10 "Recruiting new squad leader" lines, one a
-  day). Probe r545c: 7 squads, 60 soldiers; 172-174 hold 9 each with ONLY
-  place 0 empty (their captains were released at 10:45, posts 14-16 hf -1),
-  squad 199 holds 3. merge counted places up to the cap incl. place 0 as
-  room; find_good_squad only looks at places 1..n, so it saw no room. Fix
-  (C++, every fort): one helper `draft_room(sq, cap)` for both = empty places
-  1..n plus place 0 while its post is vacant (no or dead holder; the draft
-  fills it through appoint_leader), capped at the squad-size cap; a disband
-  also takes the captain off his post (hf link + histfig -1), so he can't
-  end up holding two captain posts. Built dll-keep/r545 + stage-r545 md5
-  f40b57d8 (= r544b + this; helper dlls = stage-r544b = laptop), NOT swapped
-  (window after ~16:54). Verify after the swap: squad 199 disbanded once,
-  its soldiers lead 172-174 (place 0 filled, posts 14-16 hf set), then no
-  "had only" / "Recruiting new squad leader" line for a game month.
-  Run 550: SWAPPED stage-r545 (f40b57d8, laptop match) 17:05-17:12, loaded
-  autosave 1 (197-06-17:0651), no crashlog, Planning complete 11. Right
-  after the load: squad 516 (3) disbanded ONCE (06-17:0710), then the draft
-  filled place 0 of 172-174 (three "Recruiting new squad leader" at
-  06-17:0961); probe r550c: 6 squads, 60 soldiers, 0 leaderless, posts
-  14/15/16 hf 6589/6604/6596 (before: 7 squads, 172-174 NOLEAD, hf -1).
-  No squad line through 06-18:0879 (the old churn fired daily ~0500).
-  Left: a game month clean (to ~197-07-17). Watch too: df-ai ordered a
-  leather backpack + waterskins order about every 10 days through the
-  churn (20 orders 197-01..06), and 66 of 105 Equipment mismatch cancels
-  were the churned soldiers (run 547): both should fall now.
+(192 CONFIRMED run 551, see FIX_PLAN_DONE.md.)
 
 190. **New militia captains leave the map forever (owner: "stop sending
   the militia commanders out!").** Faintbridges 196 sat at 185 citizens while
@@ -2163,6 +2149,15 @@ dll-keep/r398, waits for the swap.)
   level 155, water 113). The tunnel pass already needs a roof (dig_safe).
   Verify at the next fort's first well shaft: its well tile reads
   outside=false. The 3 existing wells: owner Q47 (take them down or keep).
+  Run 551: owner Q47 "a". dfai-wellshaft (every fort, md5 0648b00e, laptop
+  match): a finished well on an `outside` tile with 4+ open levels under it,
+  not a df-ai planned well (planned_wells) and not in a cavern, comes down
+  once 2+ roofed wells stand, one at a time through retire_step (same-tick
+  unit check, then a Floor over the hole); `dfai-wellshaft sky` = dry run.
+  Live: fired on deploy ("4 roofed well(s) serve"), well 10337 (85,2) down
+  in ~2 game-min, floor 18171 built (85,2 reads FLOOR at 197-254600, ~7
+  game-min after the order). Waiting: 88,3 and 90,4 FLOOR too, and the
+  low-well line still "drinks from 4 low wells".
 
 (174 CONFIRMED run 521, see FIX_PLAN_DONE.md.)
 

@@ -720,19 +720,20 @@ FLOOR_MAX_WATER = 1
 local function retire_step(s)
     local r = s.retire
     local pos = xyz2pos(r.x, r.y, r.z)
+    local what = r.what or 'overflowing well'
     local b = dfhack.buildings.findAtTile(pos)
     if b and b:getType() == df.building_type.Well then
         for _, j in ipairs(b.jobs) do
             if j.job_type == df.job_type.DestroyBuilding then
                 j.flags.do_now = true
-                r.last = ('taking down the overflowing well at %d,%d level %d'):format(r.x, r.y, r.z)
+                r.last = ('taking down the ' .. what .. ' at %d,%d level %d'):format(r.x, r.y, r.z)
                 return
             end
         end
         -- checked in the same tick as the order
-        if unit_near(r.x, r.y, r.z) then r.last = 'the overflowing well is to come down; someone stands at it' return end
+        if unit_near(r.x, r.y, r.z) then r.last = 'the ' .. what .. ' is to come down; someone stands at it' return end
         dfhack.buildings.deconstruct(b)
-        r.last = ('ordered the overflowing well at %d,%d level %d taken down'):format(r.x, r.y, r.z)
+        r.last = ('ordered the ' .. what .. ' at %d,%d level %d taken down'):format(r.x, r.y, r.z)
         print('[wellshaft] ' .. r.last)
         return
     end
@@ -740,12 +741,12 @@ local function retire_step(s)
     -- may be planned, by the rules that keep wells off df-ai's own water)
     if s.done and (s.done.well == r.well or (s.done.x == r.x and s.done.y == r.y and s.done.top == r.z)) then
         s.done = nil
-        print(('[wellshaft] the overflowing well at %d,%d level %d is down'):format(r.x, r.y, r.z))
+        print(('[wellshaft] the ' .. what .. ' at %d,%d level %d is down'):format(r.x, r.y, r.z))
     end
     local a = attrs(r.x, r.y, r.z)
     if a and a.shape == Sh.FLOOR then
         s.retire = nil
-        s.last = ('the overflowing well\'s hole at %d,%d level %d is floored over'):format(r.x, r.y, r.z)
+        s.last = ('the ' .. what .. '\'s hole at %d,%d level %d is floored over'):format(r.x, r.y, r.z)
         print('[wellshaft] ' .. s.last)
         return
     end
@@ -772,8 +773,56 @@ local function retire_step(s)
     print('[wellshaft] ' .. r.last)
 end
 
+-- A well on open-sky ground over a deep drop (owner, RALPH Q47 "a"):
+-- Faintbridges' three yard wells hung over a 49-level open column; two
+-- soldiers fell down them in raid fights (159, 190) and the open sky froze
+-- the pool under them every winter. Once the fort has ROOFED_MIN finished
+-- wells under a roof, such wells come down one at a time and each hole is
+-- floored (retire_step). Only wells outside df-ai's own plan (a planned
+-- well would be rebuilt by df-ai's furnish pass) and outside caverns.
+SKY_DROP = 4        -- open levels under the well that make a fall deadly
+ROOFED_MIN = 2
+local function open_drop(x, y, z)
+    local n = 0
+    for zz = z - 1, math.max(0, z - 90), -1 do
+        local a = attrs(x, y, zz)
+        if not a or not (a.shape == Sh.EMPTY or a.shape == Sh.RAMP_TOP) then break end
+        n = n + 1
+    end
+    return n
+end
+function sky_wells()
+    local roofed, sky = 0, {}
+    for _, b in ipairs(df.global.world.buildings.other.WELL) do
+        if b:getBuildStage() >= b:getMaxBuildStage() and not in_cavern(b.x1, b.y1, b.z) then
+            if open_sky(b.x1, b.y1, b.z) then
+                local drop = open_drop(b.x1, b.y1, b.z)
+                local okp, ai = pcall(require, 'plugins.df-ai')
+                local planned = false
+                if okp and ai.planned_wells then
+                    local ok2, d = pcall(ai.planned_wells)
+                    planned = ok2 and type(d) == 'string' and (';' .. d):find((';%d,%d,%d,'):format(b.x1, b.y1, b.z), 1, true) ~= nil
+                end
+                if drop >= SKY_DROP and not planned then sky[#sky + 1] = {b = b, drop = drop} end
+            else
+                roofed = roofed + 1
+            end
+        end
+    end
+    return sky, roofed
+end
+
 local function check_retire(s)
     local d = s.done
+    if not s.retire then
+        local sky, roofed = sky_wells()
+        if #sky > 0 and roofed >= ROOFED_MIN then
+            local w = sky[1]
+            s.retire = {x = w.b.x1, y = w.b.y1, z = w.b.z, well = w.b.id, what = 'open-sky well'}
+            print(('[wellshaft] the open-sky well at %d,%d level %d (%d open levels under it) comes down: %d roofed well(s) serve'):format(w.b.x1, w.b.y1, w.b.z, w.drop, roofed))
+            dfhack.gui.showAnnouncement('An open-sky well over a deep drop is coming down; the fort drinks from its roofed wells.', COLOR_LIGHTCYAN, true)
+        end
+    end
     if not s.retire and d and d.well then
         local b = df.building.find(d.well)
         if b and b:getType() == df.building_type.Well and b:getBuildStage() >= b:getMaxBuildStage() and overflowing(d.x, d.y, d.top) then
@@ -1149,7 +1198,7 @@ local function tick()
             end)
             return
         end
-        if not s.current and not s.retire and low_wells(s) then return end
+        if not s.current and (not s.retire or s.retire.what) and low_wells(s) then return end
         if not s.current then
             local w = working_well()
             if w then s.last = ('the fort has a well over water that lasts (%d,%d level %d)'):format(w.x1, w.y1, w.z) return end
@@ -2452,6 +2501,12 @@ elseif cmd == 'sump' then
     end
     local b, why = find_sump(tonumber(a[2]), tonumber(a[3]), tonumber(a[4]))
     print(b and sump_text(b) or ('sump: ' .. tostring(why)))
+elseif cmd == 'sky' then
+    -- dry run: the open-sky wells over a deep drop and the roofed wells
+    local sky, roofed = sky_wells()
+    for _, w in ipairs(sky) do print(('open-sky well %d at %d,%d level %d, %d open levels under it'):format(w.b.id, w.b.x1, w.b.y1, w.b.z, w.drop)) end
+    print(('%d open-sky well(s) over a deep drop, %d roofed well(s); they come down %s'):format(#sky, roofed,
+        roofed >= ROOFED_MIN and 'one at a time' or ('once ' .. ROOFED_MIN .. ' roofed wells stand')))
 elseif cmd == 'find' then
     local w = working_well()
     if w then print(('a well already reaches water: %d,%d level %d'):format(w.x1, w.y1, w.z)) end
