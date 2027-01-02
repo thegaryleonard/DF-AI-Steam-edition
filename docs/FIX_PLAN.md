@@ -78,6 +78,20 @@ probe that shows it, and what "fixed" looks like.
 
 ## Open
 
+198. **Floor bars over a planned well's open shaft while its cistern is dry
+  (owner, chat 2027-01-01).** Owner: "these holes in the tavern hospital
+  thing should either be a well or have bars installed so its safe."
+  Faintbridges: tavern well room (39,36,158) and the hospital's well
+  (46,36,158) stood as open 3-level drops onto the dry cistern floor, because
+  `try_furnish_well` waits for water before building the well. Fix (commit on
+  test-build-wd4062, built, NOT swapped): `Plan::bar_well_hole` puts
+  BarsFloor (one free metal bar) over the shaft while no water is under it;
+  once water comes, `try_furnish_well` deconstructs the bars, then builds the
+  well. Live stopgap already in: BarsFloor buildings 18176/18177 ordered by
+  hand (copper). Verify after the next swap: df-ai.log `well: floor bars over
+  the dry well's shaft` in a new fort's well rooms, and bars coming off
+  (`taking the floor bars off`) then a Well built once the cistern fills.
+
 197. **Long-term sink for culled livestock's skulls and hair (owner Q50,
   run 551; follows 196).** Owner: "use the skulls to make totems, not sure
   about hair but pretty sure you can craft with it. the refuse piles are a

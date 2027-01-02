@@ -6,6 +6,7 @@
 #include "modules/Buildings.h"
 #include "modules/Job.h"
 #include "modules/Maps.h"
+#include "modules/Materials.h"
 #include "modules/Units.h"
 
 #include "df/block_square_event_material_spatterst.h"
@@ -33,7 +34,10 @@
 #include "df/plant.h"
 #include "df/plotinfost.h"
 #include "df/viewscreen_dwarfmodest.h"
+#include "df/inorganic_raw.h"
+#include "df/item.h"
 #include "df/world.h"
+#include "stocks.h"
 
 REQUIRE_GLOBAL(plotinfo);
 REQUIRE_GLOBAL(world);
@@ -640,6 +644,47 @@ bool Plan::remove_tavern_well(color_ostream & out, room *r, furniture *f, df::co
     return false;
 }
 
+// Floor bars over a planned well's open shaft while the cistern under it is
+// dry, so nobody falls into the tavern's or hospital's hole (owner). One free
+// metal bar; try_furnish_well takes them off once water is under the well.
+bool Plan::bar_well_hole(color_ostream & out, room *r, df::coord t, std::ostream & reason)
+{
+    auto tt = Maps::getTileType(t);
+    auto occ = Maps::getTileOccupancy(t);
+    if (!tt || !occ)
+        return false;
+    auto shape = ENUM_ATTR(tiletype, shape, *tt);
+    if (shape != tiletype_shape::EMPTY && shape != tiletype_shape::RAMP_TOP)
+        return false; // not dug through yet (or floored): no hole
+    if (occ->bits.building != tile_building_occ::None)
+        return Buildings::findAtTile(t) && Buildings::findAtTile(t)->getType() == building_type::BarsFloor;
+    df::item *bar = nullptr;
+    for (auto it : world->items.other[items_other_id::BAR])
+    {
+        MaterialInfo mi(it);
+        if (mi.isInorganic() && mi.inorganic->material.flags.is_set(material_flags::IS_METAL) && Stocks::is_item_free(it))
+        {
+            bar = it;
+            break;
+        }
+    }
+    if (!bar)
+    {
+        reason << "no free metal bar for floor bars over the open well shaft; ";
+        return false;
+    }
+    auto bld = Buildings::allocInstance(t, building_type::BarsFloor);
+    if (!bld)
+        return false;
+    Buildings::setSize(bld, df::coord(1, 1, 1));
+    std::vector<df::item *> items{bar};
+    if (!Buildings::constructWithItems(bld, items))
+        return false;
+    ai.debug(out, stl_sprintf("well: floor bars over the dry well's shaft (%d, %d, %d) in ", t.x, t.y, t.z) + AI::describe_room(r));
+    reason << "floor bars ordered over the open well shaft; ";
+    return true;
+}
+
 bool Plan::try_furnish_well(color_ostream & out, room *r, furniture *f, df::coord t, std::ostream & reason)
 {
     if (tavern_well_hazard(r, t))
@@ -664,7 +709,30 @@ bool Plan::try_furnish_well(color_ostream & out, room *r, furniture *f, df::coor
         }
         if (!water)
         {
+            // the open shaft would stand in the room for as long as the
+            // cistern stays dry (owner: "either a well or have bars
+            // installed so it's safe"): floor bars over it until then
+            bar_well_hole(out, r, t, reason);
             reason << "waiting for water under the well";
+            return false;
+        }
+    }
+    // water has come: the floor bars come off first, then the well goes on
+    if (auto bars = Buildings::findAtTile(t))
+    {
+        if (bars->getType() == building_type::BarsFloor)
+        {
+            for (auto j : bars->jobs)
+            {
+                if (j->job_type == job_type::DestroyBuilding)
+                {
+                    reason << "water under the well: waiting for its floor bars to come off";
+                    return false;
+                }
+            }
+            Buildings::deconstruct(bars);
+            ai.debug(out, stl_sprintf("well: water under it, taking the floor bars off (%d, %d, %d) in ", t.x, t.y, t.z) + AI::describe_room(r));
+            reason << "water under the well: taking its floor bars off";
             return false;
         }
     }
