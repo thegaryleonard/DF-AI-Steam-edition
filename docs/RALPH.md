@@ -41,6 +41,12 @@ Rule for the loop (owner, run 376: "these are way too long"): a question
 is at most 4 short lines: the problem, the options, what you do meanwhile.
 Updates replace the question text; never append paragraphs.
 
+- **Q52** Crafts trade again, but skull totems never leave: they are the
+  heaviest good for their value, so caravans always take lighter crafts
+  (1990 totems, 0 traded). (a) send totems past 1 per dwarf to the garbage
+  dump, (b) keep them. Meanwhile (b); skulls go to the yard refuse piles.
+  Answer:
+
 ### Answered
 - **Q51** (lock the farm-house door while a raider is within ~20 tiles?)
   Answer: a

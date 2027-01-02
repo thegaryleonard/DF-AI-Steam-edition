@@ -161,7 +161,10 @@ probe that shows it, and what "fixed" looks like.
   no new crashlog, clock on, Planning complete 11. No bar line yet (this
   fort's two shafts already hold the hand-ordered bars: counted as done).
 
-197. **Skull sink: totems can't leave the fort (owner Q50, run 551/552; follows
+(197 CLOSED run 557, see FIX_PLAN_DONE.md: crafts trade from bins again;
+totems never leave by trade (lowest value per weight), owner Q52.)
+
+197. (closed run 557) **Skull sink: totems can't leave the fort (owner Q50, run 551/552; follows
   196).** Probe r552 (Faintbridges 197-334160, Harvest Fest): 1705 skulls (1485
   held in butcher's shops, 206 on piles), 581 hair (272 wool, being spun: 3
   SpinThread orders; plain hair dumped past 50 by dfai-declutter), and 1990
@@ -2085,7 +2088,9 @@ built run 554; verify both at the next raid.)
 
 (192 CONFIRMED run 551, see FIX_PLAN_DONE.md.)
 
-190. **New militia captains leave the map forever (owner: "stop sending
+(190 CONFIRMED run 557, see FIX_PLAN_DONE.md.)
+
+190. (confirmed run 557) **New militia captains leave the map forever (owner: "stop sending
   the militia commanders out!").** Faintbridges 196 sat at 185 citizens while
   DF's population count (plotinfo.tasks.population) read 200 = the
   STRICT_POPULATION_CAP, so no migrants: 15 militia captains (assignments

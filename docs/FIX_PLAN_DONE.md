@@ -2,6 +2,25 @@
 
 Newest first. Add new Done items at the top of "## Done".
 
+- **190 CONFIRMED run 557 (militia captains sent off the map, C++ r544b):**
+  at 198-08 (about a game year after the 197-06 swap) all 6 captain posts
+  that lead a squad have a holder ON the map (units active), 0 posts with
+  army controller 0, 0 off-map holders; the game's population count (200)
+  equals the citizens on the map (200). No new captain post was created
+  since (no "Created new militia captain" line), so the bare-`new` path
+  itself is still unexercised; the refilled posts hold.
+- **197 CLOSED run 557 (skull sink via totem trade, owner Q50), half done:**
+  the bin half works: the 198-07 caravans took crafts out of the fort's bins
+  (148 "Offering item" lines, mostly bone amulets/earrings/rings; 6 Finished
+  Goods bins hauled; "1396 willing" vs ~180-370 before), the first crafts to
+  leave since 186-07-28. The totem half can't work under the owner's
+  light-first trade rule: a skull totem is 500 weight for ~23 value (value
+  per weight 0.05, the LOWEST of every good at the depot; earrings 7.2,
+  rings 3.8), so it is always picked last and never fits the packs: 30
+  totems sat at the depot in bins, 0 offered, totems 1990 -> 1990. Skulls
+  meanwhile leave the butchers for the yard refuse piles (196). Owner asked
+  Q52 whether surplus totems should go to the dump.
+
 - **189 CONFIRMED run 553 (gun crews leaving the farm house at the alert
   raise, C++ set_shelter_keep, r542 in r545):** 197-12-13 siege (35
   invaders): "Safety burrow: 4 gun post box(es) kept inside from the start"
